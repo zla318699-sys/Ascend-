@@ -1,14 +1,95 @@
-# ASCEND STUDY — Botanical Edition
+# ASCEND STUDY
+
+An Arabic-first study companion for students, teachers and institutes. It teaches a small part, hides it, asks, marks the answer, repairs what is missing, and brings the idea back just before it would be forgotten. It runs on your own computer, installs like an app, and needs no subscription.
+
+**بالعربي:** [التثبيت على ويندوز](docs/guides/install-windows.ar.md) · [دليل الاستخدام](docs/guides/user-guide.ar.md) · [النسخ الاحتياطي](docs/guides/backup.ar.md) · [Google Drive](docs/guides/google-drive.ar.md) · [الذكاء الاصطناعي المجاني](docs/guides/ai-providers.ar.md) · [الأتمتة بـ n8n](docs/guides/automation.ar.md)
+
+## Start
+
+On Ubuntu 24.04, or on Windows inside WSL2 ([step by step](docs/guides/install-windows.ar.md)):
+
+```bash
+scripts/install.sh
+```
+
+```bash
+scripts/ascend start
+```
+
+Then open <http://localhost:8000>. `scripts/ascend` also does `stop`, `status`, `logs`, `backup`, `restore`, `update` and `doctor`.
+
+## What it does
+
+| Module | In one sentence |
+|---|---|
+| Home | What is on today, why, and a plant whose leaves are your concepts |
+| Study | Fifteen steps for each part: explain, hide, ask, mark, repair, ask again, move on |
+| Library | Reads Arabic PDFs and scans, finds the concepts, and cites the page for everything it says |
+| Practice and exams | Seven kinds of question, timed exams on the server's clock, partial marks, and which mistake it was |
+| Memory | Reviews after 1, 4, 7, 14, 30 and 60 days, moved by your memory and your exam date, also offline |
+| Planner | Fits reviews, lessons and practice into the hours you really have, and says what will not fit |
+| Your level | Mastery, confusion and an exam estimate that is always a range |
+| Ask | Answers only from your own files and lessons, with the page; never gives away an open question |
+| Classes and institutes | Codes, assignments, reports, roles and an audit trail |
+| Automation | Optional signed hooks for n8n; everything works without them |
+
+No model is needed for any of this. Rules teach, mark and plan; a free model may only reword or answer, and what it says is checked against the source first ([decision 3](docs/adr/0003-rules-first-models-optional.md)).
+
+## How it is built
+
+React 19, TypeScript, Vite and Tailwind CSS 4 in front; FastAPI, SQLAlchemy, Alembic and PostgreSQL 17 behind; one process and one address ([decision 1](docs/adr/0001-modular-monolith-one-origin.md)).
+
+```
+apps/api        the API and its background worker, one folder for each module
+apps/web        the installable web app, and the browser tests in e2e/
+packages/ade    the ASCEND Design Engine: six rooms, light and dark, checked for contrast
+automation/n8n  three workflows
+docs            guides, decisions, reports, API, agent specifications
+scripts         install, run, back up, restore
+```
+
+ADE owns colours, shapes, rules and motion. The [Figma file](https://www.figma.com/design/psPCqa0x8PyhvFvDJDfbpw) owns layout and flows. When they disagree, the Figma file is corrected ([decision 5](docs/adr/0005-ade-owns-tokens-figma-owns-layout.md)).
+
+## Work on it
+
+You need Python 3.12 or newer with [uv](https://docs.astral.sh/uv/), Node 24, and PostgreSQL 17 with pgvector.
+
+```bash
+scripts/dev-db.sh
+```
+
+```bash
+cd apps/api && uv sync && uv run alembic upgrade head && uv run uvicorn ascend.main:create_app --factory --reload
+```
+
+```bash
+cd apps/web && npm ci && npm run dev
+```
+
+Before a change is offered: `uv run pytest`, `uv run mypy ascend` and `uv run ruff check .` in `apps/api`; `npm run check`, `npm run budget` and `npm run e2e` in `apps/web`. CI runs the same, plus secret, dependency and code scanning. Rules for people and agents are in [AGENTS.md](AGENTS.md).
+
+## Where things stand
+
+- [Known issues and blockers](docs/known-issues.md): read this first
+- [Testing](docs/reports/testing.md), [performance](docs/reports/performance.md), [accessibility](docs/reports/accessibility.md) and [security](docs/reports/security.md): what was measured, how, and what was not
+- [Changes](CHANGELOG.md), [how it was built](IMPLEMENTATION-LOG.md), [which tools were really used](TOOLCHAIN_USAGE_LOG.md)
+- [The six rooms](docs/previews/README.md), [the API](docs/api/README.md), [the agents](docs/agents/educational/README.md)
+
+## Rules that stay
+
+Free-only dependencies and services. No secret and no student record in this repository. No invented test result: a feature is accepted when its test can be run again by someone else. The repository stays private.
+
+<details>
+<summary>The first brief, as the owner wrote it</summary>
 
 Arabic RTL-first learning platform for students, teachers and institutes. Web + PWA.
 
-## Architecture
-React 19, TypeScript, Vite, Tailwind CSS 4; FastAPI, SQLAlchemy, Alembic, PostgreSQL 17. Modular monolith. Vitest and Pytest.
+**Architecture.** React 19, TypeScript, Vite, Tailwind CSS 4; FastAPI, SQLAlchemy, Alembic, PostgreSQL 17. Modular monolith. Vitest and Pytest.
 
-## Design
-Botanical Luxury: #344E41, #6B705C, #DDA15E. Quiet Luxury, Aurora Glass, Liquid Glass, Bento Grid, lightweight 2D/3D motion, reduced-motion support. ADE owns tokens and motion; Figma owns layout and flows. Preserve five optional alternative palettes.
+**Design.** Botanical Luxury: #344E41, #6B705C, #DDA15E. Quiet Luxury, Aurora Glass, Liquid Glass, Bento Grid, lightweight 2D/3D motion, reduced-motion support. ADE owns tokens and motion; Figma owns layout and flows. Preserve five optional alternative palettes.
 
-## Implementation sequence
+**Implementation sequence**
+
 1. Foundation and design tokens.
 2. Authentication, role isolation and installable PWA.
 3. Dashboard, study environment, library and learning engine.
@@ -17,5 +98,6 @@ Botanical Luxury: #344E41, #6B705C, #DDA15E. Quiet Luxury, Aurora Glass, Liquid 
 
 Use free-only dependencies and services. Never expose secrets or student records. No fabricated test results. Each feature requires reproducible tests before acceptance.
 
-## Status
-Initialized documentation only. Application implementation and verification pending.
+The later directive replaced the single palette with six rooms; Sage Whiskers carries the botanical green of this first brief and is the default.
+
+</details>

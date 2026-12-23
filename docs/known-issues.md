@@ -1,0 +1,40 @@
+# Known issues and blockers
+
+What is not finished, not proven, or needs the owner. Updated 2026-12-23.
+
+## Needs the owner
+
+| | What is missing | What works without it |
+|---|---|---|
+| 1 | **The approved library in Google Drive.** The seven subjects with their `StudyGuide`, `Exams` and `ExamsSolutions` folders were searched for in the connected Drive and not found. Nothing was downloaded, and no other file was used in their place. | Uploading PDFs by hand. Seven introductory subjects written for ASCEND, marked as such. |
+| 2 | **A Google OAuth client** (`ASCEND_GOOGLE_CLIENT_ID`, `ASCEND_GOOGLE_CLIENT_SECRET`) for the app's own Drive connection. The connector is tested against a stand-in server, not against Google. | Uploading by hand. |
+| 3 | **An API key for a free AI service**, or Ollama on the computer. The gateway is tested against a local server that speaks the same protocol. **No live model has answered inside ASCEND yet**, so the quality of model-written text is unknown. | Everything: explanations, questions, marking and planning come from rules, and the tutor quotes. |
+| 4 | **Telegram, WhatsApp or mail credentials** for the last step of the n8n workflows. | The workflows run to the end and stop at a named empty step. |
+| 5 | **A try on a real phone and a real Windows computer.** Installation was proven in an empty Ubuntu 24.04, which is what WSL runs. The two `.cmd` launchers and HTTPS through Tailscale were not run. | `scripts/ascend` inside Ubuntu. |
+
+## Limits of what exists
+
+**Reading files**
+- Pages with several columns or complex tables can come out in the wrong order. The page itself is always one tap away.
+- Handwriting is not read.
+- Concepts and questions are taken from sentences that define, compare or list. A text that never defines its terms gives few of them, and says so.
+
+**Marking written answers**
+- On 28 answers used while tuning, the marks agreed with a person's on 28. On 15 of 18 answers never seen before (83%), and no wrong answer passed as fully right. The sample is small. The learner can claim a missed point, and a teacher's grade always wins.
+
+**The exam estimate** is a range from a model of the learner's own answers. It has not been compared with real exam results, because there are none yet.
+
+**Speed.** The first visit ever, on a simulated slow 4G and a processor four times slower, paints its largest element at about 2.6 s; the limit in the brief is 2.5 s. Every later visit, and every visit from the same computer, is well under it. Numbers in [performance](reports/performance.md).
+
+**One process** serves an institute's class of thirty opening the app in the same second with a 95th percentile of 1.5 s. Two processes bring it to 1.0 s (`ASCEND_WORKERS=2`, about 160 MB more).
+
+**Email.** ASCEND sends none. A forgotten password is recovered only with a recovery code.
+
+## Accepted, with a date to look again
+
+- **Pillow 13.0.0, CVE-2026-137940.** A crash in `ImageMath` with a crafted 32-bit image. ASCEND does not call `ImageMath`, and there is no fixed release. CI names this one advisory and fails on any other. Look again when Pillow 13.0.1 appears.
+- **`UV_NATIVE_TLS`** prints a warning in some environments. It comes from the environment, not from the project.
+
+## Design file
+
+The Figma file has the variables, the components, the phone screens and most desktop screens. The desktop versions of the library and of "your level" are in the app and not yet in Figma, and Code Connect is not set up.
