@@ -1,0 +1,54 @@
+# Implementation log
+
+What was built, in order, what went wrong and what was learned. Times are UTC on 2026-12-23. Tools are in [the tool log](TOOLCHAIN_USAGE_LOG.md), numbers in [the reports](docs/reports/).
+
+| Time | Commit | What it brought |
+|---|---|---|
+| 18:03 | `6e2eca3` | ADE: six rooms, light and dark, checked for contrast; the plant's geometry |
+| 18:59 | `ee1fbd2` | The API's core, accounts, two layers of separation between institutes |
+| 19:10 | `7b0f5bf` | The installable app, accounts and the six rooms. **The gate:** install, sign in and offline proven on a phone profile before any learning module |
+| 19:21 | `e823ed0` | Arabic PDFs, printed and scanned, into pages, concepts and search with page numbers |
+| 19:45 | `14c79cd` | The fifteen-step cycle, marking, question writing, seven introductory subjects |
+| 19:57 | `73c4ea7` | Practice, exams, spaced reviews, the planner, insights and home |
+| 20:08 | `3760fdf` | The free-only AI gateway, twelve educational agents, the tutor, classes and institutes |
+| 20:13 | `63e7738` | Signed hooks, data export and deletion, a proven backup |
+| 20:39 | `80e7326` | The pages: today, study, practice, reviews, library, exams, plan |
+| 20:52 | `4ea7608` | Insights, ask, classes, institute, settings, the 3D plant |
+| 21:08 | `8a12bef` | Every journey in a real browser, and what that found |
+| 21:53 | `d3f256b` | n8n workflows run for real, guides, decisions, security gates in CI |
+| 22:36 | `f639fea` to `8aac02d` | Questions by hand, Drive folders, lost taps, the first visit thirteen times smaller, documents |
+| 23:2x | @LAST | The computer in 3D, one drawing of the first page, reports and previews |
+
+## What was found by running it
+
+The defects below passed the type checker and the unit tests. A browser, a slow processor, a clean computer or a second person found them.
+
+| Found by | What was wrong | What changed |
+|---|---|---|
+| Opening the home page with a planned day | The page failed: planned blocks were converted twice | Blocks are used as they are; the test plans a block first |
+| Turning the network off and on | Reviews done offline stayed on the phone, because the token was empty after a restart | A refused token is renewed once and the request repeated; the queue tries again every 15 seconds |
+| A test over the error codes | Twenty of forty codes had no words | Words for all, and a test that fails when one is missing |
+| axe on every page | A plain button on a tinted notice, a skipped heading, a missing title, labels that did not match | Fixed in the shared components |
+| A second device | A room chosen on the phone did not reach a laptop that was already signed in | The account's look is applied whenever it changes |
+| Lighthouse | The first visit was 1.9 MB, with Three.js and Recharts in it | [Decision 11](docs/adr/0011-a-small-first-visit.md) |
+| 300,000 stored answers | The home page asked the database 86 times | 35 times, and a test that the number does not grow with the subjects |
+| Starting two server processes | Both did the background work | One holds a lock; the other waits to take over |
+| n8n against the real hooks | A failed run ended as a success | It ends as failed, after four tries |
+| Reading the table list | One table had no row-level policy | Migration 2, and a test over every table |
+| A processor six times slower | A second choice of room was lost while the first was changing | The colours move; the page is never covered |
+| The browser tests, before a commit | The concept map crashed: two built files imported each other | Splitting is left to the bundler, and `npm run budget` refuses circles |
+| A slow answer in a test | An old answer replaced a newer one and brought back the step before | The older question is dropped |
+| Twenty-four taps on the focus timer | Three were lost: the button was shown before it could work | It appears when it can be pressed |
+| A phone-sized screen | Closing a question also closed the dialog around it | Each dialog answers only for itself |
+| Comparing the design file with the app | The exam clock was meant to speak at ten minutes and one, and did not | It does |
+| Running the start command after changing it | It stopped at once: it looked for the settings in the wrong folder | Fixed, and CI now starts and stops the app with one process and with two |
+| Reading the directive again, line by line | Moving between pages, shared elements and moving rows were asked for and missing | Built, with a still version |
+| Writing the guide for Google Drive | Folders inside folders could not be opened, and there was no way to disconnect | Both work, and an ended consent is said |
+| Looking at the 3D computer's console | A ready-made label removed itself twice and threw an error | One label, placed by hand |
+
+## Choices that were turned down
+
+- **Astryx** as the component library: twice the weight of the app's own script and three times its styles ([decision 4](docs/adr/0004-astryx-as-a-reference.md)).
+- **A model for everything.** Rules teach, mark and plan. A model may help and is never needed ([decision 3](docs/adr/0003-rules-first-models-optional.md)).
+- **A proxy for models** (LiteLLM), **a queue** (Redis) and **a hosted database** (Supabase): more memory, or student data on someone else's computer.
+- **A splash screen drawn in HTML** to make the first paint look faster: it would improve the number and not the wait.

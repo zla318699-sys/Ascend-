@@ -55,12 +55,12 @@ Which tools were really called while ASCEND was built, for what, and with what r
 | Agent | Figma Specialist |
 | Skill | `figma:figma-use`, `figma:figma-create-new-file`, `figma:figma-generate-library`, `figma:figma-generate-design` INVOKED 17:08 |
 | Plugin | figma 2.2.211 |
-| MCP server | Figma: `whoami`, `create_new_file`, `create_session`, `use_figma`, `html_to_figma`, `get_screenshot`, `save_file_version` |
+| MCP server | Figma: `whoami`, `create_new_file`, `create_session`, `use_figma`, `html_to_figma`, `get_screenshot`, `get_code_connect_suggestions`, `save_file_version` |
 | Repository reference | `packages/ade/figma-variables.json` |
 | In and out | ADE's variables and the app's screens in; [the file](https://www.figma.com/design/psPCqa0x8PyhvFvDJDfbpw) out |
-| Evidence | The file itself; version "ADE 1.0: foundations, components, screens, flows" |
-| Result | @FIGMA |
-| Failure | Two writes were refused (a font not loaded, a link to a missing frame) and repeated after a fix |
+| Evidence | The file itself, with two saved versions |
+| Result | VERIFIED: the file opens, its screens were compared with the running app, and the motion table was corrected to it |
+| Failure | Two writes were refused (a font not loaded, a link to a missing frame) and repeated after a fix. BLOCKED: Code Connect needs a published library, which is a paid feature. [The map from components to code](docs/design/figma.md) replaces it |
 
 ## T04 Core and accounts
 

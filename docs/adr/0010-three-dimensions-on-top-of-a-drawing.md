@@ -8,4 +8,6 @@
 
 Nothing runs in a loop: the scene paints when something changes and then rests.
 
+**The computer in "Computer Services"** follows the same rule: `inside.ts` holds one set of sizes and places, the drawing and the 3D object both read it, and the names of the parts are buttons under either. Here 3D is asked for with a button, because a part is worth turning only when someone wants to turn it. Dragging sideways turns the object; dragging up still scrolls the page.
+
 **Consequence.** A list of concepts with percentages stands beside the plant, so neither picture is the only way to read it.

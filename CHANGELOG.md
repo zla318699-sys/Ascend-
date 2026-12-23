@@ -10,9 +10,12 @@ The first working version. Before it, the repository held a brief and no code.
 
 - Accounts with recovery codes, a list of signed-in devices, and an app that installs on a phone or a computer.
 - Six rooms, each in light and dark, changed without reloading and kept with the account.
+- Movement that follows what moved: a subject's name travels from its card to its page, a new section arrives, rows slide when they change places, and the map draws itself in the order things are learned. All of it can be turned off.
 - A home page that says what is on today and why, with a plant whose leaves are the learner's concepts. The plant is a drawing first, and 3D when the device can carry it.
 - Study in fifteen steps: the explanation is hidden before the question, the answer is marked in parts, what is missing is explained another way, and the next part waits until this one holds.
 - Five simulations to step through: how a switch learns, VLANs, spanning tree, the processor's cycle and SQL joins. Each also works without movement. Other lessons use step lists, comparisons, layers and concept maps.
+- The inside of a computer as a drawing, and in 3D on devices that can carry it: six parts, what each does and the sign it leaves when it fails. The learner is then given a sign and finds the part.
+- Questions that ask "why?", from sentences of the file that give a reason.
 - Practice that mixes concepts, exams on the server's clock, partial marks, and a review of which kind of mistake it was.
 - Reviews after 1, 4, 7, 14, 30 and 60 days, moved by memory and by the exam date, that also work offline and are counted once.
 - A plan that fits real hours, says what will not fit, and is rebuilt when a day is missed.

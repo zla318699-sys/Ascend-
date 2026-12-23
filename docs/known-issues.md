@@ -24,17 +24,20 @@ What is not finished, not proven, or needs the owner. Updated 2026-12-23.
 
 **The exam estimate** is a range from a model of the learner's own answers. It has not been compared with real exam results, because there are none yet.
 
-**Speed.** The first visit ever, on a simulated slow 4G and a processor four times slower, paints its largest element at about 2.6 s; the limit in the brief is 2.5 s. Every later visit, and every visit from the same computer, is well under it. Numbers in [performance](reports/performance.md).
+**Speed.** The very first visit, on a line held to slow 4G and a processor four times slower, paints its largest element at 2.4 to 2.55 s; the limit in the brief is 2.5 s, so it is met without room to spare. Later visits, and any visit from a computer, are well under it. No physical phone was measured. Numbers in [performance](reports/performance.md).
+
+**3D.** Seen and photographed with software drawing only, because this computer has no graphics card. Its frame rate on a real one is unknown. The drawing underneath always works.
 
 **One process** serves an institute's class of thirty opening the app in the same second with a 95th percentile of 1.5 s. Two processes bring it to 1.0 s (`ASCEND_WORKERS=2`, about 160 MB more).
 
 **Email.** ASCEND sends none. A forgotten password is recovered only with a recovery code.
 
+**Reminders** appear inside the app, or leave it through n8n. ASCEND does not send notifications to a closed phone.
+
 ## Accepted, with a date to look again
 
 - **Pillow 13.0.0, CVE-2026-137940.** A crash in `ImageMath` with a crafted 32-bit image. ASCEND does not call `ImageMath`, and there is no fixed release. CI names this one advisory and fails on any other. Look again when Pillow 13.0.1 appears.
-- **`UV_NATIVE_TLS`** prints a warning in some environments. It comes from the environment, not from the project.
 
 ## Design file
 
-The Figma file has the variables, the components, the phone screens and most desktop screens. The desktop versions of the library and of "your level" are in the app and not yet in Figma, and Code Connect is not set up.
+The Figma file has the variables, the components, twelve phone screens, five desktop screens and the flows. Other pages exist in the app only ([list](design/figma.md)). Code Connect is not set up: it needs a published library, which is part of Figma's paid plans.

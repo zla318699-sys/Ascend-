@@ -73,7 +73,7 @@ Before a change is offered: `uv run pytest`, `uv run mypy ascend` and `uv run ru
 - [Known issues and blockers](docs/known-issues.md): read this first
 - [Testing](docs/reports/testing.md), [performance](docs/reports/performance.md), [accessibility](docs/reports/accessibility.md) and [security](docs/reports/security.md): what was measured, how, and what was not
 - [Changes](CHANGELOG.md), [how it was built](IMPLEMENTATION-LOG.md), [which tools were really used](TOOLCHAIN_USAGE_LOG.md)
-- [The six rooms](docs/previews/README.md), [the API](docs/api/README.md), [the agents](docs/agents/educational/README.md)
+- [How it teaches](docs/learning.md), [the six rooms](docs/previews/README.md), [the design file](docs/design/figma.md), [the API](docs/api/README.md), [the agents](docs/agents/educational/README.md)
 
 ## Rules that stay
 

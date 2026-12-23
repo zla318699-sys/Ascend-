@@ -30,7 +30,7 @@ For people and coding agents who change this repository. Read [README](README.md
 - **Colour.** Only ADE tokens. A colour never carries meaning alone.
 - **Motion.** 110 to 240 ms for the interface, longer only to teach. Everything must also work when it is still.
 - **Honesty.** Show a range, not a false exact number. Say when something is a guess, when a page was read badly, and when the answer is not in the files.
-- **Models.** Rules first. A model's text is used only after the check in `ascend/agents/base.py`, and only from a free service the owner has named.
+- **Models.** Rules first. A model's text is used only after the source verifier has accepted it (`ascend/agents/roster.py`), and only from a free service the owner has named.
 - **Private data.** No real learner in a test. No uploaded file, key or backup in Git.
 
 ## Modules
