@@ -22,6 +22,8 @@ What is not finished, not proven, or needs the owner. Updated 2026-12-23.
 **Marking written answers**
 - On 28 answers used while tuning, the marks agreed with a person's on 28. On 15 of 18 answers never seen before (83%), and no wrong answer passed as fully right. The sample is small. The learner can claim a missed point, and a teacher's grade always wins.
 
+**Search by meaning** is off until `scripts/ascend meaning on`, because it keeps about 500 MB of memory. Its first hit was right for 15 of 18 questions. Egyptian Arabic is its weakest side, with 4 of 6.
+
 **The exam estimate** is a range from a model of the learner's own answers. It has not been compared with real exam results, because there are none yet.
 
 **Speed.** The very first visit, on a line held to slow 4G and a processor four times slower, paints its largest element at 2.38 to 2.55 s, 2.41 s in the middle of the last round. The limit in the brief is 2.5 s: met on most visits, without room to spare. Later visits, and any visit from a computer, are well under it. No physical phone was measured. Numbers in [performance](reports/performance.md).

@@ -72,6 +72,8 @@ Thirty people opening the app in the same second, five requests each: 95 in a hu
 
 On an empty Ubuntu 24.04: ASCEND 130 MB at rest and 141 MB after reading a scanned page, PostgreSQL about 76 MB. Reading a scan waits until 1.5 GB is free, and one file is read at a time.
 
+Search by meaning, when it is switched on, brings the server from 133 MB to 625 MB as soon as it is first used. The first question after a start takes about a second, the next ones 4 ms.
+
 ## 3D
 
 The plant and the computer are drawings first. The 3D file, 217 KB compressed, is fetched only on a device with a graphics card, four processors and 4 GB, without data saving. The scene paints when something changes and then rests: it uses nothing while it is looked at. Frame rate on a real graphics card was not measured, because this computer has none.

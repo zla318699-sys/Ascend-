@@ -13,7 +13,7 @@ Tests are named by file: `api/` is `apps/api/tests/api`, `unit/` is `apps/api/te
 | 2 Study environment | Quiet workspace, focus mode, timer, notes, interactive explanations and diagrams, recall | Done | `e2e/study`, `e2e/plan` (the timer survives closing the page), `api/test_learning` (notes belong to their writer) |
 | | 2D and 3D learning objects | Done | Five simulations, the computer as a drawing and in 3D: `e2e/study` (a fault is traced to its part). 3D was seen with software drawing only |
 | 3 Knowledge library | Subjects, PDF reader, guides, exams, solutions, OCR, sources, knowledge graph | Done | `api/test_library`, `unit/test_extract`, `e2e/library` |
-| | Semantic search | Done, off by default | Words and spelling always; meaning needs a 130 MB model once: `unit/test_semantic` |
+| | Semantic search | Done, off by default | Words and spelling always. `scripts/ascend meaning on` adds meaning, with a free model on the same computer: `api/test_library` for the way there, `unit/test_semantic` for the model |
 | | Google Drive | Partly | Built and tested against a stand-in. Needs the owner's Google key and the folders |
 | 4 Learning engine | Decomposition, adaptive explanation, visualisation, simulations, linking, mind maps, practice, feedback | Done | `unit/test_engine`, `unit/test_builder`, `api/test_learning` |
 | 5 Assessment | Bank, simulator, interleaving, adaptive difficulty, marking, partial credit, error analysis, readiness | Done | `api/test_assessment`, `unit/test_adaptive`, `unit/test_grading`, `e2e/exam` |

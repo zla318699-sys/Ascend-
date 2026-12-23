@@ -6,14 +6,18 @@ What is tested, how to run it, and what is not. All of it runs in CI on every pu
 
 | Suite | Result | Command |
 |---|---|---|
-| API and engines, Pytest with PostgreSQL 17 | 443 passed, 1 skipped | `cd apps/api && uv run pytest` |
+| API and engines, Pytest with PostgreSQL 17 | 450 passed, 1 skipped | `cd apps/api && uv run pytest` |
 | Web units, Vitest | 78 passed | `cd apps/web && npm test` |
 | Journeys on a phone (Pixel 7) and a desktop, Playwright | 65 passed on the phone, 59 on the desktop | `npm run e2e` |
 | Design tokens, Node | 9 passed | `cd packages/ade && node --test` |
 | Types | no error | `uv run mypy ascend`, `npm run typecheck` |
 | Style | no finding | `uv run ruff check .`, `npm run lint` |
 
-The one skipped test checks the optional meaning search. It downloads a 130 MB model, so it runs only when asked: `ASCEND_TEST_SEMANTIC=1`.
+The one skipped test asks the real model of the optional search by meaning. It needs a package and a 130 MB model, so it runs only when asked. On 2026-12-23 the first hit was right for 6 of 6 questions in Modern Standard Arabic, 5 of 6 in English and 4 of 6 in Egyptian Arabic. The way from an uploaded file to such a hit is in the suite, with a stand-in for the model.
+
+```bash
+cd apps/api && uv sync --extra semantic && ASCEND_TEST_SEMANTIC=1 uv run pytest tests/unit/test_semantic.py
+```
 
 Environment: Ubuntu 24.04, 4 processors, 16 GB, Python 3.13, Node 22, PostgreSQL 17.12 with pgvector 1.0.0, Chromium 143. Every person in a test is made up.
 
@@ -51,6 +55,7 @@ The sample is small and was written by the author of the rules. Real answers fro
 |---|---|
 | `scripts/install.sh` in an empty Ubuntu 24.04, as an ordinary user | Ready in 76 seconds. 130 MB of memory at rest, 141 MB after reading a scan |
 | `scripts/ascend` start, status and stop, with one process and with two | Works, and CI repeats it. The first version of the second case did not: see the [log](../../IMPLEMENTATION-LOG.md) |
+| Search by meaning with the real server and the real model | A file uploaded before it was switched on was ready 8.5 seconds after the start, the model's download included. A question in English found its Arabic page. The first try failed, and why is in the [log](../../IMPLEMENTATION-LOG.md) |
 | 11,988 odd requests to every address of the API, as two people | No server error, after two causes were found and fixed: see [security](security.md) |
 | Backup, a new database, restore, and the old one kept | Every table and file equal. A damaged backup was refused |
 | The three n8n workflows in n8n 2.50.19 | A file entered the library in 0.5 s and was read in 1.6 s; plan and diagnosis came back; the same file twice was kept once; with ASCEND off, four tries and then a failure that is kept |

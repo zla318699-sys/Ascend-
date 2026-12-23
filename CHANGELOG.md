@@ -32,6 +32,7 @@ The first working version. Before it, the repository held a brief and no code.
 ### Running it
 
 - `scripts/install.sh` and `scripts/ascend` for Ubuntu and WSL2: start, stop, status, logs, backup, restore, update, doctor.
+- `scripts/ascend meaning on` for search by meaning, with a free model on the same computer. Off by default, because of its memory.
 - A backup that is proven by restoring it, and a restore that keeps the previous database.
 - Three n8n workflows with signed, repeatable hooks. Optional.
 - An AI gateway that uses only free services the owner has named, with limits, checking and fallback. Optional, and never tried with a live model yet.
