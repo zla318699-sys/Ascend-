@@ -115,6 +115,13 @@ class RepairOut(ExplainOut):
     cause: CauseOut | None
 
 
+class Growth(BaseModel):
+    """What the last answer did to the concept's leaf."""
+
+    before: float
+    after: float
+
+
 class RephraseIn(BaseModel):
     style: Literal["simple", "example", "analogy", "steps"] = "simple"
 
@@ -127,6 +134,7 @@ class RephraseOut(BaseModel):
 
 
 class LinkStep(BaseModel):
+    segment_id: uuid.UUID
     concept: ConceptBrief
     other: ConceptBrief
     relation: Literal["prerequisite", "related", "contrasts", "part_of"]
@@ -164,6 +172,7 @@ class SessionOut(BaseModel):
     explain: ExplainOut | None = None
     question: QuestionOut | None = None
     feedback: FeedbackOut | None = None
+    growth: Growth | None = None
     repair: RepairOut | None = None
     link: LinkStep | None = None
     summary: SummaryOut | None = None

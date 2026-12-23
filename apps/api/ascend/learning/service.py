@@ -205,6 +205,7 @@ class Study:
         question = self.question
         if self.state.step != "recall" or question is None or action.answer is None:
             raise engine.Refused("answer")
+        before = self._mastery()
         attempt = assessment.record_answer(
             self.db, self.me.tenant_id, self.me.user_id, question, action.answer.given(), context="lesson",
             context_id=self.session.id, client_id=action.client_id, confidence=action.confidence,
@@ -212,13 +213,23 @@ class Study:
         )  # fmt: skip
         event = engine.Answered(attempt.score, "guess" in attempt.feedback["notes"], self._mark())
         self.state = engine.advance(self.state, event, self.parts)
-        self.session.state = {**self.session.state, "attempt": str(attempt.id)}
+        growth = {"before": before, "after": self._mastery()}
+        self.session.state = {**self.session.state, "attempt": str(attempt.id), "growth": growth}
+
+    def _mastery(self) -> float:
+        row = self.db.scalar(
+            select(Mastery).where(Mastery.user_id == self.me.user_id, Mastery.concept_id == self.segment.concept_id)
+        )
+        # An untouched concept is a bud, whatever the engine assumes in advance.
+        return round(Belief(row.alpha, row.beta).mean, 3) if row and row.answers else 0.0
 
     def _claim(self, action: s.ActionIn) -> None:
         attempt, question = self._last_attempt(), self.question
         if self.state.step != "feedback" or self.state.outcome != "again" or attempt is None or question is None:
             raise engine.Refused("claim")
         assessment.claim_points(self.db, attempt, question, action.claimed)
+        growth = {**self.session.state.get("growth", {"before": 0.0}), "after": self._mastery()}
+        self.session.state = {**self.session.state, "growth": growth}
         if attempt.score >= self._mark():
             self.state = replace(self.state, outcome="passed", failures=max(0, self.state.failures - 1))
 
@@ -338,6 +349,7 @@ class Study:
                 out.question = assessment.show(self.question, session.id)
                 out.feedback = assessment.feedback(self.db, attempt, self.question)
                 out.feedback.can_claim = out.feedback.can_claim and state.outcome == "again"
+                out.growth = s.Growth(**session.state["growth"]) if session.state.get("growth") else None
         elif step == "repair":
             out.repair = self._repair()
         elif step == "link":
@@ -379,7 +391,7 @@ class Study:
         own, other = self._brief(self.segment.concept_id), self._brief(found[0] if found else None)
         if not found or own is None or other is None:
             return None
-        return s.LinkStep(concept=own, other=other, relation=found[1])
+        return s.LinkStep(segment_id=self.segment.id, concept=own, other=other, relation=found[1])
 
     def _summary(self) -> s.SummaryOut:
         ids = [x.concept_id for x in self.segments]

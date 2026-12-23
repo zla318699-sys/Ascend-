@@ -29,7 +29,6 @@ from ..memory.schemas import Retention
 from ..memory.service import retention
 from ..notifications.models import Notification
 from ..planner import service as planner
-from ..planner.schemas import BlockOut
 from . import activity
 from . import schemas as s
 from .mastery import Belief, estimate_exam, level
@@ -381,7 +380,7 @@ def home(db: Session, me: Actor) -> s.HomeOut:
         select(func.count()).where(Card.user_id == me.user_id, Card.suspended.is_(False), Card.due_at <= utcnow())
     )
     return s.HomeOut(
-        today=plan.today, blocks=[BlockOut.model_validate(b.model_dump(by_alias=True)) for b in plan.days[0].blocks],
+        today=plan.today, blocks=plan.days[0].blocks,
         continue_lesson=_continue(db, me, opened) if opened else None, due=due or 0, week=plan.week,
         next_exam=plan.milestones[0] if plan.milestones else None, plant=plant,
         overview=s.Overview(mastered=counts["mastered"], growing=counts["growing"], weak=counts["weak"], new=counts["new"]),

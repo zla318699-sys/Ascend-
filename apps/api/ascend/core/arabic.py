@@ -140,6 +140,15 @@ def ratio(a: str, b: str) -> float:
     return 1.0 if longest == 0 else 1 - distance(a, b) / longest
 
 
+def alike(a: str, b: str, at_least: float) -> bool:
+    """`ratio(a, b) >= at_least`, without comparing texts whose lengths already rule it out."""
+    a, b = normalize(a), normalize(b)
+    longest, shortest = max(len(a), len(b)), min(len(a), len(b))
+    if longest and shortest / longest < at_least:
+        return False
+    return ratio(a, b) >= at_least
+
+
 def overlap(a: str, b: str) -> float:
     """Share of the meaningful words of `a` that also appear in `b`."""
     left, right = set(keywords(a)), set(keywords(b))

@@ -253,7 +253,7 @@ def _draw(
     return result
 
 
-def summary(db: Session, me: Actor) -> s.SummaryOut:
+def summary(db: Session, me: Actor) -> s.ReviewSummary:
     now = utcnow()
     cards = list(db.scalars(select(Card).where(Card.user_id == me.user_id, Card.suspended.is_(False))))
     today = now.date()
@@ -261,7 +261,7 @@ def summary(db: Session, me: Actor) -> s.SummaryOut:
     for card in cards:
         counts[max(today, card.due_at.date())] += 1
     remembered, reviews = retention(db, me.user_id)
-    return s.SummaryOut(
+    return s.ReviewSummary(
         due=sum(c.due_at <= now for c in cards), cards=len(cards),
         week=[s.DayCount(day=(d := today + timedelta(days=i)), count=counts[d]) for i in range(7)],
         retention=s.Retention(rate=round(remembered / reviews, 3), reviews=reviews) if reviews else None,

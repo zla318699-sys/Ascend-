@@ -111,8 +111,11 @@ def test_an_exam_with_gaps_points_to_what_past_exams_ask(student, subject, owner
 
 
 def test_home_brings_the_day_together(student, subject, studied):
-    student.post("/plan/rebuild")
+    day = student.get("/plan").json()["today"]
+    block = {"kind": "practice", "subject_id": subject["id"], "day": day, "start_minute": 0, "minutes": 15}
+    assert student.post("/plan/blocks", block).status_code == 201
     home = student.get("/home").json()
+    assert home["blocks"][0]["kind"] == "practice" and home["blocks"][0]["title"] == subject["title"]
     assert home["plant"]["subject"]["id"] == subject["id"]
     assert home["week"]["goal_minutes"] == 360
     assert home["recommendations"] and all(r["evidence"] is not None for r in home["recommendations"])

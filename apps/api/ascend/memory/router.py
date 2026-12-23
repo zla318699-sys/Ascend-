@@ -35,7 +35,7 @@ def send_reviews(data: s.ReviewBatch, me: Learner, db: Db) -> s.ReviewsOut:
 
 
 @router.get("/reviews/summary")
-def read_review_summary(me: Learner, db: Db) -> s.SummaryOut:
+def read_review_summary(me: Learner, db: Db) -> s.ReviewSummary:
     return service.summary(db, me)
 
 

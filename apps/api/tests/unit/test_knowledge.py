@@ -115,3 +115,8 @@ def test_near_duplicates_share_a_fingerprint(pages):
     other = " ".join(f"كلمة{i} مختلفة تمامًا عن الأصل" for i in range(200))
     assert hamming(fingerprint(text), fingerprint(text.replace("السويتش", "السويتش ", 3))) <= 6
     assert hamming(fingerprint(text), fingerprint(other)) > 12
+
+
+def test_a_heading_that_ran_into_its_sentence_does_not_double_the_name():
+    page = PageText(1, "المعالج المعالج هو الجزء الذي ينفذ التعليمات في الحاسب.", "ocr", 80.0)
+    assert [c.title for c in extract_concepts(chunk_pages("e" * 64, [page]))] == ["المعالج"]

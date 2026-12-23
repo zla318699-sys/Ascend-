@@ -98,6 +98,8 @@ def _acceptable(title: str) -> bool:
 
 
 def _clean_term(term: str) -> str:
+    # A heading that ran into its own sentence leaves the term twice: "CPU CPU is ...".
+    term = re.sub(r"(?<!\S)(\S.*?)(?:\s+\1)+(?!\S)", r"\1", term.strip())
     return re.sub(r"^(?:إن|ان|أما|اما|كذلك|أيضا|ايضا|يعتبر|يعد|تعد|تعتبر)\s+", "", term.strip())
 
 

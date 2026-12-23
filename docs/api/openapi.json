@@ -1931,6 +1931,25 @@
     "title": "DayCount",
     "type": "object"
    },
+   "DayMinutes": {
+    "properties": {
+     "day": {
+      "format": "date",
+      "title": "Day",
+      "type": "string"
+     },
+     "minutes": {
+      "title": "Minutes",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "day",
+     "minutes"
+    ],
+    "title": "DayMinutes",
+    "type": "object"
+   },
    "DayOut": {
     "properties": {
      "blocks": {
@@ -3121,6 +3140,25 @@
     "title": "GraphOut",
     "type": "object"
    },
+   "Growth": {
+    "description": "What the last answer did to the concept's leaf.",
+    "properties": {
+     "after": {
+      "title": "After",
+      "type": "number"
+     },
+     "before": {
+      "title": "Before",
+      "type": "number"
+     }
+    },
+    "required": [
+     "before",
+     "after"
+    ],
+    "title": "Growth",
+    "type": "object"
+   },
    "HitOut": {
     "properties": {
      "chunk_id": {
@@ -3859,9 +3897,15 @@
       ],
       "title": "Relation",
       "type": "string"
+     },
+     "segment_id": {
+      "format": "uuid",
+      "title": "Segment Id",
+      "type": "string"
      }
     },
     "required": [
+     "segment_id",
      "concept",
      "other",
      "relation"
@@ -6004,6 +6048,48 @@
     "title": "ReviewResult",
     "type": "object"
    },
+   "ReviewSummary": {
+    "properties": {
+     "cards": {
+      "title": "Cards",
+      "type": "integer"
+     },
+     "due": {
+      "title": "Due",
+      "type": "integer"
+     },
+     "factor": {
+      "title": "Factor",
+      "type": "number"
+     },
+     "retention": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Retention"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "week": {
+      "items": {
+       "$ref": "#/components/schemas/DayCount"
+      },
+      "title": "Week",
+      "type": "array"
+     }
+    },
+    "required": [
+     "due",
+     "cards",
+     "week",
+     "retention",
+     "factor"
+    ],
+    "title": "ReviewSummary",
+    "type": "object"
+   },
    "ReviewsOut": {
     "properties": {
      "results": {
@@ -6145,6 +6231,16 @@
        }
       ]
      },
+     "growth": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Growth"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
      "id": {
       "format": "uuid",
       "title": "Id",
@@ -6247,7 +6343,7 @@
      "summary": {
       "anyOf": [
        {
-        "$ref": "#/components/schemas/ascend__learning__schemas__SummaryOut"
+        "$ref": "#/components/schemas/SummaryOut"
        },
        {
         "type": "null"
@@ -6812,6 +6908,58 @@
     "title": "SubmissionOut",
     "type": "object"
    },
+   "SummaryOut": {
+    "properties": {
+     "answers": {
+      "title": "Answers",
+      "type": "integer"
+     },
+     "next_lesson": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/LessonOut"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "parked": {
+      "title": "Parked",
+      "type": "integer"
+     },
+     "passed": {
+      "title": "Passed",
+      "type": "integer"
+     },
+     "reviews": {
+      "items": {
+       "$ref": "#/components/schemas/ReviewDate"
+      },
+      "title": "Reviews",
+      "type": "array"
+     },
+     "right_first_time": {
+      "title": "Right First Time",
+      "type": "integer"
+     },
+     "seconds": {
+      "title": "Seconds",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "passed",
+     "parked",
+     "answers",
+     "right_first_time",
+     "seconds",
+     "reviews",
+     "next_lesson"
+    ],
+    "title": "SummaryOut",
+    "type": "object"
+   },
    "SwitchOrg": {
     "properties": {
      "org_id": {
@@ -7020,6 +7168,13 @@
    },
    "WeekOut": {
     "properties": {
+     "days": {
+      "items": {
+       "$ref": "#/components/schemas/DayMinutes"
+      },
+      "title": "Days",
+      "type": "array"
+     },
      "done_minutes": {
       "title": "Done Minutes",
       "type": "integer"
@@ -7031,103 +7186,10 @@
     },
     "required": [
      "goal_minutes",
-     "done_minutes"
+     "done_minutes",
+     "days"
     ],
     "title": "WeekOut",
-    "type": "object"
-   },
-   "ascend__learning__schemas__SummaryOut": {
-    "properties": {
-     "answers": {
-      "title": "Answers",
-      "type": "integer"
-     },
-     "next_lesson": {
-      "anyOf": [
-       {
-        "$ref": "#/components/schemas/LessonOut"
-       },
-       {
-        "type": "null"
-       }
-      ]
-     },
-     "parked": {
-      "title": "Parked",
-      "type": "integer"
-     },
-     "passed": {
-      "title": "Passed",
-      "type": "integer"
-     },
-     "reviews": {
-      "items": {
-       "$ref": "#/components/schemas/ReviewDate"
-      },
-      "title": "Reviews",
-      "type": "array"
-     },
-     "right_first_time": {
-      "title": "Right First Time",
-      "type": "integer"
-     },
-     "seconds": {
-      "title": "Seconds",
-      "type": "integer"
-     }
-    },
-    "required": [
-     "passed",
-     "parked",
-     "answers",
-     "right_first_time",
-     "seconds",
-     "reviews",
-     "next_lesson"
-    ],
-    "title": "SummaryOut",
-    "type": "object"
-   },
-   "ascend__memory__schemas__SummaryOut": {
-    "properties": {
-     "cards": {
-      "title": "Cards",
-      "type": "integer"
-     },
-     "due": {
-      "title": "Due",
-      "type": "integer"
-     },
-     "factor": {
-      "title": "Factor",
-      "type": "number"
-     },
-     "retention": {
-      "anyOf": [
-       {
-        "$ref": "#/components/schemas/Retention"
-       },
-       {
-        "type": "null"
-       }
-      ]
-     },
-     "week": {
-      "items": {
-       "$ref": "#/components/schemas/DayCount"
-      },
-      "title": "Week",
-      "type": "array"
-     }
-    },
-    "required": [
-     "due",
-     "cards",
-     "week",
-     "retention",
-     "factor"
-    ],
-    "title": "SummaryOut",
     "type": "object"
    }
   }
@@ -11523,7 +11585,7 @@
       "content": {
        "application/json": {
         "schema": {
-         "$ref": "#/components/schemas/ascend__memory__schemas__SummaryOut"
+         "$ref": "#/components/schemas/ReviewSummary"
         }
        }
       },

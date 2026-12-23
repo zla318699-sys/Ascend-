@@ -102,9 +102,16 @@ class UnscheduledOut(BaseModel):
     reason: Literal["no_time_before_due", "no_free_time", "day_full"]
 
 
+class DayMinutes(BaseModel):
+    day: date
+    minutes: int
+
+
 class WeekOut(BaseModel):
     goal_minutes: int
     done_minutes: int
+    # Seven days from the start of the learner's week.
+    days: list[DayMinutes]
 
 
 class PlanOut(BaseModel):

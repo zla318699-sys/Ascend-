@@ -2577,6 +2577,16 @@ export interface components {
              */
             day: string;
         };
+        /** DayMinutes */
+        DayMinutes: {
+            /**
+             * Day
+             * Format: date
+             */
+            day: string;
+            /** Minutes */
+            minutes: number;
+        };
         /** DayOut */
         DayOut: {
             /** Blocks */
@@ -3082,6 +3092,16 @@ export interface components {
             /** Nodes */
             nodes: components["schemas"]["ConceptOut"][];
         };
+        /**
+         * Growth
+         * @description What the last answer did to the concept's leaf.
+         */
+        Growth: {
+            /** After */
+            after: number;
+            /** Before */
+            before: number;
+        };
         /** HitOut */
         HitOut: {
             /**
@@ -3376,6 +3396,11 @@ export interface components {
              * @enum {string}
              */
             relation: "prerequisite" | "related" | "contrasts" | "part_of";
+            /**
+             * Segment Id
+             * Format: uuid
+             */
+            segment_id: string;
         };
         /** Login */
         Login: {
@@ -4259,6 +4284,18 @@ export interface components {
             /** Interval Days */
             interval_days: number;
         };
+        /** ReviewSummary */
+        ReviewSummary: {
+            /** Cards */
+            cards: number;
+            /** Due */
+            due: number;
+            /** Factor */
+            factor: number;
+            retention: components["schemas"]["Retention"] | null;
+            /** Week */
+            week: components["schemas"]["DayCount"][];
+        };
         /** ReviewsOut */
         ReviewsOut: {
             /** Results */
@@ -4315,6 +4352,7 @@ export interface components {
             can_park: boolean;
             explain?: components["schemas"]["ExplainOut"] | null;
             feedback?: components["schemas"]["FeedbackOut"] | null;
+            growth?: components["schemas"]["Growth"] | null;
             /**
              * Id
              * Format: uuid
@@ -4354,7 +4392,7 @@ export interface components {
              * Format: uuid
              */
             subject_id: string;
-            summary?: components["schemas"]["ascend__learning__schemas__SummaryOut"] | null;
+            summary?: components["schemas"]["SummaryOut"] | null;
             /** Track */
             track: components["schemas"]["Track"][];
             /** Version */
@@ -4570,6 +4608,22 @@ export interface components {
              */
             submitted_at: string;
         };
+        /** SummaryOut */
+        SummaryOut: {
+            /** Answers */
+            answers: number;
+            next_lesson: components["schemas"]["LessonOut"] | null;
+            /** Parked */
+            parked: number;
+            /** Passed */
+            passed: number;
+            /** Reviews */
+            reviews: components["schemas"]["ReviewDate"][];
+            /** Right First Time */
+            right_first_time: number;
+            /** Seconds */
+            seconds: number;
+        };
         /** SwitchOrg */
         SwitchOrg: {
             /**
@@ -4658,38 +4712,12 @@ export interface components {
         };
         /** WeekOut */
         WeekOut: {
+            /** Days */
+            days: components["schemas"]["DayMinutes"][];
             /** Done Minutes */
             done_minutes: number;
             /** Goal Minutes */
             goal_minutes: number;
-        };
-        /** SummaryOut */
-        ascend__learning__schemas__SummaryOut: {
-            /** Answers */
-            answers: number;
-            next_lesson: components["schemas"]["LessonOut"] | null;
-            /** Parked */
-            parked: number;
-            /** Passed */
-            passed: number;
-            /** Reviews */
-            reviews: components["schemas"]["ReviewDate"][];
-            /** Right First Time */
-            right_first_time: number;
-            /** Seconds */
-            seconds: number;
-        };
-        /** SummaryOut */
-        ascend__memory__schemas__SummaryOut: {
-            /** Cards */
-            cards: number;
-            /** Due */
-            due: number;
-            /** Factor */
-            factor: number;
-            retention: components["schemas"]["Retention"] | null;
-            /** Week */
-            week: components["schemas"]["DayCount"][];
         };
     };
     responses: never;
@@ -7992,7 +8020,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ascend__memory__schemas__SummaryOut"];
+                    "application/json": components["schemas"]["ReviewSummary"];
                 };
             };
             /** @description Client Error */

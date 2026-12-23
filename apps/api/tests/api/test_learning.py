@@ -76,6 +76,12 @@ def test_a_mix_up_names_the_other_concept(study, owner):
     raise AssertionError("no multiple choice question was asked")
 
 
+def test_a_right_answer_grows_the_leaf(study, owner):
+    study.act("ready")
+    now = study.act("answer", answer=study.right(owner)).json()
+    assert now["growth"]["before"] == 0 and now["growth"]["after"] > 0.5
+
+
 def test_i_do_not_know_is_an_honest_answer(study):
     study.act("ready")
     now = study.act("answer", answer={"text": "مش عارف"}).json()

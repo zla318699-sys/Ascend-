@@ -318,10 +318,14 @@ def describe_milestone(desk: Desk, m: Milestone) -> s.MilestoneOut:
 
 def week_progress(db: Session, me: Actor) -> s.WeekOut:
     preferences = me.preferences
-    now = local_now(preferences.timezone)
-    since = day_bounds(week_start(now.date(), preferences.locale), preferences.timezone)[0]
-    found = activity.spans(db, me.user_id, since, utcnow())
-    return s.WeekOut(goal_minutes=preferences.weekly_goal_minutes, done_minutes=activity.minutes(found))
+    first = week_start(local_now(preferences.timezone).date(), preferences.locale)
+    found = activity.spans(db, me.user_id, day_bounds(first, preferences.timezone)[0], utcnow())
+    by_day = activity.minutes_by_day(found, preferences.timezone)
+    days = [first + timedelta(days=i) for i in range(7)]
+    return s.WeekOut(
+        goal_minutes=preferences.weekly_goal_minutes, done_minutes=activity.minutes(found),
+        days=[s.DayMinutes(day=d, minutes=round(by_day.get(d, 0))) for d in days],
+    )  # fmt: skip
 
 
 # --- blocks -------------------------------------------------------------------------

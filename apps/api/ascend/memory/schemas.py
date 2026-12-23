@@ -116,7 +116,7 @@ class Retention(BaseModel):
     reviews: int
 
 
-class SummaryOut(BaseModel):
+class ReviewSummary(BaseModel):
     due: int
     cards: int
     week: list[DayCount]

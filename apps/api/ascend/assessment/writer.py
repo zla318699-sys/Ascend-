@@ -15,7 +15,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass, field
 from typing import Any, Protocol
 
-from ..core.arabic import digits, keywords, normalize, ratio, sentences
+from ..core.arabic import alike, digits, keywords, normalize, sentences
 from ..library.knowledge import definition_body, mentions
 from .grading import grade, parse_number
 
@@ -364,7 +364,7 @@ def verify(question: QuestionDraft, passages: Sequence[PassageLike]) -> list[str
     answer, kind = question.answer, question.kind
     if kind in ("choice", "order", "multi"):
         texts = [o["text"] for o in question.options]
-        if any(ratio(a, b) >= 0.9 for a, b in itertools.combinations(texts, 2)):
+        if any(alike(a, b, 0.9) for a, b in itertools.combinations(texts, 2)):
             problems.append("options_repeat")
         ids = [o["id"] for o in question.options]
         if len(set(ids)) != len(ids):
