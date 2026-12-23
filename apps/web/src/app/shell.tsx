@@ -1,4 +1,4 @@
-import { Ellipsis, LibraryBig, Settings, Sun, WifiOff, type LucideIcon } from 'lucide-react';
+import { BookOpen, CalendarDays, ClipboardCheck, Ellipsis, LibraryBig, RotateCcw, Settings, Sun, WifiOff, type LucideIcon } from 'lucide-react';
 import { Suspense, useState } from 'react';
 import { NavLink, Outlet, ScrollRestoration, useLocation } from 'react-router';
 import { useI18n, type Key } from '@/i18n';
@@ -13,7 +13,11 @@ interface Place { to: string; key: Key; icon: LucideIcon; needs?: string; tab?: 
 /** Order is the order of a study day. `tab` places also sit in the phone's bar. */
 export const PLACES: Place[] = [
   { to: '/', key: 'nav.today', icon: Sun, tab: true },
+  { to: '/study', key: 'nav.study', icon: BookOpen, tab: true, needs: 'learn' },
   { to: '/library', key: 'nav.library', icon: LibraryBig, tab: true, needs: 'library.read' },
+  { to: '/review', key: 'nav.review', icon: RotateCcw, tab: true, needs: 'learn' },
+  { to: '/exams', key: 'nav.exams', icon: ClipboardCheck, needs: 'learn' },
+  { to: '/plan', key: 'nav.plan', icon: CalendarDays, needs: 'learn' },
 ];
 
 const usePlaces = () => {

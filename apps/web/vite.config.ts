@@ -1,3 +1,5 @@
+import { createReadStream, readdirSync, readFileSync, statSync } from 'node:fs';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
@@ -21,11 +23,32 @@ const preloadFonts = (names: string[]): Plugin => ({
   },
 });
 
+/** Image decoders and fonts PDF.js loads by name. Served from our own origin instead of a CDN. */
+const pdfAssets = (): Plugin => {
+  const root = fileURLToPath(new URL('./node_modules/pdfjs-dist/', import.meta.url));
+  return {
+    name: 'ascend-pdf-assets',
+    configureServer: (server) => {
+      server.middlewares.use('/pdfjs/', (req, res, next) => {
+        const file = join(root, (req.url ?? '').split('?')[0]!);
+        if (!file.startsWith(root) || !statSync(file, { throwIfNoEntry: false })?.isFile()) return next();
+        createReadStream(file).pipe(res);
+      });
+    },
+    generateBundle() {
+      for (const folder of ['wasm', 'standard_fonts', 'cmaps']) {
+        for (const name of readdirSync(join(root, folder))) this.emitFile({ type: 'asset', fileName: `pdfjs/${folder}/${name}`, source: readFileSync(join(root, folder, name)) });
+      }
+    },
+  };
+};
+
 export default defineConfig({
   resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
   plugins: [
     react(),
     tailwindcss(),
+    pdfAssets(),
     preloadFonts(['el-messiri-arabic-600', 'vazirmatn-arabic-400']),
     VitePWA({
       strategies: 'injectManifest',
@@ -36,7 +59,7 @@ export default defineConfig({
       injectManifest: {
         // 3D, PDF and chart code is fetched when first used, then kept.
         globPatterns: ['**/*.{html,css,js,svg,woff2}', 'icons/icon-192.png'],
-        globIgnores: ['**/{scene,pdf,charts,graph}-*.js', '**/*latin-ext*', '**/*vietnamese*', '**/*cyrillic*'],
+        globIgnores: ['pdfjs/**', '**/{scene,pdf,charts,graph}-*.js', '**/*latin-ext*', '**/*vietnamese*', '**/*cyrillic*'],
         maximumFileSizeToCacheInBytes: 700_000,
       },
       manifest: {

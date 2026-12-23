@@ -3,7 +3,8 @@ import { useTheme } from '@/ade/theme';
 import { useI18n } from '@/i18n';
 import { layoutPlant, leafPath, MASTERED, RIM, stemPath, VESSELS, vesselPath, type Leaf, type PlantKind } from './geometry';
 
-export interface PlantConcept { id: string; title: string; mastery: number; risk: number }
+/** `mastery` shapes the leaf. `shown` is the number to write, when it differs. */
+export interface PlantConcept { id: string; title: string; mastery: number; risk: number; shown?: number }
 
 const deg = (rad: number) => Math.round((rad * 1800) / Math.PI) / 10;
 const at = (l: Leaf) => `translate(${l.x.toFixed(1)} ${l.y.toFixed(1)}) rotate(${deg(l.angle)})`;
@@ -102,7 +103,7 @@ export function PlantWindow({ subject, concepts, className, showList }: { subjec
               {concepts.map((c) => (
                 <li key={c.id} className="flex justify-between gap-3">
                   <bdi>{c.title}</bdi>
-                  <span>{percent(c.mastery)}{c.risk > 0.4 ? `، ${t('plant.due')}` : ''}</span>
+                  <span>{percent(c.shown ?? c.mastery)}{c.risk > 0.4 ? `، ${t('plant.due')}` : ''}</span>
                 </li>
               ))}
             </ul>

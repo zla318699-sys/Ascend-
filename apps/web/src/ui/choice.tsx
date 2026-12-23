@@ -65,7 +65,7 @@ export function Tabs({ label, items }: { label: string; items: { to: string; lab
     <nav aria-label={label} className="-mx-1 flex gap-1 overflow-x-auto px-1">
       {items.map((i) => (
         <NavLink key={i.to} to={i.to} end={i.end ?? false} replace preventScrollReset
-          className={({ isActive }) => cx('tap grid shrink-0 place-items-center border-b-2 px-3 no-underline transition-colors duration-(--motion-quick)', isActive ? 'border-primary font-semibold text-primary-text' : 'border-transparent text-muted hover:text-ink')}>
+          className={({ isActive }) => cx('tap grid shrink-0 place-items-center border-b-2 px-2 text-small no-underline sm:px-3 sm:text-body transition-colors duration-(--motion-quick)', isActive ? 'border-primary font-semibold text-primary-text' : 'border-transparent text-muted hover:text-ink')}>
           {i.label}
         </NavLink>
       ))}
