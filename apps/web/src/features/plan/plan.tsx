@@ -112,9 +112,10 @@ export function PlanPage() {
           <div className="grid content-start gap-6">
             <div role="tablist" aria-label={t('plan.title')} className="grid grid-cols-7 gap-1">
               {p.days.map((d) => (
-                <button key={d.day} type="button" role="tab" aria-selected={d.day === day.day} onClick={() => setChosen(d.day)} aria-label={`${date(noon(d.day))}، ${minutes(d.planned_minutes)}`}
+                <button key={d.day} type="button" role="tab" aria-selected={d.day === day.day} onClick={() => setChosen(d.day)}
                   className={cx('tap grid justify-items-center gap-1 rounded-control px-0.5 pt-2.5 pb-2 transition-colors duration-(--motion-quick)', d.day === day.day ? 'bg-primary text-on-primary' : 'hover:bg-sunken')}>
-                  <span className={cx('text-micro', d.day !== day.day && 'text-muted')}>{date(noon(d.day), { weekday: 'narrow' })}</span><strong>{date(noon(d.day), { day: 'numeric' })}</strong>
+                  <span className="sr-only">{date(noon(d.day))}، {minutes(d.planned_minutes)}</span>
+                  <span aria-hidden className={cx('text-micro', d.day !== day.day && 'text-muted')}>{date(noon(d.day), { weekday: 'narrow' })}</span><strong aria-hidden>{date(noon(d.day), { day: 'numeric' })}</strong>
                   <span aria-hidden className="flex h-6 items-end"><span className={cx('w-4 rounded-[3px]', d.day === day.day ? 'bg-accent' : 'bg-secondary')} style={{ height: `${Math.max(2, (d.planned_minutes / top) * 24)}px`, opacity: d.planned_minutes ? 1 : 0.4 }} /></span>
                 </button>
               ))}

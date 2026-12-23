@@ -9,6 +9,7 @@ import { Button, IconButton } from '@/ui/button';
 import { Dialog } from '@/ui/dialog';
 import { ErrorState, LoadingBlock, useToast } from '@/ui/feedback';
 import { InlineSelect } from '@/ui/field';
+import { freeTime } from './free-time';
 
 type Slot = Schemas['AvailabilityWindow'];
 /** Saturday first in Arabic. The numbers are the server's: Monday is 0. */
@@ -28,7 +29,7 @@ function Editor({ initial, onClose }: { initial: Slot[]; onClose: () => void }) 
   });
   const day = (weekday: number) => date(new Date(2026, 5, 1 + weekday), { weekday: 'long' });
   const edit = (id: number, patch: Partial<Slot>) => setSlots((list) => list.map((s) => (s.id === id ? { ...s, ...patch } : s)));
-  const add = (weekday: number) => { setSlots((list) => [...list, { id: nextId, weekday, start_minute: 1080, end_minute: 1200, kind: 'free', label: '' }]); setNextId((n) => n + 1); };
+  const add = (weekday: number) => { setSlots((list) => [...list, { id: nextId, weekday, ...freeTime(list.filter((s) => s.weekday === weekday)), kind: 'free', label: '' }]); setNextId((n) => n + 1); };
   const repeat = (weekday: number) => {
     const own = slots.filter((s) => s.weekday === weekday);
     setSlots(WEEK.en.flatMap((d) => own.map((s, i) => ({ ...s, weekday: d, id: nextId + d * 20 + i }))));

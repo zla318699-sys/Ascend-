@@ -1,0 +1,36 @@
+/** The tutor quotes what is written, admits what is not, and does not hand out an open question. */
+import { expect, test } from '@playwright/test';
+import { Person } from './helpers';
+
+test('an answer is quoted with its source, and an unknown question gets an honest no', async ({ browser, baseURL }) => {
+  const learner = await Person.create(browser, baseURL!);
+  await learner.post('/starters/switching');
+  const { page } = learner;
+  await page.goto('/ask');
+  const box = page.getByLabel('اسأل عن أي حاجة في موادك');
+  await box.fill('يعني إيه جدول MAC؟');
+  await box.press('Enter');
+  await expect(page.getByText('ده اللي مكتوب عندك:')).toBeVisible();
+  await expect(page.getByRole('log').locator('blockquote').first()).toContainText('MAC');
+  await expect(page).toHaveURL(/ask\/[0-9a-f-]{36}/);
+  await box.fill('مين كسب كاس العالم سنة ١٩٩٠؟');
+  await page.getByRole('button', { name: 'اسأل', exact: true }).click();
+  await expect(page.getByText('مش لاقي إجابة في ملفاتك', { exact: false })).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole('log').locator('article')).toHaveCount(2);
+});
+
+test('while a question is open, the tutor gives only the first thread', async ({ browser, baseURL }) => {
+  const learner = await Person.create(browser, baseURL!);
+  const subject = await learner.post<{ id: string }>('/starters/switching');
+  const [lesson] = await learner.get<{ id: string; concepts: { title: string }[] }[]>(`/subjects/${subject.id}/lessons`);
+  const s = await learner.post<{ id: string; version: number }>(`/lessons/${lesson!.id}/sessions`);
+  await learner.post(`/study-sessions/${s.id}/actions`, { client_id: `ready-${s.id}`, version: s.version, kind: 'ready' });
+  const { page } = learner;
+  await page.goto('/ask');
+  const box = page.getByLabel('اسأل عن أي حاجة في موادك');
+  await box.fill('يعني إيه السويتش؟');
+  await box.press('Enter');
+  await expect(page.getByText('عندك سؤال مفتوح عن ده', { exact: false })).toBeVisible();
+  await expect(page.getByRole('log').locator('blockquote')).toHaveCount(0);
+});

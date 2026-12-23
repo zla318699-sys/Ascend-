@@ -36,7 +36,16 @@ export const url = (path: string, query?: Query) => {
   return `/api/v1${path}${text ? `?${text}` : ''}`;
 };
 
-export async function request<T>(method: string, path: string, options: Options = {}): Promise<T> {
+let renewing: Promise<void> | null = null;
+/** A page that opened offline, or stayed open for days, holds no valid token. One request brings a new one for everybody waiting. */
+const renewCsrf = () => {
+  renewing ??= fetch(url('/auth/me'), { method: 'GET', credentials: 'same-origin' })
+    .then(async (r) => { if (r.ok) csrf = ((await r.json()) as { csrf_token: string }).csrf_token; }, () => undefined)
+    .finally(() => { renewing = null; });
+  return renewing;
+};
+
+export async function request<T>(method: string, path: string, options: Options = {}, again = false): Promise<T> {
   const headers: Record<string, string> = { Accept: 'application/json' };
   if (method !== 'GET') headers['X-CSRF-Token'] = csrf;
   if (options.body !== undefined) headers['Content-Type'] = 'application/json';
@@ -53,6 +62,12 @@ export async function request<T>(method: string, path: string, options: Options 
   if (response.ok) return (response.status === 204 ? undefined : await response.json()) as T;
   const fallback: Problem = { code: response.status >= 500 ? 'server' : 'http_error', title: response.statusText, status: response.status };
   const problem = await response.json().then((p: Problem) => ({ ...fallback, ...p }), () => fallback);
+  if (problem.code === 'csrf' && !again) {
+    // A refused token means nothing was done, so sending once more is safe.
+    const old = csrf;
+    await renewCsrf();
+    if (csrf !== old) return request<T>(method, path, options, true);
+  }
   throw new ApiError(problem);
 }
 

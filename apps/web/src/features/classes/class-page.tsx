@@ -48,13 +48,14 @@ function WorkTable({ room, onOpen }: { room: Room; onOpen: (w: Work) => void }) 
   const refresh = () => client.invalidateQueries({ queryKey: keys.classes });
   const publish = useMutation({ mutationFn: (id: string) => api.post(`/assignments/${id}/publish`), onSuccess: refresh });
   const remove = useMutation({ mutationFn: (id: string) => api.delete<void>(`/assignments/${id}`), onSuccess: refresh });
+  const handed = (w: Work) => t('classes.handedIn', { count: t('classes.ofTotal', { done: number(w.submitted), total: number(room.students.length) }) });
   return (
     <ul className="rule">
       {room.assignments.map((w) => (
         <li key={w.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
           <div className="min-w-0"><p className="flex flex-wrap items-center gap-2 font-semibold"><bdi>{w.title}</bdi>{w.status === 'draft' ? <Chip>{t('classes.draft')}</Chip> : null}</p><p className="text-small text-muted">{t(`classes.${w.kind}`)}، <DueText at={w.due_at} /></p></div>
           {w.status === 'draft' ? <span className="flex"><Button look="plain" busy={publish.isPending && publish.variables === w.id} onClick={() => publish.mutate(w.id)}>{t('classes.publish')}</Button><Button look="plain" busy={remove.isPending && remove.variables === w.id} aria-label={`${t('common.delete')}: ${w.title}`} onClick={() => remove.mutate(w.id)}>{t('common.delete')}</Button></span>
-            : <Button look="plain" aria-label={`${t('classes.submissions')}: ${w.title}`} onClick={() => onOpen(w)}>{t('classes.handedIn', { count: t('classes.ofTotal', { done: number(w.submitted), total: number(room.students.length) }) })}</Button>}
+            : <Button look="plain" aria-label={`${handed(w)}: ${w.title}`} onClick={() => onOpen(w)}>{handed(w)}</Button>}
         </li>
       ))}
     </ul>

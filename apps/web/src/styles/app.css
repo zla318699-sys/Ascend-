@@ -159,6 +159,8 @@
 .appear { animation: appear var(--motion-gentle) var(--ease-enter) backwards; }
 .breathe { animation: breathe 1.6s ease-in-out infinite; }
 
+/* A second choice during the cross-fade must still land. */
+::view-transition { pointer-events: none; }
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: var(--motion-calm); animation-timing-function: var(--ease-move); }
 
 @media (prefers-reduced-motion: reduce) {

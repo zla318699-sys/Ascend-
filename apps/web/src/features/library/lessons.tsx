@@ -55,7 +55,7 @@ export function Lessons() {
       {subject.origin === 'starter' ? <Notice tone="info">{t('library.startersHint')}</Notice> : null}
       <ul className="rule">
         {lessons.data.map((l) => (
-          <li key={l.id}><LessonRow lesson={l} />{manage ? <Button look="plain" className="-mt-4 mb-2 -ms-3 text-small font-normal" aria-label={`${t('library.editLesson')}: ${l.title}`} onClick={() => setEditing(l.id)}>{t('library.editLesson')}</Button> : null}</li>
+          <li key={l.id}><LessonRow lesson={l} level={2} />{manage ? <Button look="plain" className="-mt-4 mb-2 -ms-3 text-small font-normal" aria-label={`${t('library.editLesson')}: ${l.title}`} onClick={() => setEditing(l.id)}>{t('library.editLesson')}</Button> : null}</li>
         ))}
       </ul>
       {studied ? <LinkButton look="quiet" className="w-fit" to={practiceLink(subject.id)}>{t('study.practice')}</LinkButton> : null}

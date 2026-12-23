@@ -18,8 +18,8 @@ function Estimate({ data, own }: { data: Insights; own: boolean }) {
   const e = data.estimate;
   if (!e) return (
     <section className="grid justify-items-start gap-4 rounded-panel bg-sunken px-6 py-7 sm:px-8">
-      <h2 className="text-heading">{t('insights.estimate')}</h2>
-      <p className="measure text-muted">{t('insights.needMore', { count: data.answers_needed })}</p>
+      <h2 className="text-heading">{t(own ? 'insights.estimate' : 'insights.estimateOther')}</h2>
+      <p className="measure text-muted">{own ? t('insights.needMore', { count: data.answers_needed }) : t('insights.needMoreOther')}</p>
       {own ? <LinkButton look="quiet" to={practiceLink(data.subject.id)}>{t('study.practice')}</LinkButton> : null}
     </section>
   );

@@ -5,7 +5,7 @@ import { EmptyState } from '@/ui/feedback';
 
 export function NotFound() {
   const { t } = useI18n();
-  return <EmptyState title={t('errors.missing')} hint={t('errors.missingHint')} action={<LinkButton to="/">{t('errors.home')}</LinkButton>} />;
+  return <EmptyState level={1} title={t('errors.missing')} hint={t('errors.missingHint')} action={<LinkButton to="/">{t('errors.home')}</LinkButton>} />;
 }
 
 export function RouteError() {
@@ -14,7 +14,7 @@ export function RouteError() {
   if (isRouteErrorResponse(error) && error.status === 404) return <main className="grid min-h-dvh place-items-center"><NotFound /></main>;
   return (
     <main className="grid min-h-dvh place-items-center">
-      <EmptyState title={t('errors.page')} hint={t('errors.pageHint')} action={<Button onClick={() => location.reload()}>{t('common.retry')}</Button>} />
+      <EmptyState level={1} title={t('errors.page')} hint={t('errors.pageHint')} action={<Button onClick={() => location.reload()}>{t('common.retry')}</Button>} />
     </main>
   );
 }

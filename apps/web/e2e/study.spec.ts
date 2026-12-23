@@ -1,0 +1,109 @@
+/** The learning cycle: explain, stop, recall without the answer, mark, repair, link, and only then move on. */
+import { expect, test, type Page } from '@playwright/test';
+import { answerInPage, answerKey, finishWelcome, Person, register } from './helpers';
+
+interface Session { id: string; step: string; part: number; question: Parameters<typeof answerInPage>[1] | null; track: { title: string; result: string }[] }
+
+/** Follows the session through the responses the page itself receives. */
+function follow(page: Page) {
+  const state: { now: Session | null; raw: string } = { now: null, raw: '' };
+  page.on('response', async (r) => {
+    if (!/\/(sessions|study-sessions\/[^/]+(\/actions)?)$/.test(new URL(r.url()).pathname) || !r.ok()) return;
+    state.raw = await r.text();
+    state.now = JSON.parse(state.raw) as Session;
+  });
+  return state;
+}
+
+test('a new learner finishes the first lesson and gets review dates', async ({ page }) => {
+  test.setTimeout(90_000);
+  await register(page);
+  await finishWelcome(page, ['Switching']);
+  const session = follow(page);
+  await page.goto('/study');
+  await page.getByRole('button', { name: /ابدأ الدرس/ }).first().click();
+  await expect(page).toHaveURL(/study\/session/);
+
+  let missed = false;
+  for (let i = 0; i < 60 && session.now?.step !== 'summary'; i += 1) {
+    const step = session.now!.step;
+    const next = page.waitForResponse((r) => r.url().endsWith('/actions') && r.ok());
+    if (step === 'explain') {
+      await page.getByRole('button', { name: 'فهمت، اسألني' }).click();
+    } else if (step === 'recall') {
+      const { question, part, track } = session.now!;
+      // The explanation is gone, and so is the title, because the title can be the answer.
+      await expect(page.getByRole('button', { name: 'فهمت، اسألني' })).toHaveCount(0);
+      expect(track[part]!.title).toBe('');
+      const key = (await answerKey(question!.id))[question!.id]!;
+      if (key.text && question!.kind !== 'numeric') expect(session.raw).not.toContain(`"accept"`);
+      expect(session.raw).not.toMatch(/"(answer|solution|points|accept)":\s*[[{"]/);
+      if (!missed) {
+        missed = true;
+        await page.getByRole('button', { name: 'مش فاكر' }).click();
+      } else {
+        await answerInPage(page, question!, key);
+        await page.getByRole('radio', { name: 'متأكد', exact: true }).check({ force: true });
+        await page.getByRole('button', { name: 'سجّل إجابتك' }).click();
+      }
+    } else if (step === 'repair') {
+      await expect(page.getByText('نشرحها من زاوية تانية')).toBeVisible();
+      await page.getByRole('button', { name: 'تمام، اسألني تاني' }).click();
+    } else if (step === 'link') {
+      const field = page.getByLabel('اكتبها بجملة من عندك');
+      if (await field.isVisible()) await field.fill('كل واحد فيهم مبني على التاني.');
+      await page.getByRole('button', { name: 'كمّل', exact: true }).click();
+    } else {
+      await page.getByRole('button', { name: /^(كمّل|اشرحهالي تاني|جرّب سؤال تاني عليها)$/ }).click();
+    }
+    await next;
+    await page.waitForTimeout(60);
+  }
+  await expect(page.getByRole('heading', { name: 'خلصت الدرس' })).toBeVisible();
+  await expect(page.getByText('مواعيد المراجعة')).toBeVisible();
+  expect(missed).toBe(true);
+
+  await page.goto('/insights');
+  await expect(page.getByRole('heading', { name: 'مستواك' })).toBeVisible();
+  await expect(page.getByText('لو دخلت الامتحان النهارده')).toBeVisible();
+});
+
+test('leaving keeps the place, on this device and on another', async ({ browser, baseURL }) => {
+  const learner = await Person.create(browser, baseURL!);
+  const subject = await learner.post<{ id: string }>('/starters/databases');
+  const lessons = await learner.get<{ id: string }[]>(`/subjects/${subject.id}/lessons`);
+  const { page } = learner;
+  await page.goto('/study');
+  await page.getByRole('button', { name: /ابدأ الدرس/ }).first().click();
+  await page.getByRole('button', { name: 'فهمت، اسألني' }).click();
+  await expect(page.getByRole('button', { name: 'سجّل إجابتك' })).toBeVisible();
+  const other = await learner.post<Session>(`/lessons/${lessons[0]!.id}/sessions`);
+  expect(other.step).toBe('recall');
+  await page.reload();
+  await expect(page.getByRole('button', { name: 'سجّل إجابتك' })).toBeVisible();
+  // The address of a later step does not open it.
+  await page.goto('/study');
+  await expect(page.getByRole('button', { name: /كمّل الدرس/ }).first()).toBeVisible();
+});
+
+test('a lesson works from the keyboard alone', async ({ browser, baseURL }) => {
+  const learner = await Person.create(browser, baseURL!);
+  await learner.post('/starters/switching');
+  const { page } = learner;
+  await page.goto('/study');
+  await page.getByRole('button', { name: /ابدأ الدرس/ }).first().focus();
+  await page.keyboard.press('Enter');
+  const ready = page.getByRole('button', { name: 'فهمت، اسألني' });
+  await expect(ready).toBeVisible();
+  await page.waitForTimeout(150);
+  for (let i = 0; i < 25 && !(await ready.evaluate((n) => n === document.activeElement)); i += 1) await page.keyboard.press('Tab');
+  await expect(ready).toBeFocused();
+  await page.keyboard.press('Enter');
+  const forget = page.getByRole('button', { name: 'مش فاكر' });
+  await expect(forget).toBeVisible();
+  await page.waitForTimeout(150);
+  for (let i = 0; i < 25 && !(await forget.evaluate((n) => n === document.activeElement)); i += 1) await page.keyboard.press('Tab');
+  await expect(forget).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('heading', { name: 'ولا يهمك، هنشرحها تاني' })).toBeVisible();
+});

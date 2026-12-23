@@ -8,7 +8,8 @@ import { Pieces, type Piece } from '@/ui/progress';
 type Lesson = Schemas['LessonOut'];
 
 /** One lesson and the single thing to do with it next. */
-export function LessonRow({ lesson }: { lesson: Lesson }) {
+export function LessonRow({ lesson, level = 3 }: { lesson: Lesson; level?: 2 | 3 }) {
+  const Heading = `h${level}` as 'h3';
   const { t, minutes, number } = useI18n();
   const start = useStartLesson();
   const total = lesson.concepts.length;
@@ -19,7 +20,7 @@ export function LessonRow({ lesson }: { lesson: Lesson }) {
   return (
     <div className="grid gap-3 py-5 sm:grid-cols-[1fr_auto] sm:items-center">
       <div className="grid min-w-0 gap-1.5">
-        <h3 className="font-title text-lead"><bdi>{lesson.title}</bdi></h3>
+        <Heading className="font-title text-lead"><bdi>{lesson.title}</bdi></Heading>
         <p className="text-small text-muted">
           {t('study.concepts', { count: total })}، {t('study.about', { time: minutes(lesson.minutes) })}
           {lesson.exam_hits > 0 ? `، ${t('study.inExams', { count: lesson.exam_hits })}` : ''}

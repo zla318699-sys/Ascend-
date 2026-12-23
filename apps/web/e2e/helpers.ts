@@ -1,8 +1,13 @@
+import { execFile } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
-import { expect, type Page } from '@playwright/test';
+import { fileURLToPath } from 'node:url';
+import { promisify } from 'node:util';
+import { expect, type APIResponse, type Browser, type Page } from '@playwright/test';
 
 export const PASSWORD = 'olive-branch-27';
 export const newEmail = () => `e2e-${randomUUID().slice(0, 12)}@example.com`;
+export const API_DIR = fileURLToPath(new URL('../../api/', import.meta.url));
+export const fixture = (name: string) => `${API_DIR}tests/fixtures/${name}`;
 
 /** Creates a fictional account through the real form. */
 export async function register(page: Page, email = newEmail(), kind: 'طالب' | 'مدرّس' | 'معهد' = 'طالب') {
@@ -17,10 +22,11 @@ export async function register(page: Page, email = newEmail(), kind: 'طالب' 
   return email;
 }
 
-export async function finishWelcome(page: Page) {
+export async function finishWelcome(page: Page, starters: string[] = []) {
   await page.getByRole('button', { name: 'كمّل' }).click();
   await page.getByRole('button', { name: 'كمّل' }).click();
-  await page.getByRole('button', { name: 'عدّي دلوقتي' }).click();
+  for (const name of starters) await page.getByRole('checkbox', { name }).check({ force: true });
+  await page.getByRole('button', { name: starters.length > 0 ? 'ابدأ' : 'عدّي دلوقتي' }).click();
   await expect(page.getByRole('heading', { level: 1 })).toContainText('الخير يا زين');
 }
 
@@ -41,3 +47,66 @@ export const serviceWorkerReady = (page: Page) =>
     if (!navigator.serviceWorker.controller) await new Promise((done) => navigator.serviceWorker.addEventListener('controllerchange', done, { once: true }));
     return registration.active?.state;
   });
+
+type Json = Record<string, unknown>;
+/** The same person through the API, for preparing what a test is not about. */
+export class Person {
+  private constructor(readonly page: Page, readonly email: string, public me: Json) {}
+
+  static async create(browser: Browser, baseURL: string, options: { kind?: 'student' | 'teacher' | 'institute'; name?: string; welcomed?: boolean; still?: boolean } = {}) {
+    const context = await browser.newContext({ baseURL, ...(options.still ? { reducedMotion: 'reduce' as const } : {}) });
+    const email = newEmail();
+    const r = await context.request.post('/api/v1/auth/register', {
+      headers: { Origin: baseURL },
+      data: { email, password: PASSWORD, display_name: options.name ?? 'زين تجربة', account_type: options.kind ?? 'student', ...(options.kind && options.kind !== 'student' ? { organization_name: 'معهد تجريبي' } : {}) },
+    });
+    expect(r.ok(), await r.text()).toBe(true);
+    const person = new Person(await context.newPage(), email, (await r.json()) as Json);
+    if (options.welcomed !== false) await person.patch('/me', { onboarded: true });
+    return person;
+  }
+
+  private async read<T>(response: APIResponse): Promise<T> {
+    expect(response.ok(), `${response.url()} ${response.status()} ${await response.text()}`).toBe(true);
+    return (response.status() === 204 ? undefined : await response.json()) as T;
+  }
+  private get headers() { return { Origin: new URL(this.origin).origin, 'X-CSRF-Token': String(this.me.csrf_token) }; }
+  private get origin() { return (this.page.context() as unknown as { _options: { baseURL: string } })._options.baseURL; }
+  async get<T = Json>(path: string) { return this.read<T>(await this.page.request.get(`/api/v1${path}`)); }
+  async post<T = Json>(path: string, data: unknown = {}) { return this.read<T>(await this.page.request.post(`/api/v1${path}`, { headers: this.headers, data: data as Json })); }
+  async put<T = Json>(path: string, data: unknown) { return this.read<T>(await this.page.request.put(`/api/v1${path}`, { headers: this.headers, data: data as Json })); }
+  async patch<T = Json>(path: string, data: unknown) { return this.read<T>(await this.page.request.patch(`/api/v1${path}`, { headers: this.headers, data: data as Json })); }
+  /** What the server says when it refuses. */
+  async refused(path: string) { return (await this.page.request.get(`/api/v1${path}`)).status(); }
+}
+
+interface Question { id: string; kind: string; stem: string; options: { id: string; text: string }[] }
+export type Key = { option?: string; options?: string[]; value?: boolean; text?: string; order?: string[] };
+
+/** The right answers, read behind the API, which never sends them early. */
+export async function answerKey(...ids: string[]): Promise<Record<string, Key>> {
+  const { stdout } = await promisify(execFile)(`${API_DIR}.venv/bin/python`, ['tests/support/answer_key.py', ...ids], { cwd: API_DIR });
+  return JSON.parse(stdout) as Record<string, Key>;
+}
+
+/** Answers with the real controls, the way a learner does. */
+export async function answerInPage(page: Page, question: Question, key: Key) {
+  const text = (id: string) => question.options.find((o) => o.id === id)!.text;
+  switch (question.kind) {
+    case 'choice': await page.getByRole('radio', { name: text(key.option!), exact: true }).check({ force: true }); break;
+    case 'multi': for (const id of key.options!) await page.getByRole('checkbox', { name: text(id), exact: true }).check({ force: true }); break;
+    case 'boolean': await page.getByRole('radio', { name: key.value ? 'أيوه' : 'لأ', exact: true }).check({ force: true }); break;
+    case 'numeric': await page.getByLabel('الرقم').fill(key.text!); break;
+    case 'order': {
+      const now = question.options.map((o) => o.id);
+      for (const [target, id] of key.order!.entries()) {
+        for (let at = now.indexOf(id); at > target; at -= 1) {
+          await page.getByRole('button', { name: `قدّم ${text(id)}`, exact: true }).click();
+          [now[at - 1], now[at]] = [now[at]!, now[at - 1]!];
+        }
+      }
+      break;
+    }
+    default: await page.getByLabel('إجابتك').fill(key.text!);
+  }
+}

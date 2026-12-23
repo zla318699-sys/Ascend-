@@ -121,18 +121,22 @@ export function Review() {
   const [done, setDone] = useState<ReadonlySet<string>>(new Set());
   const [ahead, setAhead] = useState(false);
   const [waiting, setWaiting] = useState(0);
+  const [attempt, setAttempt] = useState(0);
   const [writing, setWriting] = useState(false);
   const queue = useQuery({ queryKey: keys.reviews, queryFn: loadQueue, networkMode: 'always', staleTime: 0 });
 
   useEffect(() => {
     if (!online) return;
+    let retry: ReturnType<typeof setTimeout> | undefined;
     void outbox.waiting().then(async (n) => {
       if (n === 0) return;
       const result = await outbox.flush();
       setWaiting(result.waiting);
+      if (!result.sent) retry = setTimeout(() => setAttempt((n) => n + 1), 15_000);
       if (result.sent) { toast(t('review.synced')); refreshProgress(client); }
     }).catch((error: unknown) => toast(say(error), 'error'));
-  }, [online, client, toast, t, say]);
+    return () => clearTimeout(retry);
+  }, [online, attempt, client, toast, t, say]);
 
   const now = new Date();
   const cards = queue.data?.cards ?? [];

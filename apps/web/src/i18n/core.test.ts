@@ -1,3 +1,4 @@
+import codes from '../../../../docs/api/error-codes.json' with { type: 'json' };
 import { ar } from './ar.ts';
 import { makeFormatter, translate, type Tree } from './core.ts';
 import { en } from './en.ts';
@@ -18,6 +19,11 @@ describe('translations', () => {
     const names = (key: string, tree: unknown) =>
       [...new Set([...translate(tree as Tree, key, { count: 5 }, arabic).matchAll(/\{(\w+)\}/g)].map((m) => m[1]))].sort();
     for (const key of flatten(ar as unknown as Tree)) expect(names(key, en), key).toEqual(names(key, ar));
+  });
+
+  it('has words for every error the server can answer with', () => {
+    expect(codes.length).toBeGreaterThan(30);
+    expect(codes.filter((code) => !(code in ar.errors))).toEqual([]);
   });
 
   it('follows Arabic plural rules', () => {

@@ -23,5 +23,6 @@ describe('concept map layout', () => {
   it('keeps levels short by wrapping what stands alone', () => {
     const nodes = Array.from({ length: 20 }, (_, i) => node(`n${i}`, i));
     expect(Math.max(...[...layoutGraph(nodes, []).values()].map((p) => p.row))).toBeLessThanOrEqual(6);
+    expect(Math.max(...[...layoutGraph(nodes, [], 2).values()].map((p) => p.row))).toBe(1);
   });
 });

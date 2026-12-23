@@ -29,7 +29,7 @@ function CreateExam({ open, onClose, subject }: { open: boolean; onClose: () => 
   const chosen = subjectId || subjects.data?.[0]?.id || '';
   const make = useMutation({
     mutationFn: () => api.post<Exam>('/exams', { subject_id: chosen, title: title.trim(), minutes, count, focus }),
-    onSuccess: (exam) => { if (exam.questions < exam.requested) toast(t('exam.fewer', { count: exam.questions }), 'info'); void client.invalidateQueries({ queryKey: keys.exams }); onClose(); },
+    onSuccess: (exam) => { if (exam.questions < exam.requested) toast(t('exam.fewer', { questions: t('exam.questions', { count: exam.questions }) }), 'info'); void client.invalidateQueries({ queryKey: keys.exams }); onClose(); },
   });
   const small = make.error instanceof ApiError && make.error.code === 'bank_too_small';
   return (

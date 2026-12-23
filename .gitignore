@@ -23,3 +23,5 @@ apps/web/playwright-report/
 *secret*.json
 *.pem
 *.key
+backups/
+.env.before-*

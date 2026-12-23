@@ -22,7 +22,8 @@ export function Notice({ tone = 'info', children, action, live }: { tone?: Tone;
     <div role={live ? (tone === 'error' ? 'alert' : 'status') : undefined} className={cx('flex items-start gap-2.5 rounded-control px-4 py-3 text-small', soft[tone])}>
       <Icon size={20} aria-hidden className="mt-0.5 shrink-0" />
       <div className="min-w-0 flex-1">{children}</div>
-      {action}
+      {/* An action on a tinted notice takes the notice's own ink, which is tested on that tint. */}
+      {action ? <span className="-my-1.5 shrink-0 [&_a]:text-current [&_button]:text-current">{action}</span> : null}
     </div>
   );
 }
@@ -54,11 +55,12 @@ export function ErrorState({ error, onRetry }: { error: unknown; onRetry?: () =>
   return <Notice tone="error" live action={onRetry ? <Button look="plain" onClick={onRetry}>{t('common.retry')}</Button> : null}>{text(error)}</Notice>;
 }
 
-export function EmptyState({ title, hint, action, art }: { title: string; hint?: ReactNode; action?: ReactNode; art?: ReactNode }) {
+export function EmptyState({ title, hint, action, art, level = 2 }: { title: string; hint?: ReactNode; action?: ReactNode; art?: ReactNode; level?: 1 | 2 }) {
+  const Heading = `h${level}` as 'h1';
   return (
     <div className="grid justify-items-center gap-3 px-4 py-10 text-center">
       {art}
-      <h2 className="text-heading">{title}</h2>
+      <Heading className="text-heading">{title}</Heading>
       {hint ? <p className="measure text-muted">{hint}</p> : null}
       {action ? <div className="mt-2">{action}</div> : null}
     </div>

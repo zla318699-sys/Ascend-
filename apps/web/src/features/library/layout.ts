@@ -4,7 +4,7 @@ export interface Spot { level: number; row: number }
 const TALLEST = 7;
 
 /** Concepts in columns: each one stands after what it needs. Same input, same map. */
-export function layoutGraph(nodes: Node[], links: Link[]): Map<string, Spot> {
+export function layoutGraph(nodes: Node[], links: Link[], tallest = TALLEST): Map<string, Spot> {
   const known = new Set(nodes.map((n) => n.id));
   const needs = links.filter((l) => l.relation === 'prerequisite' && known.has(l.from_id) && known.has(l.to_id));
   const level = new Map(nodes.map((n) => [n.id, 0]));
@@ -26,8 +26,8 @@ export function layoutGraph(nodes: Node[], links: Link[]): Map<string, Spot> {
   let shift = 0;
   for (const at of [...columns.keys()].sort((a, b) => a - b)) {
     const column = columns.get(at)!;
-    column.forEach((n, i) => spots.set(n.id, { level: shift + Math.floor(i / TALLEST), row: i % TALLEST }));
-    shift += Math.ceil(column.length / TALLEST);
+    column.forEach((n, i) => spots.set(n.id, { level: shift + Math.floor(i / tallest), row: i % tallest }));
+    shift += Math.ceil(column.length / tallest);
   }
   return spots;
 }
