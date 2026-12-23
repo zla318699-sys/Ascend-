@@ -1,6 +1,921 @@
 {
  "components": {
   "schemas": {
+   "ActionIn": {
+    "description": "One step by the learner. `client_id` makes a retry safe, `version` detects an old screen.",
+    "properties": {
+     "answer": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/AnswerIn"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "claimed": {
+      "items": {
+       "maxLength": 20,
+       "type": "string"
+      },
+      "maxItems": 12,
+      "title": "Claimed",
+      "type": "array"
+     },
+     "client_id": {
+      "maxLength": 64,
+      "minLength": 6,
+      "pattern": "^[\\w.:-]+$",
+      "title": "Client Id",
+      "type": "string"
+     },
+     "confidence": {
+      "anyOf": [
+       {
+        "maximum": 3.0,
+        "minimum": 1.0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Confidence"
+     },
+     "kind": {
+      "enum": [
+       "ready",
+       "reread",
+       "answer",
+       "claim",
+       "continue",
+       "park"
+      ],
+      "title": "Kind",
+      "type": "string"
+     },
+     "response_ms": {
+      "anyOf": [
+       {
+        "maximum": 86400000.0,
+        "minimum": 0.0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Response Ms"
+     },
+     "version": {
+      "minimum": 1.0,
+      "title": "Version",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "client_id",
+     "version",
+     "kind"
+    ],
+    "title": "ActionIn",
+    "type": "object"
+   },
+   "AiStatus": {
+    "description": "Whether a language model may be used, and whose.",
+    "properties": {
+     "available": {
+      "title": "Available",
+      "type": "boolean"
+     },
+     "providers": {
+      "items": {
+       "$ref": "#/components/schemas/ProviderOut"
+      },
+      "title": "Providers",
+      "type": "array"
+     }
+    },
+    "required": [
+     "available",
+     "providers"
+    ],
+    "title": "AiStatus",
+    "type": "object"
+   },
+   "AnswerIn": {
+    "description": "Whichever field the question kind needs. An empty answer means \"I do not know\".",
+    "properties": {
+     "option": {
+      "anyOf": [
+       {
+        "maxLength": 40,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Option"
+     },
+     "options": {
+      "anyOf": [
+       {
+        "items": {
+         "maxLength": 40,
+         "type": "string"
+        },
+        "maxItems": 12,
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Options"
+     },
+     "order": {
+      "anyOf": [
+       {
+        "items": {
+         "maxLength": 40,
+         "type": "string"
+        },
+        "maxItems": 12,
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Order"
+     },
+     "text": {
+      "anyOf": [
+       {
+        "maxLength": 6000,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Text"
+     },
+     "value": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Value"
+     }
+    },
+    "title": "AnswerIn",
+    "type": "object"
+   },
+   "AssignmentIn": {
+    "properties": {
+     "due_at": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Due At"
+     },
+     "exam_id": {
+      "anyOf": [
+       {
+        "format": "uuid",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Exam Id"
+     },
+     "instructions": {
+      "default": "",
+      "maxLength": 4000,
+      "title": "Instructions",
+      "type": "string"
+     },
+     "kind": {
+      "enum": [
+       "lesson",
+       "exam"
+      ],
+      "title": "Kind",
+      "type": "string"
+     },
+     "lesson_id": {
+      "anyOf": [
+       {
+        "format": "uuid",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Lesson Id"
+     },
+     "title": {
+      "maxLength": 160,
+      "minLength": 1,
+      "title": "Title",
+      "type": "string"
+     }
+    },
+    "required": [
+     "title",
+     "kind"
+    ],
+    "title": "AssignmentIn",
+    "type": "object"
+   },
+   "AssignmentOut": {
+    "properties": {
+     "class_id": {
+      "format": "uuid",
+      "title": "Class Id",
+      "type": "string"
+     },
+     "class_name": {
+      "title": "Class Name",
+      "type": "string"
+     },
+     "due_at": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Due At"
+     },
+     "exam_id": {
+      "anyOf": [
+       {
+        "format": "uuid",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Exam Id"
+     },
+     "id": {
+      "format": "uuid",
+      "title": "Id",
+      "type": "string"
+     },
+     "instructions": {
+      "title": "Instructions",
+      "type": "string"
+     },
+     "kind": {
+      "enum": [
+       "lesson",
+       "exam"
+      ],
+      "title": "Kind",
+      "type": "string"
+     },
+     "lesson_id": {
+      "anyOf": [
+       {
+        "format": "uuid",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Lesson Id"
+     },
+     "mine": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/SubmissionBrief"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "status": {
+      "enum": [
+       "draft",
+       "published"
+      ],
+      "title": "Status",
+      "type": "string"
+     },
+     "submitted": {
+      "title": "Submitted",
+      "type": "integer"
+     },
+     "title": {
+      "title": "Title",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "class_id",
+     "class_name",
+     "title",
+     "instructions",
+     "kind",
+     "lesson_id",
+     "exam_id",
+     "due_at",
+     "status",
+     "submitted",
+     "mine"
+    ],
+    "title": "AssignmentOut",
+    "type": "object"
+   },
+   "AssignmentPatch": {
+    "properties": {
+     "due_at": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Due At"
+     },
+     "instructions": {
+      "anyOf": [
+       {
+        "maxLength": 4000,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Instructions"
+     },
+     "title": {
+      "anyOf": [
+       {
+        "maxLength": 160,
+        "minLength": 1,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Title"
+     }
+    },
+    "title": "AssignmentPatch",
+    "type": "object"
+   },
+   "AuditOut": {
+    "properties": {
+     "action": {
+      "title": "Action",
+      "type": "string"
+     },
+     "actor": {
+      "title": "Actor",
+      "type": "string"
+     },
+     "created_at": {
+      "format": "date-time",
+      "title": "Created At",
+      "type": "string"
+     },
+     "details": {
+      "additionalProperties": true,
+      "title": "Details",
+      "type": "object"
+     },
+     "target": {
+      "title": "Target",
+      "type": "string"
+     }
+    },
+    "required": [
+     "action",
+     "actor",
+     "target",
+     "details",
+     "created_at"
+    ],
+    "title": "AuditOut",
+    "type": "object"
+   },
+   "AutomationOut": {
+    "properties": {
+     "configured": {
+      "title": "Configured",
+      "type": "boolean"
+     },
+     "connected": {
+      "title": "Connected",
+      "type": "boolean"
+     },
+     "consented_at": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Consented At"
+     },
+     "events": {
+      "items": {
+       "$ref": "#/components/schemas/EventOut"
+      },
+      "title": "Events",
+      "type": "array"
+     }
+    },
+    "required": [
+     "configured",
+     "connected",
+     "consented_at",
+     "events"
+    ],
+    "title": "AutomationOut",
+    "type": "object"
+   },
+   "AvailabilityIn": {
+    "properties": {
+     "windows": {
+      "items": {
+       "$ref": "#/components/schemas/AvailabilityWindow"
+      },
+      "maxItems": 100,
+      "title": "Windows",
+      "type": "array"
+     }
+    },
+    "required": [
+     "windows"
+    ],
+    "title": "AvailabilityIn",
+    "type": "object"
+   },
+   "AvailabilityOut": {
+    "properties": {
+     "is_default": {
+      "title": "Is Default",
+      "type": "boolean"
+     },
+     "windows": {
+      "items": {
+       "$ref": "#/components/schemas/AvailabilityWindow"
+      },
+      "maxItems": 100,
+      "title": "Windows",
+      "type": "array"
+     }
+    },
+    "required": [
+     "windows",
+     "is_default"
+    ],
+    "title": "AvailabilityOut",
+    "type": "object"
+   },
+   "AvailabilityWindow": {
+    "properties": {
+     "end_minute": {
+      "maximum": 1440.0,
+      "minimum": 0.0,
+      "title": "End Minute",
+      "type": "integer"
+     },
+     "kind": {
+      "default": "free",
+      "enum": [
+       "free",
+       "busy"
+      ],
+      "title": "Kind",
+      "type": "string"
+     },
+     "label": {
+      "default": "",
+      "maxLength": 60,
+      "title": "Label",
+      "type": "string"
+     },
+     "start_minute": {
+      "maximum": 1440.0,
+      "minimum": 0.0,
+      "title": "Start Minute",
+      "type": "integer"
+     },
+     "weekday": {
+      "maximum": 6.0,
+      "minimum": 0.0,
+      "title": "Weekday",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "weekday",
+     "start_minute",
+     "end_minute"
+    ],
+    "title": "AvailabilityWindow",
+    "type": "object"
+   },
+   "BankPage": {
+    "properties": {
+     "items": {
+      "items": {
+       "$ref": "#/components/schemas/BankQuestion"
+      },
+      "title": "Items",
+      "type": "array"
+     },
+     "total": {
+      "title": "Total",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "total",
+     "items"
+    ],
+    "title": "BankPage",
+    "type": "object"
+   },
+   "BankQuestion": {
+    "description": "The whole question with its key. Only for people who manage the library.",
+    "properties": {
+     "answer": {
+      "additionalProperties": true,
+      "title": "Answer",
+      "type": "object"
+     },
+     "answers_seen": {
+      "title": "Answers Seen",
+      "type": "integer"
+     },
+     "concept_id": {
+      "format": "uuid",
+      "title": "Concept Id",
+      "type": "string"
+     },
+     "difficulty": {
+      "title": "Difficulty",
+      "type": "integer"
+     },
+     "explanation": {
+      "title": "Explanation",
+      "type": "string"
+     },
+     "id": {
+      "format": "uuid",
+      "title": "Id",
+      "type": "string"
+     },
+     "kind": {
+      "enum": [
+       "choice",
+       "multi",
+       "boolean",
+       "numeric",
+       "short",
+       "cloze",
+       "order"
+      ],
+      "title": "Kind",
+      "type": "string"
+     },
+     "options": {
+      "items": {
+       "additionalProperties": true,
+       "type": "object"
+      },
+      "title": "Options",
+      "type": "array"
+     },
+     "origin": {
+      "title": "Origin",
+      "type": "string"
+     },
+     "rating": {
+      "title": "Rating",
+      "type": "number"
+     },
+     "review_note": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Review Note"
+     },
+     "sources": {
+      "items": {
+       "$ref": "#/components/schemas/SourceRef"
+      },
+      "title": "Sources",
+      "type": "array"
+     },
+     "status": {
+      "enum": [
+       "draft",
+       "verified",
+       "rejected"
+      ],
+      "title": "Status",
+      "type": "string"
+     },
+     "stem": {
+      "title": "Stem",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "concept_id",
+     "kind",
+     "stem",
+     "options",
+     "answer",
+     "explanation",
+     "difficulty",
+     "rating",
+     "answers_seen",
+     "sources",
+     "origin",
+     "status",
+     "review_note"
+    ],
+    "title": "BankQuestion",
+    "type": "object"
+   },
+   "BlockIn": {
+    "properties": {
+     "day": {
+      "format": "date",
+      "title": "Day",
+      "type": "string"
+     },
+     "kind": {
+      "enum": [
+       "learn",
+       "review",
+       "practice",
+       "exam"
+      ],
+      "title": "Kind",
+      "type": "string"
+     },
+     "lesson_id": {
+      "anyOf": [
+       {
+        "format": "uuid",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Lesson Id"
+     },
+     "minutes": {
+      "maximum": 240.0,
+      "minimum": 5.0,
+      "title": "Minutes",
+      "type": "integer"
+     },
+     "start_minute": {
+      "maximum": 1440.0,
+      "minimum": 0.0,
+      "title": "Start Minute",
+      "type": "integer"
+     },
+     "subject_id": {
+      "anyOf": [
+       {
+        "format": "uuid",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Subject Id"
+     }
+    },
+    "required": [
+     "kind",
+     "day",
+     "start_minute",
+     "minutes"
+    ],
+    "title": "BlockIn",
+    "type": "object"
+   },
+   "BlockOut": {
+    "properties": {
+     "day": {
+      "format": "date",
+      "title": "Day",
+      "type": "string"
+     },
+     "id": {
+      "format": "uuid",
+      "title": "Id",
+      "type": "string"
+     },
+     "kind": {
+      "enum": [
+       "learn",
+       "review",
+       "practice",
+       "exam"
+      ],
+      "title": "Kind",
+      "type": "string"
+     },
+     "lesson_id": {
+      "anyOf": [
+       {
+        "format": "uuid",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Lesson Id"
+     },
+     "locked": {
+      "title": "Locked",
+      "type": "boolean"
+     },
+     "minutes": {
+      "title": "Minutes",
+      "type": "integer"
+     },
+     "reason": {
+      "title": "Reason",
+      "type": "string"
+     },
+     "start_minute": {
+      "title": "Start Minute",
+      "type": "integer"
+     },
+     "status": {
+      "enum": [
+       "planned",
+       "done",
+       "missed",
+       "skipped"
+      ],
+      "title": "Status",
+      "type": "string"
+     },
+     "subject_id": {
+      "anyOf": [
+       {
+        "format": "uuid",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Subject Id"
+     },
+     "title": {
+      "default": "",
+      "title": "Title",
+      "type": "string"
+     },
+     "values": {
+      "additionalProperties": true,
+      "title": "Values",
+      "type": "object"
+     }
+    },
+    "required": [
+     "id",
+     "day",
+     "start_minute",
+     "minutes",
+     "kind",
+     "subject_id",
+     "lesson_id",
+     "status",
+     "locked",
+     "reason",
+     "values"
+    ],
+    "title": "BlockOut",
+    "type": "object"
+   },
+   "BlockPatch": {
+    "properties": {
+     "day": {
+      "anyOf": [
+       {
+        "format": "date",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Day"
+     },
+     "locked": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Locked"
+     },
+     "minutes": {
+      "anyOf": [
+       {
+        "maximum": 240.0,
+        "minimum": 5.0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Minutes"
+     },
+     "start_minute": {
+      "anyOf": [
+       {
+        "maximum": 1440.0,
+        "minimum": 0.0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Start Minute"
+     },
+     "status": {
+      "anyOf": [
+       {
+        "enum": [
+         "planned",
+         "done",
+         "skipped"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Status"
+     }
+    },
+    "title": "BlockPatch",
+    "type": "object"
+   },
    "Body_upload_document": {
     "properties": {
      "file": {
@@ -36,6 +951,607 @@
      "file"
     ],
     "title": "Body_upload_document",
+    "type": "object"
+   },
+   "CardIn": {
+    "properties": {
+     "back": {
+      "maxLength": 2000,
+      "minLength": 1,
+      "title": "Back",
+      "type": "string"
+     },
+     "concept_id": {
+      "anyOf": [
+       {
+        "format": "uuid",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Concept Id"
+     },
+     "front": {
+      "maxLength": 2000,
+      "minLength": 1,
+      "title": "Front",
+      "type": "string"
+     },
+     "hint": {
+      "default": "",
+      "maxLength": 500,
+      "title": "Hint",
+      "type": "string"
+     },
+     "subject_id": {
+      "format": "uuid",
+      "title": "Subject Id",
+      "type": "string"
+     }
+    },
+    "required": [
+     "subject_id",
+     "front",
+     "back"
+    ],
+    "title": "CardIn",
+    "type": "object"
+   },
+   "CardOut": {
+    "properties": {
+     "back": {
+      "title": "Back",
+      "type": "string"
+     },
+     "concept_id": {
+      "anyOf": [
+       {
+        "format": "uuid",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Concept Id"
+     },
+     "due_at": {
+      "format": "date-time",
+      "title": "Due At",
+      "type": "string"
+     },
+     "front": {
+      "title": "Front",
+      "type": "string"
+     },
+     "hint": {
+      "title": "Hint",
+      "type": "string"
+     },
+     "id": {
+      "format": "uuid",
+      "title": "Id",
+      "type": "string"
+     },
+     "lapses": {
+      "title": "Lapses",
+      "type": "integer"
+     },
+     "reviews": {
+      "title": "Reviews",
+      "type": "integer"
+     },
+     "stage": {
+      "title": "Stage",
+      "type": "integer"
+     },
+     "subject_id": {
+      "format": "uuid",
+      "title": "Subject Id",
+      "type": "string"
+     },
+     "suspended": {
+      "title": "Suspended",
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "id",
+     "subject_id",
+     "concept_id",
+     "front",
+     "back",
+     "hint",
+     "stage",
+     "lapses",
+     "reviews",
+     "due_at",
+     "suspended"
+    ],
+    "title": "CardOut",
+    "type": "object"
+   },
+   "CardPatch": {
+    "properties": {
+     "back": {
+      "anyOf": [
+       {
+        "maxLength": 2000,
+        "minLength": 1,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Back"
+     },
+     "front": {
+      "anyOf": [
+       {
+        "maxLength": 2000,
+        "minLength": 1,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Front"
+     },
+     "hint": {
+      "anyOf": [
+       {
+        "maxLength": 500,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Hint"
+     },
+     "suspended": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Suspended"
+     }
+    },
+    "title": "CardPatch",
+    "type": "object"
+   },
+   "CauseOut": {
+    "description": "The likely reason for the miss, with the facts it rests on.",
+    "properties": {
+     "concept": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/ConceptBrief"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "evidence": {
+      "additionalProperties": true,
+      "title": "Evidence",
+      "type": "object"
+     },
+     "kind": {
+      "enum": [
+       "mix_up",
+       "missing_base",
+       "faded",
+       "rushed",
+       "too_sure",
+       "half_known",
+       "new_idea"
+      ],
+      "title": "Kind",
+      "type": "string"
+     }
+    },
+    "required": [
+     "kind",
+     "concept",
+     "evidence"
+    ],
+    "title": "CauseOut",
+    "type": "object"
+   },
+   "CheckIn": {
+    "properties": {
+     "text": {
+      "maxLength": 6000,
+      "title": "Text",
+      "type": "string"
+     }
+    },
+    "required": [
+     "text"
+    ],
+    "title": "CheckIn",
+    "type": "object"
+   },
+   "CheckOut": {
+    "properties": {
+     "matched": {
+      "items": {
+       "$ref": "#/components/schemas/PointOut"
+      },
+      "title": "Matched",
+      "type": "array"
+     },
+     "missing": {
+      "items": {
+       "$ref": "#/components/schemas/PointOut"
+      },
+      "title": "Missing",
+      "type": "array"
+     },
+     "score": {
+      "title": "Score",
+      "type": "number"
+     },
+     "suggested_grade": {
+      "enum": [
+       1,
+       2,
+       3,
+       4
+      ],
+      "title": "Suggested Grade",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "score",
+     "matched",
+     "missing",
+     "suggested_grade"
+    ],
+    "title": "CheckOut",
+    "type": "object"
+   },
+   "ClaimIn": {
+    "properties": {
+     "points": {
+      "items": {
+       "maxLength": 20,
+       "type": "string"
+      },
+      "maxItems": 12,
+      "minItems": 1,
+      "title": "Points",
+      "type": "array"
+     }
+    },
+    "required": [
+     "points"
+    ],
+    "title": "ClaimIn",
+    "type": "object"
+   },
+   "ClassDetail": {
+    "properties": {
+     "archived_at": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Archived At"
+     },
+     "assignments": {
+      "items": {
+       "$ref": "#/components/schemas/AssignmentOut"
+      },
+      "title": "Assignments",
+      "type": "array"
+     },
+     "id": {
+      "format": "uuid",
+      "title": "Id",
+      "type": "string"
+     },
+     "mine": {
+      "title": "Mine",
+      "type": "boolean"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "students": {
+      "items": {
+       "$ref": "#/components/schemas/StudentOut"
+      },
+      "title": "Students",
+      "type": "array"
+     },
+     "subject": {
+      "title": "Subject",
+      "type": "string"
+     },
+     "subject_id": {
+      "anyOf": [
+       {
+        "format": "uuid",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Subject Id"
+     },
+     "teacher": {
+      "title": "Teacher",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "name",
+     "subject_id",
+     "subject",
+     "teacher",
+     "students",
+     "mine",
+     "archived_at",
+     "students",
+     "assignments"
+    ],
+    "title": "ClassDetail",
+    "type": "object"
+   },
+   "ClassIn": {
+    "properties": {
+     "name": {
+      "maxLength": 120,
+      "minLength": 1,
+      "title": "Name",
+      "type": "string"
+     },
+     "subject_id": {
+      "anyOf": [
+       {
+        "format": "uuid",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Subject Id"
+     }
+    },
+    "required": [
+     "name"
+    ],
+    "title": "ClassIn",
+    "type": "object"
+   },
+   "ClassOut": {
+    "properties": {
+     "archived_at": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Archived At"
+     },
+     "id": {
+      "format": "uuid",
+      "title": "Id",
+      "type": "string"
+     },
+     "mine": {
+      "title": "Mine",
+      "type": "boolean"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "students": {
+      "title": "Students",
+      "type": "integer"
+     },
+     "subject": {
+      "title": "Subject",
+      "type": "string"
+     },
+     "subject_id": {
+      "anyOf": [
+       {
+        "format": "uuid",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Subject Id"
+     },
+     "teacher": {
+      "title": "Teacher",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "name",
+     "subject_id",
+     "subject",
+     "teacher",
+     "students",
+     "mine",
+     "archived_at"
+    ],
+    "title": "ClassOut",
+    "type": "object"
+   },
+   "ClassPatch": {
+    "properties": {
+     "archived": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Archived"
+     },
+     "name": {
+      "anyOf": [
+       {
+        "maxLength": 120,
+        "minLength": 1,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Name"
+     }
+    },
+    "title": "ClassPatch",
+    "type": "object"
+   },
+   "ClassReport": {
+    "properties": {
+     "assignments": {
+      "title": "Assignments",
+      "type": "integer"
+     },
+     "class_id": {
+      "format": "uuid",
+      "title": "Class Id",
+      "type": "string"
+     },
+     "concepts": {
+      "items": {
+       "$ref": "#/components/schemas/ConceptRow"
+      },
+      "title": "Concepts",
+      "type": "array"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "students": {
+      "items": {
+       "$ref": "#/components/schemas/StudentRow"
+      },
+      "title": "Students",
+      "type": "array"
+     },
+     "subject": {
+      "title": "Subject",
+      "type": "string"
+     }
+    },
+    "required": [
+     "class_id",
+     "name",
+     "subject",
+     "assignments",
+     "students",
+     "concepts"
+    ],
+    "title": "ClassReport",
+    "type": "object"
+   },
+   "CodeIn": {
+    "properties": {
+     "days": {
+      "default": 14,
+      "maximum": 120.0,
+      "minimum": 1.0,
+      "title": "Days",
+      "type": "integer"
+     },
+     "uses": {
+      "default": 60,
+      "maximum": 1000.0,
+      "minimum": 1.0,
+      "title": "Uses",
+      "type": "integer"
+     }
+    },
+    "title": "CodeIn",
+    "type": "object"
+   },
+   "CodeOut": {
+    "description": "Shown once. Only a fingerprint of it is stored.",
+    "properties": {
+     "code": {
+      "title": "Code",
+      "type": "string"
+     },
+     "expires_at": {
+      "format": "date-time",
+      "title": "Expires At",
+      "type": "string"
+     },
+     "uses": {
+      "title": "Uses",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "code",
+     "expires_at",
+     "uses"
+    ],
+    "title": "CodeOut",
+    "type": "object"
+   },
+   "ConceptBrief": {
+    "properties": {
+     "id": {
+      "format": "uuid",
+      "title": "Id",
+      "type": "string"
+     },
+     "summary": {
+      "default": "",
+      "title": "Summary",
+      "type": "string"
+     },
+     "title": {
+      "title": "Title",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "title"
+    ],
+    "title": "ConceptBrief",
     "type": "object"
    },
    "ConceptOut": {
@@ -131,6 +1647,69 @@
     "title": "ConceptPatch",
     "type": "object"
    },
+   "ConceptResult": {
+    "properties": {
+     "concept_id": {
+      "format": "uuid",
+      "title": "Concept Id",
+      "type": "string"
+     },
+     "max_score": {
+      "title": "Max Score",
+      "type": "number"
+     },
+     "questions": {
+      "title": "Questions",
+      "type": "integer"
+     },
+     "score": {
+      "title": "Score",
+      "type": "number"
+     },
+     "title": {
+      "title": "Title",
+      "type": "string"
+     }
+    },
+    "required": [
+     "concept_id",
+     "title",
+     "questions",
+     "score",
+     "max_score"
+    ],
+    "title": "ConceptResult",
+    "type": "object"
+   },
+   "ConceptRow": {
+    "properties": {
+     "concept_id": {
+      "format": "uuid",
+      "title": "Concept Id",
+      "type": "string"
+     },
+     "mastery": {
+      "title": "Mastery",
+      "type": "number"
+     },
+     "students": {
+      "title": "Students",
+      "type": "integer"
+     },
+     "title": {
+      "title": "Title",
+      "type": "string"
+     }
+    },
+    "required": [
+     "concept_id",
+     "title",
+     "mastery",
+     "students"
+    ],
+    "title": "ConceptRow",
+    "type": "object"
+   },
    "Confirm": {
     "properties": {
      "password": {
@@ -143,6 +1722,274 @@
      "password"
     ],
     "title": "Confirm",
+    "type": "object"
+   },
+   "ConfusionOut": {
+    "properties": {
+     "concept": {
+      "$ref": "#/components/schemas/ConceptBrief"
+     },
+     "last_at": {
+      "format": "date-time",
+      "title": "Last At",
+      "type": "string"
+     },
+     "other": {
+      "$ref": "#/components/schemas/ConceptBrief"
+     },
+     "times": {
+      "title": "Times",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "concept",
+     "other",
+     "times",
+     "last_at"
+    ],
+    "title": "ConfusionOut",
+    "type": "object"
+   },
+   "ConnectOut": {
+    "properties": {
+     "ref": {
+      "title": "Ref",
+      "type": "string"
+     }
+    },
+    "required": [
+     "ref"
+    ],
+    "title": "ConnectOut",
+    "type": "object"
+   },
+   "ContinueOut": {
+    "properties": {
+     "lesson_id": {
+      "format": "uuid",
+      "title": "Lesson Id",
+      "type": "string"
+     },
+     "part": {
+      "title": "Part",
+      "type": "integer"
+     },
+     "session_id": {
+      "format": "uuid",
+      "title": "Session Id",
+      "type": "string"
+     },
+     "subject": {
+      "title": "Subject",
+      "type": "string"
+     },
+     "subject_id": {
+      "format": "uuid",
+      "title": "Subject Id",
+      "type": "string"
+     },
+     "title": {
+      "title": "Title",
+      "type": "string"
+     },
+     "total": {
+      "title": "Total",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "session_id",
+     "lesson_id",
+     "subject_id",
+     "title",
+     "subject",
+     "part",
+     "total"
+    ],
+    "title": "ContinueOut",
+    "type": "object"
+   },
+   "ConversationDetail": {
+    "properties": {
+     "id": {
+      "format": "uuid",
+      "title": "Id",
+      "type": "string"
+     },
+     "messages": {
+      "items": {
+       "$ref": "#/components/schemas/MessageOut"
+      },
+      "title": "Messages",
+      "type": "array"
+     },
+     "subject_id": {
+      "anyOf": [
+       {
+        "format": "uuid",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Subject Id"
+     },
+     "title": {
+      "title": "Title",
+      "type": "string"
+     },
+     "updated_at": {
+      "format": "date-time",
+      "title": "Updated At",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "subject_id",
+     "title",
+     "updated_at",
+     "messages"
+    ],
+    "title": "ConversationDetail",
+    "type": "object"
+   },
+   "ConversationIn": {
+    "properties": {
+     "subject_id": {
+      "anyOf": [
+       {
+        "format": "uuid",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Subject Id"
+     }
+    },
+    "title": "ConversationIn",
+    "type": "object"
+   },
+   "ConversationOut": {
+    "properties": {
+     "id": {
+      "format": "uuid",
+      "title": "Id",
+      "type": "string"
+     },
+     "subject_id": {
+      "anyOf": [
+       {
+        "format": "uuid",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Subject Id"
+     },
+     "title": {
+      "title": "Title",
+      "type": "string"
+     },
+     "updated_at": {
+      "format": "date-time",
+      "title": "Updated At",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "subject_id",
+     "title",
+     "updated_at"
+    ],
+    "title": "ConversationOut",
+    "type": "object"
+   },
+   "DayCount": {
+    "properties": {
+     "count": {
+      "title": "Count",
+      "type": "integer"
+     },
+     "day": {
+      "format": "date",
+      "title": "Day",
+      "type": "string"
+     }
+    },
+    "required": [
+     "day",
+     "count"
+    ],
+    "title": "DayCount",
+    "type": "object"
+   },
+   "DayOut": {
+    "properties": {
+     "blocks": {
+      "items": {
+       "$ref": "#/components/schemas/BlockOut"
+      },
+      "title": "Blocks",
+      "type": "array"
+     },
+     "day": {
+      "format": "date",
+      "title": "Day",
+      "type": "string"
+     },
+     "free_minutes": {
+      "title": "Free Minutes",
+      "type": "integer"
+     },
+     "planned_minutes": {
+      "title": "Planned Minutes",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "day",
+     "free_minutes",
+     "planned_minutes",
+     "blocks"
+    ],
+    "title": "DayOut",
+    "type": "object"
+   },
+   "DayPoint": {
+    "properties": {
+     "answers": {
+      "title": "Answers",
+      "type": "integer"
+     },
+     "correct": {
+      "title": "Correct",
+      "type": "integer"
+     },
+     "day": {
+      "format": "date",
+      "title": "Day",
+      "type": "string"
+     },
+     "minutes": {
+      "title": "Minutes",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "day",
+     "minutes",
+     "answers",
+     "correct"
+    ],
+    "title": "DayPoint",
     "type": "object"
    },
    "DeviceOut": {
@@ -179,6 +2026,19 @@
      "current"
     ],
     "title": "DeviceOut",
+    "type": "object"
+   },
+   "DismissIn": {
+    "properties": {
+     "key": {
+      "title": "Key",
+      "type": "string"
+     }
+    },
+    "required": [
+     "key"
+    ],
+    "title": "DismissIn",
     "type": "object"
    },
    "DocumentOut": {
@@ -364,11 +2224,397 @@
     "title": "DriveSync",
     "type": "object"
    },
+   "ErrorCount": {
+    "properties": {
+     "count": {
+      "title": "Count",
+      "type": "integer"
+     },
+     "kind": {
+      "title": "Kind",
+      "type": "string"
+     }
+    },
+    "required": [
+     "kind",
+     "count"
+    ],
+    "title": "ErrorCount",
+    "type": "object"
+   },
+   "EstimateOut": {
+    "description": "A range for an exam taken today. Never a single promised grade.",
+    "properties": {
+     "answers": {
+      "title": "Answers",
+      "type": "integer"
+     },
+     "basis": {
+      "enum": [
+       "past_exams",
+       "importance"
+      ],
+      "title": "Basis",
+      "type": "string"
+     },
+     "high": {
+      "title": "High",
+      "type": "number"
+     },
+     "low": {
+      "title": "Low",
+      "type": "number"
+     },
+     "mean": {
+      "title": "Mean",
+      "type": "number"
+     },
+     "seen_share": {
+      "title": "Seen Share",
+      "type": "number"
+     }
+    },
+    "required": [
+     "mean",
+     "low",
+     "high",
+     "answers",
+     "seen_share",
+     "basis"
+    ],
+    "title": "EstimateOut",
+    "type": "object"
+   },
+   "EventOut": {
+    "properties": {
+     "attempts": {
+      "title": "Attempts",
+      "type": "integer"
+     },
+     "created_at": {
+      "format": "date-time",
+      "title": "Created At",
+      "type": "string"
+     },
+     "kind": {
+      "title": "Kind",
+      "type": "string"
+     },
+     "status": {
+      "enum": [
+       "pending",
+       "sent",
+       "dead"
+      ],
+      "title": "Status",
+      "type": "string"
+     }
+    },
+    "required": [
+     "kind",
+     "status",
+     "attempts",
+     "created_at"
+    ],
+    "title": "EventOut",
+    "type": "object"
+   },
+   "ExamAttemptOut": {
+    "properties": {
+     "answers": {
+      "additionalProperties": {
+       "additionalProperties": true,
+       "type": "object"
+      },
+      "propertyNames": {
+       "format": "uuid"
+      },
+      "title": "Answers",
+      "type": "object"
+     },
+     "due_at": {
+      "format": "date-time",
+      "title": "Due At",
+      "type": "string"
+     },
+     "exam_id": {
+      "format": "uuid",
+      "title": "Exam Id",
+      "type": "string"
+     },
+     "flags": {
+      "items": {
+       "format": "uuid",
+       "type": "string"
+      },
+      "title": "Flags",
+      "type": "array"
+     },
+     "id": {
+      "format": "uuid",
+      "title": "Id",
+      "type": "string"
+     },
+     "questions": {
+      "items": {
+       "$ref": "#/components/schemas/PaperQuestion"
+      },
+      "title": "Questions",
+      "type": "array"
+     },
+     "remaining_seconds": {
+      "title": "Remaining Seconds",
+      "type": "integer"
+     },
+     "result": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/ExamResult"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "started_at": {
+      "format": "date-time",
+      "title": "Started At",
+      "type": "string"
+     },
+     "status": {
+      "enum": [
+       "running",
+       "submitted",
+       "expired"
+      ],
+      "title": "Status",
+      "type": "string"
+     },
+     "subject_id": {
+      "format": "uuid",
+      "title": "Subject Id",
+      "type": "string"
+     },
+     "title": {
+      "title": "Title",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "exam_id",
+     "subject_id",
+     "title",
+     "status",
+     "started_at",
+     "due_at",
+     "remaining_seconds",
+     "questions",
+     "answers",
+     "flags"
+    ],
+    "title": "ExamAttemptOut",
+    "type": "object"
+   },
+   "ExamIn": {
+    "properties": {
+     "count": {
+      "default": 15,
+      "maximum": 80.0,
+      "minimum": 3.0,
+      "title": "Count",
+      "type": "integer"
+     },
+     "focus": {
+      "default": "balanced",
+      "enum": [
+       "balanced",
+       "past_exams",
+       "weak"
+      ],
+      "title": "Focus",
+      "type": "string"
+     },
+     "minutes": {
+      "default": 30,
+      "maximum": 300.0,
+      "minimum": 5.0,
+      "title": "Minutes",
+      "type": "integer"
+     },
+     "shared": {
+      "default": false,
+      "title": "Shared",
+      "type": "boolean"
+     },
+     "subject_id": {
+      "format": "uuid",
+      "title": "Subject Id",
+      "type": "string"
+     },
+     "title": {
+      "default": "",
+      "maxLength": 200,
+      "title": "Title",
+      "type": "string"
+     }
+    },
+    "required": [
+     "subject_id"
+    ],
+    "title": "ExamIn",
+    "type": "object"
+   },
+   "ExamItemResult": {
+    "properties": {
+     "explanation": {
+      "title": "Explanation",
+      "type": "string"
+     },
+     "feedback": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/FeedbackOut"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "question": {
+      "$ref": "#/components/schemas/PaperQuestion"
+     },
+     "score": {
+      "title": "Score",
+      "type": "number"
+     },
+     "solution": {
+      "$ref": "#/components/schemas/Solution"
+     }
+    },
+    "required": [
+     "question",
+     "score",
+     "feedback",
+     "solution",
+     "explanation"
+    ],
+    "title": "ExamItemResult",
+    "type": "object"
+   },
+   "ExamOut": {
+    "properties": {
+     "attempt_id": {
+      "anyOf": [
+       {
+        "format": "uuid",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Attempt Id"
+     },
+     "created_at": {
+      "format": "date-time",
+      "title": "Created At",
+      "type": "string"
+     },
+     "focus": {
+      "enum": [
+       "balanced",
+       "past_exams",
+       "weak"
+      ],
+      "title": "Focus",
+      "type": "string"
+     },
+     "id": {
+      "format": "uuid",
+      "title": "Id",
+      "type": "string"
+     },
+     "mine": {
+      "title": "Mine",
+      "type": "boolean"
+     },
+     "minutes": {
+      "title": "Minutes",
+      "type": "integer"
+     },
+     "questions": {
+      "title": "Questions",
+      "type": "integer"
+     },
+     "ratio": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Ratio"
+     },
+     "requested": {
+      "title": "Requested",
+      "type": "integer"
+     },
+     "shared": {
+      "title": "Shared",
+      "type": "boolean"
+     },
+     "status": {
+      "default": "new",
+      "enum": [
+       "new",
+       "running",
+       "submitted",
+       "expired"
+      ],
+      "title": "Status",
+      "type": "string"
+     },
+     "subject_id": {
+      "format": "uuid",
+      "title": "Subject Id",
+      "type": "string"
+     },
+     "title": {
+      "title": "Title",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "subject_id",
+     "title",
+     "minutes",
+     "focus",
+     "questions",
+     "requested",
+     "shared",
+     "mine",
+     "created_at"
+    ],
+    "title": "ExamOut",
+    "type": "object"
+   },
    "ExamPatternsOut": {
     "properties": {
      "exams": {
       "title": "Exams",
       "type": "integer"
+     },
+     "focus": {
+      "items": {
+       "format": "uuid",
+       "type": "string"
+      },
+      "title": "Focus",
+      "type": "array"
      },
      "questions": {
       "title": "Questions",
@@ -390,9 +2636,465 @@
      "exams",
      "questions",
      "unmatched",
+     "focus",
      "topics"
     ],
     "title": "ExamPatternsOut",
+    "type": "object"
+   },
+   "ExamPoint": {
+    "properties": {
+     "at": {
+      "format": "date-time",
+      "title": "At",
+      "type": "string"
+     },
+     "ratio": {
+      "title": "Ratio",
+      "type": "number"
+     },
+     "title": {
+      "title": "Title",
+      "type": "string"
+     }
+    },
+    "required": [
+     "title",
+     "at",
+     "ratio"
+    ],
+    "title": "ExamPoint",
+    "type": "object"
+   },
+   "ExamResult": {
+    "properties": {
+     "by_concept": {
+      "items": {
+       "$ref": "#/components/schemas/ConceptResult"
+      },
+      "title": "By Concept",
+      "type": "array"
+     },
+     "by_error": {
+      "additionalProperties": {
+       "type": "integer"
+      },
+      "title": "By Error",
+      "type": "object"
+     },
+     "items": {
+      "items": {
+       "$ref": "#/components/schemas/ExamItemResult"
+      },
+      "title": "Items",
+      "type": "array"
+     },
+     "max_score": {
+      "title": "Max Score",
+      "type": "number"
+     },
+     "minutes_used": {
+      "title": "Minutes Used",
+      "type": "integer"
+     },
+     "ratio": {
+      "title": "Ratio",
+      "type": "number"
+     },
+     "score": {
+      "title": "Score",
+      "type": "number"
+     },
+     "unanswered": {
+      "title": "Unanswered",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "score",
+     "max_score",
+     "ratio",
+     "unanswered",
+     "minutes_used",
+     "by_concept",
+     "by_error",
+     "items"
+    ],
+    "title": "ExamResult",
+    "type": "object"
+   },
+   "ExplainOut": {
+    "properties": {
+     "example": {
+      "title": "Example",
+      "type": "string"
+     },
+     "method": {
+      "enum": [
+       "authored",
+       "extracted",
+       "model"
+      ],
+      "title": "Method",
+      "type": "string"
+     },
+     "mnemonic": {
+      "title": "Mnemonic",
+      "type": "string"
+     },
+     "segment_id": {
+      "format": "uuid",
+      "title": "Segment Id",
+      "type": "string"
+     },
+     "sources": {
+      "items": {
+       "$ref": "#/components/schemas/SourceRef"
+      },
+      "title": "Sources",
+      "type": "array"
+     },
+     "text": {
+      "title": "Text",
+      "type": "string"
+     },
+     "title": {
+      "title": "Title",
+      "type": "string"
+     },
+     "visual": {
+      "anyOf": [
+       {
+        "additionalProperties": true,
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Visual"
+     }
+    },
+    "required": [
+     "segment_id",
+     "title",
+     "text",
+     "example",
+     "mnemonic",
+     "visual",
+     "sources",
+     "method"
+    ],
+    "title": "ExplainOut",
+    "type": "object"
+   },
+   "ExportOut": {
+    "properties": {
+     "expires_at": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Expires At"
+     },
+     "ready_at": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Ready At"
+     },
+     "size": {
+      "default": 0,
+      "title": "Size",
+      "type": "integer"
+     },
+     "status": {
+      "enum": [
+       "none",
+       "preparing",
+       "ready",
+       "failed"
+      ],
+      "title": "Status",
+      "type": "string"
+     }
+    },
+    "required": [
+     "status"
+    ],
+    "title": "ExportOut",
+    "type": "object"
+   },
+   "FeedbackOut": {
+    "properties": {
+     "attempt_id": {
+      "format": "uuid",
+      "title": "Attempt Id",
+      "type": "string"
+     },
+     "can_claim": {
+      "title": "Can Claim",
+      "type": "boolean"
+     },
+     "claimed": {
+      "title": "Claimed",
+      "type": "boolean"
+     },
+     "confused_with": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/ConceptBrief"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "error_type": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Error Type"
+     },
+     "explanation": {
+      "title": "Explanation",
+      "type": "string"
+     },
+     "given": {
+      "additionalProperties": true,
+      "title": "Given",
+      "type": "object"
+     },
+     "matched": {
+      "items": {
+       "$ref": "#/components/schemas/PointOut"
+      },
+      "title": "Matched",
+      "type": "array"
+     },
+     "misconception": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Misconception"
+     },
+     "missing": {
+      "items": {
+       "$ref": "#/components/schemas/PointOut"
+      },
+      "title": "Missing",
+      "type": "array"
+     },
+     "needs_review": {
+      "title": "Needs Review",
+      "type": "boolean"
+     },
+     "notes": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Notes",
+      "type": "array"
+     },
+     "score": {
+      "title": "Score",
+      "type": "number"
+     },
+     "solution": {
+      "$ref": "#/components/schemas/Solution"
+     },
+     "sources": {
+      "items": {
+       "$ref": "#/components/schemas/SourceRef"
+      },
+      "title": "Sources",
+      "type": "array"
+     },
+     "verdict": {
+      "enum": [
+       "correct",
+       "partial",
+       "incorrect",
+       "blank"
+      ],
+      "title": "Verdict",
+      "type": "string"
+     }
+    },
+    "required": [
+     "attempt_id",
+     "given",
+     "score",
+     "verdict",
+     "error_type",
+     "matched",
+     "missing",
+     "confused_with",
+     "misconception",
+     "notes",
+     "solution",
+     "explanation",
+     "sources",
+     "can_claim",
+     "claimed",
+     "needs_review"
+    ],
+    "title": "FeedbackOut",
+    "type": "object"
+   },
+   "FocusIn": {
+    "properties": {
+     "block_id": {
+      "anyOf": [
+       {
+        "format": "uuid",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Block Id"
+     },
+     "planned_minutes": {
+      "default": 25,
+      "maximum": 180.0,
+      "minimum": 5.0,
+      "title": "Planned Minutes",
+      "type": "integer"
+     },
+     "subject_id": {
+      "anyOf": [
+       {
+        "format": "uuid",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Subject Id"
+     }
+    },
+    "title": "FocusIn",
+    "type": "object"
+   },
+   "FocusOut": {
+    "properties": {
+     "block_id": {
+      "anyOf": [
+       {
+        "format": "uuid",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Block Id"
+     },
+     "id": {
+      "format": "uuid",
+      "title": "Id",
+      "type": "string"
+     },
+     "measured_at": {
+      "format": "date-time",
+      "title": "Measured At",
+      "type": "string"
+     },
+     "pauses": {
+      "title": "Pauses",
+      "type": "integer"
+     },
+     "planned_minutes": {
+      "title": "Planned Minutes",
+      "type": "integer"
+     },
+     "seconds": {
+      "title": "Seconds",
+      "type": "integer"
+     },
+     "status": {
+      "enum": [
+       "running",
+       "paused",
+       "finished",
+       "cancelled"
+      ],
+      "title": "Status",
+      "type": "string"
+     },
+     "subject_id": {
+      "anyOf": [
+       {
+        "format": "uuid",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Subject Id"
+     }
+    },
+    "required": [
+     "id",
+     "subject_id",
+     "block_id",
+     "planned_minutes",
+     "status",
+     "seconds",
+     "measured_at",
+     "pauses"
+    ],
+    "title": "FocusOut",
+    "type": "object"
+   },
+   "GradeIn": {
+    "properties": {
+     "comment": {
+      "default": "",
+      "maxLength": 2000,
+      "title": "Comment",
+      "type": "string"
+     },
+     "score": {
+      "anyOf": [
+       {
+        "maximum": 1.0,
+        "minimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Score"
+     }
+    },
+    "title": "GradeIn",
     "type": "object"
    },
    "GraphOut": {
@@ -482,6 +3184,596 @@
     "title": "HitOut",
     "type": "object"
    },
+   "HomeOut": {
+    "properties": {
+     "blocks": {
+      "items": {
+       "$ref": "#/components/schemas/BlockOut"
+      },
+      "title": "Blocks",
+      "type": "array"
+     },
+     "continue_lesson": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/ContinueOut"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "due": {
+      "title": "Due",
+      "type": "integer"
+     },
+     "next_exam": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/MilestoneOut"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "overview": {
+      "$ref": "#/components/schemas/Overview"
+     },
+     "plant": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/PlantOut"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "recommendations": {
+      "items": {
+       "$ref": "#/components/schemas/RecommendationOut"
+      },
+      "title": "Recommendations",
+      "type": "array"
+     },
+     "today": {
+      "format": "date",
+      "title": "Today",
+      "type": "string"
+     },
+     "unread": {
+      "title": "Unread",
+      "type": "integer"
+     },
+     "week": {
+      "$ref": "#/components/schemas/WeekOut"
+     }
+    },
+    "required": [
+     "today",
+     "blocks",
+     "continue_lesson",
+     "due",
+     "week",
+     "next_exam",
+     "plant",
+     "overview",
+     "recommendations",
+     "unread"
+    ],
+    "title": "HomeOut",
+    "type": "object"
+   },
+   "InboxOut": {
+    "properties": {
+     "items": {
+      "items": {
+       "$ref": "#/components/schemas/NotificationOut"
+      },
+      "title": "Items",
+      "type": "array"
+     },
+     "unread": {
+      "title": "Unread",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "unread",
+     "items"
+    ],
+    "title": "InboxOut",
+    "type": "object"
+   },
+   "InsightsOut": {
+    "properties": {
+     "answers_needed": {
+      "title": "Answers Needed",
+      "type": "integer"
+     },
+     "confusions": {
+      "items": {
+       "$ref": "#/components/schemas/ConfusionOut"
+      },
+      "title": "Confusions",
+      "type": "array"
+     },
+     "days": {
+      "items": {
+       "$ref": "#/components/schemas/DayPoint"
+      },
+      "title": "Days",
+      "type": "array"
+     },
+     "errors": {
+      "items": {
+       "$ref": "#/components/schemas/ErrorCount"
+      },
+      "title": "Errors",
+      "type": "array"
+     },
+     "estimate": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/EstimateOut"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "exams": {
+      "items": {
+       "$ref": "#/components/schemas/ExamPoint"
+      },
+      "title": "Exams",
+      "type": "array"
+     },
+     "leaves": {
+      "items": {
+       "$ref": "#/components/schemas/LeafOut"
+      },
+      "title": "Leaves",
+      "type": "array"
+     },
+     "retention": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Retention"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "subject": {
+      "$ref": "#/components/schemas/SubjectBrief"
+     }
+    },
+    "required": [
+     "subject",
+     "leaves",
+     "estimate",
+     "answers_needed",
+     "confusions",
+     "errors",
+     "days",
+     "retention",
+     "exams"
+    ],
+    "title": "InsightsOut",
+    "type": "object"
+   },
+   "InstituteCodeIn": {
+    "properties": {
+     "days": {
+      "default": 14,
+      "maximum": 120.0,
+      "minimum": 1.0,
+      "title": "Days",
+      "type": "integer"
+     },
+     "role": {
+      "default": "student",
+      "enum": [
+       "student",
+       "teacher"
+      ],
+      "title": "Role",
+      "type": "string"
+     },
+     "uses": {
+      "default": 60,
+      "maximum": 1000.0,
+      "minimum": 1.0,
+      "title": "Uses",
+      "type": "integer"
+     }
+    },
+    "title": "InstituteCodeIn",
+    "type": "object"
+   },
+   "InstituteOut": {
+    "properties": {
+     "active_week": {
+      "title": "Active Week",
+      "type": "integer"
+     },
+     "classes": {
+      "title": "Classes",
+      "type": "integer"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "students": {
+      "title": "Students",
+      "type": "integer"
+     },
+     "teachers": {
+      "title": "Teachers",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "name",
+     "teachers",
+     "students",
+     "classes",
+     "active_week"
+    ],
+    "title": "InstituteOut",
+    "type": "object"
+   },
+   "JoinIn": {
+    "properties": {
+     "code": {
+      "maxLength": 20,
+      "minLength": 4,
+      "title": "Code",
+      "type": "string"
+     }
+    },
+    "required": [
+     "code"
+    ],
+    "title": "JoinIn",
+    "type": "object"
+   },
+   "JoinOut": {
+    "properties": {
+     "class_name": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Class Name"
+     },
+     "organization": {
+      "$ref": "#/components/schemas/OrganizationOut"
+     }
+    },
+    "required": [
+     "organization",
+     "class_name"
+    ],
+    "title": "JoinOut",
+    "type": "object"
+   },
+   "LeafOut": {
+    "description": "One concept, as the plant draws it.",
+    "properties": {
+     "answers": {
+      "title": "Answers",
+      "type": "integer"
+     },
+     "concept_id": {
+      "format": "uuid",
+      "title": "Concept Id",
+      "type": "string"
+     },
+     "due_at": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Due At"
+     },
+     "last_seen_at": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Last Seen At"
+     },
+     "level": {
+      "enum": [
+       "new",
+       "weak",
+       "growing",
+       "mastered"
+      ],
+      "title": "Level",
+      "type": "string"
+     },
+     "mastery": {
+      "title": "Mastery",
+      "type": "number"
+     },
+     "risk": {
+      "title": "Risk",
+      "type": "number"
+     },
+     "title": {
+      "title": "Title",
+      "type": "string"
+     }
+    },
+    "required": [
+     "concept_id",
+     "title",
+     "level",
+     "mastery",
+     "risk",
+     "answers",
+     "last_seen_at",
+     "due_at"
+    ],
+    "title": "LeafOut",
+    "type": "object"
+   },
+   "LessonDetail": {
+    "properties": {
+     "concepts": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Concepts",
+      "type": "array"
+     },
+     "document_id": {
+      "anyOf": [
+       {
+        "format": "uuid",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Document Id"
+     },
+     "done": {
+      "default": 0,
+      "title": "Done",
+      "type": "integer"
+     },
+     "exam_hits": {
+      "title": "Exam Hits",
+      "type": "integer"
+     },
+     "id": {
+      "format": "uuid",
+      "title": "Id",
+      "type": "string"
+     },
+     "minutes": {
+      "title": "Minutes",
+      "type": "integer"
+     },
+     "origin": {
+      "enum": [
+       "document",
+       "starter",
+       "teacher"
+      ],
+      "title": "Origin",
+      "type": "string"
+     },
+     "parked": {
+      "default": 0,
+      "title": "Parked",
+      "type": "integer"
+     },
+     "parts": {
+      "items": {
+       "$ref": "#/components/schemas/PartOut"
+      },
+      "title": "Parts",
+      "type": "array"
+     },
+     "session_id": {
+      "anyOf": [
+       {
+        "format": "uuid",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Session Id"
+     },
+     "status": {
+      "enum": [
+       "new",
+       "active",
+       "completed"
+      ],
+      "title": "Status",
+      "type": "string"
+     },
+     "subject_id": {
+      "format": "uuid",
+      "title": "Subject Id",
+      "type": "string"
+     },
+     "title": {
+      "title": "Title",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "subject_id",
+     "document_id",
+     "title",
+     "minutes",
+     "origin",
+     "concepts",
+     "exam_hits",
+     "status",
+     "parts"
+    ],
+    "title": "LessonDetail",
+    "type": "object"
+   },
+   "LessonOut": {
+    "properties": {
+     "concepts": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Concepts",
+      "type": "array"
+     },
+     "document_id": {
+      "anyOf": [
+       {
+        "format": "uuid",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Document Id"
+     },
+     "done": {
+      "default": 0,
+      "title": "Done",
+      "type": "integer"
+     },
+     "exam_hits": {
+      "title": "Exam Hits",
+      "type": "integer"
+     },
+     "id": {
+      "format": "uuid",
+      "title": "Id",
+      "type": "string"
+     },
+     "minutes": {
+      "title": "Minutes",
+      "type": "integer"
+     },
+     "origin": {
+      "enum": [
+       "document",
+       "starter",
+       "teacher"
+      ],
+      "title": "Origin",
+      "type": "string"
+     },
+     "parked": {
+      "default": 0,
+      "title": "Parked",
+      "type": "integer"
+     },
+     "session_id": {
+      "anyOf": [
+       {
+        "format": "uuid",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Session Id"
+     },
+     "status": {
+      "enum": [
+       "new",
+       "active",
+       "completed"
+      ],
+      "title": "Status",
+      "type": "string"
+     },
+     "subject_id": {
+      "format": "uuid",
+      "title": "Subject Id",
+      "type": "string"
+     },
+     "title": {
+      "title": "Title",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "subject_id",
+     "document_id",
+     "title",
+     "minutes",
+     "origin",
+     "concepts",
+     "exam_hits",
+     "status"
+    ],
+    "title": "LessonOut",
+    "type": "object"
+   },
+   "LessonPatch": {
+    "properties": {
+     "position": {
+      "anyOf": [
+       {
+        "maximum": 1000.0,
+        "minimum": 0.0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Position"
+     },
+     "title": {
+      "anyOf": [
+       {
+        "maxLength": 200,
+        "minLength": 1,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Title"
+     }
+    },
+    "title": "LessonPatch",
+    "type": "object"
+   },
    "LinkIn": {
     "properties": {
      "from_id": {
@@ -550,6 +3842,33 @@
     "title": "LinkOut",
     "type": "object"
    },
+   "LinkStep": {
+    "properties": {
+     "concept": {
+      "$ref": "#/components/schemas/ConceptBrief"
+     },
+     "other": {
+      "$ref": "#/components/schemas/ConceptBrief"
+     },
+     "relation": {
+      "enum": [
+       "prerequisite",
+       "related",
+       "contrasts",
+       "part_of"
+      ],
+      "title": "Relation",
+      "type": "string"
+     }
+    },
+    "required": [
+     "concept",
+     "other",
+     "relation"
+    ],
+    "title": "LinkStep",
+    "type": "object"
+   },
    "Login": {
     "properties": {
      "email": {
@@ -568,6 +3887,39 @@
      "password"
     ],
     "title": "Login",
+    "type": "object"
+   },
+   "MasteryChange": {
+    "properties": {
+     "after": {
+      "title": "After",
+      "type": "number"
+     },
+     "before": {
+      "title": "Before",
+      "type": "number"
+     },
+     "concept": {
+      "$ref": "#/components/schemas/ConceptBrief"
+     },
+     "level": {
+      "enum": [
+       "new",
+       "weak",
+       "growing",
+       "mastered"
+      ],
+      "title": "Level",
+      "type": "string"
+     }
+    },
+    "required": [
+     "concept",
+     "before",
+     "after",
+     "level"
+    ],
+    "title": "MasteryChange",
     "type": "object"
    },
    "MeOut": {
@@ -618,6 +3970,470 @@
     "title": "MeOut",
     "type": "object"
    },
+   "MemberOut": {
+    "properties": {
+     "email": {
+      "title": "Email",
+      "type": "string"
+     },
+     "joined_at": {
+      "format": "date-time",
+      "title": "Joined At",
+      "type": "string"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "role": {
+      "enum": [
+       "owner",
+       "admin",
+       "teacher",
+       "student"
+      ],
+      "title": "Role",
+      "type": "string"
+     },
+     "user_id": {
+      "format": "uuid",
+      "title": "User Id",
+      "type": "string"
+     }
+    },
+    "required": [
+     "user_id",
+     "name",
+     "email",
+     "role",
+     "joined_at"
+    ],
+    "title": "MemberOut",
+    "type": "object"
+   },
+   "MessageIn": {
+    "properties": {
+     "body": {
+      "maxLength": 2000,
+      "minLength": 1,
+      "title": "Body",
+      "type": "string"
+     }
+    },
+    "required": [
+     "body"
+    ],
+    "title": "MessageIn",
+    "type": "object"
+   },
+   "MessageOut": {
+    "properties": {
+     "body": {
+      "title": "Body",
+      "type": "string"
+     },
+     "created_at": {
+      "format": "date-time",
+      "title": "Created At",
+      "type": "string"
+     },
+     "id": {
+      "format": "uuid",
+      "title": "Id",
+      "type": "string"
+     },
+     "method": {
+      "enum": [
+       "sources",
+       "model",
+       "hint",
+       "exam_open",
+       "none"
+      ],
+      "title": "Method",
+      "type": "string"
+     },
+     "role": {
+      "enum": [
+       "learner",
+       "tutor"
+      ],
+      "title": "Role",
+      "type": "string"
+     },
+     "sources": {
+      "items": {
+       "$ref": "#/components/schemas/SourceRef"
+      },
+      "title": "Sources",
+      "type": "array"
+     }
+    },
+    "required": [
+     "id",
+     "role",
+     "body",
+     "sources",
+     "method",
+     "created_at"
+    ],
+    "title": "MessageOut",
+    "type": "object"
+   },
+   "MilestoneIn": {
+    "properties": {
+     "day": {
+      "format": "date",
+      "title": "Day",
+      "type": "string"
+     },
+     "subject_id": {
+      "format": "uuid",
+      "title": "Subject Id",
+      "type": "string"
+     },
+     "title": {
+      "maxLength": 120,
+      "minLength": 1,
+      "title": "Title",
+      "type": "string"
+     },
+     "weight": {
+      "default": 1.0,
+      "maximum": 5.0,
+      "minimum": 0.1,
+      "title": "Weight",
+      "type": "number"
+     }
+    },
+    "required": [
+     "subject_id",
+     "title",
+     "day"
+    ],
+    "title": "MilestoneIn",
+    "type": "object"
+   },
+   "MilestoneOut": {
+    "properties": {
+     "day": {
+      "format": "date",
+      "title": "Day",
+      "type": "string"
+     },
+     "days_left": {
+      "default": 0,
+      "title": "Days Left",
+      "type": "integer"
+     },
+     "id": {
+      "format": "uuid",
+      "title": "Id",
+      "type": "string"
+     },
+     "subject": {
+      "default": "",
+      "title": "Subject",
+      "type": "string"
+     },
+     "subject_id": {
+      "format": "uuid",
+      "title": "Subject Id",
+      "type": "string"
+     },
+     "title": {
+      "maxLength": 120,
+      "minLength": 1,
+      "title": "Title",
+      "type": "string"
+     },
+     "weight": {
+      "default": 1.0,
+      "maximum": 5.0,
+      "minimum": 0.1,
+      "title": "Weight",
+      "type": "number"
+     }
+    },
+    "required": [
+     "subject_id",
+     "title",
+     "day",
+     "id"
+    ],
+    "title": "MilestoneOut",
+    "type": "object"
+   },
+   "NextDays": {
+    "description": "When the card returns for each answer, in days.",
+    "properties": {
+     "again": {
+      "title": "Again",
+      "type": "number"
+     },
+     "easy": {
+      "title": "Easy",
+      "type": "number"
+     },
+     "good": {
+      "title": "Good",
+      "type": "number"
+     },
+     "hard": {
+      "title": "Hard",
+      "type": "number"
+     }
+    },
+    "required": [
+     "again",
+     "hard",
+     "good",
+     "easy"
+    ],
+    "title": "NextDays",
+    "type": "object"
+   },
+   "NoteIn": {
+    "properties": {
+     "body": {
+      "maxLength": 20000,
+      "title": "Body",
+      "type": "string"
+     },
+     "lesson_id": {
+      "anyOf": [
+       {
+        "format": "uuid",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Lesson Id"
+     },
+     "segment_id": {
+      "anyOf": [
+       {
+        "format": "uuid",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Segment Id"
+     },
+     "subject_id": {
+      "anyOf": [
+       {
+        "format": "uuid",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Subject Id"
+     }
+    },
+    "required": [
+     "body"
+    ],
+    "title": "NoteIn",
+    "type": "object"
+   },
+   "NoteOut": {
+    "properties": {
+     "body": {
+      "title": "Body",
+      "type": "string"
+     },
+     "id": {
+      "format": "uuid",
+      "title": "Id",
+      "type": "string"
+     },
+     "lesson_id": {
+      "anyOf": [
+       {
+        "format": "uuid",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Lesson Id"
+     },
+     "segment_id": {
+      "anyOf": [
+       {
+        "format": "uuid",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Segment Id"
+     },
+     "subject_id": {
+      "anyOf": [
+       {
+        "format": "uuid",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Subject Id"
+     },
+     "updated_at": {
+      "format": "date-time",
+      "title": "Updated At",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "subject_id",
+     "lesson_id",
+     "segment_id",
+     "body",
+     "updated_at"
+    ],
+    "title": "NoteOut",
+    "type": "object"
+   },
+   "NotePatch": {
+    "properties": {
+     "body": {
+      "maxLength": 20000,
+      "title": "Body",
+      "type": "string"
+     }
+    },
+    "required": [
+     "body"
+    ],
+    "title": "NotePatch",
+    "type": "object"
+   },
+   "NotificationOut": {
+    "properties": {
+     "created_at": {
+      "format": "date-time",
+      "title": "Created At",
+      "type": "string"
+     },
+     "id": {
+      "format": "uuid",
+      "title": "Id",
+      "type": "string"
+     },
+     "kind": {
+      "title": "Kind",
+      "type": "string"
+     },
+     "link": {
+      "title": "Link",
+      "type": "string"
+     },
+     "read_at": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Read At"
+     },
+     "values": {
+      "additionalProperties": true,
+      "title": "Values",
+      "type": "object"
+     }
+    },
+    "required": [
+     "id",
+     "kind",
+     "values",
+     "link",
+     "created_at",
+     "read_at"
+    ],
+    "title": "NotificationOut",
+    "type": "object"
+   },
+   "OptionIn": {
+    "properties": {
+     "concept_id": {
+      "anyOf": [
+       {
+        "format": "uuid",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Concept Id"
+     },
+     "id": {
+      "maxLength": 40,
+      "minLength": 1,
+      "title": "Id",
+      "type": "string"
+     },
+     "misconception": {
+      "anyOf": [
+       {
+        "maxLength": 300,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Misconception"
+     },
+     "text": {
+      "maxLength": 500,
+      "minLength": 1,
+      "title": "Text",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "text"
+    ],
+    "title": "OptionIn",
+    "type": "object"
+   },
+   "OptionOut": {
+    "properties": {
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "text": {
+      "title": "Text",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "text"
+    ],
+    "title": "OptionOut",
+    "type": "object"
+   },
    "OrganizationOut": {
     "properties": {
      "id": {
@@ -656,6 +4472,34 @@
      "role"
     ],
     "title": "OrganizationOut",
+    "type": "object"
+   },
+   "Overview": {
+    "properties": {
+     "growing": {
+      "title": "Growing",
+      "type": "integer"
+     },
+     "mastered": {
+      "title": "Mastered",
+      "type": "integer"
+     },
+     "new": {
+      "title": "New",
+      "type": "integer"
+     },
+     "weak": {
+      "title": "Weak",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "mastered",
+     "growing",
+     "weak",
+     "new"
+    ],
+    "title": "Overview",
     "type": "object"
    },
    "PageOut": {
@@ -698,6 +4542,210 @@
     "title": "PageOut",
     "type": "object"
    },
+   "PaperQuestion": {
+    "properties": {
+     "id": {
+      "format": "uuid",
+      "title": "Id",
+      "type": "string"
+     },
+     "kind": {
+      "enum": [
+       "choice",
+       "multi",
+       "boolean",
+       "numeric",
+       "short",
+       "cloze",
+       "order"
+      ],
+      "title": "Kind",
+      "type": "string"
+     },
+     "options": {
+      "items": {
+       "$ref": "#/components/schemas/OptionOut"
+      },
+      "title": "Options",
+      "type": "array"
+     },
+     "position": {
+      "title": "Position",
+      "type": "integer"
+     },
+     "stem": {
+      "title": "Stem",
+      "type": "string"
+     },
+     "worth": {
+      "title": "Worth",
+      "type": "number"
+     }
+    },
+    "required": [
+     "id",
+     "kind",
+     "stem",
+     "options",
+     "position",
+     "worth"
+    ],
+    "title": "PaperQuestion",
+    "type": "object"
+   },
+   "PartOut": {
+    "properties": {
+     "alternative": {
+      "title": "Alternative",
+      "type": "string"
+     },
+     "concept_id": {
+      "format": "uuid",
+      "title": "Concept Id",
+      "type": "string"
+     },
+     "example": {
+      "title": "Example",
+      "type": "string"
+     },
+     "explanation": {
+      "title": "Explanation",
+      "type": "string"
+     },
+     "id": {
+      "format": "uuid",
+      "title": "Id",
+      "type": "string"
+     },
+     "method": {
+      "enum": [
+       "authored",
+       "extracted",
+       "model"
+      ],
+      "title": "Method",
+      "type": "string"
+     },
+     "mnemonic": {
+      "title": "Mnemonic",
+      "type": "string"
+     },
+     "position": {
+      "title": "Position",
+      "type": "integer"
+     },
+     "questions": {
+      "default": 0,
+      "title": "Questions",
+      "type": "integer"
+     },
+     "sources": {
+      "items": {
+       "$ref": "#/components/schemas/SourceRef"
+      },
+      "title": "Sources",
+      "type": "array"
+     },
+     "title": {
+      "title": "Title",
+      "type": "string"
+     },
+     "visual": {
+      "anyOf": [
+       {
+        "additionalProperties": true,
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Visual"
+     }
+    },
+    "required": [
+     "id",
+     "concept_id",
+     "position",
+     "title",
+     "explanation",
+     "alternative",
+     "example",
+     "mnemonic",
+     "visual",
+     "sources",
+     "method"
+    ],
+    "title": "PartOut",
+    "type": "object"
+   },
+   "PartPatch": {
+    "properties": {
+     "alternative": {
+      "anyOf": [
+       {
+        "maxLength": 12000,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Alternative"
+     },
+     "example": {
+      "anyOf": [
+       {
+        "maxLength": 12000,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Example"
+     },
+     "explanation": {
+      "anyOf": [
+       {
+        "maxLength": 12000,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Explanation"
+     },
+     "mnemonic": {
+      "anyOf": [
+       {
+        "maxLength": 12000,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Mnemonic"
+     },
+     "title": {
+      "anyOf": [
+       {
+        "maxLength": 200,
+        "minLength": 1,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Title"
+     }
+    },
+    "title": "PartPatch",
+    "type": "object"
+   },
    "PasswordChange": {
     "properties": {
      "current": {
@@ -717,6 +4765,244 @@
      "new"
     ],
     "title": "PasswordChange",
+    "type": "object"
+   },
+   "PersonOut": {
+    "properties": {
+     "id": {
+      "format": "uuid",
+      "title": "Id",
+      "type": "string"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "name"
+    ],
+    "title": "PersonOut",
+    "type": "object"
+   },
+   "PlanOut": {
+    "properties": {
+     "days": {
+      "items": {
+       "$ref": "#/components/schemas/DayOut"
+      },
+      "title": "Days",
+      "type": "array"
+     },
+     "is_default_hours": {
+      "title": "Is Default Hours",
+      "type": "boolean"
+     },
+     "milestones": {
+      "items": {
+       "$ref": "#/components/schemas/MilestoneOut"
+      },
+      "title": "Milestones",
+      "type": "array"
+     },
+     "today": {
+      "format": "date",
+      "title": "Today",
+      "type": "string"
+     },
+     "unscheduled": {
+      "items": {
+       "$ref": "#/components/schemas/UnscheduledOut"
+      },
+      "title": "Unscheduled",
+      "type": "array"
+     },
+     "week": {
+      "$ref": "#/components/schemas/WeekOut"
+     }
+    },
+    "required": [
+     "today",
+     "days",
+     "unscheduled",
+     "milestones",
+     "week",
+     "is_default_hours"
+    ],
+    "title": "PlanOut",
+    "type": "object"
+   },
+   "PlantOut": {
+    "properties": {
+     "leaves": {
+      "items": {
+       "$ref": "#/components/schemas/LeafOut"
+      },
+      "title": "Leaves",
+      "type": "array"
+     },
+     "subject": {
+      "$ref": "#/components/schemas/SubjectBrief"
+     }
+    },
+    "required": [
+     "subject",
+     "leaves"
+    ],
+    "title": "PlantOut",
+    "type": "object"
+   },
+   "PointOut": {
+    "properties": {
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "partly": {
+      "default": false,
+      "title": "Partly",
+      "type": "boolean"
+     },
+     "text": {
+      "title": "Text",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "text"
+    ],
+    "title": "PointOut",
+    "type": "object"
+   },
+   "PracticeAnswerIn": {
+    "properties": {
+     "answer": {
+      "$ref": "#/components/schemas/AnswerIn"
+     },
+     "client_id": {
+      "maxLength": 64,
+      "minLength": 6,
+      "pattern": "^[\\w.:-]+$",
+      "title": "Client Id",
+      "type": "string"
+     },
+     "confidence": {
+      "anyOf": [
+       {
+        "maximum": 3.0,
+        "minimum": 1.0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Confidence"
+     },
+     "question_id": {
+      "format": "uuid",
+      "title": "Question Id",
+      "type": "string"
+     },
+     "response_ms": {
+      "anyOf": [
+       {
+        "maximum": 86400000.0,
+        "minimum": 0.0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Response Ms"
+     }
+    },
+    "required": [
+     "question_id",
+     "client_id",
+     "answer"
+    ],
+    "title": "PracticeAnswerIn",
+    "type": "object"
+   },
+   "PracticeIn": {
+    "properties": {
+     "concept_ids": {
+      "items": {
+       "format": "uuid",
+       "type": "string"
+      },
+      "maxItems": 60,
+      "title": "Concept Ids",
+      "type": "array"
+     },
+     "recent": {
+      "items": {
+       "format": "uuid",
+       "type": "string"
+      },
+      "maxItems": 200,
+      "title": "Recent",
+      "type": "array"
+     },
+     "subject_id": {
+      "anyOf": [
+       {
+        "format": "uuid",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Subject Id"
+     }
+    },
+    "title": "PracticeIn",
+    "type": "object"
+   },
+   "PracticeOut": {
+    "description": "`question` is empty when every suitable question was asked.",
+    "properties": {
+     "left": {
+      "title": "Left",
+      "type": "integer"
+     },
+     "question": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/QuestionOut"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "required": [
+     "question",
+     "left"
+    ],
+    "title": "PracticeOut",
+    "type": "object"
+   },
+   "PracticeResult": {
+    "properties": {
+     "feedback": {
+      "$ref": "#/components/schemas/FeedbackOut"
+     },
+     "mastery": {
+      "$ref": "#/components/schemas/MasteryChange"
+     }
+    },
+    "required": [
+     "feedback",
+     "mastery"
+    ],
+    "title": "PracticeResult",
     "type": "object"
    },
    "Preferences": {
@@ -822,6 +5108,11 @@
        "ocean-granite"
       ],
       "title": "Theme",
+      "type": "string"
+     },
+     "timezone": {
+      "default": "Africa/Cairo",
+      "title": "Timezone",
       "type": "string"
      },
      "weekly_goal_minutes": {
@@ -930,6 +5221,337 @@
      }
     },
     "title": "ProfilePatch",
+    "type": "object"
+   },
+   "ProviderOut": {
+    "properties": {
+     "local": {
+      "title": "Local",
+      "type": "boolean"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     }
+    },
+    "required": [
+     "name",
+     "local"
+    ],
+    "title": "ProviderOut",
+    "type": "object"
+   },
+   "QuestionIn": {
+    "properties": {
+     "answer": {
+      "additionalProperties": true,
+      "title": "Answer",
+      "type": "object"
+     },
+     "concept_id": {
+      "format": "uuid",
+      "title": "Concept Id",
+      "type": "string"
+     },
+     "difficulty": {
+      "default": 3,
+      "maximum": 5.0,
+      "minimum": 1.0,
+      "title": "Difficulty",
+      "type": "integer"
+     },
+     "explanation": {
+      "default": "",
+      "maxLength": 2000,
+      "title": "Explanation",
+      "type": "string"
+     },
+     "kind": {
+      "enum": [
+       "choice",
+       "multi",
+       "boolean",
+       "numeric",
+       "short",
+       "cloze",
+       "order"
+      ],
+      "title": "Kind",
+      "type": "string"
+     },
+     "options": {
+      "items": {
+       "$ref": "#/components/schemas/OptionIn"
+      },
+      "maxItems": 12,
+      "title": "Options",
+      "type": "array"
+     },
+     "stem": {
+      "maxLength": 2000,
+      "minLength": 3,
+      "title": "Stem",
+      "type": "string"
+     }
+    },
+    "required": [
+     "concept_id",
+     "kind",
+     "stem",
+     "answer"
+    ],
+    "title": "QuestionIn",
+    "type": "object"
+   },
+   "QuestionOut": {
+    "description": "A question as a learner may see it before answering: no key, no hint about it.",
+    "properties": {
+     "id": {
+      "format": "uuid",
+      "title": "Id",
+      "type": "string"
+     },
+     "kind": {
+      "enum": [
+       "choice",
+       "multi",
+       "boolean",
+       "numeric",
+       "short",
+       "cloze",
+       "order"
+      ],
+      "title": "Kind",
+      "type": "string"
+     },
+     "options": {
+      "items": {
+       "$ref": "#/components/schemas/OptionOut"
+      },
+      "title": "Options",
+      "type": "array"
+     },
+     "stem": {
+      "title": "Stem",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "kind",
+     "stem",
+     "options"
+    ],
+    "title": "QuestionOut",
+    "type": "object"
+   },
+   "QueueCard": {
+    "description": "Holds its back side, because turning a card must work without a connection.",
+    "properties": {
+     "back": {
+      "title": "Back",
+      "type": "string"
+     },
+     "concept_id": {
+      "anyOf": [
+       {
+        "format": "uuid",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Concept Id"
+     },
+     "due_at": {
+      "format": "date-time",
+      "title": "Due At",
+      "type": "string"
+     },
+     "front": {
+      "title": "Front",
+      "type": "string"
+     },
+     "hint": {
+      "title": "Hint",
+      "type": "string"
+     },
+     "id": {
+      "format": "uuid",
+      "title": "Id",
+      "type": "string"
+     },
+     "kind": {
+      "enum": [
+       "concept",
+       "own"
+      ],
+      "title": "Kind",
+      "type": "string"
+     },
+     "lapses": {
+      "title": "Lapses",
+      "type": "integer"
+     },
+     "next_days": {
+      "$ref": "#/components/schemas/NextDays"
+     },
+     "recall": {
+      "title": "Recall",
+      "type": "number"
+     },
+     "reviews": {
+      "title": "Reviews",
+      "type": "integer"
+     },
+     "sources": {
+      "items": {
+       "$ref": "#/components/schemas/SourceRef"
+      },
+      "title": "Sources",
+      "type": "array"
+     },
+     "stage": {
+      "title": "Stage",
+      "type": "integer"
+     },
+     "subject": {
+      "title": "Subject",
+      "type": "string"
+     },
+     "subject_id": {
+      "format": "uuid",
+      "title": "Subject Id",
+      "type": "string"
+     },
+     "suspended": {
+      "title": "Suspended",
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "id",
+     "subject_id",
+     "concept_id",
+     "front",
+     "back",
+     "hint",
+     "stage",
+     "lapses",
+     "reviews",
+     "due_at",
+     "suspended",
+     "subject",
+     "kind",
+     "sources",
+     "next_days",
+     "recall"
+    ],
+    "title": "QueueCard",
+    "type": "object"
+   },
+   "QueueOut": {
+    "properties": {
+     "cards": {
+      "items": {
+       "$ref": "#/components/schemas/QueueCard"
+      },
+      "title": "Cards",
+      "type": "array"
+     },
+     "due": {
+      "title": "Due",
+      "type": "integer"
+     },
+     "next_due_at": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Next Due At"
+     }
+    },
+    "required": [
+     "due",
+     "cards",
+     "next_due_at"
+    ],
+    "title": "QueueOut",
+    "type": "object"
+   },
+   "RecommendationOut": {
+    "properties": {
+     "concepts": {
+      "items": {
+       "$ref": "#/components/schemas/ConceptBrief"
+      },
+      "title": "Concepts",
+      "type": "array"
+     },
+     "evidence": {
+      "additionalProperties": true,
+      "title": "Evidence",
+      "type": "object"
+     },
+     "key": {
+      "title": "Key",
+      "type": "string"
+     },
+     "kind": {
+      "enum": [
+       "reviews_due",
+       "continue_lesson",
+       "start_lesson",
+       "fix_confusion",
+       "weak_concept",
+       "weak_prerequisite",
+       "overconfident",
+       "exam_gap",
+       "try_exam",
+       "add_material"
+      ],
+      "title": "Kind",
+      "type": "string"
+     },
+     "lesson_id": {
+      "anyOf": [
+       {
+        "format": "uuid",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Lesson Id"
+     },
+     "subject_id": {
+      "anyOf": [
+       {
+        "format": "uuid",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Subject Id"
+     }
+    },
+    "required": [
+     "key",
+     "kind",
+     "subject_id",
+     "concepts",
+     "evidence"
+    ],
+    "title": "RecommendationOut",
     "type": "object"
    },
    "Recover": {
@@ -1053,6 +5675,414 @@
     "title": "Reminders",
     "type": "object"
    },
+   "RepairOut": {
+    "properties": {
+     "cause": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/CauseOut"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "confused_with": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/ConceptBrief"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "example": {
+      "title": "Example",
+      "type": "string"
+     },
+     "method": {
+      "enum": [
+       "authored",
+       "extracted",
+       "model"
+      ],
+      "title": "Method",
+      "type": "string"
+     },
+     "missing": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Missing",
+      "type": "array"
+     },
+     "mnemonic": {
+      "title": "Mnemonic",
+      "type": "string"
+     },
+     "segment_id": {
+      "format": "uuid",
+      "title": "Segment Id",
+      "type": "string"
+     },
+     "sources": {
+      "items": {
+       "$ref": "#/components/schemas/SourceRef"
+      },
+      "title": "Sources",
+      "type": "array"
+     },
+     "text": {
+      "title": "Text",
+      "type": "string"
+     },
+     "title": {
+      "title": "Title",
+      "type": "string"
+     },
+     "visual": {
+      "anyOf": [
+       {
+        "additionalProperties": true,
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Visual"
+     }
+    },
+    "required": [
+     "segment_id",
+     "title",
+     "text",
+     "example",
+     "mnemonic",
+     "visual",
+     "sources",
+     "method",
+     "missing",
+     "confused_with",
+     "cause"
+    ],
+    "title": "RepairOut",
+    "type": "object"
+   },
+   "RephraseIn": {
+    "properties": {
+     "style": {
+      "default": "simple",
+      "enum": [
+       "simple",
+       "example",
+       "analogy",
+       "steps"
+      ],
+      "title": "Style",
+      "type": "string"
+     }
+    },
+    "title": "RephraseIn",
+    "type": "object"
+   },
+   "RephraseOut": {
+    "properties": {
+     "method": {
+      "enum": [
+       "rules",
+       "model"
+      ],
+      "title": "Method",
+      "type": "string"
+     },
+     "sources": {
+      "items": {
+       "$ref": "#/components/schemas/SourceRef"
+      },
+      "title": "Sources",
+      "type": "array"
+     },
+     "text": {
+      "title": "Text",
+      "type": "string"
+     }
+    },
+    "required": [
+     "text",
+     "method",
+     "sources"
+    ],
+    "title": "RephraseOut",
+    "type": "object"
+   },
+   "ReportIn": {
+    "properties": {
+     "reason": {
+      "maxLength": 300,
+      "minLength": 3,
+      "title": "Reason",
+      "type": "string"
+     }
+    },
+    "required": [
+     "reason"
+    ],
+    "title": "ReportIn",
+    "type": "object"
+   },
+   "ReportOut": {
+    "properties": {
+     "status": {
+      "enum": [
+       "draft",
+       "verified",
+       "rejected"
+      ],
+      "title": "Status",
+      "type": "string"
+     }
+    },
+    "required": [
+     "status"
+    ],
+    "title": "ReportOut",
+    "type": "object"
+   },
+   "Retention": {
+    "properties": {
+     "rate": {
+      "title": "Rate",
+      "type": "number"
+     },
+     "reviews": {
+      "title": "Reviews",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "rate",
+     "reviews"
+    ],
+    "title": "Retention",
+    "type": "object"
+   },
+   "ReviewBatch": {
+    "properties": {
+     "reviews": {
+      "items": {
+       "$ref": "#/components/schemas/ReviewIn"
+      },
+      "maxItems": 300,
+      "minItems": 1,
+      "title": "Reviews",
+      "type": "array"
+     }
+    },
+    "required": [
+     "reviews"
+    ],
+    "title": "ReviewBatch",
+    "type": "object"
+   },
+   "ReviewDate": {
+    "properties": {
+     "due_at": {
+      "format": "date-time",
+      "title": "Due At",
+      "type": "string"
+     },
+     "parked": {
+      "title": "Parked",
+      "type": "boolean"
+     },
+     "title": {
+      "title": "Title",
+      "type": "string"
+     }
+    },
+    "required": [
+     "title",
+     "due_at",
+     "parked"
+    ],
+    "title": "ReviewDate",
+    "type": "object"
+   },
+   "ReviewIn": {
+    "properties": {
+     "card_id": {
+      "format": "uuid",
+      "title": "Card Id",
+      "type": "string"
+     },
+     "client_id": {
+      "maxLength": 64,
+      "minLength": 6,
+      "pattern": "^[\\w.:-]+$",
+      "title": "Client Id",
+      "type": "string"
+     },
+     "grade": {
+      "enum": [
+       1,
+       2,
+       3,
+       4
+      ],
+      "title": "Grade",
+      "type": "integer"
+     },
+     "response_ms": {
+      "anyOf": [
+       {
+        "maximum": 86400000.0,
+        "minimum": 0.0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Response Ms"
+     },
+     "reviewed_at": {
+      "format": "date-time",
+      "title": "Reviewed At",
+      "type": "string"
+     }
+    },
+    "required": [
+     "card_id",
+     "client_id",
+     "grade",
+     "reviewed_at"
+    ],
+    "title": "ReviewIn",
+    "type": "object"
+   },
+   "ReviewResult": {
+    "properties": {
+     "applied": {
+      "title": "Applied",
+      "type": "boolean"
+     },
+     "card_id": {
+      "format": "uuid",
+      "title": "Card Id",
+      "type": "string"
+     },
+     "client_id": {
+      "title": "Client Id",
+      "type": "string"
+     },
+     "due_at": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Due At"
+     },
+     "interval_days": {
+      "title": "Interval Days",
+      "type": "number"
+     }
+    },
+    "required": [
+     "client_id",
+     "card_id",
+     "applied",
+     "interval_days",
+     "due_at"
+    ],
+    "title": "ReviewResult",
+    "type": "object"
+   },
+   "ReviewsOut": {
+    "properties": {
+     "results": {
+      "items": {
+       "$ref": "#/components/schemas/ReviewResult"
+      },
+      "title": "Results",
+      "type": "array"
+     }
+    },
+    "required": [
+     "results"
+    ],
+    "title": "ReviewsOut",
+    "type": "object"
+   },
+   "RoleIn": {
+    "properties": {
+     "role": {
+      "enum": [
+       "admin",
+       "teacher",
+       "student"
+      ],
+      "title": "Role",
+      "type": "string"
+     }
+    },
+    "required": [
+     "role"
+    ],
+    "title": "RoleIn",
+    "type": "object"
+   },
+   "SaveIn": {
+    "properties": {
+     "answers": {
+      "additionalProperties": {
+       "$ref": "#/components/schemas/AnswerIn"
+      },
+      "maxProperties": 100,
+      "propertyNames": {
+       "format": "uuid"
+      },
+      "title": "Answers",
+      "type": "object"
+     },
+     "flags": {
+      "items": {
+       "format": "uuid",
+       "type": "string"
+      },
+      "maxItems": 100,
+      "title": "Flags",
+      "type": "array"
+     }
+    },
+    "title": "SaveIn",
+    "type": "object"
+   },
+   "SavedOut": {
+    "properties": {
+     "remaining_seconds": {
+      "title": "Remaining Seconds",
+      "type": "integer"
+     },
+     "saved_at": {
+      "format": "date-time",
+      "title": "Saved At",
+      "type": "string"
+     }
+    },
+    "required": [
+     "saved_at",
+     "remaining_seconds"
+    ],
+    "title": "SavedOut",
+    "type": "object"
+   },
    "SearchOut": {
     "properties": {
      "hits": {
@@ -1076,6 +6106,219 @@
      "hits"
     ],
     "title": "SearchOut",
+    "type": "object"
+   },
+   "SessionIn": {
+    "properties": {
+     "only_parked": {
+      "default": false,
+      "title": "Only Parked",
+      "type": "boolean"
+     }
+    },
+    "title": "SessionIn",
+    "type": "object"
+   },
+   "SessionOut": {
+    "properties": {
+     "can_park": {
+      "title": "Can Park",
+      "type": "boolean"
+     },
+     "explain": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/ExplainOut"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "feedback": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/FeedbackOut"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "id": {
+      "format": "uuid",
+      "title": "Id",
+      "type": "string"
+     },
+     "lesson_id": {
+      "format": "uuid",
+      "title": "Lesson Id",
+      "type": "string"
+     },
+     "lesson_title": {
+      "title": "Lesson Title",
+      "type": "string"
+     },
+     "link": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/LinkStep"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "origin": {
+      "enum": [
+       "document",
+       "starter",
+       "teacher"
+      ],
+      "title": "Origin",
+      "type": "string"
+     },
+     "outcome": {
+      "anyOf": [
+       {
+        "enum": [
+         "again",
+         "confirm",
+         "passed"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Outcome"
+     },
+     "part": {
+      "title": "Part",
+      "type": "integer"
+     },
+     "question": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/QuestionOut"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "repair": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/RepairOut"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "status": {
+      "enum": [
+       "active",
+       "completed",
+       "abandoned"
+      ],
+      "title": "Status",
+      "type": "string"
+     },
+     "step": {
+      "enum": [
+       "explain",
+       "recall",
+       "feedback",
+       "repair",
+       "link",
+       "summary"
+      ],
+      "title": "Step",
+      "type": "string"
+     },
+     "subject_id": {
+      "format": "uuid",
+      "title": "Subject Id",
+      "type": "string"
+     },
+     "summary": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/ascend__learning__schemas__SummaryOut"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "track": {
+      "items": {
+       "$ref": "#/components/schemas/Track"
+      },
+      "title": "Track",
+      "type": "array"
+     },
+     "version": {
+      "title": "Version",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "id",
+     "lesson_id",
+     "subject_id",
+     "lesson_title",
+     "origin",
+     "status",
+     "version",
+     "step",
+     "outcome",
+     "part",
+     "track",
+     "can_park"
+    ],
+    "title": "SessionOut",
+    "type": "object"
+   },
+   "Solution": {
+    "properties": {
+     "ids": {
+      "default": [],
+      "items": {
+       "type": "string"
+      },
+      "title": "Ids",
+      "type": "array"
+     },
+     "items": {
+      "default": [],
+      "items": {
+       "type": "string"
+      },
+      "title": "Items",
+      "type": "array"
+     },
+     "text": {
+      "default": "",
+      "title": "Text",
+      "type": "string"
+     },
+     "value": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Value"
+     }
+    },
+    "title": "Solution",
     "type": "object"
    },
    "SourceRef": {
@@ -1132,6 +6375,216 @@
      }
     },
     "title": "SourceRef",
+    "type": "object"
+   },
+   "StarterOut": {
+    "properties": {
+     "concepts": {
+      "title": "Concepts",
+      "type": "integer"
+     },
+     "description": {
+      "title": "Description",
+      "type": "string"
+     },
+     "lessons": {
+      "title": "Lessons",
+      "type": "integer"
+     },
+     "slug": {
+      "title": "Slug",
+      "type": "string"
+     },
+     "subject_id": {
+      "anyOf": [
+       {
+        "format": "uuid",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Subject Id"
+     },
+     "title": {
+      "title": "Title",
+      "type": "string"
+     }
+    },
+    "required": [
+     "slug",
+     "title",
+     "description",
+     "lessons",
+     "concepts",
+     "subject_id"
+    ],
+    "title": "StarterOut",
+    "type": "object"
+   },
+   "StatusIn": {
+    "properties": {
+     "status": {
+      "enum": [
+       "verified",
+       "rejected"
+      ],
+      "title": "Status",
+      "type": "string"
+     }
+    },
+    "required": [
+     "status"
+    ],
+    "title": "StatusIn",
+    "type": "object"
+   },
+   "StudentOut": {
+    "properties": {
+     "id": {
+      "format": "uuid",
+      "title": "Id",
+      "type": "string"
+     },
+     "joined_at": {
+      "format": "date-time",
+      "title": "Joined At",
+      "type": "string"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "name",
+     "joined_at"
+    ],
+    "title": "StudentOut",
+    "type": "object"
+   },
+   "StudentReport": {
+    "properties": {
+     "assignments": {
+      "items": {
+       "$ref": "#/components/schemas/AssignmentOut"
+      },
+      "title": "Assignments",
+      "type": "array"
+     },
+     "insights": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/InsightsOut"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "student": {
+      "$ref": "#/components/schemas/PersonOut"
+     }
+    },
+    "required": [
+     "student",
+     "insights",
+     "assignments"
+    ],
+    "title": "StudentReport",
+    "type": "object"
+   },
+   "StudentRow": {
+    "properties": {
+     "answers": {
+      "title": "Answers",
+      "type": "integer"
+     },
+     "concepts": {
+      "title": "Concepts",
+      "type": "integer"
+     },
+     "last_active_at": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Last Active At"
+     },
+     "late": {
+      "title": "Late",
+      "type": "integer"
+     },
+     "mastery": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Mastery"
+     },
+     "minutes_week": {
+      "title": "Minutes Week",
+      "type": "integer"
+     },
+     "missing": {
+      "title": "Missing",
+      "type": "integer"
+     },
+     "student": {
+      "$ref": "#/components/schemas/PersonOut"
+     },
+     "studied": {
+      "title": "Studied",
+      "type": "integer"
+     },
+     "submitted": {
+      "title": "Submitted",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "student",
+     "studied",
+     "concepts",
+     "mastery",
+     "answers",
+     "minutes_week",
+     "last_active_at",
+     "submitted",
+     "late",
+     "missing"
+    ],
+    "title": "StudentRow",
+    "type": "object"
+   },
+   "SubjectBrief": {
+    "properties": {
+     "id": {
+      "format": "uuid",
+      "title": "Id",
+      "type": "string"
+     },
+     "title": {
+      "title": "Title",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "title"
+    ],
+    "title": "SubjectBrief",
     "type": "object"
    },
    "SubjectIn": {
@@ -1253,6 +6706,112 @@
     "title": "SubjectPatch",
     "type": "object"
    },
+   "SubmissionBrief": {
+    "properties": {
+     "comment": {
+      "title": "Comment",
+      "type": "string"
+     },
+     "id": {
+      "format": "uuid",
+      "title": "Id",
+      "type": "string"
+     },
+     "late": {
+      "title": "Late",
+      "type": "boolean"
+     },
+     "score": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Score"
+     },
+     "status": {
+      "enum": [
+       "submitted",
+       "graded"
+      ],
+      "title": "Status",
+      "type": "string"
+     },
+     "submitted_at": {
+      "format": "date-time",
+      "title": "Submitted At",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "status",
+     "score",
+     "comment",
+     "late",
+     "submitted_at"
+    ],
+    "title": "SubmissionBrief",
+    "type": "object"
+   },
+   "SubmissionOut": {
+    "properties": {
+     "comment": {
+      "title": "Comment",
+      "type": "string"
+     },
+     "id": {
+      "format": "uuid",
+      "title": "Id",
+      "type": "string"
+     },
+     "late": {
+      "title": "Late",
+      "type": "boolean"
+     },
+     "score": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Score"
+     },
+     "status": {
+      "enum": [
+       "submitted",
+       "graded"
+      ],
+      "title": "Status",
+      "type": "string"
+     },
+     "student": {
+      "$ref": "#/components/schemas/PersonOut"
+     },
+     "submitted_at": {
+      "format": "date-time",
+      "title": "Submitted At",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "status",
+     "score",
+     "comment",
+     "late",
+     "submitted_at",
+     "student"
+    ],
+    "title": "SubmissionOut",
+    "type": "object"
+   },
    "SwitchOrg": {
     "properties": {
      "org_id": {
@@ -1338,6 +6897,94 @@
     "title": "TopicOut",
     "type": "object"
    },
+   "Track": {
+    "properties": {
+     "result": {
+      "enum": [
+       "",
+       "passed",
+       "parked"
+      ],
+      "title": "Result",
+      "type": "string"
+     },
+     "title": {
+      "title": "Title",
+      "type": "string"
+     }
+    },
+    "required": [
+     "title",
+     "result"
+    ],
+    "title": "Track",
+    "type": "object"
+   },
+   "UnscheduledOut": {
+    "properties": {
+     "due": {
+      "anyOf": [
+       {
+        "format": "date",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Due"
+     },
+     "kind": {
+      "enum": [
+       "learn",
+       "review",
+       "practice",
+       "exam"
+      ],
+      "title": "Kind",
+      "type": "string"
+     },
+     "minutes": {
+      "title": "Minutes",
+      "type": "integer"
+     },
+     "reason": {
+      "enum": [
+       "no_time_before_due",
+       "no_free_time",
+       "day_full"
+      ],
+      "title": "Reason",
+      "type": "string"
+     },
+     "subject_id": {
+      "anyOf": [
+       {
+        "format": "uuid",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Subject Id"
+     },
+     "title": {
+      "title": "Title",
+      "type": "string"
+     }
+    },
+    "required": [
+     "kind",
+     "title",
+     "subject_id",
+     "minutes",
+     "due",
+     "reason"
+    ],
+    "title": "UnscheduledOut",
+    "type": "object"
+   },
    "UserOut": {
     "properties": {
      "display_name": {
@@ -1370,6 +7017,118 @@
     ],
     "title": "UserOut",
     "type": "object"
+   },
+   "WeekOut": {
+    "properties": {
+     "done_minutes": {
+      "title": "Done Minutes",
+      "type": "integer"
+     },
+     "goal_minutes": {
+      "title": "Goal Minutes",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "goal_minutes",
+     "done_minutes"
+    ],
+    "title": "WeekOut",
+    "type": "object"
+   },
+   "ascend__learning__schemas__SummaryOut": {
+    "properties": {
+     "answers": {
+      "title": "Answers",
+      "type": "integer"
+     },
+     "next_lesson": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/LessonOut"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "parked": {
+      "title": "Parked",
+      "type": "integer"
+     },
+     "passed": {
+      "title": "Passed",
+      "type": "integer"
+     },
+     "reviews": {
+      "items": {
+       "$ref": "#/components/schemas/ReviewDate"
+      },
+      "title": "Reviews",
+      "type": "array"
+     },
+     "right_first_time": {
+      "title": "Right First Time",
+      "type": "integer"
+     },
+     "seconds": {
+      "title": "Seconds",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "passed",
+     "parked",
+     "answers",
+     "right_first_time",
+     "seconds",
+     "reviews",
+     "next_lesson"
+    ],
+    "title": "SummaryOut",
+    "type": "object"
+   },
+   "ascend__memory__schemas__SummaryOut": {
+    "properties": {
+     "cards": {
+      "title": "Cards",
+      "type": "integer"
+     },
+     "due": {
+      "title": "Due",
+      "type": "integer"
+     },
+     "factor": {
+      "title": "Factor",
+      "type": "number"
+     },
+     "retention": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Retention"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "week": {
+      "items": {
+       "$ref": "#/components/schemas/DayCount"
+      },
+      "title": "Week",
+      "type": "array"
+     }
+    },
+    "required": [
+     "due",
+     "cards",
+     "week",
+     "retention",
+     "factor"
+    ],
+    "title": "SummaryOut",
+    "type": "object"
    }
   }
  },
@@ -1379,6 +7138,250 @@
  },
  "openapi": "3.1.0",
  "paths": {
+  "/api/v1/ai/status": {
+   "get": {
+    "operationId": "read_ai_status",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AiStatus"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Client Error"
+     }
+    },
+    "summary": "Read Ai Status",
+    "tags": [
+     "tutor"
+    ]
+   }
+  },
+  "/api/v1/assignments": {
+   "get": {
+    "description": "Published work of the classes the caller studies in.",
+    "operationId": "list_assignments",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/AssignmentOut"
+         },
+         "title": "Response List Assignments",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Client Error"
+     }
+    },
+    "summary": "List Assignments",
+    "tags": [
+     "institute"
+    ]
+   }
+  },
+  "/api/v1/assignments/{assignment_id}": {
+   "delete": {
+    "operationId": "delete_assignment",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "assignment_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Assignment Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Client Error"
+     }
+    },
+    "summary": "Delete Assignment",
+    "tags": [
+     "institute"
+    ]
+   },
+   "patch": {
+    "operationId": "update_assignment",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "assignment_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Assignment Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/AssignmentPatch"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AssignmentOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Client Error"
+     }
+    },
+    "summary": "Update Assignment",
+    "tags": [
+     "institute"
+    ]
+   }
+  },
+  "/api/v1/assignments/{assignment_id}/publish": {
+   "post": {
+    "operationId": "publish_assignment",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "assignment_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Assignment Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AssignmentOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Client Error"
+     }
+    },
+    "summary": "Publish Assignment",
+    "tags": [
+     "institute"
+    ]
+   }
+  },
+  "/api/v1/assignments/{assignment_id}/submissions": {
+   "get": {
+    "operationId": "list_submissions",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "assignment_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Assignment Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/SubmissionOut"
+         },
+         "title": "Response List Submissions",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Client Error"
+     }
+    },
+    "summary": "List Submissions",
+    "tags": [
+     "institute"
+    ]
+   }
+  },
   "/api/v1/auth/login": {
    "post": {
     "operationId": "login",
@@ -1737,6 +7740,1062 @@
     ]
    }
   },
+  "/api/v1/automation": {
+   "get": {
+    "operationId": "read_automation",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AutomationOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Client Error"
+     }
+    },
+    "summary": "Read Automation",
+    "tags": [
+     "automation"
+    ]
+   }
+  },
+  "/api/v1/automation/connect": {
+   "delete": {
+    "operationId": "disconnect_automation",
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Client Error"
+     }
+    },
+    "summary": "Disconnect Automation",
+    "tags": [
+     "automation"
+    ]
+   },
+   "post": {
+    "description": "The learner allows n8n to add files, read the plan and read study progress for them.",
+    "operationId": "connect_automation",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConnectOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Client Error"
+     }
+    },
+    "summary": "Connect Automation",
+    "tags": [
+     "automation"
+    ]
+   }
+  },
+  "/api/v1/automation/hooks/diagnosis": {
+   "post": {
+    "description": "Workflow 03: what needs attention, with the evidence.",
+    "operationId": "hook_diagnosis",
+    "parameters": [
+     {
+      "in": "header",
+      "name": "X-Ascend-Signature",
+      "required": true,
+      "schema": {
+       "maxLength": 120,
+       "title": "X-Ascend-Signature",
+       "type": "string"
+      }
+     },
+     {
+      "in": "header",
+      "name": "Idempotency-Key",
+      "required": true,
+      "schema": {
+       "maxLength": 120,
+       "minLength": 6,
+       "title": "Idempotency-Key",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "properties": {
+         "ref": {
+          "maxLength": 600,
+          "title": "Ref",
+          "type": "string"
+         }
+        },
+        "required": [
+         "ref"
+        ],
+        "title": "RefIn",
+        "type": "object"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Hook Diagnosis",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Client Error"
+     }
+    },
+    "summary": "Hook Diagnosis",
+    "tags": [
+     "automation"
+    ]
+   }
+  },
+  "/api/v1/automation/hooks/intake": {
+   "post": {
+    "description": "Workflow 01: adds a PDF to the learner's library.",
+    "operationId": "hook_intake",
+    "parameters": [
+     {
+      "in": "header",
+      "name": "X-Ascend-Signature",
+      "required": true,
+      "schema": {
+       "maxLength": 120,
+       "title": "X-Ascend-Signature",
+       "type": "string"
+      }
+     },
+     {
+      "in": "header",
+      "name": "Idempotency-Key",
+      "required": true,
+      "schema": {
+       "maxLength": 120,
+       "minLength": 6,
+       "title": "Idempotency-Key",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "properties": {
+         "content": {
+          "title": "Content",
+          "type": "string"
+         },
+         "filename": {
+          "default": "document.pdf",
+          "maxLength": 200,
+          "title": "Filename",
+          "type": "string"
+         },
+         "kind": {
+          "default": "study_guide",
+          "enum": [
+           "study_guide",
+           "exam",
+           "exam_solution"
+          ],
+          "title": "Kind",
+          "type": "string"
+         },
+         "ref": {
+          "maxLength": 600,
+          "title": "Ref",
+          "type": "string"
+         },
+         "subject": {
+          "maxLength": 120,
+          "minLength": 1,
+          "title": "Subject",
+          "type": "string"
+         }
+        },
+        "required": [
+         "ref",
+         "subject",
+         "content"
+        ],
+        "title": "IntakeIn",
+        "type": "object"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Hook Intake",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Client Error"
+     }
+    },
+    "summary": "Hook Intake",
+    "tags": [
+     "automation"
+    ]
+   }
+  },
+  "/api/v1/automation/hooks/plan": {
+   "post": {
+    "description": "Workflow 02: rebuilds the plan and returns the coming days.",
+    "operationId": "hook_plan",
+    "parameters": [
+     {
+      "in": "header",
+      "name": "X-Ascend-Signature",
+      "required": true,
+      "schema": {
+       "maxLength": 120,
+       "title": "X-Ascend-Signature",
+       "type": "string"
+      }
+     },
+     {
+      "in": "header",
+      "name": "Idempotency-Key",
+      "required": true,
+      "schema": {
+       "maxLength": 120,
+       "minLength": 6,
+       "title": "Idempotency-Key",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "properties": {
+         "days": {
+          "default": 3,
+          "maximum": 14,
+          "minimum": 1,
+          "title": "Days",
+          "type": "integer"
+         },
+         "rebuild": {
+          "default": true,
+          "title": "Rebuild",
+          "type": "boolean"
+         },
+         "ref": {
+          "maxLength": 600,
+          "title": "Ref",
+          "type": "string"
+         }
+        },
+        "required": [
+         "ref"
+        ],
+        "title": "PlanHookIn",
+        "type": "object"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Hook Plan",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Client Error"
+     }
+    },
+    "summary": "Hook Plan",
+    "tags": [
+     "automation"
+    ]
+   }
+  },
+  "/api/v1/availability": {
+   "get": {
+    "operationId": "read_availability",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AvailabilityOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Client Error"
+     }
+    },
+    "summary": "Read Availability",
+    "tags": [
+     "planner"
+    ]
+   },
+   "put": {
+    "operationId": "write_availability",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/AvailabilityIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AvailabilityOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Client Error"
+     }
+    },
+    "summary": "Write Availability",
+    "tags": [
+     "planner"
+    ]
+   }
+  },
+  "/api/v1/cards": {
+   "get": {
+    "operationId": "list_cards",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "subject_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Subject Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/CardOut"
+         },
+         "title": "Response List Cards",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Client Error"
+     }
+    },
+    "summary": "List Cards",
+    "tags": [
+     "memory"
+    ]
+   },
+   "post": {
+    "operationId": "create_card",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/CardIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/CardOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Client Error"
+     }
+    },
+    "summary": "Create Card",
+    "tags": [
+     "memory"
+    ]
+   }
+  },
+  "/api/v1/cards/{card_id}": {
+   "delete": {
+    "operationId": "delete_card",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "card_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Card Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Client Error"
+     }
+    },
+    "summary": "Delete Card",
+    "tags": [
+     "memory"
+    ]
+   },
+   "patch": {
+    "operationId": "update_card",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "card_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Card Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/CardPatch"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/CardOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Client Error"
+     }
+    },
+    "summary": "Update Card",
+    "tags": [
+     "memory"
+    ]
+   }
+  },
+  "/api/v1/cards/{card_id}/check": {
+   "post": {
+    "operationId": "check_card",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "card_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Card Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/CheckIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/CheckOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Client Error"
+     }
+    },
+    "summary": "Check Card",
+    "tags": [
+     "memory"
+    ]
+   }
+  },
+  "/api/v1/classes": {
+   "get": {
+    "operationId": "list_classes",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/ClassOut"
+         },
+         "title": "Response List Classes",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Client Error"
+     }
+    },
+    "summary": "List Classes",
+    "tags": [
+     "institute"
+    ]
+   },
+   "post": {
+    "operationId": "create_class",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ClassIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ClassOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Client Error"
+     }
+    },
+    "summary": "Create Class",
+    "tags": [
+     "institute"
+    ]
+   }
+  },
+  "/api/v1/classes/{class_id}": {
+   "get": {
+    "operationId": "read_class",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "class_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Class Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ClassDetail"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Client Error"
+     }
+    },
+    "summary": "Read Class",
+    "tags": [
+     "institute"
+    ]
+   },
+   "patch": {
+    "operationId": "update_class",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "class_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Class Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ClassPatch"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ClassOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Client Error"
+     }
+    },
+    "summary": "Update Class",
+    "tags": [
+     "institute"
+    ]
+   }
+  },
+  "/api/v1/classes/{class_id}/assignments": {
+   "post": {
+    "operationId": "create_assignment",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "class_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Class Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/AssignmentIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AssignmentOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Client Error"
+     }
+    },
+    "summary": "Create Assignment",
+    "tags": [
+     "institute"
+    ]
+   }
+  },
+  "/api/v1/classes/{class_id}/codes": {
+   "delete": {
+    "operationId": "revoke_class_codes",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "class_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Class Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Client Error"
+     }
+    },
+    "summary": "Revoke Class Codes",
+    "tags": [
+     "institute"
+    ]
+   },
+   "post": {
+    "operationId": "create_class_code",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "class_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Class Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/CodeIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/CodeOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Client Error"
+     }
+    },
+    "summary": "Create Class Code",
+    "tags": [
+     "institute"
+    ]
+   }
+  },
+  "/api/v1/classes/{class_id}/report": {
+   "get": {
+    "operationId": "read_class_report",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "class_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Class Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ClassReport"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Client Error"
+     }
+    },
+    "summary": "Read Class Report",
+    "tags": [
+     "institute"
+    ]
+   }
+  },
+  "/api/v1/classes/{class_id}/students/{student_id}": {
+   "get": {
+    "operationId": "read_student_report",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "class_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Class Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "student_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Student Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/StudentReport"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Client Error"
+     }
+    },
+    "summary": "Read Student Report",
+    "tags": [
+     "institute"
+    ]
+   }
+  },
   "/api/v1/concepts/links": {
    "post": {
     "operationId": "link_concepts",
@@ -2073,6 +9132,456 @@
     ]
    }
   },
+  "/api/v1/exam-attempts/{attempt_id}": {
+   "get": {
+    "operationId": "read_exam_attempt",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "attempt_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Attempt Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ExamAttemptOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Client Error"
+     }
+    },
+    "summary": "Read Exam Attempt",
+    "tags": [
+     "assessment"
+    ]
+   }
+  },
+  "/api/v1/exam-attempts/{attempt_id}/answers": {
+   "put": {
+    "operationId": "save_exam_answers",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "attempt_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Attempt Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SaveIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SavedOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Client Error"
+     }
+    },
+    "summary": "Save Exam Answers",
+    "tags": [
+     "assessment"
+    ]
+   }
+  },
+  "/api/v1/exam-attempts/{attempt_id}/submit": {
+   "post": {
+    "operationId": "submit_exam",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "attempt_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Attempt Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ExamAttemptOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Client Error"
+     }
+    },
+    "summary": "Submit Exam",
+    "tags": [
+     "assessment"
+    ]
+   }
+  },
+  "/api/v1/exams": {
+   "get": {
+    "operationId": "list_exams",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "subject_id",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "format": "uuid",
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Subject Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/ExamOut"
+         },
+         "title": "Response List Exams",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Client Error"
+     }
+    },
+    "summary": "List Exams",
+    "tags": [
+     "assessment"
+    ]
+   },
+   "post": {
+    "operationId": "create_exam",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ExamIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ExamOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Client Error"
+     }
+    },
+    "summary": "Create Exam",
+    "tags": [
+     "assessment"
+    ]
+   }
+  },
+  "/api/v1/exams/{exam_id}": {
+   "delete": {
+    "operationId": "delete_exam",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "exam_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Exam Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Client Error"
+     }
+    },
+    "summary": "Delete Exam",
+    "tags": [
+     "assessment"
+    ]
+   }
+  },
+  "/api/v1/exams/{exam_id}/attempts": {
+   "post": {
+    "description": "Starts the clock, or returns the attempt that is already running.",
+    "operationId": "start_exam",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "exam_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Exam Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ExamAttemptOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Client Error"
+     }
+    },
+    "summary": "Start Exam",
+    "tags": [
+     "assessment"
+    ]
+   }
+  },
+  "/api/v1/focus": {
+   "post": {
+    "operationId": "start_focus",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/FocusIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/FocusOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Client Error"
+     }
+    },
+    "summary": "Start Focus",
+    "tags": [
+     "planner"
+    ]
+   }
+  },
+  "/api/v1/focus/current": {
+   "get": {
+    "operationId": "read_focus",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "anyOf": [
+          {
+           "$ref": "#/components/schemas/FocusOut"
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "title": "Response Read Focus"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Client Error"
+     }
+    },
+    "summary": "Read Focus",
+    "tags": [
+     "planner"
+    ]
+   }
+  },
+  "/api/v1/focus/{focus_id}/{step}": {
+   "post": {
+    "operationId": "move_focus",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "focus_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Focus Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "step",
+      "required": true,
+      "schema": {
+       "enum": [
+        "pause",
+        "resume",
+        "finish",
+        "cancel"
+       ],
+       "title": "Step",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/FocusOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Client Error"
+     }
+    },
+    "summary": "Move Focus",
+    "tags": [
+     "planner"
+    ]
+   }
+  },
   "/api/v1/health": {
    "get": {
     "operationId": "health",
@@ -2105,6 +9614,323 @@
     "summary": "Health",
     "tags": [
      "system"
+    ]
+   }
+  },
+  "/api/v1/home": {
+   "get": {
+    "operationId": "read_home",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HomeOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Client Error"
+     }
+    },
+    "summary": "Read Home",
+    "tags": [
+     "insights"
+    ]
+   }
+  },
+  "/api/v1/insights": {
+   "get": {
+    "operationId": "read_insights",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "subject_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Subject Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/InsightsOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Client Error"
+     }
+    },
+    "summary": "Read Insights",
+    "tags": [
+     "insights"
+    ]
+   }
+  },
+  "/api/v1/institute": {
+   "get": {
+    "operationId": "read_institute",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/InstituteOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Client Error"
+     }
+    },
+    "summary": "Read Institute",
+    "tags": [
+     "institute"
+    ]
+   }
+  },
+  "/api/v1/institute/audit": {
+   "get": {
+    "operationId": "read_audit_trail",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "limit",
+      "required": false,
+      "schema": {
+       "default": 60,
+       "maximum": 200,
+       "minimum": 1,
+       "title": "Limit",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/AuditOut"
+         },
+         "title": "Response Read Audit Trail",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Client Error"
+     }
+    },
+    "summary": "Read Audit Trail",
+    "tags": [
+     "institute"
+    ]
+   }
+  },
+  "/api/v1/institute/codes": {
+   "post": {
+    "operationId": "create_institute_code",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/InstituteCodeIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/CodeOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Client Error"
+     }
+    },
+    "summary": "Create Institute Code",
+    "tags": [
+     "institute"
+    ]
+   }
+  },
+  "/api/v1/institute/members": {
+   "get": {
+    "operationId": "list_members",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/MemberOut"
+         },
+         "title": "Response List Members",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Client Error"
+     }
+    },
+    "summary": "List Members",
+    "tags": [
+     "institute"
+    ]
+   }
+  },
+  "/api/v1/institute/members/{user_id}": {
+   "delete": {
+    "operationId": "remove_member",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "user_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "User Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Client Error"
+     }
+    },
+    "summary": "Remove Member",
+    "tags": [
+     "institute"
+    ]
+   },
+   "patch": {
+    "operationId": "update_member",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "user_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "User Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/RoleIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MemberOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Client Error"
+     }
+    },
+    "summary": "Update Member",
+    "tags": [
+     "institute"
     ]
    }
   },
@@ -2240,6 +10066,230 @@
     ]
    }
   },
+  "/api/v1/join": {
+   "post": {
+    "description": "Adds the caller to a class or an institute. Their own space stays separate.",
+    "operationId": "join_with_code",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/JoinIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/JoinOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Client Error"
+     }
+    },
+    "summary": "Join With Code",
+    "tags": [
+     "institute"
+    ]
+   }
+  },
+  "/api/v1/lessons/{lesson_id}": {
+   "delete": {
+    "operationId": "delete_lesson",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "lesson_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Lesson Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Client Error"
+     }
+    },
+    "summary": "Delete Lesson",
+    "tags": [
+     "learning"
+    ]
+   },
+   "get": {
+    "description": "The whole lesson, for the person who edits it.",
+    "operationId": "read_lesson",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "lesson_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Lesson Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/LessonDetail"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Client Error"
+     }
+    },
+    "summary": "Read Lesson",
+    "tags": [
+     "learning"
+    ]
+   },
+   "patch": {
+    "operationId": "update_lesson",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "lesson_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Lesson Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/LessonPatch"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/LessonDetail"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Client Error"
+     }
+    },
+    "summary": "Update Lesson",
+    "tags": [
+     "learning"
+    ]
+   }
+  },
+  "/api/v1/lessons/{lesson_id}/sessions": {
+   "post": {
+    "operationId": "start_session",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "lesson_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Lesson Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SessionIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SessionOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Client Error"
+     }
+    },
+    "summary": "Start Session",
+    "tags": [
+     "learning"
+    ]
+   }
+  },
   "/api/v1/me": {
    "patch": {
     "operationId": "update_profile",
@@ -2281,6 +10331,136 @@
     ]
    }
   },
+  "/api/v1/me/delete": {
+   "post": {
+    "description": "Removes the account, private spaces and files. This cannot be undone.",
+    "operationId": "delete_account",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/Confirm"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Client Error"
+     }
+    },
+    "summary": "Delete Account",
+    "tags": [
+     "privacy"
+    ]
+   }
+  },
+  "/api/v1/me/export": {
+   "get": {
+    "operationId": "read_export",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ExportOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Client Error"
+     }
+    },
+    "summary": "Read Export",
+    "tags": [
+     "privacy"
+    ]
+   },
+   "post": {
+    "description": "Prepares one file with everything the learner owns. It is removed after two days.",
+    "operationId": "request_export",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/Confirm"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "202": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ExportOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Client Error"
+     }
+    },
+    "summary": "Request Export",
+    "tags": [
+     "privacy"
+    ]
+   }
+  },
+  "/api/v1/me/export/file": {
+   "get": {
+    "operationId": "download_export",
+    "responses": {
+     "200": {
+      "description": "Successful Response"
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Client Error"
+     }
+    },
+    "summary": "Download Export",
+    "tags": [
+     "privacy"
+    ]
+   }
+  },
   "/api/v1/me/preferences": {
    "patch": {
     "operationId": "update_preferences",
@@ -2319,6 +10499,1050 @@
     "summary": "Update Preferences",
     "tags": [
      "identity"
+    ]
+   }
+  },
+  "/api/v1/milestones": {
+   "get": {
+    "operationId": "list_milestones",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/MilestoneOut"
+         },
+         "title": "Response List Milestones",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Client Error"
+     }
+    },
+    "summary": "List Milestones",
+    "tags": [
+     "planner"
+    ]
+   },
+   "post": {
+    "description": "An exam or a deadline. The plan and the reviews work back from it.",
+    "operationId": "create_milestone",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/MilestoneIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MilestoneOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Client Error"
+     }
+    },
+    "summary": "Create Milestone",
+    "tags": [
+     "planner"
+    ]
+   }
+  },
+  "/api/v1/milestones/{milestone_id}": {
+   "delete": {
+    "operationId": "delete_milestone",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "milestone_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Milestone Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Client Error"
+     }
+    },
+    "summary": "Delete Milestone",
+    "tags": [
+     "planner"
+    ]
+   }
+  },
+  "/api/v1/notes": {
+   "get": {
+    "operationId": "list_notes",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "lesson_id",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "format": "uuid",
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Lesson Id"
+      }
+     },
+     {
+      "in": "query",
+      "name": "subject_id",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "format": "uuid",
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Subject Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/NoteOut"
+         },
+         "title": "Response List Notes",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Client Error"
+     }
+    },
+    "summary": "List Notes",
+    "tags": [
+     "learning"
+    ]
+   },
+   "post": {
+    "operationId": "create_note",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/NoteIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/NoteOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Client Error"
+     }
+    },
+    "summary": "Create Note",
+    "tags": [
+     "learning"
+    ]
+   }
+  },
+  "/api/v1/notes/{note_id}": {
+   "delete": {
+    "operationId": "delete_note",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "note_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Note Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Client Error"
+     }
+    },
+    "summary": "Delete Note",
+    "tags": [
+     "learning"
+    ]
+   },
+   "patch": {
+    "operationId": "update_note",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "note_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Note Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/NotePatch"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/NoteOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Client Error"
+     }
+    },
+    "summary": "Update Note",
+    "tags": [
+     "learning"
+    ]
+   }
+  },
+  "/api/v1/notifications": {
+   "get": {
+    "operationId": "list_notifications",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/InboxOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Client Error"
+     }
+    },
+    "summary": "List Notifications",
+    "tags": [
+     "notifications"
+    ]
+   }
+  },
+  "/api/v1/notifications/read": {
+   "post": {
+    "operationId": "read_notifications",
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Client Error"
+     }
+    },
+    "summary": "Read Notifications",
+    "tags": [
+     "notifications"
+    ]
+   }
+  },
+  "/api/v1/plan": {
+   "get": {
+    "operationId": "read_plan",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "start",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "format": "date",
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Start"
+      }
+     },
+     {
+      "in": "query",
+      "name": "days",
+      "required": false,
+      "schema": {
+       "default": 7,
+       "maximum": 31,
+       "minimum": 1,
+       "title": "Days",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PlanOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Client Error"
+     }
+    },
+    "summary": "Read Plan",
+    "tags": [
+     "planner"
+    ]
+   }
+  },
+  "/api/v1/plan/blocks": {
+   "post": {
+    "operationId": "create_block",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/BlockIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/BlockOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Client Error"
+     }
+    },
+    "summary": "Create Block",
+    "tags": [
+     "planner"
+    ]
+   }
+  },
+  "/api/v1/plan/blocks/{block_id}": {
+   "delete": {
+    "operationId": "delete_block",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "block_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Block Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Client Error"
+     }
+    },
+    "summary": "Delete Block",
+    "tags": [
+     "planner"
+    ]
+   },
+   "patch": {
+    "operationId": "update_block",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "block_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Block Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/BlockPatch"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/BlockOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Client Error"
+     }
+    },
+    "summary": "Update Block",
+    "tags": [
+     "planner"
+    ]
+   }
+  },
+  "/api/v1/plan/rebuild": {
+   "post": {
+    "operationId": "rebuild_plan",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PlanOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Client Error"
+     }
+    },
+    "summary": "Rebuild Plan",
+    "tags": [
+     "planner"
+    ]
+   }
+  },
+  "/api/v1/practice/answers": {
+   "post": {
+    "operationId": "answer_practice_question",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/PracticeAnswerIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PracticeResult"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Client Error"
+     }
+    },
+    "summary": "Answer Practice Question",
+    "tags": [
+     "assessment"
+    ]
+   }
+  },
+  "/api/v1/practice/answers/{attempt_id}/claim": {
+   "post": {
+    "description": "The learner marks key points they said in other words.",
+    "operationId": "claim_practice_points",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "attempt_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Attempt Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ClaimIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PracticeResult"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Client Error"
+     }
+    },
+    "summary": "Claim Practice Points",
+    "tags": [
+     "assessment"
+    ]
+   }
+  },
+  "/api/v1/practice/next": {
+   "post": {
+    "operationId": "next_practice_question",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/PracticeIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PracticeOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Client Error"
+     }
+    },
+    "summary": "Next Practice Question",
+    "tags": [
+     "assessment"
+    ]
+   }
+  },
+  "/api/v1/questions/{question_id}/report": {
+   "post": {
+    "description": "In your own library this retires the question. In a shared one it asks the author to look.",
+    "operationId": "report_question",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "question_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Question Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ReportIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ReportOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Client Error"
+     }
+    },
+    "summary": "Report Question",
+    "tags": [
+     "assessment"
+    ]
+   }
+  },
+  "/api/v1/questions/{question_id}/status": {
+   "put": {
+    "operationId": "set_question_status",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "question_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Question Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/StatusIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/BankQuestion"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Client Error"
+     }
+    },
+    "summary": "Set Question Status",
+    "tags": [
+     "assessment"
+    ]
+   }
+  },
+  "/api/v1/recommendations": {
+   "get": {
+    "operationId": "list_recommendations",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/RecommendationOut"
+         },
+         "title": "Response List Recommendations",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Client Error"
+     }
+    },
+    "summary": "List Recommendations",
+    "tags": [
+     "insights"
+    ]
+   }
+  },
+  "/api/v1/recommendations/dismiss": {
+   "post": {
+    "description": "Hides this occasion for two weeks. New evidence makes a new recommendation.",
+    "operationId": "dismiss_recommendation",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/DismissIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Client Error"
+     }
+    },
+    "summary": "Dismiss Recommendation",
+    "tags": [
+     "insights"
+    ]
+   }
+  },
+  "/api/v1/reviews": {
+   "post": {
+    "operationId": "send_reviews",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ReviewBatch"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ReviewsOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Client Error"
+     }
+    },
+    "summary": "Send Reviews",
+    "tags": [
+     "memory"
+    ]
+   }
+  },
+  "/api/v1/reviews/queue": {
+   "get": {
+    "description": "Cards due now. A horizon adds the coming days, for studying without a connection.",
+    "operationId": "read_queue",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "subject_id",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "format": "uuid",
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Subject Id"
+      }
+     },
+     {
+      "in": "query",
+      "name": "limit",
+      "required": false,
+      "schema": {
+       "default": 60,
+       "maximum": 300,
+       "minimum": 1,
+       "title": "Limit",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "horizon_days",
+      "required": false,
+      "schema": {
+       "default": 0,
+       "maximum": 7,
+       "minimum": 0,
+       "title": "Horizon Days",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/QueueOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Client Error"
+     }
+    },
+    "summary": "Read Queue",
+    "tags": [
+     "memory"
+    ]
+   }
+  },
+  "/api/v1/reviews/summary": {
+   "get": {
+    "operationId": "read_review_summary",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ascend__memory__schemas__SummaryOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Client Error"
+     }
+    },
+    "summary": "Read Review Summary",
+    "tags": [
+     "memory"
     ]
    }
   },
@@ -2409,6 +11633,322 @@
     "summary": "Search Library",
     "tags": [
      "library"
+    ]
+   }
+  },
+  "/api/v1/segments/{segment_id}": {
+   "patch": {
+    "operationId": "update_part",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "segment_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Segment Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/PartPatch"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PartOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Client Error"
+     }
+    },
+    "summary": "Update Part",
+    "tags": [
+     "learning"
+    ]
+   }
+  },
+  "/api/v1/starters": {
+   "get": {
+    "description": "Introductory subjects written by ASCEND. Nothing is added until the learner asks.",
+    "operationId": "list_starters",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/StarterOut"
+         },
+         "title": "Response List Starters",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Client Error"
+     }
+    },
+    "summary": "List Starters",
+    "tags": [
+     "learning"
+    ]
+   }
+  },
+  "/api/v1/starters/{slug}": {
+   "post": {
+    "operationId": "add_starter",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "slug",
+      "required": true,
+      "schema": {
+       "title": "Slug",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SubjectOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Client Error"
+     }
+    },
+    "summary": "Add Starter",
+    "tags": [
+     "learning"
+    ]
+   }
+  },
+  "/api/v1/study-sessions/{session_id}": {
+   "delete": {
+    "description": "Ends an open session without completing it. Answers and reviews stay.",
+    "operationId": "leave_session",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "session_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Session Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Client Error"
+     }
+    },
+    "summary": "Leave Session",
+    "tags": [
+     "learning"
+    ]
+   },
+   "get": {
+    "operationId": "read_session",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "session_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Session Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SessionOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Client Error"
+     }
+    },
+    "summary": "Read Session",
+    "tags": [
+     "learning"
+    ]
+   }
+  },
+  "/api/v1/study-sessions/{session_id}/actions": {
+   "post": {
+    "operationId": "act_in_session",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "session_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Session Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ActionIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SessionOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Client Error"
+     }
+    },
+    "summary": "Act In Session",
+    "tags": [
+     "learning"
+    ]
+   }
+  },
+  "/api/v1/study-sessions/{session_id}/rephrase": {
+   "post": {
+    "description": "The same facts said another way. Closed while a question is open.",
+    "operationId": "rephrase_explanation",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "session_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Session Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/RephraseIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/RephraseOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Client Error"
+     }
+    },
+    "summary": "Rephrase Explanation",
+    "tags": [
+     "learning"
     ]
    }
   },
@@ -2848,6 +12388,520 @@
     "summary": "Read Graph",
     "tags": [
      "library"
+    ]
+   }
+  },
+  "/api/v1/subjects/{subject_id}/lessons": {
+   "get": {
+    "operationId": "list_lessons",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "subject_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Subject Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/LessonOut"
+         },
+         "title": "Response List Lessons",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Client Error"
+     }
+    },
+    "summary": "List Lessons",
+    "tags": [
+     "learning"
+    ]
+   }
+  },
+  "/api/v1/subjects/{subject_id}/plant": {
+   "get": {
+    "description": "The mastery plant: one leaf for each concept of the subject.",
+    "operationId": "read_plant",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "subject_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Subject Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PlantOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Client Error"
+     }
+    },
+    "summary": "Read Plant",
+    "tags": [
+     "insights"
+    ]
+   }
+  },
+  "/api/v1/subjects/{subject_id}/questions": {
+   "get": {
+    "operationId": "list_questions",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "subject_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Subject Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "origin",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Origin"
+      }
+     },
+     {
+      "in": "query",
+      "name": "status",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Status"
+      }
+     },
+     {
+      "in": "query",
+      "name": "concept_id",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "format": "uuid",
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Concept Id"
+      }
+     },
+     {
+      "in": "query",
+      "name": "offset",
+      "required": false,
+      "schema": {
+       "default": 0,
+       "minimum": 0,
+       "title": "Offset",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "limit",
+      "required": false,
+      "schema": {
+       "default": 30,
+       "maximum": 100,
+       "minimum": 1,
+       "title": "Limit",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/BankPage"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Client Error"
+     }
+    },
+    "summary": "List Questions",
+    "tags": [
+     "assessment"
+    ]
+   },
+   "post": {
+    "operationId": "create_question",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "subject_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Subject Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/QuestionIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/BankQuestion"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Client Error"
+     }
+    },
+    "summary": "Create Question",
+    "tags": [
+     "assessment"
+    ]
+   }
+  },
+  "/api/v1/submissions/{submission_id}/grade": {
+   "put": {
+    "operationId": "grade_submission",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "submission_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Submission Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/GradeIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SubmissionOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Client Error"
+     }
+    },
+    "summary": "Grade Submission",
+    "tags": [
+     "institute"
+    ]
+   }
+  },
+  "/api/v1/tutor/conversations": {
+   "get": {
+    "operationId": "list_conversations",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/ConversationOut"
+         },
+         "title": "Response List Conversations",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Client Error"
+     }
+    },
+    "summary": "List Conversations",
+    "tags": [
+     "tutor"
+    ]
+   },
+   "post": {
+    "operationId": "start_conversation",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ConversationIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConversationOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Client Error"
+     }
+    },
+    "summary": "Start Conversation",
+    "tags": [
+     "tutor"
+    ]
+   }
+  },
+  "/api/v1/tutor/conversations/{conversation_id}": {
+   "delete": {
+    "operationId": "delete_conversation",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "conversation_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Conversation Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Client Error"
+     }
+    },
+    "summary": "Delete Conversation",
+    "tags": [
+     "tutor"
+    ]
+   },
+   "get": {
+    "operationId": "read_conversation",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "conversation_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Conversation Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConversationDetail"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Client Error"
+     }
+    },
+    "summary": "Read Conversation",
+    "tags": [
+     "tutor"
+    ]
+   }
+  },
+  "/api/v1/tutor/conversations/{conversation_id}/messages": {
+   "post": {
+    "operationId": "ask_tutor",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "conversation_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Conversation Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/MessageIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MessageOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Client Error"
+     }
+    },
+    "summary": "Ask Tutor",
+    "tags": [
+     "tutor"
     ]
    }
   }

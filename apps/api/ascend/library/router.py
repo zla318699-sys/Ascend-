@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import uuid
-from pathlib import PurePath
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, File, Form, Query, Response, UploadFile
@@ -12,7 +11,6 @@ from sqlalchemy.orm import Session
 from ..agents.roster import pareto
 from ..core import storage
 from ..core.audit import audit
-from ..core.config import get_settings
 from ..core.db import utcnow
 from ..core.deps import Author, Db, Reader
 from ..core.errors import AppError, conflict, invalid, not_found
@@ -120,28 +118,16 @@ def upload_document(
     title: Annotated[str | None, Form(max_length=200)] = None,
 ) -> s.DocumentOut:
     subject = subject_or_404(db, subject_id)
-    head = file.file.read(1024)
-    file.file.seek(0)
-    if b"%PDF-" not in head:
-        raise invalid("not_a_pdf", "Only PDF files can be added")
     try:
-        key, size, digest = storage.save(me.tenant_id, file.file, get_settings().max_upload_mb * 1024 * 1024)
+        document, created = ingest.add_document(
+            db, me.tenant_id, me.user_id, subject.id, kind, file.filename or "document.pdf", file.file, title
+        )
+    except ingest.NotPdf as exc:
+        raise invalid("not_a_pdf", "Only PDF files can be added") from exc
     except storage.TooLarge as exc:
         raise AppError(413, "too_large", "The file is larger than allowed") from exc
-    known = db.scalar(select(Document).where(Document.sha256 == digest))
-    if known is not None:
-        storage.remove(key)
+    if not created:
         response.status_code = 200
-        return s.DocumentOut.model_validate(known)
-    filename = PurePath((file.filename or "document.pdf").replace("\\", "/")).name[:200]
-    document = Document(
-        tenant_id=me.tenant_id, subject_id=subject.id, kind=kind, title=(title or PurePath(filename).stem).strip()[:200],
-        filename=filename, size=size, sha256=digest, storage_key=key, created_by=me.user_id, details={},
-    )  # fmt: skip
-    db.add(document)
-    db.flush()
-    ingest.request_reading(db, document, me.user_id)
-    audit(db, me.tenant_id, me.user_id, "document.added", document.id, kind=kind, size=size)
     return s.DocumentOut.model_validate(document)
 
 

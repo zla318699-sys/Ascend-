@@ -21,7 +21,7 @@ from sqlalchemy.orm import Session
 from ..assessment.adaptive import initial_rating
 from ..assessment.models import Question
 from ..core.db import uuid7
-from ..core.deps import Principal
+from ..core.deps import Actor
 from ..core.errors import not_found
 from ..library.knowledge import concept_key
 from ..library.models import Concept, ConceptLink, Subject
@@ -177,7 +177,7 @@ def offered(db: Session) -> list[StarterOut]:
     ]  # fmt: skip
 
 
-def add(db: Session, me: Principal, slug: str) -> SubjectOut:
+def add(db: Session, me: Actor, slug: str) -> SubjectOut:
     content = files().get(slug)
     if content is None:
         raise not_found("starter")
@@ -189,7 +189,7 @@ def add(db: Session, me: Principal, slug: str) -> SubjectOut:
     return SubjectOut.model_validate(known).model_copy(update={"concepts": len(content.parts)})
 
 
-def _write(db: Session, me: Principal, slug: str, content: SubjectFile) -> Subject:
+def _write(db: Session, me: Actor, slug: str, content: SubjectFile) -> Subject:
     tenant = me.tenant_id
     subject = Subject(
         id=uuid7(), tenant_id=tenant, title=content.title, description=content.description, origin="starter",

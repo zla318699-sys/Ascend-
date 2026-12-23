@@ -19,7 +19,7 @@ from ..analytics.models import LearningEvent, Mastery
 from ..assessment.models import Attempt, Exam
 from ..core.audit import audit
 from ..core.db import bind_context, session_for, utcnow
-from ..core.deps import Principal
+from ..core.deps import Actor
 from ..core.errors import AppError, conflict, forbidden, not_found
 from ..core.events import ExamSubmitted, LessonCompleted, on
 from ..core.jobs import enqueue, handles
@@ -39,7 +39,7 @@ RANK = {"student": 0, "teacher": 1, "admin": 2, "owner": 3}
 # --- classes ------------------------------------------------------------------------
 
 
-def visible_classes(db: Session, me: Principal) -> list[Classroom]:
+def visible_classes(db: Session, me: Actor) -> list[Classroom]:
     query = select(Classroom).order_by(Classroom.archived_at.is_not(None), Classroom.created_at)
     if me.can("members.manage"):
         pass
@@ -53,7 +53,7 @@ def visible_classes(db: Session, me: Principal) -> list[Classroom]:
     return list(db.scalars(query))
 
 
-def class_or_404(db: Session, me: Principal, class_id: uuid.UUID, manage: bool = False) -> Classroom:
+def class_or_404(db: Session, me: Actor, class_id: uuid.UUID, manage: bool = False) -> Classroom:
     """`manage` asks for the teacher of the class or a manager. Everyone else gets the same 404."""
     room = db.scalar(select(Classroom).where(Classroom.id == class_id))
     if room is None:
@@ -69,7 +69,7 @@ def class_or_404(db: Session, me: Principal, class_id: uuid.UUID, manage: bool =
     return room
 
 
-def describe_classes(db: Session, me: Principal, rooms: list[Classroom]) -> list[s.ClassOut]:
+def describe_classes(db: Session, me: Actor, rooms: list[Classroom]) -> list[s.ClassOut]:
     ids = [r.id for r in rooms]
     counts = {
         row[0]: row[1]
@@ -105,7 +105,7 @@ def _students(db: Session, class_id: uuid.UUID) -> list[s.StudentOut]:
     return [s.StudentOut(id=i, name=n, joined_at=at) for i, n, at in rows]
 
 
-def detail(db: Session, me: Principal, room: Classroom) -> s.ClassDetail:
+def detail(db: Session, me: Actor, room: Classroom) -> s.ClassDetail:
     runs = me.can("classes.manage")
     query = select(Assignment).where(Assignment.classroom_id == room.id).order_by(Assignment.created_at.desc())
     if not runs:
@@ -124,7 +124,7 @@ def _fingerprint(code: str) -> str:
     return keyed_digest("join-code", re.sub(r"[^A-Z0-9]", "", code.upper()))
 
 
-def issue_code(db: Session, me: Principal, role: str, data: s.CodeIn, class_id: uuid.UUID | None) -> s.CodeOut:
+def issue_code(db: Session, me: Actor, role: str, data: s.CodeIn, class_id: uuid.UUID | None) -> s.CodeOut:
     plain = "".join(secrets.choice(ALPHABET) for _ in range(8))
     row = JoinCode(
         org_id=me.tenant_id, classroom_id=class_id, role=role, code_hash=_fingerprint(plain),
@@ -136,7 +136,7 @@ def issue_code(db: Session, me: Principal, role: str, data: s.CodeIn, class_id: 
     return s.CodeOut(code=f"{plain[:4]}-{plain[4:]}", expires_at=row.expires_at, uses=data.uses)
 
 
-def revoke_codes(db: Session, me: Principal, class_id: uuid.UUID) -> None:
+def revoke_codes(db: Session, me: Actor, class_id: uuid.UUID) -> None:
     db.execute(
         update(JoinCode)
         .where(JoinCode.org_id == me.tenant_id, JoinCode.classroom_id == class_id, JoinCode.revoked_at.is_(None))
@@ -145,7 +145,7 @@ def revoke_codes(db: Session, me: Principal, class_id: uuid.UUID) -> None:
     audit(db, me.tenant_id, me.user_id, "invite.revoked", class_id)
 
 
-def join(me: Principal, code: str) -> s.JoinOut:
+def join(me: Actor, code: str) -> s.JoinOut:
     """Runs outside the caller's current space, because it opens a new one to them."""
     with session_for() as db:
         row = db.scalar(select(JoinCode).where(JoinCode.code_hash == _fingerprint(code)).with_for_update())
@@ -183,7 +183,7 @@ def join(me: Principal, code: str) -> s.JoinOut:
 # --- assignments --------------------------------------------------------------------
 
 
-def assignment_or_404(db: Session, me: Principal, assignment_id: uuid.UUID) -> Assignment:
+def assignment_or_404(db: Session, me: Actor, assignment_id: uuid.UUID) -> Assignment:
     found = db.scalar(select(Assignment).where(Assignment.id == assignment_id))
     if found is None:
         raise not_found("assignment")
@@ -199,7 +199,7 @@ def _brief(row: Submission) -> dict[str, Any]:
 
 
 def describe_assignments(
-    db: Session, me: Principal, rows: list[Assignment], learner: uuid.UUID | None = None
+    db: Session, me: Actor, rows: list[Assignment], learner: uuid.UUID | None = None
 ) -> list[s.AssignmentOut]:
     """`learner` is whose hand-ins to show. By default the caller's own."""
     ids = [a.id for a in rows]
@@ -231,7 +231,7 @@ def describe_assignments(
     ]  # fmt: skip
 
 
-def for_student(db: Session, me: Principal) -> list[s.AssignmentOut]:
+def for_student(db: Session, me: Actor) -> list[s.AssignmentOut]:
     rooms = select(Enrollment.classroom_id).where(Enrollment.user_id == me.user_id)
     query = (
         select(Assignment)
@@ -242,7 +242,7 @@ def for_student(db: Session, me: Principal) -> list[s.AssignmentOut]:
     return describe_assignments(db, me, list(db.scalars(query)))
 
 
-def assign(db: Session, me: Principal, room: Classroom, data: s.AssignmentIn) -> Assignment:
+def assign(db: Session, me: Actor, room: Classroom, data: s.AssignmentIn) -> Assignment:
     if data.lesson_id and not db.scalar(select(Lesson.id).where(Lesson.id == data.lesson_id)):
         raise not_found("lesson")
     if data.exam_id and not db.scalar(select(Exam.id).where(Exam.id == data.exam_id, Exam.owner_id == me.user_id)):
@@ -253,7 +253,7 @@ def assign(db: Session, me: Principal, room: Classroom, data: s.AssignmentIn) ->
     return row
 
 
-def publish_assignment(db: Session, me: Principal, row: Assignment) -> None:
+def publish_assignment(db: Session, me: Actor, row: Assignment) -> None:
     if row.published_at:
         return
     row.published_at = utcnow()
@@ -335,7 +335,7 @@ def submissions(db: Session, row: Assignment) -> list[s.SubmissionOut]:
     ]
 
 
-def grade(db: Session, me: Principal, submission_id: uuid.UUID, data: s.GradeIn) -> s.SubmissionOut:
+def grade(db: Session, me: Actor, submission_id: uuid.UUID, data: s.GradeIn) -> s.SubmissionOut:
     row = db.scalar(select(Submission).where(Submission.id == submission_id))
     if row is None:
         raise not_found("submission")
@@ -350,7 +350,7 @@ def grade(db: Session, me: Principal, submission_id: uuid.UUID, data: s.GradeIn)
 # --- reports ------------------------------------------------------------------------
 
 
-def report(db: Session, me: Principal, room: Classroom) -> s.ClassReport:
+def report(db: Session, me: Actor, room: Classroom) -> s.ClassReport:
     """Study progress only. Notes and talks with the tutor are private and never appear."""
     students = _students(db, room.id)
     ids = [x.id for x in students]
@@ -411,7 +411,7 @@ def report(db: Session, me: Principal, room: Classroom) -> s.ClassReport:
     )  # fmt: skip
 
 
-def student_report(db: Session, me: Principal, room: Classroom, student_id: uuid.UUID) -> s.StudentReport:
+def student_report(db: Session, me: Actor, room: Classroom, student_id: uuid.UUID) -> s.StudentReport:
     if not db.scalar(select(Enrollment.id).where(Enrollment.classroom_id == room.id, Enrollment.user_id == student_id)):
         raise not_found("student")
     student = db.get_one(User, student_id)
@@ -433,7 +433,7 @@ def student_report(db: Session, me: Principal, room: Classroom, student_id: uuid
 # --- institute ----------------------------------------------------------------------
 
 
-def overview(db: Session, me: Principal) -> s.InstituteOut:
+def overview(db: Session, me: Actor) -> s.InstituteOut:
     roles = {
         row[0]: row[1]
         for row in db.execute(
@@ -450,7 +450,7 @@ def overview(db: Session, me: Principal) -> s.InstituteOut:
     )  # fmt: skip
 
 
-def members(db: Session, me: Principal) -> list[s.MemberOut]:
+def members(db: Session, me: Actor) -> list[s.MemberOut]:
     rows = db.execute(
         select(User, Membership)
         .join(Membership, Membership.user_id == User.id)
@@ -463,7 +463,7 @@ def members(db: Session, me: Principal) -> list[s.MemberOut]:
     ]
 
 
-def _member(db: Session, me: Principal, user_id: uuid.UUID) -> Membership:
+def _member(db: Session, me: Actor, user_id: uuid.UUID) -> Membership:
     found = db.scalar(select(Membership).where(Membership.org_id == me.tenant_id, Membership.user_id == user_id))
     if found is None:
         raise not_found("member")
@@ -480,7 +480,7 @@ def _member(db: Session, me: Principal, user_id: uuid.UUID) -> Membership:
     return found
 
 
-def set_role(db: Session, me: Principal, user_id: uuid.UUID, role: str) -> s.MemberOut:
+def set_role(db: Session, me: Actor, user_id: uuid.UUID, role: str) -> s.MemberOut:
     member = _member(db, me, user_id)
     if role == "admin" and me.role != "owner":
         raise forbidden()
@@ -492,7 +492,7 @@ def set_role(db: Session, me: Principal, user_id: uuid.UUID, role: str) -> s.Mem
     return next(m for m in members(db, me) if m.user_id == user_id)
 
 
-def remove_member(db: Session, me: Principal, user_id: uuid.UUID) -> None:
+def remove_member(db: Session, me: Actor, user_id: uuid.UUID) -> None:
     member = _member(db, me, user_id)
     if not db.scalar(select(Membership.id).where(Membership.user_id == user_id, Membership.org_id != me.tenant_id)):
         # Everyone keeps a place to sign in to.
@@ -502,17 +502,24 @@ def remove_member(db: Session, me: Principal, user_id: uuid.UUID) -> None:
         db.flush()
         db.add(Membership(org_id=own.id, user_id=user_id, role="owner"))
     _leave_classes(db, me, user_id)
+    take_over(db, user_id, me.user_id)
     audit(db, me.tenant_id, me.user_id, "member.removed", user_id)
     db.delete(member)
     db.flush()
 
 
-def _leave_classes(db: Session, me: Principal, user_id: uuid.UUID) -> None:
+def take_over(db: Session, user_id: uuid.UUID, heir: uuid.UUID) -> None:
+    """Classes stay with the institute when their teacher goes."""
+    db.execute(update(Classroom).where(Classroom.teacher_id == user_id).values(teacher_id=heir))
+    db.execute(update(Exam).where(Exam.owner_id == user_id, Exam.shared.is_(True)).values(owner_id=heir))
+
+
+def _leave_classes(db: Session, me: Actor, user_id: uuid.UUID) -> None:
     for row in db.scalars(select(Enrollment).where(Enrollment.user_id == user_id)):
         db.delete(row)
 
 
-def trail(db: Session, me: Principal, limit: int) -> list[s.AuditOut]:
+def trail(db: Session, me: Actor, limit: int) -> list[s.AuditOut]:
     rows = list(
         db.scalars(
             select(AuditLog).where(AuditLog.tenant_id == me.tenant_id).order_by(AuditLog.created_at.desc()).limit(limit)

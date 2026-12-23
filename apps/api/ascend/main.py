@@ -11,6 +11,8 @@ from . import models  # noqa: F401  (registers every table)
 from .analytics import service as _analytics  # noqa: F401  (learns from answers)
 from .analytics.router import router as analytics
 from .assessment.router import router as assessment
+from .automation import outbox as _outbox  # noqa: F401  (tells n8n, when it is set up)
+from .automation.router import router as automation
 from .core import errors
 from .core.config import get_settings
 from .core.db import get_engine, session_for
@@ -27,6 +29,7 @@ from .memory.router import router as memory
 from .notifications.router import router as notifications
 from .notifications.service import tick as _tick  # noqa: F401  (daily reminders)
 from .planner.router import router as planner
+from .privacy.router import router as privacy
 from .tutor.router import router as tutor
 from .web import mount
 
@@ -73,6 +76,7 @@ def create_app() -> FastAPI:
     api = APIRouter(prefix="/api/v1", responses={"4XX": {"model": errors.Problem}})
     for router in (
         identity, library, google_drive, learning, assessment, memory, planner, analytics, tutor, institute, notifications,
+        automation, privacy,
     ):  # fmt: skip
         api.include_router(router)
 

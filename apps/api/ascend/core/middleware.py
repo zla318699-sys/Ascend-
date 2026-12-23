@@ -63,7 +63,11 @@ class Guard:
             await respond(problem)(scope, receive, respond_with_headers)
             return
 
-        limit = settings.max_upload_mb * 1024 * 1024 if path.endswith("/documents") else 2 * 1024 * 1024
+        limit = 2 * 1024 * 1024
+        if path.endswith("/documents"):
+            limit = settings.max_upload_mb * 1024 * 1024
+        elif path == f"{SIGNED}intake":
+            limit = settings.max_upload_mb * 1024 * 1024 * 4 // 3  # base64
         declared = headers.get("content-length")
         if declared and declared.isdigit() and int(declared) > limit + 65_536:
             problem = Problem(status=413, code="too_large", title="The file is larger than allowed")

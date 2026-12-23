@@ -2,7 +2,7 @@
 
 Revision ID: 0001
 Revises: 
-Create Date: 2026-12-23 19:53:36.917729
+Create Date: 2026-12-23 20:11:58.590881
 """
 
 import os
@@ -299,7 +299,7 @@ def upgrade() -> None:
     sa.Column('id', sa.Uuid(), nullable=False),
     sa.ForeignKeyConstraint(['tenant_id'], ['organizations.id'], name=op.f('fk_webhook_receipts_tenant_id'), ondelete='CASCADE'),
     sa.PrimaryKeyConstraint('id', name=op.f('pk_webhook_receipts')),
-    sa.UniqueConstraint('workflow', 'key', name=op.f('uq_webhook_receipts_workflow_key')),
+    sa.UniqueConstraint('tenant_id', 'workflow', 'key', name=op.f('uq_webhook_receipts_tenant_id_workflow_key')),
     info={'rls': 'off'}
     )
     op.create_index(op.f('ix_webhook_receipts_tenant_id'), 'webhook_receipts', ['tenant_id'], unique=False)

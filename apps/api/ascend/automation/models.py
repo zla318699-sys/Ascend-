@@ -14,7 +14,7 @@ class WebhookReceipt(Identified, Base):
     """Remembers a processed request so that a repeated delivery changes nothing."""
 
     __tablename__ = "webhook_receipts"
-    __table_args__ = (UniqueConstraint("workflow", "key"), {"info": NO_RLS})
+    __table_args__ = (UniqueConstraint("tenant_id", "workflow", "key"), {"info": NO_RLS})
     tenant_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("organizations.id", ondelete="CASCADE"), index=True)
     workflow: Mapped[str] = mapped_column(String(20))
     key: Mapped[str] = mapped_column(String(120))

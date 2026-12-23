@@ -16,7 +16,7 @@ from ..assessment.grading import grade
 from ..assessment.models import Question
 from ..assessment.schemas import PointOut
 from ..core.db import utcnow, uuid7
-from ..core.deps import Principal
+from ..core.deps import Actor
 from ..core.errors import not_found
 from ..core.events import AnswerGraded, CardReviewed, ConceptStudied, on, publish
 from ..identity.models import User
@@ -123,7 +123,7 @@ class Scheduler:
         return MemoryCoach().run(ctx or Context(), given).output
 
 
-def review(db: Session, me: Principal, batch: list[s.ReviewIn]) -> list[s.ReviewResult]:
+def review(db: Session, me: Actor, batch: list[s.ReviewIn]) -> list[s.ReviewResult]:
     """Applies reviews in the order they happened. Safe to send twice."""
     now, settings = utcnow(), Scheduler(db, me.user_id)
     cards = {
@@ -159,7 +159,7 @@ def review(db: Session, me: Principal, batch: list[s.ReviewIn]) -> list[s.Review
     ]  # fmt: skip
 
 
-def _apply(db: Session, me: Principal, card: Card, item: s.ReviewIn, at: datetime, settings: Scheduler) -> None:
+def _apply(db: Session, me: Actor, card: Card, item: s.ReviewIn, at: datetime, settings: Scheduler) -> None:
     last = card.last_reviewed_at
     elapsed = max(0.0, (at - last).total_seconds() / 86_400) if last else 0.0
     plan = settings.plan(card, item.grade, at, Context.of(db, me.tenant_id, me.user_id, card.id))
@@ -204,7 +204,7 @@ def _mix(cards: list[Card]) -> list[Card]:
     return result
 
 
-def queue(db: Session, me: Principal, subject_id: uuid.UUID | None, limit: int, horizon_days: int) -> s.QueueOut:
+def queue(db: Session, me: Actor, subject_id: uuid.UUID | None, limit: int, horizon_days: int) -> s.QueueOut:
     now = utcnow()
     until = now + timedelta(days=horizon_days)
     base = select(Card).where(Card.user_id == me.user_id, Card.suspended.is_(False))
@@ -226,7 +226,7 @@ def queue(db: Session, me: Principal, subject_id: uuid.UUID | None, limit: int, 
 
 
 def _draw(
-    db: Session, me: Principal, cards: list[Card], now: datetime, urgency: Callable[[Card], float]
+    db: Session, me: Actor, cards: list[Card], now: datetime, urgency: Callable[[Card], float]
 ) -> list[s.QueueCard]:
     subjects = {x.id: x.title for x in db.scalars(select(Subject).where(Subject.id.in_({c.subject_id for c in cards})))}
     concepts = {
@@ -253,7 +253,7 @@ def _draw(
     return result
 
 
-def summary(db: Session, me: Principal) -> s.SummaryOut:
+def summary(db: Session, me: Actor) -> s.SummaryOut:
     now = utcnow()
     cards = list(db.scalars(select(Card).where(Card.user_id == me.user_id, Card.suspended.is_(False))))
     today = now.date()
@@ -269,7 +269,7 @@ def summary(db: Session, me: Principal) -> s.SummaryOut:
     )  # fmt: skip
 
 
-def card_or_404(db: Session, me: Principal, card_id: uuid.UUID) -> Card:
+def card_or_404(db: Session, me: Actor, card_id: uuid.UUID) -> Card:
     card = db.scalar(select(Card).where(Card.id == card_id, Card.user_id == me.user_id))
     if card is None:
         raise not_found("card")

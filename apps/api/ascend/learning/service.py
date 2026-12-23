@@ -21,7 +21,7 @@ from ..assessment import service as assessment
 from ..assessment.models import Attempt, Question
 from ..assessment.schemas import ConceptBrief
 from ..core.db import utcnow
-from ..core.deps import Principal
+from ..core.deps import Actor
 from ..core.errors import conflict, invalid, not_found
 from ..core.events import ConceptStudied, LessonCompleted, publish
 from ..library.models import Concept, ConceptLink
@@ -43,14 +43,14 @@ def lesson_or_404(db: Session, lesson_id: uuid.UUID) -> Lesson:
     return lesson
 
 
-def list_lessons(db: Session, me: Principal, subject_id: uuid.UUID) -> list[s.LessonOut]:
+def list_lessons(db: Session, me: Actor, subject_id: uuid.UUID) -> list[s.LessonOut]:
     lessons = list(
         db.scalars(select(Lesson).where(Lesson.subject_id == subject_id).order_by(Lesson.position, Lesson.id))
     )
     return describe_lessons(db, me, lessons)
 
 
-def describe_lessons(db: Session, me: Principal, lessons: list[Lesson]) -> list[s.LessonOut]:
+def describe_lessons(db: Session, me: Actor, lessons: list[Lesson]) -> list[s.LessonOut]:
     ids = [x.id for x in lessons]
     concepts: dict[uuid.UUID, list[str]] = defaultdict(list)
     hits: dict[uuid.UUID, int] = defaultdict(int)
@@ -88,7 +88,7 @@ def describe_lessons(db: Session, me: Principal, lessons: list[Lesson]) -> list[
 class Study:
     """One session with everything needed to move it and to draw it."""
 
-    def __init__(self, db: Session, me: Principal, session: StudySession) -> None:
+    def __init__(self, db: Session, me: Actor, session: StudySession) -> None:
         self.db, self.me, self.session = db, me, session
         self.lesson = lesson_or_404(db, session.lesson_id)
         wanted = [uuid.UUID(i) for i in session.state["segments"]]
@@ -420,7 +420,7 @@ class Study:
         )  # fmt: skip
 
 
-def _active(db: Session, me: Principal, lesson_id: uuid.UUID) -> StudySession | None:
+def _active(db: Session, me: Actor, lesson_id: uuid.UUID) -> StudySession | None:
     return db.scalar(
         select(StudySession).where(
             StudySession.user_id == me.user_id, StudySession.lesson_id == lesson_id, StudySession.status == "active"
@@ -428,7 +428,7 @@ def _active(db: Session, me: Principal, lesson_id: uuid.UUID) -> StudySession | 
     )
 
 
-def start(db: Session, me: Principal, lesson_id: uuid.UUID, only_parked: bool) -> tuple[Study, bool]:
+def start(db: Session, me: Actor, lesson_id: uuid.UUID, only_parked: bool) -> tuple[Study, bool]:
     """Opens the lesson, or returns to the session already open on any device."""
     lesson = lesson_or_404(db, lesson_id)
     known = _active(db, me, lesson.id)
@@ -477,7 +477,7 @@ def start(db: Session, me: Principal, lesson_id: uuid.UUID, only_parked: bool) -
     return study, True
 
 
-def load(db: Session, me: Principal, session_id: uuid.UUID, lock: bool = False) -> Study:
+def load(db: Session, me: Actor, session_id: uuid.UUID, lock: bool = False) -> Study:
     query = select(StudySession).where(StudySession.id == session_id, StudySession.user_id == me.user_id)
     session = db.scalar(query.with_for_update() if lock else query)
     if session is None:
@@ -485,7 +485,7 @@ def load(db: Session, me: Principal, session_id: uuid.UUID, lock: bool = False) 
     return Study(db, me, session)
 
 
-def detail(db: Session, me: Principal, lesson: Lesson) -> s.LessonDetail:
+def detail(db: Session, me: Actor, lesson: Lesson) -> s.LessonDetail:
     brief = describe_lessons(db, me, [lesson])[0]
     segments = list(db.scalars(select(Segment).where(Segment.lesson_id == lesson.id).order_by(Segment.position)))
     rows = db.execute(

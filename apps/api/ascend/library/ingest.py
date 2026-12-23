@@ -9,7 +9,8 @@ from __future__ import annotations
 import logging
 import uuid
 from collections import defaultdict
-from typing import Any
+from pathlib import PurePath
+from typing import Any, BinaryIO
 
 from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
@@ -17,6 +18,7 @@ from sqlalchemy.orm import Session
 from ..agents.base import Context
 from ..agents.roster import KnowledgeExtractor, PagesIn, PageStat, PassagesIn, PdfProcessor
 from ..core import storage
+from ..core.audit import audit
 from ..core.config import get_settings
 from ..core.db import uuid7
 from ..core.events import DocumentReady, publish
@@ -48,6 +50,36 @@ class _GuardedOcr:
         self.pages += 1
         self.document.status = "ocr"
         return self.engine.read(image)
+
+
+class NotPdf(Exception):
+    pass
+
+
+def add_document(
+    db: Session, tenant_id: uuid.UUID, user_id: uuid.UUID, subject_id: uuid.UUID, kind: str, filename: str,
+    stream: BinaryIO, title: str | None = None, source: str = "upload",
+) -> tuple[Document, bool]:  # fmt: skip
+    """Stores a PDF and queues its reading. The same file twice returns the first document."""
+    head = stream.read(1024)
+    stream.seek(0)
+    if b"%PDF-" not in head:
+        raise NotPdf
+    key, size, digest = storage.save(tenant_id, stream, get_settings().max_upload_mb * 1024 * 1024)
+    known = db.scalar(select(Document).where(Document.sha256 == digest))
+    if known is not None:
+        storage.remove(key)
+        return known, False
+    name = PurePath(filename.replace("\\", "/")).name[:200] or "document.pdf"
+    document = Document(
+        tenant_id=tenant_id, subject_id=subject_id, kind=kind, title=(title or PurePath(name).stem).strip()[:200],
+        filename=name, size=size, sha256=digest, storage_key=key, created_by=user_id, details={}, source=source,
+    )  # fmt: skip
+    db.add(document)
+    db.flush()
+    request_reading(db, document, user_id)
+    audit(db, tenant_id, user_id, "document.added", document.id, kind=kind, size=size, source=source)
+    return document, True
 
 
 def request_reading(db: Session, document: Document, user_id: uuid.UUID | None) -> None:

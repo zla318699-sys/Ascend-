@@ -22,7 +22,7 @@ from ..assessment.models import ExamAttempt, Question
 from ..assessment.writer import is_arabic
 from ..core.arabic import bridge_dialect, keywords, sentences
 from ..core.db import utcnow
-from ..core.deps import Principal
+from ..core.deps import Actor
 from ..core.errors import not_found
 from ..core.lexicon import root
 from ..learning.models import Segment, StudySession
@@ -61,7 +61,7 @@ def _shared(question: str, text: str) -> float:
     return max(len(wanted & found) / len(wanted), len(other & found) / len(other) if other else 0.0)
 
 
-def conversation_or_404(db: Session, me: Principal, conversation_id: uuid.UUID) -> Conversation:
+def conversation_or_404(db: Session, me: Actor, conversation_id: uuid.UUID) -> Conversation:
     found = db.scalar(
         select(Conversation).where(Conversation.id == conversation_id, Conversation.user_id == me.user_id)
     )
@@ -75,7 +75,7 @@ def messages(db: Session, conversation_id: uuid.UUID) -> list[Message]:
     return list(db.scalars(query))
 
 
-def reply(db: Session, me: Principal, talk: Conversation, body: str) -> Message:
+def reply(db: Session, me: Actor, talk: Conversation, body: str) -> Message:
     history = messages(db, talk.id)
     now = utcnow()
     db.add(
@@ -101,7 +101,7 @@ def reply(db: Session, me: Principal, talk: Conversation, body: str) -> Message:
 
 
 def _answer(
-    db: Session, me: Principal, talk: Conversation, body: str, history: list[Message]
+    db: Session, me: Actor, talk: Conversation, body: str, history: list[Message]
 ) -> tuple[str, str, list[dict[str, object]]]:
     if db.scalar(
         select(ExamAttempt.id).where(
@@ -128,7 +128,7 @@ def _answer(
     return "\n".join(_best_sentences(question, e.text) for e in best), "sources", [e.source for e in best]
 
 
-def _hint(db: Session, me: Principal, body: str) -> tuple[str, str, list[dict[str, object]]] | None:
+def _hint(db: Session, me: Actor, body: str) -> tuple[str, str, list[dict[str, object]]] | None:
     """While a recall question is open, help without giving it away."""
     session = db.scalar(
         select(StudySession)

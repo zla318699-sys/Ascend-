@@ -14,7 +14,7 @@ from sqlalchemy.orm import Session
 from ..analytics.mastery import Belief
 from ..analytics.models import Mastery
 from ..core.db import utcnow
-from ..core.deps import Principal
+from ..core.deps import Actor
 from ..core.errors import conflict, forbidden, invalid, not_found
 from ..core.events import ExamSubmitted, publish
 from ..core.jobs import enqueue, handles
@@ -25,7 +25,7 @@ from .adaptive import Candidate, build_exam
 from .models import Attempt, Exam, ExamAttempt, ExamItem, Question
 
 
-def _weights(db: Session, me: Principal, subject_id: uuid.UUID, focus: str) -> dict[uuid.UUID, float]:
+def _weights(db: Session, me: Actor, subject_id: uuid.UUID, focus: str) -> dict[uuid.UUID, float]:
     concepts = list(db.scalars(select(Concept).where(Concept.subject_id == subject_id)))
     if focus == "past_exams":
         # Concepts that never appeared still get a little: next year's paper may differ.
@@ -37,7 +37,7 @@ def _weights(db: Session, me: Principal, subject_id: uuid.UUID, focus: str) -> d
     return {c.id: c.importance for c in concepts}
 
 
-def create(db: Session, me: Principal, data: s.ExamIn) -> s.ExamOut:
+def create(db: Session, me: Actor, data: s.ExamIn) -> s.ExamOut:
     if data.shared and not me.can("exams.manage"):
         raise forbidden()
     rows = db.scalars(select(Question).where(Question.subject_id == data.subject_id, Question.status == "verified"))
@@ -57,14 +57,14 @@ def create(db: Session, me: Principal, data: s.ExamIn) -> s.ExamOut:
     return describe(db, me, [exam])[0]
 
 
-def exam_or_404(db: Session, me: Principal, exam_id: uuid.UUID) -> Exam:
+def exam_or_404(db: Session, me: Actor, exam_id: uuid.UUID) -> Exam:
     exam = db.scalar(select(Exam).where(Exam.id == exam_id))
     if exam is None or not (exam.shared or exam.owner_id == me.user_id):
         raise not_found("exam")
     return exam
 
 
-def describe(db: Session, me: Principal, exams: list[Exam]) -> list[s.ExamOut]:
+def describe(db: Session, me: Actor, exams: list[Exam]) -> list[s.ExamOut]:
     ids = [e.id for e in exams]
     counts: dict[uuid.UUID, int] = {
         row[0]: row[1]
@@ -97,7 +97,7 @@ def describe(db: Session, me: Principal, exams: list[Exam]) -> list[s.ExamOut]:
 # --- attempts ----------------------------------------------------------------------
 
 
-def start(db: Session, me: Principal, exam_id: uuid.UUID) -> ExamAttempt:
+def start(db: Session, me: Actor, exam_id: uuid.UUID) -> ExamAttempt:
     exam = exam_or_404(db, me, exam_id)
     running = db.scalar(
         select(ExamAttempt).where(
@@ -132,7 +132,7 @@ def _close_job(db: Session, payload: dict[str, Any]) -> None:
         close_if_due(db, attempt)
 
 
-def load(db: Session, me: Principal, attempt_id: uuid.UUID) -> ExamAttempt:
+def load(db: Session, me: Actor, attempt_id: uuid.UUID) -> ExamAttempt:
     """Locks the attempt, so a submission and the deadline cannot both close it."""
     attempt = db.scalar(
         select(ExamAttempt).where(ExamAttempt.id == attempt_id, ExamAttempt.user_id == me.user_id).with_for_update()

@@ -11,7 +11,7 @@ from sqlalchemy.orm import Session
 from ..analytics.mastery import Belief, level
 from ..analytics.models import Mastery
 from ..core.arabic import normalize
-from ..core.deps import Principal
+from ..core.deps import Actor
 from ..core.errors import conflict, invalid, not_found
 from ..library.models import Concept
 from . import schemas as s
@@ -21,7 +21,7 @@ from .grading import grade
 from .models import Attempt, Question
 
 
-def next_question(db: Session, me: Principal, wanted: s.PracticeIn) -> s.PracticeOut:
+def next_question(db: Session, me: Actor, wanted: s.PracticeIn) -> s.PracticeOut:
     query = select(Question).where(Question.status == "verified")
     if wanted.subject_id:
         query = query.where(Question.subject_id == wanted.subject_id)
@@ -45,7 +45,7 @@ def _belief(db: Session, user_id: uuid.UUID, concept_id: uuid.UUID) -> Belief:
     return Belief(row.alpha, row.beta, row.answers, row.last_seen_at) if row else Belief()
 
 
-def answer(db: Session, me: Principal, data: s.PracticeAnswerIn) -> s.PracticeResult:
+def answer(db: Session, me: Actor, data: s.PracticeAnswerIn) -> s.PracticeResult:
     question = service.question_or_404(db, data.question_id)
     before = _belief(db, me.user_id, question.concept_id).mean
     attempt = service.record_answer(
@@ -55,7 +55,7 @@ def answer(db: Session, me: Principal, data: s.PracticeAnswerIn) -> s.PracticeRe
     return _result(db, me, attempt, question, before)
 
 
-def claim(db: Session, me: Principal, attempt_id: uuid.UUID, points: list[str]) -> s.PracticeResult:
+def claim(db: Session, me: Actor, attempt_id: uuid.UUID, points: list[str]) -> s.PracticeResult:
     attempt = db.scalar(select(Attempt).where(Attempt.id == attempt_id, Attempt.user_id == me.user_id))
     # During a lesson the correction goes through the session, which decides what comes next.
     if attempt is None or attempt.context != "practice":
@@ -66,7 +66,7 @@ def claim(db: Session, me: Principal, attempt_id: uuid.UUID, points: list[str]) 
     return _result(db, me, attempt, question, before)
 
 
-def _result(db: Session, me: Principal, attempt: Attempt, question: Question, before: float) -> s.PracticeResult:
+def _result(db: Session, me: Actor, attempt: Attempt, question: Question, before: float) -> s.PracticeResult:
     concept = db.get_one(Concept, question.concept_id)
     belief = _belief(db, me.user_id, question.concept_id)
     target = me.preferences.target_mastery
@@ -96,7 +96,7 @@ def _model_answer(data: s.QuestionIn) -> dict[str, object]:
     }[data.kind]()
 
 
-def create(db: Session, me: Principal, subject_id: uuid.UUID, data: s.QuestionIn) -> Question:
+def create(db: Session, me: Actor, subject_id: uuid.UUID, data: s.QuestionIn) -> Question:
     concept = db.scalar(select(Concept).where(Concept.id == data.concept_id, Concept.subject_id == subject_id))
     if concept is None:
         raise not_found("concept")

@@ -18,7 +18,7 @@ from ..assessment.models import Attempt, Exam, ExamAttempt, Question
 from ..assessment.schemas import ConceptBrief
 from ..core.clock import day_bounds, local_now, zone
 from ..core.db import utcnow, uuid7
-from ..core.deps import Principal
+from ..core.deps import Actor
 from ..identity.schemas import Preferences
 from ..learning.models import Lesson, StudySession
 from ..learning.service import describe_lessons
@@ -162,7 +162,7 @@ def insights(db: Session, user_id: uuid.UUID, preferences: Preferences, subject:
 class Adviser:
     """Turns facts into at most a few suggestions. Each one carries the facts it came from."""
 
-    def __init__(self, db: Session, me: Principal) -> None:
+    def __init__(self, db: Session, me: Actor) -> None:
         self.db, self.me, self.now = db, me, utcnow()
         self.subjects = {
             x.id: x
@@ -327,13 +327,13 @@ class Adviser:
             self._add(4, "try_exam", f"{exam.id}:{days // 5}", {"exam": exam.title, "days": days}, subject.id)
 
 
-def recommend(db: Session, me: Principal, limit: int) -> list[s.RecommendationOut]:
+def recommend(db: Session, me: Actor, limit: int) -> list[s.RecommendationOut]:
     # Reading a page is not worth a record, so the agent gets no one to record it for.
     found = Personaliser().run(Context(db=db), PersonaliseIn(me=me, limit=limit)).output
     return [s.RecommendationOut.model_validate(r) for r in found.recommendations]
 
 
-def dismiss(db: Session, me: Principal, key: str) -> None:
+def dismiss(db: Session, me: Actor, key: str) -> None:
     until = utcnow() + timedelta(days=HIDE_DAYS)
     db.execute(
         insert(Suggestion)
@@ -345,7 +345,7 @@ def dismiss(db: Session, me: Principal, key: str) -> None:
 # --- home ---------------------------------------------------------------------------
 
 
-def _latest_subject(db: Session, me: Principal) -> Subject | None:
+def _latest_subject(db: Session, me: Actor) -> Subject | None:
     """The subject studied last, or the first one with something to study."""
     recent = db.scalar(
         select(LearningEvent.subject_id)
@@ -364,7 +364,7 @@ def _latest_subject(db: Session, me: Principal) -> Subject | None:
     )
 
 
-def home(db: Session, me: Principal) -> s.HomeOut:
+def home(db: Session, me: Actor) -> s.HomeOut:
     plan = planner.view(db, me, None, 1)
     subject = _latest_subject(db, me)
     plant = None
@@ -389,7 +389,7 @@ def home(db: Session, me: Principal) -> s.HomeOut:
     )  # fmt: skip
 
 
-def _continue(db: Session, me: Principal, r: s.RecommendationOut) -> s.ContinueOut | None:
+def _continue(db: Session, me: Actor, r: s.RecommendationOut) -> s.ContinueOut | None:
     lesson = db.get(Lesson, r.lesson_id)
     if lesson is None:
         return None

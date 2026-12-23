@@ -16,7 +16,7 @@ from ..agents.roster import PlanIn, StudyPlanner
 from ..analytics import activity
 from ..core.clock import day_bounds, local_now, week_start, zone
 from ..core.db import utcnow
-from ..core.deps import Principal
+from ..core.deps import Actor
 from ..core.errors import conflict, invalid, not_found
 from ..core.events import CardReviewed, ExamSubmitted, FocusFinished, LessonCompleted, on, publish
 from ..identity.models import User
@@ -49,7 +49,7 @@ def read_hours(db: Session, user_id: uuid.UUID) -> s.AvailabilityOut:
     return s.AvailabilityOut(windows=[s.AvailabilityWindow.model_validate(r) for r in rows], is_default=False)
 
 
-def write_hours(db: Session, me: Principal, windows: list[s.AvailabilityWindow]) -> s.AvailabilityOut:
+def write_hours(db: Session, me: Actor, windows: list[s.AvailabilityWindow]) -> s.AvailabilityOut:
     last: dict[tuple[int, str], int] = {}
     for w in sorted(windows, key=lambda w: (w.weekday, w.kind, w.start_minute)):
         if w.start_minute < last.get((w.weekday, w.kind), 0):
@@ -67,7 +67,7 @@ def write_hours(db: Session, me: Principal, windows: list[s.AvailabilityWindow])
 class Desk:
     """Everything the planner looks at for one learner, read once."""
 
-    def __init__(self, db: Session, me: Principal) -> None:
+    def __init__(self, db: Session, me: Actor) -> None:
         self.db, self.me, self.preferences = db, me, me.preferences
         self.now = local_now(self.preferences.timezone)
         self.today = self.now.date()
@@ -227,7 +227,7 @@ class Desk:
 # --- plan ---------------------------------------------------------------------------
 
 
-def rebuild(db: Session, me: Principal) -> None:
+def rebuild(db: Session, me: Actor) -> None:
     """Moves what was missed and fills the coming two weeks. Done and hand-placed blocks stay."""
     db.execute(text("select pg_advisory_xact_lock(hashtextextended(:k, 0))"), {"k": f"plan:{me.user_id}"})
     desk = Desk(db, me)
@@ -261,7 +261,7 @@ def _mark_missed(db: Session, desk: Desk) -> None:
     db.flush()
 
 
-def view(db: Session, me: Principal, start: date | None, days: int) -> s.PlanOut:
+def view(db: Session, me: Actor, start: date | None, days: int) -> s.PlanOut:
     desk = Desk(db, me)
     first = start or desk.today
     blocks = desk.blocks(first, days)
@@ -316,7 +316,7 @@ def describe_milestone(desk: Desk, m: Milestone) -> s.MilestoneOut:
     )  # fmt: skip
 
 
-def week_progress(db: Session, me: Principal) -> s.WeekOut:
+def week_progress(db: Session, me: Actor) -> s.WeekOut:
     preferences = me.preferences
     now = local_now(preferences.timezone)
     since = day_bounds(week_start(now.date(), preferences.locale), preferences.timezone)[0]
@@ -327,14 +327,14 @@ def week_progress(db: Session, me: Principal) -> s.WeekOut:
 # --- blocks -------------------------------------------------------------------------
 
 
-def block_or_404(db: Session, me: Principal, block_id: uuid.UUID) -> PlanBlock:
+def block_or_404(db: Session, me: Actor, block_id: uuid.UUID) -> PlanBlock:
     block = db.scalar(select(PlanBlock).where(PlanBlock.id == block_id, PlanBlock.user_id == me.user_id))
     if block is None:
         raise not_found("block")
     return block
 
 
-def _check_free(db: Session, me: Principal, day: date, start: int, minutes: int, own: uuid.UUID | None = None) -> None:
+def _check_free(db: Session, me: Actor, day: date, start: int, minutes: int, own: uuid.UUID | None = None) -> None:
     if start + minutes > 1440:
         raise invalid("past_midnight", "A block must end on the same day")
     for other in db.scalars(
@@ -346,11 +346,11 @@ def _check_free(db: Session, me: Principal, day: date, start: int, minutes: int,
             raise conflict("time_taken", "Another block already uses this time", block_id=str(other.id))
 
 
-def show_block(db: Session, me: Principal, block: PlanBlock) -> s.BlockOut:
+def show_block(db: Session, me: Actor, block: PlanBlock) -> s.BlockOut:
     return s.BlockOut.model_validate(block).model_copy(update={"title": _titles(db, Desk(db, me), [block])[block.id]})
 
 
-def add_block(db: Session, me: Principal, data: s.BlockIn) -> PlanBlock:
+def add_block(db: Session, me: Actor, data: s.BlockIn) -> PlanBlock:
     if data.lesson_id:
         lesson = db.scalar(select(Lesson).where(Lesson.id == data.lesson_id))
         if lesson is None:
@@ -365,7 +365,7 @@ def add_block(db: Session, me: Principal, data: s.BlockIn) -> PlanBlock:
     return block
 
 
-def change_block(db: Session, me: Principal, block: PlanBlock, data: s.BlockPatch) -> None:
+def change_block(db: Session, me: Actor, block: PlanBlock, data: s.BlockPatch) -> None:
     changes = data.model_dump(exclude_none=True)
     if {"day", "start_minute", "minutes"} & set(changes):
         day, start = changes.get("day", block.day), changes.get("start_minute", block.start_minute)
@@ -448,7 +448,7 @@ def show_focus(session: FocusSession) -> s.FocusOut:
     )  # fmt: skip
 
 
-def start_focus(db: Session, me: Principal, data: s.FocusIn) -> FocusSession:
+def start_focus(db: Session, me: Actor, data: s.FocusIn) -> FocusSession:
     known = current_focus(db, me.user_id, lock=True)
     if known:
         return known
@@ -462,7 +462,7 @@ def start_focus(db: Session, me: Principal, data: s.FocusIn) -> FocusSession:
     return session
 
 
-def move_focus(db: Session, me: Principal, focus_id: uuid.UUID, step: str) -> FocusSession:
+def move_focus(db: Session, me: Actor, focus_id: uuid.UUID, step: str) -> FocusSession:
     session = db.scalar(
         select(FocusSession).where(FocusSession.id == focus_id, FocusSession.user_id == me.user_id).with_for_update()
     )

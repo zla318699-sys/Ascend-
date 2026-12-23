@@ -24,12 +24,13 @@ SAFE = frozenset({"GET", "HEAD", "OPTIONS"})
 
 
 @dataclass(frozen=True, slots=True)
-class Principal:
+class Actor:
+    """A person acting inside one organisation, signed in or through an automation they allowed."""
+
     user: User
     org: Organization
     role: str
     permissions: frozenset[str]
-    session: AuthSession
 
     @property
     def user_id(self) -> uuid.UUID:
@@ -45,6 +46,22 @@ class Principal:
 
     def can(self, permission: str) -> bool:
         return permission in self.permissions
+
+
+@dataclass(frozen=True, slots=True)
+class Principal(Actor):
+    session: AuthSession
+
+
+def acting(db: Session, tenant_id: uuid.UUID, user_id: uuid.UUID) -> Actor | None:
+    """The person with the rights they hold now, not the ones they had when they gave consent."""
+    row = db.execute(
+        select(User, Organization, Membership.role)
+        .join(Membership, Membership.user_id == User.id)
+        .join(Organization, Organization.id == Membership.org_id)
+        .where(User.id == user_id, Organization.id == tenant_id)
+    ).first()
+    return Actor(row[0], row[1], row[2], permissions_for(row[1].kind, row[2])) if row else None
 
 
 def _leave_lost_organisation(db: Session, token: str) -> bool:
