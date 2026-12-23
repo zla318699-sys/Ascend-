@@ -33,7 +33,7 @@ const REQUIRED = [
   'icon', 'icon-muted', 'icon-accent',
   'nav-bg', 'nav-text', 'nav-active-bg', 'nav-active-text', 'nav-border',
   'chart-1', 'chart-2', 'chart-3', 'chart-4', 'chart-5', 'chart-6', 'chart-grid', 'chart-axis',
-  'plant-stem', 'plant-leaf', 'plant-leaf-deep', 'plant-bloom', 'plant-core', 'plant-dry', 'plant-ground',
+  'window', 'plant-stem', 'plant-leaf', 'plant-leaf-deep', 'plant-bloom', 'plant-core', 'plant-dry', 'plant-ground',
 ];
 
 const each = (visit) => {
@@ -106,6 +106,14 @@ test('focus rings, field borders, icons and chart marks reach 3:1', () => {
         atLeast(`${theme.id}/${mode} ${name} on ${surface}`, c[name], c[surface], 3);
       }
       for (let i = 1; i <= 6; i += 1) atLeast(`${theme.id}/${mode} chart-${i} on ${surface}`, c[`chart-${i}`], c[surface], 3);
+    }
+  });
+});
+
+test('the plant is visible against its window', () => {
+  each((theme, mode, c) => {
+    for (const part of ['plant-leaf-deep', 'plant-bloom', 'plant-stem']) {
+      atLeast(`${theme.id}/${mode} ${part} on window`, c[part], c.window, 1.8);
     }
   });
 });

@@ -63,7 +63,7 @@ export const THEMES: ThemeInfo[] = [
   {
     "id": "sage-whiskers",
     "name": {
-      "ar": "شوارب المريمية",
+      "ar": "أخضر المريمية",
       "en": "Sage Whiskers"
     },
     "mood": {
@@ -110,7 +110,7 @@ export const THEMES: ThemeInfo[] = [
   {
     "id": "cream-fur",
     "name": {
-      "ar": "فرو كريمي",
+      "ar": "كريمي دافي",
       "en": "Cream Fur"
     },
     "mood": {

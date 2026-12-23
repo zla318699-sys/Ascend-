@@ -1,0 +1,74 @@
+name: CI
+
+on:
+  pull_request:
+    paths-ignore: ["docs/**", "**.md"]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  api:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      db:
+        image: pgvector/pgvector:pg17
+        env:
+          POSTGRES_PASSWORD: ci-only
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U postgres" --health-interval 5s --health-retries 20
+    env:
+      ASCEND_TEST_DATABASE_URL: postgresql+psycopg://ascend_app:ci-app@localhost:5432/ascend_test
+      ASCEND_TEST_OWNER_DATABASE_URL: postgresql+psycopg://ascend_owner:ci-owner@localhost:5432/ascend_test
+    defaults:
+      run:
+        working-directory: apps/api
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - run: sudo apt-get install -y -qq tesseract-ocr tesseract-ocr-ara tesseract-ocr-eng
+      - run: uv sync --frozen
+      - name: Database roles
+        run: psql -v owner_password=ci-owner -v app_password=ci-app -v database=ascend_test -f ../../infra/roles.sql
+        env:
+          PGHOST: localhost
+          PGUSER: postgres
+          PGPASSWORD: ci-only
+      - run: uv run ruff check . && uv run ruff format --check .
+      - run: uv run mypy ascend
+      - run: uv run pytest
+      - name: Migrations match the models
+        run: uv run alembic check
+        env:
+          ASCEND_OWNER_DATABASE_URL: ${{ env.ASCEND_TEST_OWNER_DATABASE_URL }}
+
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: apps/web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - name: Tokens are generated and accessible
+        working-directory: packages/ade
+        run: node build.mjs && git diff --exit-code . ../../apps/web/src/ade && node --test
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build

@@ -53,8 +53,8 @@ export const source = {
       material: { roughness: 0.32, metalness: 0, clearcoat: 0.7, sheen: 0.2, key: 2.1, fill: 0.9 },
       light: {
         bg: '#F7F2E8', surface: '#FFFCF8', ink: '#2E3944', primary: '#99576D', secondary: '#C9D5DF', accent: '#D9A6B8',
-        feature: '#C9D5DF', featureInk: '#26323D', featureAction: '#99576D', navBg: '#E9EDEE',
-        leaf: '#7F9A8C', leafDeep: '#5E7B6F', stem: '#6F8478', bloom: '#FFFFFF', core: '#D9A6B8',
+        feature: '#C9D5DF', featureInk: '#26323D', featureAction: '#99576D', navBg: '#E9EDEE', window: '#40566A',
+        leaf: '#A6C2B4', leafDeep: '#86AA99', stem: '#95B0A3', bloom: '#FFFFFF', core: '#D9A6B8',
       },
       dark: {
         bg: '#1B232C', surface: '#242E39', ink: '#F7F2E8', primary: '#D9A6B8', secondary: '#C9D5DF', accent: '#C9D5DF',
@@ -65,7 +65,7 @@ export const source = {
     },
     {
       id: 'sage-whiskers',
-      name: { ar: 'شوارب المريمية', en: 'Sage Whiskers' },
+      name: { ar: 'أخضر المريمية', en: 'Sage Whiskers' },
       mood: { ar: 'صوبة زجاجية بين الأخضر والنحاس', en: 'A conservatory of deep green and brass' },
       reference: ['#344E41', '#6B705C', '#DDA15E'],
       plant: { kind: 'sage', ar: 'مريمية', en: 'Sage' },
@@ -74,7 +74,7 @@ export const source = {
       material: { roughness: 0.55, metalness: 0.05, clearcoat: 0.15, sheen: 0.45, key: 2.3, fill: 0.7 },
       light: {
         bg: '#EFF0E8', surface: '#FAFBF5', ink: '#22362B', primary: '#344E41', secondary: '#6B705C', accent: '#DDA15E',
-        feature: '#344E41', featureInk: '#F6F4E6', featureAction: '#DDA15E', navBg: '#E2E6DA',
+        feature: '#344E41', featureInk: '#F6F4E6', featureAction: '#DDA15E', navBg: '#E2E6DA', window: '#F6F4E6',
         leaf: '#7E9B80', leafDeep: '#5A7B62', stem: '#6B705C', bloom: '#DDA15E', core: '#B97D3B',
       },
       dark: {
@@ -86,7 +86,7 @@ export const source = {
     },
     {
       id: 'cream-fur',
-      name: { ar: 'فرو كريمي', en: 'Cream Fur' },
+      name: { ar: 'كريمي دافي', en: 'Cream Fur' },
       mood: { ar: 'كتّان وجلد في أتيليه كلاسيكي', en: 'Linen and leather in a classic atelier' },
       reference: ['#E8D2B5', '#795846', '#352A29'],
       plant: { kind: 'cotton', ar: 'قطن', en: 'Cotton' },
@@ -95,8 +95,8 @@ export const source = {
       material: { roughness: 0.85, metalness: 0, clearcoat: 0, sheen: 0.8, key: 2, fill: 1 },
       light: {
         bg: '#F6EDE0', surface: '#FFFAF2', ink: '#352A29', primary: '#795846', secondary: '#E8D2B5', accent: '#C79A6B',
-        feature: '#E8D2B5', featureInk: '#352A29', featureAction: '#352A29', navBg: '#EFE0CB',
-        leaf: '#8B8F62', leafDeep: '#6A6E47', stem: '#795846', bloom: '#FFFDF8', core: '#E8D2B5',
+        feature: '#E8D2B5', featureInk: '#352A29', featureAction: '#352A29', navBg: '#EFE0CB', window: '#5E473B',
+        leaf: '#B5BA8C', leafDeep: '#969C69', stem: '#B8937C', bloom: '#FFFDF8', core: '#E8D2B5',
       },
       dark: {
         bg: '#231B1A', surface: '#2E2422', ink: '#F7EBDB', primary: '#E8D2B5', secondary: '#B98F78', accent: '#D6A97A',
@@ -116,8 +116,8 @@ export const source = {
       material: { roughness: 0.7, metalness: 0.02, clearcoat: 0.05, sheen: 0.65, key: 2.6, fill: 0.8 },
       light: {
         bg: '#F3E7D3', surface: '#FFFAF0', ink: '#43321F', primary: '#80603F', secondary: '#9A7B5E', accent: '#D9B98C',
-        feature: '#D9B98C', featureInk: '#38290F', featureAction: '#4A361F', navBg: '#EBDBC0',
-        leaf: '#A89A55', leafDeep: '#857838', stem: '#9A7B5E', bloom: '#E2B45C', core: '#C08A33',
+        feature: '#D9B98C', featureInk: '#38290F', featureAction: '#4A361F', navBg: '#EBDBC0', window: '#5F482C',
+        leaf: '#BDB06C', leafDeep: '#A09350', stem: '#C2A27F', bloom: '#EFC672', core: '#D9A046',
       },
       dark: {
         bg: '#241B11', surface: '#30251A', ink: '#F8EDDB', primary: '#D9B98C', secondary: '#B8977A', accent: '#E9CF9F',
@@ -137,7 +137,7 @@ export const source = {
       material: { roughness: 0.4, metalness: 0.08, clearcoat: 0.55, sheen: 0.15, key: 2.4, fill: 0.55 },
       light: {
         bg: '#EFE3D5', surface: '#FFF9F2', ink: '#3B211A', primary: '#80513A', secondary: '#D8B28F', accent: '#D8B28F',
-        feature: '#80513A', featureInk: '#FFF4E8', featureAction: '#D8B28F', navBg: '#3B211A',
+        feature: '#80513A', featureInk: '#FFF4E8', featureAction: '#D8B28F', navBg: '#3B211A', window: '#FFF4E8',
         leaf: '#5F7A4E', leafDeep: '#446038', stem: '#6E5A3C', bloom: '#A63D2B', core: '#7A2618',
       },
       dark: {
@@ -158,8 +158,8 @@ export const source = {
       material: { roughness: 0.48, metalness: 0.12, clearcoat: 0.3, sheen: 0.25, key: 2.2, fill: 0.85 },
       light: {
         bg: '#EEF1F1', surface: '#FBFCFB', ink: '#263840', primary: '#435B66', secondary: '#A76F6F', accent: '#F4C2B2',
-        feature: '#435B66', featureInk: '#F6F3F0', featureAction: '#F4C2B2', navBg: '#DFE6E8',
-        leaf: '#7E9DA0', leafDeep: '#5A7C82', stem: '#A76F6F', bloom: '#F4C2B2', core: '#C98A80',
+        feature: '#435B66', featureInk: '#F6F3F0', featureAction: '#F4C2B2', navBg: '#DFE6E8', window: '#F6F3F0',
+        leaf: '#7E9DA0', leafDeep: '#5A7C82', stem: '#A76F6F', bloom: '#D28C7E', core: '#A76F6F',
       },
       dark: {
         bg: '#151E23', surface: '#1E2A31', ink: '#EEF2F1', primary: '#F4C2B2', secondary: '#C69090', accent: '#8FB0BC',

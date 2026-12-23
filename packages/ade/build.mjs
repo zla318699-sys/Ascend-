@@ -123,6 +123,9 @@ const colours = (theme, mode) => {
     ...charts,
     'chart-grid': mix(s.surface, s.ink, 0.1),
     'chart-axis': ensure(mix(s.ink, s.surface, 0.4), [s.bg, s.surface], 3.1),
+    // The arch behind the plant: daylight for green plants, deeper for white and gold
+    // ones, and night outside in every dark room.
+    window: s.window ?? shift(s.feature, { l: -0.075 }),
     'plant-stem': s.stem,
     'plant-leaf': s.leaf,
     'plant-leaf-deep': s.leafDeep,

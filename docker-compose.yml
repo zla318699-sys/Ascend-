@@ -1,0 +1,22 @@
+# Optional. On a 7 GB Windows machine prefer the native PostgreSQL 17 installer
+# (docs/guides/install.ar.md); Docker Desktop alone can use 2 GB.
+services:
+  db:
+    image: pgvector/pgvector:pg17
+    environment:
+      POSTGRES_PASSWORD: ${ASCEND_POSTGRES_PASSWORD:?set it in .env}
+      ASCEND_OWNER_PASSWORD: ${ASCEND_OWNER_PASSWORD:?set it in .env}
+      ASCEND_APP_PASSWORD: ${ASCEND_APP_PASSWORD:?set it in .env}
+    volumes:
+      - ascend-db:/var/lib/postgresql/data
+      - ./infra/roles.sql:/infra/roles.sql:ro
+      - ./infra/docker-init.sh:/docker-entrypoint-initdb.d/10-ascend.sh:ro
+    ports: ["127.0.0.1:5432:5432"]
+    mem_limit: 512m
+    command: ["postgres", "-c", "shared_buffers=128MB", "-c", "max_connections=30"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d ascend"]
+      interval: 5s
+      retries: 20
+volumes:
+  ascend-db:
