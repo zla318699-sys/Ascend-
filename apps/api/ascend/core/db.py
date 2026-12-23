@@ -8,6 +8,7 @@ a filter, the database still returns nothing from another tenant.
 
 from __future__ import annotations
 
+import json
 import secrets
 import time
 import uuid
@@ -17,6 +18,7 @@ from datetime import UTC, datetime
 from functools import lru_cache
 from typing import Any
 
+from psycopg.types.string import StrDumperUnknown
 from sqlalchemy import (
     CheckConstraint,
     DateTime,
@@ -106,10 +108,37 @@ def one_of(column: str, *values: str) -> CheckConstraint:
     return CheckConstraint(f"{column} in ({allowed})", name=column)
 
 
+class _Text(StrDumperUnknown):
+    """Leaves out what PostgreSQL cannot hold and nobody can see: the empty character that text copied from
+    a PDF may carry, and half of a character pair. Without this, one of them turns a request into an error."""
+
+    def dump(self, obj: str) -> bytes:
+        return obj.replace("\0", "").encode("utf-8", "ignore")
+
+
+def _clean(value: Any) -> Any:
+    if isinstance(value, str):
+        return value.replace("\0", "").encode("utf-8", "ignore").decode()
+    if isinstance(value, dict):
+        return {_clean(k): _clean(v) for k, v in value.items()}
+    return [_clean(v) for v in value] if isinstance(value, list | tuple) else value
+
+
+def _json(value: Any) -> str:
+    return json.dumps(_clean(value))
+
+
 @lru_cache
 def get_engine() -> Engine:
-    settings = get_settings()
-    return create_engine(settings.database_url, pool_size=5, max_overflow=5, pool_pre_ping=True)
+    engine = create_engine(
+        get_settings().database_url, pool_size=5, max_overflow=5, pool_pre_ping=True, json_serializer=_json
+    )
+
+    @event.listens_for(engine, "connect")
+    def _adapt(connection: Any, _record: Any) -> None:
+        connection.adapters.register_dumper(str, _Text)
+
+    return engine
 
 
 @lru_cache

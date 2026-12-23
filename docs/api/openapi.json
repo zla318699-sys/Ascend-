@@ -69,6 +69,7 @@
       "title": "Response Ms"
      },
      "version": {
+      "maximum": 1000000.0,
       "minimum": 1.0,
       "title": "Version",
       "type": "integer"
@@ -9176,6 +9177,8 @@
       "name": "number",
       "required": true,
       "schema": {
+       "maximum": 100000,
+       "minimum": 1,
        "title": "Number",
        "type": "integer"
       }
@@ -11890,6 +11893,7 @@
       "name": "slug",
       "required": true,
       "schema": {
+       "maxLength": 60,
        "title": "Slug",
        "type": "string"
       }
@@ -12659,6 +12663,7 @@
       "schema": {
        "anyOf": [
         {
+         "maxLength": 20,
          "type": "string"
         },
         {
@@ -12675,6 +12680,7 @@
       "schema": {
        "anyOf": [
         {
+         "maxLength": 20,
          "type": "string"
         },
         {
@@ -12707,6 +12713,7 @@
       "required": false,
       "schema": {
        "default": 0,
+       "maximum": 1000000,
        "minimum": 0,
        "title": "Offset",
        "type": "integer"

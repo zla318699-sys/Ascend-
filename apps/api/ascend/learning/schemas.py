@@ -71,7 +71,7 @@ class ActionIn(BaseModel):
     """One step by the learner. `client_id` makes a retry safe, `version` detects an old screen."""
 
     client_id: ClientId
-    version: int = Field(ge=1)
+    version: int = Field(ge=1, le=1_000_000)
     kind: Literal["ready", "reread", "answer", "claim", "continue", "park"]
     answer: AnswerIn | None = None
     confidence: Confidence | None = None

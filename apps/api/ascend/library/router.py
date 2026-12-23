@@ -3,7 +3,7 @@ from __future__ import annotations
 import uuid
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, File, Form, Query, Response, UploadFile
+from fastapi import APIRouter, Depends, File, Form, Path, Query, Response, UploadFile
 from fastapi.responses import FileResponse
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
@@ -149,7 +149,9 @@ def read_document_file(document_id: uuid.UUID, me: Reader, db: Db) -> FileRespon
 
 
 @router.get("/documents/{document_id}/pages/{number}")
-def read_document_page(document_id: uuid.UUID, number: int, me: Reader, db: Db) -> s.PageOut:
+def read_document_page(
+    document_id: uuid.UUID, number: Annotated[int, Path(ge=1, le=100_000)], me: Reader, db: Db
+) -> s.PageOut:
     document_or_404(db, document_id)
     page = db.scalar(select(DocumentPage).where(DocumentPage.document_id == document_id, DocumentPage.number == number))
     if page is None:

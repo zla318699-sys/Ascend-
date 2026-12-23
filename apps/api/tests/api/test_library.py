@@ -64,7 +64,7 @@ def test_search_survives_spelling_variants(student, subject, guide, query):
 
 
 def test_search_operators_are_plain_text(student, subject, guide):
-    for query in ("' | ! & ( :*", "a:*b & <->", "%_\\"):
+    for query in ("' | ! & ( :*", "a:*b & <->", "%_\\", "سويتش\0"):
         assert student.get("/search", params={"q": query}).status_code == 200
 
 

@@ -174,6 +174,15 @@ def test_saved_answers_survive_and_are_marked_on_submission(student, subject, ow
     assert count == 6
 
 
+def test_an_answer_with_an_empty_character_is_saved_and_marked(student, subject):
+    paper = begin(student, build(student, subject))
+    question = paper["questions"][0]["id"]
+    saved = student.put(f"/exam-attempts/{paper['id']}/answers", {"answers": {question: {"text": "802\0.1Q"}}})
+    assert saved.status_code == 200
+    assert student.get(f"/exam-attempts/{paper['id']}").json()["answers"][question]["text"] == "802.1Q"
+    assert student.post(f"/exam-attempts/{paper['id']}/submit").status_code == 200
+
+
 def make_overdue(owner, attempt_id):
     with owner.begin() as db:
         db.execute(

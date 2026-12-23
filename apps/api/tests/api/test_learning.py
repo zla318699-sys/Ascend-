@@ -207,6 +207,13 @@ def test_only_authors_edit_lessons(student, browser, lesson, owner):
     assert browser().register().patch(f"/segments/{part['id']}", {"explanation": "x"}).status_code == 404
 
 
+def test_an_empty_character_copied_from_a_pdf_is_left_out(student, lesson):
+    """PostgreSQL cannot hold it, and the writer cannot see it."""
+    made = student.post("/notes", {"lesson_id": lesson["id"], "body": "أول\0 سطر"})
+    assert made.status_code == 201
+    assert [n["body"] for n in student.get("/notes", params={"lesson_id": lesson["id"]}).json()] == ["أول سطر"]
+
+
 def test_notes_belong_to_their_writer(student, browser, lesson):
     made = student.post("/notes", {"lesson_id": lesson["id"], "body": "فكرة مهمة"})
     assert made.status_code == 201

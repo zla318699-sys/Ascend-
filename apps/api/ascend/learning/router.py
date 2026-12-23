@@ -1,8 +1,9 @@
 from __future__ import annotations
 
 import uuid
+from typing import Annotated
 
-from fastapi import APIRouter, Depends, Response
+from fastapi import APIRouter, Depends, Path, Response
 from sqlalchemy import select
 
 from ..core.deps import Author, Db, Learner, Reader
@@ -146,5 +147,5 @@ def list_starters(me: Author, db: Db) -> list[s.StarterOut]:
 
 
 @router.post("/starters/{slug}", status_code=201)
-def add_starter(slug: str, me: Author, db: Db) -> starters.SubjectOut:
+def add_starter(slug: Annotated[str, Path(max_length=60)], me: Author, db: Db) -> starters.SubjectOut:
     return starters.add(db, me, slug)
