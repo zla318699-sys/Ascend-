@@ -26,13 +26,20 @@ class Event:
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
+class LearnerEvent(Event):
+    """Something one learner did."""
+
+    user_id: uuid.UUID
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
 class DocumentReady(Event):
     document_id: uuid.UUID
     subject_id: uuid.UUID
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
-class AnswerGraded(Event):
+class AnswerGraded(LearnerEvent):
     attempt_id: uuid.UUID
     question_id: uuid.UUID
     subject_id: uuid.UUID
@@ -45,17 +52,31 @@ class AnswerGraded(Event):
     confidence: int | None
     response_ms: int | None
     question_rating: float
+    # Weaker evidence: a lucky guess, or key points the learner ticked themselves.
+    unsure: bool = False
+    # The learner's own correction of an earlier mark.
+    claimed: bool = False
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
-class LessonCompleted(Event):
+class ConceptStudied(LearnerEvent):
+    """A part of a lesson ended: understood, or parked for tomorrow."""
+
+    concept_id: uuid.UUID
+    subject_id: uuid.UUID
+    question_id: uuid.UUID | None
+    parked: bool = False
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class LessonCompleted(LearnerEvent):
     lesson_id: uuid.UUID
     subject_id: uuid.UUID
     seconds: int
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
-class ExamSubmitted(Event):
+class ExamSubmitted(LearnerEvent):
     exam_attempt_id: uuid.UUID
     exam_id: uuid.UUID
     subject_id: uuid.UUID
@@ -63,7 +84,7 @@ class ExamSubmitted(Event):
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
-class FocusFinished(Event):
+class FocusFinished(LearnerEvent):
     focus_id: uuid.UUID
     subject_id: uuid.UUID | None
     seconds: int

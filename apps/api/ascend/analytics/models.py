@@ -29,8 +29,8 @@ class Mastery(Identified, Owned, Base):
     subject_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("subjects.id", ondelete="CASCADE"), index=True)
     concept_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("concepts.id", ondelete="CASCADE"), index=True)
     # Beta distribution over "will answer correctly". Mean is the score.
-    alpha: Mapped[float] = mapped_column(default=1.0)
-    beta: Mapped[float] = mapped_column(default=1.5)
+    alpha: Mapped[float] = mapped_column(default=0.6)
+    beta: Mapped[float] = mapped_column(default=0.9)
     # Learner strength on the question rating scale.
     ability: Mapped[float] = mapped_column(default=0.0)
     answers: Mapped[int] = mapped_column(default=0)

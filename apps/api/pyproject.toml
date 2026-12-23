@@ -36,6 +36,7 @@ package = false
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["tests/unit", "tests/api"]
 addopts = "-q --no-header"
 filterwarnings = ["error::sqlalchemy.exc.SAWarning"]
 

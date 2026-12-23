@@ -1,0 +1,211 @@
+import pytest
+from helpers import FORBIDDEN, Study, keys_in, study_material, upload
+from sqlalchemy import text
+
+from ascend.core.jobs import run_due
+
+
+@pytest.fixture
+def subject(student):
+    return study_material(student)
+
+
+@pytest.fixture
+def lesson(student, subject):
+    return student.get(f"/subjects/{subject['id']}/lessons").json()[0]
+
+
+@pytest.fixture
+def study(student, lesson):
+    created = student.post(f"/lessons/{lesson['id']}/sessions", {})
+    assert created.status_code == 201, created.text
+    return Study(student, created.json())
+
+
+def test_a_file_becomes_short_lessons(student, subject):
+    lessons = student.get(f"/subjects/{subject['id']}/lessons").json()
+    assert len(lessons) == 2
+    assert {x["origin"] for x in lessons} == {"document"}
+    assert all(x["status"] == "new" and 2 <= len(x["concepts"]) <= 5 for x in lessons)
+
+
+def test_it_opens_with_an_explanation_and_its_source(study):
+    now = study.now
+    assert now["step"] == "explain" and now["question"] is None
+    assert now["explain"]["text"] and now["explain"]["sources"][0]["page"] == 1
+
+
+def test_the_question_travels_without_its_answer(study):
+    now = study.act("ready").json()
+    assert now["step"] == "recall" and now["explain"] is None
+    assert not keys_in(now) & FORBIDDEN, keys_in(now) & FORBIDDEN
+
+
+@pytest.mark.parametrize("kind", ["continue", "park", "ready"])
+def test_recall_cannot_be_skipped(study, kind):
+    study.act("ready")
+    refused = study.act(kind)
+    assert (refused.status_code, refused.json()["code"]) == (409, "wrong_step")
+
+
+def test_a_wrong_answer_shows_the_solution_then_explains_again(study, owner):
+    study.act("ready")
+    asked = study.now["question"]["id"]
+    now = study.act("answer", answer={"text": "برنامج لتحرير الصور"}).json()
+    assert (now["step"], now["feedback"]["verdict"], now["outcome"]) == ("feedback", "incorrect", "again")
+    assert now["feedback"]["solution"] and now["feedback"]["sources"][0]["quote"]
+    now = study.act("continue").json()
+    assert now["step"] == "repair" and now["repair"]["text"] != ""
+    now = study.act("ready").json()
+    assert now["step"] == "recall" and now["question"]["id"] != asked
+
+
+def test_a_mix_up_names_the_other_concept(study, owner):
+    study.act("ready")
+    for _ in range(8):
+        kind, options, answer, _ = study.question(owner)
+        if kind == "choice":
+            wrong = next(o for o in options if o["id"] != answer["option"])
+            now = study.act("answer", answer={"option": wrong["id"]}).json()
+            assert now["feedback"]["error_type"] == "confusion"
+            assert now["feedback"]["confused_with"]["title"]
+            return
+        study.act("answer", answer={"text": ""})
+        study.act("continue")
+        study.act("ready")
+    raise AssertionError("no multiple choice question was asked")
+
+
+def test_i_do_not_know_is_an_honest_answer(study):
+    study.act("ready")
+    now = study.act("answer", answer={"text": "مش عارف"}).json()
+    assert now["feedback"]["verdict"] == "blank" and now["outcome"] == "again"
+
+
+def test_a_repeated_request_changes_nothing(study, student, owner):
+    study.act("ready")
+    body = {
+        "client_id": "same-request",
+        "version": study.now["version"],
+        "kind": "answer",
+        "answer": {"text": "لا أعرف"},
+    }
+    path = f"/study-sessions/{study.now['id']}/actions"
+    first, second = student.post(path, body), student.post(path, body)
+    assert first.json() == second.json()
+    with owner.connect() as db:
+        count = db.scalar(text("select count(*) from attempts where context_id = :s"), {"s": study.now["id"]})
+    assert count == 1
+
+
+def test_an_outdated_screen_is_told_so(study):
+    old = study.now["version"]
+    study.act("ready")
+    study.now = {**study.now, "version": old}
+    refused = study.act("answer", answer={"text": "x"})
+    assert (refused.status_code, refused.json()["code"]) == (409, "out_of_date")
+
+
+def test_it_resumes_on_another_device_at_the_same_question(study, student, browser, lesson):
+    study.act("ready")
+    other = browser().login(student.email)
+    resumed = other.post(f"/lessons/{lesson['id']}/sessions", {}).json()
+    assert (resumed["id"], resumed["step"]) == (study.now["id"], "recall")
+    assert resumed["question"] == study.now["question"]
+
+
+def test_three_failures_allow_leaving_a_part_for_tomorrow(study):
+    study.act("ready")
+    for attempt in range(3):
+        now = study.act("answer", answer={"text": "مش عارف"}).json()
+        assert now["can_park"] is (attempt == 2)
+        if attempt < 2:
+            study.act("continue")
+            study.act("ready")
+    now = study.act("park").json()
+    assert (now["step"], now["part"], now["track"][0]["result"]) == ("explain", 1, "parked")
+
+
+def test_finishing_a_lesson_schedules_its_reviews_and_updates_mastery(study, student, subject, owner):
+    done = study.finish(owner)
+    assert done["status"] == "completed"
+    assert {t["result"] for t in done["track"]} == {"passed"}
+    assert len(done["summary"]["reviews"]) == len(done["track"])
+    with owner.connect() as db:
+        cards, seen = db.execute(
+            text(
+                "select (select count(*) from cards where user_id = :u), (select count(*) from mastery where user_id = :u and answers > 0)"
+            ),
+            {"u": student.user_id},
+        ).one()
+    assert cards == seen == len(done["track"])
+    lesson = student.get(f"/subjects/{subject['id']}/lessons").json()[0]
+    assert lesson["status"] == "completed"
+
+
+def test_the_learner_can_show_they_said_it_differently(study, owner):
+    study.act("ready")
+    assert study.question(owner)[0] == "short"
+    now = study.act("answer", answer={"text": "حاجة بتخلي الأجهزة تكلم بعضها"}).json()
+    assert now["outcome"] == "again" and now["feedback"]["can_claim"]
+    points = [p["id"] for p in now["feedback"]["missing"]]
+    now = study.act("claim", claimed=points).json()
+    assert now["outcome"] == "passed" and now["feedback"]["claimed"] is True
+
+
+def test_a_session_is_private_even_inside_an_institute(study, browser):
+    stranger = browser().register()
+    assert stranger.get(f"/study-sessions/{study.now['id']}").status_code == 404
+    assert stranger.post(f"/study-sessions/{study.now['id']}/actions", {
+        "client_id": "stranger-1", "version": 1, "kind": "ready"}).status_code == 404  # fmt: skip
+
+
+def test_reading_the_file_again_keeps_lessons_and_progress(study, student, subject, lesson, owner):
+    study.act("ready")
+    document = student.get(f"/subjects/{subject['id']}/documents").json()[0]
+    student.post(f"/documents/{document['id']}/reprocess")
+    run_due()
+    lessons = student.get(f"/subjects/{subject['id']}/lessons").json()
+    assert lesson["id"] in {x["id"] for x in lessons} and len(lessons) == 2
+    assert student.get(f"/study-sessions/{study.now['id']}").json()["question"] == study.now["question"]
+
+
+def test_a_file_without_definitions_makes_no_lesson(student):
+    subject = student.post("/subjects", {"title": "فارغ"}).json()
+    upload(student, subject["id"], "exam.pdf", kind="exam")
+    run_due()
+    assert student.get(f"/subjects/{subject['id']}/lessons").json() == []
+
+
+def test_starter_content_is_opt_in_and_says_who_wrote_it(student):
+    offered = student.get("/starters").json()
+    assert {s["slug"] for s in offered} == {
+        "switching", "visual-basic", "technical-reports", "processors", "computer-services", "windows", "databases",
+    }  # fmt: skip
+    assert student.get("/subjects").json() == []
+    added = student.post("/starters/switching", {}).json()
+    assert added["origin"] == "starter"
+    assert student.post("/starters/switching", {}).json()["id"] == added["id"]
+    lessons = student.get(f"/subjects/{added['id']}/lessons").json()
+    assert lessons and all(x["origin"] == "starter" for x in lessons)
+    session = student.post(f"/lessons/{lessons[0]['id']}/sessions", {}).json()
+    source = session["explain"]["sources"][0]
+    assert source["document_id"] is None and source["origin"] == "ascend"
+
+
+def test_only_authors_edit_lessons(student, browser, lesson, owner):
+    detail = student.get(f"/lessons/{lesson['id']}").json()
+    part = detail["parts"][0]
+    changed = student.patch(f"/segments/{part['id']}", {"explanation": "شرح جديد كتبه صاحب المادة."})
+    assert changed.status_code == 200 and changed.json()["method"] == "authored"
+    assert browser().register().patch(f"/segments/{part['id']}", {"explanation": "x"}).status_code == 404
+
+
+def test_notes_belong_to_their_writer(student, browser, lesson):
+    made = student.post("/notes", {"lesson_id": lesson["id"], "body": "فكرة مهمة"})
+    assert made.status_code == 201
+    note = made.json()
+    assert student.patch(f"/notes/{note['id']}", {"body": "فكرة أوضح"}).json()["body"] == "فكرة أوضح"
+    assert [n["id"] for n in student.get("/notes", params={"lesson_id": lesson["id"]}).json()] == [note["id"]]
+    assert browser().register().patch(f"/notes/{note['id']}", {"body": "x"}).status_code == 404
+    assert student.delete(f"/notes/{note['id']}").status_code == 204

@@ -16,10 +16,12 @@ EMBEDDING_SIZE = 384
 
 class Subject(Identified, Tenanted, Timestamped, Base):
     __tablename__ = "subjects"
+    __table_args__ = (UniqueConstraint("tenant_id", "starter"),)
     title: Mapped[str] = mapped_column(String(120))
     description: Mapped[str] = mapped_column(String(400), default="")
     # "starter" marks ASCEND's own introductory content, never the learner's files.
     origin: Mapped[str] = mapped_column(String(12), default="user")
+    starter: Mapped[str | None] = mapped_column(String(40))
     created_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
     archived_at: Mapped[datetime | None]
 

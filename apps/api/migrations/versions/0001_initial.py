@@ -2,7 +2,7 @@
 
 Revision ID: 0001
 Revises: 
-Create Date: 2026-12-23 18:55:16.329120
+Create Date: 2026-12-23 19:44:32.320769
 """
 
 import os
@@ -260,6 +260,7 @@ def upgrade() -> None:
     sa.Column('title', sa.String(length=120), nullable=False),
     sa.Column('description', sa.String(length=400), nullable=False),
     sa.Column('origin', sa.String(length=12), nullable=False),
+    sa.Column('starter', sa.String(length=40), nullable=True),
     sa.Column('created_by', sa.Uuid(), nullable=True),
     sa.Column('archived_at', sa.DateTime(timezone=True), nullable=True),
     sa.Column('id', sa.Uuid(), nullable=False),
@@ -268,7 +269,8 @@ def upgrade() -> None:
     sa.Column('updated_at', sa.DateTime(timezone=True), server_default=sa.text('now()'), nullable=False),
     sa.ForeignKeyConstraint(['created_by'], ['users.id'], name=op.f('fk_subjects_created_by'), ondelete='SET NULL'),
     sa.ForeignKeyConstraint(['tenant_id'], ['organizations.id'], name=op.f('fk_subjects_tenant_id'), ondelete='CASCADE'),
-    sa.PrimaryKeyConstraint('id', name=op.f('pk_subjects'))
+    sa.PrimaryKeyConstraint('id', name=op.f('pk_subjects')),
+    sa.UniqueConstraint('tenant_id', 'starter', name=op.f('uq_subjects_tenant_id_starter'))
     )
     op.create_index(op.f('ix_subjects_tenant_id'), 'subjects', ['tenant_id'], unique=False)
     op.create_table('suggestions',

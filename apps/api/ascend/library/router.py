@@ -38,22 +38,16 @@ def document_or_404(db: Session, document_id: uuid.UUID) -> Document:
     return document
 
 
+def _count(db: Session, model: type[Document] | type[Concept], ids: list[uuid.UUID]) -> dict[uuid.UUID, int]:
+    rows = db.execute(
+        select(model.subject_id, func.count()).where(model.subject_id.in_(ids)).group_by(model.subject_id)
+    )
+    return {row[0]: row[1] for row in rows}
+
+
 def _describe(db: Session, subjects: list[Subject]) -> list[s.SubjectOut]:
     ids = [x.id for x in subjects]
-    documents = dict(
-        db.execute(
-            select(Document.subject_id, func.count()).where(Document.subject_id.in_(ids)).group_by(Document.subject_id)
-        )
-        .tuples()
-        .all()
-    )
-    concepts = dict(
-        db.execute(
-            select(Concept.subject_id, func.count()).where(Concept.subject_id.in_(ids)).group_by(Concept.subject_id)
-        )
-        .tuples()
-        .all()
-    )
+    documents, concepts = _count(db, Document, ids), _count(db, Concept, ids)
     return [
         s.SubjectOut.model_validate(x).model_copy(
             update={"documents": documents.get(x.id, 0), "concepts": concepts.get(x.id, 0)}

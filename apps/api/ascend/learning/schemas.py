@@ -1,0 +1,179 @@
+from __future__ import annotations
+
+import uuid
+from datetime import datetime
+from typing import Annotated, Any, Literal
+
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
+
+from ..assessment.schemas import AnswerIn, ClientId, ConceptBrief, Confidence, FeedbackOut, Milliseconds, QuestionOut
+from ..library.schemas import SourceRef
+
+Step = Literal["explain", "recall", "feedback", "repair", "link", "summary"]
+Origin = Literal["document", "starter", "teacher"]
+LongText = Annotated[str, StringConstraints(strip_whitespace=True, max_length=12_000)]
+
+
+class LessonOut(BaseModel):
+    id: uuid.UUID
+    subject_id: uuid.UUID
+    document_id: uuid.UUID | None
+    title: str
+    minutes: int
+    origin: Origin
+    concepts: list[str]
+    exam_hits: int
+    status: Literal["new", "active", "completed"]
+    session_id: uuid.UUID | None = None
+    done: int = 0
+    parked: int = 0
+
+
+class PartOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: uuid.UUID
+    concept_id: uuid.UUID
+    position: int
+    title: str
+    explanation: str
+    alternative: str
+    example: str
+    mnemonic: str
+    visual: dict[str, Any] | None
+    sources: list[SourceRef]
+    method: Literal["authored", "extracted", "model"]
+    questions: int = 0
+
+
+class LessonDetail(LessonOut):
+    parts: list[PartOut]
+
+
+class LessonPatch(BaseModel):
+    title: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)] | None = None
+    position: int | None = Field(None, ge=0, le=1000)
+
+
+class PartPatch(BaseModel):
+    title: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)] | None = None
+    explanation: LongText | None = None
+    alternative: LongText | None = None
+    example: LongText | None = None
+    mnemonic: LongText | None = None
+
+
+class SessionIn(BaseModel):
+    # Only the parts left for later in the last session.
+    only_parked: bool = False
+
+
+class ActionIn(BaseModel):
+    """One step by the learner. `client_id` makes a retry safe, `version` detects an old screen."""
+
+    client_id: ClientId
+    version: int = Field(ge=1)
+    kind: Literal["ready", "reread", "answer", "claim", "continue", "park"]
+    answer: AnswerIn | None = None
+    confidence: Confidence | None = None
+    response_ms: Milliseconds | None = None
+    claimed: list[Annotated[str, StringConstraints(max_length=20)]] = Field(default_factory=list, max_length=12)
+
+    @model_validator(mode="after")
+    def _complete(self) -> ActionIn:
+        if self.kind == "answer" and self.answer is None:
+            raise ValueError("answer is required")
+        return self
+
+
+class Track(BaseModel):
+    title: str
+    result: Literal["", "passed", "parked"]
+
+
+class ExplainOut(BaseModel):
+    segment_id: uuid.UUID
+    title: str
+    text: str
+    example: str
+    mnemonic: str
+    visual: dict[str, Any] | None
+    sources: list[SourceRef]
+    method: Literal["authored", "extracted", "model"]
+
+
+class RepairOut(ExplainOut):
+    missing: list[str]
+    confused_with: ConceptBrief | None
+
+
+class LinkStep(BaseModel):
+    concept: ConceptBrief
+    other: ConceptBrief
+    relation: Literal["prerequisite", "related", "contrasts", "part_of"]
+
+
+class ReviewDate(BaseModel):
+    title: str
+    due_at: datetime
+    parked: bool
+
+
+class SummaryOut(BaseModel):
+    passed: int
+    parked: int
+    answers: int
+    right_first_time: int
+    seconds: int
+    reviews: list[ReviewDate]
+    next_lesson: LessonOut | None
+
+
+class SessionOut(BaseModel):
+    id: uuid.UUID
+    lesson_id: uuid.UUID
+    subject_id: uuid.UUID
+    lesson_title: str
+    origin: Origin
+    status: Literal["active", "completed", "abandoned"]
+    version: int
+    step: Step
+    outcome: Literal["again", "confirm", "passed"] | None
+    part: int
+    track: list[Track]
+    can_park: bool
+    explain: ExplainOut | None = None
+    question: QuestionOut | None = None
+    feedback: FeedbackOut | None = None
+    repair: RepairOut | None = None
+    link: LinkStep | None = None
+    summary: SummaryOut | None = None
+
+
+class NoteIn(BaseModel):
+    body: Annotated[str, StringConstraints(max_length=20_000)]
+    subject_id: uuid.UUID | None = None
+    lesson_id: uuid.UUID | None = None
+    segment_id: uuid.UUID | None = None
+
+
+class NotePatch(BaseModel):
+    body: Annotated[str, StringConstraints(max_length=20_000)]
+
+
+class NoteOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: uuid.UUID
+    subject_id: uuid.UUID | None
+    lesson_id: uuid.UUID | None
+    segment_id: uuid.UUID | None
+    body: str
+    updated_at: datetime
+
+
+class StarterOut(BaseModel):
+    slug: str
+    title: str
+    description: str
+    lessons: int
+    concepts: int
+    subject_id: uuid.UUID | None

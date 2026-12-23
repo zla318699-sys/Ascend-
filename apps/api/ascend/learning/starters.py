@@ -1,0 +1,247 @@
+"""Introductory subjects written by ASCEND, added only when a learner asks.
+
+They are general knowledge, not taken from anyone's files, and every screen that
+shows them says so. Each subject is one TOML file in `starter/`.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import re
+import tomllib
+import uuid
+from functools import lru_cache
+from pathlib import Path
+from typing import Any
+
+from pydantic import BaseModel, ConfigDict, Field, model_validator
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from ..assessment.adaptive import initial_rating
+from ..assessment.models import Question
+from ..core.db import uuid7
+from ..core.deps import Principal
+from ..core.errors import not_found
+from ..library.knowledge import concept_key
+from ..library.models import Concept, ConceptLink, Subject
+from ..library.schemas import SubjectOut
+from .models import Lesson, Segment
+from .schemas import StarterOut
+
+FOLDER = Path(__file__).parent / "starter"
+SOURCE: dict[str, Any] = {"title": "محتوى تمهيدي من ASCEND", "origin": "ascend", "quote": ""}
+DIFFICULTY = {"boolean": 2, "choice": 2, "cloze": 3, "numeric": 3, "order": 3, "short": 4}
+
+
+class Item(BaseModel):
+    """One question. The field that is set names its kind."""
+
+    model_config = ConfigDict(extra="forbid")
+    short: str | None = None
+    cloze: str | None = None
+    numeric: str | None = None
+    choice: str | None = None
+    boolean: str | None = None
+    order: str | None = None
+    points: list[str] = []
+    accept: list[str] = []
+    value: bool | float | None = None
+    right: str = ""
+    # "text @key" belongs to another part, "text # reason" is a known misconception.
+    wrong: list[str] = []
+    items: list[str] = []
+    why: str = ""
+
+    @property
+    def kind(self) -> str:
+        return next(k for k in DIFFICULTY if getattr(self, k) is not None)
+
+    @model_validator(mode="after")
+    def _one_kind(self) -> Item:
+        if sum(getattr(self, k) is not None for k in DIFFICULTY) != 1:
+            raise ValueError("a question has exactly one kind")
+        needs = {"short": self.points, "cloze": self.accept, "choice": self.right and self.wrong, "order": self.items}
+        if self.kind in needs and not needs[self.kind]:
+            raise ValueError(f"{self.kind} is incomplete")
+        if self.kind in ("numeric", "boolean") and self.value is None:
+            raise ValueError("value is required")
+        return self
+
+
+class PartFile(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    key: str
+    title: str
+    summary: str
+    explanation: str
+    alternative: str
+    aliases: list[str] = []
+    importance: float = 0.6
+    needs: list[str] = []
+    contrasts: list[str] = []
+    example: str = ""
+    mnemonic: str = ""
+    visual: dict[str, Any] | None = None
+    q: list[Item] = Field(min_length=3)
+
+
+class LessonFile(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    title: str
+    minutes: int
+    part: list[PartFile]
+
+
+class SubjectFile(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    title: str
+    description: str
+    lesson: list[LessonFile]
+
+    @property
+    def parts(self) -> list[PartFile]:
+        return [p for lesson in self.lesson for p in lesson.part]
+
+    @model_validator(mode="after")
+    def _known_keys(self) -> SubjectFile:
+        keys = [p.key for p in self.parts]
+        used = {k for p in self.parts for k in (*p.needs, *p.contrasts)}
+        used |= {m for p in self.parts for i in p.q for w in i.wrong if (m := split_wrong(w)[1])}
+        if len(set(keys)) != len(keys) or not used <= set(keys):
+            raise ValueError(f"unknown or repeated keys: {used - set(keys)}")
+        return self
+
+
+def split_wrong(text: str) -> tuple[str, str | None, str | None]:
+    """(option, key of the concept it belongs to, misconception)."""
+    if match := re.fullmatch(r"(.+?)\s+@([\w-]+)", text):
+        return match[1], match[2], None
+    option, _, reason = text.partition(" # ")
+    return option, None, reason or None
+
+
+@lru_cache
+def files() -> dict[str, SubjectFile]:
+    return {
+        p.stem: SubjectFile.model_validate(tomllib.loads(p.read_text("utf-8"))) for p in sorted(FOLDER.glob("*.toml"))
+    }
+
+
+def question_of(item: Item, concepts: dict[str, uuid.UUID]) -> dict[str, Any]:
+    """Columns of a stored question."""
+    kind = item.kind
+    options: list[dict[str, Any]] = []
+    answer: dict[str, Any] = {}
+
+    def option(text: str, **extra: Any) -> dict[str, Any]:
+        return {"id": hashlib.blake2b(text.encode(), digest_size=4).hexdigest(), "text": text, **extra}
+
+    if kind == "short":
+        answer = {
+            "points": [
+                {"id": str(n), "text": p, "any": p.split(" أو ") if " أو " in p else [], "weight": 1}
+                for n, p in enumerate(item.points, 1)
+            ]
+        }
+    elif kind == "cloze":
+        answer = {"accept": item.accept}
+    elif kind == "numeric":
+        value = float(item.value or 0)
+        answer = {"value": int(value) if value.is_integer() else value, "tolerance": 0}
+    elif kind == "boolean":
+        answer = {"value": item.value}
+    elif kind == "choice":
+        options = [option(item.right)]
+        answer = {"option": options[0]["id"]}
+        for text in item.wrong:
+            plain, key, reason = split_wrong(text)
+            extra = {"concept_id": str(concepts[key])} if key else {"misconception": reason} if reason else {}
+            options.append(option(plain, **extra))
+    else:
+        options = [option(x) for x in item.items]
+        answer = {"order": [o["id"] for o in options]}
+    return {"kind": kind, "stem": getattr(item, kind), "options": options, "answer": answer}
+
+
+def offered(db: Session) -> list[StarterOut]:
+    added = {
+        row[0]: row[1] for row in db.execute(select(Subject.starter, Subject.id).where(Subject.starter.is_not(None)))
+    }
+    return [
+        StarterOut(
+            slug=slug, title=f.title, description=f.description, lessons=len(f.lesson), concepts=len(f.parts),
+            subject_id=added.get(slug),
+        )
+        for slug, f in files().items()
+    ]  # fmt: skip
+
+
+def add(db: Session, me: Principal, slug: str) -> SubjectOut:
+    content = files().get(slug)
+    if content is None:
+        raise not_found("starter")
+    known = db.scalar(select(Subject).where(Subject.starter == slug))
+    if known is None:
+        known = _write(db, me, slug, content)
+    known.archived_at = None
+    db.flush()
+    return SubjectOut.model_validate(known).model_copy(update={"concepts": len(content.parts)})
+
+
+def _write(db: Session, me: Principal, slug: str, content: SubjectFile) -> Subject:
+    tenant = me.tenant_id
+    subject = Subject(
+        id=uuid7(), tenant_id=tenant, title=content.title, description=content.description, origin="starter",
+        starter=slug, created_by=me.user_id,
+    )  # fmt: skip
+    db.add(subject)
+    db.flush()
+    ids: dict[str, uuid.UUID] = {}
+    for position, part in enumerate(content.parts):
+        ids[part.key] = uuid7()
+        db.add(
+            Concept(
+                id=ids[part.key], tenant_id=tenant, subject_id=subject.id, key=concept_key(part.title), title=part.title,
+                summary=part.summary, aliases=part.aliases, importance=part.importance, position=position, sources=[SOURCE],
+            )
+        )  # fmt: skip
+    db.flush()
+    for part in content.parts:
+        for key, relation in [*((k, "prerequisite") for k in part.needs), *((k, "contrasts") for k in part.contrasts)]:
+            db.add(
+                ConceptLink(
+                    tenant_id=tenant, subject_id=subject.id, from_id=ids[key], to_id=ids[part.key], relation=relation
+                )
+            )
+    for number, draft in enumerate(content.lesson):
+        lesson = Lesson(
+            id=uuid7(), tenant_id=tenant, subject_id=subject.id, title=draft.title, minutes=draft.minutes, position=number,
+            origin="starter",
+        )  # fmt: skip
+        db.add(lesson)
+        db.flush()
+        for position, part in enumerate(draft.part):
+            segment = Segment(
+                id=uuid7(), tenant_id=tenant, lesson_id=lesson.id, concept_id=ids[part.key], position=position,
+                title=part.title, explanation=part.explanation.strip(), alternative=part.alternative.strip(),
+                example=part.example, mnemonic=part.mnemonic, visual=part.visual, sources=[SOURCE], method="authored",
+            )  # fmt: skip
+            db.add(segment)
+            db.flush()
+            for item in part.q:
+                row = question_of(item, ids)
+                level = DIFFICULTY[item.kind]
+                db.add(
+                    Question(
+                        tenant_id=tenant, subject_id=subject.id, concept_id=ids[part.key], segment_id=segment.id,
+                        explanation=item.why or part.summary, difficulty=level, rating=initial_rating(level),
+                        sources=[SOURCE], origin="starter", status="verified",
+                        fingerprint=hashlib.blake2b(f"{slug}|{row['stem']}".encode(), digest_size=16).hexdigest(), **row,
+                    )
+                )  # fmt: skip
+    db.flush()
+    return subject
+
+
+__all__ = ["SubjectOut", "add", "files", "offered", "question_of", "split_wrong"]

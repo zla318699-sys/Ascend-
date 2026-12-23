@@ -66,6 +66,15 @@ class ExamQuestion:
     page: int
 
 
+def definition_body(sentence: str) -> str:
+    """What the sentence says about its term. The whole sentence when it is not a definition."""
+    for pattern in _DEFINITIONS:
+        match = pattern.match(sentence)
+        if match:
+            return match["body"]
+    return sentence
+
+
 def concept_key(title: str) -> str:
     return " ".join(keywords(title))[:120]
 
@@ -97,6 +106,17 @@ def mentions(name: str, text: str) -> bool:
     needle, hay = keywords(name), keywords(text)
     size = len(needle)
     return size > 0 and any(hay[i : i + size] == needle for i in range(len(hay) - size + 1))
+
+
+def _first_mention(concept: ConceptDraft, text: str) -> int:
+    hay = keywords(text)
+    starts = [
+        i
+        for name in concept.names
+        for i in range(len(hay))
+        if (needle := keywords(name)) and hay[i : i + len(needle)] == needle
+    ]
+    return min(starts, default=len(hay))
 
 
 def extract_concepts(passages: Sequence[Passage], limit: int = 60) -> list[ConceptDraft]:
@@ -169,9 +189,13 @@ def extract_links(
     links: dict[tuple[str, str], tuple[ConceptDraft, ConceptDraft, str]] = {}
     for passage in passages:
         for sentence in sentences(passage.text.replace("\n", " ")):
-            if _CONTRAST.search(sentence):
-                named = match_concepts(sentence, concepts)
-                for a, b in itertools.pairwise(named):
+            contrast = _CONTRAST.search(sentence)
+            if contrast:
+                # The compared pair is what comes right after "the difference between".
+                rest = sentence[contrast.start() :]
+                named = sorted(match_concepts(rest, concepts), key=lambda c: _first_mention(c, rest))[:2]
+                if len(named) == 2:
+                    a, b = sorted(named, key=lambda c: c.position)
                     links[(a.key, b.key)] = (a, b, "contrasts")
     for later in concepts:
         for earlier in concepts:

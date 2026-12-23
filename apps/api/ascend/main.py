@@ -8,15 +8,19 @@ from fastapi.routing import APIRoute
 from sqlalchemy import text
 
 from . import models  # noqa: F401  (registers every table)
+from .analytics import service as _analytics  # noqa: F401  (learns from answers)
 from .core import errors
 from .core.config import get_settings
 from .core.db import get_engine, session_for
 from .core.jobs import Worker
 from .core.middleware import Guard
 from .identity.router import router as identity
+from .learning import store as _store  # noqa: F401  (builds lessons when a file is ready)
+from .learning.router import router as learning
 from .library import embed as _embed  # noqa: F401  (registers its job)
 from .library.drive_router import router as google_drive
 from .library.router import router as library
+from .memory import service as _memory  # noqa: F401  (opens a card for each studied concept)
 from .web import mount
 
 VERSION = "0.1.0"
@@ -60,7 +64,7 @@ def create_app() -> FastAPI:
     errors.install(app)
     app.add_middleware(Guard)
     api = APIRouter(prefix="/api/v1", responses={"4XX": {"model": errors.Problem}})
-    for router in (identity, library, google_drive):
+    for router in (identity, library, google_drive, learning):
         api.include_router(router)
 
     @api.get("/health", tags=["system"])

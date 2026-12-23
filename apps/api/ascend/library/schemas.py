@@ -64,6 +64,7 @@ class SourceRef(BaseModel):
     page: int | None = None
     quote: str = ""
     title: str | None = None
+    # "ascend" for text written by ASCEND, empty for the learner's own files.
     origin: str | None = None
 
 

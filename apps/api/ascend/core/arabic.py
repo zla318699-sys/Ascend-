@@ -18,7 +18,8 @@ _LETTERS = str.maketrans(
 )  # fmt: skip
 _WORD = re.compile(r"[a-z]+[a-z0-9]*(?:[._/+#-][a-z0-9]+)*|\d+(?:[.,:/]\d+)*[a-z]*|[\u0621-\u064a]+")
 _SPACE = re.compile(r"\s+")
-_SENTENCE = re.compile(r"(?<=[.!?؟])(?<!\d\.)\s+|\n{2,}")
+# "1. First" is a list number, "the value is 300. Then" ends a sentence.
+_SENTENCE = re.compile(r"(?<=[.!?؟])(?<!^\d\.)(?<!\s\d\.)(?<!\s\d\d\.)\s+|\n{2,}")
 
 STOPWORDS = frozenset(
     """
@@ -53,7 +54,7 @@ _SUFFIXES = (
 _NEGATION = re.compile(
     r"(?<!\S)(?:لا|لم|لن|ليس|ليست|غير|مش|مو|بدون|عدم|ممنوع|مفيش|ما|not|no|never|without|cannot|isn't|doesn't)(?!\S)"
 )
-_MA_SH = re.compile(r"(?<!\S)ما\S+ش(?!\S)")
+_MA_SH = re.compile(r"(?<!\S)(?:ما\S+|م[\u0621-\u064a]{3,})ش(?!\S)")
 
 
 @lru_cache(maxsize=20_000)
@@ -64,6 +65,11 @@ def normalize(text: str) -> str:
     text = re.sub(r"[^\w\s.\-/+#:%]", " ", text)
     text = re.sub(r"(?<!\w)[.\-/+#:%]+|[.\-/+:]+(?!\w)", " ", text)
     return _SPACE.sub(" ", text).strip()
+
+
+def digits(text: str) -> str:
+    """Arabic-Indic digits and separators as ASCII, everything else untouched."""
+    return text.translate(_LETTERS).replace("٫", ".").replace("٬", ",").replace("−", "-")
 
 
 def words(text: str) -> list[str]:
@@ -101,6 +107,18 @@ def sentences(text: str) -> list[str]:
 def has_negation(text: str) -> bool:
     plain = normalize(text)
     return bool(_NEGATION.search(plain) or _MA_SH.search(plain))
+
+
+def negated_words(text: str) -> list[str]:
+    """The words a negation applies to: the next word, or the verb inside ما...ش."""
+    tokens = normalize(text).split()
+    result = []
+    for i, token in enumerate(tokens):
+        if _NEGATION.fullmatch(token):
+            result += tokens[i + 1 : i + 2]
+        elif _MA_SH.fullmatch(token):
+            result += [token, token.removeprefix("ما").removeprefix("م")[:-1]]
+    return result
 
 
 def distance(a: str, b: str) -> int:
