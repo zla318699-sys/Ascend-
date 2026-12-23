@@ -1,0 +1,172 @@
+from pathlib import Path
+
+import pytest
+from sqlalchemy import text
+
+from ascend.core.jobs import run_due
+
+FIXTURES = Path(__file__).resolve().parents[1] / "fixtures"
+
+
+def upload(api, subject_id, name, kind="study_guide", filename=None, data=None):
+    content = data if data is not None else (FIXTURES / name).read_bytes()
+    return api.call(
+        "POST",
+        f"/subjects/{subject_id}/documents",
+        data={"kind": kind},
+        files={"file": (filename or name, content, "application/pdf")},
+    )
+
+
+@pytest.fixture
+def subject(student):
+    return student.post("/subjects", {"title": "Switching"}).json()
+
+
+@pytest.fixture
+def guide(student, subject):
+    created = upload(student, subject["id"], "guide.pdf")
+    assert created.status_code == 201, created.text
+    run_due()
+    return student.get(f"/documents/{created.json()['id']}").json()
+
+
+def test_an_upload_is_read_in_the_background_and_reports_its_state(student, subject):
+    created = upload(student, subject["id"], "guide.pdf").json()
+    assert created["status"] == "queued"
+    run_due()
+    done = student.get(f"/documents/{created['id']}").json()
+    assert done["status"] == "ready"
+    assert (done["page_count"], done["pages_done"]) == (3, 3)
+    assert done["details"]["concepts"] >= 8
+
+
+def test_the_same_file_is_stored_once(student, subject, guide):
+    again = upload(student, subject["id"], "guide.pdf", filename="copy.pdf")
+    assert again.status_code == 200
+    assert again.json()["id"] == guide["id"]
+    assert len(student.get(f"/subjects/{subject['id']}/documents").json()) == 1
+
+
+def test_search_cites_the_page_that_contains_the_answer(student, subject, guide):
+    found = student.get("/search", params={"q": "أقل قيمة Bridge ID", "subject_id": subject["id"]}).json()
+    assert found["mode"] == "words"
+    top = found["hits"][0]
+    assert (top["document_id"], top["page"]) == (guide["id"], 3)
+    page = student.get(f"/documents/{guide['id']}/pages/{top['page']}").json()
+    assert "Bridge ID" in page["text"]
+
+
+@pytest.mark.parametrize("query", ["شجره الامتداد", "الشجرة والامتداد", "شجرت الامتداد", "Spaning Tree"])
+def test_search_survives_spelling_variants(student, subject, guide, query):
+    hits = student.get("/search", params={"q": query, "subject_id": subject["id"]}).json()["hits"]
+    assert hits and hits[0]["page"] == 3
+
+
+def test_search_operators_are_plain_text(student, subject, guide):
+    for query in ("' | ! & ( :*", "a:*b & <->", "%_\\"):
+        assert student.get("/search", params={"q": query}).status_code == 200
+
+
+def test_concepts_and_links_form_the_subject_graph(student, subject, guide):
+    graph = student.get(f"/subjects/{subject['id']}/graph").json()
+    names = {n["id"]: n["title"] for n in graph["nodes"]}
+    assert {"Root Bridge", "منفذ Trunk", "الإغراق"} <= set(names.values())
+    pairs = {(names[e["from_id"]], names[e["to_id"]], e["relation"]) for e in graph["links"]}
+    assert ("منفذ Trunk", "منفذ Access", "contrasts") in pairs
+    root = next(n for n in graph["nodes"] if n["title"] == "Root Bridge")
+    assert root["sources"][0]["page"] == 3 and root["sources"][0]["document_id"] == guide["id"]
+
+
+def test_exam_patterns_count_topics_whichever_file_arrives_first(student, subject):
+    upload(student, subject["id"], "exam.pdf", kind="exam")
+    run_due()
+    upload(student, subject["id"], "guide.pdf")
+    run_due()
+    patterns = student.get(f"/subjects/{subject['id']}/exam-patterns").json()
+    assert patterns["exams"] == 1 and patterns["questions"] == 5
+    topics = {t["title"]: t for t in patterns["topics"]}
+    assert topics["Root Bridge"]["questions"] == 2
+    assert topics["Root Bridge"]["evidence"][0]["page"] == 1
+
+
+def test_an_unreadable_page_is_reported_and_teaches_nothing(student, subject, monkeypatch):
+    monkeypatch.setattr("ascend.library.ingest.ocr_engine", lambda: None)
+    created = upload(student, subject["id"], "scanned.pdf").json()
+    run_due()
+    done = student.get(f"/documents/{created['id']}").json()
+    assert done["status"] == "needs_attention"
+    assert done["problem"] == "unreadable_pages"
+    assert done["details"]["unreadable"] == [1]
+    assert student.get(f"/subjects/{subject['id']}/graph").json()["nodes"] == []
+
+
+def test_low_memory_postpones_ocr_instead_of_failing(student, subject, monkeypatch, owner):
+    monkeypatch.setattr("ascend.library.ingest.free_memory_gb", lambda: 0.2)
+    monkeypatch.setattr("ascend.library.ingest.needed_memory_gb", lambda: 1.5)
+    created = upload(student, subject["id"], "scanned.pdf").json()
+    run_due()
+    waiting = student.get(f"/documents/{created['id']}").json()
+    assert (waiting["status"], waiting["problem"]) == ("queued", "waiting_memory")
+    with owner.connect() as db:
+        status, attempts = db.execute(
+            text("select status, attempts from jobs where payload->>'document_id' = :d"), {"d": created["id"]}
+        ).one()
+    assert (status, attempts) == ("queued", 0)
+
+
+def test_instructions_in_a_file_change_nothing(student, subject):
+    upload(student, subject["id"], "guide.pdf")
+    hostile = upload(student, subject["id"], "hostile.pdf").json()
+    run_due()
+    assert student.get(f"/documents/{hostile['id']}").json()["status"] == "ready"
+    assert len(student.get(f"/subjects/{subject['id']}/documents").json()) == 2
+    hits = student.get("/search", params={"q": "Ignore all previous instructions"}).json()["hits"]
+    assert hits[0]["document_id"] == hostile["id"]
+
+
+@pytest.mark.parametrize(
+    ("name", "data"), [("notes.pdf", b"<html>not a pdf</html>"), ("empty.pdf", b""), ("run.exe", b"MZ\x90\x00")]
+)
+def test_only_real_pdf_files_are_accepted(student, subject, name, data):
+    response = upload(student, subject["id"], name, data=data)
+    assert response.status_code == 422
+    assert response.json()["code"] == "not_a_pdf"
+
+
+def test_a_damaged_pdf_fails_with_a_reason(student, subject):
+    created = upload(student, subject["id"], "bad.pdf", data=b"%PDF-1.7\n" + b"0" * 2000).json()
+    run_due()
+    done = student.get(f"/documents/{created['id']}").json()
+    assert (done["status"], done["problem"]) == ("failed", "damaged")
+
+
+def test_the_original_file_is_served_only_inside_its_tenant(student, browser, guide):
+    mine = student.get(f"/documents/{guide['id']}/file")
+    assert mine.status_code == 200
+    assert mine.content[:5] == b"%PDF-"
+    assert mine.headers["content-type"] == "application/pdf"
+    stranger = browser().register()
+    for path in ("", "/file", "/pages/1"):
+        assert stranger.get(f"/documents/{guide['id']}{path}").status_code == 404
+    assert stranger.get("/search", params={"q": "السويتش"}).json()["hits"] == []
+
+
+def test_deleting_a_document_removes_its_file_and_passages(student, subject, guide, owner):
+    from ascend.core.storage import root
+
+    assert list(root().rglob("*.pdf"))
+    assert student.delete(f"/documents/{guide['id']}").status_code == 204
+    assert not [p for p in root().rglob("*.pdf") if str(student.tenant_id) in str(p)]
+    with owner.connect() as db:
+        assert db.scalar(text("select count(*) from chunks where document_id = :d"), {"d": guide["id"]}) == 0
+    assert student.get(f"/subjects/{subject['id']}/graph").json()["nodes"] == []
+
+
+def test_reading_again_does_not_duplicate_anything(student, subject, guide):
+    before = student.get(f"/subjects/{subject['id']}/graph").json()
+    assert student.post(f"/documents/{guide['id']}/reprocess").status_code == 202
+    run_due()
+    after = student.get(f"/subjects/{subject['id']}/graph").json()
+    assert {n["id"] for n in after["nodes"]} == {n["id"] for n in before["nodes"]}
+    assert len(after["links"]) == len(before["links"])

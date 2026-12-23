@@ -39,7 +39,6 @@ class Settings(BaseSettings):
     min_free_ram_gb: float = 1.5
     ocr_enabled: bool = True
     embeddings: Literal["off", "local"] = "off"
-    embedding_model: str = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
     run_worker: bool = True
 
     # AI is optional. A provider is used only when its key is present and the

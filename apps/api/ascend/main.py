@@ -11,8 +11,11 @@ from . import models  # noqa: F401  (registers every table)
 from .core import errors
 from .core.config import get_settings
 from .core.db import get_engine, session_for
+from .core.jobs import Worker
 from .core.middleware import Guard
 from .identity.router import router as identity
+from .library import embed as _embed  # noqa: F401  (registers its job)
+from .library.drive_router import router as google_drive
 from .library.router import router as library
 from .web import mount
 
@@ -32,7 +35,12 @@ def _check_role() -> None:
 @asynccontextmanager
 async def lifespan(_: FastAPI) -> AsyncIterator[None]:
     _check_role()
+    worker = Worker() if get_settings().run_worker else None
+    if worker:
+        worker.start()
     yield
+    if worker:
+        worker.stop()
 
 
 def _operation_id(route: APIRoute) -> str:
@@ -52,7 +60,7 @@ def create_app() -> FastAPI:
     errors.install(app)
     app.add_middleware(Guard)
     api = APIRouter(prefix="/api/v1", responses={"4XX": {"model": errors.Problem}})
-    for router in (identity, library):
+    for router in (identity, library, google_drive):
         api.include_router(router)
 
     @api.get("/health", tags=["system"])
