@@ -5,7 +5,7 @@ cd "$(dirname "${BASH_SOURCE[0]}")/.."
 ROOT=$PWD
 export PATH="$HOME/.local/bin:$PATH"
 [ -f .env ] || { echo "There is no .env here. Run scripts/install.sh first." >&2; exit 1; }
-value() { sed -n "s/^$1=//p" .env | head -1; }
+value() { sed -n "s/^$1=//p" "$ROOT/.env" | head -1; }
 URL=$(value ASCEND_PUBLIC_URL)
 PORT=${ASCEND_PORT:-$(echo "$URL" | sed -nE 's#^http://[^:/]+:([0-9]+).*#\1#p')}
 PORT=${PORT:-8000}
