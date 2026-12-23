@@ -42,6 +42,15 @@ def keys_in(value):
     return set()
 
 
+def joined(browser, code, name="طالبة"):
+    """Someone who enters an institute or a class with its code."""
+    person = browser().register(name=name)
+    answer = person.post("/join", {"code": code})
+    assert answer.status_code == 200, answer.text
+    person.adopt(person.post("/auth/switch", {"org_id": answer.json()["organization"]["id"]}))
+    return person
+
+
 def midday_zone():
     """A time zone where it is about noon now, so a test about "today" has room on both sides."""
     from ascend.core.db import utcnow

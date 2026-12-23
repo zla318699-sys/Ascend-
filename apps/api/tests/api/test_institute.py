@@ -1,7 +1,7 @@
 from datetime import timedelta
 
 import pytest
-from helpers import Study, study_material
+from helpers import Study, joined, study_material
 from sqlalchemy import text
 
 from ascend.core.db import utcnow
@@ -16,14 +16,6 @@ def boss(browser):
 @pytest.fixture
 def material(boss):
     return study_material(boss)
-
-
-def joined(browser, code, name="طالبة"):
-    person = browser().register(name=name)
-    answer = person.post("/join", {"code": code})
-    assert answer.status_code == 200, answer.text
-    person.adopt(person.post("/auth/switch", {"org_id": answer.json()["organization"]["id"]}))
-    return person
 
 
 @pytest.fixture
