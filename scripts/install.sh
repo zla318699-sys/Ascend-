@@ -81,7 +81,8 @@ alter role ascend_owner password :'o';
 alter role ascend_app password :'a';
 SQL
 fi
-(cd apps/api && uv sync --frozen --no-dev -q && uv run --no-dev alembic upgrade head)
+extra=(); [ "$(value ASCEND_EMBEDDINGS)" = local ] && extra=(--extra semantic)
+(cd apps/api && uv sync --frozen --no-dev "${extra[@]}" -q && uv run --no-dev alembic upgrade head)
 
 say "5/6 Interface"
 (cd apps/web && npm ci --no-audit --no-fund --loglevel=error && npm run build --silent -- --logLevel warn)

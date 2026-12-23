@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Runs ASCEND on this computer: start, stop, status, logs, backup, restore, update, doctor.
+# Runs ASCEND on this computer: start, stop, status, logs, backup, restore, update, meaning, doctor.
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 ROOT=$PWD
@@ -23,6 +23,9 @@ database() {
   pg_isready -q -h localhost -p "$port" && return
   if [ "$(id -u)" = 0 ]; then pg_ctlcluster 17 "$CLUSTER" start; else sudo pg_ctlcluster 17 "$CLUSTER" start; fi
 }
+# Search by meaning needs a package of its own. It is installed for as long as the search is switched on.
+meaning() { [ "$(value ASCEND_EMBEDDINGS)" = local ]; }
+packages() { if meaning; then uv sync --frozen --no-dev --extra semantic -q; else uv sync --frozen --no-dev -q; fi; }
 as_postgres() { if [ "$(id -u)" = 0 ]; then runuser -u postgres -- "$@"; else sudo -u postgres "$@"; fi; }
 password() { value "$1" | sed -E 's#^[^:]+://[^:]+:([^@]*)@.*#\1#'; }
 
@@ -66,9 +69,19 @@ case "${1:-help}" in
     "$0" backup
     [ $was = 1 ] && "$0" stop
     git pull --ff-only
-    (cd apps/api && uv sync --frozen --no-dev -q && uv run --no-dev alembic upgrade head)
+    (cd apps/api && packages && uv run --no-dev alembic upgrade head)
     (cd apps/web && npm ci --no-audit --no-fund --loglevel=error && npm run build --silent -- --logLevel warn)
     [ $was = 1 ] && "$0" start || echo "Updated." ;;
+  meaning)
+    case "${2:-}" in on) to=local ;; off) to=off ;; *) echo "scripts/ascend meaning on | off" >&2; exit 1 ;; esac
+    was=0; running && was=1
+    if grep -q '^ASCEND_EMBEDDINGS=' .env; then sed -i "s/^ASCEND_EMBEDDINGS=.*/ASCEND_EMBEDDINGS=$to/" .env; else echo "ASCEND_EMBEDDINGS=$to" >> .env; fi
+    if [ $was = 1 ]; then "$0" stop; fi
+    (cd apps/api && packages)
+    if [ $was = 1 ]; then "$0" start; fi
+    if meaning; then
+      echo "Search by meaning is on. The free model, 130 MB, is fetched once, with the first file. From its first use it keeps about 500 MB of memory."
+    else echo "Search by meaning is off. Search goes on by words."; fi ;;
   doctor)
     ok() { printf '  ok    %s\n' "$1"; }
     bad() { printf '  FIX   %s\n' "$1"; problems=1; }
@@ -79,7 +92,8 @@ case "${1:-help}" in
     (cd apps/api && uv run --no-dev alembic check >/dev/null 2>&1) && ok "the database matches this version" || bad "the database is older: cd apps/api && uv run alembic upgrade head"
     [ -f apps/web/dist/index.html ] && ok "the interface is built" || bad "the interface is missing: cd apps/web && npm run build"
     tesseract --list-langs 2>/dev/null | grep -qx ara && ok "Arabic text recognition is installed" || bad "scanned pages cannot be read: sudo apt install tesseract-ocr-ara"
+    if meaning; then apps/api/.venv/bin/python -c 'import fastembed' 2>/dev/null && ok "search by meaning is on" || bad "search by meaning is on but its package is missing: scripts/ascend meaning on"; fi
     free=$(awk '/MemAvailable/ {print int($2/1024)}' /proc/meminfo); [ "$free" -ge 1000 ] && ok "${free} MB of memory is free" || bad "only ${free} MB of memory is free; reading scanned files will wait"
     exit $problems ;;
-  *) echo "scripts/ascend start | stop | status | logs [lines] | backup [folder] | restore <folder> | update | doctor" ;;
+  *) echo "scripts/ascend start | stop | status | logs [lines] | backup [folder] | restore <folder> | update | meaning on|off | doctor" ;;
 esac

@@ -1,9 +1,12 @@
+from array import array
 from pathlib import Path
 
 import pytest
 from sqlalchemy import text
 
+from ascend.core.config import get_settings
 from ascend.core.jobs import run_due
+from ascend.library import embed
 
 FIXTURES = Path(__file__).resolve().parents[1] / "fixtures"
 
@@ -61,6 +64,40 @@ def test_search_cites_the_page_that_contains_the_answer(student, subject, guide)
 def test_search_survives_spelling_variants(student, subject, guide, query):
     hits = student.get("/search", params={"q": query, "subject_id": subject["id"]}).json()["hits"]
     assert hits and hits[0]["page"] == 3
+
+
+class StandIn:
+    """In place of the real model, which is measured in test_semantic.py: loops point one way, all else another."""
+
+    def embed(self, texts, batch_size=16):
+        for passage in texts:
+            about_loops = any(word in passage for word in ("حلقات", "الحلقات", "بلا نهاية"))
+            yield array("f", [float(i == (0 if about_loops else 1)) for i in range(384)])
+
+
+def test_meaning_search_also_covers_files_read_before_it_was_switched_on(student, subject, guide, monkeypatch):
+    question = {"q": "شيء يلف بلا نهاية", "subject_id": subject["id"]}
+    assert student.get("/search", params=question).json() == {"mode": "words", "hits": []}
+    monkeypatch.setattr(get_settings(), "embeddings", "local")
+    monkeypatch.setattr(embed, "_installed", lambda: True)
+    monkeypatch.setattr(embed, "_model", lambda download=True: StandIn())
+    embed.catch_up()
+    while run_due(limit=50):  # every space gets its turn, those of other tests too
+        pass
+    found = student.get("/search", params=question).json()
+    assert found["mode"] == "meaning"
+    assert found["hits"] and all("حلقات" in hit["snippet"] and hit["found_by"] == ["meaning"] for hit in found["hits"])
+
+
+def test_search_goes_on_by_words_when_the_model_is_not_installed(student, subject, guide, monkeypatch):
+    monkeypatch.setattr(get_settings(), "embeddings", "local")
+    monkeypatch.setattr(embed, "_installed", lambda: False)
+    monkeypatch.setattr(embed, "_model", lambda download=True: None)
+    embed.catch_up()
+    while run_due(limit=50):  # every space gets its turn, those of other tests too
+        pass
+    found = student.get("/search", params={"q": "أقل قيمة Bridge ID", "subject_id": subject["id"]}).json()
+    assert (found["mode"], found["hits"][0]["page"]) == ("words", 3)
 
 
 def test_search_operators_are_plain_text(student, subject, guide):

@@ -70,6 +70,7 @@ jobs:
               "ASCEND_PUBLIC_URL=http://localhost:8000" "ASCEND_WORKERS=$workers" > .env
             scripts/ascend start && scripts/ascend status && scripts/ascend stop
           done
+          scripts/ascend meaning on && apps/api/.venv/bin/python -c 'import fastembed' && scripts/ascend meaning off
           rm .env
 
   web:
