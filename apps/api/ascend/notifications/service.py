@@ -10,7 +10,7 @@ from sqlalchemy import func, select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
-from ..core.clock import local_now
+from ..core.clock import day_bounds, local_now
 from ..core.db import session_for, utcnow, uuid7
 from ..core.jobs import enqueue, every, handles
 from ..identity.models import Membership, User
@@ -61,8 +61,10 @@ def _remind(db: Session, _payload: dict[str, Any]) -> None:
     today = local_now(preferences.timezone).date()
     if wanted.reviews:
         due = db.scalar(
-            select(func.count()).where(Card.user_id == user.id, Card.suspended.is_(False), Card.due_at <= utcnow())
-        )
+            select(func.count()).where(
+                Card.user_id == user.id, Card.suspended.is_(False), Card.due_at < day_bounds(today, preferences.timezone)[1]
+            )
+        )  # fmt: skip
         if due:
             notify(db, tenant, user.id, "reviews_due", f"reviews:{today}", "/review", count=due)
     if wanted.exams:

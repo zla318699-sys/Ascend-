@@ -1,9 +1,10 @@
 from datetime import timedelta
 
 import pytest
-from helpers import Study, study_material
+from helpers import Study, midday_zone, study_material
 from sqlalchemy import text
 
+from ascend.core.db import utcnow
 from ascend.core.jobs import run_due
 
 
@@ -71,10 +72,17 @@ def test_due_reviews_take_the_first_place_of_their_day(student, subject, owner):
         db.execute(
             text("update cards set due_at = now() - interval '1 hour' where user_id = :u"), {"u": student.user_id}
         )
-    plan = student.post("/plan/rebuild").json()
-    today = plan["days"][0]["blocks"]
-    if today:  # close to midnight there is no room left today
-        assert today[0]["kind"] == "review" and today[0]["values"]["count"] >= 4
+    student.patch("/me/preferences", {"timezone": midday_zone()})
+    first = student.post("/plan/rebuild").json()["days"][0]["blocks"][0]
+    assert first["kind"] == "review" and first["values"]["count"] >= 4
+    # Reviewing a few and coming back later: the plan says what is left, like the rest of the screen.
+    card = student.get("/reviews/queue").json()["cards"][0]
+    student.post("/reviews", {"reviews": [
+        {"card_id": card["id"], "client_id": "only-one", "grade": 3, "reviewed_at": utcnow().isoformat()}]})  # fmt: skip
+    home = student.get("/home").json()
+    after = student.get("/plan").json()["days"][0]["blocks"][0]
+    assert (after["id"], after["status"]) == (first["id"], "planned")
+    assert after["values"]["count"] == home["due"] == first["values"]["count"] - 1
 
 
 def test_finishing_the_lesson_ticks_its_block(student, subject, owner):
@@ -151,6 +159,22 @@ def test_reminders_exist_only_when_asked_for_and_once(student, subject, owner):
     assert [n["kind"] for n in inbox["items"]] == ["exam_soon"] and inbox["unread"] == 1
     student.post("/notifications/read")
     assert student.get("/notifications").json()["unread"] == 0
+
+
+def test_a_reminder_counts_the_cards_of_the_whole_day(student, subject, owner):
+    from ascend.notifications.service import tick
+
+    lesson = student.get(f"/subjects/{subject['id']}/lessons").json()[0]
+    parts = len(Study(student, student.post(f"/lessons/{lesson['id']}/sessions", {}).json()).finish(owner)["track"])
+    student.patch("/me/preferences", {"timezone": midday_zone(), "reminders": {"enabled": True}})
+    with owner.begin() as db:
+        db.execute(
+            text("update cards set due_at = now() + interval '5 hours' where user_id = :u"), {"u": student.user_id}
+        )
+    tick()
+    run_due()
+    due = [n for n in student.get("/notifications").json()["items"] if n["kind"] == "reviews_due"]
+    assert [n["values"]["count"] for n in due] == [parts]
 
 
 def test_a_plan_belongs_to_one_learner(student, subject, browser):

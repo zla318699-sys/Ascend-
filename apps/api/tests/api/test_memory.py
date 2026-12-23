@@ -1,6 +1,7 @@
 import itertools
 import uuid
 from datetime import timedelta
+from zoneinfo import ZoneInfo
 
 import pytest
 from helpers import Study, study_material
@@ -50,6 +51,29 @@ def test_a_finished_lesson_is_due_tomorrow_not_today(student, studied, owner):
     assert len(due["cards"]) == len(studied["track"]) == due["due"]
     card = due["cards"][0]
     assert card["front"] and card["back"] and card["sources"][0]["page"]
+
+
+def test_a_card_is_open_from_the_morning_of_its_day(student, studied, owner):
+    here = ZoneInfo("Africa/Cairo")
+    with owner.connect() as db:
+        cards = db.execute(
+            text("select last_reviewed_at, due_at from cards where user_id = :u"), {"u": student.user_id}
+        ).all()
+    assert cards
+    for seen, due in cards:
+        seen, due = seen.astimezone(here), due.astimezone(here)
+        assert due.date() == seen.date() + timedelta(days=1) and due.hour < 6
+
+
+# One of the two is on another date than UTC at any moment.
+@pytest.mark.parametrize("zone", ["Pacific/Kiritimati", "Pacific/Pago_Pago"])
+def test_the_week_is_counted_where_the_learner_lives(student, subject, owner, zone):
+    student.patch("/me/preferences", {"timezone": zone})
+    lesson = student.get(f"/subjects/{subject['id']}/lessons").json()[0]
+    parts = len(Study(student, student.post(f"/lessons/{lesson['id']}/sessions", {}).json()).finish(owner)["track"])
+    week = student.get("/reviews/summary").json()["week"]
+    assert week[0]["day"] == student.get("/plan").json()["today"]
+    assert [d["count"] for d in week] == [0, parts, 0, 0, 0, 0, 0]
 
 
 def test_each_choice_says_when_the_card_returns(student, studied, owner):

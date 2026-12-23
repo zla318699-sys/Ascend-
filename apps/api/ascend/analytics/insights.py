@@ -171,7 +171,7 @@ class Adviser:
     """Turns facts into at most a few suggestions. Each one carries the facts it came from."""
 
     def __init__(self, db: Session, me: Actor) -> None:
-        self.db, self.me, self.now = db, me, utcnow()
+        self.db, self.me, self.now = db, me, local_now(me.preferences.timezone)
         self.subjects = {
             x.id: x
             for x in db.scalars(select(Subject).where(Subject.archived_at.is_(None)).order_by(Subject.created_at))

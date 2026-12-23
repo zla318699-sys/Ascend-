@@ -15,6 +15,7 @@ from ..agents.roster import MemoryCoach, ReviewIn, ReviewOut
 from ..assessment.grading import grade
 from ..assessment.models import Question
 from ..assessment.schemas import PointOut
+from ..core.clock import local_now, zone
 from ..core.db import utcnow, uuid7
 from ..core.deps import Actor
 from ..core.errors import not_found
@@ -26,14 +27,14 @@ from ..library.schemas import SourceRef
 from ..planner.models import Milestone
 from . import schemas as s
 from .models import Card, ReviewLog
-from .scheduler import AGAIN, EARLY, personal_factor, recall
+from .scheduler import AGAIN, EARLY, elapsed, opens, personal_factor, recall
 
 CHOICES: tuple[tuple[str, s.Grade], ...] = (("again", 1), ("hard", 2), ("good", 3), ("easy", 4))
 
 
-def _ladder(db: Session, user_id: uuid.UUID) -> list[int]:
+def _preferences(db: Session, user_id: uuid.UUID) -> Preferences:
     user = db.get(User, user_id)
-    return Preferences.model_validate(user.preferences or {}).ladder if user else Preferences().ladder
+    return Preferences.model_validate(user.preferences or {}) if user else Preferences()
 
 
 # --- cards from learning ------------------------------------------------------------
@@ -45,8 +46,9 @@ def _concept_card(db: Session, user_id: uuid.UUID, concept_id: uuid.UUID) -> Car
 
 @on(ConceptStudied)
 def _open_card(db: Session, event: ConceptStudied) -> None:
-    first = float(_ladder(db, event.user_id)[0])
-    due = event.occurred_at + timedelta(days=first)
+    mine = _preferences(db, event.user_id)
+    first = float(mine.ladder[0])
+    due = opens(event.occurred_at.astimezone(zone(mine.timezone)), first)
     known = _concept_card(db, event.user_id, event.concept_id)
     if known:
         # Studying again never postpones a review. A parked part brings it closer.
@@ -67,7 +69,7 @@ def _return_after_a_miss(db: Session, event: AnswerGraded) -> None:
     """A concept missed in practice or an exam is reviewed within a day."""
     if event.context not in ("practice", "exam") or event.verdict not in ("incorrect", "blank") or event.claimed:
         return
-    soon = event.occurred_at + timedelta(days=1)
+    soon = opens(event.occurred_at.astimezone(zone(_preferences(db, event.user_id).timezone)), 1)
     known = _concept_card(db, event.user_id, event.concept_id)
     if known:
         known.due_at = min(known.due_at, soon)
@@ -84,10 +86,10 @@ def _return_after_a_miss(db: Session, event: AnswerGraded) -> None:
 # --- schedule -----------------------------------------------------------------------
 
 
-def _exam_days(db: Session, user_id: uuid.UUID) -> dict[uuid.UUID, date]:
+def _exam_days(db: Session, user_id: uuid.UUID, today: date) -> dict[uuid.UUID, date]:
     rows = db.execute(
         select(Milestone.subject_id, func.min(Milestone.day))
-        .where(Milestone.user_id == user_id, Milestone.day > utcnow().date())
+        .where(Milestone.user_id == user_id, Milestone.day > today)
         .group_by(Milestone.subject_id)
     )
     return {row[0]: row[1] for row in rows}
@@ -110,14 +112,15 @@ class Scheduler:
     """The settings of one learner, read once and used for many cards."""
 
     def __init__(self, db: Session, user_id: uuid.UUID) -> None:
-        self.ladder = _ladder(db, user_id)
+        mine = _preferences(db, user_id)
+        self.ladder, self.zone = mine.ladder, zone(mine.timezone)
         self.factor = personal_factor(*retention(db, user_id))
-        self.exams = _exam_days(db, user_id)
+        self.exams = _exam_days(db, user_id, local_now(mine.timezone).date())
 
     def plan(self, card: Card, mark: s.Grade, now: datetime, ctx: Context | None = None) -> ReviewOut:
         given = ReviewIn(
             stage=card.stage, interval_days=card.interval_days, lapses=card.lapses, last_reviewed_at=card.last_reviewed_at,
-            grade=mark, now=now, ladder=self.ladder, factor=self.factor, exam_on=self.exams.get(card.subject_id),
+            grade=mark, now=now.astimezone(self.zone), ladder=self.ladder, factor=self.factor, exam_on=self.exams.get(card.subject_id),
         )  # fmt: skip
         # Previews of the next interval are not recorded, a real review is.
         return MemoryCoach().run(ctx or Context(), given).output
@@ -161,11 +164,11 @@ def review(db: Session, me: Actor, batch: list[s.ReviewIn]) -> list[s.ReviewResu
 
 def _apply(db: Session, me: Actor, card: Card, item: s.ReviewIn, at: datetime, settings: Scheduler) -> None:
     last = card.last_reviewed_at
-    elapsed = max(0.0, (at - last).total_seconds() / 86_400) if last else 0.0
+    passed = elapsed(last, at.astimezone(settings.zone))
     plan = settings.plan(card, item.grade, at, Context.of(db, me.tenant_id, me.user_id, card.id))
     log = ReviewLog(
         id=uuid7(), tenant_id=me.tenant_id, user_id=me.user_id, card_id=card.id, client_id=item.client_id,
-        grade=item.grade, stage_before=card.stage, planned_days=card.interval_days, elapsed_days=round(elapsed, 3),
+        grade=item.grade, stage_before=card.stage, planned_days=card.interval_days, elapsed_days=round(passed, 3),
         next_days=plan.interval_days, response_ms=item.response_ms, created_at=at,
     )  # fmt: skip
     db.add(log)
@@ -254,12 +257,12 @@ def _draw(
 
 
 def summary(db: Session, me: Actor) -> s.ReviewSummary:
-    now = utcnow()
+    now = local_now(_preferences(db, me.user_id).timezone)
     cards = list(db.scalars(select(Card).where(Card.user_id == me.user_id, Card.suspended.is_(False))))
     today = now.date()
     counts: dict[date, int] = defaultdict(int)
     for card in cards:
-        counts[max(today, card.due_at.date())] += 1
+        counts[max(today, card.due_at.astimezone(now.tzinfo).date())] += 1
     remembered, reviews = retention(db, me.user_id)
     return s.ReviewSummary(
         due=sum(c.due_at <= now for c in cards), cards=len(cards),

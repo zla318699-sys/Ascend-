@@ -2050,6 +2050,7 @@
    "DismissIn": {
     "properties": {
      "key": {
+      "maxLength": 120,
       "title": "Key",
       "type": "string"
      }

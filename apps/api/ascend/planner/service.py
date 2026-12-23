@@ -410,9 +410,18 @@ def _reviews_done(db: Session, event: CardReviewed) -> None:
     left = db.scalar(
         select(func.count()).where(Card.user_id == event.user_id, Card.suspended.is_(False), Card.due_at <= utcnow())
     )
+    today = local_now(_zone(db, event.user_id)).date()
     if not left:
-        today = local_now(_zone(db, event.user_id)).date()
         _tick_off(db, event.user_id, event.occurred_at, "review", PlanBlock.day == today)
+        return
+    # Some now, the rest later: the plan says what is left, as Home and the review page do.
+    open_block = db.scalar(
+        select(PlanBlock).where(
+            PlanBlock.user_id == event.user_id, PlanBlock.kind == "review", PlanBlock.status == "planned", PlanBlock.day == today
+        )
+    )  # fmt: skip
+    if open_block:
+        open_block.reason_values = {**open_block.reason_values, "count": left}
 
 
 @on(ExamSubmitted)

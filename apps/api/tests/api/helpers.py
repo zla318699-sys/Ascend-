@@ -42,6 +42,14 @@ def keys_in(value):
     return set()
 
 
+def midday_zone():
+    """A time zone where it is about noon now, so a test about "today" has room on both sides."""
+    from ascend.core.db import utcnow
+
+    ahead = 12 - utcnow().hour
+    return "Etc/GMT" if ahead == 0 else f"Etc/GMT{'-' if ahead > 0 else '+'}{abs(ahead)}"
+
+
 class Study:
     """Plays a session through the API the way the app does."""
 

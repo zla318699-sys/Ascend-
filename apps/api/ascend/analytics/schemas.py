@@ -4,7 +4,7 @@ import uuid
 from datetime import date, datetime
 from typing import Any, Literal
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from ..assessment.schemas import ConceptBrief
 from ..memory.schemas import Retention
@@ -106,7 +106,7 @@ class RecommendationOut(BaseModel):
 
 
 class DismissIn(BaseModel):
-    key: str
+    key: str = Field(max_length=120)
 
 
 class ContinueOut(BaseModel):

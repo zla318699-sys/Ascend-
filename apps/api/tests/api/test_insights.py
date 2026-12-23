@@ -89,6 +89,18 @@ def test_a_recommendation_shows_its_evidence_and_can_be_dismissed(student, subje
     assert found["evidence"]["times"] == 3 and found["concepts"]
     assert student.post("/recommendations/dismiss", {"key": found["key"]}).status_code == 204
     assert "fix_confusion" not in recommended(student)
+    assert student.post("/recommendations/dismiss", {"key": "x" * 121}).status_code == 422
+
+
+# One of the two is on another date than UTC at any moment.
+@pytest.mark.parametrize("zone", ["Pacific/Kiritimati", "Pacific/Pago_Pago"])
+def test_a_dismissed_reminder_to_review_stays_away_for_the_learners_day(student, subject, studied, owner, zone):
+    student.patch("/me/preferences", {"timezone": zone})
+    with owner.begin() as db:
+        db.execute(
+            text("update cards set due_at = now() - interval '1 hour' where user_id = :u"), {"u": student.user_id}
+        )
+    assert recommended(student)["reviews_due"]["key"] == f"reviews_due:{student.get('/plan').json()['today']}"
 
 
 def test_being_sure_and_wrong_is_pointed_out_gently(student, subject, owner):

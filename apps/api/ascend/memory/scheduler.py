@@ -3,6 +3,9 @@
 The ladder (1, 4, 7, 14, 30, 60 days unless the learner changes it) is a starting
 point. How the answer went, how late the review was, how well this learner's
 memory has held so far and the exam date all move the next one.
+
+A review belongs to a day, not to an hour: the plan may put it in the morning
+even when the idea was learned in the evening. So `now` is the learner's own time.
 """
 
 from __future__ import annotations
@@ -16,6 +19,7 @@ AGAIN, HARD, GOOD, EASY = 1, 2, 3, 4
 LONGEST = 365.0
 TARGET_RECALL = 0.9
 EARLY = 0.6  # a review before 60 % of the interval proves little
+NIGHT = timedelta(hours=6)  # what is learned at 23:50 does not come back at midnight
 
 
 @dataclass(frozen=True, slots=True)
@@ -34,8 +38,17 @@ class Plan:
     due_at: datetime
 
 
-def _elapsed(card: CardState, now: datetime) -> float:
-    return max(0.0, (now - card.last_reviewed_at).total_seconds() / 86_400) if card.last_reviewed_at else 0.0
+def elapsed(last: datetime | None, now: datetime) -> float:
+    """Days since the last review. From late in the evening to the next morning is one."""
+    if last is None:
+        return 0.0
+    return max(0.0, (now - last).total_seconds() / 86_400, (now.date() - last.astimezone(now.tzinfo).date()).days)
+
+
+def opens(now: datetime, days: float) -> datetime:
+    """The first minute of the day a review falls on, with at least a night before it."""
+    day = now + timedelta(days=max(1, round(days)))
+    return max(day.replace(hour=0, minute=0, second=0, microsecond=0), now + NIGHT).astimezone(UTC)
 
 
 def _step(ladder: Sequence[int], stage: int, previous: float) -> float:
@@ -45,14 +58,14 @@ def _step(ladder: Sequence[int], stage: int, previous: float) -> float:
 def schedule(
     card: CardState, grade: int, now: datetime, ladder: Sequence[int], factor: float = 1.0, exam_on: date | None = None
 ) -> Plan:
-    elapsed, lapses = _elapsed(card, now), card.lapses
+    passed, lapses = elapsed(card.last_reviewed_at, now), card.lapses
     if grade == AGAIN:
         stage, days = 0, float(ladder[0])
         lapses += card.stage >= 0
     elif card.stage < 0:
         stage = 1 if grade == EASY and len(ladder) > 1 else 0
         days = float(ladder[stage])
-    elif elapsed < card.interval_days * EARLY:
+    elif passed < card.interval_days * EARLY:
         stage, days = card.stage, card.interval_days
     elif grade == HARD:
         stage, days = card.stage, max(1.0, card.interval_days * 0.6 * factor)
@@ -62,14 +75,13 @@ def schedule(
         if card.stage > 0:
             days *= factor
         # Remembering after a long gap is evidence of a longer memory.
-        days = max(days, elapsed if elapsed > card.interval_days * 1.5 else 0.0)
+        days = max(days, passed if passed > card.interval_days * 1.5 else 0.0)
     days = min(LONGEST, max(1.0, days))
-    due = now + timedelta(days=days)
-    if exam_on is not None and now.date() < exam_on <= due.date():
-        latest = datetime.combine(exam_on, now.time(), tzinfo=now.tzinfo or UTC) - timedelta(days=1)
-        due = max(now + timedelta(days=1), min(due, latest)) if latest > now else now + timedelta(hours=4)
-        days = max(0.1, (due - now).total_seconds() / 86_400)
-    return Plan(stage, round(days, 2), lapses, due)
+    if exam_on is not None and 0 < (left := (exam_on - now.date()).days) <= max(1, round(days)):
+        if left == 1:  # the evening before: once more in a few hours
+            return Plan(stage, round(4 / 24, 2), lapses, now + timedelta(hours=4))
+        days = float(left - 1)
+    return Plan(stage, round(days, 2), lapses, opens(now, days))
 
 
 def personal_factor(remembered: int, reviews: int) -> float:
