@@ -168,7 +168,7 @@ export function layoutPlant(kind: PlantKind, units: PlantUnit[]): PlantLayout {
   });
 
   const place = (slot: { stem: number; t: number; side: 1 | -1 }, spread: number, seed: number) => {
-    const curve = s.curves[slot.stem];
+    const curve = s.curves[slot.stem]!;
     const t = slot.t * reach;
     const [x, y] = at(curve, t);
     const lean = slot.t > 0.96 ? 0.25 : 1;
@@ -176,7 +176,7 @@ export function layoutPlant(kind: PlantKind, units: PlantUnit[]): PlantLayout {
   };
 
   const leaves: Leaf[] = units.map((unit, i) => {
-    const slot = slots[i];
+    const slot = slots[i]!;
     const mastery = clamp(unit.mastery);
     const risk = clamp(unit.risk);
     const { x, y, base } = place(slot, s.spread, i + 1);
@@ -251,17 +251,18 @@ export const TABLE = 456;
 
 export function vesselPath(kind: PlantKind, cx = 200): string {
   const profile = VESSELS[kind];
-  const top = profile[profile.length - 1][1];
+  const top = profile.at(-1)![1];
   const y = (h: number) => TABLE - (h / top) * (TABLE - RIM);
   const right = profile.map(([rad, h]) => [cx + rad, y(h)] as Point);
   const left = [...profile].reverse().map(([rad, h]) => [cx - rad, y(h)] as Point);
   const smooth = (points: Point[]) =>
     points.slice(1).map((p, i) => {
-      const prev = points[i];
+      const prev = points[i]!;
       const my = (prev[1] + p[1]) / 2;
       return `C${r(prev[0])} ${r(my)} ${r(p[0])} ${r(my)} ${r(p[0])} ${r(p[1])}`;
     }).join('');
-  return `M${r(right[0][0])} ${r(right[0][1])}${smooth(right)}L${r(left[0][0])} ${r(left[0][1])}${smooth(left)}Z`;
+  const [start, turn] = [right[0]!, left[0]!];
+  return `M${r(start[0])} ${r(start[1])}${smooth(right)}L${r(turn[0])} ${r(turn[1])}${smooth(left)}Z`;
 }
 
 export const stemPath = (stem: Stem): string =>

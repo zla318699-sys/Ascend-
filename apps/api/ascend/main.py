@@ -14,6 +14,7 @@ from .core.db import get_engine, session_for
 from .core.middleware import Guard
 from .identity.router import router as identity
 from .library.router import router as library
+from .web import mount
 
 VERSION = "0.1.0"
 
@@ -61,4 +62,5 @@ def create_app() -> FastAPI:
         return {"status": "ok", "version": VERSION}
 
     app.include_router(api)
+    mount(app, get_settings().web_dist)
     return app

@@ -1,0 +1,66 @@
+/** One place for requests: same-origin cookie, CSRF header, typed problems. */
+export interface Problem {
+  code: string;
+  title: string;
+  status: number;
+  detail?: string;
+  fields?: Record<string, string>;
+  extra?: Record<string, unknown>;
+}
+
+export class ApiError extends Error {
+  readonly problem: Problem;
+  constructor(problem: Problem) {
+    super(problem.title);
+    this.name = 'ApiError';
+    this.problem = problem;
+  }
+  get code() { return this.problem.code; }
+  get status() { return this.problem.status; }
+}
+/** The network failed, not the server. */
+export class OfflineError extends Error {
+  constructor() { super('offline'); this.name = 'OfflineError'; }
+}
+
+let csrf = '';
+export const setCsrf = (value: string) => { csrf = value; };
+
+type Query = Record<string, string | number | boolean | undefined | null>;
+export interface Options { query?: Query; body?: unknown; form?: FormData; signal?: AbortSignal }
+
+export const url = (path: string, query?: Query) => {
+  const params = new URLSearchParams();
+  for (const [key, value] of Object.entries(query ?? {})) if (value !== undefined && value !== null && value !== '') params.set(key, String(value));
+  const text = params.toString();
+  return `/api/v1${path}${text ? `?${text}` : ''}`;
+};
+
+export async function request<T>(method: string, path: string, options: Options = {}): Promise<T> {
+  const headers: Record<string, string> = { Accept: 'application/json' };
+  if (method !== 'GET') headers['X-CSRF-Token'] = csrf;
+  if (options.body !== undefined) headers['Content-Type'] = 'application/json';
+  let response: Response;
+  try {
+    response = await fetch(url(path, options.query), {
+      method, headers, credentials: 'same-origin', signal: options.signal ?? null,
+      body: options.form ?? (options.body !== undefined ? JSON.stringify(options.body) : null),
+    });
+  } catch (error) {
+    if (error instanceof DOMException && error.name === 'AbortError') throw error;
+    throw new OfflineError();
+  }
+  if (response.ok) return (response.status === 204 ? undefined : await response.json()) as T;
+  const fallback: Problem = { code: response.status >= 500 ? 'server' : 'http_error', title: response.statusText, status: response.status };
+  const problem = await response.json().then((p: Problem) => ({ ...fallback, ...p }), () => fallback);
+  throw new ApiError(problem);
+}
+
+export const api = {
+  get: <T>(path: string, query?: Query, signal?: AbortSignal) => request<T>('GET', path, { query, signal }),
+  post: <T>(path: string, body?: unknown) => request<T>('POST', path, { body: body ?? {} }),
+  put: <T>(path: string, body?: unknown) => request<T>('PUT', path, { body: body ?? {} }),
+  patch: <T>(path: string, body?: unknown) => request<T>('PATCH', path, { body: body ?? {} }),
+  delete: <T>(path: string) => request<T>('DELETE', path),
+  upload: <T>(path: string, form: FormData) => request<T>('POST', path, { form }),
+};

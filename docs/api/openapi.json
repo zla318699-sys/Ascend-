@@ -1,0 +1,1355 @@
+{
+ "components": {
+  "schemas": {
+   "Confirm": {
+    "properties": {
+     "password": {
+      "maxLength": 200,
+      "title": "Password",
+      "type": "string"
+     }
+    },
+    "required": [
+     "password"
+    ],
+    "title": "Confirm",
+    "type": "object"
+   },
+   "DeviceOut": {
+    "properties": {
+     "created_at": {
+      "format": "date-time",
+      "title": "Created At",
+      "type": "string"
+     },
+     "current": {
+      "title": "Current",
+      "type": "boolean"
+     },
+     "device": {
+      "title": "Device",
+      "type": "string"
+     },
+     "id": {
+      "format": "uuid",
+      "title": "Id",
+      "type": "string"
+     },
+     "last_seen_at": {
+      "format": "date-time",
+      "title": "Last Seen At",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "device",
+     "created_at",
+     "last_seen_at",
+     "current"
+    ],
+    "title": "DeviceOut",
+    "type": "object"
+   },
+   "Login": {
+    "properties": {
+     "email": {
+      "format": "email",
+      "title": "Email",
+      "type": "string"
+     },
+     "password": {
+      "maxLength": 200,
+      "title": "Password",
+      "type": "string"
+     }
+    },
+    "required": [
+     "email",
+     "password"
+    ],
+    "title": "Login",
+    "type": "object"
+   },
+   "MeOut": {
+    "properties": {
+     "csrf_token": {
+      "title": "Csrf Token",
+      "type": "string"
+     },
+     "memberships": {
+      "items": {
+       "$ref": "#/components/schemas/OrganizationOut"
+      },
+      "title": "Memberships",
+      "type": "array"
+     },
+     "organization": {
+      "$ref": "#/components/schemas/OrganizationOut"
+     },
+     "permissions": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Permissions",
+      "type": "array"
+     },
+     "role": {
+      "enum": [
+       "owner",
+       "admin",
+       "teacher",
+       "student"
+      ],
+      "title": "Role",
+      "type": "string"
+     },
+     "user": {
+      "$ref": "#/components/schemas/UserOut"
+     }
+    },
+    "required": [
+     "user",
+     "organization",
+     "role",
+     "permissions",
+     "csrf_token",
+     "memberships"
+    ],
+    "title": "MeOut",
+    "type": "object"
+   },
+   "OrganizationOut": {
+    "properties": {
+     "id": {
+      "format": "uuid",
+      "title": "Id",
+      "type": "string"
+     },
+     "kind": {
+      "enum": [
+       "personal",
+       "teacher",
+       "institute"
+      ],
+      "title": "Kind",
+      "type": "string"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "role": {
+      "enum": [
+       "owner",
+       "admin",
+       "teacher",
+       "student"
+      ],
+      "title": "Role",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "name",
+     "kind",
+     "role"
+    ],
+    "title": "OrganizationOut",
+    "type": "object"
+   },
+   "PasswordChange": {
+    "properties": {
+     "current": {
+      "maxLength": 200,
+      "title": "Current",
+      "type": "string"
+     },
+     "new": {
+      "maxLength": 200,
+      "minLength": 10,
+      "title": "New",
+      "type": "string"
+     }
+    },
+    "required": [
+     "current",
+     "new"
+    ],
+    "title": "PasswordChange",
+    "type": "object"
+   },
+   "Preferences": {
+    "additionalProperties": false,
+    "description": "Every personal setting, with calm defaults. The learner can change all of them.",
+    "properties": {
+     "block_minutes": {
+      "default": 40,
+      "maximum": 90.0,
+      "minimum": 15.0,
+      "title": "Block Minutes",
+      "type": "integer"
+     },
+     "digits": {
+      "default": "arab",
+      "enum": [
+       "arab",
+       "latn"
+      ],
+      "title": "Digits",
+      "type": "string"
+     },
+     "explain": {
+      "default": "simple",
+      "enum": [
+       "simple",
+       "detailed",
+       "example_first"
+      ],
+      "title": "Explain",
+      "type": "string"
+     },
+     "ladder": {
+      "items": {
+       "type": "integer"
+      },
+      "maxItems": 10,
+      "minItems": 2,
+      "title": "Ladder",
+      "type": "array"
+     },
+     "locale": {
+      "default": "ar",
+      "enum": [
+       "ar",
+       "en"
+      ],
+      "title": "Locale",
+      "type": "string"
+     },
+     "mode": {
+      "default": "system",
+      "enum": [
+       "light",
+       "dark",
+       "system"
+      ],
+      "title": "Mode",
+      "type": "string"
+     },
+     "motion": {
+      "default": "system",
+      "enum": [
+       "system",
+       "full",
+       "none"
+      ],
+      "title": "Motion",
+      "type": "string"
+     },
+     "personalise": {
+      "default": true,
+      "title": "Personalise",
+      "type": "boolean"
+     },
+     "reminders": {
+      "$ref": "#/components/schemas/Reminders"
+     },
+     "scene": {
+      "default": "auto",
+      "enum": [
+       "auto",
+       "flat"
+      ],
+      "title": "Scene",
+      "type": "string"
+     },
+     "target_mastery": {
+      "default": 0.8,
+      "maximum": 0.95,
+      "minimum": 0.6,
+      "title": "Target Mastery",
+      "type": "number"
+     },
+     "theme": {
+      "default": "sage-whiskers",
+      "enum": [
+       "snow-white",
+       "sage-whiskers",
+       "cream-fur",
+       "kitten-caramel",
+       "coffee-brown",
+       "ocean-granite"
+      ],
+      "title": "Theme",
+      "type": "string"
+     },
+     "weekly_goal_minutes": {
+      "default": 360,
+      "maximum": 3000.0,
+      "minimum": 30.0,
+      "title": "Weekly Goal Minutes",
+      "type": "integer"
+     }
+    },
+    "title": "Preferences",
+    "type": "object"
+   },
+   "PreferencesPatch": {
+    "additionalProperties": true,
+    "description": "Any subset of preferences. Merged, then validated as a whole.",
+    "properties": {},
+    "title": "PreferencesPatch",
+    "type": "object"
+   },
+   "Problem": {
+    "properties": {
+     "code": {
+      "title": "Code",
+      "type": "string"
+     },
+     "detail": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Detail"
+     },
+     "extra": {
+      "anyOf": [
+       {
+        "additionalProperties": true,
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Extra"
+     },
+     "fields": {
+      "anyOf": [
+       {
+        "additionalProperties": {
+         "type": "string"
+        },
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Fields"
+     },
+     "status": {
+      "title": "Status",
+      "type": "integer"
+     },
+     "title": {
+      "title": "Title",
+      "type": "string"
+     }
+    },
+    "required": [
+     "code",
+     "title",
+     "status"
+    ],
+    "title": "Problem",
+    "type": "object"
+   },
+   "ProfilePatch": {
+    "properties": {
+     "display_name": {
+      "anyOf": [
+       {
+        "maxLength": 80,
+        "minLength": 1,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Display Name"
+     },
+     "onboarded": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Onboarded"
+     }
+    },
+    "title": "ProfilePatch",
+    "type": "object"
+   },
+   "Recover": {
+    "properties": {
+     "code": {
+      "maxLength": 40,
+      "title": "Code",
+      "type": "string"
+     },
+     "email": {
+      "format": "email",
+      "title": "Email",
+      "type": "string"
+     },
+     "new_password": {
+      "maxLength": 200,
+      "minLength": 10,
+      "title": "New Password",
+      "type": "string"
+     }
+    },
+    "required": [
+     "email",
+     "code",
+     "new_password"
+    ],
+    "title": "Recover",
+    "type": "object"
+   },
+   "RecoveryCodes": {
+    "properties": {
+     "codes": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Codes",
+      "type": "array"
+     }
+    },
+    "required": [
+     "codes"
+    ],
+    "title": "RecoveryCodes",
+    "type": "object"
+   },
+   "Register": {
+    "properties": {
+     "account_type": {
+      "default": "student",
+      "enum": [
+       "student",
+       "teacher",
+       "institute"
+      ],
+      "title": "Account Type",
+      "type": "string"
+     },
+     "display_name": {
+      "maxLength": 80,
+      "minLength": 1,
+      "title": "Display Name",
+      "type": "string"
+     },
+     "email": {
+      "format": "email",
+      "title": "Email",
+      "type": "string"
+     },
+     "organization_name": {
+      "anyOf": [
+       {
+        "maxLength": 80,
+        "minLength": 1,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Organization Name"
+     },
+     "password": {
+      "maxLength": 200,
+      "minLength": 10,
+      "title": "Password",
+      "type": "string"
+     }
+    },
+    "required": [
+     "email",
+     "password",
+     "display_name"
+    ],
+    "title": "Register",
+    "type": "object"
+   },
+   "Reminders": {
+    "additionalProperties": false,
+    "properties": {
+     "enabled": {
+      "default": false,
+      "title": "Enabled",
+      "type": "boolean"
+     },
+     "exams": {
+      "default": true,
+      "title": "Exams",
+      "type": "boolean"
+     },
+     "missed": {
+      "default": true,
+      "title": "Missed",
+      "type": "boolean"
+     },
+     "reviews": {
+      "default": true,
+      "title": "Reviews",
+      "type": "boolean"
+     }
+    },
+    "title": "Reminders",
+    "type": "object"
+   },
+   "SubjectIn": {
+    "properties": {
+     "description": {
+      "default": "",
+      "maxLength": 400,
+      "title": "Description",
+      "type": "string"
+     },
+     "title": {
+      "maxLength": 120,
+      "minLength": 1,
+      "title": "Title",
+      "type": "string"
+     }
+    },
+    "required": [
+     "title"
+    ],
+    "title": "SubjectIn",
+    "type": "object"
+   },
+   "SubjectOut": {
+    "properties": {
+     "archived_at": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Archived At"
+     },
+     "description": {
+      "title": "Description",
+      "type": "string"
+     },
+     "id": {
+      "format": "uuid",
+      "title": "Id",
+      "type": "string"
+     },
+     "origin": {
+      "title": "Origin",
+      "type": "string"
+     },
+     "title": {
+      "title": "Title",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "title",
+     "description",
+     "origin",
+     "archived_at"
+    ],
+    "title": "SubjectOut",
+    "type": "object"
+   },
+   "SubjectPatch": {
+    "properties": {
+     "archived": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Archived"
+     },
+     "description": {
+      "anyOf": [
+       {
+        "maxLength": 400,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Description"
+     },
+     "title": {
+      "anyOf": [
+       {
+        "maxLength": 120,
+        "minLength": 1,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Title"
+     }
+    },
+    "title": "SubjectPatch",
+    "type": "object"
+   },
+   "SwitchOrg": {
+    "properties": {
+     "org_id": {
+      "format": "uuid",
+      "title": "Org Id",
+      "type": "string"
+     }
+    },
+    "required": [
+     "org_id"
+    ],
+    "title": "SwitchOrg",
+    "type": "object"
+   },
+   "UserOut": {
+    "properties": {
+     "display_name": {
+      "title": "Display Name",
+      "type": "string"
+     },
+     "email": {
+      "title": "Email",
+      "type": "string"
+     },
+     "id": {
+      "format": "uuid",
+      "title": "Id",
+      "type": "string"
+     },
+     "onboarded": {
+      "title": "Onboarded",
+      "type": "boolean"
+     },
+     "preferences": {
+      "$ref": "#/components/schemas/Preferences"
+     }
+    },
+    "required": [
+     "id",
+     "email",
+     "display_name",
+     "preferences",
+     "onboarded"
+    ],
+    "title": "UserOut",
+    "type": "object"
+   }
+  }
+ },
+ "info": {
+  "title": "ASCEND STUDY API",
+  "version": "0.1.0"
+ },
+ "openapi": "3.1.0",
+ "paths": {
+  "/api/v1/auth/login": {
+   "post": {
+    "operationId": "login",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/Login"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MeOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Client Error"
+     }
+    },
+    "summary": "Login",
+    "tags": [
+     "identity"
+    ]
+   }
+  },
+  "/api/v1/auth/logout": {
+   "post": {
+    "operationId": "logout",
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Client Error"
+     }
+    },
+    "summary": "Logout",
+    "tags": [
+     "identity"
+    ]
+   }
+  },
+  "/api/v1/auth/me": {
+   "get": {
+    "operationId": "read_me",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MeOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Client Error"
+     }
+    },
+    "summary": "Read Me",
+    "tags": [
+     "identity"
+    ]
+   }
+  },
+  "/api/v1/auth/password": {
+   "post": {
+    "operationId": "change_password",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/PasswordChange"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Client Error"
+     }
+    },
+    "summary": "Change Password",
+    "tags": [
+     "identity"
+    ]
+   }
+  },
+  "/api/v1/auth/recover": {
+   "post": {
+    "operationId": "recover_account",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/Recover"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Client Error"
+     }
+    },
+    "summary": "Recover Account",
+    "tags": [
+     "identity"
+    ]
+   }
+  },
+  "/api/v1/auth/recovery-codes": {
+   "post": {
+    "operationId": "create_recovery_codes",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/Confirm"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/RecoveryCodes"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Client Error"
+     }
+    },
+    "summary": "Create Recovery Codes",
+    "tags": [
+     "identity"
+    ]
+   }
+  },
+  "/api/v1/auth/register": {
+   "post": {
+    "operationId": "register",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/Register"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MeOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Client Error"
+     }
+    },
+    "summary": "Register",
+    "tags": [
+     "identity"
+    ]
+   }
+  },
+  "/api/v1/auth/sessions": {
+   "get": {
+    "operationId": "list_devices",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/DeviceOut"
+         },
+         "title": "Response List Devices",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Client Error"
+     }
+    },
+    "summary": "List Devices",
+    "tags": [
+     "identity"
+    ]
+   }
+  },
+  "/api/v1/auth/sessions/{session_id}": {
+   "delete": {
+    "operationId": "sign_out_device",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "session_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Session Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Client Error"
+     }
+    },
+    "summary": "Sign Out Device",
+    "tags": [
+     "identity"
+    ]
+   }
+  },
+  "/api/v1/auth/switch": {
+   "post": {
+    "operationId": "switch_organization",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SwitchOrg"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MeOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Client Error"
+     }
+    },
+    "summary": "Switch Organization",
+    "tags": [
+     "identity"
+    ]
+   }
+  },
+  "/api/v1/health": {
+   "get": {
+    "operationId": "health",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": {
+          "type": "string"
+         },
+         "title": "Response Health",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Client Error"
+     }
+    },
+    "summary": "Health",
+    "tags": [
+     "system"
+    ]
+   }
+  },
+  "/api/v1/me": {
+   "patch": {
+    "operationId": "update_profile",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ProfilePatch"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MeOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Client Error"
+     }
+    },
+    "summary": "Update Profile",
+    "tags": [
+     "identity"
+    ]
+   }
+  },
+  "/api/v1/me/preferences": {
+   "patch": {
+    "operationId": "update_preferences",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/PreferencesPatch"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Preferences"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Client Error"
+     }
+    },
+    "summary": "Update Preferences",
+    "tags": [
+     "identity"
+    ]
+   }
+  },
+  "/api/v1/subjects": {
+   "get": {
+    "operationId": "list_subjects",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/SubjectOut"
+         },
+         "title": "Response List Subjects",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Client Error"
+     }
+    },
+    "summary": "List Subjects",
+    "tags": [
+     "library"
+    ]
+   },
+   "post": {
+    "operationId": "create_subject",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SubjectIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SubjectOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Client Error"
+     }
+    },
+    "summary": "Create Subject",
+    "tags": [
+     "library"
+    ]
+   }
+  },
+  "/api/v1/subjects/{subject_id}": {
+   "delete": {
+    "operationId": "delete_subject",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "subject_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Subject Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Client Error"
+     }
+    },
+    "summary": "Delete Subject",
+    "tags": [
+     "library"
+    ]
+   },
+   "get": {
+    "operationId": "read_subject",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "subject_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Subject Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SubjectOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Client Error"
+     }
+    },
+    "summary": "Read Subject",
+    "tags": [
+     "library"
+    ]
+   },
+   "patch": {
+    "operationId": "update_subject",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "subject_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Subject Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SubjectPatch"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SubjectOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Client Error"
+     }
+    },
+    "summary": "Update Subject",
+    "tags": [
+     "library"
+    ]
+   }
+  }
+ }
+}

@@ -1,0 +1,40 @@
+import { ar } from './ar.ts';
+import { makeFormatter, translate, type Tree } from './core.ts';
+import { en } from './en.ts';
+
+const flatten = (tree: Tree, prefix = ''): string[] =>
+  Object.entries(tree).flatMap(([k, v]) => (typeof v === 'object' && !('other' in v) ? flatten(v as Tree, `${prefix}${k}.`) : [`${prefix}${k}`]));
+const texts = (tree: Tree): string[] =>
+  Object.values(tree).flatMap((v) => (typeof v === 'string' ? [v] : 'other' in v ? (Object.values(v) as string[]) : texts(v as Tree)));
+
+describe('translations', () => {
+  const arabic = makeFormatter('ar', 'arab');
+
+  it('has the same keys in both languages', () => {
+    expect(flatten(en as unknown as Tree).sort()).toEqual(flatten(ar as unknown as Tree).sort());
+  });
+
+  it('uses the same placeholders in both languages', () => {
+    const names = (key: string, tree: unknown) =>
+      [...new Set([...translate(tree as Tree, key, { count: 5 }, arabic).matchAll(/\{(\w+)\}/g)].map((m) => m[1]))].sort();
+    for (const key of flatten(ar as unknown as Tree)) expect(names(key, en), key).toEqual(names(key, ar));
+  });
+
+  it('follows Arabic plural rules', () => {
+    const tree: Tree = { cards: { zero: 'مفيش بطاقات', one: 'بطاقة واحدة', two: 'بطاقتين', few: '{count} بطاقات', many: '{count} بطاقة', other: '{count} بطاقة' } };
+    const say = (count: number) => translate(tree, 'cards', { count }, arabic);
+    expect([0, 1, 2, 7, 25].map(say)).toEqual(['مفيش بطاقات', 'بطاقة واحدة', 'بطاقتين', '٧ بطاقات', '٢٥ بطاقة']);
+  });
+
+  it('writes digits the way the learner chose', () => {
+    expect(arabic.percent(0.42)).toContain('٤٢');
+    expect(makeFormatter('ar', 'latn').percent(0.42)).toContain('42');
+    expect(arabic.clock(754)).toBe('١٢:٣٤');
+  });
+
+  it('never tracks out, shouts or decorates labels', () => {
+    for (const text of [...texts(ar as unknown as Tree), ...texts(en as unknown as Tree)]) {
+      if (text !== 'ASCEND') expect(text, text).not.toMatch(/→|·|—|^[A-Z\s]{6,}$/);
+    }
+  });
+});

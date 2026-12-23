@@ -1,0 +1,60 @@
+/** Arabic is the source. Light Egyptian register: short, direct, never blaming. */
+export const ar = {
+  app: { name: 'ASCEND', tagline: 'نبتة على مكتبك، بتكبر مع كل مفهوم تتقنه.', skip: 'روح للمحتوى' },
+  common: {
+    save: 'احفظ', saved: 'اتحفظ', cancel: 'إلغاء', close: 'اقفل', next: 'اللي بعده', back: 'رجوع', retry: 'جرّب تاني',
+    delete: 'امسح', edit: 'عدّل', add: 'ضيف', done: 'تمام', loading: 'لحظة واحدة', more: 'المزيد', optional: 'اختياري',
+    offline: 'مفيش نت دلوقتي. اللي محفوظ على جهازك شغّال.', online: 'رجعت متصل',
+    minutes: { one: 'دقيقة', two: 'دقيقتين', few: '{count} دقايق', many: '{count} دقيقة', other: '{count} دقيقة' },
+    showPassword: 'اظهر كلمة السر', hidePassword: 'اخفي كلمة السر',
+  },
+  nav: {
+    main: 'التنقل الأساسي', today: 'اليوم', study: 'ذاكر', library: 'المكتبة', review: 'المراجعة', exams: 'الامتحانات', plan: 'الخطة',
+    ask: 'اسأل', insights: 'مستواك', teach: 'الفصول', institute: 'المعهد', settings: 'الإعدادات', more: 'المزيد', notifications: 'التنبيهات',
+  },
+  update: { ready: 'فيه نسخة أحدث من ASCEND.', apply: 'حدّث دلوقتي', later: 'بعدين' },
+  errors: {
+    offline: 'مفيش اتصال. اتأكد من النت وجرّب تاني.', server: 'حصلت مشكلة عندنا. جرّب تاني بعد شوية.', http_error: 'الطلب ما تمّش. جرّب تاني.',
+    not_found: 'الحاجة دي مش موجودة أو مش متاحة ليك.', forbidden: 'مش مسموحلك تعمل ده بحسابك الحالي.', validation: 'فيه خانات محتاجة تتظبط.',
+    signed_out: 'سجّل دخولك عشان تكمّل.', session_expired: 'جلستك خلصت. سجّل دخولك تاني.', csrf: 'الصفحة قديمة. حدّثها وجرّب تاني.',
+    origin: 'الطلب جه من موقع تاني، فوقّفناه.', slow_down: 'طلبات كتير ورا بعض. استنى شوية وجرّب.', too_large: 'الملف أكبر من المسموح.',
+    invalid_credentials: 'البريد أو كلمة السر مش مظبوطين.', too_many_attempts: 'محاولات كتير. استنى شوية وجرّب تاني.',
+    email_taken: 'البريد ده عليه حساب. سجّل دخولك بيه.', wrong_password: 'كلمة السر الحالية مش صح.', weak_password: 'كلمة السر دي سهلة التخمين. اختار واحدة أصعب.',
+    invalid_recovery: 'البريد أو كود الاسترجاع مش مظبوطين.',
+    page: 'الصفحة دي وقعت', pageHint: 'مذاكرتك محفوظة. حدّث الصفحة وكمّل.', missing: 'مفيش صفحة هنا', missingHint: 'الرابط اتغيّر أو اتمسح.', home: 'روح لليوم',
+  },
+  auth: {
+    signIn: 'ادخل', signInTitle: 'أهلًا بيك في ASCEND', signInHint: 'سجّل دخولك وكمّل من آخر حاجة وقفت عندها.',
+    register: 'اعمل حساب', registerTitle: 'ابدأ مساحتك', registerHint: 'دقيقة واحدة، وبعدها تختار غرفتك.',
+    email: 'البريد الإلكتروني', password: 'كلمة السر', name: 'اسمك', organization: 'اسم المعهد أو المجموعة',
+    noAccount: 'لسه معندكش حساب؟', haveAccount: 'عندك حساب؟', forgot: 'نسيت كلمة السر؟',
+    passwordHint: '١٠ حروف على الأقل. جملة قصيرة أسهل في الحفظ وأصعب في التخمين.',
+    accountType: 'هتستخدم ASCEND كـ', student: 'طالب', studentHint: 'أذاكر وأراجع لنفسي', teacher: 'مدرّس', teacherHint: 'أعمل فصول وواجبات', institute: 'معهد', instituteHint: 'أدير مدرّسين وطلاب',
+    emailInvalid: 'اكتب البريد كامل، مثل name@example.com', required: 'الخانة دي مطلوبة', short: 'لازم ١٠ حروف على الأقل',
+    signOut: 'اخرج', recover: 'رجّع حسابك', recoverHint: 'اكتب كود من أكواد الاسترجاع اللي حفظتها، وكلمة سر جديدة.', recoveryCode: 'كود الاسترجاع', newPassword: 'كلمة السر الجديدة',
+    recovered: 'كلمة السر اتغيّرت. سجّل دخولك بيها.',
+  },
+  onboarding: {
+    roomTitle: 'اختار غرفتك', roomHint: 'لكل غرفة ألوانها ونورها ونبتتها. تقدر تغيّرها في أي وقت.', room: 'غرفة {name}، نبتتها {plant}',
+    timeTitle: 'وقتك في الأسبوع', timeHint: 'قول لنا الوقت اللي تقدر تذاكر فيه فعلًا، والخطة هتتظبط عليه.', goal: 'هدف الأسبوع',
+    subjectTitle: 'أول مادة', subjectHint: 'اكتب اسم مادة عندك، أو ابدأ بمحتوى تمهيدي من ASCEND تجرّب بيه الدورة كاملة.',
+    subjectName: 'اسم المادة', starter: 'ضيف المحتوى التمهيدي', starterHint: 'دروس قصيرة كتبها فريق ASCEND في ٧ مواد. مش مأخوذة من ملفاتك، وتقدر تمسحها.',
+    step: 'خطوة {current} من {total}', start: 'ابدأ', skip: 'عدّي دلوقتي', continue: 'كمّل',
+  },
+  today: {
+    morning: 'صباح الخير يا {name}', evening: 'مساء الخير يا {name}', emptyTitle: 'نزرع أول ورقة؟', emptyHint: 'ضيف مادة أو ملف، وكل مفهوم فيها هيبقى ورقة على نبتتك.', emptyAction: 'افتح المكتبة',
+  },
+  settings: {
+    title: 'الإعدادات', look: 'الشكل', room: 'الغرفة', light: 'الإضاءة', modeSystem: 'حسب الجهاز', modeLight: 'فاتح', modeDark: 'داكن',
+    motion: 'الحركة', motionSystem: 'حسب الجهاز', motionFull: 'كاملة', motionNone: 'من غير حركة', scene: 'النبتة', sceneAuto: 'مجسّمة لو الجهاز يقدر', sceneFlat: 'رسمة ثابتة',
+    language: 'اللغة', arabic: 'العربية', english: 'English', digits: 'الأرقام', digitsArab: '٠١٢٣', digitsLatn: '0123',
+    account: 'حسابك', devices: 'الأجهزة المفتوحة', thisDevice: 'الجهاز ده', lastSeen: 'آخر استخدام {when}', signOutDevice: 'اخرج من الجهاز',
+    changePassword: 'غيّر كلمة السر', currentPassword: 'كلمة السر الحالية', passwordChanged: 'كلمة السر اتغيّرت، وخرجنا من باقي الأجهزة.',
+    recovery: 'أكواد الاسترجاع', recoveryHint: 'لو نسيت كلمة السر، الكود ده هو طريقك الوحيد للرجوع. احفظهم بره الجهاز.', recoveryCreate: 'اعمل أكواد جديدة', recoverySave: 'كل كود بيشتغل مرة واحدة. مش هنعرضهم تاني.',
+    install: 'نزّل ASCEND على جهازك', installHint: 'يفتح من غير متصفح، ويراجع معاك من غير نت.', installed: 'ASCEND متنزّل على الجهاز ده.', installManual: 'من قايمة المتصفح اختار «إضافة إلى الشاشة الرئيسية».',
+  },
+  plant: {
+    label: 'نبتة {subject}: {count} مفهوم، {mastered} منهم متقن', list: 'المفاهيم كقايمة', leaf: '{title}: إتقان {mastery}', due: 'قربت تتنسي',
+    empty: 'بذرة لسه ما طلعتش. أول مفهوم هيبقى أول ورقة.',
+  },
+} as const;

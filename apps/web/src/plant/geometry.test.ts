@@ -26,9 +26,10 @@ describe('mastery plant geometry', () => {
   });
 
   it('grows a leaf with mastery and blooms only when the concept is mastered', () => {
-    const [bud] = layoutPlant('coffee', units(1, 0)).leaves;
-    const [half] = layoutPlant('coffee', units(1, 0.5)).leaves;
-    const [full] = layoutPlant('coffee', units(1, 0.9)).leaves;
+    const only = (mastery: number) => layoutPlant('coffee', units(1, mastery)).leaves[0]!;
+    const bud = only(0);
+    const half = only(0.5);
+    const full = only(0.9);
     expect(bud.bud).toBe(true);
     expect(half.length).toBeGreaterThan(bud.length);
     expect(full.length).toBeGreaterThan(half.length);
@@ -36,8 +37,8 @@ describe('mastery plant geometry', () => {
   });
 
   it('lets a leaf droop towards the ground as forgetting risk rises', () => {
-    const [fresh] = layoutPlant('eucalyptus', units(1, 0.7, 0)).leaves;
-    const [tired] = layoutPlant('eucalyptus', units(1, 0.7, 1)).leaves;
+    const fresh = layoutPlant('eucalyptus', units(1, 0.7, 0)).leaves[0]!;
+    const tired = layoutPlant('eucalyptus', units(1, 0.7, 1)).leaves[0]!;
     expect(Math.sin(tired.angle)).toBeGreaterThan(Math.sin(fresh.angle));
   });
 

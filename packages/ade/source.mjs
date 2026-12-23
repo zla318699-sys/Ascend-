@@ -69,7 +69,7 @@ export const source = {
       mood: { ar: 'صوبة زجاجية بين الأخضر والنحاس', en: 'A conservatory of deep green and brass' },
       reference: ['#344E41', '#6B705C', '#DDA15E'],
       plant: { kind: 'sage', ar: 'مريمية', en: 'Sage' },
-      texture: { kind: 'reed', opacity: 0.42 },
+      texture: { kind: 'reed', opacity: 0.26 },
       shape: { control: 12, tile: 20, panel: 28 },
       material: { roughness: 0.55, metalness: 0.05, clearcoat: 0.15, sheen: 0.45, key: 2.3, fill: 0.7 },
       light: {
