@@ -50,7 +50,7 @@ class Study:
 
     def act(self, kind, **data):
         self.count += 1
-        body = {"client_id": f"{self.now['id'][:8]}-{self.count}-{kind}", "version": self.now["version"], "kind": kind}
+        body = {"client_id": f"{self.now['id']}-{self.count}-{kind}", "version": self.now["version"], "kind": kind}
         response = self.api.post(f"/study-sessions/{self.now['id']}/actions", {**body, **data})
         if response.status_code == 200:
             self.now = response.json()

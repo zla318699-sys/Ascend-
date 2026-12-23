@@ -1,0 +1,142 @@
+from __future__ import annotations
+
+import uuid
+from datetime import date, datetime
+from typing import Any, Literal
+
+from pydantic import BaseModel
+
+from ..assessment.schemas import ConceptBrief
+from ..memory.schemas import Retention
+from ..planner.schemas import BlockOut, MilestoneOut, WeekOut
+
+Level = Literal["new", "weak", "growing", "mastered"]
+
+
+class SubjectBrief(BaseModel):
+    id: uuid.UUID
+    title: str
+
+
+class LeafOut(BaseModel):
+    """One concept, as the plant draws it."""
+
+    concept_id: uuid.UUID
+    title: str
+    level: Level
+    # 0 before the first answer.
+    mastery: float
+    # 0 fresh, 1 probably forgotten.
+    risk: float
+    answers: int
+    last_seen_at: datetime | None
+    due_at: datetime | None
+
+
+class PlantOut(BaseModel):
+    subject: SubjectBrief
+    leaves: list[LeafOut]
+
+
+class EstimateOut(BaseModel):
+    """A range for an exam taken today. Never a single promised grade."""
+
+    mean: float
+    low: float
+    high: float
+    answers: int
+    seen_share: float
+    # What each concept's weight comes from.
+    basis: Literal["past_exams", "importance"]
+
+
+class ConfusionOut(BaseModel):
+    concept: ConceptBrief
+    other: ConceptBrief
+    times: int
+    last_at: datetime
+
+
+class ErrorCount(BaseModel):
+    kind: str
+    count: int
+
+
+class DayPoint(BaseModel):
+    day: date
+    minutes: int
+    answers: int
+    correct: int
+
+
+class InsightsOut(BaseModel):
+    subject: SubjectBrief
+    leaves: list[LeafOut]
+    estimate: EstimateOut | None
+    # Answers still needed before an estimate means anything.
+    answers_needed: int
+    confusions: list[ConfusionOut]
+    errors: list[ErrorCount]
+    days: list[DayPoint]
+    retention: Retention | None
+    exams: list[ExamPoint]
+
+
+class ExamPoint(BaseModel):
+    title: str
+    at: datetime
+    ratio: float
+
+
+RecommendationKind = Literal[
+    "reviews_due", "continue_lesson", "start_lesson", "fix_confusion", "weak_concept", "weak_prerequisite", "overconfident",
+    "exam_gap", "try_exam", "add_material",
+]  # fmt: skip
+
+
+class RecommendationOut(BaseModel):
+    # Identifies the occasion, so dismissing it hides this one and not the next.
+    key: str
+    kind: RecommendationKind
+    subject_id: uuid.UUID | None
+    lesson_id: uuid.UUID | None = None
+    concepts: list[ConceptBrief]
+    # The facts behind it, shown to the learner.
+    evidence: dict[str, Any]
+
+
+class DismissIn(BaseModel):
+    key: str
+
+
+class ContinueOut(BaseModel):
+    session_id: uuid.UUID
+    lesson_id: uuid.UUID
+    subject_id: uuid.UUID
+    title: str
+    subject: str
+    part: int
+    total: int
+
+
+class Overview(BaseModel):
+    mastered: int
+    growing: int
+    weak: int
+    new: int
+
+
+class HomeOut(BaseModel):
+    today: date
+    blocks: list[BlockOut]
+    continue_lesson: ContinueOut | None
+    due: int
+    week: WeekOut
+    next_exam: MilestoneOut | None
+    plant: PlantOut | None
+    overview: Overview
+    recommendations: list[RecommendationOut]
+    unread: int
+
+
+InsightsOut.model_rebuild()

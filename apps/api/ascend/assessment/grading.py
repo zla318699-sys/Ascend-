@@ -223,7 +223,8 @@ def _clauses(text: str) -> list[str]:
 def _short(question: dict[str, Any], given: dict[str, Any], names: Names, own: uuid.UUID | None) -> Grade:
     text = str(given.get("text") or "")[:6000]
     if is_blank(text):
-        return _blank()
+        missing = [{"id": p["id"], "text": p["text"]} for p in question["answer"]["points"]]
+        return Grade(0.0, "blank", "blank", missing=missing)
     clauses = _clauses(text) or [text]
     points = question["answer"]["points"]
     earned = total = 0.0

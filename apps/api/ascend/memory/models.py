@@ -13,7 +13,11 @@ class Card(Identified, Owned, Timestamped, Base):
     """Something to recall later: a concept's question, or a card the learner wrote."""
 
     __tablename__ = "cards"
-    __table_args__ = (UniqueConstraint("user_id", "question_id"), Index("ix_cards_due", "user_id", "due_at"))
+    __table_args__ = (
+        Index("ix_cards_due", "user_id", "due_at"),
+        # One card per concept. A card with its own front is one the learner wrote.
+        Index("uq_cards_concept", "user_id", "concept_id", unique=True, postgresql_where="front = ''"),
+    )
     subject_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("subjects.id", ondelete="CASCADE"), index=True)
     concept_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("concepts.id", ondelete="CASCADE"), index=True)
     question_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("questions.id", ondelete="CASCADE"))

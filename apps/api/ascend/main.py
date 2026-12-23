@@ -9,6 +9,8 @@ from sqlalchemy import text
 
 from . import models  # noqa: F401  (registers every table)
 from .analytics import service as _analytics  # noqa: F401  (learns from answers)
+from .analytics.router import router as analytics
+from .assessment.router import router as assessment
 from .core import errors
 from .core.config import get_settings
 from .core.db import get_engine, session_for
@@ -20,7 +22,10 @@ from .learning.router import router as learning
 from .library import embed as _embed  # noqa: F401  (registers its job)
 from .library.drive_router import router as google_drive
 from .library.router import router as library
-from .memory import service as _memory  # noqa: F401  (opens a card for each studied concept)
+from .memory.router import router as memory
+from .notifications.router import router as notifications
+from .notifications.service import tick as _tick  # noqa: F401  (daily reminders)
+from .planner.router import router as planner
 from .web import mount
 
 VERSION = "0.1.0"
@@ -64,7 +69,7 @@ def create_app() -> FastAPI:
     errors.install(app)
     app.add_middleware(Guard)
     api = APIRouter(prefix="/api/v1", responses={"4XX": {"model": errors.Problem}})
-    for router in (identity, library, google_drive, learning):
+    for router in (identity, library, google_drive, learning, assessment, memory, planner, analytics, notifications):
         api.include_router(router)
 
     @api.get("/health", tags=["system"])

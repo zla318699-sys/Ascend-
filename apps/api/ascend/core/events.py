@@ -69,6 +69,15 @@ class ConceptStudied(LearnerEvent):
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
+class CardReviewed(LearnerEvent):
+    log_id: uuid.UUID
+    subject_id: uuid.UUID
+    concept_id: uuid.UUID | None
+    grade: int
+    interval_days: float
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
 class LessonCompleted(LearnerEvent):
     lesson_id: uuid.UUID
     subject_id: uuid.UUID

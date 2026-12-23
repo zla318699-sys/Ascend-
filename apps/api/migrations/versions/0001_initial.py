@@ -2,7 +2,7 @@
 
 Revision ID: 0001
 Revises: 
-Create Date: 2026-12-23 19:44:32.320769
+Create Date: 2026-12-23 19:53:36.917729
 """
 
 import os
@@ -905,14 +905,14 @@ def upgrade() -> None:
     sa.ForeignKeyConstraint(['subject_id'], ['subjects.id'], name=op.f('fk_cards_subject_id'), ondelete='CASCADE'),
     sa.ForeignKeyConstraint(['tenant_id'], ['organizations.id'], name=op.f('fk_cards_tenant_id'), ondelete='CASCADE'),
     sa.ForeignKeyConstraint(['user_id'], ['users.id'], name=op.f('fk_cards_user_id'), ondelete='CASCADE'),
-    sa.PrimaryKeyConstraint('id', name=op.f('pk_cards')),
-    sa.UniqueConstraint('user_id', 'question_id', name=op.f('uq_cards_user_id_question_id'))
+    sa.PrimaryKeyConstraint('id', name=op.f('pk_cards'))
     )
     op.create_index(op.f('ix_cards_concept_id'), 'cards', ['concept_id'], unique=False)
     op.create_index('ix_cards_due', 'cards', ['user_id', 'due_at'], unique=False)
     op.create_index(op.f('ix_cards_subject_id'), 'cards', ['subject_id'], unique=False)
     op.create_index(op.f('ix_cards_tenant_id'), 'cards', ['tenant_id'], unique=False)
     op.create_index(op.f('ix_cards_user_id'), 'cards', ['user_id'], unique=False)
+    op.create_index('uq_cards_concept', 'cards', ['user_id', 'concept_id'], unique=True, postgresql_where="front = ''")
     op.create_table('exam_items',
     sa.Column('exam_id', sa.Uuid(), nullable=False),
     sa.Column('question_id', sa.Uuid(), nullable=False),
@@ -965,6 +965,7 @@ def downgrade() -> None:
     op.drop_table('review_logs')
     op.drop_index(op.f('ix_exam_items_tenant_id'), table_name='exam_items')
     op.drop_table('exam_items')
+    op.drop_index('uq_cards_concept', table_name='cards', postgresql_where="front = ''")
     op.drop_index(op.f('ix_cards_user_id'), table_name='cards')
     op.drop_index(op.f('ix_cards_tenant_id'), table_name='cards')
     op.drop_index(op.f('ix_cards_subject_id'), table_name='cards')

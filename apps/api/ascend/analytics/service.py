@@ -12,7 +12,7 @@ from sqlalchemy.orm import Session
 
 from ..assessment.adaptive import rate
 from ..core.db import uuid7
-from ..core.events import AnswerGraded, ConceptStudied, ExamSubmitted, FocusFinished, LessonCompleted, on
+from ..core.events import AnswerGraded, CardReviewed, ConceptStudied, ExamSubmitted, FocusFinished, LessonCompleted, on
 from .mastery import Belief, observe
 from .models import Confusion, LearningEvent, Mastery
 
@@ -84,6 +84,30 @@ def _learn_from_answer(db: Session, event: AnswerGraded) -> None:
         f"{'claim' if event.claimed else 'answer'}:{event.attempt_id}", event.occurred_at, event.subject_id, event.concept_id,
         context=event.context, score=event.score, verdict=event.verdict, error=event.error_type,
         confidence=event.confidence, ms=event.response_ms,
+    )  # fmt: skip
+
+
+# What "again, hard, good, easy" says about knowing the concept.
+REVIEW_SCORE = {1: 0.0, 2: 0.6, 3: 0.95, 4: 1.0}
+
+
+@on(CardReviewed)
+def _learn_from_review(db: Session, event: CardReviewed) -> None:
+    if event.concept_id:
+        row = mastery_row(db, event.tenant_id, event.user_id, event.subject_id, event.concept_id)
+        belief = observe(
+            Belief(row.alpha, row.beta, row.answers, row.last_seen_at),
+            REVIEW_SCORE[event.grade],
+            event.occurred_at,
+            "review",
+        )
+        row.alpha, row.beta, row.answers, row.last_seen_at = belief.alpha, belief.beta, belief.answers, belief.seen_at
+        row.correct += event.grade >= 3
+        # The planned interval is when recall is expected to reach 90 %.
+        row.stability_days = event.interval_days
+    log_event(
+        db, event.tenant_id, event.user_id, "review", f"review:{event.log_id}", event.occurred_at, event.subject_id,
+        event.concept_id, grade=event.grade,
     )  # fmt: skip
 
 

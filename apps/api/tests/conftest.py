@@ -41,7 +41,7 @@ ORIGIN = "http://localhost:5173"
 PASSWORD = "olive-branch-27"
 
 
-@pytest.fixture(scope="session", autouse=True)
+@pytest.fixture(scope="session")
 def owner() -> Iterator[Engine]:
     """Owner connection for set-up and for looking behind row level security."""
     config = Config(str(Path(__file__).resolve().parents[1] / "alembic.ini"))

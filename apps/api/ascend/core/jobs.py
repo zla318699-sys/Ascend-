@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import logging
 import threading
+import time
 import uuid
 from collections.abc import Callable
 from datetime import timedelta
@@ -20,6 +21,7 @@ log = logging.getLogger("ascend.jobs")
 MAX_ATTEMPTS = 3
 Handler = Callable[[Session, dict[str, Any]], None]
 _handlers: dict[str, Handler] = {}
+_periodic: list[tuple[float, Callable[[], None]]] = []
 
 
 class Postpone(Exception):
@@ -38,10 +40,21 @@ def handles(kind: str) -> Callable[[Handler], Handler]:
     return register
 
 
+def every(seconds: float) -> Callable[[Callable[[], None]], Callable[[], None]]:
+    """Runs a function on the worker thread again and again while the API is up."""
+
+    def register(function: Callable[[], None]) -> Callable[[], None]:
+        _periodic.append((seconds, function))
+        return function
+
+    return register
+
+
 def enqueue(
-    db: Session, tenant_id: uuid.UUID, user_id: uuid.UUID | None, kind: str, key: str, delay: int = 0, **payload: Any
-) -> None:
-    """Queue work once per key. Asking again after it finished runs it again."""
+    db: Session, tenant_id: uuid.UUID, user_id: uuid.UUID | None, kind: str, key: str, delay: int = 0,
+    once: bool = False, **payload: Any,
+) -> None:  # fmt: skip
+    """Queue work once per key. Asking again after it finished runs it again, unless `once` is set."""
     fresh = {
         "status": "queued", "attempts": 0, "run_after": utcnow() + timedelta(seconds=delay),
         "payload": payload, "error": None, "finished_at": None,
@@ -49,6 +62,9 @@ def enqueue(
     statement = insert(Job).values(
         id=uuid7(), tenant_id=tenant_id, user_id=user_id, kind=kind, key=key, created_at=utcnow(), **fresh
     )
+    if once:
+        db.execute(statement.on_conflict_do_nothing(index_elements=[Job.key]))
+        return
     db.execute(
         statement.on_conflict_do_update(
             index_elements=[Job.key], set_=fresh, where=Job.status.in_(("done", "failed", "queued"))
@@ -109,8 +125,13 @@ class Worker(threading.Thread):
     def run(self) -> None:
         with session_for() as db:
             db.execute(update(Job).where(Job.status == "running").values(status="queued"))
+        next_run = dict.fromkeys(range(len(_periodic)), 0.0)
         while not self._stop_event.wait(self._interval):
             try:
+                for i, (seconds, function) in enumerate(_periodic):
+                    if time.monotonic() >= next_run[i]:
+                        next_run[i] = time.monotonic() + seconds
+                        function()
                 run_due(limit=5)
             except Exception:
                 log.exception("worker loop")

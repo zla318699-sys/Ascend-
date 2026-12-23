@@ -14,6 +14,7 @@ from sqlalchemy.orm import Session
 
 from ..identity.models import AuthSession, Membership, Organization, User
 from ..identity.permissions import permissions_for
+from ..identity.schemas import Preferences
 from .config import get_settings
 from .db import session_for, utcnow
 from .errors import AppError, forbidden
@@ -37,6 +38,10 @@ class Principal:
     @property
     def tenant_id(self) -> uuid.UUID:
         return self.org.id
+
+    @property
+    def preferences(self) -> Preferences:
+        return Preferences.model_validate(self.user.preferences or {})
 
     def can(self, permission: str) -> bool:
         return permission in self.permissions

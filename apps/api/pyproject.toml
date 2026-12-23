@@ -7,6 +7,7 @@ dependencies = [
   "fastapi>=0.168,<0.169",
   "uvicorn>=0.58,<0.59",
   "sqlalchemy>=2.1,<2.2",
+  "tzdata>=2026.1",
   "alembic>=1.20,<1.21",
   "psycopg[binary]>=3.3,<3.4",
   "pydantic>=2.14,<3",
@@ -38,7 +39,7 @@ package = false
 testpaths = ["tests"]
 pythonpath = ["tests/unit", "tests/api"]
 addopts = "-q --no-header"
-filterwarnings = ["error::sqlalchemy.exc.SAWarning"]
+filterwarnings = ["error::sqlalchemy.exc.SAWarning", "ignore:Using `httpx` with"]
 
 [tool.ruff]
 line-length = 120

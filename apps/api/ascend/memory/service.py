@@ -1,37 +1,294 @@
-"""Cards and their schedule. A concept gets its card when a lesson part ends."""
+"""Cards, their schedule and the review queue."""
 
 from __future__ import annotations
 
-from datetime import timedelta
+import uuid
+from collections import defaultdict, deque
+from collections.abc import Callable
+from datetime import date, datetime, timedelta
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from ..core.events import ConceptStudied, on
+from ..assessment.grading import grade
+from ..assessment.models import Question
+from ..assessment.schemas import PointOut
+from ..core.db import utcnow, uuid7
+from ..core.deps import Principal
+from ..core.errors import not_found
+from ..core.events import AnswerGraded, CardReviewed, ConceptStudied, on, publish
 from ..identity.models import User
-from ..library.models import Concept
-from .models import Card
+from ..identity.schemas import Preferences
+from ..library.models import Concept, Subject
+from ..library.schemas import SourceRef
+from ..planner.models import Milestone
+from . import schemas as s
+from .models import Card, ReviewLog
+from .scheduler import AGAIN, EARLY, EASY, GOOD, HARD, CardState, Plan, personal_factor, recall, schedule
+
+
+def _ladder(db: Session, user_id: uuid.UUID) -> list[int]:
+    user = db.get(User, user_id)
+    return Preferences.model_validate(user.preferences or {}).ladder if user else Preferences().ladder
+
+
+# --- cards from learning ------------------------------------------------------------
+
+
+def _concept_card(db: Session, user_id: uuid.UUID, concept_id: uuid.UUID) -> Card | None:
+    return db.scalar(select(Card).where(Card.user_id == user_id, Card.concept_id == concept_id, Card.front == ""))
 
 
 @on(ConceptStudied)
 def _open_card(db: Session, event: ConceptStudied) -> None:
-    known = db.scalar(select(Card).where(Card.user_id == event.user_id, Card.concept_id == event.concept_id))
-    concept = db.get(Concept, event.concept_id)
-    if concept is None:
-        return
-    user = db.get(User, event.user_id)
-    ladder = (user.preferences or {}).get("ladder") if user else None
-    first = event.occurred_at + timedelta(days=(ladder or [1])[0])
+    first = float(_ladder(db, event.user_id)[0])
+    due = event.occurred_at + timedelta(days=first)
+    known = _concept_card(db, event.user_id, event.concept_id)
     if known:
         # Studying again never postpones a review. A parked part brings it closer.
         if event.parked:
-            known.stage, known.interval_days, known.due_at = 0, 1.0, min(known.due_at, first)
+            known.stage, known.interval_days, known.due_at = 0, first, min(known.due_at, due)
         return
     db.add(
         Card(
             tenant_id=event.tenant_id, user_id=event.user_id, subject_id=event.subject_id, concept_id=event.concept_id,
-            question_id=event.question_id, front=concept.title, back=concept.summary, stage=0,
-            interval_days=float((ladder or [1])[0]), last_reviewed_at=event.occurred_at, due_at=first,
+            question_id=event.question_id, stage=0, interval_days=first, last_reviewed_at=event.occurred_at, due_at=due,
         )
     )  # fmt: skip
     db.flush()
+
+
+@on(AnswerGraded)
+def _return_after_a_miss(db: Session, event: AnswerGraded) -> None:
+    """A concept missed in practice or an exam is reviewed within a day."""
+    if event.context not in ("practice", "exam") or event.verdict not in ("incorrect", "blank") or event.claimed:
+        return
+    soon = event.occurred_at + timedelta(days=1)
+    known = _concept_card(db, event.user_id, event.concept_id)
+    if known:
+        known.due_at = min(known.due_at, soon)
+        return
+    db.add(
+        Card(
+            tenant_id=event.tenant_id, user_id=event.user_id, subject_id=event.subject_id, concept_id=event.concept_id,
+            stage=0, interval_days=1.0, last_reviewed_at=event.occurred_at, due_at=soon,
+        )
+    )  # fmt: skip
+    db.flush()
+
+
+# --- schedule -----------------------------------------------------------------------
+
+
+def _exam_days(db: Session, user_id: uuid.UUID) -> dict[uuid.UUID, date]:
+    rows = db.execute(
+        select(Milestone.subject_id, func.min(Milestone.day))
+        .where(Milestone.user_id == user_id, Milestone.day > utcnow().date())
+        .group_by(Milestone.subject_id)
+    )
+    return {row[0]: row[1] for row in rows}
+
+
+def retention(db: Session, user_id: uuid.UUID) -> tuple[int, int]:
+    """(remembered, reviews) over the last 200 reviews that were due."""
+    recent = (
+        select(ReviewLog.grade)
+        .where(ReviewLog.user_id == user_id, ReviewLog.stage_before >= 0, ReviewLog.elapsed_days >= ReviewLog.planned_days * EARLY)
+        .order_by(ReviewLog.created_at.desc())
+        .limit(200)
+        .subquery()
+    )  # fmt: skip
+    row = db.execute(select(func.count(), func.count().filter(recent.c.grade > AGAIN)).select_from(recent)).one()
+    return row[1], row[0]
+
+
+class Scheduler:
+    """The settings of one learner, read once and used for many cards."""
+
+    def __init__(self, db: Session, user_id: uuid.UUID) -> None:
+        self.ladder = _ladder(db, user_id)
+        self.factor = personal_factor(*retention(db, user_id))
+        self.exams = _exam_days(db, user_id)
+
+    def plan(self, card: Card, mark: int, now: datetime) -> Plan:
+        state = CardState(card.stage, card.interval_days, card.lapses, card.last_reviewed_at)
+        return schedule(state, mark, now, self.ladder, self.factor, self.exams.get(card.subject_id))
+
+
+def review(db: Session, me: Principal, batch: list[s.ReviewIn]) -> list[s.ReviewResult]:
+    """Applies reviews in the order they happened. Safe to send twice."""
+    now, settings = utcnow(), Scheduler(db, me.user_id)
+    cards = {
+        c.id: c
+        for c in db.scalars(
+            select(Card).where(Card.user_id == me.user_id, Card.id.in_({r.card_id for r in batch})).with_for_update()
+        )
+    }
+    done = set(
+        db.scalars(
+            select(ReviewLog.client_id).where(
+                ReviewLog.user_id == me.user_id, ReviewLog.client_id.in_([r.client_id for r in batch])
+            )
+        )
+    )
+    applied: dict[str, bool] = {}
+    for item in sorted(batch, key=lambda r: r.reviewed_at):
+        card = cards.get(item.card_id)
+        fresh = card is not None and item.client_id not in done
+        applied[item.client_id] = fresh
+        if card is None or not fresh:
+            continue
+        done.add(item.client_id)
+        _apply(db, me, card, item, min(item.reviewed_at, now), settings)
+    db.flush()
+    return [
+        s.ReviewResult(
+            client_id=r.client_id, card_id=r.card_id, applied=applied[r.client_id],
+            interval_days=cards[r.card_id].interval_days if r.card_id in cards else 0,
+            due_at=cards[r.card_id].due_at if r.card_id in cards else None,
+        )
+        for r in batch
+    ]  # fmt: skip
+
+
+def _apply(db: Session, me: Principal, card: Card, item: s.ReviewIn, at: datetime, settings: Scheduler) -> None:
+    last = card.last_reviewed_at
+    elapsed = max(0.0, (at - last).total_seconds() / 86_400) if last else 0.0
+    plan = settings.plan(card, item.grade, at)
+    log = ReviewLog(
+        id=uuid7(), tenant_id=me.tenant_id, user_id=me.user_id, card_id=card.id, client_id=item.client_id,
+        grade=item.grade, stage_before=card.stage, planned_days=card.interval_days, elapsed_days=round(elapsed, 3),
+        next_days=plan.interval_days, response_ms=item.response_ms, created_at=at,
+    )  # fmt: skip
+    db.add(log)
+    db.flush()
+    if last is not None and at < last and card.reviews > 0:
+        return  # Another device reviewed this card later. Keep its schedule.
+    card.stage, card.interval_days, card.lapses, card.due_at = plan.stage, plan.interval_days, plan.lapses, plan.due_at
+    card.last_reviewed_at, card.reviews = at, card.reviews + 1
+    publish(
+        db,
+        CardReviewed(
+            tenant_id=me.tenant_id, user_id=me.user_id, occurred_at=at, log_id=log.id, subject_id=card.subject_id,
+            concept_id=card.concept_id, grade=item.grade, interval_days=plan.interval_days,
+        ),
+    )  # fmt: skip
+
+
+# --- queue --------------------------------------------------------------------------
+
+
+def _mix(cards: list[Card]) -> list[Card]:
+    """Alternates subjects while keeping the most urgent card of each first."""
+    lanes: dict[uuid.UUID, deque[Card]] = defaultdict(deque)
+    for card in cards:
+        lanes[card.subject_id].append(card)
+    result: list[Card] = []
+    last: uuid.UUID | None = None
+    while lanes:
+        options = [k for k in lanes if k != last] or list(lanes)
+        # The longest lane first, so one subject is not left over at the end.
+        pick = max(options, key=lambda k: len(lanes[k]))
+        result.append(lanes[pick].popleft())
+        if not lanes[pick]:
+            del lanes[pick]
+        last = pick
+    return result
+
+
+def queue(db: Session, me: Principal, subject_id: uuid.UUID | None, limit: int, horizon_days: int) -> s.QueueOut:
+    now = utcnow()
+    until = now + timedelta(days=horizon_days)
+    base = select(Card).where(Card.user_id == me.user_id, Card.suspended.is_(False))
+    if subject_id:
+        base = base.where(Card.subject_id == subject_id)
+    due = list(db.scalars(base.where(Card.due_at <= until)))
+
+    def urgency(card: Card) -> float:
+        if card.last_reviewed_at is None:
+            return 1.0
+        return recall((now - card.last_reviewed_at).total_seconds() / 86_400, card.interval_days)
+
+    due.sort(key=lambda c: (urgency(c), c.due_at, str(c.id)))
+    chosen = _mix(due[:limit])
+    upcoming = db.scalar(select(func.min(base.where(Card.due_at > now).subquery().c.due_at)))
+    return s.QueueOut(
+        due=sum(c.due_at <= now for c in due), cards=_draw(db, me, chosen, now, urgency), next_due_at=upcoming
+    )
+
+
+def _draw(
+    db: Session, me: Principal, cards: list[Card], now: datetime, urgency: Callable[[Card], float]
+) -> list[s.QueueCard]:
+    subjects = {x.id: x.title for x in db.scalars(select(Subject).where(Subject.id.in_({c.subject_id for c in cards})))}
+    concepts = {
+        x.id: x
+        for x in db.scalars(select(Concept).where(Concept.id.in_({c.concept_id for c in cards if c.concept_id})))
+    }
+    settings = Scheduler(db, me.user_id)
+    result = []
+    for card in cards:
+        concept = concepts.get(card.concept_id) if card.concept_id else None
+        own = card.front != ""
+        days = {name: settings.plan(card, mark, now).interval_days for name, mark in
+                (("again", AGAIN), ("hard", HARD), ("good", GOOD), ("easy", EASY))}  # fmt: skip
+        result.append(
+            s.QueueCard(
+                id=card.id, subject_id=card.subject_id, concept_id=card.concept_id, hint=card.hint, stage=card.stage,
+                front=card.front if own or concept is None else concept.title,
+                back=card.back if own or concept is None else concept.summary,
+                lapses=card.lapses, reviews=card.reviews, due_at=card.due_at, suspended=card.suspended,
+                subject=subjects.get(card.subject_id, ""), kind="own" if own else "concept",
+                sources=[SourceRef(**x) for x in concept.sources] if concept and not own else [],
+                next_days=s.NextDays(**days), recall=round(urgency(card), 3),
+            )
+        )  # fmt: skip
+    return result
+
+
+def summary(db: Session, me: Principal) -> s.SummaryOut:
+    now = utcnow()
+    cards = list(db.scalars(select(Card).where(Card.user_id == me.user_id, Card.suspended.is_(False))))
+    today = now.date()
+    counts: dict[date, int] = defaultdict(int)
+    for card in cards:
+        counts[max(today, card.due_at.date())] += 1
+    remembered, reviews = retention(db, me.user_id)
+    return s.SummaryOut(
+        due=sum(c.due_at <= now for c in cards), cards=len(cards),
+        week=[s.DayCount(day=(d := today + timedelta(days=i)), count=counts[d]) for i in range(7)],
+        retention=s.Retention(rate=round(remembered / reviews, 3), reviews=reviews) if reviews else None,
+        factor=personal_factor(remembered, reviews),
+    )  # fmt: skip
+
+
+def card_or_404(db: Session, me: Principal, card_id: uuid.UUID) -> Card:
+    card = db.scalar(select(Card).where(Card.id == card_id, Card.user_id == me.user_id))
+    if card is None:
+        raise not_found("card")
+    return card
+
+
+def show(db: Session, card: Card) -> s.CardOut:
+    out = s.CardOut.model_validate(card)
+    if card.front == "" and card.concept_id:
+        concept = db.get_one(Concept, card.concept_id)
+        out.front, out.back = concept.title, concept.summary
+    return out
+
+
+def check(db: Session, card: Card, text: str) -> s.CheckOut:
+    """Compares typed recall with the key points. A suggestion only: the learner decides the grade."""
+    question = db.scalar(
+        select(Question)
+        .where(Question.concept_id == card.concept_id, Question.kind == "short", Question.status == "verified")
+        .order_by(Question.created_at, Question.id)
+        .limit(1)
+    ) if card.front == "" else None  # fmt: skip
+    shown = show(db, card)
+    answer = question.answer if question else {"points": [{"id": "1", "text": shown.back, "weight": 1}]}
+    result = grade({"kind": "short", "answer": answer}, {"text": text})
+    return s.CheckOut(
+        score=result.score, matched=[PointOut(**p) for p in result.matched], missing=[PointOut(**p) for p in result.missing],
+        suggested_grade=3 if result.score >= 0.75 else 2 if result.score >= 0.4 else 1,
+    )  # fmt: skip

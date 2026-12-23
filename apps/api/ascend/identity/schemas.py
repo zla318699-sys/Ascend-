@@ -6,6 +6,7 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, StringConstraints, field_validator, model_validator
 
+from ..core.clock import DEFAULT_ZONE, zone
 from .passwords import check_strength
 
 ThemeId = Literal["snow-white", "sage-whiskers", "cream-fur", "kitten-caramel", "coffee-brown", "ocean-granite"]
@@ -31,6 +32,7 @@ class Preferences(BaseModel):
     scene: Literal["auto", "flat"] = "auto"
     locale: Literal["ar", "en"] = "ar"
     digits: Literal["arab", "latn"] = "arab"
+    timezone: str = DEFAULT_ZONE
     weekly_goal_minutes: int = Field(360, ge=30, le=3000)
     block_minutes: int = Field(40, ge=15, le=90)
     explain: Literal["simple", "detailed", "example_first"] = "simple"
@@ -38,6 +40,12 @@ class Preferences(BaseModel):
     ladder: list[int] = Field(default_factory=lambda: [1, 4, 7, 14, 30, 60], min_length=2, max_length=10)
     personalise: bool = True
     reminders: Reminders = Field(default_factory=Reminders)
+
+    @field_validator("timezone")
+    @classmethod
+    def _known_zone(cls, value: str) -> str:
+        zone(value)
+        return value
 
     @field_validator("ladder")
     @classmethod

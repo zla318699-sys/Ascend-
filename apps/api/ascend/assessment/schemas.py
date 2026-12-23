@@ -1,9 +1,10 @@
 from __future__ import annotations
 
 import uuid
+from datetime import datetime
 from typing import Annotated, Any, Literal
 
-from pydantic import BaseModel, Field, StringConstraints
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
 from ..library.schemas import SourceRef
 
@@ -77,3 +78,190 @@ class FeedbackOut(BaseModel):
     can_claim: bool
     claimed: bool
     needs_review: bool
+
+
+# --- practice ---------------------------------------------------------------------
+
+
+class PracticeIn(BaseModel):
+    subject_id: uuid.UUID | None = None
+    concept_ids: list[uuid.UUID] = Field(default_factory=list, max_length=60)
+    # Questions already asked in this sitting, oldest first.
+    recent: list[uuid.UUID] = Field(default_factory=list, max_length=200)
+
+
+class PracticeOut(BaseModel):
+    """`question` is empty when every suitable question was asked."""
+
+    question: QuestionOut | None
+    left: int
+
+
+class PracticeAnswerIn(BaseModel):
+    question_id: uuid.UUID
+    client_id: ClientId
+    answer: AnswerIn
+    confidence: Confidence | None = None
+    response_ms: Milliseconds | None = None
+
+
+class ClaimIn(BaseModel):
+    points: list[Annotated[str, StringConstraints(max_length=20)]] = Field(min_length=1, max_length=12)
+
+
+class MasteryChange(BaseModel):
+    concept: ConceptBrief
+    before: float
+    after: float
+    level: Literal["new", "weak", "growing", "mastered"]
+
+
+class PracticeResult(BaseModel):
+    feedback: FeedbackOut
+    mastery: MasteryChange
+
+
+# --- question bank ----------------------------------------------------------------
+
+Stem = Annotated[str, StringConstraints(strip_whitespace=True, min_length=3, max_length=2000)]
+
+
+class OptionIn(BaseModel):
+    id: Annotated[str, StringConstraints(min_length=1, max_length=40)]
+    text: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=500)]
+    concept_id: uuid.UUID | None = None
+    misconception: Annotated[str, StringConstraints(max_length=300)] | None = None
+
+
+class QuestionIn(BaseModel):
+    concept_id: uuid.UUID
+    kind: Kind
+    stem: Stem
+    options: list[OptionIn] = Field(default_factory=list, max_length=12)
+    answer: dict[str, Any]
+    explanation: Annotated[str, StringConstraints(max_length=2000)] = ""
+    difficulty: int = Field(3, ge=1, le=5)
+
+
+class BankQuestion(BaseModel):
+    """The whole question with its key. Only for people who manage the library."""
+
+    model_config = ConfigDict(from_attributes=True)
+    id: uuid.UUID
+    concept_id: uuid.UUID
+    kind: Kind
+    stem: str
+    options: list[dict[str, Any]]
+    answer: dict[str, Any]
+    explanation: str
+    difficulty: int
+    rating: float
+    answers_seen: int
+    sources: list[SourceRef]
+    origin: str
+    status: Literal["draft", "verified", "rejected"]
+    review_note: str | None
+
+
+class BankPage(BaseModel):
+    total: int
+    items: list[BankQuestion]
+
+
+class ReportIn(BaseModel):
+    reason: Annotated[str, StringConstraints(strip_whitespace=True, min_length=3, max_length=300)]
+
+
+class ReportOut(BaseModel):
+    status: Literal["draft", "verified", "rejected"]
+
+
+class StatusIn(BaseModel):
+    status: Literal["verified", "rejected"]
+
+
+# --- exams ------------------------------------------------------------------------
+
+Focus = Literal["balanced", "past_exams", "weak"]
+
+
+class ExamIn(BaseModel):
+    subject_id: uuid.UUID
+    title: Annotated[str, StringConstraints(strip_whitespace=True, max_length=200)] = ""
+    minutes: int = Field(30, ge=5, le=300)
+    count: int = Field(15, ge=3, le=80)
+    focus: Focus = "balanced"
+    shared: bool = False
+
+
+class ExamOut(BaseModel):
+    id: uuid.UUID
+    subject_id: uuid.UUID
+    title: str
+    minutes: int
+    focus: Focus
+    questions: int
+    requested: int
+    shared: bool
+    mine: bool
+    created_at: datetime
+    attempt_id: uuid.UUID | None = None
+    status: Literal["new", "running", "submitted", "expired"] = "new"
+    ratio: float | None = None
+
+
+class PaperQuestion(QuestionOut):
+    position: int
+    worth: float
+
+
+class SaveIn(BaseModel):
+    answers: dict[uuid.UUID, AnswerIn] = Field(default_factory=dict, max_length=100)
+    flags: list[uuid.UUID] = Field(default_factory=list, max_length=100)
+
+
+class SavedOut(BaseModel):
+    saved_at: datetime
+    remaining_seconds: int
+
+
+class ConceptResult(BaseModel):
+    concept_id: uuid.UUID
+    title: str
+    questions: int
+    score: float
+    max_score: float
+
+
+class ExamItemResult(BaseModel):
+    question: PaperQuestion
+    score: float
+    feedback: FeedbackOut | None
+    solution: Solution
+    explanation: str
+
+
+class ExamResult(BaseModel):
+    score: float
+    max_score: float
+    ratio: float
+    unanswered: int
+    minutes_used: int
+    by_concept: list[ConceptResult]
+    by_error: dict[str, int]
+    items: list[ExamItemResult]
+
+
+class ExamAttemptOut(BaseModel):
+    id: uuid.UUID
+    exam_id: uuid.UUID
+    subject_id: uuid.UUID
+    title: str
+    status: Literal["running", "submitted", "expired"]
+    started_at: datetime
+    due_at: datetime
+    remaining_seconds: int
+    questions: list[PaperQuestion]
+    answers: dict[uuid.UUID, dict[str, Any]]
+    flags: list[uuid.UUID]
+    result: ExamResult | None = None

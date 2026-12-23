@@ -13,6 +13,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from ..analytics.models import Mastery
+from ..analytics.service import log_event
 from ..assessment import service as assessment
 from ..assessment.models import Attempt, Question
 from ..assessment.schemas import ConceptBrief
@@ -20,7 +21,6 @@ from ..core.db import utcnow
 from ..core.deps import Principal
 from ..core.errors import conflict, invalid, not_found
 from ..core.events import ConceptStudied, LessonCompleted, publish
-from ..identity.schemas import Preferences
 from ..library.models import Concept, ConceptLink
 from ..library.schemas import SourceRef
 from ..memory.models import Card
@@ -38,10 +38,6 @@ def lesson_or_404(db: Session, lesson_id: uuid.UUID) -> Lesson:
     if lesson is None:
         raise not_found("lesson")
     return lesson
-
-
-def _preferences(me: Principal) -> Preferences:
-    return Preferences.model_validate(me.user.preferences or {})
 
 
 def list_lessons(db: Session, me: Principal, subject_id: uuid.UUID) -> list[s.LessonOut]:
@@ -168,7 +164,12 @@ class Study:
             raise conflict("wrong_step", "This step is not available now", step=before.step) from exc
         if self.state.results != before.results:
             self._close_part(before)
-        session.seconds += int(min(IDLE_LIMIT, max(0, (now - session.updated_at).total_seconds())))
+        spent = int(min(IDLE_LIMIT, max(0, (now - session.updated_at).total_seconds())))
+        session.seconds += spent
+        log_event(
+            self.db, self.me.tenant_id, self.me.user_id, "study.time", f"time:{session.id}:{session.version}", now,
+            self.lesson.subject_id, seconds=spent,
+        )  # fmt: skip
         session.version += 1
         session.step, session.segment = self.state.step, self.state.part
         session.state = {**session.state, "engine": self.state.dump(), "last": action.client_id}
@@ -193,7 +194,7 @@ class Study:
                 self._claim(action)
 
     def _mark(self) -> float:
-        return _preferences(self.me).target_mastery
+        return self.me.preferences.target_mastery
 
     def _answer(self, action: s.ActionIn) -> None:
         question = self.question
@@ -249,10 +250,15 @@ class Study:
         state, session = self.state, self.session
         step = state.step
         out = s.SessionOut(
-            id=session.id, lesson_id=self.lesson.id, subject_id=self.lesson.subject_id, lesson_title=self.lesson.title,
+            id=session.id, lesson_id=self.lesson.id, subject_id=self.lesson.subject_id,
+            lesson_title="" if step == "recall" else self.lesson.title,
             origin=self.lesson.origin, status=session.status, version=session.version, step=step, outcome=state.outcome,
             part=state.part, can_park=state.can_park,
-            track=[s.Track(title=x.title, result=r) for x, r in zip(self.segments, state.results, strict=False)],
+            track=[
+                # The part's name is often the answer, so it is hidden while the question is open.
+                s.Track(title="" if step == "recall" and i == state.part else x.title, result=r)
+                for i, (x, r) in enumerate(zip(self.segments, state.results, strict=False))
+            ],
         )  # fmt: skip
         if step == "explain":
             out.explain = s.ExplainOut(**self._explanation(self.segment.explanation))
