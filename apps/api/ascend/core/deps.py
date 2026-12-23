@@ -47,6 +47,22 @@ class Principal:
         return permission in self.permissions
 
 
+def _leave_lost_organisation(db: Session, token: str) -> bool:
+    """Someone removed from an institute goes back to a space of their own instead of being signed out."""
+    session = db.scalar(
+        select(AuthSession).where(AuthSession.token_hash == digest(token), AuthSession.revoked_at.is_(None))
+    )
+    if session is None:
+        return False
+    home = db.scalar(
+        select(Membership.org_id).where(Membership.user_id == session.user_id).order_by(Membership.created_at)
+    )
+    if home is None or home == session.org_id:
+        return False
+    session.org_id = home
+    return True
+
+
 def current(request: Request) -> Principal:
     settings = get_settings()
     token = request.cookies.get(settings.cookie_name)
@@ -61,6 +77,9 @@ def current(request: Request) -> Principal:
             .join(Membership, (Membership.org_id == Organization.id) & (Membership.user_id == User.id))
             .where(AuthSession.token_hash == digest(token), AuthSession.revoked_at.is_(None))
         ).first()
+        if row is None and _leave_lost_organisation(db, token):
+            db.commit()
+            return current(request)
         if row is None:
             raise AppError(401, "signed_out", "Sign in to continue")
         session, user, org, membership = row

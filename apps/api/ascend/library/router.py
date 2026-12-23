@@ -9,6 +9,7 @@ from fastapi.responses import FileResponse
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from ..agents.roster import pareto
 from ..core import storage
 from ..core.audit import audit
 from ..core.config import get_settings
@@ -284,4 +285,5 @@ def read_exam_patterns(subject_id: uuid.UUID, me: Reader, db: Db) -> s.ExamPatte
         for i, found in evidence.items()
     ]  # fmt: skip
     topics.sort(key=lambda t: (-t.questions, t.title))
-    return s.ExamPatternsOut(exams=len(exams), questions=total, unmatched=unmatched, topics=topics)
+    focus = pareto({t.concept_id: t.questions for t in topics})
+    return s.ExamPatternsOut(exams=len(exams), questions=total, unmatched=unmatched, focus=focus, topics=topics)

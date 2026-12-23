@@ -14,6 +14,8 @@ from typing import Any
 from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
+from ..agents.base import Context
+from ..agents.roster import KnowledgeExtractor, PagesIn, PageStat, PassagesIn, PdfProcessor
 from ..core import storage
 from ..core.config import get_settings
 from ..core.db import uuid7
@@ -22,7 +24,7 @@ from ..core.jobs import Postpone, enqueue, handles
 from ..core.resources import free_memory_gb, needed_memory_gb
 from .chunking import Passage, chunk_pages, fingerprint, hamming
 from .extract import Ocr, PageText, UnreadablePdf, extract_pages, open_pdf
-from .knowledge import ConceptDraft, exam_questions, extract_concepts, extract_links, match_concepts
+from .knowledge import ConceptDraft, exam_questions, match_concepts
 from .models import Chunk, Concept, ConceptLink, Document, DocumentPage
 from .ocr import Tesseract
 from .search import index_text
@@ -75,19 +77,32 @@ def read_document(db: Session, payload: dict[str, Any]) -> None:
 
     pages = _read_pages(db, document, path)
     _store_passages(db, document, pages)
-    unreadable = [p.number for p in pages if p.method == "unreadable"]
+    ctx = Context.of(db, document.tenant_id, document.created_by, document.id)
+    read = (
+        PdfProcessor()
+        .run(
+            ctx,
+            PagesIn(
+                pages=[
+                    PageStat(number=p.number, method=p.method, confidence=p.confidence, characters=len(p.text))
+                    for p in pages
+                ]
+            ),
+        )
+        .output
+    )
     readable_text = "\n".join(p.text for p in pages if p.text)
     document.fingerprint = fingerprint(readable_text) if readable_text else None
     details: dict[str, Any] = {
-        "unreadable": unreadable, "ocr_pages": sum(p.method == "ocr" for p in pages), "similar_to": _similar(db, document),
+        "unreadable": read.unreadable, "ocr_pages": read.ocr_pages, "doubtful": read.doubtful,
+        "similar_to": _similar(db, document),
     }  # fmt: skip
     if document.kind == "study_guide":
-        details["concepts"] = _learn_concepts(db, document, pages)
+        details["concepts"] = _learn_concepts(db, document, pages, ctx)
     else:
         details["questions"] = [{"number": q.number, "text": q.text, "page": q.page} for q in exam_questions(pages)]
     document.details = details
-    document.status = "needs_attention" if unreadable else "ready"
-    document.problem = "unreadable_pages" if unreadable else None
+    document.status, document.problem = read.status, read.problem
     db.flush()
     refresh_exam_topics(db, document.subject_id)
     if get_settings().embeddings == "local":
@@ -171,9 +186,10 @@ def _drafts(rows: list[Concept]) -> dict[str, ConceptDraft]:
     }
 
 
-def _learn_concepts(db: Session, document: Document, pages: list[PageText]) -> int:
+def _learn_concepts(db: Session, document: Document, pages: list[PageText], ctx: Context) -> int:
     passages = chunk_pages(document.sha256, pages)
-    drafts = extract_concepts(passages)
+    learned = KnowledgeExtractor().run(ctx, PassagesIn(passages=passages)).output
+    drafts = learned.concepts
     known = {c.key: c for c in db.scalars(select(Concept).where(Concept.subject_id == document.subject_id))}
     offset = max((c.position for c in known.values()), default=-1) + 1
     rows: dict[str, Concept] = {}
@@ -198,8 +214,8 @@ def _learn_concepts(db: Session, document: Document, pages: list[PageText]) -> i
         (link.from_id, link.to_id, link.relation)
         for link in db.scalars(select(ConceptLink).where(ConceptLink.subject_id == document.subject_id))
     }
-    for a, b, relation in extract_links(drafts, passages):
-        pair = (rows[a.key].id, rows[b.key].id, relation)
+    for a, b, relation in learned.links:
+        pair = (rows[a].id, rows[b].id, relation)
         if pair not in present:
             present.add(pair)
             db.add(

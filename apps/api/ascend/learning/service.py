@@ -12,6 +12,9 @@ from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+from ..agents.base import Context
+from ..agents.roster import DiagnoseIn, Diagnostician, Explainer, ExplainIn, PastAnswer, Prerequisite
+from ..analytics.mastery import Belief
 from ..analytics.models import Mastery
 from ..analytics.service import log_event
 from ..assessment import service as assessment
@@ -173,6 +176,8 @@ class Study:
         session.version += 1
         session.step, session.segment = self.state.step, self.state.part
         session.state = {**session.state, "engine": self.state.dump(), "last": action.client_id}
+        if self.state.step == "repair" and before.step == "feedback":
+            session.state = {**session.state, "cause": self._diagnose()}
         session.updated_at = now
         if self.state.step == "summary":
             self._complete(now)
@@ -216,6 +221,69 @@ class Study:
         assessment.claim_points(self.db, attempt, question, action.claimed)
         if attempt.score >= self._mark():
             self.state = replace(self.state, outcome="passed", failures=max(0, self.state.failures - 1))
+
+    def _diagnose(self) -> dict[str, Any]:
+        """Asks why, once, when the learner moves on from a miss. Kept so that the screen does not change on reload."""
+        concept_id, user_id = self.segment.concept_id, self.me.user_id
+        attempts = list(
+            self.db.scalars(
+                select(Attempt)
+                .where(Attempt.user_id == user_id, Attempt.concept_id == concept_id)
+                .order_by(Attempt.created_at.desc())
+                .limit(8)
+            )
+        )[::-1]
+        known = {
+            m.concept_id: m
+            for m in self.db.scalars(
+                select(Mastery).where(Mastery.user_id == user_id, Mastery.subject_id == self.lesson.subject_id)
+            )
+        }
+        needs = self.db.scalars(
+            select(Concept)
+            .join(ConceptLink, ConceptLink.from_id == Concept.id)
+            .where(ConceptLink.to_id == concept_id, ConceptLink.relation == "prerequisite")
+        )
+        prerequisites = []
+        for concept in needs:
+            row = known.get(concept.id)
+            belief = Belief(row.alpha, row.beta) if row else Belief()
+            prerequisites.append(
+                Prerequisite(id=concept.id, title=concept.title, mastery=belief.mean, answers=row.answers if row else 0)
+            )
+        earlier = [a for a in attempts if a.context_id != self.session.id]
+        away = (utcnow() - earlier[-1].created_at).total_seconds() / 86_400 if earlier else None
+        given = DiagnoseIn(
+            answers=[
+                PastAnswer(
+                    score=a.score, error_type=a.error_type, confused_with=a.confused_with, confidence=a.confidence,
+                    response_ms=a.response_ms,
+                )
+                for a in attempts
+            ],
+            prerequisites=prerequisites, days_since_seen=away,
+        )  # fmt: skip
+        return Diagnostician().run(self._context(), given).output.model_dump(mode="json")
+
+    def _context(self) -> Context:
+        return Context.of(self.db, self.me.tenant_id, self.me.user_id, self.segment.concept_id)
+
+    def rephrase(self, style: str) -> s.RephraseOut:
+        """The same facts in other words. Never while a question is open."""
+        if self.state.step not in ("explain", "repair"):
+            raise conflict("wrong_step", "This is available while an explanation is open", step=self.state.step)
+        x, attempt = self.segment, self._last_attempt() if self.state.step == "repair" else None
+        quotes = " ".join(r.get("quote", "") for r in x.sources)
+        outcome = Explainer().run(
+            self._context(),
+            ExplainIn(
+                title=x.title, source=f"{x.explanation}\n{x.example}\n{quotes}", alternative=x.alternative or x.explanation,
+                style=style, missing=[p["text"] for p in attempt.feedback.get("missing", [])] if attempt else [],
+            ),
+        )  # fmt: skip
+        return s.RephraseOut(
+            text=outcome.output.text, method=outcome.method, sources=[SourceRef(**r) for r in x.sources]
+        )
 
     def _last_attempt(self) -> Attempt | None:
         attempt_id = self.session.state.get("attempt")
@@ -296,7 +364,15 @@ class Study:
             **self._explanation(text),
             missing=[p["text"] for p in (attempt.feedback.get("missing", []) if attempt else [])],
             confused_with=self._brief(attempt.confused_with if attempt else None),
+            cause=self._cause(),
         )
+
+    def _cause(self) -> s.CauseOut | None:
+        found = self.session.state.get("cause")
+        if not found:
+            return None
+        concept = self._brief(uuid.UUID(found["concept_id"])) if found["concept_id"] else None
+        return s.CauseOut(kind=found["cause"], concept=concept, evidence=found["evidence"])
 
     def _link(self) -> s.LinkStep | None:
         found = self.links.get(self.segment.concept_id)

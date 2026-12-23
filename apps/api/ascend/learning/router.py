@@ -2,11 +2,12 @@ from __future__ import annotations
 
 import uuid
 
-from fastapi import APIRouter, Response
+from fastapi import APIRouter, Depends, Response
 from sqlalchemy import select
 
 from ..core.deps import Author, Db, Learner, Reader
 from ..core.errors import not_found
+from ..core.ratelimit import rate_limit
 from ..library.router import subject_or_404
 from . import schemas as s
 from . import service, starters
@@ -74,6 +75,12 @@ def act_in_session(session_id: uuid.UUID, data: s.ActionIn, me: Learner, db: Db)
     return study.view()
 
 
+@router.post("/study-sessions/{session_id}/rephrase", dependencies=[Depends(rate_limit("rephrase", 40, 3600))])
+def rephrase_explanation(session_id: uuid.UUID, data: s.RephraseIn, me: Learner, db: Db) -> s.RephraseOut:
+    """The same facts said another way. Closed while a question is open."""
+    return service.load(db, me, session_id).rephrase(data.style)
+
+
 @router.delete("/study-sessions/{session_id}", status_code=204)
 def leave_session(session_id: uuid.UUID, me: Learner, db: Db) -> None:
     """Ends an open session without completing it. Answers and reviews stay."""
@@ -101,6 +108,8 @@ def create_note(data: s.NoteIn, me: Learner, db: Db) -> s.NoteOut:
         subject_id = service.lesson_or_404(db, data.lesson_id).subject_id
     elif subject_id:
         subject_or_404(db, subject_id)
+    if data.segment_id and not db.scalar(select(Segment.id).where(Segment.id == data.segment_id)):
+        raise not_found("part")
     note = Note(
         tenant_id=me.tenant_id, user_id=me.user_id, subject_id=subject_id, lesson_id=data.lesson_id,
         segment_id=data.segment_id, body=data.body,

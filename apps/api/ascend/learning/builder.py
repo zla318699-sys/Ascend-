@@ -11,7 +11,7 @@ import heapq
 import math
 import uuid
 from collections import defaultdict
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -77,7 +77,7 @@ def teaching_order(ideas: Sequence[Idea], links: Sequence[Link]) -> list[Idea]:
     return result + sorted((i for i in ideas if i.id not in done), key=lambda i: i.position)
 
 
-def _groups(ideas: list[Idea]) -> list[list[Idea]]:
+def group_ideas(ideas: list[Idea]) -> list[list[Idea]]:
     count = math.ceil(len(ideas) / MAX_PARTS)
     size, extra = divmod(len(ideas), count) if count else (0, 0)
     groups, start = [], 0
@@ -149,12 +149,14 @@ def _alternative(
 
 
 def build_lessons(
-    ideas: Sequence[Idea], passages: Sequence[PassageLike], links: Sequence[Link], document_id: uuid.UUID, title: str
-) -> list[LessonDraft]:
+    ideas: Sequence[Idea], passages: Sequence[PassageLike], links: Sequence[Link], document_id: uuid.UUID, title: str,
+    outline: Callable[[], list[list[Idea]]] | None = None, write: Callable[[Idea], list[QuestionDraft]] | None = None,
+) -> list[LessonDraft]:  # fmt: skip
+    """`outline` and `write` let the agents do their part. The defaults are the same rules without a record."""
     by_id = {i.id: i for i in ideas}
     by_passage = {p.stable_id: p for p in passages}
     lessons: list[LessonDraft] = []
-    for group in _groups(teaching_order(ideas, links)):
+    for group in outline() if outline else group_ideas(teaching_order(ideas, links)):
         parts: list[PartDraft] = []
         for idea in group:
             passage = by_passage.get(idea.passage)
@@ -167,7 +169,7 @@ def build_lessons(
                 if sentence not in examples and sum(len(s.split()) for s in shown) < 80:
                     shown.append(sentence)
             others = [i for i in ideas if i.id != idea.id]
-            questions = write_questions(idea, others, passages, links, document_id, title)
+            questions = write(idea) if write else write_questions(idea, others, passages, links, document_id, title)
             if not questions:
                 continue
             parts.append(

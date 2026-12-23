@@ -7,11 +7,14 @@ import uuid
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from ..agents.base import Context
+from ..agents.roster import CurriculumAnalyzer, CurriculumIn, QuestionWriter, WriteIn
 from ..assessment.adaptive import initial_rating
 from ..assessment.models import Question
 from ..assessment.writer import QuestionDraft
 from ..core.arabic import normalize
 from ..core.events import DocumentReady, on
+from ..library.chunking import Passage
 from ..library.models import Chunk, Concept, ConceptLink, Document, DocumentPage
 from .builder import Idea, LessonDraft, PartDraft, build_lessons
 from .models import Lesson, Segment
@@ -45,7 +48,7 @@ def rebuild(db: Session, document: Document) -> int:
         (x.from_id, x.to_id, x.relation)
         for x in db.scalars(select(ConceptLink).where(ConceptLink.subject_id == document.subject_id))
     ]
-    drafts = build_lessons(ideas, chunks, links, document.id, document.title)
+    drafts = _draft(db, document, ideas, chunks, links)
     _pin_pages(db, document.id, drafts)
 
     lessons = list(db.scalars(select(Lesson).where(Lesson.document_id == document.id).order_by(Lesson.position)))
@@ -80,6 +83,32 @@ def rebuild(db: Session, document: Document) -> int:
         db.delete(lesson)
     db.flush()
     return len(drafts)
+
+
+def _draft(
+    db: Session,
+    document: Document,
+    ideas: list[Idea],
+    chunks: list[Chunk],
+    links: list[tuple[uuid.UUID, uuid.UUID, str]],
+) -> list[LessonDraft]:
+    """The curriculum agent sets the order, the question agent writes and checks, the builder joins them."""
+    ctx = Context.of(db, document.tenant_id, document.created_by, document.id)
+    passages = [Passage(c.stable_id, c.ordinal, c.page_from, c.page_to, c.heading, c.text) for c in chunks]
+    by_id = {i.id: i for i in ideas}
+
+    def outline() -> list[list[Idea]]:
+        plan = CurriculumAnalyzer().run(ctx, CurriculumIn(ideas=ideas, links=links)).output
+        return [[by_id[i] for i in group] for group in plan.lessons]
+
+    def write(idea: Idea) -> list[QuestionDraft]:
+        others = [i for i in ideas if i.id != idea.id]
+        given = WriteIn(
+            idea=idea, others=others, passages=passages, links=links, document_id=document.id, title=document.title
+        )
+        return [w.draft for w in QuestionWriter().run(ctx, given).output.questions]
+
+    return build_lessons(ideas, passages, links, document.id, document.title, outline, write)
 
 
 def _next_position(db: Session, subject_id: uuid.UUID) -> int:

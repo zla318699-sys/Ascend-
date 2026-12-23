@@ -11,6 +11,8 @@ from typing import Any
 from sqlalchemy import delete, func, select, text
 from sqlalchemy.orm import Session
 
+from ..agents.base import Context
+from ..agents.roster import PlanIn, StudyPlanner
 from ..analytics import activity
 from ..core.clock import day_bounds, local_now, week_start, zone
 from ..core.db import utcnow
@@ -236,7 +238,8 @@ def rebuild(db: Session, me: Principal) -> None:
         )
     )  # fmt: skip
     kept = [b for b in desk.blocks(desk.today, HORIZON) if b.status in ("planned", "done")]
-    for block in solve(desk.problem(kept)).blocks:
+    ctx = Context.of(db, me.tenant_id, me.user_id, desk.today)
+    for block in StudyPlanner().run(ctx, PlanIn(problem=desk.problem(kept))).output.plan.blocks:
         db.add(
             PlanBlock(
                 tenant_id=me.tenant_id, user_id=me.user_id, day=block.day, start_minute=block.start,

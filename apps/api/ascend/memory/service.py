@@ -10,6 +10,8 @@ from datetime import date, datetime, timedelta
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from ..agents.base import Context
+from ..agents.roster import MemoryCoach, ReviewIn, ReviewOut
 from ..assessment.grading import grade
 from ..assessment.models import Question
 from ..assessment.schemas import PointOut
@@ -24,7 +26,9 @@ from ..library.schemas import SourceRef
 from ..planner.models import Milestone
 from . import schemas as s
 from .models import Card, ReviewLog
-from .scheduler import AGAIN, EARLY, EASY, GOOD, HARD, CardState, Plan, personal_factor, recall, schedule
+from .scheduler import AGAIN, EARLY, personal_factor, recall
+
+CHOICES: tuple[tuple[str, s.Grade], ...] = (("again", 1), ("hard", 2), ("good", 3), ("easy", 4))
 
 
 def _ladder(db: Session, user_id: uuid.UUID) -> list[int]:
@@ -110,9 +114,13 @@ class Scheduler:
         self.factor = personal_factor(*retention(db, user_id))
         self.exams = _exam_days(db, user_id)
 
-    def plan(self, card: Card, mark: int, now: datetime) -> Plan:
-        state = CardState(card.stage, card.interval_days, card.lapses, card.last_reviewed_at)
-        return schedule(state, mark, now, self.ladder, self.factor, self.exams.get(card.subject_id))
+    def plan(self, card: Card, mark: s.Grade, now: datetime, ctx: Context | None = None) -> ReviewOut:
+        given = ReviewIn(
+            stage=card.stage, interval_days=card.interval_days, lapses=card.lapses, last_reviewed_at=card.last_reviewed_at,
+            grade=mark, now=now, ladder=self.ladder, factor=self.factor, exam_on=self.exams.get(card.subject_id),
+        )  # fmt: skip
+        # Previews of the next interval are not recorded, a real review is.
+        return MemoryCoach().run(ctx or Context(), given).output
 
 
 def review(db: Session, me: Principal, batch: list[s.ReviewIn]) -> list[s.ReviewResult]:
@@ -154,7 +162,7 @@ def review(db: Session, me: Principal, batch: list[s.ReviewIn]) -> list[s.Review
 def _apply(db: Session, me: Principal, card: Card, item: s.ReviewIn, at: datetime, settings: Scheduler) -> None:
     last = card.last_reviewed_at
     elapsed = max(0.0, (at - last).total_seconds() / 86_400) if last else 0.0
-    plan = settings.plan(card, item.grade, at)
+    plan = settings.plan(card, item.grade, at, Context.of(db, me.tenant_id, me.user_id, card.id))
     log = ReviewLog(
         id=uuid7(), tenant_id=me.tenant_id, user_id=me.user_id, card_id=card.id, client_id=item.client_id,
         grade=item.grade, stage_before=card.stage, planned_days=card.interval_days, elapsed_days=round(elapsed, 3),
@@ -230,8 +238,7 @@ def _draw(
     for card in cards:
         concept = concepts.get(card.concept_id) if card.concept_id else None
         own = card.front != ""
-        days = {name: settings.plan(card, mark, now).interval_days for name, mark in
-                (("again", AGAIN), ("hard", HARD), ("good", GOOD), ("easy", EASY))}  # fmt: skip
+        days = {name: settings.plan(card, mark, now).interval_days for name, mark in CHOICES}
         result.append(
             s.QueueCard(
                 id=card.id, subject_id=card.subject_id, concept_id=card.concept_id, hint=card.hint, stage=card.stage,

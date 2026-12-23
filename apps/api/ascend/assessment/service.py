@@ -9,6 +9,8 @@ from typing import Any, Literal
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from ..agents.base import Context
+from ..agents.roster import AssessIn, Assessor
 from ..analytics.models import Mastery
 from ..core.db import utcnow
 from ..core.errors import conflict, not_found
@@ -17,10 +19,10 @@ from ..library.models import Concept
 from ..library.schemas import SourceRef
 from . import schemas as s
 from .adaptive import rate
-from .grading import Grade, grade, verdict_for
+from .grading import verdict_for
 from .models import Attempt, Question
 
-Context = Literal["lesson", "practice", "exam", "review"]
+Where = Literal["lesson", "practice", "exam", "review"]
 
 
 def question_or_404(db: Session, question_id: uuid.UUID) -> Question:
@@ -44,7 +46,7 @@ def show(question: Question, seed: object) -> s.QuestionOut:
 
 def record_answer(
     db: Session, tenant_id: uuid.UUID, user_id: uuid.UUID, question: Question, given: dict[str, Any], *,
-    context: Context, context_id: uuid.UUID | None, client_id: str, confidence: int | None = None,
+    context: Where, context_id: uuid.UUID | None, client_id: str, confidence: int | None = None,
     response_ms: int | None = None, names: dict[uuid.UUID, list[str]] | None = None,
 ) -> Attempt:  # fmt: skip
     """Grade once per `client_id`, store it and tell the other modules."""
@@ -54,15 +56,16 @@ def record_answer(
             raise conflict("client_id_reused", "This request id belongs to another answer")
         return known
     names = names if names is not None else concept_names(db, question.subject_id)
-    result: Grade = grade(
-        {"kind": question.kind, "options": question.options, "answer": question.answer},
-        given, names, question.concept_id, confidence,
-    )  # fmt: skip
+    asked = {"kind": question.kind, "options": question.options, "answer": question.answer}
+    result = Assessor().run(
+        Context.of(db, tenant_id, user_id, question.id),
+        AssessIn(question=asked, given=given, names=names, concept_id=question.concept_id, confidence=confidence),
+    ).output  # fmt: skip
     attempt = Attempt(
         tenant_id=tenant_id, user_id=user_id, question_id=question.id, subject_id=question.subject_id,
         concept_id=question.concept_id, context=context, context_id=context_id, client_id=client_id, answer=given,
         score=result.score, verdict=result.verdict, error_type=result.error_type, confused_with=result.confused_with,
-        confidence=confidence, response_ms=response_ms, created_at=utcnow(),
+        confidence=confidence, response_ms=response_ms, needs_review=result.needs_review, created_at=utcnow(),
         feedback={
             "matched": result.matched, "missing": result.missing, "notes": result.notes, "misconception": result.misconception,
         },

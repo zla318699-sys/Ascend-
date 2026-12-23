@@ -17,6 +17,7 @@ from .core.db import get_engine, session_for
 from .core.jobs import Worker
 from .core.middleware import Guard
 from .identity.router import router as identity
+from .institute.router import router as institute
 from .learning import store as _store  # noqa: F401  (builds lessons when a file is ready)
 from .learning.router import router as learning
 from .library import embed as _embed  # noqa: F401  (registers its job)
@@ -26,6 +27,7 @@ from .memory.router import router as memory
 from .notifications.router import router as notifications
 from .notifications.service import tick as _tick  # noqa: F401  (daily reminders)
 from .planner.router import router as planner
+from .tutor.router import router as tutor
 from .web import mount
 
 VERSION = "0.1.0"
@@ -69,7 +71,9 @@ def create_app() -> FastAPI:
     errors.install(app)
     app.add_middleware(Guard)
     api = APIRouter(prefix="/api/v1", responses={"4XX": {"model": errors.Problem}})
-    for router in (identity, library, google_drive, learning, assessment, memory, planner, analytics, notifications):
+    for router in (
+        identity, library, google_drive, learning, assessment, memory, planner, analytics, tutor, institute, notifications,
+    ):  # fmt: skip
         api.include_router(router)
 
     @api.get("/health", tags=["system"])

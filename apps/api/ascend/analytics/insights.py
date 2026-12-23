@@ -12,11 +12,14 @@ from sqlalchemy import func, select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
+from ..agents.base import Context
+from ..agents.roster import PersonaliseIn, Personaliser
 from ..assessment.models import Attempt, Exam, ExamAttempt, Question
 from ..assessment.schemas import ConceptBrief
 from ..core.clock import day_bounds, local_now, zone
 from ..core.db import utcnow, uuid7
 from ..core.deps import Principal
+from ..identity.schemas import Preferences
 from ..learning.models import Lesson, StudySession
 from ..learning.service import describe_lessons
 from ..library.models import Concept, ConceptLink, Subject
@@ -115,20 +118,17 @@ def confusions(db: Session, user_id: uuid.UUID, subject_id: uuid.UUID | None, li
     ]
 
 
-def insights(db: Session, me: Principal, subject: Subject) -> s.InsightsOut:
-    preferences = me.preferences
-    found = states(db, me.user_id, subject.id)
+def insights(db: Session, user_id: uuid.UUID, preferences: Preferences, subject: Subject) -> s.InsightsOut:
+    found = states(db, user_id, subject.id)
     today = local_now(preferences.timezone).date()
     first = today - timedelta(days=27)
     since = day_bounds(first, preferences.timezone)[0]
-    minutes = activity.minutes_by_day(activity.spans(db, me.user_id, since, utcnow(), subject.id), preferences.timezone)
+    minutes = activity.minutes_by_day(activity.spans(db, user_id, since, utcnow(), subject.id), preferences.timezone)
     answers: Counter[object] = Counter()
     correct: Counter[object] = Counter()
     errors: Counter[str] = Counter()
     for attempt in db.scalars(
-        select(Attempt).where(
-            Attempt.user_id == me.user_id, Attempt.subject_id == subject.id, Attempt.created_at >= since
-        )
+        select(Attempt).where(Attempt.user_id == user_id, Attempt.subject_id == subject.id, Attempt.created_at >= since)
     ):
         day = attempt.created_at.astimezone(zone(preferences.timezone)).date()
         answers[day] += 1
@@ -138,14 +138,14 @@ def insights(db: Session, me: Principal, subject: Subject) -> s.InsightsOut:
     exams = db.execute(
         select(Exam.title, ExamAttempt.submitted_at, ExamAttempt.score, ExamAttempt.max_score)
         .join(Exam, Exam.id == ExamAttempt.exam_id)
-        .where(ExamAttempt.user_id == me.user_id, Exam.subject_id == subject.id, ExamAttempt.max_score > 0)
+        .where(ExamAttempt.user_id == user_id, Exam.subject_id == subject.id, ExamAttempt.max_score > 0)
         .order_by(ExamAttempt.submitted_at)
     )
-    remembered, reviews = retention(db, me.user_id)
+    remembered, reviews = retention(db, user_id)
     return s.InsightsOut(
         subject=s.SubjectBrief(id=subject.id, title=subject.title), leaves=leaves(found, preferences.target_mastery),
         estimate=estimate(found), answers_needed=max(0, ENOUGH_ANSWERS - sum(x.belief.answers for x in found)),
-        confusions=confusions(db, me.user_id, subject.id),
+        confusions=confusions(db, user_id, subject.id),
         errors=[s.ErrorCount(kind=k, count=n) for k, n in errors.most_common()],
         days=[
             s.DayPoint(day=(d := first + timedelta(days=i)), minutes=round(minutes.get(d, 0)), answers=answers[d], correct=correct[d])
@@ -327,6 +327,12 @@ class Adviser:
             self._add(4, "try_exam", f"{exam.id}:{days // 5}", {"exam": exam.title, "days": days}, subject.id)
 
 
+def recommend(db: Session, me: Principal, limit: int) -> list[s.RecommendationOut]:
+    # Reading a page is not worth a record, so the agent gets no one to record it for.
+    found = Personaliser().run(Context(db=db), PersonaliseIn(me=me, limit=limit)).output
+    return [s.RecommendationOut.model_validate(r) for r in found.recommendations]
+
+
 def dismiss(db: Session, me: Principal, key: str) -> None:
     until = utcnow() + timedelta(days=HIDE_DAYS)
     db.execute(
@@ -368,7 +374,7 @@ def home(db: Session, me: Principal) -> s.HomeOut:
             leaves=leaves(states(db, me.user_id, subject.id), me.preferences.target_mastery),
         )
     counts = Counter(x.level for x in plant.leaves) if plant else Counter()
-    recommendations = Adviser(db, me).advise()
+    recommendations = recommend(db, me, 4)
     opened = next((r for r in recommendations if r.kind == "continue_lesson"), None)
     unread = db.scalar(select(func.count()).where(Notification.user_id == me.user_id, Notification.read_at.is_(None)))
     due = db.scalar(

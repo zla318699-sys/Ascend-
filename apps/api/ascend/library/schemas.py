@@ -141,4 +141,6 @@ class ExamPatternsOut(BaseModel):
     exams: int
     questions: int
     unmatched: int
+    # The few concepts behind about 80 % of the questions.
+    focus: list[uuid.UUID]
     topics: list[TopicOut]

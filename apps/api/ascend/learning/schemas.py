@@ -101,9 +101,29 @@ class ExplainOut(BaseModel):
     method: Literal["authored", "extracted", "model"]
 
 
+class CauseOut(BaseModel):
+    """The likely reason for the miss, with the facts it rests on."""
+
+    kind: Literal["mix_up", "missing_base", "faded", "rushed", "too_sure", "half_known", "new_idea"]
+    concept: ConceptBrief | None
+    evidence: dict[str, Any]
+
+
 class RepairOut(ExplainOut):
     missing: list[str]
     confused_with: ConceptBrief | None
+    cause: CauseOut | None
+
+
+class RephraseIn(BaseModel):
+    style: Literal["simple", "example", "analogy", "steps"] = "simple"
+
+
+class RephraseOut(BaseModel):
+    text: str
+    # "model" when a language model wrote it from the source, "rules" for the author's own sentences.
+    method: Literal["rules", "model"]
+    sources: list[SourceRef]
 
 
 class LinkStep(BaseModel):

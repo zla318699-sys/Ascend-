@@ -44,7 +44,12 @@ class Settings(BaseSettings):
     # AI is optional. A provider is used only when its key is present and the
     # owner has accepted its free-tier terms by naming it here.
     ai_providers: list[str] = Field(default_factory=list)
+    # Other model names for a service, for example {"ollama": ["gemma3:4b"]}.
+    ai_models: dict[str, list[str]] = Field(default_factory=dict)
     ai_timeout_seconds: float = 40.0
+    # Some free tiers may use what is sent to improve their models. Off means
+    # such services are refused, even when they are named above.
+    ai_allow_training: bool = False
 
     # n8n is optional and disabled until a shared secret exists.
     n8n_secret: SecretStr = SecretStr("")
