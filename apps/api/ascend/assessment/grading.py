@@ -137,11 +137,12 @@ def _numeric(question: dict[str, Any], given: dict[str, Any]) -> Grade:
     apart = abs(value - target)
     if apart <= tolerance + 1e-9:
         return Grade(1.0, "correct")
+    # Whole numbers first: a key held down gives a number too long to be one.
     swapped = (
-        sorted(str(int(value))) == sorted(str(int(target)))
-        and value.is_integer()
+        value.is_integer()
         and target.is_integer()
         and target > 9
+        and sorted(str(int(value))) == sorted(str(int(target)))
     )
     if swapped or apart <= max(abs(target) * 0.02, tolerance * 2):
         return Grade(0.5, "partial", "slip")

@@ -1,3 +1,4 @@
+import uuid
 from datetime import timedelta
 
 import pytest
@@ -149,6 +150,17 @@ def test_validation_errors_never_echo_the_password(browser):
     response = browser().post("/auth/register", {"email": "bad", "password": "super-secret-value"})
     assert response.status_code == 422
     assert "super-secret-value" not in response.text
+
+
+def test_a_field_nobody_asked_for_changes_nothing(student, browser):
+    before = student.get("/auth/me").json()
+    extra = {"id": str(uuid.uuid4()), "email": "other@example.com", "role": "owner", "tenant_id": str(uuid.uuid4())}
+    changed = student.patch("/me", {"display_name": "اسم جديد", **extra})
+    assert changed.status_code == 200
+    after = student.get("/auth/me").json()
+    assert after["user"]["display_name"] == "اسم جديد"
+    assert {k: after["user"][k] for k in ("id", "email")} == {k: before["user"][k] for k in ("id", "email")}
+    assert (after["organization"], after["role"]) == (before["organization"], before["role"])
 
 
 def test_long_answers_are_compressed_except_those_with_a_token(student):

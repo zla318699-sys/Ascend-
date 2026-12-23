@@ -186,3 +186,37 @@ def test_marking_holds_on_answers_it_was_not_tuned_on():
     wrong = [r for r in results if r[0] != r[1]]
     assert not [r for r in wrong if r[1] == "none" and r[0] == "full"], wrong
     assert len(wrong) / len(results) <= 0.25, wrong
+
+
+def test_a_key_held_down_is_a_wrong_answer_not_an_error():
+    question = {"kind": "numeric", "answer": {"value": 32768, "tolerance": 0}}
+    for text in ("9" * 400, "-" + "٩" * 400):
+        assert grade(question, {"text": text}).verdict == "incorrect"
+
+
+ODD = [
+    "", "   ", "1e999", "nan", "inf", "∞", "٫", ".", ",", "-", "+", "1/0", "1//2", "5.0.0", "9" * 1000, "½", "²", "\u202e5",
+    "a\x00b", "😀" * 50, "<script>", "%s%n", "((((", "[a-z]+(", "\\", "--5", "1\n2", "0x10", "1_000", "5**9999",
+]  # fmt: skip
+
+
+@pytest.mark.parametrize("kind", ["choice", "multi", "boolean", "numeric", "cloze", "short", "order"])
+def test_nothing_a_learner_can_send_breaks_the_marking(kind):
+    """One bad answer must not stop an exam from being marked."""
+    options = [{"id": "a", "text": "سويتش"}, {"id": "b", "text": "راوتر"}]
+    key = {
+        "choice": {"option": "a"}, "multi": {"options": ["a"]}, "boolean": {"value": True},
+        "numeric": {"value": 5, "tolerance": 0.1}, "cloze": {"accept": ["802.1Q"]}, "short": SHORT["answer"],
+        "order": {"order": ["a", "b"]},
+    }[kind]  # fmt: skip
+    sent = [
+        {},
+        *({"text": t} for t in ODD),
+        {"option": "zzz"},
+        {"options": ["a", "a", "x"]},
+        {"order": ["a", "a"]},
+        {"order": ["x"]},
+    ]
+    for given in sent:
+        result = grade({"kind": kind, "options": options, "answer": key}, given)
+        assert 0 <= result.score <= 1
