@@ -7,15 +7,17 @@ from typing import Any
 from sqlalchemy import ForeignKey, String, Text, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column
 
-from ..core.db import NO_RLS, PRIVATE, Base, Identified, Owned, Timestamped, one_of, utcnow
+from ..core.db import NO_RLS, PRIVATE, Base, Identified, Owned, Tenanted, Timestamped, one_of, utcnow
 
 
-class WebhookReceipt(Identified, Base):
-    """Remembers a processed request so that a repeated delivery changes nothing."""
+class WebhookReceipt(Identified, Tenanted, Base):
+    """Remembers a processed request so that a repeated delivery changes nothing.
+
+    The kept answer can hold a plan or a diagnosis, so it is protected like study data.
+    """
 
     __tablename__ = "webhook_receipts"
-    __table_args__ = (UniqueConstraint("tenant_id", "workflow", "key"), {"info": NO_RLS})
-    tenant_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("organizations.id", ondelete="CASCADE"), index=True)
+    __table_args__ = (UniqueConstraint("tenant_id", "workflow", "key"),)
     workflow: Mapped[str] = mapped_column(String(20))
     key: Mapped[str] = mapped_column(String(120))
     body_hash: Mapped[str] = mapped_column(String(64))

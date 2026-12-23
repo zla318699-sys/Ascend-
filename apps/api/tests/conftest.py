@@ -51,7 +51,7 @@ def owner() -> Iterator[Engine]:
         tables = db.scalars(
             text("select tablename from pg_tables where schemaname='public' and tablename <> 'alembic_version'")
         )
-        db.execute(text("truncate " + ", ".join(tables) + " cascade"))
+        db.execute(text("truncate " + ", ".join(tables) + " cascade"))  # nosemgrep: names from the catalogue
     yield engine
     engine.dispose()
 

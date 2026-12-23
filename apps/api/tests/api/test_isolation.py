@@ -94,3 +94,21 @@ def test_the_application_filters_by_tenant_even_without_row_level_security(two, 
             db.info.update(tenant_id=api.tenant_id, user_id=api.user_id)
             assert len(db.scalars(select(Subject)).all()) == expected
             assert (db.get(Subject, subject["id"]) is not None) == bool(expected)
+
+
+# Read before anyone is known (sign-in, joining) or by the worker for everyone. They hold accounts, hashes and queues.
+WITHOUT_POLICY = {
+    "ai_quotas", "alembic_version", "auth_sessions", "jobs", "join_codes", "login_throttles", "memberships", "organizations",
+    "outbox_events", "recovery_codes", "users",
+}  # fmt: skip
+
+
+def test_every_table_has_a_policy_or_is_named_here(owner):
+    """A table added without a policy fails here, not in front of another institute."""
+    query = text(
+        "select c.relname, c.relrowsecurity and exists(select from pg_policy p where p.polrelid = c.oid) "
+        "from pg_class c join pg_namespace n on n.oid = c.relnamespace where n.nspname = 'public' and c.relkind = 'r'"
+    )
+    with owner.connect() as db:
+        rows = db.execute(query).all()
+    assert {name for name, protected in rows if not protected} == WITHOUT_POLICY

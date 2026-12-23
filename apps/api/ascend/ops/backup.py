@@ -15,7 +15,7 @@ import argparse
 import hashlib
 import json
 import os
-import subprocess  # nosec B404  (fixed commands, no shell)
+import subprocess  # nosec B404
 import sys
 import tarfile
 import tempfile
@@ -68,8 +68,9 @@ def fingerprint(url: str) -> dict[str, dict[str, Any]]:
             result = {}
             for name in tables:
                 quoted = engine.dialect.identifier_preparer.quote(name)
-                content = f"select count(*), md5(coalesce(string_agg(md5(t::text), '' order by md5(t::text)), '')) from {quoted} t"  # noqa: S608
-                rows, digest = db.execute(text(content)).one()
+                content = f"select count(*), md5(coalesce(string_agg(md5(t::text), '' order by md5(t::text)), '')) from {quoted} t"  # noqa: S608  # nosec B608
+                # The names come from the catalogue and are quoted. A table name cannot be a bound parameter.
+                rows, digest = db.execute(text(content)).one()  # nosemgrep
                 result[name] = {"rows": rows, "md5": digest}
             return result
     finally:
@@ -120,7 +121,7 @@ def _clear(url: str) -> None:
     try:
         with engine.begin() as db:
             for name in db.scalars(text("select tablename from pg_tables where schemaname = 'public'")).all():
-                db.execute(text(f"drop table {engine.dialect.identifier_preparer.quote(name)} cascade"))
+                db.execute(text(f"drop table {engine.dialect.identifier_preparer.quote(name)} cascade"))  # nosemgrep
     finally:
         engine.dispose()
 
