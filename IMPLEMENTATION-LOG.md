@@ -16,8 +16,8 @@ What was built, in order, what went wrong and what was learned. Times are UTC on
 | 20:52 | `4ea7608` | Insights, ask, classes, institute, settings, the 3D plant |
 | 21:08 | `8a12bef` | Every journey in a real browser, and what that found |
 | 21:53 | `d3f256b` | n8n workflows run for real, guides, decisions, security gates in CI |
-| 22:36 | `f639fea` to `8aac02d` | Questions by hand, Drive folders, lost taps, the first visit thirteen times smaller, documents |
-| 23:2x | @LAST | The computer in 3D, one drawing of the first page, reports and previews |
+| 22:35 | `f639fea` to `8aac02d` | Questions by hand, Drive folders, lost taps, the first visit thirteen times smaller, documents |
+| 23:10 | `bb6b369` to `312c612` | The computer in 3D, questions that ask why, movement between pages, one drawing of the first page; the reports and previews after it |
 
 ## What was found by running it
 
@@ -42,6 +42,8 @@ The defects below passed the type checker and the unit tests. A browser, a slow 
 | A phone-sized screen | Closing a question also closed the dialog around it | Each dialog answers only for itself |
 | Comparing the design file with the app | The exam clock was meant to speak at ten minutes and one, and did not | It does |
 | Running the start command after changing it | It stopped at once: it looked for the settings in the wrong folder | Fixed, and CI now starts and stops the app with one process and with two |
+| Sending odd answers to the marking on purpose | A number of more than 308 digits, a key held down, stopped the marking with an error, and with it a whole exam | It is a wrong answer. A test sends odd answers to every kind of question |
+| Looking closely at a picture of Home | The plan said seven cards and the list below it six. Behind it was something worse: a card learned at eight in the evening opened at eight the next evening, while the plan asked for it at half past five, and the daily reminder did not count it | A review belongs to a day where the learner lives, the plan counts down as cards are done, and tests at five hours of the day and across a clock change |
 | Reading the directive again, line by line | Moving between pages, shared elements and moving rows were asked for and missing | Built, with a still version |
 | Writing the guide for Google Drive | Folders inside folders could not be opened, and there was no way to disconnect | Both work, and an ended consent is said |
 | Looking at the 3D computer's console | A ready-made label removed itself twice and threw an error | One label, placed by hand |

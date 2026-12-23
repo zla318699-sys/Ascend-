@@ -52,7 +52,7 @@ ADE owns colours, shapes, rules and motion. The [Figma file](https://www.figma.c
 
 ## Work on it
 
-You need Python 3.12 or newer with [uv](https://docs.astral.sh/uv/), Node 24, and PostgreSQL 17 with pgvector.
+You need Python 3.12 or newer with [uv](https://docs.astral.sh/uv/), Node 22.18 or newer, and PostgreSQL 17 with pgvector.
 
 ```bash
 scripts/dev-db.sh
@@ -71,6 +71,7 @@ Before a change is offered: `uv run pytest`, `uv run mypy ascend` and `uv run ru
 ## Where things stand
 
 - [Known issues and blockers](docs/known-issues.md): read this first
+- [The directive, line by line](docs/reports/directive.md): what was asked, where it is, what proves it, what is missing
 - [Testing](docs/reports/testing.md), [performance](docs/reports/performance.md), [accessibility](docs/reports/accessibility.md) and [security](docs/reports/security.md): what was measured, how, and what was not
 - [Changes](CHANGELOG.md), [how it was built](IMPLEMENTATION-LOG.md), [which tools were really used](TOOLCHAIN_USAGE_LOG.md)
 - [How it teaches](docs/learning.md), [the six rooms](docs/previews/README.md), [the design file](docs/design/figma.md), [the API](docs/api/README.md), [the agents](docs/agents/educational/README.md)

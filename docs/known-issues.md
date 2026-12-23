@@ -17,14 +17,14 @@ What is not finished, not proven, or needs the owner. Updated 2026-12-23.
 **Reading files**
 - Pages with several columns or complex tables can come out in the wrong order. The page itself is always one tap away.
 - Handwriting is not read.
-- Concepts and questions are taken from sentences that define, compare or list. A text that never defines its terms gives few of them, and says so.
+- Concepts and questions are taken from sentences that define, compare, list or give a reason. A text that never defines its terms gives few of them, and says so.
 
 **Marking written answers**
 - On 28 answers used while tuning, the marks agreed with a person's on 28. On 15 of 18 answers never seen before (83%), and no wrong answer passed as fully right. The sample is small. The learner can claim a missed point, and a teacher's grade always wins.
 
 **The exam estimate** is a range from a model of the learner's own answers. It has not been compared with real exam results, because there are none yet.
 
-**Speed.** The very first visit, on a line held to slow 4G and a processor four times slower, paints its largest element at 2.4 to 2.55 s; the limit in the brief is 2.5 s, so it is met without room to spare. Later visits, and any visit from a computer, are well under it. No physical phone was measured. Numbers in [performance](reports/performance.md).
+**Speed.** The very first visit, on a line held to slow 4G and a processor four times slower, paints its largest element at 2.38 to 2.55 s, 2.41 s in the middle of the last round. The limit in the brief is 2.5 s: met on most visits, without room to spare. Later visits, and any visit from a computer, are well under it. No physical phone was measured. Numbers in [performance](reports/performance.md).
 
 **3D.** Seen and photographed with software drawing only, because this computer has no graphics card. Its frame rate on a real one is unknown. The drawing underneath always works.
 

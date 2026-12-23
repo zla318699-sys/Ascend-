@@ -28,7 +28,7 @@ Which tools were really called while ASCEND was built, for what, and with what r
 | Agent | Software Architect, Database Engineer |
 | Skill | `superpowers:writing-plans`, `superpowers:test-driven-development` INVOKED 17:01 |
 | MCP server | Context7: SQLAlchemy, FastAPI, Vite PWA, Tailwind CSS, Motion, React Router, React Flow |
-| Repository reference | PostgreSQL 17.12, pgvector 1.0.0, uv, Node 24 |
+| Repository reference | PostgreSQL 17.12, pgvector 1.0.0, uv 0.11, Node 22 |
 | Invocation | `pg_ctlcluster 17 main start`; `query-docs` 7 times |
 | In and out | The directive in; [the plan](docs/superpowers/plans/2026-12-23-ascend-study.md), the repository's layout and CI out |
 | Evidence | Commit `ee1fbd2`; the CI runs of the pull request |
@@ -119,8 +119,8 @@ Which tools were really called while ASCEND was built, for what, and with what r
 |---|---|
 | Agent | Product Architect, Backend, Frontend and Animation Engineer |
 | Skill | `antigravity-portable-duet:arabic-ux-microcopy`, `antigravity-portable-duet:educational-motion-review` INVOKED 18:33; `dataviz` INVOKED 20:38 |
-| MCP server | Context7: Recharts, React Three Fiber |
-| Repository reference | React Flow 13.1, Recharts 3.11, Motion 15, Three.js 0.188, React Three Fiber 9.8 |
+| MCP server | Context7: Recharts, React Three Fiber, Drei |
+| Repository reference | React Flow 13.1, Recharts 3.11, Motion 15, Three.js 0.188, React Three Fiber 9.8, Drei 10.7 |
 | Invocation | `pytest tests/api`; `playwright test`; the palette validator of the `dataviz` skill |
 | In and out | The fifteen-step cycle, seven kinds of question, exams, reviews, the planner, estimates with a range, classes and institutes |
 | Evidence | [testing](docs/reports/testing.md) |
@@ -165,9 +165,10 @@ Which tools were really called while ASCEND was built, for what, and with what r
 | | |
 |---|---|
 | Agent | Orchestrator |
+| Skill | `superpowers:verification-before-completion` INVOKED 23:13. Output: [the directive, line by line](docs/reports/directive.md) |
 | Tools | `git`, `gh api`; claude-code-remote: `subscribe_pr_activity` |
 | Evidence | [Pull request 1](https://github.com/zla318699-sys/Ascend-/pull/1), a draft, and its CI |
-| Result | @DELIVERY |
+| Result | VERIFIED: the documents the directive lists are in the repository, and every link in them was checked to lead somewhere |
 
 ## Not used, on purpose
 

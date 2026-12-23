@@ -17,7 +17,7 @@ The first working version. Before it, the repository held a brief and no code.
 - The inside of a computer as a drawing, and in 3D on devices that can carry it: six parts, what each does and the sign it leaves when it fails. The learner is then given a sign and finds the part.
 - Questions that ask "why?", from sentences of the file that give a reason.
 - Practice that mixes concepts, exams on the server's clock, partial marks, and a review of which kind of mistake it was.
-- Reviews after 1, 4, 7, 14, 30 and 60 days, moved by memory and by the exam date, that also work offline and are counted once.
+- Reviews after 1, 4, 7, 14, 30 and 60 days, moved by memory and by the exam date, open from the morning of their day, that also work offline and are counted once.
 - A plan that fits real hours, says what will not fit, and is rebuilt when a day is missed.
 - "Your level" with ranges instead of single numbers, and advice that says why and can be closed.
 - "Ask", which quotes the learner's own files with the page, and gives only a first hint while a question is open.
