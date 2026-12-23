@@ -2,7 +2,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { answerInPage, answerKey, finishWelcome, Person, register } from './helpers';
 
-interface Session { id: string; step: string; part: number; question: Parameters<typeof answerInPage>[1] | null; track: { title: string; result: string }[] }
+interface Session { id: string; version: number; step: string; part: number; question: Parameters<typeof answerInPage>[1] | null; track: { title: string; result: string }[] }
 
 /** Follows the session through the responses the page itself receives. */
 function follow(page: Page) {
@@ -24,10 +24,10 @@ test('a new learner finishes the first lesson and gets review dates', async ({ p
   await page.getByRole('button', { name: /ابدأ الدرس/ }).first().click();
   await expect(page).toHaveURL(/study\/session/);
 
+  await expect.poll(() => session.now).not.toBeNull();
   let missed = false;
   for (let i = 0; i < 60 && session.now?.step !== 'summary'; i += 1) {
-    const step = session.now!.step;
-    const next = page.waitForResponse((r) => r.url().endsWith('/actions') && r.ok());
+    const { step, version } = session.now!;
     if (step === 'explain') {
       await page.getByRole('button', { name: 'فهمت، اسألني' }).click();
     } else if (step === 'recall') {
@@ -56,8 +56,8 @@ test('a new learner finishes the first lesson and gets review dates', async ({ p
     } else {
       await page.getByRole('button', { name: /^(كمّل|اشرحهالي تاني|جرّب سؤال تاني عليها)$/ }).click();
     }
-    await next;
-    await page.waitForTimeout(60);
+    // The next step is here when its answer has been read, however long that takes.
+    await expect.poll(() => session.now!.version, { timeout: 15_000 }).toBeGreaterThan(version);
   }
   await expect(page.getByRole('heading', { name: 'خلصت الدرس' })).toBeVisible();
   await expect(page.getByText('مواعيد المراجعة')).toBeVisible();
