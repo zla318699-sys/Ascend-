@@ -4,7 +4,7 @@ import { api } from '@/api/client';
 import { usePlant } from '@/api/queries';
 import type { Schemas } from '@/api/types';
 import { SourceLine } from '@/features/study/source';
-import { levelTone } from '@/features/today/today';
+import { levelTone } from '@/features/progress/progress';
 import { useI18n } from '@/i18n';
 import { LinkButton } from '@/ui/button';
 import { Chip, EmptyState, ErrorState, LoadingBlock, Skeleton } from '@/ui/feedback';
@@ -41,7 +41,7 @@ export function ConceptMap() {
               <header className="flex items-start justify-between gap-3"><h2 className="text-heading"><bdi>{concept.title}</bdi></h2><Chip tone={levelTone[levels.get(concept.id) ?? 'new']}>{t(`insights.level.${levels.get(concept.id) ?? 'new'}`)}</Chip></header>
               <p dir="auto">{concept.summary}</p>
               {near.length > 0 ? <ul className="grid gap-1 text-small">{near.map((n) => <li key={n.id}><span className="text-muted">{roleText(n.role)}:</span> <bdi>{n.title}</bdi></li>)}</ul> : null}
-              <SourceLine source={concept.sources[0]} subjectId={subject.id} />
+              <SourceLine source={concept.sources[0]} />
               <LinkButton look="quiet" to={practiceLink(subject.id, [concept.id])}>{t('library.studyConcept')}</LinkButton>
             </article>
           ) : null}

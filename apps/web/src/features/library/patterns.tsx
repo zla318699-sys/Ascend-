@@ -11,7 +11,7 @@ import { useSubject } from './subject';
 
 type Topic = Schemas['TopicOut'];
 
-function TopicRow({ topic, top, subjectId }: { topic: Topic; top: number; subjectId: string }) {
+function TopicRow({ topic, top }: { topic: Topic; top: number }) {
   const { t, number, percent } = useI18n();
   return (
     <li>
@@ -24,7 +24,7 @@ function TopicRow({ topic, top, subjectId }: { topic: Topic; top: number; subjec
           {topic.evidence.map((e) => (
             <li key={`${e.document_id}-${e.number}`} className="rounded-control bg-sunken px-4 py-3 text-small">
               <p dir="auto">{e.text}</p>
-              <Link className="tap inline-flex items-center text-muted underline underline-offset-4" to={`/library/${subjectId}/read/${e.document_id}?page=${e.page}`}><bdi>{e.document_title}</bdi>، {t('library.page', { page: number(e.page) })}</Link>
+              <Link className="tap inline-flex items-center text-muted underline underline-offset-4" to={`/read/${e.document_id}?page=${e.page}`}><bdi>{e.document_title}</bdi>، {t('library.page', { page: number(e.page) })}</Link>
             </li>
           ))}
         </ul>
@@ -48,9 +48,9 @@ export function ExamPatterns() {
   return (
     <div className="grid gap-9">
       <Section title={t('library.focus')} hint={`${t('library.focusHint')} ${t('library.examsHint', { questions: t('exam.questions', { count: p.questions }), exams: t('library.examCount', { count: p.exams }) })}`} action={focus.length > 0 ? <LinkButton look="quiet" to={practiceLink(subject.id, p.focus)}>{t('advice.fix_confusion.action')}</LinkButton> : null}>
-        <ul className="rule">{focus.map((x) => <TopicRow key={x.concept_id} topic={x} top={top} subjectId={subject.id} />)}</ul>
+        <ul className="rule">{focus.map((x) => <TopicRow key={x.concept_id} topic={x} top={top} />)}</ul>
       </Section>
-      {rest.length > 0 ? <Section title={t('library.examsTitle')}><ul className="rule">{rest.map((x) => <TopicRow key={x.concept_id} topic={x} top={top} subjectId={subject.id} />)}</ul></Section> : null}
+      {rest.length > 0 ? <Section title={t('library.examsTitle')}><ul className="rule">{rest.map((x) => <TopicRow key={x.concept_id} topic={x} top={top} />)}</ul></Section> : null}
       {p.unmatched > 0 ? <p className="text-small text-muted">{t('library.unmatched', { count: p.unmatched })}</p> : null}
     </div>
   );

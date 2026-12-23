@@ -54,7 +54,7 @@ function Claim({ points, onClaim, busy }: { points: Point[]; onClaim: (ids: stri
 const given = (f: Feedback) => (typeof f.given.text === 'string' ? f.given.text : '');
 
 /** Everything after the verdict: what was right, what was missing, the answer, why, and the page it comes from. */
-export function FeedbackDetails({ feedback: f, kind, subjectId, onClaim, claiming = false }: { feedback: Feedback; kind: Schemas['QuestionOut']['kind']; subjectId?: string; onClaim?: (ids: string[]) => void; claiming?: boolean }) {
+export function FeedbackDetails({ feedback: f, kind, onClaim, claiming = false }: { feedback: Feedback; kind: Schemas['QuestionOut']['kind']; onClaim?: (ids: string[]) => void; claiming?: boolean }) {
   const { t } = useI18n();
   const written = kind === 'short' || kind === 'cloze' || kind === 'numeric';
   const answer = f.solution.text ?? '';
@@ -75,7 +75,7 @@ export function FeedbackDetails({ feedback: f, kind, subjectId, onClaim, claimin
       {kind === 'cloze' || kind === 'numeric' ? (f.verdict === 'correct' && !f.notes.includes('spelling') ? null : <section><h3 className="text-small text-muted">{t('study.solution')}</h3><p className="text-lead font-semibold"><bdi>{answer}</bdi></p></section>) : null}
       {kind === 'order' && f.verdict !== 'correct' ? <section><h3 className="mb-1 text-small text-muted">{t('study.solution')}</h3><ol className="grid list-inside list-decimal gap-1">{items.map((x) => <li key={x} dir="auto">{x}</li>)}</ol></section> : null}
       {f.explanation && !(kind === 'order') ? <section><h3 className="mb-1 text-small text-muted">{t('study.explanation')}</h3><Prose text={f.explanation} /></section> : null}
-      <SourceLine source={f.sources[0]} {...(subjectId ? { subjectId } : {})} />
+      <SourceLine source={f.sources[0]} />
     </div>
   );
 }

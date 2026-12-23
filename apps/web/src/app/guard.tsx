@@ -1,5 +1,5 @@
 import { Navigate, Outlet, useLocation } from 'react-router';
-import { departure, useMe } from '@/api/session';
+import { departure, useMe, useSavedLook } from '@/api/session';
 import type { Me } from '@/api/types';
 import { useI18n } from '@/i18n';
 import { ErrorState } from '@/ui/feedback';
@@ -16,6 +16,7 @@ export function Splash() {
 
 export function RequireAccount() {
   const me = useMe();
+  useSavedLook(me.data);
   const location = useLocation();
   if (me.isPending) return <Splash />;
   if (me.isError) return <main className="mx-auto grid min-h-dvh max-w-md content-center px-5"><ErrorState error={me.error} onRetry={() => void me.refetch()} /></main>;

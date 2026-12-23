@@ -1,4 +1,5 @@
 import { queryOptions, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useEffect } from 'react';
 import { useLook, type Look } from '@/ade/theme';
 import { api, ApiError, OfflineError, setCsrf } from './client';
 import { forgetDevice, readDevice, writeDevice } from './offline';
@@ -34,6 +35,17 @@ export const meQuery = queryOptions({
 
 export const useMe = () => useQuery(meQuery);
 
+const LOOK = ['theme', 'mode', 'motion', 'scene', 'locale', 'digits'] as const;
+/** The part of the preferences that this device paints with. */
+export const lookOf = (preferences: Partial<Preferences>): Partial<Look> => Object.fromEntries(LOOK.flatMap((key) => (preferences[key] === undefined ? [] : [[key, preferences[key]]])));
+
+/** A room chosen on the phone is also there on the laptop, without signing in again. */
+export function useSavedLook(me: Me | null | undefined) {
+  const { setLook } = useLook();
+  const saved = me ? JSON.stringify(lookOf(me.user.preferences)) : null;
+  useEffect(() => { if (saved) setLook(JSON.parse(saved) as Partial<Look>); }, [saved, setLook]);
+}
+
 /** Someone who chose to leave starts at Today next time; an expired session returns to its page. */
 export const departure = { chosen: false };
 
@@ -47,8 +59,7 @@ export function useAdoptMe() {
     if (me) {
       departure.chosen = false;
       setCsrf(me.csrf_token);
-      const { theme, mode, motion, scene, locale, digits } = me.user.preferences;
-      setLook({ theme, mode, motion, scene, locale, digits } as Partial<Look>);
+      setLook(lookOf(me.user.preferences));
       await forgetDevice(me.user.id);
       await remember(me);
     } else {
@@ -72,16 +83,24 @@ export function useSignOut() {
 export function usePreferences() {
   const client = useQueryClient();
   const { setLook } = useLook();
+  const last = () => client.isMutating({ mutationKey: ['preferences'] }) === 1;
+  const keep = (change: (now: Preferences) => Preferences) => {
+    client.setQueryData(meQuery.queryKey, (me) => (me ? { ...me, user: { ...me.user, preferences: change(me.user.preferences) } } : me));
+  };
   const save = useMutation({
+    mutationKey: ['preferences'],
+    // One at a time and in order. Only the answer to the last change is kept, so a quick second choice never jumps back.
+    scope: { id: 'preferences' },
     mutationFn: (patch: Partial<Preferences>) => api.patch<Preferences>('/me/preferences', patch),
-    onSuccess: (preferences) => client.setQueryData(meQuery.queryKey, (me) => (me ? { ...me, user: { ...me.user, preferences } } : me)),
+    onMutate: (patch) => keep((now) => ({ ...now, ...patch })),
+    onSuccess: (preferences) => { if (last()) keep(() => preferences); },
+    onError: () => { if (last()) void client.invalidateQueries({ queryKey: meQuery.queryKey }); },
   });
   return {
     save,
     change: (patch: Partial<Preferences>) => {
-      const { theme, mode, motion, scene, locale, digits } = patch;
-      const look = Object.fromEntries(Object.entries({ theme, mode, motion, scene, locale, digits }).filter(([, v]) => v !== undefined));
-      if (Object.keys(look).length > 0) setLook(look as Partial<Look>, { animate: true });
+      const look = lookOf(patch);
+      if (Object.keys(look).length > 0) setLook(look, { animate: true });
       save.mutate(patch);
     },
   };

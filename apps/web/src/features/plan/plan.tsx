@@ -5,7 +5,7 @@ import { api } from '@/api/client';
 import { keys, useStartLesson, useSubjects } from '@/api/queries';
 import type { Schemas } from '@/api/types';
 import { practiceLink } from '@/features/advice/advice';
-import { WeekBars } from '@/features/today/today';
+import { WeekBars } from '@/features/progress/progress';
 import { useI18n } from '@/i18n';
 import { Button, IconButton, LinkButton } from '@/ui/button';
 import { cx } from '@/ui/cx';

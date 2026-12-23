@@ -1,4 +1,4 @@
-import { Eye, EyeOff } from 'lucide-react';
+import { ChevronDown, Eye, EyeOff } from 'lucide-react';
 import { useId, useState, type InputHTMLAttributes, type ReactNode, type Ref, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react';
 import { useI18n } from '@/i18n';
 import { cx } from './cx';
@@ -22,12 +22,15 @@ function Frame({ id, label, hint, error, optional, children }: Shell & { id: str
 }
 const describedBy = (id: string, { error, hint }: Shell) => (error ? `${id}-error` : hint ? `${id}-hint` : undefined);
 
+/** `dir="auto"` reads the first letter. An empty field has none, so it follows the page and the caret starts on the right side. */
+const flow = (dir: string | undefined, value: unknown) => (dir === 'auto' && !value ? undefined : dir);
+
 type InputProps = Shell & InputHTMLAttributes<HTMLInputElement> & { ref?: Ref<HTMLInputElement> };
 export function TextField({ label, hint, error, optional, className, ...rest }: InputProps) {
   const id = useId();
   return (
     <Frame id={id} {...{ label, hint, error, optional }}>
-      <input {...rest} id={id} aria-invalid={error ? true : undefined} aria-describedby={describedBy(id, { label, hint, error })} className={cx(control, className)} />
+      <input {...rest} dir={flow(rest.dir, rest.value)} id={id} aria-invalid={error ? true : undefined} aria-describedby={describedBy(id, { label, hint, error })} className={cx(control, className)} />
     </Frame>
   );
 }
@@ -55,7 +58,7 @@ export function TextArea({ label, hint, error, optional, className, ...rest }: S
   const id = useId();
   return (
     <Frame id={id} {...{ label, hint, error, optional }}>
-      <textarea rows={4} dir="auto" {...rest} id={id} aria-invalid={error ? true : undefined} aria-describedby={describedBy(id, { label, hint, error })} className={cx(control, 'resize-y', className)} />
+      <textarea rows={4} {...rest} dir={flow(rest.dir ?? 'auto', rest.value)} id={id} aria-invalid={error ? true : undefined} aria-describedby={describedBy(id, { label, hint, error })} className={cx(control, 'resize-y', className)} />
     </Frame>
   );
 }
@@ -64,7 +67,20 @@ export function SelectField({ label, hint, error, optional, className, children,
   const id = useId();
   return (
     <Frame id={id} {...{ label, hint, error, optional }}>
-      <select {...rest} id={id} aria-invalid={error ? true : undefined} aria-describedby={describedBy(id, { label, hint, error })} className={cx(control, className)}>{children}</select>
+      <span className="relative block">
+        <select {...rest} id={id} aria-invalid={error ? true : undefined} aria-describedby={describedBy(id, { label, hint, error })} className={cx(control, 'appearance-none pe-11', className)}>{children}</select>
+        <ChevronDown size={20} aria-hidden className="pointer-events-none absolute end-3.5 top-1/2 -translate-y-1/2 text-icon-muted" />
+      </span>
     </Frame>
+  );
+}
+
+/** A select inside a row. The row names it, so the label is only for assistive technology. */
+export function InlineSelect({ label, className, children, ...rest }: { label: string } & SelectHTMLAttributes<HTMLSelectElement>) {
+  return (
+    <span className="relative inline-block">
+      <select {...rest} aria-label={label} className={cx('min-h-11 appearance-none rounded-control border border-field-line bg-field ps-3 pe-9 text-small disabled:opacity-60', className)}>{children}</select>
+      <ChevronDown size={16} aria-hidden className="pointer-events-none absolute end-2.5 top-1/2 -translate-y-1/2 text-icon-muted" />
+    </span>
   );
 }

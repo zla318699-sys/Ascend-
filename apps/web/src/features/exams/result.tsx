@@ -40,7 +40,7 @@ export function Result({ paper }: { paper: Schemas['ExamAttemptOut'] }) {
                   <Stem text={item.question.stem} level={3} />
                   {item.feedback ? null : <Notice tone="info">{t('exam.noAnswer')}</Notice>}
                   {item.question.kind === 'choice' || item.question.kind === 'multi' || item.question.kind === 'boolean' ? <AnswerForm question={item.question} value={(item.feedback?.given ?? {}) as Answer} onChange={() => undefined} locked solution={item.solution} /> : null}
-                  {item.feedback ? <FeedbackDetails feedback={item.feedback} kind={item.question.kind} subjectId={paper.subject_id} /> : <p dir="auto">{item.solution.text || item.solution.items?.join('، ')} {item.explanation}</p>}
+                  {item.feedback ? <FeedbackDetails feedback={item.feedback} kind={item.question.kind} /> : <p dir="auto">{item.solution.text || item.solution.items?.join('، ')} {item.explanation}</p>}
                 </div>
               </details>
             </li>

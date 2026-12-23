@@ -78,7 +78,7 @@ function CardView({ card, onGrade }: { card: Card; onGrade: (grade: Grade, ms: n
             {text.trim() ? <div><h3 className="text-small text-muted">{t('study.yourAnswer')}</h3><p dir="auto" className="measure whitespace-pre-line">{text}</p></div> : null}
             <div><h3 className="sr-only">{t('study.solution')}</h3><Prose text={card.back} className="text-lead" /></div>
             {check.data?.missing.length ? <Notice tone="due">{t('study.missing')}: <span dir="auto">{check.data.missing.map((m) => m.text).join('، ')}</span></Notice> : null}
-            {card.kind === 'concept' ? <SourceLine source={card.sources[0]} subjectId={card.subject_id} /> : null}
+            {card.kind === 'concept' ? <SourceLine source={card.sources[0]} /> : null}
           </div>
         ) : <TextArea label={t('review.yourWords')} hint={t('review.yourWordsHint')} rows={3} maxLength={4000} value={text} onChange={(e) => setText(e.target.value)} />}
       </div>

@@ -112,7 +112,7 @@ function Explain({ session, send, busy }: StepProps) {
         <Visual spec={part.visual ?? null} />
         {first ? null : <Example text={part.example} open={order === 'detailed'} />}
         {part.mnemonic ? <p className="measure border-s-2 border-accent ps-4"><span className="block text-small text-muted">{t('study.mnemonic')}</span><strong dir="auto" className="font-title text-lead">{part.mnemonic}</strong></p> : null}
-        <SourceLine source={part.sources[0]} subjectId={session.subject_id} />
+        <SourceLine source={part.sources[0]} />
       </div>
       <Actions><Button className="max-sm:w-full" busy={busy} onClick={() => send('ready')}>{t('study.ready')}</Button>{again.button}</Actions>
     </>
@@ -199,7 +199,7 @@ function Feedback({ session, send, busy }: StepProps) {
         </Verdict>
         <details className="text-small"><summary className="tap inline-flex items-center text-muted">{t('exam.question', { current: session.part + 1, total: session.track.length })}</summary><div className="pt-2"><Stem text={question.stem} level={2} /></div></details>
         {question.kind === 'choice' || question.kind === 'multi' || question.kind === 'boolean' ? <AnswerForm question={question} value={f.given as Answer} onChange={() => undefined} locked solution={f.solution} /> : null}
-        <FeedbackDetails feedback={f} kind={question.kind} subjectId={session.subject_id} claiming={busy} onClaim={(claimed) => send('claim', { claimed })} />
+        <FeedbackDetails feedback={f} kind={question.kind} claiming={busy} onClaim={(claimed) => send('claim', { claimed })} />
         {session.can_park ? <Notice tone="info">{t('study.parkHint')}</Notice> : null}
         <ReportQuestion questionId={question.id} />
       </div>
@@ -225,7 +225,7 @@ function Repair({ session, send, busy }: StepProps) {
         {part.confused_with ? <section className="rounded-tile border border-line bg-surface px-5 py-4"><h2 className="text-small text-muted">{t('study.notThis')}</h2><p className="font-semibold"><bdi>{part.confused_with.title}</bdi></p><p dir="auto" className="measure">{part.confused_with.summary}</p></section> : null}
         <Visual spec={part.visual ?? null} />
         {part.mnemonic ? <p className="measure border-s-2 border-accent ps-4 font-title text-lead" dir="auto">{part.mnemonic}</p> : null}
-        <SourceLine source={part.sources[0]} subjectId={session.subject_id} />
+        <SourceLine source={part.sources[0]} />
       </div>
       <Actions>
         <Button className="max-sm:w-full" busy={busy} onClick={() => send('ready')}>{t('study.askNow')}</Button>

@@ -40,7 +40,7 @@ export function QuestionBank() {
             <div className="grid min-w-0 gap-1">
               <p dir="auto" className="whitespace-pre-line font-semibold">{q.stem}</p>
               {q.kind === 'boolean' ? <p className="text-small">{t(keyOf(q) === 'true' ? 'study.yes' : 'study.no')}</p> : <p dir="auto" className="text-small">{keyOf(q)}</p>}
-              <SourceLine source={q.sources[0]} subjectId={subject.id} />
+              <SourceLine source={q.sources[0]} />
               {q.review_note ? <p className="text-small text-warning-text"><bdi>{q.review_note}</bdi></p> : null}
             </div>
             <div className="flex items-start gap-2">

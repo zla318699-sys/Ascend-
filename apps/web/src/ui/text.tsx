@@ -33,7 +33,7 @@ export function Prose({ text, className }: { text: string; className?: string })
 export function PageTitle({ title, hint, action }: { title: ReactNode; hint?: ReactNode; action?: ReactNode }) {
   return (
     <header className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
-      <div className="min-w-0">
+      <div className="min-w-0 flex-1 basis-48">
         <h1 className="text-title">{title}</h1>
         {hint ? <p className="measure mt-1 text-muted">{hint}</p> : null}
       </div>

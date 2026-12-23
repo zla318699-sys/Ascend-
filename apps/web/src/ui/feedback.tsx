@@ -7,7 +7,7 @@ import { cx } from './cx';
 
 export type Tone = 'neutral' | 'info' | 'due' | 'success' | 'warning' | 'error';
 const soft: Record<Tone, string> = {
-  neutral: 'bg-sunken text-muted', info: 'bg-primary-soft text-on-primary-soft', due: 'bg-accent-soft text-on-accent-soft',
+  neutral: 'bg-secondary-soft text-on-secondary-soft', info: 'bg-primary-soft text-on-primary-soft', due: 'bg-accent-soft text-on-accent-soft',
   success: 'bg-success-soft text-success-text', warning: 'bg-warning-soft text-warning-text', error: 'bg-error-soft text-error-text',
 };
 const icons = { neutral: Info, info: Info, due: Info, success: CircleCheck, warning: TriangleAlert, error: CircleAlert } as const;
@@ -70,7 +70,7 @@ export function Meter({ value, label, tone = 'primary', className }: { value: nu
   const pct = Math.round(Math.min(1, Math.max(0, value)) * 100);
   const fill = { primary: 'bg-primary', accent: 'bg-accent', error: 'bg-error' }[tone];
   return (
-    <div role="meter" aria-label={label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} className={cx('h-1.5 overflow-hidden rounded-full bg-line', className)}>
+    <div role="meter" aria-label={label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} className={cx('h-1.5 overflow-hidden rounded-full bg-line-strong', className)}>
       <div className={cx('h-full rounded-full transition-[width] duration-(--motion-calm) ease-shift', fill)} style={{ width: `${pct}%` }} />
     </div>
   );

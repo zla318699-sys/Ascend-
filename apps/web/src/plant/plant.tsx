@@ -1,6 +1,7 @@
 import { memo, useId, useMemo, useState } from 'react';
 import { useTheme } from '@/ade/theme';
 import { useI18n } from '@/i18n';
+import { PlantStage } from './stage';
 import { layoutPlant, leafPath, MASTERED, RIM, stemPath, VESSELS, vesselPath, type Leaf, type PlantKind } from './geometry';
 
 /** `mastery` shapes the leaf. `shown` is the number to write, when it differs. */
@@ -93,7 +94,7 @@ export function PlantWindow({ subject, concepts, className, showList }: { subjec
   return (
     <figure className={className}>
       <div className="arch overflow-hidden bg-window transition-colors duration-(--motion-calm)">
-        <Plant concepts={concepts} label={label} unfurl={unfurl} className="block h-auto w-full" />
+        <PlantStage units={concepts}><Plant concepts={concepts} label={label} unfurl={unfurl} className="block h-auto w-full" /></PlantStage>
       </div>
       {showList && concepts.length > 0 ? (
         <figcaption>

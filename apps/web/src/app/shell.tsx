@@ -1,4 +1,4 @@
-import { BookOpen, CalendarDays, ClipboardCheck, Ellipsis, LibraryBig, RotateCcw, Settings, Sun, WifiOff, type LucideIcon } from 'lucide-react';
+import { BookOpen, CalendarDays, ChartNoAxesColumn, ClipboardCheck, Ellipsis, Landmark, LibraryBig, MessageCircleQuestionMark, RotateCcw, Settings, Sun, Users, WifiOff, type LucideIcon } from 'lucide-react';
 import { Suspense, useState } from 'react';
 import { NavLink, Outlet, ScrollRestoration, useLocation } from 'react-router';
 import { useI18n, type Key } from '@/i18n';
@@ -18,6 +18,10 @@ export const PLACES: Place[] = [
   { to: '/review', key: 'nav.review', icon: RotateCcw, tab: true, needs: 'learn' },
   { to: '/exams', key: 'nav.exams', icon: ClipboardCheck, needs: 'learn' },
   { to: '/plan', key: 'nav.plan', icon: CalendarDays, needs: 'learn' },
+  { to: '/ask', key: 'nav.ask', icon: MessageCircleQuestionMark, needs: 'learn' },
+  { to: '/insights', key: 'nav.insights', icon: ChartNoAxesColumn, needs: 'learn' },
+  { to: '/classes', key: 'nav.teach', icon: Users, needs: 'learn' },
+  { to: '/institute', key: 'nav.institute', icon: Landmark, needs: 'members.manage' },
 ];
 
 const usePlaces = () => {

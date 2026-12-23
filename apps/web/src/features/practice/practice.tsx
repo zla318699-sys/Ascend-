@@ -90,7 +90,7 @@ export function Practice() {
                   </header>
                   <Stem text={question.stem} level={2} />
                   {question.kind === 'choice' || question.kind === 'multi' || question.kind === 'boolean' ? <AnswerForm question={question} value={shown.feedback.given as Answer} onChange={() => undefined} locked solution={shown.feedback.solution} /> : null}
-                  <FeedbackDetails feedback={shown.feedback} kind={question.kind} claiming={claim.isPending} onClaim={(ids) => claim.mutate(ids)} {...(subjectId ? { subjectId } : {})} />
+                  <FeedbackDetails feedback={shown.feedback} kind={question.kind} claiming={claim.isPending} onClaim={(ids) => claim.mutate(ids)} />
                 </div>
                 <Actions><Button className="max-sm:w-full" onClick={onward}>{t('practice.next')}</Button><Button look="quiet" className="max-sm:w-full" onClick={finish}>{t('practice.finish')}</Button></Actions>
               </>

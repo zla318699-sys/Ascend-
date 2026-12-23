@@ -8,6 +8,7 @@ import { useI18n } from '@/i18n';
 import { Button, IconButton } from '@/ui/button';
 import { Dialog } from '@/ui/dialog';
 import { ErrorState, LoadingBlock, useToast } from '@/ui/feedback';
+import { InlineSelect } from '@/ui/field';
 
 type Slot = Schemas['AvailabilityWindow'];
 /** Saturday first in Arabic. The numbers are the server's: Monday is 0. */
@@ -49,7 +50,7 @@ function Editor({ initial, onClose }: { initial: Slot[]; onClose: () => void }) 
                   <label><span className="sr-only">{t('plan.from')}</span><input type="time" step={300} className={time} value={toTime(s.start_minute)} onChange={(e) => edit(s.id, { start_minute: toMinute(e.target.value) })} /></label>
                   <span aria-hidden>{t('plan.to')}</span>
                   <label><span className="sr-only">{t('plan.to')}</span><input type="time" step={300} className={time} value={toTime(s.end_minute)} onChange={(e) => edit(s.id, { end_minute: toMinute(e.target.value) })} /></label>
-                  <label><span className="sr-only">{t('plan.label')}</span><select className={time} value={s.kind} onChange={(e) => edit(s.id, { kind: e.target.value as Slot['kind'] })}><option value="free">{t('plan.free')}</option><option value="busy">{t('plan.busy')}</option></select></label>
+                  <InlineSelect label={t('plan.label')} value={s.kind} onChange={(e) => edit(s.id, { kind: e.target.value as Slot['kind'] })}><option value="free">{t('plan.free')}</option><option value="busy">{t('plan.busy')}</option></InlineSelect>
                   <IconButton label={t('plan.removeTime')} onClick={() => setSlots((list) => list.filter((x) => x.id !== s.id))}><X size={18} aria-hidden /></IconButton>
                 </div>
               ))}

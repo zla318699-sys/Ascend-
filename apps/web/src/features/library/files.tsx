@@ -35,7 +35,7 @@ function SearchBox({ subjectId }: { subjectId: string }) {
         <ol aria-live="polite" className="rule rounded-tile border border-line bg-surface px-5">
           {found.data?.hits.map((h) => (
             <li key={h.chunk_id}>
-              <Link to={`/library/${subjectId}/read/${h.document_id}?page=${h.page}`} className="grid gap-1 py-4 no-underline">
+              <Link to={`/read/${h.document_id}?page=${h.page}`} className="grid gap-1 py-4 no-underline">
                 <span className="flex flex-wrap justify-between gap-x-4 text-small text-muted"><bdi>{h.document_title}</bdi><span>{t('library.page', { page: number(h.page) })}، {t('library.foundBy')} {h.found_by.map((f) => by[f]).join(' و')}</span></span>
                 {h.heading ? <strong><bdi>{h.heading}</bdi></strong> : null}<span dir="auto" className="text-small">{h.snippet}</span>
               </Link>
@@ -102,7 +102,7 @@ function FileRow({ doc, manage }: { doc: Doc; manage: boolean }) {
       <div className="flex items-start gap-3">
         <Icon size={22} strokeWidth={1.75} aria-hidden className="mt-1 shrink-0 text-icon" />
         <div className="min-w-0 flex-1">
-          {doc.page_count > 0 ? <Link to={`/library/${doc.subject_id}/read/${doc.id}`} className="font-semibold no-underline hover:underline"><bdi>{doc.title}</bdi></Link> : <bdi className="font-semibold">{doc.title}</bdi>}
+          {doc.page_count > 0 ? <Link to={`/read/${doc.id}`} className="font-semibold no-underline hover:underline"><bdi>{doc.title}</bdi></Link> : <bdi className="font-semibold">{doc.title}</bdi>}
           <p className="text-small text-muted">{busy(doc) && doc.page_count > 0 ? t('library.progress', { done: number(doc.pages_done), total: number(doc.page_count) }) : facts}</p>
         </div>
         <Chip tone={tone[doc.status]}>{t(`library.status.${doc.status}`)}</Chip>

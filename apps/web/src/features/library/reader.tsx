@@ -29,7 +29,7 @@ function PageText({ documentId, page }: { documentId: string; page: number }) {
 
 /** One page at a time, as printed or as text. The address keeps the page, so a citation is a link. */
 export function Reader() {
-  const { subjectId = '', documentId = '' } = useParams();
+  const { documentId = '' } = useParams();
   const { t, number, dir } = useI18n();
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
@@ -60,7 +60,7 @@ export function Reader() {
     <div className="flex min-h-dvh flex-col">
       <OfflineBanner />
       <header data-chrome className="sticky top-0 z-20 grid grid-cols-[auto_1fr_auto] items-center gap-2 border-b border-line bg-glass px-3 py-1.5 backdrop-blur-xl sm:px-5">
-        <IconButton label={t('library.back')} onClick={() => void navigate(`/library/${subjectId}`)}><X size={24} aria-hidden /></IconButton>
+        <IconButton label={t('library.back')} onClick={() => void navigate(doc.data ? `/library/${doc.data.subject_id}` : '/library')}><X size={24} aria-hidden /></IconButton>
         <h1 className="truncate font-title text-lead"><bdi>{doc.data?.title}</bdi></h1>
         <div className="w-44 sm:w-52"><Segmented label={t('library.readerText')} hideLabel value={view} onChange={setView} options={[{ value: 'page', label: t('library.page', { page: number(page) }) }, { value: 'text', label: t('visual.asText') }]} /></div>
       </header>

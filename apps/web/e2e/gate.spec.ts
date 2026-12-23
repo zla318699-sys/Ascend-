@@ -8,7 +8,7 @@ test('a new learner registers, chooses a room, signs out and comes back to it', 
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'coffee-brown');
   await finishWelcome(page);
 
-  await page.goto('/settings');
+  await page.goto('/settings/account');
   await page.getByRole('button', { name: 'اخرج', exact: true }).click();
   await expect(page).toHaveURL(/signin/);
 
@@ -78,7 +78,7 @@ test('signing out removes what the device remembered', async ({ page, context })
   await register(page);
   await finishWelcome(page);
   await serviceWorkerReady(page);
-  await page.goto('/settings');
+  await page.goto('/settings/account');
   await page.getByRole('button', { name: 'اخرج', exact: true }).click();
   await expect(page).toHaveURL(/signin/);
   await context.setOffline(true);
