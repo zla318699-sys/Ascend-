@@ -5,7 +5,7 @@ import { test } from './pages';
 
 const ROOMS = ['snow-white', 'sage-whiskers', 'cream-fur', 'kitten-caramel', 'coffee-brown', 'ocean-granite'];
 const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'];
-const LEARNER = ['today', 'study', 'session', 'practice', 'library', 'lessons', 'patterns', 'map', 'bank', 'review', 'palace', 'exams', 'result', 'plan', 'ask', 'talk', 'insights', 'classes', 'settings', 'settings-study', 'settings-account', 'settings-data', 'missing'];
+const LEARNER = ['today', 'study', 'session', 'computer', 'practice', 'library', 'lessons', 'patterns', 'map', 'bank', 'review', 'palace', 'exams', 'result', 'plan', 'ask', 'talk', 'insights', 'classes', 'settings', 'settings-study', 'settings-account', 'settings-data', 'missing'];
 const TEACHER = ['teacher-classes', 'class', 'student', 'institute'];
 
 // React Flow's own attribution link is third-party chrome and must stay as it is.
@@ -46,4 +46,20 @@ test('the same pages in English, left to right', async ({ people }) => {
     expect(await problems(page, path, []), path).toEqual([]);
     await expect(page.locator('html')).toHaveAttribute('dir', 'ltr');
   }
+});
+
+test('writing a question and choosing a Drive folder, inside their dialogs', async ({ people }) => {
+  const { page } = people.learner;
+  await page.route('**/api/v1/integrations/google-drive**', (route) => route.fulfill({ json: route.request().url().includes('/folders') ? [{ id: 'a', name: 'ASCEND' }, { id: 'b', name: 'صور' }] : { configured: true, connected: true, expired: false, reading: false, folder: null } }));
+  const inDialog = async () => { const { violations } = await axe(page).include('dialog[open]').withTags(TAGS).analyze(); return violations.map((v) => `${v.id}: ${v.nodes.slice(0, 3).map((n) => n.target.join(' ')).join(' | ')}`); };
+  await open(page, people.learnerPages.bank!);
+  await page.getByRole('button', { name: 'اكتب سؤال' }).click();
+  for (const kind of ['choice', 'multi', 'boolean', 'cloze', 'numeric', 'short', 'order']) {
+    await page.getByLabel('نوع السؤال').selectOption(kind);
+    expect(await inDialog(), kind).toEqual([]);
+  }
+  await open(page, `${people.learnerPages.bank!.replace('/questions', '')}?drive=connected`);
+  await expect(page.getByRole('dialog').getByRole('button', { name: 'ASCEND' })).toBeVisible();
+  expect(await inDialog()).toEqual([]);
+  await page.unroute('**/api/v1/integrations/google-drive**');
 });

@@ -14,6 +14,9 @@ export async function peopled(browser: Browser, baseURL: string) {
     s = await learner.post<S>(`/study-sessions/${s.id}/actions`, { client_id: `p-${i}-${s.id}`.slice(0, 60), version: s.version, kind, ...(kind === 'answer' ? { answer: { text: 'مش عارف' }, confidence: 1, response_ms: 4000 } : {}) });
   }
   const open = await learner.post<S>(`/lessons/${lesson!.id}/sessions`);
+  const service = await learner.post<{ id: string }>('/starters/computer-services');
+  const [parts] = await learner.get<{ id: string }[]>(`/subjects/${service.id}/lessons`);
+  const computer = await learner.post<S>(`/lessons/${parts!.id}/sessions`);
   const day = new Date(Date.now() + 9 * 86_400_000).toISOString().slice(0, 10);
   await learner.post('/milestones', { subject_id: subject.id, title: 'امتحان الشبكات', day });
   await learner.post('/plan/rebuild');
@@ -35,7 +38,7 @@ export async function peopled(browser: Browser, baseURL: string) {
   return {
     learner, teacher, pupil,
     learnerPages: {
-      today: '/', study: '/study', session: `/study/session/${open.id}`, practice: `/practice?subject=${subject.id}`, library: '/library',
+      today: '/', study: '/study', session: `/study/session/${open.id}`, computer: `/study/session/${computer.id}`, practice: `/practice?subject=${subject.id}`, library: '/library',
       lessons: `/library/${subject.id}/lessons`, patterns: `/library/${subject.id}/exams`, map: `/library/${subject.id}/map`, bank: `/library/${subject.id}/questions`,
       review: '/review', palace: '/review/palace', exams: '/exams', result: `/exams/attempt/${paper.id}`, plan: '/plan', ask: '/ask', talk: `/ask/${talk.id}`, insights: '/insights',
       classes: '/classes', settings: '/settings', 'settings-study': '/settings/study', 'settings-account': '/settings/account', 'settings-data': '/settings/data', missing: '/nowhere',

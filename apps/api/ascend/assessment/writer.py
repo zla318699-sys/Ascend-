@@ -90,6 +90,7 @@ _AR = {
     "which_text": "أي وصف ينطبق على «{t}»؟",
     "fits": "هل ينطبق هذا الوصف على «{t}»؟\n«{s}»",
     "differ": "ما الفرق بين «{a}» و«{b}»؟",
+    "why": "لماذا؟ عن «{t}»:\n«{s}»",
     "order": "رتّب الخطوات من الأولى للأخيرة.",
     "belongs": "هذا الوصف خاص بـ «{t}».",
 }
@@ -103,6 +104,7 @@ _EN = {
     "which_text": "Which description fits “{t}”?",
     "fits": "Does this describe “{t}”?\n“{s}”",
     "differ": "What is the difference between “{a}” and “{b}”?",
+    "why": "Why? About “{t}”:\n“{s}”",
     "order": "Put the steps in order, first to last.",
     "belongs": "This describes “{t}”.",
 }
@@ -215,6 +217,7 @@ def write_questions(
 
     made += _fill(idea, own, sample, source)
     made += _numbers(idea, own, sample, source)
+    made += _why(idea, own, sample, source)
 
     terms = [o for o in near if not any(mentions(n, body) for n in o.names)][:3]
     if len(terms) >= 2 and not any(mentions(n, body) for n in idea.names):
@@ -321,6 +324,30 @@ def _numbers(idea: Idea, own: list[str], sample: str, source: Any) -> list[Quest
                 )
             )  # fmt: skip
     return made[:2]
+
+
+# A claim, a word that promises a reason, and the reason itself.
+_REASON = re.compile(
+    r"^(?P<claim>.{12,}?)[،,]?\s+(?:لأن(?:ه|ها|هم|هما)?|بسبب|نتيجة|because(?:\s+of)?)\s+(?P<reason>.{10,}?)\s*[.؟!]?$",
+    re.I,
+)
+
+
+def _why(idea: Idea, own: list[str], sample: str, source: Any) -> list[QuestionDraft]:
+    """Asks for the reason a sentence gives. The question holds the claim only; the reason is the answer."""
+    for sentence in own:
+        found = _REASON.match(sentence.strip())
+        if found is None:
+            continue
+        claim, reason = found["claim"].strip(" ،,"), found["reason"].strip(" ،,")
+        if len(set(keywords(claim))) < 2 or len(set(keywords(reason))) < 2:
+            continue
+        question = QuestionDraft(
+            idea.id, "short", _say(sample, "why", t=idea.title, s=claim),
+            {"points": [{"id": "1", "text": reason, "weight": 1}]}, [source(sentence)], 4, explanation=sentence,
+        )  # fmt: skip
+        return [question]
+    return []
 
 
 _STEP = re.compile(r"^\s*(?:(\d{1,2})\s*[-.)–]|(أولا|ثانيا|ثالثا|رابعا|خامسا|سادسا)ً?\s*[:،]?|الخطوة\s+\S+\s*:)\s*(.+)$")

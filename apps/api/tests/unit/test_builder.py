@@ -157,3 +157,57 @@ def test_english_material_gets_english_questions():
     idea = Idea(uuid.uuid4(), "foreign key", (), P.text.split(". ")[0] + ".", 4, "p1", 0.8, 0)
     made = write_questions(idea, [], [P], [], DOCUMENT, "DB")
     assert made and all(not any("\u0600" < c < "\u06ff" for c in q.stem) for q in made)
+
+
+# --- why ---------------------------------------------------------------------
+
+
+class Passage:
+    stable_id, page_from, page_to = "p1", 3, 3
+
+    def __init__(self, text):
+        self.text = text
+
+
+def why_questions(text, title="Hub"):
+    idea = Idea(uuid.uuid4(), title, (), text.split("\n")[0], 3, "p1")
+    return [
+        q
+        for q in write_questions(idea, [], [Passage(text)], [], DOCUMENT, "دليل")
+        if q.stem.startswith(("لماذا", "Why"))
+    ]
+
+
+def test_a_sentence_that_gives_a_reason_becomes_a_why_question():
+    said = "الجهاز أقل كفاءة من السويتش لأنه يرسل البيانات إلى جميع المنافذ في نفس الوقت."
+    (question,) = why_questions(f"Hub هو جهاز يربط أجهزة الشبكة المحلية ببعضها.\n{said}")
+    assert "Hub" in question.stem and "أقل كفاءة من السويتش" in question.stem
+    assert "جميع المنافذ" not in question.stem, "the reason must not be in the question"
+    assert question.answer["points"][0]["text"] == "يرسل البيانات إلى جميع المنافذ في نفس الوقت"
+    assert question.sources[0]["quote"] == said and question.sources[0]["page"] == 3
+    good = grade(question.as_dict(), {"text": "عشان بيبعت البيانات لكل المنافذ مرة واحدة"})
+    assert good.verdict in ("correct", "partial")
+    assert grade(question.as_dict(), {"text": "لأن سعره رخيص"}).verdict == "incorrect"
+
+
+def test_reasons_in_english_and_with_because_of():
+    (question,) = why_questions(
+        "A hub is a device that joins network cables.\nThe hub creates collisions because every port shares the same wire."
+    )
+    assert question.answer["points"][0]["text"] == "every port shares the same wire"
+    (question,) = why_questions(
+        "Hub هو جهاز يربط أجهزة الشبكة المحلية ببعضها.\nيبطؤ الأداء داخل الشبكة بسبب كثرة التصادمات بين الإطارات المرسلة."
+    )
+    assert question.answer["points"][0]["text"] == "كثرة التصادمات بين الإطارات المرسلة"
+
+
+@pytest.mark.parametrize(
+    "sentence",
+    [
+        "الجهاز يربط الشبكة لأن.",  # nothing after the word
+        "لأنه رخيص جدا يستخدمه كثير من الناس.",  # nothing before it
+        "هذا الجهاز قديم، ويوصل الأجهزة ببعضها في الشبكة.",  # no reason at all
+    ],
+)
+def test_without_a_claim_and_a_reason_nothing_is_asked(sentence):
+    assert why_questions(f"Hub هو جهاز يربط أجهزة الشبكة المحلية ببعضها.\n{sentence}") == []

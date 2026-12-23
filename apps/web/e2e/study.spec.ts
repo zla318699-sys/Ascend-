@@ -127,3 +127,27 @@ test('a slow connection does not bring back the step before', async ({ browser, 
   await page.waitForTimeout(2600);
   await expect(forgot).toBeVisible();
 });
+
+test('a fault is traced to its part inside the computer', async ({ browser, baseURL }) => {
+  const learner = await Person.create(browser, baseURL!);
+  const subject = await learner.post<{ id: string }>('/starters/computer-services');
+  const { page } = learner;
+  await page.goto(`/library/${subject.id}/lessons`);
+  await page.getByRole('button', { name: /ابدأ/ }).first().click();
+  const computer = page.getByRole('figure', { name: 'جوه الكمبيوتر' });
+  await expect(computer.getByText('الجهاز ميت خالص: لا نور ولا مروحة.')).toBeVisible();
+  // Pressing a part, in the drawing or by its name, tells what it does.
+  await computer.getByRole('button', { name: 'القرص' }).click();
+  await expect(computer.getByText('بيحفظ ويندوز وملفاتك حتى بعد القفل.')).toBeVisible();
+  const diagnose = computer.getByRole('radio', { name: 'شخّص' });
+  // Away from the bar at the bottom of a phone, which would take the press.
+  await diagnose.evaluate((node) => node.scrollIntoView({ block: 'center' }));
+  await diagnose.check({ force: true });
+  await expect(computer.getByText('الجهاز بيصفّر ومفيش صورة.')).toBeVisible();
+  await computer.getByRole('button', { name: 'القرص' }).click();
+  await expect(computer.getByText(/مش القرص/)).toBeVisible();
+  await computer.locator('svg text', { hasText: 'الرامات' }).click();
+  await expect(computer.getByText(/صح، الرامات/)).toBeVisible();
+  await computer.getByRole('button', { name: 'الخطوة اللي بعدها' }).click();
+  await expect(computer.getByText('الجهاز ميت خالص: لا نور ولا مروحة.')).toBeVisible();
+});

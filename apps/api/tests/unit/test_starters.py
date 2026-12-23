@@ -10,7 +10,7 @@ from ascend.core.arabic import ratio
 from ascend.learning.starters import files, question_of
 
 ALL = [(slug, p, i) for slug, f in files().items() for p in f.parts for i in p.q]
-SIMULATIONS = {"mac-learning", "vlan", "stp", "cpu-cycle", "sql-join"}
+SIMULATIONS = {"mac-learning", "vlan", "stp", "cpu-cycle", "sql-join", "inside-computer"}
 
 
 def stored(slug, item):

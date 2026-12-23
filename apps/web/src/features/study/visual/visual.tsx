@@ -10,6 +10,7 @@ const Simulations = {
   stp: lazy(() => import('./simulations').then((m) => ({ default: m.SpanningTree }))),
   'cpu-cycle': lazy(() => import('./simulations').then((m) => ({ default: m.CpuCycle }))),
   'sql-join': lazy(() => import('./simulations').then((m) => ({ default: m.SqlJoin }))),
+  'inside-computer': lazy(() => import('./inside-computer').then((m) => ({ default: m.InsideComputer }))),
 };
 
 interface Side { title: string; points: string[] }
