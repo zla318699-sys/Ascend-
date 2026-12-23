@@ -42,11 +42,14 @@ The defects below passed the type checker and the unit tests. A browser, a slow 
 | A phone-sized screen | Closing a question also closed the dialog around it | Each dialog answers only for itself |
 | Comparing the design file with the app | The exam clock was meant to speak at ten minutes and one, and did not | It does |
 | Running the start command after changing it | It stopped at once: it looked for the settings in the wrong folder | Fixed, and CI now starts and stops the app with one process and with two |
+| Sending thousands of odd requests to every address | An enormous page number, and a character that text copied from a PDF may carry and nobody can see, ended in a server error; a note or an exam answer with it was not saved | Everything a request carries has a limit, with a test over the whole API description. The character is left out where text enters the database |
 | Sending odd answers to the marking on purpose | A number of more than 308 digits, a key held down, stopped the marking with an error, and with it a whole exam | It is a wrong answer. A test sends odd answers to every kind of question |
 | Looking closely at a picture of Home | The plan said seven cards and the list below it six. Behind it was something worse: a card learned at eight in the evening opened at eight the next evening, while the plan asked for it at half past five, and the daily reminder did not count it | A review belongs to a day where the learner lives, the plan counts down as cards are done, and tests at five hours of the day and across a clock change |
 | Reading the directive again, line by line | Moving between pages, shared elements and moving rows were asked for and missing | Built, with a still version |
 | Writing the guide for Google Drive | Folders inside folders could not be opened, and there was no way to disconnect | Both work, and an ended consent is said |
 | Looking at the 3D computer's console | A ready-made label removed itself twice and threw an error | One label, placed by hand |
+
+The first run of odd requests found nothing, and that was wrong: the tool had deleted the data it was given. Counting how many requests had succeeded showed it. The second run found the two causes above.
 
 ## Choices that were turned down
 

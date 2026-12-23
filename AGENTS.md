@@ -16,6 +16,7 @@ For people and coding agents who change this repository. Read [README](README.md
 | Every table has a row-level policy or is named as an exception | `test_every_table_has_a_policy_or_is_named_here` |
 | No answer key leaves the server before the learner has tried | `keys_in(...)` in `tests/api` |
 | Every error code has words in Arabic and English | `src/i18n/*.test.ts` against `docs/api/error-codes.json` |
+| Everything a request can carry has a limit | `test_nothing_in_a_request_is_without_a_limit` |
 | The published API matches the code | CI: `export_openapi.py` and `git diff` |
 | Migrations match the models | CI: `alembic check` |
 | Tokens are generated, and every pair is readable in all twelve looks | `packages/ade` tests |
@@ -38,6 +39,8 @@ For people and coding agents who change this repository. Read [README](README.md
 One folder for each module in `apps/api/ascend`. A module may read another's models, and reacts to it through events in `core/events.py`. The interface mirrors it: one folder in `apps/web/src/features`.
 
 Long or heavy work is a job in `core/jobs.py`: it must be safe to run twice.
+
+"Today" is the learner's day. Use `local_now` and `day_bounds` in `core/clock.py`, not the date of the server. A review, a plan and a reminder belong to a day, not to an hour.
 
 ## Checks
 

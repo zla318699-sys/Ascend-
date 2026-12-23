@@ -22,7 +22,7 @@ What protects the people who use ASCEND, how each part is proven, and what was s
 | Guessing a compressed secret from its size | Answers that carry a token are never compressed | `test_long_answers_are_compressed_except_those_with_a_token` |
 | The answer key in the browser's tools | It leaves the server only after an attempt | `keys_in` checks in the study, practice and exam tests, and in the browser tests |
 | Someone hides what they did | Invitations, roles, grades, uploads, consents, exports, opened reports and deleted files leave a line in an audit trail. The app's own database role can add to it and cannot change it | `test_the_audit_trail_cannot_be_rewritten_by_the_application` |
-| A request with something else inside it | Every request is checked against a typed description. A wrong type or a text longer than its column is refused, a field nobody asked for is dropped, and what was typed is not repeated in the refusal | `test_a_field_nobody_asked_for_changes_nothing`, `test_validation_errors_never_echo_the_password` |
+| A request with something else inside it | Every request is checked against a typed description. A wrong type or a text longer than its column is refused, a field nobody asked for is dropped, and what was typed is not repeated in the refusal | `test_nothing_in_a_request_is_without_a_limit`, `test_a_field_nobody_asked_for_changes_nothing`, `test_validation_errors_never_echo_the_password` |
 | An answer meant to break the marking | One odd answer cannot stop an exam from being marked | `test_nothing_a_learner_can_send_breaks_the_marking` |
 | A person wants their data, or wants it gone | A full export behind the password, and a deletion that leaves no row and no file | `test_privacy.py` |
 | A lost or damaged backup | A drill restores and compares every row and file; a changed file is refused before anything is written | `test_backup.py` |
@@ -36,8 +36,9 @@ What protects the people who use ASCEND, how each part is proven, and what was s
 | Bandit 1.9 | The API | Nothing at medium or above |
 | pip-audit | 78 Python packages | One, accepted below |
 | npm audit | The web app's packages | None. `glob` was raised to 15.0.10 to get there |
+| Schemathesis 4.36, by hand | 105 addresses, as an institute's owner and as a learner, with their real identifiers: 11,988 odd requests | A run before it found two causes of a server error, an enormous number and an empty character in a text. Both are fixed, and this run found none. 92 addresses accepted at least one request; the other 13 need Google's or n8n's key, the password, or a question whose key is right |
 
-All five run in CI on every push (job `security`).
+The first five run in CI on every push (job `security`).
 
 ## Supply chain
 

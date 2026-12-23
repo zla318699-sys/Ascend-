@@ -153,8 +153,8 @@ Which tools were really called while ASCEND was built, for what, and with what r
 | | |
 |---|---|
 | Agent | QA, Performance and Security Engineer, Code Reviewer |
-| MCP server | Context7: Rolldown |
-| Repository reference | Playwright, axe-core 4.14.1, Lighthouse 13.9.1, Gitleaks 8.30, Semgrep, Bandit 1.9.4, pip-audit 2.10.1, npm audit, Docker |
+| MCP server | Context7: Rolldown, Schemathesis, Psycopg |
+| Repository reference | Schemathesis 4.36.5 (MIT, run with `uvx`, not a dependency), Playwright, axe-core 4.14.1, Lighthouse 13.9.1, Gitleaks 8.30, Semgrep, Bandit 1.9.4, pip-audit 2.10.1, npm audit, Docker |
 | Invocation | The commands in [testing](docs/reports/testing.md), [security](docs/reports/security.md) and [performance](docs/reports/performance.md) |
 | In and out | The whole app in; the defects those reports list, each fixed or written down, out |
 | Result | VERIFIED |
