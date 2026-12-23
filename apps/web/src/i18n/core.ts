@@ -35,7 +35,9 @@ const startOfDay = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDat
 export function makeFormatter(locale: Locale, digits: Digits): Formatter {
   const tag = tagFor(locale, digits);
   const number = (value: number, options?: Intl.NumberFormatOptions) => new Intl.NumberFormat(tag, options).format(value);
-  const unit = (value: number, name: 'hour' | 'minute') => new Intl.NumberFormat(tag, { style: 'unit', unit: name, unitDisplay: 'long' }).format(value);
+  // The browser writes the formal words. The app speaks as its reader does.
+  const spoken = (text: string) => (locale === 'ar' ? text.replace('ساعتان', 'ساعتين').replace('دقيقتان', 'دقيقتين').replace('دقائق', 'دقايق') : text);
+  const unit = (value: number, name: 'hour' | 'minute') => spoken(new Intl.NumberFormat(tag, { style: 'unit', unit: name, unitDisplay: 'long' }).format(value));
   return {
     locale, dir: locale === 'ar' ? 'rtl' : 'ltr', tag, number,
     percent: (ratio) => number(ratio, { style: 'percent', maximumFractionDigits: 0 }),

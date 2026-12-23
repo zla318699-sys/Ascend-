@@ -44,3 +44,14 @@ describe('translations', () => {
     }
   });
 });
+
+describe('durations', () => {
+  it('speak like the rest of the app, not like a news bulletin', () => {
+    const ar = makeFormatter('ar', 'arab');
+    expect(ar.minutes(1)).toBe('دقيقة');
+    expect(ar.minutes(2)).toBe('دقيقتين');
+    expect(ar.minutes(5)).toBe('٥ دقايق');
+    expect(ar.minutes(134)).toBe('ساعتين و١٤ دقيقة');
+    expect(makeFormatter('en', 'latn').minutes(134)).toBe('2 hours 14 minutes');
+  });
+});
