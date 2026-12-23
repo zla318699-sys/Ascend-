@@ -56,7 +56,8 @@ class Guard:
                 out["Referrer-Policy"] = "same-origin"
                 out["Permissions-Policy"] = "camera=(), microphone=(), geolocation=(), payment=()"
                 out["Cross-Origin-Opener-Policy"] = "same-origin"
-                out["Content-Security-Policy"] = getattr(scope["app"].state, "csp", CSP)
+                # The page brings its own, with the hash of the script inside it.
+                out.setdefault("Content-Security-Policy", CSP)
                 if settings.cookie_secure:
                     out["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains"
                 if path.startswith("/api/") and "cache-control" not in out:

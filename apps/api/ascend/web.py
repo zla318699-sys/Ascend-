@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import mimetypes
 import re
+from functools import lru_cache
 from pathlib import Path
 
 from fastapi import FastAPI, Request
@@ -35,11 +36,17 @@ def accepted(header: str) -> set[str]:
     return names
 
 
+@lru_cache(maxsize=2)
+def _permission(page: Path, _version: int) -> str:
+    """The policy for this very page. A new build brings another script, and with it another hash."""
+    return policy(_INLINE.findall(page.read_text("utf-8")))
+
+
 def mount(app: FastAPI, dist: Path) -> None:
     root = dist.resolve()
     if not (root / "index.html").is_file():
         return
-    app.state.csp = policy(_INLINE.findall((root / "index.html").read_text("utf-8")))
+    page = root / "index.html"
 
     @app.get("/{path:path}", include_in_schema=False)
     def web(path: str, request: Request) -> Response:
@@ -49,12 +56,14 @@ def mount(app: FastAPI, dist: Path) -> None:
         if not target.is_relative_to(root) or not target.is_file():
             if path.startswith("assets/") or "." in path.rsplit("/", 1)[-1]:
                 raise HTTPException(404, "Not Found")
-            target = root / "index.html"  # client-side route
+            target = page  # client-side route
         hashed = target.is_relative_to(root / "assets")
         cache = "public, max-age=31536000, immutable" if hashed else "public, max-age=3600"
         if target.name in _NO_CACHE:
             cache = "no-cache"
         headers = {"Cache-Control": cache, "Vary": "Accept-Encoding"}
+        if target == page:
+            headers["Content-Security-Policy"] = _permission(page, page.stat().st_mtime_ns)
         sent, wanted = target, accepted(request.headers.get("accept-encoding", ""))
         for name, suffix in _COPIES:
             copy = target.with_name(target.name + suffix)

@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router';
+import { Link, useNavigate, useViewTransitionState } from 'react-router';
+import { useLook } from '@/ade/theme';
 import { api } from '@/api/client';
 import { keys, useSubjects } from '@/api/queries';
 import type { Schemas } from '@/api/types';
@@ -57,6 +58,20 @@ export function Starters() {
   );
 }
 
+function SubjectCard({ subject: s }: { subject: Subject }) {
+  const { t } = useI18n();
+  const { still } = useLook();
+  const to = `/library/${s.id}${s.origin === 'starter' ? '/lessons' : ''}`;
+  // True only while this very card is on its way to its page, or back from it.
+  const moving = useViewTransitionState(to);
+  return (
+    <Link to={to} viewTransition={!still} className="group flex h-full items-start justify-between gap-4 rounded-tile border border-line bg-surface px-5 py-5 no-underline transition-colors duration-(--motion-quick) hover:border-line-strong hover:bg-raised">
+      <div className="grid min-w-0 gap-1"><h2 className="text-heading"><bdi className={moving ? 'names-subject' : undefined}>{s.title}</bdi></h2><p className="text-small text-muted">{s.origin === 'starter' ? '' : `${t('library.files', { count: s.documents })}، `}{t('study.concepts', { count: s.concepts })}</p></div>
+      {s.origin === 'starter' ? <Chip>{t('library.starterTag')}</Chip> : null}
+    </Link>
+  );
+}
+
 export function Library() {
   const { t } = useI18n();
   const { permissions } = useAccount();
@@ -69,12 +84,7 @@ export function Library() {
       {subjects.isPending ? <LoadingBlock lines={4} /> : subjects.isError ? <ErrorState error={subjects.error} onRetry={() => void subjects.refetch()} /> : subjects.data.length === 0 ? <EmptyState title={t('library.empty')} hint={t('library.emptyHint')} /> : (
         <ul className="grid gap-3 sm:grid-cols-2">
           {subjects.data.map((s) => (
-            <li key={s.id}>
-              <Link to={`/library/${s.id}${s.origin === 'starter' ? '/lessons' : ''}`} className="group flex h-full items-start justify-between gap-4 rounded-tile border border-line bg-surface px-5 py-5 no-underline transition-colors duration-(--motion-quick) hover:border-line-strong hover:bg-raised">
-                <div className="grid min-w-0 gap-1"><h2 className="text-heading"><bdi>{s.title}</bdi></h2><p className="text-small text-muted">{s.origin === 'starter' ? '' : `${t('library.files', { count: s.documents })}، `}{t('study.concepts', { count: s.concepts })}</p></div>
-                {s.origin === 'starter' ? <Chip>{t('library.starterTag')}</Chip> : null}
-              </Link>
-            </li>
+            <li key={s.id}><SubjectCard subject={s} /></li>
           ))}
         </ul>
       )}

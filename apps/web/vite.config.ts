@@ -7,23 +7,16 @@ import react from '@vitejs/plugin-react';
 import { defineConfig, minify, type Plugin } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
 
-/**
- * Asks early for what the first screen needs and would otherwise find late: the title's font, and the home
- * page's own script. The text font follows by itself, after the code.
- */
-const preload = (fonts: string[], scripts: string[]): Plugin => ({
-  name: 'ascend-preload',
+/** Asks early for the title's font. The text font follows by itself, after the code. */
+const preloadFonts = (names: string[]): Plugin => ({
+  name: 'ascend-preload-fonts',
   apply: 'build',
   transformIndexHtml: {
     order: 'post',
-    handler: (_html, { bundle }) => {
-      const files = Object.keys(bundle ?? {});
-      const link = (file: string, attrs: Record<string, string>) => ({ tag: 'link', attrs: { ...attrs, href: `/${file}`, crossorigin: '' }, injectTo: 'head' as const });
-      return [
-        ...files.filter((f) => f.endsWith('.woff2') && fonts.some((name) => f.includes(name))).map((f) => link(f, { rel: 'preload', as: 'font', type: 'font/woff2' })),
-        ...files.filter((f) => scripts.some((name) => new RegExp(`/${name}-[\\w-]{8}\\.js$`).test(f))).map((f) => link(f, { rel: 'modulepreload' })),
-      ];
-    },
+    handler: (_html, { bundle }) =>
+      Object.keys(bundle ?? {})
+        .filter((file) => file.endsWith('.woff2') && names.some((name) => file.includes(name)))
+        .map((file) => ({ tag: 'link', attrs: { rel: 'preload', href: `/${file}`, as: 'font', type: 'font/woff2', crossorigin: '' }, injectTo: 'head' as const })),
   },
 });
 
@@ -34,10 +27,11 @@ const preload = (fonts: string[], scripts: string[]): Plugin => ({
 const inlineBoot = (): Plugin => ({
   name: 'ascend-inline-boot',
   transformIndexHtml: {
-    order: 'pre',
-    async handler(html) {
+    order: 'post',
+    async handler(html, { bundle }) {
       const file = fileURLToPath(new URL('./src/boot.js', import.meta.url));
-      const { code } = await minify(file, readFileSync(file, 'utf8'), { mangle: true, compress: true });
+      const home = Object.keys(bundle ?? {}).find((name) => /\/home-[\w-]{8}\.js$/.test(name));
+      const { code } = await minify(file, readFileSync(file, 'utf8').replace('__HOME__', home ? `/${home}` : ''), { mangle: true, compress: true });
       return html.replace('<!-- boot -->', () => `<script>${code.trim()}</script>`);
     },
   },
@@ -93,7 +87,7 @@ export default defineConfig({
     tailwindcss(),
     inlineBoot(),
     pdfAssets(),
-    preload(['el-messiri-arabic-600'], ['home']),
+    preloadFonts(['el-messiri-arabic-600']),
     VitePWA({
       strategies: 'injectManifest',
       srcDir: 'src',
@@ -103,7 +97,7 @@ export default defineConfig({
       injectManifest: {
         // 3D, PDF and chart code is fetched when first used, then kept.
         globPatterns: ['**/*.{html,css,js,svg,woff2}', 'icons/icon-192.png'],
-        globIgnores: ['pdfjs/**', '**/{scene,pdf,charts,graph}-*.js', '**/*latin-ext*', '**/*vietnamese*', '**/*cyrillic*'],
+        globIgnores: ['pdfjs/**', '**/{scene,inside-model,pdf,charts,graph}-*.js', '**/*latin-ext*', '**/*vietnamese*', '**/*cyrillic*'],
         maximumFileSizeToCacheInBytes: 700_000,
       },
       manifest: {
@@ -143,6 +137,8 @@ export default defineConfig({
     chunkSizeWarningLimit: 900,
     rolldownOptions: {
       output: {
+        // Three.js is shared by the plant and the computer. Its file gets a name that says so, and stays out of the offline copy.
+        chunkFileNames: (chunk) => (chunk.moduleIds.some((id) => /node_modules[\\/]three[\\/]/.test(id)) ? 'assets/scene-three-[hash].js' : 'assets/[name]-[hash].js'),
         codeSplitting: {
           // Only what every screen needs is grouped by hand: over HTTP/1.1 twenty small files wait for each
           // other. Three.js, Recharts, React Flow and PDF.js are left to Rolldown, which gives each page exactly
@@ -150,8 +146,10 @@ export default defineConfig({
           // each other, which broke the concept map. `npm run budget` now fails on both.
           groups: [
             { name: 'react', test: /node_modules[\\/](react|react-dom|scheduler|react-router|@tanstack|use-sync-external-store)[\\/]/, priority: 10 },
-            { name: 'core', test: /(src[\\/](ade|api|app|i18n|ui|features[\\/]auth)[\\/](?!en\.ts)|lucide-react)/, priority: 5 },
+            { name: 'core', test: /src[\\/](ade|api|app|i18n|ui|features[\\/]auth)[\\/](?!en\.ts)/, priority: 5 },
             { name: 'home', test: /src[\\/](plant[\\/](?!scene\.tsx)|features[\\/](today|advice|progress)[\\/])/, priority: 4 },
+            // The icons that only other pages use: one small file instead of a file for each.
+            { name: 'icons', test: /lucide-react/, priority: 1 },
           ],
         },
       },

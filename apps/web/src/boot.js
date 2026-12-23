@@ -19,6 +19,11 @@
       early[url].catch(function () { /* the app asks again and explains */ });
     };
     ask('/auth/me');
-    if (location.pathname === '/' && localStorage.getItem('ascend.here')) ask('/home');
+    if (location.pathname === '/' && localStorage.getItem('ascend.here')) {
+      ask('/home');
+      // The home page's own code, by the name it got in this build. Nobody else needs it this early.
+      var code = '__HOME__';
+      if (code) document.head.append(Object.assign(document.createElement('link'), { rel: 'modulepreload', href: code }));
+    }
   } catch { /* the app asks by itself */ }
 })();

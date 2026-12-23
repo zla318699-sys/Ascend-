@@ -46,7 +46,9 @@ function Map2D({ graph, levels, chosen, onChoose }: GraphProps) {
     const at = spots.get(n.id)!;
     const level = levels.get(n.id) ?? 'new';
     const say = t(`insights.level.${level}`);
-    return { id: n.id, type: 'concept', position: down ? { x: at.row * 190 * (rtl ? -1 : 1), y: at.level * 112 } : { x: at.level * 236 * (rtl ? -1 : 1), y: at.row * 104 }, data: { title: n.title, level, say, chosen: n.id === chosen, rtl, down }, ariaLabel: `${n.title}، ${say}` };
+    return { id: n.id, type: 'concept', position: down ? { x: at.row * 190 * (rtl ? -1 : 1), y: at.level * 112 } : { x: at.level * 236 * (rtl ? -1 : 1), y: at.row * 104 }, data: { title: n.title, level, say, chosen: n.id === chosen, rtl, down }, ariaLabel: `${n.title}، ${say}`,
+      // The map draws itself in the order things are learned: what comes first appears first.
+      className: 'appear', style: { animationDelay: `${at.level * 70}ms` } };
   }), [graph, spots, levels, chosen, t, rtl, down]);
   const edges = useMemo<Edge[]>(() => graph.links.map((l) => {
     const near = chosen === null || l.from_id === chosen || l.to_id === chosen;

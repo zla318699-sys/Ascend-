@@ -1,7 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
-import { api } from '@/api/client';
-import { keys, useStartLesson } from '@/api/queries';
+import { homeQuery, useStartLesson } from '@/api/queries';
 import type { Schemas } from '@/api/types';
 import { useAccount } from '@/app/guard';
 import { AdviceAction, AdviceList, adviceText, practiceLink } from '@/features/advice/advice';
@@ -50,10 +49,13 @@ function BlockAction({ block, next }: { block: Block; next: boolean }) {
   return <LinkButton look={look} to={block.kind === 'review' ? '/review' : practiceLink(block.subject_id)}>{t('plan.openBlock')}</LinkButton>;
 }
 
+/** Someone who studies past midnight has not started a new morning yet. */
+const isMorning = (hour: number) => hour >= 4 && hour < 12;
+
 export function Today() {
   const { t, minutes, relativeDay } = useI18n();
   const me = useAccount();
-  const home = useQuery({ queryKey: keys.home, queryFn: () => api.get<Home>('/home') });
+  const home = useQuery(homeQuery);
   const name = me.user.display_name.split(' ')[0] ?? '';
   const data = home.data;
   const load = (data?.blocks ?? []).filter((b) => b.status === 'planned').reduce((sum, b) => sum + b.minutes, 0);
@@ -63,7 +65,7 @@ export function Today() {
     <div className="grid gap-8">
       <header className="flex items-start justify-between gap-4">
         <div>
-          <h1 className="text-title">{t(new Date().getHours() < 12 ? 'today.morning' : 'today.evening', { name })}</h1>
+          <h1 className="text-title">{t(isMorning(new Date().getHours()) ? 'today.morning' : 'today.evening', { name })}</h1>
           {data ? <p className="text-muted">{load > 0 ? t('home.minutesToday', { time: minutes(load) }) : t('home.freeToday')}{data.next_exam ? `، ${t('plan.daysLeft', { title: data.next_exam.title, when: relativeDay(`${data.next_exam.day}T12:00`) })}` : ''}</p> : null}
         </div>
         <NoticeBell />

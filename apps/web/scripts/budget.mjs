@@ -24,7 +24,7 @@ const entry = [...html.matchAll(/(?:src|href)="\/assets\/([^"]+\.js)"/g)].map((m
 const css = [...html.matchAll(/href="\/assets\/([^"]+\.css)"/g)].map((m) => m[1]);
 // Which file carries the page. Signing in is part of the core, so it adds nothing.
 const PAGES = { 'sign-in': { limit: 180, file: null }, today: { limit: 180, file: 'home' }, session: { limit: 200, file: 'session' } };
-const HEAVY = /^(scene|charts|graph|pdf|simulations)-/;
+const HEAVY = /^(scene|inside|charts|graph|pdf|simulations)-/;
 let failed = false;
 for (const [page, { limit, file }] of Object.entries(PAGES)) {
   const own = file ? find(file) : null;

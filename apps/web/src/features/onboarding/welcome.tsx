@@ -47,6 +47,8 @@ export function Welcome() {
   return (
     <main className="mx-auto grid min-h-dvh w-full max-w-2xl content-start gap-6 px-5 pt-8 pb-10 sm:content-center">
       <div aria-hidden className="flex gap-1.5">{[1, 2, 3].map((i) => <span key={i} className={cx('h-1 flex-1 rounded-full transition-colors duration-(--motion-calm)', i <= step ? 'bg-primary' : 'bg-line-strong')} />)}</div>
+      {/* Each step arrives as a whole; the bar above it only fills. */}
+      <div key={step} className={cx('grid gap-6', step > 1 && 'arrive')}>
       <header className="grid gap-1">
         <p className="sr-only">{t('onboarding.step', { current: step, total: 3 })}</p>
         <h1 ref={heading} tabIndex={-1} className="text-title outline-none">{titles[step - 1]}</h1>
@@ -85,6 +87,7 @@ export function Welcome() {
           <TextField label={t('onboarding.subjectName')} optional value={subject} onChange={(e) => setSubject(e.target.value)} maxLength={120} dir="auto" />
         </>
       ) : null}
+      </div>
       {finish.isError ? <ErrorState error={finish.error} /> : null}
       <div className="flex flex-wrap gap-2">
         {step < 3 ? <Button onClick={() => { if (step === 2) change({ weekly_goal_minutes: goal }); setStep(step + 1); }}>{t('onboarding.continue')}</Button> : <Button busy={finish.isPending} disabled={!subject.trim() && picked.length === 0} onClick={() => finish.mutate(true)}>{t('onboarding.start')}</Button>}

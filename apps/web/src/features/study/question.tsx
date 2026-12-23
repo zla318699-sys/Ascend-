@@ -6,6 +6,7 @@ import { IconButton } from '@/ui/button';
 import { Segmented } from '@/ui/choice';
 import { cx } from '@/ui/cx';
 import { TextArea, TextField } from '@/ui/field';
+import { useSlide } from '@/ui/use-slide';
 
 export type Question = Schemas['QuestionOut'];
 export type Answer = Schemas['AnswerIn'];
@@ -57,6 +58,34 @@ function Option({ type, name, checked, onChange, label, state, locked }: { type:
 
 interface FormProps { question: Question; value: Answer; onChange: (answer: Answer) => void; locked?: boolean; solution?: Solution | undefined }
 
+/** Put in order with two buttons a row. The rows slide, so it stays clear which one moved. */
+function Ordered({ options, value, locked, onChange }: { options: Question['options']; value: string[] | null | undefined; locked: boolean; onChange: (order: string[]) => void }) {
+  const { t } = useI18n();
+  const order = value?.length ? value : options.map((o) => o.id);
+  const list = useSlide<HTMLOListElement>(order.join());
+  const text = new Map(options.map((o) => [o.id, o.text]));
+  const move = (i: number, by: number) => {
+    const next = [...order];
+    [next[i], next[i + by]] = [next[i + by]!, next[i]!];
+    onChange(next);
+  };
+  return (
+    <div className="grid gap-2"><p className="text-small text-muted">{t('study.orderHint')}</p>
+      <ol ref={list} className="grid gap-2">
+        {order.map((id, i) => (
+          <li key={id} data-row={id} className="flex min-h-14 items-center gap-2 rounded-control border border-line-strong bg-surface ps-4 pe-1.5">
+            <span className="min-w-0 flex-1 py-2"><bdi>{text.get(id)}</bdi></span>
+            {locked ? null : <>
+              <IconButton label={t('study.up', { item: text.get(id) })} disabled={i === 0} onClick={() => move(i, -1)}><ArrowUp size={20} aria-hidden /></IconButton>
+              <IconButton label={t('study.down', { item: text.get(id) })} disabled={i === order.length - 1} onClick={() => move(i, 1)}><ArrowDown size={20} aria-hidden /></IconButton>
+            </>}
+          </li>
+        ))}
+      </ol>
+    </div>
+  );
+}
+
 /** One answer control for lessons, practice and exams. After marking it shows the key in place. */
 export function AnswerForm({ question, value, onChange, locked = false, solution }: FormProps) {
   const { t } = useI18n();
@@ -83,30 +112,7 @@ export function AnswerForm({ question, value, onChange, locked = false, solution
           {[true, false].map((v) => <Option key={String(v)} type="radio" name={name} checked={value.value === v} locked={locked} onChange={() => onChange({ value: v })} label={t(v ? 'study.yes' : 'study.no')} state={!solution ? undefined : solution.value === v ? 'right' : value.value === v ? 'wrong' : undefined} />)}
         </fieldset>
       );
-    case 'order': {
-      const order = value.order?.length ? value.order : question.options.map((o) => o.id);
-      const text = new Map(question.options.map((o) => [o.id, o.text]));
-      const move = (i: number, by: number) => {
-        const next = [...order];
-        [next[i], next[i + by]] = [next[i + by]!, next[i]!];
-        onChange({ order: next });
-      };
-      return (
-        <div className="grid gap-2"><p className="text-small text-muted">{t('study.orderHint')}</p>
-          <ol className="grid gap-2">
-            {order.map((id, i) => (
-              <li key={id} className="flex min-h-14 items-center gap-2 rounded-control border border-line-strong bg-surface ps-4 pe-1.5">
-                <span className="min-w-0 flex-1 py-2"><bdi>{text.get(id)}</bdi></span>
-                {locked ? null : <>
-                  <IconButton label={t('study.up', { item: text.get(id) })} disabled={i === 0} onClick={() => move(i, -1)}><ArrowUp size={20} aria-hidden /></IconButton>
-                  <IconButton label={t('study.down', { item: text.get(id) })} disabled={i === order.length - 1} onClick={() => move(i, 1)}><ArrowDown size={20} aria-hidden /></IconButton>
-                </>}
-              </li>
-            ))}
-          </ol>
-        </div>
-      );
-    }
+    case 'order': return <Ordered options={question.options} value={value.order} locked={locked} onChange={(order) => onChange({ order })} />;
     case 'numeric':
       return <TextField label={t('study.numberAnswer')} inputMode="decimal" autoComplete="off" dir="ltr" className="max-w-52 text-lead" maxLength={40} readOnly={locked} value={value.text ?? ''} onChange={(e) => onChange({ text: e.target.value })} />;
     case 'cloze':

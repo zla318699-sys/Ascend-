@@ -18,6 +18,7 @@ export const keys = {
   notices: ['notices'] as const,
 };
 
+export const homeQuery = queryOptions({ queryKey: keys.home, queryFn: () => api.get<Schemas['HomeOut']>('/home') });
 export const subjectsQuery = queryOptions({ queryKey: keys.subjects, queryFn: () => api.get<Schemas['SubjectOut'][]>('/subjects') });
 export const useSubjects = () => useQuery(subjectsQuery);
 export const useLessons = (subjectId: string) => useQuery({ queryKey: keys.lessons(subjectId), queryFn: () => api.get<Schemas['LessonOut'][]>(`/subjects/${subjectId}/lessons`) });

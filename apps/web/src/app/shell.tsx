@@ -70,6 +70,12 @@ export function OfflineBanner() {
   return online ? null : <p role="status" className="flex items-center justify-center gap-2 bg-warning-soft px-4 py-2 text-small text-warning-text"><WifiOff size={18} aria-hidden />{t('common.offline')}</p>;
 }
 
+/** A new section arrives with one short movement. The first page of a visit is simply there, and moving inside a section keeps it still. */
+function Page() {
+  const { pathname, key } = useLocation();
+  return <div key={pathname.split('/')[1]} className={key === 'default' ? undefined : 'arrive'}><Suspense fallback={<LoadingBlock />}><Outlet /></Suspense></div>;
+}
+
 export function Shell() {
   const { t } = useI18n();
   const places = usePlaces();
@@ -80,7 +86,7 @@ export function Shell() {
       <div className="flex min-w-0 flex-1 flex-col">
         <OfflineBanner />
         <main id="main" tabIndex={-1} className="mx-auto w-full max-w-6xl flex-1 px-5 pt-6 pb-28 outline-none sm:px-8 lg:px-12 lg:pt-10 lg:pb-16">
-          <Suspense fallback={<LoadingBlock />}><Outlet /></Suspense>
+          <Page />
         </main>
       </div>
       <TabBar places={places} />

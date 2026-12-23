@@ -81,3 +81,8 @@ def test_the_page_may_run_its_own_inline_script_and_no_other(tmp_path):
     assert "unsafe" not in policy.split("script-src")[1].split(";")[0]
     assert policy.count("sha256-") == 1
     assert "sha256-" not in CSP
+    # A new build while the server runs brings another script. Its page must not arrive with the old permission.
+    (dist / "index.html").write_text("<script>document.title='new'</script>")
+    fresh = base64.b64encode(hashlib.sha256(b"document.title='new'").digest()).decode()
+    renewed = TestClient(app).get("/").headers["content-security-policy"]
+    assert f"'sha256-{fresh}'" in renewed and expected not in renewed

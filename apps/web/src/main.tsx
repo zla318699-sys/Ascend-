@@ -11,13 +11,26 @@ import '@fontsource/vazirmatn/latin-600.css';
 import '@fontsource/ibm-plex-mono/latin-400.css';
 import './styles/app.css';
 import './app/install';
-import { Providers } from './app/providers';
+import { newClient, Providers } from './app/providers';
 import { router } from './app/router';
 import { savedLocale } from './ade/theme';
+import { homeQuery } from './api/queries';
+import { meQuery } from './api/session';
 import { loadLocale } from './i18n';
 
+const client = newClient();
 const start = () => createRoot(document.getElementById('root')!).render(
-  <StrictMode><Providers><RouterProvider router={router} /></Providers></StrictMode>,
+  <StrictMode><Providers client={client}><RouterProvider router={router} /></Providers></StrictMode>,
 );
+
+/** The page's own code. */
+const routed = new Promise<void>((done) => {
+  if (router.state.initialized) { done(); return; }
+  const stop = router.subscribe((state) => { if (state.initialized) { stop(); done(); } });
+});
+// boot.js asked who is here before this file arrived, so the answer is usually waiting. The page is then drawn once,
+// complete, instead of a waiting screen first and the page after it. When the answer is slow the waiting screen shows.
+const known = Promise.all([routed, client.prefetchQuery(meQuery).then(() => (window.location.pathname === '/' && client.getQueryData(meQuery.queryKey) ? client.prefetchQuery(homeQuery) : undefined))]);
+const soon = new Promise<void>((done) => setTimeout(done, 200));
 // Arabic is already here. A reader of English waits for the words instead of seeing the other language first.
-void loadLocale(savedLocale()).then(start, start);
+void loadLocale(savedLocale()).then(() => Promise.race([known, soon])).then(start, start);

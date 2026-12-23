@@ -14,7 +14,7 @@ import { cx } from '@/ui/cx';
 import { Dialog } from '@/ui/dialog';
 import { ErrorState, LoadingBlock, useToast } from '@/ui/feedback';
 import { Pieces } from '@/ui/progress';
-import { secondsLeft, type Anchor } from './countdown';
+import { secondsLeft, spokenMinutes, type Anchor } from './countdown';
 import { Result } from './result';
 
 type Paper = Schemas['ExamAttemptOut'];
@@ -37,7 +37,7 @@ function useCountdown(paper: Paper, onEnd: () => void): number {
 }
 
 function Running({ paper }: { paper: Paper }) {
-  const { t, clock, number } = useI18n();
+  const { t, clock, number, minutes } = useI18n();
   const client = useQueryClient();
   const navigate = useNavigate();
   const toast = useToast();
@@ -79,6 +79,8 @@ function Running({ paper }: { paper: Paper }) {
   }, [flush]);
   const end = useCallback(() => { void flush().then(() => client.invalidateQueries({ queryKey: ['paper', paper.id] })); toast(t('exam.closed'), 'info'); }, [flush, client, paper.id, toast, t]);
   const left = useCountdown(paper, end);
+  const [atOpen] = useState(paper.remaining_seconds);
+  const spoken = spokenMinutes(atOpen, left);
 
   const question = paper.questions[at]!;
   const filled = (id: string) => { const q = paper.questions.find((x) => x.id === id)!; return isFilled(q.kind, answers[id] ?? {}); };
@@ -103,6 +105,7 @@ function Running({ paper }: { paper: Paper }) {
     <FocusFrame onLeave={() => void flush().then(() => navigate('/exams'))} leaveLabel={t('study.leave')}
       progress={<Pieces pieces={paper.questions.map((q, i) => (i === at ? 'now' : filled(q.id) ? 'done' : 'left'))} label={t('study.progress', { done: number(paper.questions.length - empty), total: number(paper.questions.length) })} />}
       end={<><span role="timer" aria-label={t('exam.timeLeft', { time: clock(left) })} className={cx('min-w-16 text-center font-semibold tabular-nums', left < 60 ? 'text-error-text' : left < 300 && 'text-warning-text')}>{clock(left)}</span><IconButton label={t('exam.map')} onClick={() => setMap(true)}><LayoutGrid size={20} aria-hidden /></IconButton></>}>
+      <p role="status" className="sr-only">{spoken ? t('exam.timeLeft', { time: minutes(spoken) }) : ''}</p>
       <div key={question.id} ref={top} tabIndex={-1} className="appear flex flex-1 flex-col outline-none">
         <div className="grid gap-6">
           <p className="text-small text-muted">{t('exam.question', { current: at + 1, total: paper.questions.length })}</p>

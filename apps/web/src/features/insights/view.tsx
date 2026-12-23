@@ -5,6 +5,7 @@ import { LeafRow, levelTone, type Leaf } from '@/features/progress/progress';
 import { useI18n } from '@/i18n';
 import { LinkButton } from '@/ui/button';
 import { Chip, EmptyState, Meter, Skeleton } from '@/ui/feedback';
+import { WhenSeen } from '@/ui/when-seen';
 import { Section } from '@/ui/text';
 import { byWeek } from './weeks';
 
@@ -96,12 +97,12 @@ export function InsightsView({ data, own }: { data: Insights; own: boolean }) {
       </div>
       <div className="grid content-start gap-10">
         <Section title={t('insights.time')} hint={total > 0 ? `${t('insights.timeHint')}، ${minutes(total)}` : t('insights.timeNone')}>
-          {total > 0 ? <Suspense fallback={<Skeleton className="h-52" />}><MinutesChart days={data.days} title={t('insights.timeHint')} /></Suspense> : null}
+          {total > 0 ? <WhenSeen placeholder={<Skeleton className="h-52" />}><Suspense fallback={<Skeleton className="h-52" />}><MinutesChart days={data.days} title={t('insights.timeHint')} /></Suspense></WhenSeen> : null}
           <AsTable head={[t('insights.day'), t('insights.minutes'), t('insights.answers')]} rows={[...data.days].reverse().filter((d) => d.minutes > 0 || d.answers > 0).map((d) => [date(noon(d.day)), number(d.minutes), number(d.answers)])} />
         </Section>
         {answered.length > 1 ? (
           <Section title={t('insights.accuracy')} hint={t('insights.accuracyHint')}>
-            <Suspense fallback={<Skeleton className="h-52" />}><AccuracyChart weeks={weeks} title={t('insights.accuracyHint')} /></Suspense>
+            <WhenSeen placeholder={<Skeleton className="h-52" />}><Suspense fallback={<Skeleton className="h-52" />}><AccuracyChart weeks={weeks} title={t('insights.accuracyHint')} /></Suspense></WhenSeen>
             <AsTable head={[t('insights.week'), t('insights.accuracy'), t('insights.answers')]} rows={[...weeks].reverse().map((w) => [date(noon(w.from), { day: 'numeric', month: 'long' }), w.ratio === null ? '' : percent(w.ratio), number(w.answers)])} />
           </Section>
         ) : null}

@@ -154,10 +154,17 @@
 /* A leaf opens once, from its base. */
 @keyframes unfurl { from { transform: scale(0.05) rotate(-14deg); opacity: 0; } }
 @keyframes appear { from { opacity: 0; } }
+@keyframes arrive { from { opacity: 0; transform: translateY(0.5rem); } }
 @keyframes breathe { 50% { opacity: 0.45; } }
 .unfurl { animation: unfurl var(--motion-unfurl) var(--ease-enter) backwards; transform-origin: 0 0; }
 .appear { animation: appear var(--motion-gentle) var(--ease-enter) backwards; }
+.arrive { animation: arrive var(--motion-base) var(--ease-enter) backwards; }
 .breathe { animation: breathe 1.6s ease-in-out infinite; }
+
+/* The name on a card becomes the title of its page. The rest of the page changes under it. */
+::view-transition-group(subject) { animation-duration: var(--motion-gentle); animation-timing-function: var(--ease-move); }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: var(--motion-base); }
+.names-subject { view-transition-name: subject; display: inline-block; }
 
 @media (prefers-reduced-motion: reduce) {
   *, ::before, ::after {
