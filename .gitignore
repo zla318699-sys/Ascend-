@@ -9,3 +9,17 @@ __pycache__/
 .pytest_cache/
 *.pyc
 *.log
+
+# ASCEND
+.data/
+.cache/
+apps/web/dev-dist/
+apps/web/test-results/
+apps/web/playwright-report/
+*.tsbuildinfo
+.ruff_cache/
+.mypy_cache/
+*.egg-info/
+*secret*.json
+*.pem
+*.key
