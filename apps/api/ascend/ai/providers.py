@@ -75,6 +75,8 @@ REGISTRY: tuple[Provider, ...] = (
         requires_card=False,
         may_train=False,
         local=True,
+        # A model that thinks aloud spends its whole reply on it, and minutes on a computer without a graphics card.
+        extra={"reasoning_effort": "none"},
         notes="Runs on the owner's computer. Nothing leaves it. Needs about 4 GB of free memory for this model.",
     ),
     Provider(

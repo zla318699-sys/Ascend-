@@ -2,6 +2,7 @@
 
 import json
 import threading
+from dataclasses import replace
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
 import pytest
@@ -198,6 +199,14 @@ def test_an_account_limit_covers_all_its_models(one):
 def test_the_owner_can_name_other_models():
     chosen = with_models(enabled(["ollama"]), {"ollama": ["gemma3:4b"]})
     assert [m.id for m in chosen[0].models] == ["gemma3:4b"] and chosen[0].local
+
+
+def test_a_model_on_this_computer_is_asked_not_to_think_aloud(one):
+    """Its thinking took longer than anyone waits and used up the length of the reply, so nothing ever came back."""
+    local = replace(next(p for p in REGISTRY if p.name == "ollama"), base_url=one.url)
+    one.reply({"answer": "STP", "page": 3})
+    assert Gateway([local], quota=MemoryQuota()).complete(Request("test", "s", "p", Fact)).data.page == 3
+    assert one.seen[0]["body"]["reasoning_effort"] == "none"
 
 
 def test_services_that_train_on_data_are_refused_by_default(monkeypatch):
