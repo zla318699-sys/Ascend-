@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ClipboardCheck, FileText, RotateCw, Search, Trash2, Upload } from 'lucide-react';
-import { useDeferredValue, useRef, useState } from 'react';
-import { Link } from 'react-router';
+import { useDeferredValue, useEffect, useRef, useState } from 'react';
+import { Link, useSearchParams } from 'react-router';
 import { api, ApiError } from '@/api/client';
 import { keys } from '@/api/queries';
 import type { Schemas } from '@/api/types';
@@ -10,7 +10,7 @@ import { Button, IconButton } from '@/ui/button';
 import { Segmented } from '@/ui/choice';
 import { Confirm, Dialog } from '@/ui/dialog';
 import { Chip, EmptyState, ErrorState, LoadingBlock, Meter, Notice, useErrorText, useToast, type Tone } from '@/ui/feedback';
-import { DriveButton } from './drive';
+import { DrivePicker } from './drive';
 import { useSubject } from './subject';
 
 type Doc = Schemas['DocumentOut'];
@@ -47,7 +47,7 @@ function SearchBox({ subjectId }: { subjectId: string }) {
   );
 }
 
-function UploadDialog({ open, onClose, subjectId }: { open: boolean; onClose: () => void; subjectId: string }) {
+function UploadDialog({ open, onClose, subjectId, fromDrive }: { open: boolean; onClose: () => void; subjectId: string; fromDrive: boolean }) {
   const { t, number } = useI18n();
   const client = useQueryClient();
   const toast = useToast();
@@ -80,7 +80,7 @@ function UploadDialog({ open, onClose, subjectId }: { open: boolean; onClose: ()
         <span className="text-small text-muted">{t('library.uploadHint', { size: number(MAX_MB) })}</span>
       </button>
       <input ref={input} type="file" accept="application/pdf,.pdf" multiple hidden onChange={(e) => { take(e.target.files); e.target.value = ''; }} aria-label={t('library.chooseFile')} />
-      <DriveButton subjectId={subjectId} />
+      <DrivePicker subjectId={subjectId} start={fromDrive} />
     </Dialog>
   );
 }
@@ -121,7 +121,18 @@ export function Files() {
   const { t } = useI18n();
   const { subject, manage } = useSubject();
   const client = useQueryClient();
-  const [uploading, setUploading] = useState(false);
+  const toast = useToast();
+  const [params, setParams] = useSearchParams();
+  // Google's page sends the person back here, to the subject they started from.
+  const [returned] = useState(() => params.get('drive'));
+  const [uploading, setUploading] = useState(returned === 'connected');
+  useEffect(() => {
+    if (!returned) return;
+    toast(t(returned === 'connected' ? 'library.driveDone' : 'library.driveFailed'), returned === 'connected' ? 'success' : 'error');
+    setParams((now) => { now.delete('drive'); return now; }, { replace: true });
+    // Once, on arrival.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const wasBusy = useRef(false);
   const docs = useQuery({
     queryKey: ['documents', subject.id],
@@ -140,7 +151,7 @@ export function Files() {
     <div className="grid gap-6">
       {docs.data?.some((d) => d.status === 'ready' || d.status === 'needs_attention') ? <SearchBox subjectId={subject.id} /> : null}
       {docs.isPending ? <LoadingBlock /> : docs.isError ? <ErrorState error={docs.error} onRetry={() => void docs.refetch()} /> : docs.data.length === 0 ? <EmptyState title={t('library.noFiles')} hint={t('library.noFilesHint')} action={manage ? add : null} /> : <><ul className="rule">{docs.data.map((d) => <FileRow key={d.id} doc={d} manage={manage} />)}</ul>{manage ? add : null}</>}
-      <UploadDialog open={uploading} onClose={() => setUploading(false)} subjectId={subject.id} />
+      <UploadDialog open={uploading} onClose={() => setUploading(false)} subjectId={subject.id} fromDrive={returned === 'connected'} />
     </div>
   );
 }

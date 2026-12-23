@@ -29,7 +29,7 @@ export function SubjectPage() {
   const milestones = useQuery({ queryKey: [...keys.plan, 'milestones'], queryFn: () => api.get<Schemas['MilestoneOut'][]>('/milestones') });
   const remove = useMutation({ mutationFn: () => api.delete<void>(`/subjects/${subjectId}`), onSuccess: () => { client.removeQueries({ queryKey: keys.subject(subjectId) }); void client.invalidateQueries(); void navigate('/library', { replace: true }); } });
   if (subject.isPending) return <LoadingBlock lines={4} />;
-  if (subject.isError) return <ErrorState error={subject.error} onRetry={() => void subject.refetch()} />;
+  if (subject.isError) return <ErrorState error={subject.error} onRetry={() => void subject.refetch()} back="/library" />;
   const seen = (plant.data?.leaves ?? []).filter((l) => l.answers > 0);
   const mastery = seen.length > 0 ? seen.reduce((sum, l) => sum + l.mastery, 0) / (plant.data?.leaves.length ?? 1) : null;
   const exam = milestones.data?.find((m) => m.subject_id === subjectId);

@@ -24,7 +24,7 @@ class FakeDrive:
             "f2": {"name": "exam.pdf", "mimeType": "application/pdf", "parent": "ex", "file": "exam.pdf"},
             "private": {"name": "personal.pdf", "mimeType": "application/pdf", "parent": "root", "file": "hostile.pdf"},
         }
-        self.downloads, self.revoked, self.fail_with = [], False, None
+        self.downloads, self.revoked, self.fail_with, self.expired = [], False, None, False
 
     def handle(self, request: httpx.Request) -> httpx.Response:
         path = request.url.path
@@ -40,6 +40,8 @@ class FakeDrive:
                     200, json={"access_token": "a", "refresh_token": "r-1", "expires_in": 3600, "scope": drive.SCOPE}
                 )
             assert form["refresh_token"] == "r-1"
+            if self.expired:
+                return httpx.Response(400, json={"error": "invalid_grant"})
             return httpx.Response(200, json={"access_token": "a", "expires_in": 3600})
         assert request.headers["authorization"] == "Bearer a"
         if self.fail_with:
@@ -54,6 +56,12 @@ class FakeDrive:
             ]
             return httpx.Response(200, json={"files": wanted})
         file_id = path.rsplit("/", 1)[1]
+        if file_id not in self.files:
+            return httpx.Response(404)
+        if request.url.params.get("alt") != "media":
+            return httpx.Response(
+                200, json={"id": file_id, **{k: self.files[file_id][k] for k in ("name", "mimeType")}}
+            )
         self.downloads.append(file_id)
         return httpx.Response(200, content=(FIXTURES / self.files[file_id]["file"]).read_bytes())
 
@@ -83,7 +91,9 @@ def connect(api):
 
 
 def test_without_credentials_the_feature_says_so(student):
-    assert student.get("/integrations/google-drive").json() == {"configured": False, "connected": False, "folder": None}
+    assert student.get("/integrations/google-drive").json() == {
+        "configured": False, "connected": False, "expired": False, "reading": False, "folder": None,
+    }  # fmt: skip
     assert student.post("/integrations/google-drive/connect").json()["code"] == "drive_not_configured"
 
 
@@ -144,3 +154,57 @@ def test_disconnecting_revokes_and_forgets(student, google):
     assert student.delete("/integrations/google-drive").status_code == 204
     assert google.revoked
     assert student.get("/integrations/google-drive").json()["connected"] is False
+
+
+def test_consent_returns_to_the_subject_it_was_asked_from(student, google):
+    subject = student.post("/subjects", {"title": "Switching"}).json()
+    address = student.post("/integrations/google-drive/connect", {"subject_id": subject["id"]}).json()["url"]
+    state = parse_qs(urlsplit(address).query)["state"][0]
+    back = "/api/v1/integrations/google-drive/callback"
+    # Someone who presses "cancel" at Google comes back without a code.
+    refused = student.http.get(back, params={"error": "access_denied", "state": state}, follow_redirects=False)
+    assert refused.headers["location"].endswith(f"/library/{subject['id']}?drive=failed")
+    accepted = student.http.get(back, params={"code": "one-time", "state": state}, follow_redirects=False)
+    assert accepted.headers["location"].endswith(f"/library/{subject['id']}?drive=connected")
+
+
+def test_folders_open_one_inside_another(student, google):
+    connect(student)
+    inside = student.get("/integrations/google-drive/folders", params={"parent": "lib"}).json()
+    assert [f["name"] for f in inside] == ["StudyGuide", "Exams"]
+
+
+def test_the_chosen_folder_is_remembered_for_each_subject(student, google):
+    connect(student)
+    mine, other = (student.post("/subjects", {"title": t}).json()["id"] for t in ("Switching", "Databases"))
+    status = lambda subject: student.get("/integrations/google-drive", params={"subject_id": subject}).json()  # noqa: E731
+    student.post(f"/subjects/{mine}/drive-sync", {"folder_id": "lib"})
+    assert status(mine)["reading"] is True and status(mine)["folder"] == {"id": "lib", "name": "ASCEND", "added": None}
+    run_due()
+    assert status(mine)["reading"] is False and status(mine)["folder"]["added"] == 2
+    assert status(other)["folder"] is None
+    student.post(f"/subjects/{mine}/drive-sync", {"folder_id": "lib"})
+    run_due()
+    assert status(mine)["folder"]["added"] == 0
+
+
+def test_a_folder_that_is_not_there_is_refused_at_once(student, google):
+    connect(student)
+    subject = student.post("/subjects", {"title": "Switching"}).json()
+    for wrong in ("gone", "f1"):
+        answer = student.post(f"/subjects/{subject['id']}/drive-sync", {"folder_id": wrong})
+        assert (answer.status_code, answer.json()["code"]) == (422, "bad_folder")
+
+
+def test_an_expired_consent_is_said_and_repaired_by_connecting_again(student, google):
+    connect(student)
+    subject = student.post("/subjects", {"title": "Switching"}).json()
+    student.post(f"/subjects/{subject['id']}/drive-sync", {"folder_id": "lib"})
+    google.expired = True
+    run_due()
+    status = student.get("/integrations/google-drive", params={"subject_id": subject["id"]}).json()
+    assert (status["connected"], status["expired"], status["reading"]) == (False, True, False)
+    google.expired = False
+    connect(student)
+    status = student.get("/integrations/google-drive", params={"subject_id": subject["id"]}).json()
+    assert (status["connected"], status["expired"]) == (True, False) and status["folder"]["id"] == "lib"

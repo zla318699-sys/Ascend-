@@ -65,7 +65,7 @@ export function Reader() {
         <div className="w-44 sm:w-52"><Segmented label={t('library.readerText')} hideLabel value={view} onChange={setView} options={[{ value: 'page', label: t('library.page', { page: number(page) }) }, { value: 'text', label: t('visual.asText') }]} /></div>
       </header>
       <main id="main" tabIndex={-1} className="flex-1 bg-sunken px-3 pt-4 pb-28 outline-none sm:px-6">
-        {doc.isPending ? <LoadingBlock lines={6} /> : doc.isError ? <ErrorState error={doc.error} /> : view === 'text' ? <>{failed ? <div className="mx-auto mb-3 max-w-3xl"><Notice tone="warning">{t('library.problem.damaged')}</Notice></div> : null}<PageText documentId={documentId} page={page} /></> : (
+        {doc.isPending ? <LoadingBlock lines={6} /> : doc.isError ? <ErrorState error={doc.error} back="/library" /> : view === 'text' ? <>{failed ? <div className="mx-auto mb-3 max-w-3xl"><Notice tone="warning">{t('library.problem.damaged')}</Notice></div> : null}<PageText documentId={documentId} page={page} /></> : (
           <Suspense fallback={<Skeleton className="mx-auto h-[70dvh] max-w-3xl" />}><PdfPage url={url(`/documents/${documentId}/file`)} page={page} zoom={zoom} label={t('library.readerImage', { page: number(page), title: doc.data.title })} onError={fail} /></Suspense>
         )}
       </main>

@@ -34,7 +34,7 @@ export function ConceptMap() {
     <div className="grid gap-5">
       <p className="text-small text-muted">{t('library.mapHint')}</p>
       <div className="grid items-start gap-5 lg:grid-cols-[1fr_20rem]">
-        <Suspense fallback={<Skeleton className="h-96 rounded-tile" />}><Graph graph={graph.data} levels={levels} chosen={chosen} onChoose={setChosen} /></Suspense>
+        <Suspense fallback={<Skeleton className="h-[min(64dvh,34rem)] rounded-tile" />}><Graph graph={graph.data} levels={levels} chosen={chosen} onChoose={setChosen} /></Suspense>
         <div aria-live="polite">
           {concept ? (
             <article className="appear grid gap-3 rounded-tile border border-line bg-surface p-5">

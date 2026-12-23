@@ -78,7 +78,8 @@ export function Library() {
           ))}
         </ul>
       )}
-      {manage ? <Section title={t('library.starters')} hint={t('library.startersHint')}><Starters /></Section> : null}
+      {/* After the subjects, so that nothing below them jumps when they arrive. */}
+      {manage && !subjects.isPending ? <Section title={t('library.starters')} hint={t('library.startersHint')}><Starters /></Section> : null}
       <AddSubject open={adding} onClose={() => setAdding(false)} />
     </div>
   );

@@ -2688,6 +2688,20 @@ export interface components {
             /** Title */
             title: string;
         };
+        /** DriveAsk */
+        DriveAsk: {
+            /** Subject Id */
+            subject_id?: string | null;
+        };
+        /** DriveChosen */
+        DriveChosen: {
+            /** Added */
+            added: number | null;
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
+        };
         /** DriveConsent */
         DriveConsent: {
             /** Url */
@@ -2714,8 +2728,11 @@ export interface components {
             configured: boolean;
             /** Connected */
             connected: boolean;
-            /** Folder */
-            folder: string | null;
+            /** Expired */
+            expired: boolean;
+            folder: components["schemas"]["DriveChosen"] | null;
+            /** Reading */
+            reading: boolean;
         };
         /** DriveSync */
         DriveSync: {
@@ -6811,7 +6828,9 @@ export interface operations {
     };
     read_drive_status: {
         parameters: {
-            query?: never;
+            query?: {
+                subject_id?: string | null;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -6872,7 +6891,11 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["DriveAsk"] | null;
+            };
+        };
         responses: {
             /** @description Successful Response */
             200: {

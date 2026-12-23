@@ -61,11 +61,14 @@ def _redirect_uri() -> str:
     return f"{get_settings().public_url.rstrip('/')}/api/v1/integrations/google-drive/callback"
 
 
-def consent_url(user_id: uuid.UUID, tenant_id: uuid.UUID) -> str:
+def consent_url(user_id: uuid.UUID, tenant_id: uuid.UUID, subject_id: uuid.UUID | None = None) -> str:
     _require_configured()
     verifier = secrets.token_urlsafe(48)
     challenge = base64.urlsafe_b64encode(hashlib.sha256(verifier.encode()).digest()).rstrip(b"=").decode()
-    state = seal(json.dumps({"u": str(user_id), "t": str(tenant_id), "v": verifier, "e": int(time.time()) + 600}))
+    claim = {"u": str(user_id), "t": str(tenant_id), "v": verifier, "e": int(time.time()) + 600}
+    if subject_id:
+        claim["s"] = str(subject_id)
+    state = seal(json.dumps(claim))
     return f"{AUTH}?" + urlencode(
         {
             "client_id": get_settings().google_client_id, "redirect_uri": _redirect_uri(), "response_type": "code",
@@ -75,11 +78,17 @@ def consent_url(user_id: uuid.UUID, tenant_id: uuid.UUID) -> str:
     )  # fmt: skip
 
 
-def finish_consent(db: Session, user_id: uuid.UUID, tenant_id: uuid.UUID, code: str, state: str) -> bool:
+def finish_consent(
+    db: Session, user_id: uuid.UUID, tenant_id: uuid.UUID, code: str, state: str
+) -> tuple[bool, str | None]:
+    """Whether the consent was kept, and the subject it was asked from."""
     opened = unseal(state)
     claim = json.loads(opened) if opened else {}
     if claim.get("u") != str(user_id) or claim.get("t") != str(tenant_id) or claim.get("e", 0) < time.time():
-        return False
+        return False, None
+    subject = claim.get("s")
+    if not code:
+        return False, subject
     with http() as client:
         answer = client.post(
             TOKEN,
@@ -91,11 +100,12 @@ def finish_consent(db: Session, user_id: uuid.UUID, tenant_id: uuid.UUID, code: 
         )  # fmt: skip
     token = answer.json() if answer.status_code == 200 else {}
     if not token.get("refresh_token"):
-        return False
+        return False, subject
     row = connection(db) or Connection(tenant_id=tenant_id, user_id=user_id, service=SERVICE)
     row.sealed_token, row.scopes = seal(token["refresh_token"]), token.get("scope", SCOPE).split()
+    row.details = {k: v for k, v in (row.details or {}).items() if k != "expired"}
     db.add(row)
-    return True
+    return True, subject
 
 
 def connection(db: Session) -> Connection | None:
@@ -147,6 +157,16 @@ class DriveClient:
             if not page or len(found) >= 1000:
                 return found
 
+    def folder(self, folder_id: str) -> str:
+        """The folder's name. Refuses anything that is not a folder this person can open."""
+        if not _ID.fullmatch(folder_id):
+            raise AppError(422, "bad_folder", "Choose a folder from the list")
+        answer = self.client.get(f"{FILES}/{folder_id}", params={"fields": "id,name,mimeType"}, headers=self.headers)
+        found = answer.json() if answer.status_code == 200 else {}
+        if found.get("mimeType") != FOLDER:
+            raise AppError(422, "bad_folder", "Choose a folder from the list")
+        return str(found["name"])[:200]
+
     def download(self, file_id: str) -> bytes:
         answer = self.client.get(f"{FILES}/{file_id}", params={"alt": "media"}, headers=self.headers)
         answer.raise_for_status()
@@ -174,6 +194,14 @@ def _library(drive: DriveClient, folder_id: str) -> list[tuple[dict[str, Any], s
     return result
 
 
+def remember_folder(db: Session, subject_id: uuid.UUID, folder_id: str, name: str, added: int | None) -> None:
+    """Keeps which folder feeds which subject, and what its last reading brought."""
+    row = connection(db)
+    if row is not None:
+        folders = {**row.details.get("folders", {}), str(subject_id): {"id": folder_id, "name": name, "added": added}}
+        row.details = {**row.details, "folders": folders}
+
+
 @handles("sync_drive")
 def sync_drive(db: Session, payload: dict[str, Any]) -> None:
     subject = db.get(Subject, uuid.UUID(payload["subject_id"]))
@@ -181,8 +209,16 @@ def sync_drive(db: Session, payload: dict[str, Any]) -> None:
     if subject is None:
         return
     limit = get_settings().max_upload_mb * 1024 * 1024
+    added = 0
     with http() as client:
-        drive = open_drive(db, client)
+        try:
+            drive = open_drive(db, client)
+        except AppError as refused:
+            # Trying again cannot help: the person has to give consent again, so the screen says so.
+            row = connection(db)
+            if row is not None and refused.problem.code == "drive_expired":
+                row.details = {**row.details, "expired": True}
+            return
         for entry, kind in _library(drive, payload["folder_id"]):
             reference = f"{entry['id']}:{entry.get('md5Checksum', '')}"
             seen = db.scalar(select(Document.id).where(Document.source_ref == reference))
@@ -206,6 +242,5 @@ def sync_drive(db: Session, payload: dict[str, Any]) -> None:
             db.flush()
             request_reading(db, document, user_id)
             db.commit()
-    row = connection(db)
-    if row is not None:
-        row.details = {**row.details, "folder_id": payload["folder_id"], "subject_id": str(subject.id)}
+            added += 1
+    remember_folder(db, subject.id, payload["folder_id"], payload["name"], added)

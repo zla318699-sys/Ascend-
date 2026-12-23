@@ -6,6 +6,7 @@ import { useI18n } from '@/i18n';
 import { Button } from '@/ui/button';
 import { Chip, ErrorState, LoadingBlock } from '@/ui/feedback';
 import { SourceLine } from '@/features/study/source';
+import { QuestionDialog } from './question-dialog';
 import { useSubject } from './subject';
 
 type Row = Schemas['BankQuestion'];
@@ -27,13 +28,15 @@ export function QuestionBank() {
   const { subject } = useSubject();
   const client = useQueryClient();
   const [shown, setShown] = useState(SIZE);
+  const [writing, setWriting] = useState(false);
   const bank = useQuery({ queryKey: ['bank', subject.id, shown], queryFn: () => api.get<Schemas['BankPage']>(`/subjects/${subject.id}/questions`, { limit: Math.min(100, shown) }), placeholderData: (old) => old });
   const set = useMutation({ mutationFn: ({ id, status }: { id: string; status: 'verified' | 'rejected' }) => api.put<Row>(`/questions/${id}/status`, { status }), onSuccess: () => client.invalidateQueries({ queryKey: ['bank', subject.id] }) });
   if (bank.isPending) return <LoadingBlock lines={5} />;
   if (bank.isError) return <ErrorState error={bank.error} onRetry={() => void bank.refetch()} />;
   return (
     <div className="grid gap-4">
-      <p className="text-small text-muted">{t('exam.questions', { count: bank.data.total })}. {t('library.questionsHint')}</p>
+      <div className="flex flex-wrap items-center justify-between gap-3"><p className="measure flex-1 basis-60 text-small text-muted">{t('exam.questions', { count: bank.data.total })}. {t('library.questionsHint')}</p><Button look="quiet" onClick={() => setWriting(true)}>{t('library.questionWrite')}</Button></div>
+      {writing ? <QuestionDialog subjectId={subject.id} onClose={() => setWriting(false)} /> : null}
       <ul className="rule">
         {bank.data.items.map((q) => (
           <li key={q.id} className="grid gap-2 py-4 sm:grid-cols-[1fr_auto]">

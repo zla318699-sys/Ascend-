@@ -2157,6 +2157,54 @@
     "title": "DocumentOut",
     "type": "object"
    },
+   "DriveAsk": {
+    "properties": {
+     "subject_id": {
+      "anyOf": [
+       {
+        "format": "uuid",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Subject Id"
+     }
+    },
+    "title": "DriveAsk",
+    "type": "object"
+   },
+   "DriveChosen": {
+    "properties": {
+     "added": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Added"
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "name",
+     "added"
+    ],
+    "title": "DriveChosen",
+    "type": "object"
+   },
    "DriveConsent": {
     "properties": {
      "url": {
@@ -2209,21 +2257,30 @@
       "title": "Connected",
       "type": "boolean"
      },
+     "expired": {
+      "title": "Expired",
+      "type": "boolean"
+     },
      "folder": {
       "anyOf": [
        {
-        "type": "string"
+        "$ref": "#/components/schemas/DriveChosen"
        },
        {
         "type": "null"
        }
-      ],
-      "title": "Folder"
+      ]
+     },
+     "reading": {
+      "title": "Reading",
+      "type": "boolean"
      }
     },
     "required": [
      "configured",
      "connected",
+     "expired",
+     "reading",
      "folder"
     ],
     "title": "DriveStatus",
@@ -10021,6 +10078,25 @@
    },
    "get": {
     "operationId": "read_drive_status",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "subject_id",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "format": "uuid",
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Subject Id"
+      }
+     }
+    ],
     "responses": {
      "200": {
       "content": {
@@ -10052,6 +10128,23 @@
   "/api/v1/integrations/google-drive/connect": {
    "post": {
     "operationId": "connect_drive",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "anyOf": [
+         {
+          "$ref": "#/components/schemas/DriveAsk"
+         },
+         {
+          "type": "null"
+         }
+        ],
+        "title": "Data"
+       }
+      }
+     }
+    },
     "responses": {
      "200": {
       "content": {
