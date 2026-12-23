@@ -1,8 +1,7 @@
-import { createContext, useContext, useMemo, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useMemo, useReducer, type ReactNode } from 'react';
 import { useLook } from '@/ade/theme';
 import { ar } from './ar';
-import { makeFormatter, translate, type Formatter, type Keys, type Tree, type Values } from './core';
-import { en } from './en';
+import { makeFormatter, translate, type Formatter, type Keys, type Locale, type Tree, type Values } from './core';
 
 export type Key = Keys<typeof ar>;
 export interface I18n extends Formatter {
@@ -13,11 +12,20 @@ export interface I18n extends Formatter {
 
 const Context = createContext<I18n | null>(null);
 
+const trees: Partial<Record<Locale, Tree>> = { ar: ar as unknown as Tree };
+/** English is a separate file, so an Arabic visit does not download it. */
+export async function loadLocale(locale: Locale): Promise<void> {
+  if (!trees[locale]) trees[locale] = (await import('./en')).en as unknown as Tree;
+}
+
 export function I18nProvider({ children }: { children: ReactNode }) {
-  const { locale, digits } = useLook();
+  const { locale: wanted, digits } = useLook();
+  const [, arrived] = useReducer((n: number) => n + 1, 0);
+  const locale = trees[wanted] ? wanted : 'ar';
+  useEffect(() => { if (!trees[wanted]) void loadLocale(wanted).then(arrived, () => undefined); }, [wanted]);
   const value = useMemo<I18n>(() => {
     const format = makeFormatter(locale, digits);
-    const tree = (locale === 'en' ? en : ar) as unknown as Tree;
+    const tree = trees[locale]!;
     return {
       ...format,
       t: (key, values) => translate(tree, key, values, format),

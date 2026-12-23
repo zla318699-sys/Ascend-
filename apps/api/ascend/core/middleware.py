@@ -1,7 +1,10 @@
-"""Security headers, request identifiers, origin checks and a body size limit."""
+"""Security headers, request identifiers, origin checks, a body size limit, and smaller JSON."""
 
 from __future__ import annotations
 
+import base64
+import gzip
+import hashlib
 import logging
 import time
 import uuid
@@ -23,6 +26,12 @@ CSP = "; ".join(
         "object-src 'none'", "base-uri 'self'", "form-action 'self'", "frame-ancestors 'none'",
     ]
 )  # fmt: skip
+
+
+def policy(inline_scripts: list[str]) -> str:
+    """The policy for a page that carries these scripts inside it, each allowed by its hash and nothing else."""
+    hashes = [base64.b64encode(hashlib.sha256(s.encode()).digest()).decode() for s in inline_scripts]
+    return CSP.replace("script-src 'self'", " ".join(["script-src 'self'", *(f"'sha256-{h}'" for h in hashes)]))
 
 
 class Guard:
@@ -47,7 +56,7 @@ class Guard:
                 out["Referrer-Policy"] = "same-origin"
                 out["Permissions-Policy"] = "camera=(), microphone=(), geolocation=(), payment=()"
                 out["Cross-Origin-Opener-Policy"] = "same-origin"
-                out["Content-Security-Policy"] = CSP
+                out["Content-Security-Policy"] = getattr(scope["app"].state, "csp", CSP)
                 if settings.cookie_secure:
                     out["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains"
                 if path.startswith("/api/") and "cache-control" not in out:
@@ -85,3 +94,46 @@ class Guard:
             return message
 
         await self.app(scope, limited_receive, respond_with_headers)
+
+
+# These answers carry the CSRF token. Their length must not depend on anything a visitor can choose (BREACH).
+PLAIN = ("/api/v1/auth", "/api/v1/me")
+WORTH_IT = 1024
+
+
+class Compact:
+    """Compresses a JSON answer that is sent in one piece. Files and streams pass through untouched."""
+
+    def __init__(self, app: ASGIApp) -> None:
+        self.app = app
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if (
+            scope["type"] != "http"
+            or not scope["path"].startswith("/api/")
+            or scope["path"].startswith(PLAIN)
+            or "gzip" not in Headers(scope=scope).get("accept-encoding", "")
+        ):
+            await self.app(scope, receive, send)
+            return
+        start: Message | None = None
+
+        async def small(message: Message) -> None:
+            nonlocal start
+            if message["type"] == "http.response.start":
+                headers = Headers(raw=message["headers"])
+                if headers.get("content-type", "").startswith("application/json") and "content-encoding" not in headers:
+                    start = message
+                    return
+            elif start is not None:
+                head, start, body = start, None, message.get("body", b"")
+                if not message.get("more_body") and len(body) >= WORTH_IT:
+                    body = gzip.compress(body, 5)
+                    out = MutableHeaders(scope=head)
+                    out["Content-Encoding"], out["Content-Length"] = "gzip", str(len(body))
+                    out.add_vary_header("Accept-Encoding")
+                    message = {**message, "body": body}
+                await send(head)
+            await send(message)
+
+        await self.app(scope, receive, small)

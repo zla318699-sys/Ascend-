@@ -84,6 +84,8 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+      - name: The first visit stays small, and no two files import each other
+        run: npm run budget
 
   browser:
     # Every journey on a phone and on a desktop, and every page against axe in twelve looks.

@@ -15,11 +15,11 @@ dependencies = [
   "email-validator>=2.2",
   "argon2-cffi>=25.1",
   "cryptography>=51",
-  "python-multipart>=0.0.37",
+  "python-multipart>=0.0.34",
   "httpx>=0.29",
   "pgvector>=0.5",
   "pypdf>=7.4",
-  "pypdfium2>=5.16",
+  "pypdfium2>=5.15",
   "pytesseract>=0.3.13",
   "pillow>=11",
   "psutil>=7",
@@ -34,6 +34,8 @@ dev = ["pytest>=9", "ruff>=0.17", "mypy>=2.5", "pip-audit>=2.10", "bandit>=1.9"]
 
 [tool.uv]
 package = false
+# A release is taken only after it has been public for a week, so a poisoned one is likely to be found first.
+exclude-newer = "7 days"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

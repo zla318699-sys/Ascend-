@@ -13,9 +13,11 @@
     "typecheck": "tsc -b --noEmit",
     "lint": "eslint .",
     "test": "vitest run",
+    "check": "tsc -b && eslint . && vitest run",
     "test:watch": "vitest",
     "e2e": "playwright test",
-    "api:types": "openapi-typescript ../../docs/api/openapi.json -o src/api/schema.d.ts"
+    "api:types": "openapi-typescript ../../docs/api/openapi.json -o src/api/schema.d.ts",
+    "budget": "node scripts/budget.mjs"
   },
   "dependencies": {
     "@fontsource/el-messiri": "^5.3.1",

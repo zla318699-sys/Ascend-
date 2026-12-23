@@ -1,5 +1,5 @@
-# Optional. On a 7 GB Windows machine prefer the native PostgreSQL 17 installer
-# (docs/guides/install.ar.md); Docker Desktop alone can use 2 GB.
+# Optional: only the database, for someone who already uses Docker. On a 7 GB Windows computer prefer
+# scripts/install.sh inside WSL2 (docs/guides/install-windows.ar.md); Docker Desktop alone can use 2 GB.
 services:
   db:
     image: pgvector/pgvector:pg17

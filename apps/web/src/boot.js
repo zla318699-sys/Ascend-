@@ -9,4 +9,16 @@
     if (look.motion === 'none') root.dataset.motion = 'none';
     if (look.locale === 'en') { root.lang = 'en'; root.dir = 'ltr'; }
   } catch { /* storage can be blocked; defaults are fine */ }
+
+  // Who is here, and what is on today, are asked for while the app's code is still on its way.
+  try {
+    var early = window.__early = {};
+    var ask = function (path) {
+      var url = '/api/v1' + path;
+      early[url] = fetch(url, { credentials: 'same-origin', headers: { Accept: 'application/json' } });
+      early[url].catch(function () { /* the app asks again and explains */ });
+    };
+    ask('/auth/me');
+    if (location.pathname === '/' && localStorage.getItem('ascend.here')) ask('/home');
+  } catch { /* the app asks by itself */ }
 })();

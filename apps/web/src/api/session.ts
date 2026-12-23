@@ -2,8 +2,12 @@ import { queryOptions, useMutation, useQuery, useQueryClient } from '@tanstack/r
 import { useEffect } from 'react';
 import { useLook, type Look } from '@/ade/theme';
 import { api, ApiError, OfflineError, setCsrf } from './client';
+import { keepNewest } from './newest';
 import { forgetDevice, readDevice, writeDevice } from './offline';
 import type { Me, Preferences } from './types';
+
+/** Tells boot.js that someone is signed in, so it may ask for their day early. Says nothing about who. */
+const here = (yes: boolean) => { try { if (yes) localStorage.setItem('ascend.here', '1'); else localStorage.removeItem('ascend.here'); } catch { /* storage blocked: only a little slower */ } };
 
 /** Kept so the app can open without a connection. No token, no CSRF value. */
 const remember = (me: Me) => writeDevice('me', { ...me, csrf_token: '' });
@@ -60,13 +64,15 @@ export function useAdoptMe() {
       departure.chosen = false;
       setCsrf(me.csrf_token);
       setLook(lookOf(me.user.preferences));
+      here(true);
       await forgetDevice(me.user.id);
       await remember(me);
     } else {
       setCsrf('');
+      here(false);
       await forgetDevice(null);
     }
-    client.setQueryData(meQuery.queryKey, me);
+    await keepNewest(client, meQuery.queryKey, me);
   };
 }
 
@@ -92,7 +98,10 @@ export function usePreferences() {
     // One at a time and in order. Only the answer to the last change is kept, so a quick second choice never jumps back.
     scope: { id: 'preferences' },
     mutationFn: (patch: Partial<Preferences>) => api.patch<Preferences>('/me/preferences', patch),
-    onMutate: (patch) => keep((now) => ({ ...now, ...patch })),
+    onMutate: async (patch) => {
+      await client.cancelQueries({ queryKey: meQuery.queryKey });
+      keep((now) => ({ ...now, ...patch }));
+    },
     onSuccess: (preferences) => { if (last()) keep(() => preferences); },
     onError: () => { if (last()) void client.invalidateQueries({ queryKey: meQuery.queryKey }); },
   });

@@ -265,8 +265,10 @@ def _plan(db: Session, actor: Actor, data: PlanHookIn) -> dict[str, Any]:
 def _diagnose(db: Session, actor: Actor, _: RefIn) -> dict[str, Any]:
     target = actor.preferences.target_mastery
     subjects = []
-    for subject in db.scalars(select(Subject).where(Subject.archived_at.is_(None))):
-        leaves = insights.leaves(insights.states(db, actor.user_id, subject.id), target)
+    active = list(db.scalars(select(Subject).where(Subject.archived_at.is_(None))))
+    known = insights.states_of(db, actor.user_id, [x.id for x in active])
+    for subject in active:
+        leaves = insights.leaves(known[subject.id], target)
         weak = [x for x in leaves if x.level == "weak"]
         subjects.append(
             {

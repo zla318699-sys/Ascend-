@@ -32,7 +32,9 @@ case "${1:-help}" in
     database
     if healthy; then echo "Another program answers on port $PORT. Stop it, or set ASCEND_PORT." >&2; exit 1; fi
     cd apps/api
-    nohup .venv/bin/uvicorn ascend.main:create_app --factory --host 127.0.0.1 --port "$PORT" --log-level warning --no-access-log >> "$LOG" 2>&1 &
+    # One process is right for a person and a few classes. An institute can set ASCEND_WORKERS=2 in .env.
+    workers=$(value ASCEND_WORKERS)
+    nohup .venv/bin/uvicorn ascend.main:create_app --factory --host 127.0.0.1 --port "$PORT" --workers "${workers:-1}" --log-level warning --no-access-log >> "$LOG" 2>&1 &
     echo $! > "$PID"
     for _ in $(seq 60); do healthy && { echo "ASCEND is ready: $URL"; exit 0; }; running || break; sleep 0.5; done
     echo "It did not start. The last lines of the log:" >&2; tail -15 "$LOG" >&2; exit 1 ;;
@@ -41,7 +43,7 @@ case "${1:-help}" in
     rm -f "$PID"; echo "ASCEND is stopped. The database keeps running." ;;
   status)
     if running && healthy; then
-      memory=$(awk '/VmRSS/ {printf "%d", $2/1024}' "/proc/$(cat "$PID")/status")
+      memory=$(ps -o rss= -p "$(cat "$PID")" --ppid "$(cat "$PID")" | awk '{sum += $1} END {printf "%d", sum/1024}')
       echo "Running at $URL, using ${memory} MB"
     else echo "Stopped"; exit 3; fi ;;
   logs) tail -n "${2:-60}" "$LOG" ;;

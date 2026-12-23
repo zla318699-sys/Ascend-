@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import uuid
 from collections import Counter, defaultdict
+from collections.abc import Collection
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 from typing import Any
@@ -29,6 +30,7 @@ from ..memory.schemas import Retention
 from ..memory.service import retention
 from ..notifications.models import Notification
 from ..planner import service as planner
+from ..planner.models import Milestone
 from . import activity
 from . import schemas as s
 from .mastery import Belief, estimate_exam, level
@@ -47,29 +49,36 @@ class ConceptState:
     due_at: datetime | None
 
 
-def states(db: Session, user_id: uuid.UUID, subject_id: uuid.UUID) -> list[ConceptState]:
+def states_of(
+    db: Session, user_id: uuid.UUID, subject_ids: Collection[uuid.UUID]
+) -> dict[uuid.UUID, list[ConceptState]]:
+    """What is known about every concept of these subjects, in three queries however many there are."""
     now = utcnow()
     known = {
         m.concept_id: m
-        for m in db.scalars(select(Mastery).where(Mastery.user_id == user_id, Mastery.subject_id == subject_id))
+        for m in db.scalars(select(Mastery).where(Mastery.user_id == user_id, Mastery.subject_id.in_(subject_ids)))
     }
     due = {
         row[0]: row[1]
         for row in db.execute(
             select(Card.concept_id, func.min(Card.due_at))
-            .where(Card.user_id == user_id, Card.subject_id == subject_id, Card.concept_id.is_not(None))
+            .where(Card.user_id == user_id, Card.subject_id.in_(subject_ids), Card.concept_id.is_not(None))
             .group_by(Card.concept_id)
         )
     }
-    result = []
-    for concept in db.scalars(select(Concept).where(Concept.subject_id == subject_id).order_by(Concept.position)):
+    result: dict[uuid.UUID, list[ConceptState]] = {i: [] for i in subject_ids}
+    for concept in db.scalars(select(Concept).where(Concept.subject_id.in_(subject_ids)).order_by(Concept.position)):
         row = known.get(concept.id)
         belief = Belief(row.alpha, row.beta, row.answers, row.last_seen_at) if row else Belief()
         chance = 1.0
         if row and row.last_seen_at:
             chance = recall((now - row.last_seen_at).total_seconds() / 86_400, row.stability_days)
-        result.append(ConceptState(concept, belief, chance, due.get(concept.id)))
+        result[concept.subject_id].append(ConceptState(concept, belief, chance, due.get(concept.id)))
     return result
+
+
+def states(db: Session, user_id: uuid.UUID, subject_id: uuid.UUID) -> list[ConceptState]:
+    return states_of(db, user_id, [subject_id])[subject_id]
 
 
 def leaves(found: list[ConceptState], target: float) -> list[s.LeafOut]:
@@ -192,8 +201,7 @@ class Adviser:
         if self.me.preferences.personalise:
             self._mix_ups()
             self._too_sure()
-            for subject in self.subjects.values():
-                self._weak_spots(subject)
+            self._subjects()
         hidden = set(
             self.db.scalars(
                 select(Suggestion.key).where(
@@ -268,17 +276,31 @@ class Adviser:
             concepts = [c for i in ids if (c := self.db.get(Concept, i))]
             self._add(5, "overconfident", f"{len(misses) // 3}:{since.date().isocalendar().week}", {"times": len(misses)}, misses[-1].subject_id, concepts)  # fmt: skip
 
-    def _weak_spots(self, subject: Subject) -> None:
-        found = states(self.db, self.me.user_id, subject.id)
-        if not found:
-            return
-        by_id = {x.concept.id: x for x in found}
-        weak = [x for x in found if x.belief.answers >= 2 and x.belief.mean < 0.5]
+    def _subjects(self) -> None:
+        """Everything about all subjects is read once, then looked at one subject at a time."""
+        found = states_of(self.db, self.me.user_id, list(self.subjects))
         needs: dict[uuid.UUID, list[uuid.UUID]] = defaultdict(list)
         for link in self.db.scalars(
-            select(ConceptLink).where(ConceptLink.subject_id == subject.id, ConceptLink.relation == "prerequisite")
+            select(ConceptLink).where(ConceptLink.subject_id.in_(self.subjects), ConceptLink.relation == "prerequisite")
         ):
             needs[link.to_id].append(link.from_id)
+        today = local_now(self.me.preferences.timezone).date()
+        exams: dict[uuid.UUID, Milestone] = {}
+        for m in self.db.scalars(
+            select(Milestone)
+            .where(Milestone.user_id == self.me.user_id, Milestone.day >= today)
+            .order_by(Milestone.day)
+        ):
+            exams.setdefault(m.subject_id, m)
+        for subject in self.subjects.values():
+            if found[subject.id]:
+                self._weak_spots(subject, found[subject.id], needs)
+                if exam := exams.get(subject.id):
+                    self._exam(subject, found[subject.id], exam, (exam.day - today).days)
+
+    def _weak_spots(self, subject: Subject, found: list[ConceptState], needs: dict[uuid.UUID, list[uuid.UUID]]) -> None:
+        by_id = {x.concept.id: x for x in found}
+        weak = [x for x in found if x.belief.answers >= 2 and x.belief.mean < 0.5]
         for x in sorted(weak, key=lambda x: (-x.concept.exam_hits, x.belief.mean))[:2]:
             shaky = next(
                 (by_id[i] for i in needs[x.concept.id] if i in by_id and (by_id[i].belief.answers == 0 or by_id[i].belief.mean < 0.6)), None
@@ -288,14 +310,8 @@ class Adviser:
                 self._add(4, "weak_prerequisite", f"{x.concept.id}:{shaky.concept.id}", facts, subject.id, [x.concept, shaky.concept])  # fmt: skip
             else:
                 self._add(5, "weak_concept", f"{x.concept.id}:{x.belief.answers // 4}", facts, subject.id, [x.concept])
-        self._exam(subject, found)
 
-    def _exam(self, subject: Subject, found: list[ConceptState]) -> None:
-        desk = planner.Desk(self.db, self.me)
-        exam = desk.exam.get(subject.id)
-        if exam is None:
-            return
-        days = (exam.day - desk.today).days
+    def _exam(self, subject: Subject, found: list[ConceptState], exam: Milestone, days: int) -> None:
         unseen = sorted(
             (x for x in found if x.belief.answers == 0), key=lambda x: (-x.concept.exam_hits, -x.concept.importance)
         )

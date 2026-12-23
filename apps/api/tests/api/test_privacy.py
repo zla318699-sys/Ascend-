@@ -84,7 +84,8 @@ def rows_left(owner, user_id, tenant_id):
         left = {}
         for table, column in columns:
             value = user_id if column == "user_id" else tenant_id
-            count = db.scalar(text(f'select count(*) from "{table}" where {column} = :v'), {"v": value})  # noqa: S608
+            # Table and column names come from the catalogue; the value is bound.
+            count = db.scalar(text(f'select count(*) from "{table}" where {column} = :v'), {"v": value})  # noqa: S608  # nosemgrep
             if count:
                 left[f"{table}.{column}"] = count
         return left

@@ -10,15 +10,19 @@ from collections.abc import Callable
 from datetime import timedelta
 from typing import Any
 
-from sqlalchemy import select, update
+from sqlalchemy import Connection, NullPool, create_engine, select, text, update
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
 from ..identity.models import Job
+from .config import get_settings
 from .db import session_for, utcnow, uuid7
 
 log = logging.getLogger("ascend.jobs")
 MAX_ATTEMPTS = 3
+# The advisory lock of the one process that does background work, and how long the others wait between tries.
+SEAT = 7_201_964
+SEAT_WAIT = 5.0
 Handler = Callable[[Session, dict[str, Any]], None]
 _handlers: dict[str, Handler] = {}
 _periodic: list[tuple[float, Callable[[], None]]] = []
@@ -116,26 +120,48 @@ def run_due(limit: int = 50) -> int:
 
 
 class Worker(threading.Thread):
-    """Polls for work while the API runs. Jobs left running by a crash are queued again."""
+    """Polls for work while the API runs. Jobs left running by a crash are queued again.
+
+    An institute may run the API in several processes. Only the one that holds the
+    seat, a lock kept by its database connection, does background work. When it ends,
+    PostgreSQL frees the seat and another process takes it.
+    """
 
     def __init__(self, interval: float = 1.5) -> None:
         super().__init__(name="ascend-worker", daemon=True)
         self._stop_event, self._interval = threading.Event(), interval
 
     def run(self) -> None:
+        while not self._stop_event.is_set():
+            try:
+                with create_engine(get_settings().database_url, poolclass=NullPool).connect() as line:
+                    self._hold(line)
+            except Exception:
+                log.exception("worker loop")
+                self._stop_event.wait(5)
+
+    def _hold(self, line: Connection) -> None:
+        while not line.scalar(text("select pg_try_advisory_lock(:seat)"), {"seat": SEAT}):
+            line.commit()
+            if self._stop_event.wait(SEAT_WAIT):
+                return
+        line.commit()
         with session_for() as db:
             db.execute(update(Job).where(Job.status == "running").values(status="queued"))
         next_run = dict.fromkeys(range(len(_periodic)), 0.0)
         while not self._stop_event.wait(self._interval):
-            try:
-                for i, (seconds, function) in enumerate(_periodic):
-                    if time.monotonic() >= next_run[i]:
-                        next_run[i] = time.monotonic() + seconds
+            for i, (seconds, function) in enumerate(_periodic):
+                if time.monotonic() >= next_run[i]:
+                    next_run[i] = time.monotonic() + seconds
+                    try:
                         function()
-                run_due(limit=5)
-            except Exception:
-                log.exception("worker loop")
-                self._stop_event.wait(5)
+                    except Exception:
+                        # One duty that fails must not keep the others, or the queue, from running.
+                        log.exception("%s failed", getattr(function, "__name__", "periodic work"))
+            run_due(limit=5)
+            # A lost connection means a lost seat: this raises, and the thread asks for it again.
+            line.execute(text("select 1"))
+            line.commit()
 
     def stop(self) -> None:
         self._stop_event.set()

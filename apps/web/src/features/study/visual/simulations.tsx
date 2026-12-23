@@ -1,4 +1,8 @@
+import { domAnimation, LazyMotion } from 'motion/react';
+import * as m from 'motion/react-m';
 import { useMemo, useState } from 'react';
+import { useLook } from '@/ade/theme';
+import { MOTION } from '@/ade/tokens';
 import { useI18n } from '@/i18n';
 import { Button } from '@/ui/button';
 import { Segmented } from '@/ui/choice';
@@ -19,7 +23,30 @@ const term = (text: string | number) => `${LTR}${text}${POP}`;
 const box = 'grid place-items-center rounded-control border text-center transition-colors duration-(--motion-calm)';
 const PLACE: Record<Host, [number, number]> = { A: [62, 46], B: [298, 46], C: [62, 194], D: [298, 194] };
 
-function Switchboard({ from, out, label, tag }: { from: Host | null; out: number[]; label: string; tag?: (h: Host) => string }) {
+/**
+ * What the movement teaches: one frame goes in, and either one copy or several come out.
+ * The coloured lines say the same without it, so nothing is lost when motion is off.
+ */
+function Journey({ from, out }: { from: Host; out: number[] }) {
+  const { still } = useLook();
+  if (still) return null;
+  const leg = MOTION.teach.trace / 1000;
+  const [x, y] = PLACE[from];
+  const frame = <rect x={-9} y={-6} width={18} height={12} rx={2.5} fill="var(--primary)" stroke="var(--surface)" strokeWidth={1.5} />;
+  return (
+    <LazyMotion features={domAnimation} strict>
+      <g aria-hidden>
+        <m.g initial={{ x, y, opacity: 1 }} animate={{ x: 180, y: 120, opacity: [1, 1, 0] }} transition={{ duration: leg, times: [0, 0.92, 1], ease: [...MOTION.ease.move] }}>{frame}</m.g>
+        {out.map((port) => {
+          const [toX, toY] = PLACE[HOSTS[port - 1]!];
+          return <m.g key={port} initial={{ x: 180, y: 120, opacity: 0 }} animate={{ x: toX, y: toY, opacity: [0, 1, 1, 0] }} transition={{ duration: leg, delay: leg, times: [0, 0.05, 0.85, 1], ease: [...MOTION.ease.move] }}>{frame}</m.g>;
+        })}
+      </g>
+    </LazyMotion>
+  );
+}
+
+function Switchboard({ from, out, label, tag, run }: { from: Host | null; out: number[]; label: string; tag?: (h: Host) => string; run: string }) {
   return (
     <svg viewBox="0 0 360 240" role="img" aria-label={label} className="mx-auto block w-full max-w-md" style={{ direction: 'ltr' }}>
       {HOSTS.map((h) => {
@@ -27,6 +54,7 @@ function Switchboard({ from, out, label, tag }: { from: Host | null; out: number
         const active = from === h || out.includes(PORT[h]);
         return <line key={h} x1={x} y1={y} x2={180} y2={120} stroke={active ? 'var(--accent)' : 'var(--border-strong)'} strokeWidth={active ? 4 : 1.5} strokeDasharray={from === h ? '6 5' : undefined} />;
       })}
+      {from ? <Journey key={run} from={from} out={out} /> : null}
       <rect x={128} y={96} width={104} height={48} rx={10} fill="var(--feature)" />
       <text x={180} y={126} textAnchor="middle" fill="var(--on-feature)" fontSize={16} fontWeight={600}>Switch</text>
       {HOSTS.map((h) => {
@@ -64,7 +92,7 @@ export function MacLearning() {
           <Button type="submit" look="quiet">{say('ابعت', 'Send')}</Button>
         </form>
       )}>
-      <Switchboard from={a} out={now.out} label={`${a} → ${now.out.map((p) => HOSTS[p - 1]).join(', ')}`} />
+      <Switchboard run={`${step}-${a}-${now.out.join()}`} from={a} out={now.out} label={`${a} → ${now.out.map((p) => HOSTS[p - 1]).join(', ')}`} />
       <table className="w-full text-small">
         <caption className="pb-1 text-start font-semibold">{say('جدول MAC دلوقتي', 'The MAC table now')}</caption>
         <thead><tr className="text-muted"><th scope="col" className="py-1 text-start font-normal">{say('العنوان', 'Address')}</th><th scope="col" className="py-1 text-start font-normal">{say('المنفذ', 'Port')}</th></tr></thead>
@@ -88,7 +116,7 @@ export function VlanBroadcast() {
           {HOSTS.map((h) => <Segmented key={h} label={h} value={String(vlans[h])} onChange={(v) => setVlans((x) => ({ ...x, [h]: Number(v) }))} options={[{ value: '10', label: '10' }, { value: '20', label: '20' }]} />)}
         </div>
       )}>
-      <Switchboard from={from} out={heard.map((h) => PORT[h])} tag={(h) => `VLAN ${vlans[h]}`} label={`${from} → ${heard.join(', ') || '∅'}`} />
+      <Switchboard run={`${step}-${heard.join()}`} from={from} out={heard.map((h) => PORT[h])} tag={(h) => `VLAN ${vlans[h]}`} label={`${from} → ${heard.join(', ') || '∅'}`} />
     </Stage>
   );
 }

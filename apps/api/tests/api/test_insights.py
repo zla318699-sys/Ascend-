@@ -2,7 +2,9 @@ from datetime import date, timedelta
 
 import pytest
 from helpers import Study, study_material
-from sqlalchemy import text
+from sqlalchemy import event, text
+
+from ascend.core.db import get_engine
 
 
 @pytest.fixture
@@ -144,3 +146,28 @@ def test_the_trend_counts_real_answers(student, subject, studied):
     days = insights(student, subject)["days"]
     assert len(days) == 28 and days[-1]["answers"] == studied["summary"]["answers"]
     assert days[-1]["correct"] == studied["summary"]["answers"]
+
+
+def test_home_asks_the_database_no_more_often_when_there_are_more_subjects(student):
+    """Thirty people opening the app together must not mean thousands of queries."""
+    asked = []
+
+    def note(*_):
+        asked.append(1)
+
+    def count() -> int:
+        student.get("/home")
+        asked.clear()
+        assert student.get("/home").status_code == 200
+        return len(asked)
+
+    event.listen(get_engine(), "before_cursor_execute", note)
+    try:
+        for slug in ("switching", "databases"):
+            assert student.post(f"/starters/{slug}").status_code == 201
+        two = count()
+        for slug in ("processors", "windows", "computer-services", "visual-basic", "technical-reports"):
+            assert student.post(f"/starters/{slug}").status_code == 201
+        assert count() <= two
+    finally:
+        event.remove(get_engine(), "before_cursor_execute", note)

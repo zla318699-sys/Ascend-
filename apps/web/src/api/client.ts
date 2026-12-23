@@ -23,6 +23,14 @@ export class OfflineError extends Error {
   constructor() { super('offline'); this.name = 'OfflineError'; }
 }
 
+declare global { interface Window { __early?: Record<string, Promise<Response>> } }
+/** An answer that boot.js already asked for. Used once, so a later refresh is a real one. */
+function takeEarly(address: string): Promise<Response> | undefined {
+  const early = window.__early?.[address];
+  if (early) delete window.__early![address];
+  return early;
+}
+
 let csrf = '';
 export const setCsrf = (value: string) => { csrf = value; };
 
@@ -51,10 +59,10 @@ export async function request<T>(method: string, path: string, options: Options 
   if (options.body !== undefined) headers['Content-Type'] = 'application/json';
   let response: Response;
   try {
-    response = await fetch(url(path, options.query), {
+    response = await ((method === 'GET' && takeEarly(url(path, options.query))) || fetch(url(path, options.query), {
       method, headers, credentials: 'same-origin', signal: options.signal ?? null,
       body: options.form ?? (options.body !== undefined ? JSON.stringify(options.body) : null),
-    });
+    }));
   } catch (error) {
     if (error instanceof DOMException && error.name === 'AbortError') throw error;
     throw new OfflineError();

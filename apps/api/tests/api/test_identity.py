@@ -149,3 +149,13 @@ def test_validation_errors_never_echo_the_password(browser):
     response = browser().post("/auth/register", {"email": "bad", "password": "super-secret-value"})
     assert response.status_code == 422
     assert "super-secret-value" not in response.text
+
+
+def test_long_answers_are_compressed_except_those_with_a_token(student):
+    student.post("/starters/switching")
+    subject = student.get("/subjects").json()[0]["id"]
+    graph = student.get(f"/subjects/{subject}/graph")
+    assert graph.headers["content-encoding"] == "gzip" and len(graph.json()["nodes"]) == 12
+    assert "Accept-Encoding" in graph.headers["vary"]
+    for path in ("/auth/me", "/me/export"):
+        assert "content-encoding" not in student.get(path).headers

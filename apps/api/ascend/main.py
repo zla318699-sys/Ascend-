@@ -17,7 +17,7 @@ from .core import errors
 from .core.config import get_settings
 from .core.db import get_engine, session_for
 from .core.jobs import Worker
-from .core.middleware import Guard
+from .core.middleware import Compact, Guard
 from .identity.router import router as identity
 from .institute.router import router as institute
 from .learning import store as _store  # noqa: F401  (builds lessons when a file is ready)
@@ -72,6 +72,7 @@ def create_app() -> FastAPI:
         openapi_url="/api/openapi.json" if get_settings().env != "prod" else None,
     )
     errors.install(app)
+    app.add_middleware(Compact)
     app.add_middleware(Guard)
     api = APIRouter(prefix="/api/v1", responses={"4XX": {"model": errors.Problem}})
     for router in (
