@@ -2,7 +2,7 @@ import { CircleAlert, CircleCheck, Info, TriangleAlert, X } from 'lucide-react';
 import { createContext, useCallback, useContext, useMemo, useRef, useState, type ReactNode } from 'react';
 import { ApiError, OfflineError } from '@/api/client';
 import { useI18n } from '@/i18n';
-import { Button, IconButton } from './button';
+import { Button, IconButton, LinkButton } from './button';
 import { cx } from './cx';
 
 export type Tone = 'neutral' | 'info' | 'due' | 'success' | 'warning' | 'error';
@@ -49,10 +49,13 @@ export function useErrorText() {
   }, [t, tx]);
 }
 
-export function ErrorState({ error, onRetry }: { error: unknown; onRetry?: () => void }) {
+/** `back` is where to go when the thing itself is not there: asking for it again would not help. */
+export function ErrorState({ error, onRetry, back }: { error: unknown; onRetry?: () => void; back?: string }) {
   const text = useErrorText();
   const { t } = useI18n();
-  return <Notice tone="error" live action={onRetry ? <Button look="plain" onClick={onRetry}>{t('common.retry')}</Button> : null}>{text(error)}</Notice>;
+  const gone = error instanceof ApiError && error.status === 404;
+  const action = gone && back ? <LinkButton look="plain" to={back}>{t('common.back')}</LinkButton> : onRetry && !gone ? <Button look="plain" onClick={onRetry}>{t('common.retry')}</Button> : null;
+  return <Notice tone="error" live action={action}>{text(error)}</Notice>;
 }
 
 export function EmptyState({ title, hint, action, art, level = 2 }: { title: string; hint?: ReactNode; action?: ReactNode; art?: ReactNode; level?: 1 | 2 }) {

@@ -107,3 +107,23 @@ test('a lesson works from the keyboard alone', async ({ browser, baseURL }) => {
   await page.keyboard.press('Enter');
   await expect(page.getByRole('heading', { name: 'ولا يهمك، هنشرحها تاني' })).toBeVisible();
 });
+
+test('a slow connection does not bring back the step before', async ({ browser, baseURL }) => {
+  const learner = await Person.create(browser, baseURL!);
+  const subject = await learner.post<{ id: string }>('/starters/switching');
+  const { page } = learner;
+  // The session opens with the state it was given and asks for it once more. Here that answer is slow, and old when it comes.
+  await page.route('**/api/v1/study-sessions/*', async (route) => {
+    if (route.request().method() !== 'GET') return route.fallback();
+    const response = await route.fetch();
+    await new Promise((done) => setTimeout(done, 2000));
+    return route.fulfill({ response }).catch(() => undefined);
+  });
+  await page.goto(`/library/${subject.id}/lessons`);
+  await page.getByRole('button', { name: /ابدأ/ }).first().click();
+  await page.getByRole('button', { name: 'فهمت، اسألني' }).click();
+  const forgot = page.getByRole('button', { name: 'مش فاكر' });
+  await expect(forgot).toBeVisible();
+  await page.waitForTimeout(2600);
+  await expect(forgot).toBeVisible();
+});

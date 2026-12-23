@@ -16,7 +16,7 @@ export function StudentPage() {
   const { t, percent } = useI18n();
   const report = useQuery({ queryKey: [...keys.classes, classId, 'student', studentId], queryFn: () => api.get<Schemas['StudentReport']>(`/classes/${classId}/students/${studentId}`) });
   if (report.isPending) return <LoadingBlock lines={6} />;
-  if (report.isError) return <ErrorState error={report.error} onRetry={() => void report.refetch()} />;
+  if (report.isError) return <ErrorState error={report.error} onRetry={() => void report.refetch()} back="/classes" />;
   const { student, insights, assignments } = report.data;
   return (
     <div className="grid gap-9">

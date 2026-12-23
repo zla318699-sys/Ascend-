@@ -3,6 +3,7 @@ import { NotebookPen } from 'lucide-react';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useNavigate, useParams } from 'react-router';
 import { api, ApiError, OfflineError } from '@/api/client';
+import { keepNewest } from '@/api/newest';
 import { newId } from '@/api/id';
 import { keys, refreshProgress, usePlant, useStartLesson } from '@/api/queries';
 import type { Schemas } from '@/api/types';
@@ -42,8 +43,8 @@ function useSession(id: string) {
     retry: (count, error) => error instanceof OfflineError && count < 5,
     retryDelay: (n) => Math.min(8000, 700 * 2 ** n),
     networkMode: 'always',
-    onSuccess: (next) => {
-      client.setQueryData(keys.session(id), next);
+    onSuccess: async (next) => {
+      await keepNewest(client, keys.session(id), next);
       if (next.step === 'summary') refreshProgress(client);
     },
     onError: (error) => {
@@ -322,7 +323,7 @@ export function SessionPage() {
         {data ? <IconButton label={t('study.notes')} aria-pressed={notes} onClick={() => setNotes((n) => !n)}><NotebookPen size={20} aria-hidden /></IconButton> : null}
       </>}
       side={notes && data && wide ? <aside aria-label={t('study.notes')} className="sticky top-0 h-dvh w-80 shrink-0 overflow-y-auto border-s border-line bg-surface p-5"><Notes lessonId={data.lesson_id} onClose={() => setNotes(false)} /></aside> : null}>
-      {session.isPending ? <LoadingBlock lines={5} /> : session.isError ? <ErrorState error={session.error} onRetry={() => void session.refetch()} /> : (
+      {session.isPending ? <LoadingBlock lines={5} /> : session.isError ? <ErrorState error={session.error} onRetry={() => void session.refetch()} back="/study" /> : (
         <div key={data!.version} ref={top} tabIndex={-1} className="appear flex flex-1 flex-col outline-none">
           {Step ? <Step session={data!} send={send} busy={act.isPending} /> : <Summary session={data!} />}
         </div>

@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { api, url } from '@/api/client';
+import { keepNewest } from '@/api/newest';
 import { departure, useAdoptMe } from '@/api/session';
 import type { Schemas } from '@/api/types';
 import { useI18n } from '@/i18n';
@@ -15,7 +16,7 @@ function Export() {
   const client = useQueryClient();
   const [password, setPassword] = useState('');
   const state = useQuery({ queryKey: ['export'], queryFn: () => api.get<Schemas['ExportOut']>('/me/export'), refetchInterval: (q) => (q.state.data?.status === 'preparing' ? 2000 : false) });
-  const ask = useMutation({ mutationFn: () => api.post<Schemas['ExportOut']>('/me/export', { password }), onSuccess: (now) => { setPassword(''); client.setQueryData(['export'], now); } });
+  const ask = useMutation({ mutationFn: () => api.post<Schemas['ExportOut']>('/me/export', { password }), onSuccess: (now) => { setPassword(''); return keepNewest(client, ['export'], now); } });
   const s = state.data;
   return (
     <Group title={t('prefs.export')} hint={t('prefs.exportHint')}>

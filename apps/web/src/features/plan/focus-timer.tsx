@@ -1,12 +1,13 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { api } from '@/api/client';
+import { keepNewest } from '@/api/newest';
 import { keys } from '@/api/queries';
 import type { Schemas } from '@/api/types';
 import { useI18n } from '@/i18n';
 import { Button } from '@/ui/button';
 import { Segmented } from '@/ui/choice';
-import { ErrorState, Meter, useToast } from '@/ui/feedback';
+import { ErrorState, Meter, Skeleton, useToast } from '@/ui/feedback';
 
 type Focus = Schemas['FocusOut'];
 
@@ -43,13 +44,13 @@ export function FocusTimer() {
   const toast = useToast();
   const [length, setLength] = useState<'25' | '40' | '50'>('25');
   const focus = useQuery({ queryKey: ['focus'], queryFn: async () => ({ now: await api.get<Focus | null>('/focus/current'), at: performance.now() }), staleTime: 0 });
-  const keep = (now: Focus | null) => client.setQueryData(['focus'], { now, at: performance.now() });
+  const keep = (now: Focus | null) => keepNewest(client, ['focus'], { now, at: performance.now() });
   const start = useMutation({ mutationFn: () => api.post<Focus>('/focus', { planned_minutes: Number(length) }), onSuccess: keep });
   const move = useMutation({
     mutationFn: (step: 'pause' | 'resume' | 'finish' | 'cancel') => api.post<Focus>(`/focus/${focus.data!.now!.id}/${step}`),
     onSuccess: (next, step) => {
       const over = step === 'finish' || step === 'cancel';
-      keep(over ? null : next);
+      void keep(over ? null : next);
       if (step === 'finish') { toast(t('plan.focusDone', { time: minutes(Math.max(1, Math.round(next.seconds / 60))) })); void client.invalidateQueries({ queryKey: keys.plan }); void client.invalidateQueries({ queryKey: keys.home }); }
     },
   });
@@ -58,10 +59,11 @@ export function FocusTimer() {
     <section className="grid gap-3 rounded-tile border border-line bg-surface p-5">
       <h2 className="text-heading">{t('plan.focus')}</h2>
       {start.isError || move.isError ? <ErrorState error={start.error ?? move.error} /> : null}
-      {now ? <Running key={`${now.id}-${now.status}`} focus={now} at={focus.data!.at} busy={move.isPending} onMove={(s) => move.mutate(s)} /> : (
+      {/* Until the server says whether a timer is running, there is nothing to press: a tap would be lost. */}
+      {focus.isPending ? <Skeleton className="h-28" /> : now ? <Running key={`${now.id}-${now.status}`} focus={now} at={focus.data!.at} busy={move.isPending} onMove={(s) => move.mutate(s)} /> : (
         <>
           <Segmented label={t('plan.focusLength')} hideLabel value={length} onChange={setLength} options={(['25', '40', '50'] as const).map((v) => ({ value: v, label: `${number(Number(v))}` }))} />
-          <Button look="quiet" className="w-fit" busy={start.isPending || focus.isPending} onClick={() => start.mutate()}>{t('plan.focusStart')}</Button>
+          <Button look="quiet" className="w-fit" busy={start.isPending} onClick={() => start.mutate()}>{t('plan.focusStart')}</Button>
         </>
       )}
     </section>

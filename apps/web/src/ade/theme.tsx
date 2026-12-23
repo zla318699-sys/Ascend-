@@ -1,7 +1,6 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
-import { flushSync } from 'react-dom';
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { Digits, Locale } from '@/i18n/core';
-import { DEFAULT_THEME, THEMES, type ColourMode, type ThemeId } from './tokens';
+import { DEFAULT_THEME, MOTION, THEMES, type ColourMode, type ThemeId } from './tokens';
 
 export interface Look {
   theme: ThemeId;
@@ -29,6 +28,8 @@ const read = (): Look => {
     return DEFAULTS;
   }
 };
+
+export const savedLocale = (): Locale => read().locale;
 
 const useMedia = (query: string) => {
   const [matches, setMatches] = useState(() => matchMedia(query).matches);
@@ -62,17 +63,23 @@ export function LookProvider({ children }: { children: ReactNode }) {
   const resolvedMode: ColourMode = look.mode === 'system' ? (systemDark ? 'dark' : 'light') : look.mode;
   const still = look.motion === 'none' || (look.motion === 'system' && systemStill);
 
+  const settled = useRef(0);
+
   useEffect(() => paint(look, resolvedMode), [look, resolvedMode]);
 
   const setLook = useCallback<LookContext['setLook']>((patch, options) => {
-    const apply = () => setState((current) => {
+    // The whole room changes together, in one calm movement of its colours. ADE writes that movement.
+    if (options?.animate && !still) {
+      const root = document.documentElement;
+      root.dataset.changing = '';
+      clearTimeout(settled.current);
+      settled.current = window.setTimeout(() => { delete root.dataset.changing; }, MOTION.ui.calm + 60);
+    }
+    setState((current) => {
       const next = { ...current, ...patch };
       try { localStorage.setItem(KEY, JSON.stringify(next)); } catch { /* storage blocked: keep it for this visit */ }
       return next;
     });
-    // The whole room changes together, in one 240 ms cross-fade.
-    if (options?.animate && !still && 'startViewTransition' in document) document.startViewTransition(() => flushSync(apply));
-    else apply();
   }, [still]);
 
   const value = useMemo(() => ({ ...look, resolvedMode, still, setLook }), [look, resolvedMode, still, setLook]);

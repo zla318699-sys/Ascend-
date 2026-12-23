@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { useAccount } from '@/app/guard';
 import { api } from '@/api/client';
+import { keepNewest } from '@/api/newest';
 import { meQuery, usePreferences } from '@/api/session';
 import type { Me, Schemas } from '@/api/types';
 import { RoomPicker } from '@/features/settings/rooms';
@@ -38,7 +39,7 @@ export function Welcome() {
       }
       return api.patch<Me>('/me', { onboarded: true });
     },
-    onSuccess: (updated) => { client.setQueryData(meQuery.queryKey, updated); void navigate('/', { replace: true }); },
+    onSuccess: async (updated) => { await keepNewest(client, meQuery.queryKey, updated); void navigate('/', { replace: true }); },
   });
 
   const titles = [t('onboarding.roomTitle'), t('onboarding.timeTitle'), t('onboarding.subjectTitle')];

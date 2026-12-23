@@ -3,6 +3,7 @@ import { Flag, LayoutGrid } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
 import { api, ApiError } from '@/api/client';
+import { keepNewest } from '@/api/newest';
 import { refreshProgress } from '@/api/queries';
 import type { Schemas } from '@/api/types';
 import { Actions, FocusFrame } from '@/app/focus';
@@ -49,7 +50,7 @@ function Running({ paper }: { paper: Paper }) {
   const key = ['paper', paper.id];
   const close = useMutation({
     mutationFn: async () => { await flush(); return api.post<Paper>(`/exam-attempts/${paper.id}/submit`); },
-    onSuccess: (closed) => { client.setQueryData(key, closed); refreshProgress(client); },
+    onSuccess: async (closed) => { await keepNewest(client, key, closed); refreshProgress(client); },
   });
   const save = useMutation({
     mutationFn: (change: { answers: Record<string, Answer>; flags: string[] }) => api.put<Schemas['SavedOut']>(`/exam-attempts/${paper.id}/answers`, change),
@@ -137,7 +138,7 @@ export function PaperPage() {
   if (paper.data?.status === 'running') return <Running key={paper.data.id} paper={paper.data} />;
   return (
     <FocusFrame onLeave={() => void navigate('/exams')} leaveLabel={t('common.close')} progress={<span className="flex-1" />}>
-      {paper.isPending ? <LoadingBlock lines={5} /> : paper.isError ? <ErrorState error={paper.error} onRetry={() => void paper.refetch()} /> : <Result paper={paper.data} />}
+      {paper.isPending ? <LoadingBlock lines={5} /> : paper.isError ? <ErrorState error={paper.error} onRetry={() => void paper.refetch()} back="/exams" /> : <Result paper={paper.data} />}
     </FocusFrame>
   );
 }

@@ -25,6 +25,21 @@ test('a room chosen on one device shows on another that is already signed in', a
   await expect(second.locator('html')).toHaveAttribute('data-theme', 'ocean-granite');
 });
 
+test('quick choices of room all land, even on a slow computer', async ({ browser, baseURL }) => {
+  const learner = await Person.create(browser, baseURL!);
+  const { page } = learner;
+  await page.goto('/settings');
+  const slow = await page.context().newCDPSession(page);
+  await slow.send('Emulation.setCPUThrottlingRate', { rate: 6 });
+  const rooms = [[/أبيض ثلجي/, 'snow-white'], [/جرانيت/, 'ocean-granite'], [/كراميل/, 'kitten-caramel'], [/بن محمّص/, 'coffee-brown'], [/أبيض ثلجي/, 'snow-white']] as const;
+  // No waiting between them: the colours are still moving when the next one is chosen.
+  for (const [name, id] of rooms) {
+    await page.getByRole('radio', { name }).click({ force: true });
+    await expect(page.locator('html')).toHaveAttribute('data-theme', id, { timeout: 2000 });
+  }
+  await expect.poll(async () => ((await learner.get<{ user: { preferences: { theme: string } } }>('/auth/me')).user.preferences.theme)).toBe('snow-white');
+});
+
 test('the review ladder accepts Arabic digits and refuses a broken one', async ({ browser, baseURL }) => {
   const learner = await Person.create(browser, baseURL!);
   const { page } = learner;

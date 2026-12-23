@@ -104,7 +104,7 @@ export function ClassPage() {
   const { permissions } = useAccount();
   const room = useQuery({ queryKey: [...keys.classes, classId], queryFn: () => api.get<Room>(`/classes/${classId}`) });
   if (room.isPending) return <LoadingBlock lines={5} />;
-  if (room.isError) return <ErrorState error={room.error} onRetry={() => void room.refetch()} />;
+  if (room.isError) return <ErrorState error={room.error} onRetry={() => void room.refetch()} back="/classes" />;
   if (permissions.includes('classes.manage') && (room.data.mine || permissions.includes('members.manage'))) return <TeacherView room={room.data} />;
   return (
     <div className="grid gap-7">

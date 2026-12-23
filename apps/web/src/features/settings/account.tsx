@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { api } from '@/api/client';
+import { keepNewest } from '@/api/newest';
 import { meQuery, useSignOut } from '@/api/session';
 import type { Me, Schemas } from '@/api/types';
 import { useAccount } from '@/app/guard';
@@ -19,7 +20,7 @@ function Profile() {
   const toast = useToast();
   const client = useQueryClient();
   const [name, setName] = useState(me.user.display_name);
-  const save = useMutation({ mutationFn: () => api.patch<Me>('/me', { display_name: name.trim() }), onSuccess: (now) => { client.setQueryData(meQuery.queryKey, now); toast(t('prefs.saved')); } });
+  const save = useMutation({ mutationFn: () => api.patch<Me>('/me', { display_name: name.trim() }), onSuccess: async (now) => { await keepNewest(client, meQuery.queryKey, now); toast(t('prefs.saved')); } });
   return (
     <Group title={t('settings.account')} hint={<bdi>{me.user.email}</bdi>}>
       <form className="flex max-w-md items-end gap-2" onSubmit={(e) => { e.preventDefault(); if (name.trim()) save.mutate(); }}>

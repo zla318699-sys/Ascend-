@@ -214,6 +214,22 @@ const css = (tokens) => {
       lines.push(`  --texture: ${texture(theme.texture, set.color.text)};`, '}');
     }
   }
+  // A new room arrives as one movement. The browser can only move a colour that it knows is a colour, so each
+  // token is registered. Nothing is photographed or covered meanwhile: every tap during the change still lands.
+  const first = tokens.themes.find((t) => t.id === tokens.defaultTheme);
+  const moving = [
+    ...Object.entries(first.modes.light.color).map(([name, value]) => [`--${name}`, '<color>', value]),
+    ...Object.entries(first.shape).map(([name, px]) => [`--shape-${name}`, '<length>', `${px}px`]),
+  ];
+  for (const [name, syntax, value] of moving) lines.push(`@property ${name} { syntax: '${syntax}'; inherits: true; initial-value: ${value}; }`);
+  lines.push(
+    ':root[data-changing] {',
+    `  transition-property: ${moving.map(([name]) => name).join(', ')};`,
+    '  transition-duration: var(--motion-calm); transition-timing-function: var(--ease-move);',
+    '}',
+    // Without this a button would chase the moving colour with its own, slower one.
+    ':root[data-changing] *, :root[data-changing] ::before, :root[data-changing] ::after { transition: none !important; }',
+  );
   return `${lines.join('\n')}\n`;
 };
 

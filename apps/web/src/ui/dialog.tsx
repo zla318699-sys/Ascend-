@@ -16,8 +16,9 @@ export function Dialog({ open, onClose, title, children, footer }: { open: boole
   }, [open]);
   return (
     // The backdrop click is a convenience; Escape and the close button do the same.
+    // React hands a question's own "close" to the dialog around it as well, so each dialog answers only for itself.
     // eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions, jsx-a11y/click-events-have-key-events
-    <dialog ref={ref} aria-labelledby={id} onClose={onClose} onClick={(e) => { if (e.target === ref.current) onClose(); }}
+    <dialog ref={ref} aria-labelledby={id} onClose={(e) => { if (e.target === ref.current) onClose(); }} onClick={(e) => { if (e.target === ref.current) onClose(); }}
       className="appear m-auto w-[min(34rem,calc(100vw-1.5rem))] max-h-[88dvh] overflow-hidden rounded-tile border border-line bg-overlay p-0 text-ink shadow-high max-sm:mb-3">
       {open ? (
         <div className="flex max-h-[88dvh] flex-col">
