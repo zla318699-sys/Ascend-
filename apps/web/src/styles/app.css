@@ -266,6 +266,17 @@
 @keyframes rise-in { from { transform: scaleY(0); } }
 .rise-in { transform-origin: 50% 100%; animation: rise-in var(--time-object) var(--spring-object) backwards; }
 [dir='rtl'] .grow-in { transform-origin: 100% 50%; }
+/* The timeline of an explanation: a tick for each step, and what has passed is filled. */
+.timeline { appearance: none; height: 2.75rem; background: none; cursor: pointer; }
+.timeline::-webkit-slider-runnable-track { height: 0.5rem; border-radius: 99px;
+  background: linear-gradient(var(--primary), var(--primary)) no-repeat 0 0 / calc(var(--at) * 100%) 100%, repeating-linear-gradient(90deg, var(--bg) 0 2px, transparent 2px calc(100% / var(--steps))), var(--border-strong); }
+[dir='rtl'] .timeline::-webkit-slider-runnable-track { background-position: 100% 0, 0 0, 0 0; }
+.timeline::-moz-range-track { height: 0.5rem; border-radius: 99px; background: var(--border-strong); }
+.timeline::-moz-range-progress { height: 0.5rem; border-radius: 99px; background: var(--primary); }
+.timeline::-webkit-slider-thumb { appearance: none; width: 1.35rem; height: 1.35rem; margin-top: -0.43rem; border-radius: 50%; border: 3px solid var(--surface-raised); background: var(--accent); box-shadow: var(--shadow-soft); transition: transform var(--time-press) var(--spring-press); }
+.timeline::-moz-range-thumb { width: 1rem; height: 1rem; border-radius: 50%; border: 3px solid var(--surface-raised); background: var(--accent); }
+.timeline:hover::-webkit-slider-thumb { transform: scale(1.15); }
+
 /* The next page of a document is laid on the last one. Two names, so the same movement can start again. */
 @keyframes leaf-0 { from { opacity: 0.25; transform: perspective(90rem) translateY(0.6rem) rotateY(var(--from-left, -9deg)); } }
 @keyframes leaf-1 { from { opacity: 0.25; transform: perspective(90rem) translateY(0.6rem) rotateY(var(--from-left, -9deg)); } }

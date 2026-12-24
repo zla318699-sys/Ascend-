@@ -105,3 +105,77 @@ export function join(students: Student[], departments: Department[], kind: 'inne
     .map((s): [string, string | null] => [s.name, s.dept === null ? null : titles.get(s.dept) ?? null])
     .filter(([, title]) => kind === 'left' || title !== null);
 }
+
+// --- an Ethernet frame ---
+export interface Field { id: 'preamble' | 'sfd' | 'to' | 'from' | 'tag' | 'type' | 'data' | 'pad' | 'fcs'; bytes: number }
+/** What goes on the cable for `data` bytes. Short data is filled up to 46, and a tag for a trunk adds four bytes. */
+export function frameOf(data: number, tagged: boolean): { fields: Field[]; size: number; onCable: number; fits: boolean } {
+  const pad = Math.max(0, 46 - data);
+  const fields: Field[] = [
+    { id: 'preamble', bytes: 7 }, { id: 'sfd', bytes: 1 }, { id: 'to', bytes: 6 }, { id: 'from', bytes: 6 },
+    ...(tagged ? [{ id: 'tag', bytes: 4 } as const] : []), { id: 'type', bytes: 2 }, { id: 'data', bytes: data }, ...(pad > 0 ? [{ id: 'pad', bytes: pad } as const] : []), { id: 'fcs', bytes: 4 },
+  ];
+  // The preamble only wakes the receiver, so it is not counted in the size of a frame.
+  const size = fields.reduce((sum, f) => sum + (f.id === 'preamble' || f.id === 'sfd' ? 0 : f.bytes), 0);
+  return { fields, size, onCable: size + 8, fits: data <= 1500 };
+}
+
+// --- the life of a port under spanning tree ---
+export type PortState = 'down' | 'blocking' | 'listening' | 'learning' | 'forwarding';
+export interface PortMoment { at: number; state: PortState; hears: boolean; learns: boolean; forwards: boolean }
+const CAN: Record<PortState, [hears: boolean, learns: boolean, forwards: boolean]> = { down: [false, false, false], blocking: [true, false, false], listening: [true, false, false], learning: [true, true, false], forwarding: [true, true, true] };
+/** From plugged in to working, in seconds, with the standard timers. `lost` adds the wait of a port that was blocked and stops hearing the root. */
+export function portLife({ lost = false, delay = 15, age = 20, fast = false }: { lost?: boolean; delay?: number; age?: number; fast?: boolean } = {}): PortMoment[] {
+  const moment = (at: number, state: PortState): PortMoment => { const [hears, learns, forwards] = CAN[state]; return { at, state, hears, learns, forwards }; };
+  if (fast) return [moment(0, 'down'), moment(0, 'forwarding')];
+  const start = lost ? age : 0;
+  return [moment(0, lost ? 'blocking' : 'down'), moment(start, 'listening'), moment(start + delay, 'learning'), moment(start + 2 * delay, 'forwarding')];
+}
+
+// --- a network of switches ---
+export interface Net { switches: string[]; hosts: Record<string, string>; links: [string, string][] }
+export type Tables = Record<string, Record<string, string>>;
+export interface Hop { round: number; from: string; to: string; why: 'known' | 'flood' }
+export interface Trip { hops: Hop[]; tables: Tables; reached: string[]; storm: boolean }
+
+const beside = (net: Net, node: string): string[] => [...net.links.filter((l) => l.includes(node)).map(([a, b]) => (a === node ? b : a)), ...Object.entries(net.hosts).filter(([, s]) => s === node).map(([h]) => h)];
+
+/** Links that a spanning tree would leave open: the first switch by name is the root. */
+export function treeOfNet(net: Net): [string, string][] {
+  const root = [...net.switches].sort()[0];
+  if (!root) return [];
+  const open: [string, string][] = [];
+  const seen = new Set([root]);
+  const line = [root];
+  while (line.length > 0) {
+    const here = line.shift()!;
+    for (const next of net.links.filter((l) => l.includes(here)).map(([a, b]) => (a === here ? b : a)).sort()) if (!seen.has(next)) { seen.add(next); line.push(next); open.push([here, next]); }
+  }
+  return open;
+}
+
+/** One frame through the whole network, round by round. Every switch learns where the sender is and decides alone. */
+export function travel(net: Net, tables: Tables, from: string, to: string, tree: boolean): Trip {
+  const live: Net = tree ? { ...net, links: treeOfNet(net) } : net;
+  const next: Tables = Object.fromEntries(net.switches.map((s) => [s, { ...tables[s] }]));
+  const hops: Hop[] = [];
+  const reached = new Set<string>();
+  let waves: { at: string; came: string }[] = [{ at: net.hosts[from] ?? '', came: from }].filter((w) => w.at);
+  if (waves.length > 0) hops.push({ round: 0, from, to: waves[0]!.at, why: 'known' });
+  for (let round = 1; waves.length > 0; round += 1) {
+    if (round > 8) return { hops, tables: next, reached: [...reached], storm: true };
+    const after: typeof waves = [];
+    for (const { at, came } of waves) {
+      next[at]![from] = came;
+      const known = next[at]![to];
+      const near = beside(live, at);
+      const out = known && near.includes(known) ? (known === came ? [] : [known]) : near.filter((n) => n !== came);
+      for (const n of out) {
+        hops.push({ round, from: at, to: n, why: known ? 'known' : 'flood' });
+        if (net.switches.includes(n)) after.push({ at: n, came: at }); else if (n === to) reached.add(n);
+      }
+    }
+    waves = after.slice(0, 64);
+  }
+  return { hops, tables: next, reached: [...reached], storm: false };
+}

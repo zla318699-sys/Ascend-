@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { join, PROGRAM, receivers, sendFrame, spanningTree, startCpu, stepCpu, type Bridge } from './models';
+import { join, PROGRAM, receivers, sendFrame, spanningTree, startCpu, stepCpu, type Bridge, frameOf, portLife, travel, treeOfNet, type Net } from './models';
 
 describe('MAC learning', () => {
   it('floods an unknown address and learns where the sender is', () => {
@@ -71,5 +71,51 @@ describe('join', () => {
   });
   it('keeps every row of the first table when it is left', () => {
     expect(join(students, departments, 'left')).toEqual([['سارة', 'شبكات'], ['علي', 'برمجة'], ['منى', null]]);
+  });
+});
+
+describe('an Ethernet frame', () => {
+  it('is never shorter than 64 bytes and never longer than 1518, or 1522 with a tag', () => {
+    expect(frameOf(10, false)).toMatchObject({ size: 64, onCable: 72 });
+    expect(frameOf(10, false).fields.find((f) => f.id === 'pad')?.bytes).toBe(36);
+    expect(frameOf(46, false).fields.some((f) => f.id === 'pad')).toBe(false);
+    expect(frameOf(1500, false)).toMatchObject({ size: 1518, fits: true });
+    expect(frameOf(1500, true).size).toBe(1522);
+    expect(frameOf(1501, false).fits).toBe(false);
+  });
+});
+
+describe('the life of a port', () => {
+  it('takes 30 seconds from plugged in to forwarding, and 50 when the way to the root is lost', () => {
+    expect(portLife().map((m) => [m.at, m.state])).toEqual([[0, 'down'], [0, 'listening'], [15, 'learning'], [30, 'forwarding']]);
+    expect(portLife({ lost: true }).at(-1)).toMatchObject({ at: 50, state: 'forwarding' });
+    expect(portLife({ fast: true }).at(-1)).toMatchObject({ at: 0, state: 'forwarding' });
+  });
+  it('learns addresses before it carries anything', () => {
+    const [, listening, learning, forwarding] = portLife();
+    expect([listening, learning, forwarding].map((m) => [m!.hears, m!.learns, m!.forwards])).toEqual([[true, false, false], [true, true, false], [true, true, true]]);
+  });
+});
+
+describe('a network of switches', () => {
+  const net: Net = { switches: ['SW1', 'SW2', 'SW3'], hosts: { A: 'SW1', B: 'SW3', C: 'SW2' }, links: [['SW1', 'SW2'], ['SW2', 'SW3']] };
+  it('floods the first frame everywhere and sends the answer straight back', () => {
+    const first = travel(net, {}, 'A', 'B', true);
+    expect(first).toMatchObject({ reached: ['B'], storm: false });
+    expect(first.hops.filter((h) => h.why === 'flood').map((h) => h.to)).toEqual(['SW2', 'SW3', 'C', 'B']);
+    expect(first.tables).toEqual({ SW1: { A: 'A' }, SW2: { A: 'SW1' }, SW3: { A: 'SW2' } });
+    const back = travel(net, first.tables, 'B', 'A', true);
+    expect(back.hops.map((h) => h.to)).toEqual(['SW3', 'SW2', 'SW1', 'A']);
+    expect(back.hops.every((h) => h.why === 'known')).toBe(true);
+  });
+  it('goes round for ever in a ring, and the tree stops it', () => {
+    const ring: Net = { ...net, links: [...net.links, ['SW1', 'SW3']] };
+    expect(travel(ring, {}, 'A', 'X', false).storm).toBe(true);
+    expect(travel(ring, {}, 'A', 'B', true)).toMatchObject({ storm: false, reached: ['B'] });
+    expect(treeOfNet(ring)).toHaveLength(2);
+  });
+  it('does not reach what is not connected', () => {
+    expect(travel({ ...net, links: [['SW1', 'SW2']] }, {}, 'A', 'B', true).reached).toEqual([]);
+    expect(travel({ ...net, hosts: { B: 'SW3' } }, {}, 'A', 'B', true).hops).toEqual([]);
   });
 });

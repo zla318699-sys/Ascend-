@@ -5,7 +5,7 @@ import { canRender3D, readDeviceFor3D } from '@/plant/can-render';
 import { cx } from '@/ui/cx';
 import { Segmented } from '@/ui/choice';
 import { ASKED, flatRect, partOf, PARTS, VIEW, type Part, type PartId } from './inside';
-import { Stage } from './stage';
+import { Player } from '../player';
 
 const Model = lazy(() => import('./inside-model'));
 type Verdict = 'chosen' | 'right' | 'wrong' | null;
@@ -57,14 +57,13 @@ export function InsideComputer() {
   const go = (next: number) => { setStep(next); setPicked(null); };
   const pick = (id: PartId) => { if (task === 'learn') go(PARTS.findIndex((p) => p.id === id)); else if (!found) setPicked(id); };
 
-  const caption = task === 'learn' ? <><strong>{word(now.name)}</strong>: {word(now.job)} {say('لو عطل:', 'If it fails:')} {word(now.sign)}</>
-    : <><strong>{word(now.sign)}</strong> {picked === null ? say('أنهي قطعة؟ دوس عليها.', 'Which part? Press it.') : found ? say(`صح، ${word(now.name)}: ${word(now.job)}`, `Right, the ${word(now.name).toLowerCase()}: ${word(now.job)}`) : say(`مش ${word(partOf(picked).name)}. ${word(partOf(picked).name)}: ${word(partOf(picked).job)} جرّب تاني.`, `Not the ${word(partOf(picked).name).toLowerCase()}: it ${word(partOf(picked).job)} Try again.`)}</>;
+  const caption = (i: number) => { const now = task === 'learn' ? PARTS[i]! : partOf(ASKED[i]!); return task === 'learn' ? <><strong>{word(now.name)}</strong>: {word(now.job)} {say('لو عطل:', 'If it fails:')} {word(now.sign)}</>
+    : <><strong>{word(now.sign)}</strong> {picked === null ? say('أنهي قطعة؟ دوس عليها.', 'Which part? Press it.') : found ? say(`صح، ${word(now.name)}: ${word(now.job)}`, `Right, the ${word(now.name).toLowerCase()}: ${word(now.job)}`) : say(`مش ${word(partOf(picked).name)}. ${word(partOf(picked).name)}: ${word(partOf(picked).job)} جرّب تاني.`, `Not the ${word(partOf(picked).name).toLowerCase()}: it ${word(partOf(picked).job)} Try again.`)}</>; };
   const label = say(`الكمبيوتر من فوق: ${PARTS.map((p) => p.name[0]).join('، ')}`, `The computer from above: ${PARTS.map((p) => p.name[1]).join(', ')}`);
-  const drawing = <Drawing mark={mark} onPick={pick} name={(p) => word(p.name)} label={label} />;
   return (
-    <Stage title={say('جوه الكمبيوتر', 'Inside the computer')} step={step} total={PARTS.length} onStep={go} caption={caption}
+    <Player id="inside-computer" title={say('جوه الكمبيوتر', 'Inside the computer')} step={step} total={PARTS.length} onStep={go} caption={caption} mark={(i) => (task === 'learn' ? word(PARTS[i]!.name) : say('عَرَض', 'Sign'))}
       extra={(
-        <div className="grid gap-3 border-t border-line pt-3">
+        <div className="grid gap-3">
           <div role="group" aria-label={say('القطع', 'The parts')} className="flex flex-wrap gap-2">
             {PARTS.map((p) => { const at = mark(p.id); return <button key={p.id} type="button" aria-pressed={at !== null} onClick={() => pick(p.id)} className={cx('tap rounded-full border px-4 text-small', at === 'right' ? 'border-success bg-success text-on-success' : at === 'wrong' ? 'border-error bg-error text-on-error' : at ? 'border-accent bg-accent text-on-accent' : 'border-line-strong bg-surface')}>{word(p.name)}</button>; })}
           </div>
@@ -73,8 +72,7 @@ export function InsideComputer() {
             {can3D ? <Segmented label={say('الشكل', 'View')} hideLabel value={shape} onChange={setShape} options={[{ value: 'drawing', label: say('رسم', 'Drawing') }, { value: 'model', label: say('مجسّم', '3D') }]} /> : null}
           </div>
         </div>
-      )}>
-      {shape === 'model' ? <Suspense fallback={drawing}><Model mark={mark} onPick={pick} name={(p) => word(p.name)} still={still} onLost={() => setShape('drawing')} label={label} /></Suspense> : drawing}
-    </Stage>
+      )}
+      view={(i, flat) => { const at = task === 'learn' ? PARTS[i]!.id : null; const show = (id: PartId): Verdict => (flat && task === 'learn' ? (id === at ? 'chosen' : null) : mark(id)); const picture = <Drawing mark={show} onPick={pick} name={(p) => word(p.name)} label={label} />; return shape === 'model' && !flat ? <Suspense fallback={picture}><Model mark={mark} onPick={pick} name={(p) => word(p.name)} still={still} onLost={() => setShape('drawing')} label={label} /></Suspense> : picture; }} />
   );
 }

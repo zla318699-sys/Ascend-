@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { NotebookPen } from 'lucide-react';
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode, lazy, Suspense } from 'react';
 import { useNavigate, useParams } from 'react-router';
 import { api, ApiError, OfflineError } from '@/api/client';
 import { keepNewest } from '@/api/newest';
@@ -28,6 +28,8 @@ import { AnswerForm, ConfidencePicker, isFilled, nothing, Stem, type Answer, typ
 import { SourceLine } from './source';
 import { useElapsed } from './use-elapsed';
 import { Visual } from './visual/visual';
+
+const SeeIt = lazy(() => import('@/features/studio/see-it'));
 import { dirOf } from '@/ui/direction';
 
 type Session = Schemas['SessionOut'];
@@ -121,6 +123,8 @@ function Explain({ session, send, busy }: StepProps) {
         </Tile>
         {picture ? <div className={cx('@4xl/page:sticky @4xl/page:top-20', visualFirst && 'order-1 @4xl/page:order-2')}>{picture}</div> : null}
       </div>
+      {/* An idea from the learner's own file may be one that the studio can show at work. */}
+      {part.visual?.kind === 'simulation' ? null : <div className="mt-(--gap)"><Suspense fallback={null}><SeeIt inline title={part.title} /></Suspense></div>}
       <Actions><Button className="max-sm:w-full" busy={busy} onClick={() => send('ready')}>{t('study.ready')}</Button>{again.button}</Actions>
     </>
   );

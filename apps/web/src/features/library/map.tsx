@@ -15,6 +15,7 @@ import { useSubject } from './subject';
 import { dirOf } from '@/ui/direction';
 
 const Graph = lazy(() => import('./graph'));
+const SeeIt = lazy(() => import('@/features/studio/see-it'));
 type Relation = Schemas['LinkOut']['relation'];
 
 const roleOf = (l: Schemas['LinkOut'], chosen: string | null): Relation | 'needs' | 'opens' => (l.relation !== 'prerequisite' ? l.relation : l.to_id === chosen ? 'needs' : 'opens');
@@ -53,6 +54,7 @@ export function ConceptMap() {
               {near.length > 0 ? <ul className="grid gap-1 text-small">{near.map((n) => <li key={n.id}><span className="text-muted">{roleText(n.role)}:</span> <bdi>{n.title}</bdi></li>)}</ul> : null}
               <SourceLine source={concept.sources[0]} />
               <LinkButton to={practiceLink(subject.id, [concept.id])}>{t('library.studyConcept')}</LinkButton>
+              <Suspense fallback={null}><SeeIt title={concept.title} /></Suspense>
             </article>
           ) : null}
         </div>

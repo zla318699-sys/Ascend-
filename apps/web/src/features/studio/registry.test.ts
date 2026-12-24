@@ -1,0 +1,19 @@
+import { describe, expect, it } from 'vitest';
+import { FIELDS, SIMS, simOf, simsFor } from './registry';
+
+describe('the simulations', () => {
+  it('cover all seven fields, each under one name, in both languages', () => {
+    expect(new Set(SIMS.map((s) => s.id)).size).toBe(SIMS.length);
+    for (const f of FIELDS) expect(SIMS.some((s) => s.field === f.id), f.id).toBe(true);
+    for (const s of SIMS) { expect(s.title.every(Boolean) && s.about.every(Boolean)).toBe(true); expect(s.minutes).toBeGreaterThan(0); }
+  });
+  it('keep the names that lessons already use', () => { for (const name of ['mac-learning', 'vlan', 'stp', 'cpu-cycle', 'sql-join', 'inside-computer']) expect(simOf(name), name).toBeDefined(); });
+  it('load, every one of them', async () => { for (const s of SIMS) expect(typeof (await s.load()).default, s.id).toBe('function'); }, 30_000);
+  it('are found by the name of an idea, and only by its whole name', () => {
+    expect(simsFor('جدول MAC').map((s) => s.id)).toContain('mac-learning');
+    expect(simsFor('المفتاح الأجنبي').map((s) => s.id)).toEqual(['erd']);
+    expect(simsFor('Foreign Key').map((s) => s.id)).toEqual(['erd']);
+    expect(simsFor('بروتوكول شجرة الامتداد').map((s) => s.id)).toEqual(['stp']);
+    expect(simsFor('LAN')).toEqual([]);
+  });
+});

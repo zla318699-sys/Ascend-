@@ -1,18 +1,10 @@
-import { lazy, Suspense, useState } from 'react';
+import { Suspense, useState } from 'react';
+import { Player } from '@/features/studio/player';
+import { SCENES } from '@/features/studio/scenes';
 import { useI18n } from '@/i18n';
 import { cx } from '@/ui/cx';
 import { Skeleton } from '@/ui/feedback';
-import { Stage } from './stage';
 import { dirOf } from '@/ui/direction';
-
-const Simulations = {
-  'mac-learning': lazy(() => import('./simulations').then((m) => ({ default: m.MacLearning }))),
-  vlan: lazy(() => import('./simulations').then((m) => ({ default: m.VlanBroadcast }))),
-  stp: lazy(() => import('./simulations').then((m) => ({ default: m.SpanningTree }))),
-  'cpu-cycle': lazy(() => import('./simulations').then((m) => ({ default: m.CpuCycle }))),
-  'sql-join': lazy(() => import('./simulations').then((m) => ({ default: m.SqlJoin }))),
-  'inside-computer': lazy(() => import('./inside-computer').then((m) => ({ default: m.InsideComputer }))),
-};
 
 interface Side { title: string; points: string[] }
 /** The shapes a lesson may carry. Built by the server from the source text, or written by an author. */
@@ -27,7 +19,7 @@ function Steps({ items }: { items: string[] }) {
   const { t, number } = useI18n();
   const [step, setStep] = useState(0);
   return (
-    <Stage title={t('visual.steps')} caption={items[step]} step={step} total={items.length} onStep={setStep}>
+    <Player title={t('visual.steps')} caption={(i) => items[i]} step={step} total={items.length} onStep={setStep} view={(step) => (
       <ol className="grid">
         {items.map((item, i) => (
           <li key={item} aria-current={i === step ? 'step' : undefined} className="relative flex gap-3 pb-4 last:pb-0">
@@ -37,7 +29,7 @@ function Steps({ items }: { items: string[] }) {
           </li>
         ))}
       </ol>
-    </Stage>
+    )} />
   );
 }
 
@@ -99,7 +91,7 @@ export function Visual({ spec }: { spec: Record<string, unknown> | null }) {
     case 'layers': return <Layers layers={v.layers} />;
     case 'map': return <ConceptMap center={v.center} around={v.around} />;
     case 'simulation': {
-      const Simulation = Simulations[v.name as keyof typeof Simulations];
+      const Simulation = SCENES[v.name];
       return Simulation ? <Suspense fallback={<Skeleton className="h-72 rounded-tile" />}><Simulation /></Suspense> : null;
     }
     default: return null;

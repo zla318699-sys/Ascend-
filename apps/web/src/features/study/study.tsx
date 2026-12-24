@@ -3,6 +3,7 @@ import { api } from '@/api/client';
 import { keys, useStartLesson, useSubjects } from '@/api/queries';
 import type { Schemas } from '@/api/types';
 import { useI18n } from '@/i18n';
+import { useWords, words } from '@/i18n/words';
 import { Button, LinkButton } from '@/ui/button';
 import { ErrorState, Skeleton } from '@/ui/feedback';
 import { Stage } from '@/ui/stage';
@@ -13,6 +14,19 @@ import { CycleDemo } from './cycle-demo';
 import { LessonRow } from './lesson-row';
 
 type Lesson = Schemas['LessonOut'];
+
+const own = words({ title: 'استوديو التعلّم', hint: 'غيّر، وتوقّع، وشوف القاعدة بتشتغل خطوة خطوة: سويتشات، معالجات، SQL، Visual Basic وغيرها.' }, { title: 'Learning Studio', hint: 'Change something, guess, and watch the rule at work: switches, processors, SQL, Visual Basic and more.' });
+
+/** The way into the simulations. It is open from the first day, because they need no file of the learner's. */
+function StudioTile() {
+  const say = useWords(own);
+  return (
+    <LinkTile to="/studio" tone="velvet" petal className="grid min-h-44 grid-cols-[1fr_auto] items-center overflow-hidden ps-6 @3xl/page:ps-8">
+      <span className="grid gap-1 py-6"><span className="font-title text-title">{say('title')}</span><span className="measure text-muted">{say('hint')}</span></span>
+      <Thing name="processor" sizes="14rem" className="w-40 self-end @3xl/page:w-52" />
+    </LinkTile>
+  );
+}
 
 export function Study() {
   const { t, minutes } = useI18n();
@@ -26,6 +40,7 @@ export function Study() {
     return (
       <div className="grid gap-(--gap)">
         <Stage thing="book" word="Learn" name={t('study.title')} title={t('study.empty')} hint={t('study.emptyHint')} action={<LinkButton size="large" to="/library">{t('today.emptyAction')}</LinkButton>} />
+        <StudioTile />
         <CycleDemo />
       </div>
     );
@@ -42,6 +57,7 @@ export function Study() {
     <div className="grid gap-(--gap)">
       <Stage thing={home ? thingFor(home.title) : 'book'} {...(home && /^[\x20-\x7e]+$/.test(home.title) ? { word: home.title.split(' ')[0]! } : {})} name={t('study.title')} title={lead ? <bdi>{lead.title}</bdi> : t('study.allDone')} hint={place}
         action={lead ? <Button size="large" busy={start.isPending} onClick={() => start.mutate({ lessonId: lead.id })}>{t(active ? 'study.continue' : 'study.start')}</Button> : <LinkButton size="large" to="/practice">{t('study.practiceStart')}</LinkButton>} />
+      <StudioTile />
       {studied ? (
         <div className="bento @3xl/page:grid-cols-2">
           <LinkTile to="/practice" tone="accent" className="grid min-h-40 grid-cols-[1fr_auto] items-center overflow-hidden ps-6">
