@@ -1,6 +1,6 @@
 # Security
 
-What protects the people who use ASCEND, how each part is proven, and what was scanned. Checked on 2026-12-23 at the commit this file arrived with. Findings that were accepted are at the end.
+What protects the people who use ASCEND, how each part is proven, and what was scanned. Checked on 2026-12-24, on version 2. Findings that were accepted are at the end.
 
 ## Who could want what
 
@@ -27,6 +27,17 @@ What protects the people who use ASCEND, how each part is proven, and what was s
 | An answer meant to break the marking | One odd answer cannot stop an exam from being marked | `test_nothing_a_learner_can_send_breaks_the_marking` |
 | A person wants their data, or wants it gone | A full export behind the password, and a deletion that leaves no row and no file | `test_privacy.py` |
 | A lost or damaged backup | A drill restores and compares every row and file; a changed file is refused before anything is written | `test_backup.py` |
+
+### New with version 2
+
+| Threat | What stands in the way | Proof |
+|---|---|---|
+| A note carries something that acts by itself | The server takes a named list of parts and marks, each with its own limits, and refuses the rest with a reason. A link can only be `https`, `http`, `mailto` or a page of the app. The plain text is read from the structure by the server, never taken from the browser | `unit/test_documents`, and one file that both sides read: `written-note.json` |
+| Someone else reads notes on a shared device | The device's shelf has one database for each person. Signing out empties it, and asks first when something was not sent | `gate.spec.ts`, `notes.spec.ts` |
+| A program or a query typed into a simulation does harm | Both languages are read by small interpreters inside the page. A program without an end is stopped after 400 steps, and a query sees three small tables and nothing else. Nothing is run by `eval`, which the content policy forbids, and nothing is sent | `vb.test.ts`, `sql.test.ts` |
+| The solution of an exam's question is one page away, in the notebook of mistakes | While an exam runs, the notebook says what was wrong and keeps the solutions closed | `test_mistakes.py` |
+| The first page of someone's file stays on the device as a picture | It passes the same check as the file, is sent with `no-store`, and another institute gets a 404 | `test_a_file_shows_its_first_page_as_a_small_picture` |
+| The page itself now holds words before the app runs | It is plain HTML without a script, a style attribute or anything typed by a person. The one script is still allowed by its hash alone | `first.spec.ts` fails on any message of the content policy |
 
 ### When it is on the internet
 

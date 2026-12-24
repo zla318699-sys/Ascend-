@@ -13,7 +13,8 @@ const lab = Boolean(elsewhere?.startsWith('https://localhost'));
 export default defineConfig({
   testDir: './e2e',
   timeout: 45_000,
-  expect: { timeout: 8_000 },
+  expect: { timeout: 8_000, toHaveScreenshot: { maxDiffPixelRatio: 0.01, animations: 'disabled' } },
+  snapshotPathTemplate: '{testDir}/looks/{arg}{ext}',
   fullyParallel: true,
   workers: process.env.CI ? 2 : 3,
   forbidOnly: Boolean(process.env.CI),
@@ -30,6 +31,8 @@ export default defineConfig({
   projects: [
     { name: 'phone', use: { ...devices['Pixel 7'] } },
     { name: 'desktop', use: { ...devices['Desktop Chrome'], viewport: { width: 1360, height: 860 } }, testIgnore: /gate/ },
+    // Between the two: the phone's navigation with the space of a page. What can go wrong there is how a page looks and fills.
+    { name: 'tablet', use: { ...devices['Desktop Chrome'], viewport: { width: 820, height: 1180 }, hasTouch: true }, testMatch: /(access|steady|first)\.spec/ },
   ],
   webServer: elsewhere ? undefined : {
     command: `uv run alembic upgrade head && uv run uvicorn ascend.main:create_app --factory --port ${PORT} --log-level warning`,

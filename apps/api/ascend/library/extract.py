@@ -10,6 +10,7 @@ marked unreadable. Nothing is guessed.
 from __future__ import annotations
 
 import ctypes
+import io
 import itertools
 import re
 import unicodedata
@@ -22,6 +23,7 @@ import pypdfium2 as pdfium
 from pypdfium2 import raw
 
 Method = Literal["text", "ocr", "unreadable"]
+COVER_SIDE = 256  # pixels
 
 
 @dataclass(frozen=True, slots=True)
@@ -266,6 +268,22 @@ def open_pdf(path: Path) -> Any:
     if len(document) == 0:
         raise UnreadablePdf("no pages")
     return document
+
+
+def cover(document: Any) -> bytes | None:
+    """The first page as a small picture, for the list of files. A page that cannot be drawn has none."""
+    try:
+        page = document[0]
+        try:
+            # Measured by its longer side, so that a page of an odd shape cannot ask for a picture without end.
+            picture = page.render(scale=COVER_SIDE / max(page.get_size())).to_pil().convert("RGB")
+        finally:
+            page.close()
+    except (pdfium.PdfiumError, ValueError, ZeroDivisionError):
+        return None
+    small = io.BytesIO()
+    picture.save(small, "WEBP", quality=70)
+    return small.getvalue()
 
 
 def extract_pages(path: Path, ocr: Ocr | None, start: int = 1) -> Iterator[PageText]:

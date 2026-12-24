@@ -627,6 +627,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/documents/{document_id}/cover": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Document Cover */
+        get: operations["read_document_cover"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/documents/{document_id}/file": {
         parameters: {
             query?: never;
@@ -2906,6 +2923,8 @@ export interface components {
             };
             /** Filename */
             filename: string;
+            /** Has Cover */
+            has_cover: boolean;
             /**
              * Id
              * Format: uuid
@@ -3415,6 +3434,7 @@ export interface components {
             continue_lesson: components["schemas"]["ContinueOut"] | null;
             /** Due */
             due: number;
+            focus?: components["schemas"]["FocusOut"] | null;
             next_exam: components["schemas"]["MilestoneOut"] | null;
             /** Next Review At */
             next_review_at: string | null;
@@ -6786,6 +6806,37 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    read_document_cover: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                document_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/webp": unknown;
+                };
             };
             /** @description Client Error */
             "4XX": {

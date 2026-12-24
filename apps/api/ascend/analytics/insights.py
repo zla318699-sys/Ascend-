@@ -492,6 +492,7 @@ def home(db: Session, me: Actor) -> s.HomeOut:
     opened = next((r for r in recommendations if r.kind == "continue_lesson"), None)
     unread = db.scalar(select(func.count()).where(Notification.user_id == me.user_id, Notification.read_at.is_(None)))
     now = utcnow()
+    clock = planner.current_focus(db, me.user_id)
     due, coming = db.execute(
         select(func.count().filter(Card.due_at <= now), func.min(Card.due_at)).where(
             Card.user_id == me.user_id, Card.suspended.is_(False)
@@ -506,6 +507,7 @@ def home(db: Session, me: Actor) -> s.HomeOut:
         week=plan.week, next_exam=plan.milestones[0] if plan.milestones else None, plant=plant,
         overview=s.Overview(mastered=counts["mastered"], growing=counts["growing"], weak=counts["weak"], new=counts["new"]),
         recommendations=[r for r in recommendations if r.kind != "continue_lesson"][:3], unread=unread or 0,
+        focus=planner.show_focus(clock) if clock else None,
     )  # fmt: skip
 
 

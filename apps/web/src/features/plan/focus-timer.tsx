@@ -62,7 +62,8 @@ export function FocusTimer({ big = false }: { big?: boolean }) {
   const toast = useToast();
   const [length, setLength] = useState<'25' | '40' | '50'>('25');
   const focus = useQuery({ queryKey: ['focus'], queryFn: async () => ({ now: await api.get<Focus | null>('/focus/current'), at: performance.now() }), staleTime: 0 });
-  const keep = (now: Focus | null) => keepNewest(client, ['focus'], { now, at: performance.now() });
+  // Today says whether the clock runs, so it asks again.
+  const keep = (now: Focus | null) => { void client.invalidateQueries({ queryKey: keys.home }); return keepNewest(client, ['focus'], { now, at: performance.now() }); };
   const start = useMutation({ mutationFn: () => api.post<Focus>('/focus', { planned_minutes: Number(length) }), onSuccess: keep });
   const move = useMutation({
     mutationFn: (step: 'pause' | 'resume' | 'finish' | 'cancel') => api.post<Focus>(`/focus/${focus.data!.now!.id}/${step}`),

@@ -28,6 +28,8 @@
 [data-style='glass'] .backdrop::after { --orb: var(--glow-2); inset-inline-end: -5rem; top: 47%; width: 15rem; height: 15rem; }
 [data-style='glass'] .stage-set::before { --orb: var(--feature-action); inset: auto; inset-inline-end: 5%; top: 9%; width: 9.5rem; height: 9.5rem; }
 [data-style='glass'] .stage-set::after { --orb: var(--chart-4); inset: auto; inset-inline-end: 35%; bottom: 12%; width: 5rem; height: 5rem; }
+/* On a narrow stage the words are below the object, so the small sphere goes to the side where no word is. */
+@container stage (max-width: 42rem) { [data-style='glass'] .stage-set::after { inset-inline-end: 6%; bottom: 8%; width: 3.75rem; height: 3.75rem; } }
 
 /* I2 Spatial: a cockpit. The work stands in front, the panels beside it turn towards the reader. */
 [data-style='spatial'] .stage { background: var(--tile-fill); backdrop-filter: var(--tile-blur); }

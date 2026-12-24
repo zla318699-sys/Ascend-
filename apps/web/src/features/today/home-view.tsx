@@ -1,4 +1,4 @@
-import { ArrowUpRight, CalendarPlus, Check, Plus } from 'lucide-react';
+import { ArrowUpRight, CalendarPlus, Check, Plus, Timer } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useLook } from '@/ade/theme';
 import { useStartLesson } from '@/api/queries';
@@ -200,6 +200,19 @@ function Advice({ home, className }: { home: Home; className?: string }) {
 }
 
 /** Today, from nothing but what the server said. The same page for the first day and for the hundredth. */
+/** The learner's one clock, whichever device it was started on. What is left was true when the page asked, so it is said in minutes. */
+function Clock({ focus }: { focus: Home['focus'] }) {
+  const { t, minutes } = useI18n();
+  const left = focus ? Math.ceil(focus.planned_minutes - focus.seconds / 60) : 0;
+  const says = !focus ? t('home.focusNone') : left <= 0 ? t('home.focusOver') : t(focus.status === 'paused' ? 'home.focusRests' : 'home.focusRuns', { left: minutes(left) });
+  return (
+    <p className="flex flex-wrap items-center justify-between gap-x-4 border-t border-line pt-2 text-small">
+      <span className="flex items-center gap-2"><Timer size={18} aria-hidden className={focus ? 'text-icon-accent' : 'text-icon'} />{says}</span>
+      <LinkButton look="plain" to="/focus" className="-me-3 text-small">{t(focus ? 'home.focusBack' : 'home.focusStart')}</LinkButton>
+    </p>
+  );
+}
+
 export function HomeView({ home, name, starters, onAdd, adding, ladder, morning, corner, live }: HomeProps) {
   const i18n = useI18n();
   const { t, minutes, relativeDay } = i18n;
@@ -228,6 +241,7 @@ export function HomeView({ home, name, starters, onAdd, adding, ladder, morning,
           <Tile className={cx('t-journey col-span-2 grid content-start gap-5 p-5 @2xl/page:col-span-6 @3xl:p-7', quiet ? '@5xl/page:col-span-12' : fresh ? '@5xl/page:col-span-7' : '@5xl/page:col-span-7 @5xl/page:row-span-2')}>
             <TileHead title={t('home.journey')} action={<LinkButton to="/plan" look="plain" className="-me-3 text-small">{t('home.planLink')}</LinkButton>} />
             {home.blocks.length > 0 ? <Journey blocks={home.blocks} action={(b, next) => <BlockAction block={b} next={next} />} /> : <div className="grid justify-items-start gap-3"><p className="text-muted">{t('home.noPlan')}</p><LinkButton to="/plan" look="quiet">{t('plan.first')}</LinkButton></div>}
+            {quiet && !home.focus ? null : <Clock focus={home.focus} />}
           </Tile>
         ) : null}
         {quiet ? null : (

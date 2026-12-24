@@ -2238,6 +2238,10 @@
       "title": "Filename",
       "type": "string"
      },
+     "has_cover": {
+      "title": "Has Cover",
+      "type": "boolean"
+     },
      "id": {
       "format": "uuid",
       "title": "Id",
@@ -2314,6 +2318,7 @@
      "pages_done",
      "source",
      "details",
+     "has_cover",
      "created_at"
     ],
     "title": "DocumentOut",
@@ -3482,6 +3487,16 @@
      "due": {
       "title": "Due",
       "type": "integer"
+     },
+     "focus": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/FocusOut"
+       },
+       {
+        "type": "null"
+       }
+      ]
      },
      "next_exam": {
       "anyOf": [
@@ -10218,6 +10233,45 @@
      }
     },
     "summary": "Read Document Info",
+    "tags": [
+     "library"
+    ]
+   }
+  },
+  "/api/v1/documents/{document_id}/cover": {
+   "get": {
+    "operationId": "read_document_cover",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "document_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Document Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "image/webp": {}
+      },
+      "description": "Successful Response"
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Client Error"
+     }
+    },
+    "summary": "Read Document Cover",
     "tags": [
      "library"
     ]

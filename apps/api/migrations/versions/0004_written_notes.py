@@ -1,6 +1,7 @@
-"""Notes with structure, a title and a version, so that two devices can write them.
+"""Notes with structure, a title and a version, so that two devices can write them. A small picture of each file.
 
-The way back keeps every note's words: its plain text was always stored beside its structure.
+The way back keeps every note's words: its plain text was always stored beside its structure. The pictures go; they
+are made again from the files.
 """
 
 import sqlalchemy as sa
@@ -24,9 +25,11 @@ def upgrade() -> None:
     op.add_column("notes", sa.Column("deleted_at", sa.DateTime(timezone=True), nullable=True))
     op.create_check_constraint(op.f("ck_notes_kind"), "notes", "kind in ('note', 'report')")
     op.create_index("ix_notes_user_updated", "notes", ["user_id", "updated_at"])
+    op.add_column("documents", sa.Column("cover", sa.LargeBinary(), nullable=True))
 
 
 def downgrade() -> None:
+    op.drop_column("documents", "cover")
     op.execute("delete from notes where deleted_at is not null")
     op.drop_index("ix_notes_user_updated", "notes")
     op.drop_constraint(op.f("ck_notes_kind"), "notes")

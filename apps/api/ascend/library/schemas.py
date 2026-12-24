@@ -62,6 +62,7 @@ class DocumentOut(BaseModel):
     pages_done: int
     source: str
     details: dict[str, Any]
+    has_cover: bool
     created_at: datetime
 
 

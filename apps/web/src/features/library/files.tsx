@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ClipboardCheck, FileText, RotateCw, Search, Trash2, Upload } from 'lucide-react';
 import { useDeferredValue, useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
-import { api, ApiError } from '@/api/client';
+import { api, ApiError, url } from '@/api/client';
 import { keys } from '@/api/queries';
 import { sendFile } from '@/api/send-file';
 import type { Schemas } from '@/api/types';
@@ -92,6 +92,13 @@ function UploadDialog({ open, onClose, subjectId, fromDrive }: { open: boolean; 
   );
 }
 
+/** The first page of the file, small, like a sheet that lies there. It opens the file, as the title beside it does. */
+const Sheet = ({ doc }: { doc: Doc }) => (
+  <Link to={`/read/${doc.id}`} tabIndex={-1} aria-hidden className="block h-18 w-13 shrink-0 overflow-hidden rounded-[0.3rem] border border-line bg-white shadow-high transition-transform duration-(--time-press) ease-press hover:-rotate-2 hover:scale-105">
+    <img src={url(`/documents/${doc.id}/cover`)} alt="" width={52} height={72} loading="lazy" decoding="async" className="h-full w-full object-cover object-top" />
+  </Link>
+);
+
 function FileRow({ doc, manage }: { doc: Doc; manage: boolean }) {
   const i18n = useI18n();
   const { t, tx, number } = i18n;
@@ -107,7 +114,7 @@ function FileRow({ doc, manage }: { doc: Doc; manage: boolean }) {
   return (
     <li className="grid gap-2 py-4">
       <div className="flex items-start gap-3">
-        <Icon size={22} strokeWidth={1.75} aria-hidden className="mt-1 shrink-0 text-icon" />
+        {doc.has_cover ? <Sheet doc={doc} /> : <Icon size={22} strokeWidth={1.75} aria-hidden className="mt-1 shrink-0 text-icon" />}
         <div className="min-w-0 flex-1">
           {doc.page_count > 0 ? <Link to={`/read/${doc.id}`} className="font-semibold no-underline hover:underline"><bdi>{doc.title}</bdi></Link> : <bdi className="font-semibold">{doc.title}</bdi>}
           <p className="text-small text-muted">{busy(doc) && doc.page_count > 0 ? t('library.progress', { done: number(doc.pages_done), total: number(doc.page_count) }) : facts}</p>

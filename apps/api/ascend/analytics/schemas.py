@@ -8,7 +8,7 @@ from pydantic import BaseModel, Field
 
 from ..assessment.schemas import ConceptBrief
 from ..memory.schemas import Retention
-from ..planner.schemas import BlockOut, MilestoneOut, WeekOut
+from ..planner.schemas import BlockOut, FocusOut, MilestoneOut, WeekOut
 
 Level = Literal["new", "weak", "growing", "mastered"]
 
@@ -209,6 +209,8 @@ class HomeOut(BaseModel):
     overview: Overview
     recommendations: list[RecommendationOut]
     unread: int
+    # The clock that runs or rests now, whichever device it was started on.
+    focus: FocusOut | None = None
 
 
 InsightsOut.model_rebuild()

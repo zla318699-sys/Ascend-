@@ -148,6 +148,15 @@ def read_document_file(document_id: uuid.UUID, me: Reader, db: Db) -> FileRespon
     )  # fmt: skip
 
 
+@router.get("/documents/{document_id}/cover", response_class=Response, responses={200: {"content": {"image/webp": {}}}})
+def read_document_cover(document_id: uuid.UUID, me: Reader, db: Db) -> Response:
+    picture = document_or_404(db, document_id).cover
+    if picture is None:
+        raise not_found("page")
+    # A page of someone's own file: like the file itself, it is not left behind on the device.
+    return Response(picture, media_type="image/webp", headers={"Cache-Control": "private, no-store"})
+
+
 @router.get("/documents/{document_id}/pages/{number}")
 def read_document_page(
     document_id: uuid.UUID, number: Annotated[int, Path(ge=1, le=100_000)], me: Reader, db: Db

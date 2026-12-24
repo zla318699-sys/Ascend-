@@ -124,6 +124,17 @@ def test_an_exam_with_gaps_points_to_what_past_exams_ask(student, subject, owner
     assert found["evidence"]["days"] == 5 and found["evidence"]["unseen"] == 8
 
 
+def test_home_says_whether_a_focus_clock_runs(student):
+    assert student.get("/home").json()["focus"] is None
+    clock = student.post("/focus", {"planned_minutes": 25}).json()
+    now = student.get("/home").json()["focus"]
+    assert (now["id"], now["status"], now["planned_minutes"]) == (clock["id"], "running", 25)
+    student.post(f"/focus/{clock['id']}/pause")
+    assert student.get("/home").json()["focus"]["status"] == "paused"
+    student.post(f"/focus/{clock['id']}/finish")
+    assert student.get("/home").json()["focus"] is None
+
+
 def test_home_brings_the_day_together(student, subject, studied):
     day = student.get("/plan").json()["today"]
     block = {"kind": "practice", "subject_id": subject["id"], "day": day, "start_minute": 0, "minutes": 15}

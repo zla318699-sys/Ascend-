@@ -5,9 +5,9 @@ from datetime import datetime
 from typing import Any
 
 from pgvector.sqlalchemy import Vector
-from sqlalchemy import Computed, ForeignKey, Index, String, Text, UniqueConstraint
+from sqlalchemy import Computed, ForeignKey, Index, LargeBinary, String, Text, UniqueConstraint
 from sqlalchemy.dialects.postgresql import TSVECTOR
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, column_property, mapped_column
 
 from ..core.db import PRIVATE, Base, Identified, Owned, Tenanted, Timestamped, one_of, utcnow
 
@@ -48,6 +48,9 @@ class Document(Identified, Tenanted, Timestamped, Base):
     source_ref: Mapped[str | None] = mapped_column(String(200))
     fingerprint: Mapped[str | None] = mapped_column(String(16))
     details: Mapped[dict[str, Any]] = mapped_column(default=dict)
+    # The first page as a small WebP. Fetched only when it is asked for by itself.
+    cover: Mapped[bytes | None] = mapped_column(LargeBinary, deferred=True)
+    has_cover: Mapped[bool] = column_property(cover.is_not(None))
     created_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
 
 

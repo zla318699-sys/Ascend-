@@ -1,13 +1,16 @@
+import io
 from array import array
 from pathlib import Path
 
 import pytest
+from PIL import Image
 from sqlalchemy import text
 
 from ascend.core import jobs
 from ascend.core.config import get_settings
 from ascend.core.jobs import run_due
 from ascend.library import embed, ingest
+from ascend.library.extract import COVER_SIDE, cover
 
 FIXTURES = Path(__file__).resolve().parents[1] / "fixtures"
 
@@ -220,6 +223,36 @@ def test_a_damaged_pdf_fails_with_a_reason(student, subject):
     run_due()
     done = student.get(f"/documents/{created['id']}").json()
     assert (done["status"], done["problem"]) == ("failed", "damaged")
+
+
+def test_a_file_shows_its_first_page_as_a_small_picture(student, subject, browser):
+    made = upload(student, subject["id"], "guide.pdf").json()
+    assert made["has_cover"] is False and student.get(f"/documents/{made['id']}/cover").status_code == 404
+    run_due()
+    assert student.get(f"/documents/{made['id']}").json()["has_cover"] is True
+    picture = student.get(f"/documents/{made['id']}/cover")
+    assert picture.headers["content-type"] == "image/webp" and "no-store" in picture.headers["cache-control"]
+    with Image.open(io.BytesIO(picture.content)) as page:
+        assert max(page.size) in (255, 256, 257)
+    assert len(picture.content) < 20_000
+    # The list says that there is one, and does not carry it.
+    assert "cover" not in student.get(f"/subjects/{subject['id']}/documents").json()[0]
+    assert browser().register().get(f"/documents/{made['id']}/cover").status_code == 404
+
+
+def test_a_page_of_an_odd_shape_cannot_ask_for_an_endless_picture():
+    class Page:
+        def get_size(self):
+            return 2.0, 14_400.0
+
+        def render(self, scale):
+            assert scale == COVER_SIDE / 14_400
+            raise ValueError("nothing to draw")
+
+        def close(self):
+            pass
+
+    assert cover([Page()]) is None
 
 
 def test_the_original_file_is_served_only_inside_its_tenant(student, browser, guide):

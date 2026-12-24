@@ -98,13 +98,13 @@ jobs:
         run: npm run budget
 
   browser:
-    # Every journey on a phone and on a desktop, and every page against axe in twelve looks.
+    # Every journey on a phone and on a desktop, and every page on a tablet as well: axe in twelve looks, and nothing jumps.
     runs-on: ubuntu-latest
     timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
-        project: [phone, desktop]
+        project: [phone, desktop, tablet]
     services:
       db:
         image: pgvector/pgvector:pg17
