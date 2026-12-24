@@ -78,6 +78,9 @@ def fingerprint(url: str) -> dict[str, dict[str, Any]]:
 
 
 def create(to: Path, docker: bool = False, url: str | None = None) -> Path:
+    if get_settings().bucket_url:
+        # The disk holds a few copies only. A backup that looks complete and is not would be worse than none.
+        raise Failed("Files are kept in a bucket, so this computer cannot back them up. See docs/guides/cloud.ar.md")
     url = url or get_settings().owner_database_url
     folder = to / f"ascend-{datetime.now(UTC):%Y%m%d-%H%M%S}"
     folder.mkdir(parents=True)

@@ -23,6 +23,8 @@ For people and coding agents who change this repository. Read [README](README.md
 | Every page passes axe, and contrast passes in twelve looks | `e2e/access.spec.ts` |
 | The first visit stays small | `npm run budget` |
 | No secret, no known vulnerable dependency, no risky pattern | CI job `security` |
+| It also runs behind Supabase's pooler, with files in a bucket and a server that is frozen between requests | Workflow `cloud`: `infra/supabase/lab/test.sh` and `serve.sh` |
+| Supabase's own keys reach no table, and the bucket opens for one key | `tests/api/test_supabase.py` |
 
 ## Rules that need judgement
 

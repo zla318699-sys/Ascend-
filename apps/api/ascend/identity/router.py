@@ -49,6 +49,11 @@ def describe(session: AuthSession) -> s.MeOut:
         )  # fmt: skip
 
 
+@router.get("/auth/options")
+def read_auth_options() -> s.AuthOptions:
+    return s.AuthOptions(signup="code" if get_settings().signup_code.get_secret_value() else "open")
+
+
 @router.post("/auth/register", status_code=201, dependencies=[Depends(rate_limit("register", 10, 3600))])
 def register(data: s.Register, request: Request, response: Response) -> s.MeOut:
     with session_for() as db:

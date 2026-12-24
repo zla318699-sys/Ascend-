@@ -18,6 +18,7 @@ from datetime import UTC, datetime
 from functools import lru_cache
 from typing import Any
 
+import psycopg
 from psycopg.types.string import StrDumperUnknown
 from sqlalchemy import (
     CheckConstraint,
@@ -29,6 +30,7 @@ from sqlalchemy import (
     create_engine,
     event,
     func,
+    make_url,
     text,
 )
 from sqlalchemy.dialects.postgresql import JSONB
@@ -128,11 +130,36 @@ def _json(value: Any) -> str:
     return json.dumps(_clean(value))
 
 
+# Supabase's pooler listens here in transaction mode: a connection to it is another one of the database's in each
+# transaction. A statement that was prepared in one is missing in the next. Everything else here lives inside one
+# transaction already. Elsewhere prepared statements stay on: without them the home page takes a third longer.
+POOLER_PORT = 6543
+
+
+def behind_a_pooler() -> bool:
+    return make_url(get_settings().database_url).port == POOLER_PORT
+
+
+def connect_again(dialect: Any, _record: Any, args: Any, options: Any) -> Any:
+    """The pooler refuses the first connection after a password was changed, and asks for another try."""
+    try:
+        return dialect.connect(*args, **options)
+    except psycopg.OperationalError:
+        time.sleep(0.3)
+        return dialect.connect(*args, **options)
+
+
 @lru_cache
 def get_engine() -> Engine:
-    engine = create_engine(
-        get_settings().database_url, pool_size=5, max_overflow=5, pool_pre_ping=True, json_serializer=_json
-    )
+    url = make_url(get_settings().database_url)
+    pooled: dict[str, Any] = {}
+    if behind_a_pooler():
+        # The host may put this process to sleep, and a connection can die meanwhile without a word.
+        pooled = {"pool_recycle": 240, "connect_args": {"prepare_threshold": None, "connect_timeout": 10}}
+    engine = create_engine(url, pool_size=5, max_overflow=5, pool_pre_ping=True, json_serializer=_json, **pooled)
+
+    if behind_a_pooler():
+        event.listen(engine, "do_connect", connect_again)
 
     @event.listens_for(engine, "connect")
     def _adapt(connection: Any, _record: Any) -> None:

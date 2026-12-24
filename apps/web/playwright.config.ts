@@ -5,6 +5,10 @@ const PORT = 8100;
 const chromium = '/opt/pw-browsers/chromium';
 const database = (role: string) => process.env[`ASCEND_E2E_${role.toUpperCase()}_URL`] ?? `postgresql+psycopg://ascend_${role}:ascend_${role}_dev@localhost:5433/ascend_e2e`;
 
+// Another server than the one below: the lab's, which signs its own certificate, or a real address, whose certificate is checked.
+const elsewhere = process.env.ASCEND_E2E_URL;
+const lab = Boolean(elsewhere?.startsWith('https://localhost'));
+
 /** Runs against the production build served by the real API and PostgreSQL. */
 export default defineConfig({
   testDir: './e2e',
@@ -15,18 +19,19 @@ export default defineConfig({
   forbidOnly: Boolean(process.env.CI),
   reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : [['list']],
   use: {
-    baseURL: `http://localhost:${PORT}`,
+    baseURL: elsewhere ?? `http://localhost:${PORT}`,
+    ignoreHTTPSErrors: lab,
     locale: 'ar-EG',
     timezoneId: 'Africa/Cairo',
     trace: 'off',
     screenshot: 'only-on-failure',
-    launchOptions: existsSync(chromium) ? { executablePath: chromium } : {},
+    launchOptions: { ...(existsSync(chromium) ? { executablePath: chromium } : {}), args: lab ? ['--ignore-certificate-errors'] : [] },
   },
   projects: [
     { name: 'phone', use: { ...devices['Pixel 7'] } },
     { name: 'desktop', use: { ...devices['Desktop Chrome'], viewport: { width: 1360, height: 860 } }, testIgnore: /gate/ },
   ],
-  webServer: {
+  webServer: elsewhere ? undefined : {
     command: `uv run alembic upgrade head && uv run uvicorn ascend.main:create_app --factory --port ${PORT} --log-level warning`,
     cwd: '../api',
     url: `http://localhost:${PORT}/api/v1/health`,

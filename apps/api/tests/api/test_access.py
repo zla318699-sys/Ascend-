@@ -12,7 +12,9 @@ STANDS_FOR = {"number": "1", "step": "pause", "slug": "switching"}
 HIDDEN = "GET /integrations/google-drive/callback"
 
 WITHOUT_SIGNING_IN = {
-    "GET /health", "POST /auth/register", "POST /auth/login", "POST /auth/recover",
+    "GET /health", "GET /auth/options", "POST /auth/register", "POST /auth/login", "POST /auth/recover",
+    # A knock for a server that sleeps. It takes nothing and tells nothing.
+    "POST /system/work",
     # These ask for a signature instead of a session.
     "POST /automation/hooks/intake", "POST /automation/hooks/plan", "POST /automation/hooks/diagnosis",
 }  # fmt: skip
@@ -25,6 +27,7 @@ FOR_THE_INSTITUTE = {
 FOR_TEACHERS = {
     # The library
     "POST /subjects", "PATCH /subjects/{subject_id}", "DELETE /subjects/{subject_id}", "GET /starters", "POST /starters/{slug}",
+    "POST /subjects/{subject_id}/uploads", "PUT /uploads/{upload_id}/parts/{number}", "POST /uploads/{upload_id}/finish",
     "POST /subjects/{subject_id}/documents", "DELETE /documents/{document_id}", "POST /documents/{document_id}/reprocess",
     "PATCH /concepts/{concept_id}", "DELETE /concepts/{concept_id}", "POST /concepts/links", "GET /lessons/{lesson_id}",
     "PATCH /lessons/{lesson_id}", "DELETE /lessons/{lesson_id}", "PATCH /segments/{segment_id}",

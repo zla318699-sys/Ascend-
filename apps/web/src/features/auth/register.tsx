@@ -1,9 +1,9 @@
-import { useMutation } from '@tanstack/react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Link } from 'react-router';
 import { api } from '@/api/client';
 import { useAdoptMe } from '@/api/session';
-import type { Me } from '@/api/types';
+import type { Me, Schemas } from '@/api/types';
 import { useI18n } from '@/i18n';
 import { Button } from '@/ui/button';
 import { OptionCards } from '@/ui/choice';
@@ -19,9 +19,12 @@ export function Register() {
   const { t } = useI18n();
   const adopt = useAdoptMe();
   const [kind, setKind] = useState<Kind>('student');
+  // On a public address only people with the owner's code may sign up.
+  const options = useQuery({ queryKey: ['auth', 'options'], queryFn: () => api.get<Schemas['AuthOptions']>('/auth/options'), staleTime: Infinity });
+  const closed = options.data?.signup === 'code';
   const form = useForm(
-    { display_name: '', organization_name: '', email: '', password: '' },
-    { display_name: checkFilled, ...(kind === 'student' ? {} : { organization_name: checkFilled }), email: checkEmail, password: checkNewPassword },
+    { code: '', display_name: '', organization_name: '', email: '', password: '' },
+    { ...(closed ? { code: checkFilled } : {}), display_name: checkFilled, ...(kind === 'student' ? {} : { organization_name: checkFilled }), email: checkEmail, password: checkNewPassword },
   );
   const create = useMutation({
     mutationFn: () => {
@@ -44,6 +47,8 @@ export function Register() {
         {kind === 'student' ? null : <TextField label={t('auth.organization')} autoComplete="organization" maxLength={80} error={say('organization_name')} {...form.bind('organization_name')} />}
         <TextField label={t('auth.email')} type="email" inputMode="email" autoComplete="username" dir="ltr" className="text-start" placeholder="name@example.com" error={say('email')} {...form.bind('email')} />
         <PasswordField label={t('auth.password')} autoComplete="new-password" hint={t('auth.passwordHint')} error={say('password')} {...form.bind('password')} />
+        {/* Last, because a server that was asleep says late that it wants a code, and nothing above should move then. */}
+        {closed ? <TextField label={t('auth.signupCode')} hint={t('auth.signupCodeHint')} autoComplete="off" autoCapitalize="characters" spellCheck={false} maxLength={60} dir="ltr" className="text-start" error={say('code')} {...form.bind('code')} /> : null}
         <Button type="submit" wide busy={create.isPending}>{t('auth.register')}</Button>
       </form>
       <p className="text-small">{t('auth.haveAccount')} <Link to="/signin" className="tap inline-flex items-center font-semibold text-primary-text">{t('auth.signIn')}</Link></p>

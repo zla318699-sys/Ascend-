@@ -1,5 +1,5 @@
 /** The gate before any learning module: account and installed app work on a phone. */
-import { chromium, devices, expect, test } from '@playwright/test';
+import { chromium, devices, expect, test, type Page } from '@playwright/test';
 import { finishWelcome, register, serviceWorkerReady, signIn, signInHere } from './helpers';
 
 test('a new learner registers, chooses a room, signs out and comes back to it', async ({ page }) => {
@@ -72,6 +72,28 @@ test('the app opens offline for its owner and caches nothing personal', async ({
   await page.reload();
   await expect(page.getByRole('heading', { level: 1 })).toContainText('الخير يا زين');
   await expect(page.getByText('مفيش نت دلوقتي')).toBeVisible();
+});
+
+test('a server that has to wake up keeps nobody waiting', async ({ page, browser, baseURL }) => {
+  await register(page);
+  await finishWelcome(page, ['Switching']);
+  const plan = page.getByRole('heading', { name: /^ابدأ/ });
+  await expect(plan).toBeVisible();
+  const me = (await (await page.request.get('/api/v1/auth/me')).json()) as { csrf_token: string };
+  await page.request.patch('/api/v1/me', { headers: { Origin: baseURL!, 'X-CSRF-Token': me.csrf_token }, data: { display_name: 'سارة تجربة' } });
+
+  // Every answer now takes six seconds, as it does on the internet after a pause. The network itself is fine.
+  const sleepy = async (on: Page) => { await on.route('**/api/v1/**', async (route) => { await new Promise((done) => setTimeout(done, 6000)); await route.continue(); }); };
+  await sleepy(page);
+  await page.reload({ waitUntil: 'commit' });
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('الخير يا زين', { timeout: 3000 });
+  await expect(plan).toBeVisible({ timeout: 1000 });
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('الخير يا سارة', { timeout: 15_000 });
+
+  const stranger = await (await browser.newContext({ baseURL, ignoreHTTPSErrors: baseURL!.startsWith('https://localhost') })).newPage();
+  await sleepy(stranger);
+  await stranger.goto('/', { waitUntil: 'commit' });
+  await expect(stranger.getByRole('button', { name: 'ادخل' })).toBeVisible({ timeout: 3000 });
 });
 
 test('signing out removes what the device remembered', async ({ page, context }) => {

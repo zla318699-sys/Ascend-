@@ -7,7 +7,7 @@ What protects the people who use ASCEND, how each part is proven, and what was s
 | Threat | What stands in the way | Proof |
 |---|---|---|
 | Someone in another institute reads a row | The app filters by institute, and PostgreSQL's row-level policies refuse it again for the app's own role, which owns nothing | `test_isolation.py`: raw SQL as that role, writes into another institute, a pooled connection that changes hands |
-| Someone who is not signed in, or a pupil, uses an address meant for others | Each address names the permission it needs, and the role comes from the membership in the database, never from the request. A guest reaches signing in and the signed hooks only; a pupil is refused 42 addresses, a teacher the six that run the institute | `test_access.py` asks all 133 addresses as each of them, against lists that are written out |
+| Someone who is not signed in, or a pupil, uses an address meant for others | Each address names the permission it needs, and the role comes from the membership in the database, never from the request. A guest reaches signing in, the signed hooks and the knock for background work only; a pupil is refused 45 addresses, a teacher the six that run the institute | `test_access.py` asks all 138 addresses as each of them, against lists that are written out |
 | A classmate or a teacher reads private notes, chats or the memory palace | A second policy ties such tables to one person. A teacher's report has no field for them | `test_notes_are_hidden_from_everyone_but_their_author`, `test_institute.py` |
 | A stolen password file | Argon2id, 46 MB for each guess; recovery codes are stored as keyed digests | `test_passwords_are_stored_as_argon2id` |
 | Guessing a password | Five failures close the account for a while, 30 tries in five minutes close the address; a wrong password and an unknown address answer alike | `test_five_failures_block_the_account_even_with_the_right_password`, `test_wrong_password_and_unknown_account_look_identical` |
@@ -27,6 +27,17 @@ What protects the people who use ASCEND, how each part is proven, and what was s
 | An answer meant to break the marking | One odd answer cannot stop an exam from being marked | `test_nothing_a_learner_can_send_breaks_the_marking` |
 | A person wants their data, or wants it gone | A full export behind the password, and a deletion that leaves no row and no file | `test_privacy.py` |
 | A lost or damaged backup | A drill restores and compares every row and file; a changed file is refused before anything is written | `test_backup.py` |
+
+### When it is on the internet
+
+| Threat | What stands in the way | Proof |
+|---|---|---|
+| Whoever finds the address makes an account | A code of twelve characters, compared in constant time. A server for the internet does not start without one | `test_whoever_has_the_address_alone_cannot_sign_up`, `test_a_public_server_is_never_open_by_an_oversight` |
+| Supabase's public or secret key reads the tables behind the app's back | Every table is taken back from both, also those made later | `test_supabase_s_own_keys_reach_no_table`, on Supabase's own database |
+| Someone opens the file store | The bucket is private, and opens for a key of its own that only the server has. The database keeps its hash | `test_the_bucket_opens_for_its_own_key_only`, on Supabase's own store |
+| A secret in the set-up that is pasted into a web page | The SQL holds the password and the key as one-way values only. The other file is readable by its owner alone and is outside Git | `test_the_sql_holds_no_secret_and_the_settings_are_for_the_owner_alone` |
+| Someone calls the address that starts background work | It takes nothing, tells nothing and does only what is due, one turn at a time | `test_a_second_knock_does_not_wait_for_the_first` |
+| A visitor claims another address to escape the limits | The host writes the address itself. The limits on requests are kept in the memory of each server; the lock after five wrong passwords is in the database | Two addresses were counted apart in the lab |
 
 ## Scans
 

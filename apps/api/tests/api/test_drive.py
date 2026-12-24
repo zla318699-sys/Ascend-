@@ -7,6 +7,7 @@ from urllib.parse import parse_qs, urlsplit
 import httpx
 import pytest
 
+from ascend.core import jobs
 from ascend.core.jobs import run_due
 from ascend.library import drive
 
@@ -147,6 +148,31 @@ def test_syncing_again_downloads_nothing_new(student, google):
         run_due()
     assert sorted(google.downloads) == ["f1", "f2"]
     assert len(student.get(f"/subjects/{subject['id']}/documents").json()) == 2
+
+
+def test_a_large_folder_is_copied_in_turns(student, google, monkeypatch):
+    """On a host that limits how long a request may last."""
+    clock, answer = [0.0], google.handle
+    monkeypatch.setattr(jobs, "_clock", lambda: clock[0])
+
+    def slowly(request):
+        clock[0] += 30 if request.url.params.get("alt") == "media" else 0
+        return answer(request)
+
+    monkeypatch.setattr(drive, "http", lambda: httpx.Client(transport=httpx.MockTransport(slowly)))
+    connect(student)
+    subject = student.post("/subjects", {"title": "Switching"}).json()
+    student.post(f"/subjects/{subject['id']}/drive-sync", {"folder_id": "lib"})
+    jobs.work(jobs.SPARE + 20)
+    assert len(google.downloads) == 1
+    clock[0] += 1000
+    jobs.work(jobs.SPARE + 20)
+    assert sorted(google.downloads) == ["f1", "f2"]
+    clock[0] += 1000
+    jobs.work(1000)
+    assert {d["status"] for d in student.get(f"/subjects/{subject['id']}/documents").json()} == {"ready"}
+    status = student.get("/integrations/google-drive", params={"subject_id": subject["id"]}).json()
+    assert status["folder"]["added"] == 2
 
 
 def test_disconnecting_revokes_and_forgets(student, google):

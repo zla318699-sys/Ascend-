@@ -12,6 +12,20 @@ DocumentStatus = Literal["queued", "reading", "ocr", "ready", "needs_attention",
 Relation = Literal["prerequisite", "related", "contrasts", "part_of"]
 
 
+class UploadIn(BaseModel):
+    filename: Annotated[str, StringConstraints(min_length=1, max_length=200)]
+    size: Annotated[int, Field(ge=1, le=2_000_000_000)]
+    kind: DocumentKind = "study_guide"
+    title: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)] | None = None
+
+
+class UploadOut(BaseModel):
+    id: uuid.UUID
+    # Every part has this many bytes, except the last.
+    part_size: int
+    parts: int
+
+
 class SubjectIn(BaseModel):
     title: Title
     description: Annotated[str, StringConstraints(max_length=400)] = ""

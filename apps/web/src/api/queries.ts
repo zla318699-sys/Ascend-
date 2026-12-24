@@ -1,6 +1,8 @@
 import { queryOptions, useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router';
 import { api } from './client';
+import { readDevice, writeDevice } from './offline';
+import { patiently } from './patient';
 import type { Schemas } from './types';
 
 export const keys = {
@@ -18,7 +20,16 @@ export const keys = {
   notices: ['notices'] as const,
 };
 
-export const homeQuery = queryOptions({ queryKey: keys.home, queryFn: () => api.get<Schemas['HomeOut']>('/home') });
+/** Today as it was last seen here. Yesterday's plan would mislead, so it is kept for its own day only. */
+interface SeenToday { day: string; home: Schemas['HomeOut'] }
+const day = () => new Date().toDateString();
+const lastSeen = () => readDevice<SeenToday>('home').then((seen) => (seen?.day === day() ? seen.home : undefined));
+const askForToday = async () => {
+  const home = await api.get<Schemas['HomeOut']>('/home');
+  void writeDevice('home', { day: day(), home } satisfies SeenToday);
+  return home;
+};
+export const homeQuery = queryOptions({ queryKey: keys.home, queryFn: ({ client }) => patiently(client, keys.home, askForToday(), lastSeen) });
 export const subjectsQuery = queryOptions({ queryKey: keys.subjects, queryFn: () => api.get<Schemas['SubjectOut'][]>('/subjects') });
 export const useSubjects = () => useQuery(subjectsQuery);
 export const useLessons = (subjectId: string) => useQuery({ queryKey: keys.lessons(subjectId), queryFn: () => api.get<Schemas['LessonOut'][]>(`/subjects/${subjectId}/lessons`) });

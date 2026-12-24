@@ -171,13 +171,25 @@ Which tools were really called while ASCEND was built, for what, and with what r
 | Evidence | [Pull request 1](https://github.com/zla318699-sys/Ascend-/pull/1), a draft, and its CI |
 | Result | VERIFIED: the documents the directive lists are in the repository, and every link in them was checked to lead somewhere |
 
+## T18 On the internet, for a trial (2026-12-24)
+
+| | |
+|---|---|
+| Agent | Software Architect, Backend, Security and DevOps Engineer |
+| Skill | `supabase:supabase`, `vercel:vercel-functions` INVOKED 00:45 |
+| MCP server | First Supabase, reading only: `list_organizations`, `list_projects`, `get_organization`, `get_project`, `list_tables`, `list_migrations`, `list_edge_functions`, `list_extensions`, `execute_sql` with four queries that count and one that lists the names of files in an older version, `search_docs`. Google Drive: two searches for those files, which are not there. Vercel, reading only: `get_auth_user`, `list_teams`, `list_projects`, `get_project`, `list_deployments`, `git_namespaces`, `search_vercel_documentation`. After the owner's go-ahead: Supabase `create_project`, `get_publishable_keys`, `execute_sql` for the set-up, `get_advisors`; Vercel `create_project`, `update_project`, `add_project_domain` for a project that stayed empty, because the owner then chose another account |
+| Repository reference | supabase/postgres 17.12.0.013, supabase/supavisor 2.10.6, supabase/storage-api 1.112.43 (Apache 2.0, in containers for tests only), Docker 29.10 |
+| Command | Vercel CLI 69.10.0 (Apache 2.0), signed in by the owner from the browser: `project`, `api`, `link`, `env add`, `deploy`, `logs`, `billing usage` |
+| Tools | Both companies' own pages on prices, limits, terms, containers, pooling and storage, read on that day |
+| Evidence | [Decision 12](docs/adr/0012-asleep-between-requests.md), [testing](docs/reports/testing.md), `infra/supabase/lab` |
+| Result | VERIFIED in the lab and on the real services |
+| Failure | The first trial on the real services showed a late job, a free month that would have lasted eight days, and Arabic letters drawn apart. All three are corrected |
+
 ## Not used, on purpose
 
 | Tool | Status | Why |
 |---|---|---|
 | Google Stitch | NOT APPLICABLE | The owner ruled it out |
 | Firecrawl | AVAILABLE | Billed per request |
-| Supabase | NOT APPLICABLE | Student data stays on the owner's computer |
 | Mobbin | NOT APPLICABLE | The visual direction is the owner's own |
-| Vercel deployment | NOT APPLICABLE | ASCEND runs at home. Only the plugin's written React rules were used |
 | Figma to code | AVAILABLE | Both sides were made from the same ADE tokens |

@@ -4,9 +4,10 @@ from pathlib import Path
 import pytest
 from sqlalchemy import text
 
+from ascend.core import jobs
 from ascend.core.config import get_settings
 from ascend.core.jobs import run_due
-from ascend.library import embed
+from ascend.library import embed, ingest
 
 FIXTURES = Path(__file__).resolve().parents[1] / "fixtures"
 
@@ -150,6 +151,49 @@ def test_low_memory_postpones_ocr_instead_of_failing(student, subject, monkeypat
             text("select status, attempts from jobs where payload->>'document_id' = :d"), {"d": created["id"]}
         ).one()
     assert (status, attempts) == ("queued", 0)
+
+
+def test_a_long_file_is_read_in_turns_and_no_page_twice(student, subject, monkeypatch):
+    """On a host that limits how long a request may last."""
+    clock, read = [0.0], []
+    monkeypatch.setattr(jobs, "_clock", lambda: clock[0])
+    pages_of = ingest.extract_pages
+
+    def slowly(path, ocr, start=1):
+        for page in pages_of(path, ocr, start):
+            read.append(page.number)
+            clock[0] += 30
+            yield page
+
+    monkeypatch.setattr(ingest, "extract_pages", slowly)
+    created = upload(student, subject["id"], "guide.pdf").json()
+    jobs.work(jobs.SPARE + 50)
+    midway = student.get(f"/documents/{created['id']}").json()
+    assert (midway["status"], midway["problem"], midway["pages_done"], read) == ("reading", None, 2, [1, 2])
+    clock[0] += 1000
+    jobs.work(jobs.SPARE + 50)
+    done = student.get(f"/documents/{created['id']}").json()
+    assert (done["status"], done["pages_done"], read) == ("ready", 3, [1, 2, 3])
+
+
+def test_a_file_that_stops_the_reading_every_time_says_so_and_can_be_tried_again(student, subject, monkeypatch, owner):
+    def broken(*_args, **_kwargs):
+        raise RuntimeError("Tesseract process timeout")
+
+    with monkeypatch.context() as patch:
+        patch.setattr(ingest, "extract_pages", broken)
+        created = upload(student, subject["id"], "guide.pdf").json()
+        for _ in range(jobs.MAX_ATTEMPTS):
+            run_due()
+            with owner.begin() as db:
+                db.execute(
+                    text("update jobs set run_after = now() where payload->>'document_id' = :d"), {"d": created["id"]}
+                )
+    stopped = student.get(f"/documents/{created['id']}").json()
+    assert (stopped["status"], stopped["problem"]) == ("failed", "stopped")
+    assert student.post(f"/documents/{created['id']}/reprocess").status_code == 202
+    run_due()
+    assert student.get(f"/documents/{created['id']}").json()["status"] == "ready"
 
 
 def test_instructions_in_a_file_change_nothing(student, subject):

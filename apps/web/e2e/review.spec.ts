@@ -20,7 +20,8 @@ async function withDueCards(learner: Person) {
 import os, sys
 from sqlalchemy import create_engine, text
 url = os.environ.get("ASCEND_E2E_OWNER_URL", "postgresql+psycopg://ascend_owner:ascend_owner_dev@localhost:5433/ascend_e2e")
-assert "e2e" in url
+# A test database only. The second is the one of infra/supabase/lab.
+assert "e2e" in url or "@localhost:55432/" in url
 with create_engine(url).begin() as db:
     db.execute(text("update cards set due_at = now() - interval '1 hour', last_reviewed_at = last_reviewed_at - interval '2 days' where user_id = :u"), {"u": sys.argv[1]})
 `;

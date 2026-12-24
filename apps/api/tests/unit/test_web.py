@@ -18,6 +18,8 @@ def client(tmp_path):
     dist = tmp_path / "dist"
     (dist / "assets").mkdir(parents=True)
     (dist / "index.html").write_text("<!doctype html><title>ASCEND</title>")
+    (dist / "sw.js").write_bytes(SCRIPT)
+    (dist / "manifest.webmanifest").write_text("{}")
     (dist / "assets" / "index-abc.js").write_bytes(SCRIPT)
     (dist / "assets" / "index-abc.js.br").write_bytes(b"pretend brotli")
     (dist / "assets" / "index-abc.js.gz").write_bytes(gzip.compress(SCRIPT))
@@ -86,3 +88,29 @@ def test_the_page_may_run_its_own_inline_script_and_no_other(tmp_path):
     fresh = base64.b64encode(hashlib.sha256(b"document.title='new'").digest()).decode()
     renewed = TestClient(app).get("/").headers["content-security-policy"]
     assert f"'sha256-{fresh}'" in renewed and expected not in renewed
+
+
+def test_a_cache_in_front_may_keep_files_that_never_change_and_not_the_page(client):
+    """On the internet a host keeps copies near the visitor, when it is told that everybody gets the same file."""
+    assert "s-maxage=31536000" in get(client, "/assets/index-abc.js").headers["cache-control"]
+    assert get(client, "/").headers["cache-control"] == "no-cache"
+
+
+def test_vercel_opens_the_page_while_the_server_is_asleep(client):
+    """Waking it takes five seconds. Vercel keeps the page until the next version, and no browser is told to keep it."""
+    for name in ("/", "/library", "/sw.js", "/manifest.webmanifest"):
+        page = get(client, name)
+        assert (
+            page.headers["vercel-cdn-cache-control"] == "max-age=31536000"
+            and page.headers["cache-control"] == "no-cache"
+        )
+    assert "vercel-cdn-cache-control" not in get(client, "/assets/index-abc.js").headers
+    assert "vercel-cdn-cache-control" not in get(client, "/assets/gone.js").headers
+
+
+def test_whoever_only_asks_for_the_headers_gets_them(client):
+    """Link previews and uptime checks do."""
+    for path in ("/", "/library/1", "/assets/index-abc.js"):
+        answer = client.request("HEAD", path)
+        assert answer.status_code == 200 and answer.content == b"" and int(answer.headers["content-length"]) > 0
+    assert client.request("HEAD", "/assets/none.js").status_code == 404

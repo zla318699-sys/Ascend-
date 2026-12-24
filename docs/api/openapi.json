@@ -431,6 +431,23 @@
     "title": "AuditOut",
     "type": "object"
    },
+   "AuthOptions": {
+    "properties": {
+     "signup": {
+      "enum": [
+       "open",
+       "code"
+      ],
+      "title": "Signup",
+      "type": "string"
+     }
+    },
+    "required": [
+     "signup"
+    ],
+    "title": "AuthOptions",
+    "type": "object"
+   },
    "AutomationOut": {
     "properties": {
      "configured": {
@@ -5712,6 +5729,12 @@
       "title": "Account Type",
       "type": "string"
      },
+     "code": {
+      "default": "",
+      "maxLength": 60,
+      "title": "Code",
+      "type": "string"
+     },
      "display_name": {
       "maxLength": 80,
       "minLength": 1,
@@ -7192,6 +7215,75 @@
     "title": "UnscheduledOut",
     "type": "object"
    },
+   "UploadIn": {
+    "properties": {
+     "filename": {
+      "maxLength": 200,
+      "minLength": 1,
+      "title": "Filename",
+      "type": "string"
+     },
+     "kind": {
+      "default": "study_guide",
+      "enum": [
+       "study_guide",
+       "exam",
+       "exam_solution"
+      ],
+      "title": "Kind",
+      "type": "string"
+     },
+     "size": {
+      "maximum": 2000000000.0,
+      "minimum": 1.0,
+      "title": "Size",
+      "type": "integer"
+     },
+     "title": {
+      "anyOf": [
+       {
+        "maxLength": 200,
+        "minLength": 1,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Title"
+     }
+    },
+    "required": [
+     "filename",
+     "size"
+    ],
+    "title": "UploadIn",
+    "type": "object"
+   },
+   "UploadOut": {
+    "properties": {
+     "id": {
+      "format": "uuid",
+      "title": "Id",
+      "type": "string"
+     },
+     "part_size": {
+      "title": "Part Size",
+      "type": "integer"
+     },
+     "parts": {
+      "title": "Parts",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "id",
+     "part_size",
+     "parts"
+    ],
+    "title": "UploadOut",
+    "type": "object"
+   },
    "UserOut": {
     "properties": {
      "display_name": {
@@ -7594,6 +7686,37 @@
      }
     },
     "summary": "Read Me",
+    "tags": [
+     "identity"
+    ]
+   }
+  },
+  "/api/v1/auth/options": {
+   "get": {
+    "operationId": "read_auth_options",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AuthOptions"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Client Error"
+     }
+    },
+    "summary": "Read Auth Options",
     "tags": [
      "identity"
     ]
@@ -12811,6 +12934,59 @@
     ]
    }
   },
+  "/api/v1/subjects/{subject_id}/uploads": {
+   "post": {
+    "operationId": "begin_upload",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "subject_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Subject Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/UploadIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/UploadOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Client Error"
+     }
+    },
+    "summary": "Begin Upload",
+    "tags": [
+     "library"
+    ]
+   }
+  },
   "/api/v1/submissions/{submission_id}/grade": {
    "put": {
     "operationId": "grade_submission",
@@ -12861,6 +13037,31 @@
     "summary": "Grade Submission",
     "tags": [
      "institute"
+    ]
+   }
+  },
+  "/api/v1/system/work": {
+   "post": {
+    "description": "A knock on the door of a server that sleeps between requests: it does what is due, and answers when that\nis done. Anyone may knock. It takes nothing, tells nothing, and brings nothing forward.",
+    "operationId": "work",
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Client Error"
+     }
+    },
+    "summary": "Work",
+    "tags": [
+     "system"
     ]
    }
   },
@@ -13065,6 +13266,109 @@
     "summary": "Ask Tutor",
     "tags": [
      "tutor"
+    ]
+   }
+  },
+  "/api/v1/uploads/{upload_id}/finish": {
+   "post": {
+    "description": "Asking again, after an answer that was lost on the way, gives the same document.",
+    "operationId": "finish_upload",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "upload_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Upload Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/DocumentOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Client Error"
+     }
+    },
+    "summary": "Finish Upload",
+    "tags": [
+     "library"
+    ]
+   }
+  },
+  "/api/v1/uploads/{upload_id}/parts/{number}": {
+   "put": {
+    "operationId": "send_part",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "upload_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Upload Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "number",
+      "required": true,
+      "schema": {
+       "maximum": 100000,
+       "minimum": 0,
+       "title": "Number",
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/octet-stream": {
+       "schema": {
+        "contentMediaType": "application/octet-stream",
+        "title": "Data",
+        "type": "string"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Client Error"
+     }
+    },
+    "summary": "Send Part",
+    "tags": [
+     "library"
     ]
    }
   }

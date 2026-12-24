@@ -1,8 +1,9 @@
 /**
  * What stays on the device, and for whom.
  *
- * One IndexedDB database holds the due reviews and unsent answers of exactly one
- * account. Signing out, or signing in as someone else, deletes it.
+ * One IndexedDB database holds the name and preferences, today's page, the due
+ * reviews and the unsent answers of exactly one account. Signing out, or signing
+ * in as someone else, deletes it.
  */
 const DB = 'ascend-device';
 const STORE = 'kv';

@@ -40,5 +40,6 @@ export default function PdfPage({ url, page, zoom, label, onError }: { url: stri
     }, () => { if (live) onError(); });
     return () => { live = false; stop(); };
   }, [pdf, page, width, zoom, onError]);
-  return <div ref={frame} className="overflow-x-auto"><canvas ref={canvas} role="img" aria-label={label} className="mx-auto block max-w-none bg-white shadow-soft" /></div>;
+  // Left to right, whatever the page around it: a canvas in a right-to-left page draws every letter on the wrong side of its place.
+  return <div ref={frame} className="overflow-x-auto"><canvas ref={canvas} dir="ltr" role="img" aria-label={label} className="mx-auto block max-w-none bg-white shadow-soft" /></div>;
 }

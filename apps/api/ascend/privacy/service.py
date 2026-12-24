@@ -16,11 +16,10 @@ from sqlalchemy import Table, select
 from sqlalchemy.orm import Session
 
 from ..core import storage
-from ..core.config import get_settings
 from ..core.db import Base, bind_context, session_for, utcnow
 from ..core.errors import conflict
-from ..core.jobs import every, handles
-from ..identity.models import Membership, Organization, User
+from ..core.jobs import enqueue, every, handles
+from ..identity.models import Job, Membership, Organization, User
 from ..institute.service import take_over
 from ..library.models import Document
 from . import schemas as s
@@ -64,14 +63,23 @@ Passwords, session keys and connection keys are not included.
 """
 
 
-def _folder() -> Path:
-    path = get_settings().data_dir / "exports"
-    path.mkdir(parents=True, exist_ok=True)
-    return path
+def export_job(user_id: uuid.UUID) -> str:
+    return f"export:{user_id}"
 
 
-def export_path(user_id: uuid.UUID) -> Path:
-    return _folder() / f"{user_id}.zip"
+def _last_export(db: Session, user_id: uuid.UUID) -> tuple[Job | None, str | None]:
+    """The job that made it, and where the file is kept."""
+    job = db.scalar(select(Job).where(Job.key == export_job(user_id)))
+    return job, f"exports/{job.payload['file']}.zip" if job and "file" in job.payload else None
+
+
+def ask_for_export(db: Session, tenant_id: uuid.UUID, user_id: uuid.UUID) -> None:
+    job, key = _last_export(db, user_id)
+    if job and job.status == "running":
+        return
+    if key:
+        storage.remove(key)
+    enqueue(db, tenant_id, user_id, "export", export_job(user_id), file=str(uuid.uuid4()))
 
 
 def _plain(value: Any) -> Any:
@@ -126,10 +134,10 @@ def collect(user_id: uuid.UUID) -> tuple[dict[str, Any], list[tuple[str, str]]]:
 
 
 @handles("export")
-def _build(db: Session, _: dict[str, Any]) -> None:
-    user_id = db.info["user_id"]
-    data, files = collect(user_id)
-    target = export_path(user_id)
+def _build(db: Session, payload: dict[str, Any]) -> None:
+    data, files = collect(db.info["user_id"])
+    export = f"exports/{payload['file']}.zip"
+    target = storage.path_for(export)
     partial = target.with_suffix(".part")
     with zipfile.ZipFile(partial, "w", zipfile.ZIP_DEFLATED) as pack:
         pack.writestr("README.txt", README)
@@ -137,36 +145,40 @@ def _build(db: Session, _: dict[str, Any]) -> None:
         for number, (key, filename) in enumerate(files, 1):
             path = storage.path_for(key)
             if path.is_file():
-                pack.write(path, f"files/{number:03d}-{Path(filename).stem[:80]}.pdf")
+                # A PDF is compressed already. Doing it again costs minutes and saves nothing.
+                pack.write(path, f"files/{number:03d}-{Path(filename).stem[:80]}.pdf", zipfile.ZIP_STORED)
     if os.name == "posix":
         partial.chmod(0o600)
     partial.replace(target)
+    storage.keep(export)
 
 
-def export_state(db: Session, user_id: uuid.UUID, job_status: str | None) -> s.ExportOut:
-    path = export_path(user_id)
-    if job_status in ("queued", "running"):
-        return s.ExportOut(status="preparing")
-    if path.is_file():
-        info = path.stat()
-        ready = datetime.fromtimestamp(info.st_mtime, UTC)
-        if ready + KEEP > utcnow():
-            return s.ExportOut(status="ready", ready_at=ready, expires_at=ready + KEEP, size=info.st_size)
-    return s.ExportOut(status="failed" if job_status == "failed" else "none")
+def export_state(db: Session, user_id: uuid.UUID) -> tuple[s.ExportOut, str | None]:
+    """What to tell, and the key of the file when it is ready."""
+    job, key = _last_export(db, user_id)
+    if job is None or key is None:
+        return s.ExportOut(status="none"), None
+    if job.status in ("queued", "running"):
+        return s.ExportOut(status="preparing"), None
+    kept = storage.stat(key)
+    if kept and kept.saved_at + KEEP > utcnow():
+        ready = s.ExportOut(status="ready", ready_at=kept.saved_at, expires_at=kept.saved_at + KEEP, size=kept.size)
+        return ready, key
+    return s.ExportOut(status="failed" if job.status == "failed" else "none"), None
 
 
 @every(3600)
 def sweep() -> None:
     """Removes exports nobody collected."""
-    for path in _folder().glob("*.zip"):
-        if datetime.fromtimestamp(path.stat().st_mtime, UTC) + KEEP <= utcnow():
-            path.unlink(missing_ok=True)
+    for key in storage.old_exports(utcnow() - KEEP):
+        storage.remove(key)
 
 
 def delete_account(user_id: uuid.UUID) -> None:
     """Removes the person, the spaces only they use, and their files. Shared spaces keep their classes."""
     emptied: list[uuid.UUID] = []
     with session_for() as db:
+        export = _last_export(db, user_id)[1]
         for member in db.scalars(select(Membership).where(Membership.user_id == user_id)):
             others = db.execute(
                 select(Membership.user_id, Membership.role).where(
@@ -187,7 +199,10 @@ def delete_account(user_id: uuid.UUID) -> None:
             db.delete(db.get_one(Organization, org_id))
         db.flush()
         db.delete(db.get_one(User, user_id))
-    # Only after the database agreed.
-    for org_id in emptied:
-        storage.remove_tenant(org_id)
-    export_path(user_id).unlink(missing_ok=True)
+        db.flush()
+        # The database has agreed, and nothing is final yet: if a file cannot be removed now, the account stays and the
+        # person can ask again. The other way round, files of an account that is gone could be left behind.
+        for org_id in emptied:
+            storage.remove_tenant(org_id)
+        if export:
+            storage.remove(export)

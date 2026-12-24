@@ -36,6 +36,8 @@ What is not finished, not proven, or needs the owner. Updated 2026-12-24.
 
 **Reminders** appear inside the app, or leave it through n8n. ASCEND does not send notifications to a closed phone.
 
+**On Supabase and Vercel** ([guide](guides/cloud.ar.md)). Vercel's free plan is for personal, non-commercial use: an institute needs a paid one. The free month holds 180 hours of a server that is awake, at most six hours a day, and Vercel stops the site when they are used up. After five minutes without a request the server sleeps, and the next visit waits about six seconds for it. Until then the app shows what the device remembers of that day; other pages wait. A device that never opened the app waits for the page itself too, whenever Vercel has no copy of it. The free database is not backed up by itself, and is paused after a week without use. Search by meaning, n8n and `scripts/ascend backup` work on a computer only. A full export of a library over about 250 MB may not finish within the five minutes that a request may last.
+
 ## Accepted, with a date to look again
 
 - **Pillow 13.0.0, CVE-2026-137940.** A crash in `ImageMath` with a crafted 32-bit image. ASCEND does not call `ImageMath`, and there is no fixed release. CI names this one advisory and fails on any other. Look again when Pillow 13.0.1 appears.

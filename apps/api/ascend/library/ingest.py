@@ -22,7 +22,7 @@ from ..core.audit import audit
 from ..core.config import get_settings
 from ..core.db import uuid7
 from ..core.events import DocumentReady, publish
-from ..core.jobs import Postpone, enqueue, handles
+from ..core.jobs import SPARE, Postpone, enqueue, handles, time_left, when_given_up
 from ..core.resources import free_memory_gb, needed_memory_gb
 from .chunking import Passage, chunk_pages, fingerprint, hamming
 from .extract import Ocr, PageText, UnreadablePdf, extract_pages, open_pdf
@@ -38,6 +38,10 @@ def ocr_engine() -> Ocr | None:
     return Tesseract.available() if get_settings().ocr_enabled else None
 
 
+class NoMemory(Postpone):
+    pass
+
+
 class _GuardedOcr:
     """Checks memory before each page, because each page needs a new image."""
 
@@ -46,7 +50,7 @@ class _GuardedOcr:
 
     def read(self, image: Any) -> tuple[str, float]:
         if free_memory_gb() < needed_memory_gb():
-            raise Postpone(120, "waiting for memory")
+            raise NoMemory(120, "waiting for memory")
         self.pages += 1
         self.document.status = "ocr"
         return self.engine.read(image)
@@ -61,11 +65,22 @@ def add_document(
     stream: BinaryIO, title: str | None = None, source: str = "upload",
 ) -> tuple[Document, bool]:  # fmt: skip
     """Stores a PDF and queues its reading. The same file twice returns the first document."""
-    head = stream.read(1024)
+    must_be_pdf(stream.read(1024))
     stream.seek(0)
-    if b"%PDF-" not in head:
-        raise NotPdf
     key, size, digest = storage.save(tenant_id, stream, get_settings().max_upload_mb * 1024 * 1024)
+    return take_in(db, tenant_id, user_id, subject_id, kind, filename, key, size, digest, title, source)
+
+
+def must_be_pdf(start: bytes) -> None:
+    if b"%PDF-" not in start[:1024]:
+        raise NotPdf
+
+
+def take_in(
+    db: Session, tenant_id: uuid.UUID, user_id: uuid.UUID, subject_id: uuid.UUID, kind: str, filename: str,
+    key: str, size: int, digest: str, title: str | None = None, source: str = "upload",
+) -> tuple[Document, bool]:  # fmt: skip
+    """A file that is stored already becomes a document, unless the same one is here."""
     known = db.scalar(select(Document).where(Document.sha256 == digest))
     if known is not None:
         storage.remove(key)
@@ -149,15 +164,22 @@ def read_document(db: Session, payload: dict[str, Any]) -> None:
         )  # fmt: skip
 
 
+@when_given_up("read_document")
+def _not_read(db: Session, payload: dict[str, Any]) -> None:
+    document = db.get(Document, uuid.UUID(payload["document_id"]))
+    if document is not None:
+        document.status, document.problem = "failed", "stopped"
+
+
 def _read_pages(db: Session, document: Document, path: Any) -> list[PageText]:
-    """Reads page by page and saves progress, so a restart continues where it stopped."""
+    """Reads page by page and saves progress, so a restart, or the next turn, continues where it stopped."""
     known = db.scalars(
         select(DocumentPage).where(DocumentPage.document_id == document.id).order_by(DocumentPage.number)
     ).all()
     pages = [PageText(p.number, p.text, p.method, p.confidence) for p in known]  # type: ignore[arg-type]
     engine = ocr_engine()
     guarded = _GuardedOcr(engine, document) if engine else None
-    document.status = "reading"
+    document.status, document.problem = "reading", None
     db.commit()
     try:
         for page in extract_pages(path, guarded, start=len(pages) + 1):
@@ -171,8 +193,13 @@ def _read_pages(db: Session, document: Document, path: Any) -> list[PageText]:
             document.pages_done = page.number
             if page.method == "ocr" or page.number % 20 == 0:
                 db.commit()
-    except Postpone:
+            if page.number < document.page_count and time_left() < SPARE:
+                raise Postpone(0, "more pages")
+    except NoMemory:
         document.status, document.problem = "queued", "waiting_memory"
+        db.commit()
+        raise
+    except Postpone:
         db.commit()
         raise
     db.commit()

@@ -1,0 +1,34 @@
+# ASCEND in one container: the API, the pages, and Arabic text recognition.
+# Made for Vercel with Supabase (docs/guides/cloud.ar.md). The settings come from .data/cloud/vercel.env.
+
+FROM node:24-trixie-slim AS web
+WORKDIR /src/apps/web
+COPY apps/web/package.json apps/web/package-lock.json ./
+RUN npm ci --no-audit --no-fund --loglevel=error
+COPY apps/web ./
+# The types are checked in CI, together with the tests, which are not here.
+RUN npx vite build --logLevel warn
+
+FROM python:3.13-slim-trixie AS api
+RUN pip install --no-cache-dir --quiet --root-user-action=ignore uv==0.11.32
+WORKDIR /app/apps/api
+ENV UV_COMPILE_BYTECODE=1 UV_LINK_MODE=copy UV_PYTHON_DOWNLOADS=never
+COPY apps/api/pyproject.toml apps/api/uv.lock ./
+RUN uv sync --frozen --no-dev --no-cache --quiet
+COPY apps/api/ascend ./ascend
+# Compiled now, so that a server that was asleep starts sooner.
+RUN .venv/bin/python -m compileall -q ascend
+
+FROM python:3.13-slim-trixie
+RUN apt-get update -qq \
+ && apt-get install -y -qq --no-install-recommends tesseract-ocr tesseract-ocr-ara tesseract-ocr-eng \
+ && rm -rf /var/lib/apt/lists/*
+COPY --from=api /app /app
+COPY --from=web /src/apps/web/dist /app/apps/web/dist
+COPY infra/supabase/root.crt /app/infra/supabase/root.crt
+# The host sleeps between requests, keeps no files, and gives 2 GB and one processor.
+ENV ASCEND_RUN_WORKER=false ASCEND_DATA_DIR=/tmp/ascend ASCEND_MIN_FREE_RAM_GB=0.3 OMP_THREAD_LIMIT=1 PYTHONUNBUFFERED=1
+WORKDIR /app/apps/api
+USER nobody
+# The visitor's address comes from the host, which writes that header itself and drops one that a visitor sent.
+CMD exec .venv/bin/uvicorn ascend.main:create_app --factory --host 0.0.0.0 --port "${PORT:-80}" --proxy-headers --forwarded-allow-ips '*' --log-level warning --no-access-log

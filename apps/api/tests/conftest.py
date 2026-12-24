@@ -31,6 +31,10 @@ os.environ.update(
     ASCEND_EMBEDDINGS="off",
 )
 
+# Optional: a real bucket, such as the one of infra/supabase/lab. Then every file of every test goes there.
+if os.environ.get("ASCEND_TEST_BUCKET_URL"):
+    os.environ.update({name.replace("TEST_", ""): value for name, value in os.environ.items() if "TEST_BUCKET" in name})
+
 import pytest  # noqa: E402
 from alembic import command  # noqa: E402
 from alembic.config import Config  # noqa: E402

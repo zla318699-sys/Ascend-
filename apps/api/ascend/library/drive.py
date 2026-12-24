@@ -26,7 +26,7 @@ from ..automation.models import Connection
 from ..core import storage
 from ..core.config import get_settings
 from ..core.errors import AppError
-from ..core.jobs import handles
+from ..core.jobs import SPARE, Postpone, handles, time_left
 from ..core.security import seal, unseal
 from .ingest import request_reading
 from .models import Document, Subject
@@ -194,12 +194,19 @@ def _library(drive: DriveClient, folder_id: str) -> list[tuple[dict[str, Any], s
     return result
 
 
-def remember_folder(db: Session, subject_id: uuid.UUID, folder_id: str, name: str, added: int | None) -> None:
-    """Keeps which folder feeds which subject, and what its last reading brought."""
+def remember_folder(
+    db: Session, subject_id: uuid.UUID, folder_id: str, name: str, added: int | None, so_far: int = 0
+) -> None:
+    """Keeps which folder feeds which subject, and what its last reading brought. While it is read, `added` is None."""
     row = connection(db)
     if row is not None:
-        folders = {**row.details.get("folders", {}), str(subject_id): {"id": folder_id, "name": name, "added": added}}
-        row.details = {**row.details, "folders": folders}
+        folder = {"id": folder_id, "name": name, "added": added, "so_far": so_far}
+        row.details = {**row.details, "folders": {**row.details.get("folders", {}), str(subject_id): folder}}
+
+
+def _so_far(db: Session, subject_id: uuid.UUID) -> int:
+    row = connection(db)
+    return int(row.details.get("folders", {}).get(str(subject_id), {}).get("so_far", 0)) if row is not None else 0
 
 
 @handles("sync_drive")
@@ -209,7 +216,7 @@ def sync_drive(db: Session, payload: dict[str, Any]) -> None:
     if subject is None:
         return
     limit = get_settings().max_upload_mb * 1024 * 1024
-    added = 0
+    added = _so_far(db, subject.id)
     with http() as client:
         try:
             drive = open_drive(db, client)
@@ -243,4 +250,9 @@ def sync_drive(db: Session, payload: dict[str, Any]) -> None:
             request_reading(db, document, user_id)
             db.commit()
             added += 1
+            if time_left() < SPARE:
+                # What is here already is not fetched again, so the next turn goes on from this file.
+                remember_folder(db, subject.id, payload["folder_id"], payload["name"], None, added)
+                db.commit()
+                raise Postpone(0, "more files")
     remember_folder(db, subject.id, payload["folder_id"], payload["name"], added)
