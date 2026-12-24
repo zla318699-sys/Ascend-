@@ -6,16 +6,16 @@ What is tested, how to run it, and what is not. All of it runs in CI on every pu
 
 | Suite | Result | Command |
 |---|---|---|
-| API and engines, Pytest with PostgreSQL 17 | 534 passed, 9 skipped | `cd apps/api && uv run pytest` |
-| Web units, Vitest | 84 passed | `cd apps/web && npm test` |
-| Journeys on a phone (Pixel 7) and a desktop, Playwright | 68 passed on the phone, 62 on the desktop | `npm run e2e` |
-| The API as on Vercel, through Supabase's own pooler and file store | 267 passed, 6 skipped | `infra/supabase/lab/test.sh` |
-| The journeys as on Vercel, on two containers that are frozen between requests | 67 passed on the phone, 61 on the desktop, 1 skipped on each | `infra/supabase/lab/serve.sh` |
+| API and engines, Pytest with PostgreSQL 17 | 535 passed, 10 skipped | `cd apps/api && uv run pytest` |
+| Web units, Vitest | 92 passed | `cd apps/web && npm test` |
+| Journeys on a phone (Pixel 7) and a desktop, Playwright | 70 passed on the phone, 63 on the desktop | `npm run e2e` |
+| The API as on Vercel, through Supabase's own pooler and file store | 268 passed, 6 skipped | `infra/supabase/lab/test.sh` |
+| The journeys as on Vercel, on two containers that are frozen between requests | 68 passed on the phone, 62 on the desktop, 1 skipped on each | `infra/supabase/lab/serve.sh` |
 | Design tokens, Node | 9 passed | `cd packages/ade && node --test` |
 | Types | no error | `uv run mypy ascend`, `npm run typecheck` |
 | Style | no finding | `uv run ruff check .`, `npm run lint` |
 
-Eight of the skipped tests need the lab in the next section. The ninth asks the real model of the optional search by meaning. It needs a package and a 130 MB model, so it runs only when asked. On 2026-12-23 the first hit was right for 6 of 6 questions in Modern Standard Arabic, 5 of 6 in English and 4 of 6 in Egyptian Arabic. The way from an uploaded file to such a hit is in the suite, with a stand-in for the model.
+Nine of the skipped tests need the lab in the next section. The tenth asks the real model of the optional search by meaning. It needs a package and a 130 MB model, so it runs only when asked. On 2026-12-23 the first hit was right for 6 of 6 questions in Modern Standard Arabic, 5 of 6 in English and 4 of 6 in Egyptian Arabic. The way from an uploaded file to such a hit is in the suite, with a stand-in for the model.
 
 ```bash
 cd apps/api && uv sync --extra semantic && ASCEND_TEST_SEMANTIC=1 uv run pytest tests/unit/test_semantic.py
@@ -30,8 +30,8 @@ Environment: Ubuntu 24.04, 4 processors, 16 GB, Python 3.13, Node 22, PostgreSQL
 | What | Result |
 |---|---|
 | The server's tests before any change | 56 of 210 failed or stopped |
-| The same now | 267 passed, 6 skipped: five about backups and one about the permanent worker, which are for a computer |
-| Every journey, on two containers | All passed. 10,091 requests, none failed, frozen 484 times, 53% of the time |
+| The same now | 268 passed, 6 skipped: five about backups and one about the permanent worker, which are for a computer |
+| Every journey, on two containers | All passed. 9,014 requests, none failed, frozen 396 times, 53% of the time |
 | From nothing to the first answer | 2.2 s |
 | From frozen to an answer | 41 ms |
 | 24 MB in six parts, read back byte for byte | 0.6 s and 0.1 s, on this computer's own network |
@@ -40,7 +40,23 @@ Environment: Ubuntu 24.04, 4 processors, 16 GB, Python 3.13, Node 22, PostgreSQL
 
 The scan was made from clean pages, slightly turned and blurred. Real scans will take longer.
 
-What a lab cannot show is the real network, Vercel's processor, and its way of ending long answers.
+What a lab cannot show is the real network, Vercel's processor, and what it counts. That is the next part.
+
+## On the real services
+
+One free project at Supabase and one at Vercel, both in Frankfurt, on 24 December 2026. The accounts were made up, and erased at the end. The checks ran from the United States, and that way adds about 140 ms to every answer.
+
+| What | Result |
+|---|---|
+| A learner on a phone's size: signs up with the code, starts a lesson, sends three files, searches, asks, opens it without a network, signs out and in, takes a copy, erases the account | All 16 steps. No server error in 324 requests |
+| Ordinary answers, measured on the server | Half under 48 ms, 95% under 214 ms |
+| 24 MB in six parts, on that network | Sent in 9 to 10 s, put together in 2 s, read 1.4 s after that. It came back byte for byte |
+| The same file in one piece | Refused with 413, as Vercel's documentation says |
+| A copy of everything, 24 MB in one answer | Arrived whole |
+| A scan of 30 pages | 20.6 s, of which 19 s of processor |
+| The pooler's certificate | Checked in full against Supabase's own root |
+| What Supabase's public key can read | No table. The file store refused a wrong key |
+| Files and rows left after erasing the accounts | None |
 
 ## The rules that matter most, and where they are proven
 

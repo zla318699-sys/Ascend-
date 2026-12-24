@@ -10,6 +10,7 @@ The first working version. Before it, the repository held a brief and no code.
 
 - ASCEND can run on Supabase and Vercel's free plans, so a phone opens it with nothing to install ([guide](docs/guides/cloud.ar.md), [decision 12](docs/adr/0012-asleep-between-requests.md)). The computer at home stays the main way.
 - Signing up there needs a code.
+- Tried on the real services on 24 December 2026 ([results](docs/reports/testing.md)). The server sleeps when nobody uses it, so that the free month is enough. The app opens without waiting for it, with what the device remembers of today.
 - A file over 4 MB is sent in parts, with how much has arrived, and goes on after the network cut. At home too.
 
 ### For learners
