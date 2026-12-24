@@ -33,6 +33,8 @@ test('looking at a room or a style changes nothing until it is used', async ({ b
   const { page } = learner;
   await page.goto('/settings');
   const html = page.locator('html');
+  // The page writes its look on <html> right after its first drawing.
+  await expect(html).toHaveAttribute('data-hour', /.+/);
   const before = await html.evaluate((el) => ({ ...el.dataset }));
   const preview = page.getByRole('img', { name: /معاينة صفحة اليوم/ });
   await page.getByRole('radio', { name: /بن محمّص/ }).click({ force: true });
@@ -51,6 +53,8 @@ test('looking at a room or a style changes nothing until it is used', async ({ b
 });
 
 test('quick choices of room all land, even on a slow computer', async ({ browser, baseURL }) => {
+  // Six times slower on purpose, and slower still when the other tests use the same processor.
+  test.setTimeout(100_000);
   const learner = await Person.create(browser, baseURL!);
   const { page } = learner;
   await page.goto('/settings');

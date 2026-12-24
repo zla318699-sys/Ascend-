@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowRight, Check, CircleAlert, CloudOff, Eye, FilePlus2, Plus, Printer, Search, Trash2 } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, CircleAlert, CloudOff, Eye, FilePlus2, PenLine, Plus, Printer, Search, Trash2 } from 'lucide-react';
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { NavLink, useLocation, useNavigate, useParams } from 'react-router';
 import { useSubjects } from '@/api/queries';
@@ -26,10 +26,10 @@ import { dirOf } from '@/ui/direction';
 
 const NoteEditor = lazy(() => import('./editor'));
 
-function Kept({ note, carrying }: { note: KeptNote; carrying: Carrying }) {
+function Kept({ note, carrying, writing }: { note: KeptNote; carrying: Carrying; /** The last keys are not on the device yet. */ writing: boolean }) {
   const say = useWords(noteWords);
   const online = useOnline();
-  const [key, Icon] = note.state === 'refused' ? ['refused', CircleAlert] as const : note.state === 'sent' ? ['sent', Check] as const : !online || carrying === 'offline' ? ['offline', CloudOff] as const : carrying === 'failed' ? ['failed', CloudOff] as const : ['waiting', Check] as const;
+  const [key, Icon] = writing ? ['writing', PenLine] as const : note.state === 'refused' ? ['refused', CircleAlert] as const : note.state === 'sent' ? ['sent', Check] as const : !online || carrying === 'offline' ? ['offline', CloudOff] as const : carrying === 'failed' ? ['failed', CloudOff] as const : ['waiting', Check] as const;
   return <p role="status" className={cx('flex items-center gap-1.5 text-small', key === 'refused' ? 'text-error-text' : 'text-muted')}><Icon size={16} aria-hidden />{say(key)}</p>;
 }
 
@@ -61,6 +61,7 @@ function Open({ note, carrying, write, onChanged, onRemoved, onMoved }: { note: 
   const subjects = useSubjects();
   const [title, setTitle] = useState(note.title);
   const [asking, setAsking] = useState(false);
+  const [writing, setWriting] = useState(false);
   const [card, setCard] = useState<string | null>(null);
   // The editor keeps its own state while it is open. It starts again only when another device's words arrive.
   const [first] = useState(note.doc);
@@ -73,10 +74,11 @@ function Open({ note, carrying, write, onChanged, onRemoved, onMoved }: { note: 
       clearTimeout(waiting.current.timer);
       const { patch } = waiting.current;
       waiting.current = { patch: {} };
-      if (Object.keys(patch).length > 0) void write(note.id, patch, seen).then((id) => { onChanged(); if (id !== note.id) onMoved(id); });
+      if (Object.keys(patch).length > 0) void write(note.id, patch, seen).then((id) => { if (Object.keys(waiting.current.patch).length === 0) setWriting(false); onChanged(); if (id !== note.id) onMoved(id); });
     };
   });
   const put = (patch: Patch) => {
+    setWriting(true);
     clearTimeout(waiting.current.timer);
     waiting.current = { patch: { ...waiting.current.patch, ...patch }, timer: setTimeout(() => flush.current(), 350) };
   };
@@ -91,7 +93,7 @@ function Open({ note, carrying, write, onChanged, onRemoved, onMoved }: { note: 
     <div className={cx('grid items-start gap-(--gap)', report && '@5xl/page:grid-cols-[minmax(0,1fr)_18rem]')}>
       <Tile className="grid min-w-0 content-start gap-4 p-4 @2xl/page:p-7">
         <div data-chrome className="flex flex-wrap items-center justify-between gap-3">
-          <Kept note={note} carrying={carrying} />
+          <Kept note={note} carrying={carrying} writing={writing} />
           <span className="flex items-center gap-1"><Button look="plain" className="text-small" onClick={() => { put({ kind: report ? 'note' : 'report' }); flush.current(); }}>{say(report ? 'asNote' : 'asReport')}</Button><IconButton label={say('remove')} onClick={() => setAsking(true)}><Trash2 size={19} aria-hidden /></IconButton></span>
         </div>
         {note.copy ? <Notice tone="due">{say('isCopy')}</Notice> : null}

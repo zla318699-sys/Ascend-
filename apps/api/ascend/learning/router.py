@@ -158,7 +158,7 @@ def delete_note(note_id: uuid.UUID, me: Learner, db: Db) -> None:
 
 @router.get("/catalogue", response_model=s.CatalogueOut, responses={304: {"description": "Nothing has changed"}})
 def read_catalogue(
-    me: Reader, db: Db, response: Response, if_none_match: Annotated[str | None, Header()] = None
+    me: Reader, db: Db, response: Response, if_none_match: Annotated[str | None, Header(max_length=1000)] = None
 ) -> Response | s.CatalogueOut:
     """The names of everything that can be opened, for search on the device. Send the last `ETag` to hear only of news."""
     items = catalogue.catalogue(db)

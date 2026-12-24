@@ -5015,12 +5015,14 @@
       ]
      },
      "base_rev": {
+      "maximum": 1000000000.0,
       "minimum": 0.0,
       "title": "Base Rev",
       "type": "integer"
      },
      "doc": {
       "additionalProperties": true,
+      "maxProperties": 3,
       "title": "Doc",
       "type": "object"
      },
@@ -9570,6 +9572,7 @@
       "schema": {
        "anyOf": [
         {
+         "maxLength": 1000,
          "type": "string"
         },
         {

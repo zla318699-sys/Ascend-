@@ -50,19 +50,48 @@ test('the same pages in English, left to right', async ({ people }) => {
   }
 });
 
+/**
+ * Words on controls whose own fill is a gradient. axe leaves those for a person to look at, so they are measured here:
+ * the words against every colour of the fill, over whatever solid colour lies under it.
+ */
+const onControls = (page: Page) => page.evaluate(() => {
+  const pen = new OffscreenCanvas(1, 1).getContext('2d', { willReadFrequently: true })!;
+  const read = (c: string): number[] => { pen.clearRect(0, 0, 1, 1); pen.fillStyle = '#000'; pen.fillStyle = c; pen.fillRect(0, 0, 1, 1); const d = pen.getImageData(0, 0, 1, 1).data; return [d[0]!, d[1]!, d[2]!, d[3]! / 255]; };
+  const over = (top: number[], under: number[]) => [0, 1, 2].map((i) => top[i]! * top[3]! + under[i]! * (1 - top[3]!));
+  const light = (c: number[]) => { const [r, g, b] = c.map((v) => { const x = v / 255; return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!; };
+  const stops = (e: Element): number[][] => { const s = getComputedStyle(e); const own = s.backgroundImage.match(/(?:rgba?|oklab|oklch|color|hsla?)\([^()]*\)|#[0-9a-f]{3,8}/gi) ?? []; const flat = read(s.backgroundColor); return own.length > 0 ? own.map(read) : flat[3]! > 0 ? [flat] : []; };
+  const under = (e: Element | null): number[] => { for (let at = e; at; at = at.parentElement) { const own = stops(at).filter((c) => c[3]! > 0.96); if (own.length > 0) return own[0]!; } return [255, 255, 255, 1]; };
+  const bad: string[] = [];
+  for (const e of document.querySelectorAll('main :is(.clay, .field, .control)')) {
+    const box = e.getBoundingClientRect(); const s = getComputedStyle(e); const words = (e.textContent ?? '').trim() || (e as HTMLInputElement).value;
+    if (box.width < 4 || !words || s.visibility === 'hidden' || Number(s.opacity) < 0.9 || (e as HTMLButtonElement).disabled || e.closest('[inert]')) continue;
+    const ink = read(s.color); const base = under(e.parentElement);
+    for (const fill of stops(e)) { const on = over(fill, base); const [a, b] = [light(over(ink, on)), light(on)].sort((x, y) => y - x); const ratio = (a! + 0.05) / (b! + 0.05); if (ratio < 4.5) { bad.push(`${words.slice(0, 24)} ${ratio.toFixed(2)}`); break; } }
+  }
+  return [...new Set(bad)];
+});
+
 const STYLES = ['glass', 'spatial', 'liquid', 'bento', 'clay', 'maximal', 'brutal', 'realism'];
 test('the eight other styles keep every word readable, by day and by night', async ({ people }) => {
-  test.setTimeout(120_000);
+  test.setTimeout(150_000);
   const { page } = people.learner;
   const found: string[] = [];
-  for (const path of ['/', people.learnerPages.simulation!, people.learnerPages.note!, '/plan']) {
+  // The styles have a file of their own, which a page asks for only when one of them is chosen.
+  await people.learner.patch('/me/preferences', { style: 'glass' });
+  for (const path of ['/', people.learnerPages.simulation!, people.learnerPages.note!, '/plan', '/insights', '/exams']) {
     await open(page, path);
+    const made = new Set<string>();
     for (const style of STYLES) for (const mode of ['light', 'dark']) {
       await page.evaluate(([s, m]) => { document.documentElement.dataset.style = s!; document.documentElement.dataset.mode = m!; }, [style, mode]);
+      made.add(await page.evaluate(() => { const s = getComputedStyle(document.querySelector('.tile') ?? document.body); return `${s.borderRadius} ${s.boxShadow} ${s.backgroundImage}`; }));
       const { violations } = await axe(page).withRules(['color-contrast']).analyze();
       for (const v of violations) for (const n of v.nodes.slice(0, 3)) found.push(`${path} ${style} ${mode}: ${n.target.join(' ')} ${n.any[0]?.message.slice(0, 150) ?? ''}`);
+      for (const word of await onControls(page)) found.push(`${path} ${style} ${mode}: on a control: ${word}`);
     }
+    // Sixteen looks that are really sixteen, or nothing was tested.
+    expect(made.size, path).toBeGreaterThan(12);
   }
+  await people.learner.patch('/me/preferences', { style: 'botanical' });
   expect(found).toEqual([]);
 });
 

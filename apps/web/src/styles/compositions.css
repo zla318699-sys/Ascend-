@@ -5,6 +5,16 @@
  * Every rule is about the shared parts (.stage, .tile, .home-bento), never about one page's content.
  */
 
+/*
+ * In these styles a tile that matters is one solid colour. A raised control or a field on it is made of that same
+ * colour and stands out by its rim and its shadow: with a fill of its own, the words that suit the tile would be lost
+ * on it.
+ */
+:is([data-style='glass'], [data-style='spatial'], [data-style='liquid'], [data-style='bento'], [data-style='maximal'], [data-style='brutal']) {
+  & .ink-tone { --clay-fill: linear-gradient(var(--tone), var(--tone)); --field: var(--tone); --field-border: var(--border-strong); --control-line: var(--border-strong); }
+  & .ink-velvet, &[data-style='bento'] .stage-text { --clay-fill: linear-gradient(var(--surface-raised), var(--surface-raised)); --field: var(--surface-raised); --field-border: var(--border-strong); --control-line: var(--border-strong); }
+}
+
 /* I1 Glassmorphism: the page is one pane after another, and bright spheres pass behind them. */
 [data-style='glass'] .stage { background: var(--tile-fill); backdrop-filter: var(--tile-blur); }
 [data-style='glass'] .stage-set { background: none; }
@@ -38,7 +48,7 @@
 [data-style='bento'] .leaf-shadow, [data-style='bento'] .stage-set, [data-style='bento'] .stage-word { display: none; }
 [data-style='bento'] .stage { border-radius: 0; box-shadow: none; overflow: visible; }
 [data-style='bento'] .stage-grid { gap: var(--gap); align-items: stretch; }
-[data-style='bento'] .stage-text { border-radius: var(--r-tile); background: var(--feature); color: var(--on-feature); align-content: center; padding-top: 1.75rem;
+[data-style='bento'] .stage-text { border-radius: var(--r-tile); background: var(--feature); color: var(--on-feature); --surface-raised: color-mix(in oklab, var(--on-feature) 14%, var(--feature)); --border-strong: color-mix(in oklab, var(--on-feature) 34%, transparent); align-content: center; padding-top: 1.75rem;
   --text: var(--on-feature); --text-muted: var(--on-feature-muted); --primary: var(--feature-action); --primary-hover: color-mix(in oklab, var(--feature-action), var(--on-feature) 14%); --on-primary: var(--on-feature-action); --focus: var(--on-feature); }
 [data-style='bento'] .stage-thing { width: 100%; max-width: none; align-self: stretch; display: grid; place-items: center; border-radius: var(--r-tile); background: var(--accent); }
 [data-style='bento'] .stage-thing > div { width: min(24rem, 78%); }

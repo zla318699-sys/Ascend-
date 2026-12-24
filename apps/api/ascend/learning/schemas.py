@@ -226,11 +226,12 @@ class NoteWrite(BaseModel):
 
     kind: NoteKind = "note"
     title: Annotated[str, StringConstraints(max_length=200)] = ""
-    doc: dict[str, Any]
+    # A type, its attributes and its content. What lies deeper is measured part by part in documents.py.
+    doc: dict[str, Any] = Field(max_length=3)
     subject_id: uuid.UUID | None = None
     lesson_id: uuid.UUID | None = None
     about: NoteAbout | None = None
-    base_rev: int = Field(ge=0)
+    base_rev: int = Field(ge=0, le=1_000_000_000)
 
 
 class NoteChanges(BaseModel):

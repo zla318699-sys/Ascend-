@@ -2,7 +2,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { Person } from './helpers';
 
-const SIMS = ['mac-learning', 'frame', 'vlan', 'stp', 'port-states', 'topology', 'cpu-cycle', 'cpu-lab', 'inside-computer', 'assembly', 'faults', 'vb-lab', 'paths', 'processes', 'permissions', 'sql-lab', 'sql-join', 'erd', 'normal-forms', 'transactions', 'report-parts'];
+const SIMS = ['mac-learning', 'frame', 'vlan', 'stp', 'port-states', 'topology', 'cpu-cycle', 'cpu-lab', 'chip-layers', 'inside-computer', 'assembly', 'faults', 'vb-lab', 'paths', 'processes', 'permissions', 'sql-lab', 'sql-join', 'erd', 'normal-forms', 'transactions', 'report-parts'];
 const player = (page: Page) => page.locator('[data-player]');
 const timeline = (page: Page) => page.getByRole('slider', { name: 'الخط الزمني' });
 const caption = (page: Page) => player(page).locator('figcaption');
