@@ -39,15 +39,15 @@ Directive V2.0, sections 7 and 8, names fifteen libraries and asks that each is 
 
 ## What it costs the first visit
 
-Of the added libraries, nothing is part of the first visit. Each is fetched when the page that needs it is opened. The first visit did grow, because the pages themselves do more. Both columns are `npm run budget` on this computer: the first on `main` (`55a9ddf`), the second on this branch.
+Of the added libraries, nothing is part of the first visit. Each is fetched when the page that needs it is opened. The first visit did grow, because the pages themselves do more. "Sent" is everything before the first word, style and page included, as the browser gets it; "script" is JavaScript alone in gzip, which is what the directive limits.
 
-| Page | On `main` | Now | Limit |
-|---|---|---|---|
-| Sign-in | 144 KB | 162 KB | 180 |
-| Today | 148 KB | 173 KB | 180 |
-| A lesson | 159 KB | 194 KB | 200 |
+| Page | Sent, on `main` | Sent, now | Script, now | Limit |
+|---|---|---|---|---|
+| Sign-in | 144 KB | 162 KB | 162 KB | 180 |
+| Today | 148 KB | 174 KB | 175 KB | 180 |
+| A lesson | 159 KB | 176 KB | 178 KB | 180 |
 
-The limit of 180 KB is the directive's. A lesson has its own, set in version 1: it is opened after Today and brings the answer forms. 7 KB are left on Today, so the next thing on that page has to take something out first.
+`main` is commit `55a9ddf`, built on this computer. The limit is the directive's own, in gzip, and `npm run budget` holds it on every pull request. A lesson was at 198 KB when it was first counted that way, so its drawings and its end are fetched after its words. 5 KB are left on Today and 2 in a lesson: the next thing on those pages has to be fetched later, or take something out first.
 
 ## Looking after them
 

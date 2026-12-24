@@ -4,9 +4,10 @@
  * was meant, look at the new pictures and keep them: npx playwright test looks --project=desktop --update-snapshots=all
  */
 import { expect, type Page } from '@playwright/test';
-import { test } from './pages';
+import { baseLook, test } from './pages';
 
 const STYLES = ['botanical', 'glass', 'spatial', 'liquid', 'bento', 'clay', 'maximal', 'brutal', 'realism'];
+const [WIDTH, RIM] = [216, 12];
 const ROOMS = ['snow-white', 'sage-whiskers', 'cream-fur', 'kitten-caramel', 'coffee-brown', 'ocean-granite'];
 
 async function lab(page: Page, query: string) {
@@ -17,26 +18,50 @@ async function lab(page: Page, query: string) {
 /** One frame of the Lab, once its letters and pictures are there. */
 async function same(page: Page, at: number, name: string) {
   const frame = page.getByRole('img', { name: /بستايل/ }).nth(at);
-  await frame.scrollIntoViewIfNeeded();
+  // One size, whatever gaps the page around it has.
+  await frame.evaluate((e, w) => { (e as HTMLElement).style.width = `${w}px`; e.scrollIntoView({ block: 'center' }); }, WIDTH);
+  await expect.poll(async () => (await frame.boundingBox())!.width).toBe(WIDTH);
   await page.evaluate(() => document.fonts.ready.then(() => undefined));
   // What lies under the frame's edge would wait to be seen, which never happens inside a picture.
   await expect.poll(() => frame.evaluate((e) => [...e.querySelectorAll('img')].map((i) => { i.loading = 'eager'; return i.complete && i.naturalWidth > 0; }).every(Boolean)), { message: name }).toBe(true);
-  await expect(frame).toHaveScreenshot(`${name}.png`);
+  // Without its rim, which belongs to the page around it.
+  const { x, y, width, height } = (await frame.boundingBox())!;
+  await expect(page).toHaveScreenshot(`${name}.png`, { clip: { x: x + RIM, y: y + RIM, width: width - 2 * RIM, height: height - 2 * RIM } });
 }
 
 test.beforeEach(({ page }, info) => { void page; test.skip(info.project.name !== 'desktop', 'one size is enough to see a change'); });
+// A computer with two processors, such as GitHub's, draws less on its own: no shadow of leaves, no spheres, no blur.
+const everything = (person: { patch: (path: string, data: unknown) => Promise<unknown> }) => person.patch('/me/preferences', { power: 'full' });
 
 test('the nine styles look as they did', async ({ people }) => {
   test.setTimeout(90_000);
   const { page } = people.learner;
+  await everything(people.learner);
   await lab(page, '');
   for (const [i, style] of STYLES.entries()) await same(page, i, `style-${style}`);
+  await baseLook(people.learner);
 });
 
 test('the six rooms look as they did at night', async ({ people }) => {
   test.setTimeout(90_000);
   const { page } = people.teacher;
+  await everything(people.teacher);
   await lab(page, 'style=botanical');
   await page.getByRole('radio', { name: 'داكن' }).first().check({ force: true });
   for (const room of ROOMS) { await page.locator('main select').first().selectOption(room); await same(page, 0, `room-${room}-night`); }
+  await baseLook(people.teacher);
+});
+
+test('a look that is compared stays itself, whatever look the reader has', async ({ people }) => {
+  test.setTimeout(120_000);
+  const { learner } = people; const { page } = learner;
+  await everything(learner);
+  for (const style of ['maximal', 'realism', 'bento']) {
+    await learner.patch('/me/preferences', { style, mode: 'dark' });
+    await lab(page, '');
+    await expect(page.locator('html')).toHaveAttribute('data-style', style);
+    await page.getByRole('radio', { name: 'فاتح' }).first().check({ force: true });
+    for (const [i, other] of STYLES.entries()) await same(page, i, `style-${other}`);
+  }
+  await baseLook(learner);
 });

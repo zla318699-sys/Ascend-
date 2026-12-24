@@ -1,6 +1,6 @@
 # Performance
 
-Measured on 2026-12-24 on version 2, with the browser and the server on the same Linux computer (4 processors, 16 GB, no graphics card, Chromium 143). The limits in the directive are a largest paint within 2.5 seconds, a response within 200 ms, a layout shift of at most 0.1 and 180 KB of script in gzip before the first screen. **No physical phone, no graphics card and no Windows computer was measured**, and there are no numbers from real visitors yet.
+Measured on 2026-12-24 on version 2, with the browser and the server on the same Linux computer (4 processors, 16 GB, no graphics card, Chrome 159). The limits in the directive are a largest paint within 2.5 seconds, a response within 200 ms, a layout shift of at most 0.1 and 180 KB of script in gzip before the first screen. **No physical phone, no graphics card and no Windows computer was measured**, and there are no numbers from real visitors yet.
 
 ## In the browser, as a slow phone
 
@@ -8,38 +8,38 @@ A Pixel 7 screen, a processor held four times slower and a line held to slow 4G 
 
 | Page | Largest paint | Whole | Layout shift |
 |---|---|---|---|
-| **First visit ever**, sign-in, nothing stored, middle of seven | **2.00 s** (1.97 to 2.00) | 2.74 s | 0.0003 |
-| Coming back: today | 0.84 s | 1.0 s | 0 |
-| Coming back: study | 0.77 s | 1.9 s | 0 |
-| Coming back: review | 0.82 s | 1.3 s | 0.002 |
-| Coming back: your level | 0.80 s | 2.1 s | 0 |
-| Coming back: plan | 0.87 s | 1.6 s | 0 |
-| Coming back: library | 0.80 s | 1.4 s | 0 |
-| Coming back: exams and readiness | 0.93 s | 1.5 s | 0 |
-| Coming back: a lesson | 0.97 s | 2.1 s | 0.001 |
-| Coming back: the studio | 0.90 s | 1.6 s | 0.036 |
-| Coming back: a simulation | 0.94 s | 1.1 s | 0 |
-| Coming back: the concept map | 0.85 s | 2.5 s | 0.004 |
-| Coming back: notes | 0.85 s | 0.9 s | 0 |
-| Coming back: the notebook of mistakes | 0.85 s | 1.5 s | 0 |
-| Coming back: the memory palace | 0.88 s | 2.0 s | 0.011 |
-| Coming back: the look studio | 1.10 s | 1.7 s | 0 |
+| **First visit ever**, sign-in, nothing stored, middle of seven | **1.98 s** (1.95 to 2.00) | 2.72 s | 0.0002 |
+| Coming back: today | 0.87 s | 1.0 s | 0 |
+| Coming back: study | 0.86 s | 2.1 s | 0 |
+| Coming back: review | 0.85 s | 1.4 s | 0.002 |
+| Coming back: your level | 0.81 s | 2.1 s | 0 |
+| Coming back: plan | 0.92 s | 1.7 s | 0 |
+| Coming back: library | 0.88 s | 1.5 s | 0 |
+| Coming back: exams and readiness | 0.86 s | 1.5 s | 0 |
+| Coming back: a lesson | 0.86 s | 1.8 s | 0.001 |
+| Coming back: the studio | 0.86 s | 1.2 s | 0.036 |
+| Coming back: a simulation | 0.86 s | 1.0 s | 0 |
+| Coming back: the concept map | 0.82 s | 2.4 s | 0.004 |
+| Coming back: notes | 0.86 s | 0.9 s | 0 |
+| Coming back: the notebook of mistakes | 0.75 s | 1.4 s | 0 |
+| Coming back: the memory palace | 0.92 s | 2.0 s | 0.011 |
+| Coming back: the look studio | 1.08 s | 1.5 s | 0 |
 
-**Read the largest paint with care.** On most pages the browser counts the shadow of the leaves, which lies over the whole window and is there early. "Whole" says more about waiting. On the first visit the greeting is there after 1.8 s, the plant after about 2.3 s, and the form can be used after 2.7 s.
+**Read the largest paint with care.** On most pages the browser counts the shadow of the leaves, which lies over the whole window and is there early. "Whole" says more about waiting. On the first visit the greeting is there after 1.8 s, the plant after about 2.3 s, and the form can be used after 2.7 s. Version 1 drew everything at once, after 2.4 s: the greeting now comes earlier and the form a little later.
 
-| What was done | Slowest response |
+| What was done, in two rounds | Slowest response |
 |---|---|
 | Typing in the sign-in form | 48 ms |
 | Signing in | 56 ms |
 | Writing, turning and grading a card | 96 ms |
-| Changing the day of the plan | 136 ms |
+| Changing the day of the plan | 176 ms |
 | Opening the hours, closing them | 144 ms |
-| Opening the search | 24 ms |
+| Opening the search | 32 ms |
 | Choosing an answer in practice, asking for the solution | 48 ms |
-| Playing a simulation, changing its values | 40 ms |
+| Playing a simulation, changing its values | 56 ms |
 | Folding the map, choosing a concept | 104 ms |
 | Writing a note | 88 ms |
-| Trying another room, another style | 176 ms, 40 ms |
+| Trying another room, another style | 184 ms, 40 ms |
 
 ### What the first round of this version found
 
@@ -82,3 +82,51 @@ Script in gzip, as the directive counts it, and what is really sent with Brotli,
 Pictures: 264 files that weighed 8.8 MB as WebP weigh 3.6 MB as AVIF. The plant is 14 KB on a phone, where it was 78.
 
 ## 3D
+
+Five live scenes: the plant, the computer, the processor, the network and the palace. The photograph is on the page first. The model, 19 to 230 KB compressed, and Three.js, 266 KB, are fetched only on a device with a graphics card, four processors and 4 GB, without data saving.
+
+Measured with software drawing, which the app itself would refuse, so the first column is about behaviour and not about speed:
+
+| | Drawings | Main thread |
+|---|---|---|
+| Each of the five scenes, untouched for three seconds | 0 | 0 to 2% |
+| The plant, scrolled out of the window | 0 | 0% |
+| The processor while it is turned by hand | 2,100 in 80 frames | |
+| The same after the hand let go | None after 1.7 seconds | |
+| Ten pages without a scene, untouched | 0, and no frame is asked for | under 1% |
+
+**Memory.** The same scene was opened and left twelve times. 13 graphics contexts were opened and 13 closed, and the page held 936 nodes and 289 listeners after the first time and after the twelfth. The heap went from 10.1 to 12.7 MB. A comparison of two pictures of it shows that what grew is code that the browser compiled: no shape, stuff or picture of a scene was left behind.
+
+**Not known:** the frame rate on a real graphics card. There is none on this computer.
+
+## The server
+
+One learner with 14,600 answers over a year and 300 notes, in a table of 314,600 answers. Milliseconds, half of the requests and 95 in a hundred:
+
+| Request | 50% | 95% |
+|---|---|---|
+| Who is signed in | 12 | 22 |
+| Home | 73 | 93 |
+| Your level | 40 | 47 |
+| Am I ready? | 41 | 48 |
+| The notebook of mistakes | 52 | 63 |
+| What changed in the notes | 37 | 42 |
+| Names for the search without a connection | 21 | 24 |
+| Next practice question | 17 | 20 |
+| Rebuild the plan | 56 | 62 |
+| Reviews of today | 20 | 24 |
+| Search in the text of files | 18 | 22 |
+
+The notebook first took 116 and 289 ms, because it loaded every answer of four months to show forty. It reads only what decides now.
+
+Thirty people opening the app in the same second, five requests each: 95 in a hundred are answered within 2.2 s by one process and within 1.3 s by two (`ASCEND_WORKERS=2`). Version 1 needed 1.5 and 1.0 s: Home does more now.
+
+## Memory of the server
+
+Measured on version 1, on an empty Ubuntu 24.04: ASCEND 130 MB at rest and 141 MB after reading a scanned page, PostgreSQL about 76 MB. Two processes take 287 MB at rest and 310 MB with a class of thirty. Reading a scan waits until 1.5 GB is free, and one file is read at a time.
+
+Search by meaning, when it is switched on, brings the server from 133 MB to 625 MB as soon as it is first used. The first question after a start takes about a second, the next ones 4 ms.
+
+## Run it again
+
+The numbers above came from Playwright, Chromium's own protocol and Lighthouse against the production build. In the repository: `npm run budget` for the download, `npm run e2e` for what jumps, for the first visit, and for quick choices on a processor six times slower.

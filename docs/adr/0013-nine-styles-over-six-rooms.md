@@ -14,3 +14,9 @@
 **Consequences.** One set of pages, one set of tests. A style cannot do what its material alone does not allow: it may not hide a part or add one.
 
 **What went wrong on the way.** A value made from another variable is worked out where it is written, not where it is used. So a raised button on a coloured tile kept the fill of the room and took the ink of the tile: white on white in three styles. axe leaves words on gradients to a person, so no test had seen it. `access.spec.ts` now measures them itself, in every style by day and by night.
+
+**What went wrong later.** Three things showed only when the nine pictures lay side by side, and each has a test now:
+
+- In maximal, brutal and realism the great word is drawn strongly, and it ran through the title. It keeps to the object's half, or the words start below it.
+- In the Style Lab the reader's own style reached into the looks that were compared, because a rule for `[data-style]` also meets what stands deeper inside it. Each style now ends where another begins (`@scope`), and the strength of light and shadow is said by the element that says day or night. Firefox before 146 does not know `@scope`: it shows the materials without the compositions.
+- In maximal, words stood on the pattern of the page. They have a plain ground now, and the pattern keeps to the object's side.

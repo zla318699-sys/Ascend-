@@ -18,7 +18,7 @@ It owns layout and flows. Colours, shapes, type and motion come from `packages/a
 | **V2 Nine styles** | Today in the nine styles, in one room |
 
 The first seven pages are version 1 and stay as a record. Where they differ from the V2 pages, the V2 pages hold.
-Switch a room with the variable modes: `ADE Identity` has six, `ADE Appearance` has light and dark, and `ADE Style` has nine, with radius, line, gap, blur and weight. On the V2 phone and desktop screens 94% of the solid colours are these variables, so choosing a mode on a screen changes its room. Pictures of objects and gradients are pictures there: they do not follow the mode.
+Switch a room with the variable modes: `ADE Identity` has six, `ADE Appearance` has light and dark, and `ADE Style` has nine, with radius, line, gap, blur and weight. On the V2 phone and desktop screens 94% of the solid colours and of the gradients of tiles, walls and buttons are these variables, so choosing a mode on a screen changes its room, by day and by night. This was tried with Ocean Granite at night. The objects are pictures in the light of Sage Whiskers, and a few soft glows keep their colour. The nine styles are drawn in one room and do not follow the modes.
 
 ## Components and code
 
@@ -39,6 +39,8 @@ Code Connect keeps its links in a published library, and Figma refused the reque
 ## How the V2 screens were made
 
 From the running app, on 2026-12-24, as layers that can be edited: text is text, boxes are frames. So the file shows what is there, not a wish. The app was changed first where a layout was wrong, and the screen made again. A layout decided in the file goes the other way: the app follows it.
+
+The tool that makes layers of a page does not know that a line begins at the right in Arabic, and measures with other letters. So each screen is finished in the file: every line starts at the right, lines break where they break in the app, and the colours are bound to ADE's variables. The outline of the great word and the pattern of Maximalism were drawn there by hand. Look at each page after such an import: the first one was kept with words on the wrong side of their columns, and nobody had noticed.
 
 ## Not drawn
 

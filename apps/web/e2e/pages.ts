@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { readFileSync } from 'node:fs';
-import { test as base, type Browser } from '@playwright/test';
+import { expect, test as base, type Browser } from '@playwright/test';
 import { fixture, Person } from './helpers';
 
 const NOTE = { kind: 'note', title: 'من المحاضرة', base_rev: 0, doc: JSON.parse(readFileSync(fixture('written-note.json'), 'utf8')) as Record<string, unknown> };
@@ -53,6 +53,14 @@ export async function peopled(browser: Browser, baseURL: string) {
     } as Record<string, string>,
     teacherPages: { 'teacher-classes': '/classes', class: `/classes/${room.id}`, student: `/classes/${room.id}/students/${pupilId}`, institute: '/institute' } as Record<string, string>,
   };
+}
+
+/** The base look again: on the server, and in what the device remembers of it, or the next page would begin with the last one. */
+export async function baseLook(person: Person) {
+  await person.patch('/me/preferences', { style: 'botanical', mode: 'system', power: 'auto' });
+  await person.page.goto('/');
+  await expect(person.page.locator('html')).toHaveAttribute('data-style', 'botanical');
+  await expect.poll(() => person.page.evaluate(() => (JSON.parse(localStorage.getItem('ascend.look.v1') ?? '{}') as { style?: string }).style)).toBe('botanical');
 }
 
 /** One set of people for each worker, because making them takes longer than most checks. */

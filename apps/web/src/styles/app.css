@@ -204,11 +204,17 @@
   /* The mark of a step: a bud, round on three sides and pointed where it opens. */
   .leaf-bud { border-radius: 0 60% 60% 60%; transform: rotate(45deg); }
 
+  /*
+   * How strong the sun, the shadow of leaves and the great word are, by day and by night. Said by the element that says
+   * which of the two it is, so that a page in the light can be shown inside one in the dark.
+   */
+  :root, [data-mode='light'] { --sun-k: 100%; --branch: 0.17; --branch-page: 0.13; --whisper: 0.055; }
+  [data-mode='dark'] { --sun-k: 24%; --branch: 0.4; --branch-page: 0.34; --whisper: 0.075; }
+
   /* What is behind every page: the room's paper, light from the window, and the shadow of a branch. */
   .backdrop { background: var(--page-fill); background-blend-mode: var(--page-blend); }
   /* The window is on the left in both languages, where the light on every object comes from. */
-  .leaf-shadow { position: absolute; top: 0; left: 0; background: url('/objects/leaves.avif') no-repeat 0 0 / 100% auto; opacity: var(--leaf-shadow, 0.13); pointer-events: none; }
-  [data-mode='dark'] .leaf-shadow { opacity: 0.34; }
+  .leaf-shadow { position: absolute; top: 0; left: 0; background: url('/objects/leaves.avif') no-repeat 0 0 / 100% auto; opacity: var(--branch-page); pointer-events: none; }
   /* The great word waits for its letters. src/boot.js says that they are missing, and src/main.tsx that they are here. */
   [data-bare] .stage-word { animation-play-state: paused; }
   /* The welcome that is in the page itself, for a first visitor. */
@@ -222,15 +228,12 @@
    */
   .stage { position: relative; isolation: isolate; overflow: hidden; border-radius: var(--r-panel); border: var(--edge) solid var(--tile-line); box-shadow: var(--tile-shadow); }
   .stage-set { position: absolute; inset: 0; z-index: -2; background:
-    radial-gradient(56% 74% at var(--sun-x) var(--sun-y), color-mix(in oklab, var(--sun) calc(var(--sun-glow) * var(--sun-k, 100%)), transparent), transparent 72%),
+    radial-gradient(56% 74% at var(--sun-x) var(--sun-y), color-mix(in oklab, var(--sun) calc(var(--sun-glow) * var(--sun-k)), transparent), transparent 72%),
     linear-gradient(180deg, var(--wall) 0%, var(--wall-low) 100%); }
-  [data-mode='dark'] .stage-set { --sun-k: 24%; }
-  .stage-set::before { content: ''; position: absolute; inset: 0; background: url('/objects/leaves.avif') no-repeat 0 0 / min(46rem, 90%) auto; opacity: 0.17; }
-  [data-mode='dark'] .stage-set::before { opacity: 0.4; }
+  .stage-set::before { content: ''; position: absolute; inset: 0; background: url('/objects/leaves.avif') no-repeat 0 0 / min(46rem, 90%) auto; opacity: var(--branch); }
   .stage-set::after { content: ''; position: absolute; inset-inline: 0; bottom: 0; height: var(--table-h, 27%);
     background: linear-gradient(180deg, color-mix(in oklab, var(--text) 9%, transparent), transparent 1.1rem), linear-gradient(180deg, var(--table), var(--table-low)); }
-  .stage-word { font-family: var(--font-display); font-weight: 700; line-height: 0.9; white-space: nowrap; color: var(--text); opacity: 0.055; user-select: none; pointer-events: none; }
-  [data-mode='dark'] .stage-word { opacity: 0.075; }
+  .stage-word { font-family: var(--font-display); font-weight: 700; line-height: 0.9; white-space: nowrap; color: var(--text); opacity: var(--whisper); user-select: none; pointer-events: none; }
 
   .tap { min-height: 2.75rem; min-width: 2.75rem; }
   .arch { border-start-start-radius: 999px; border-start-end-radius: 999px; }
@@ -320,7 +323,7 @@
   transition-duration: 0.01ms !important; scroll-behavior: auto !important;
 }
 /* A small or tired device: no glass, no wide shadows, no pictures behind the page. Everything else is the same. */
-[data-power='light'] [data-theme], [data-power='light'][data-theme] { --tile-blur: none; --pane-blur: none; --pane-fill: var(--surface); --leaf-shadow: 0; }
+[data-power='light'] [data-theme], [data-power='light'][data-theme] { --tile-blur: none; --pane-blur: none; --pane-fill: var(--surface); }
 [data-power='light'] .leaf-shadow, [data-power='light'] .stage-set::before { display: none; }
 
 /* Quiet mode: no giant word, no moving shadow, and nothing that makes an entrance. What answers a press still does. */

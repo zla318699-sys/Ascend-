@@ -12,7 +12,7 @@ const looks: Record<Look, string> = {
   quiet: 'clay text-ink hover:not-disabled:brightness-[1.02]',
   feature: 'control bg-feature-action text-on-feature-action hover:not-disabled:brightness-105 focus-visible:outline-(--on-feature)',
   danger: 'control bg-error text-on-error hover:not-disabled:brightness-95',
-  plain: 'text-primary-text transition-colors duration-(--motion-quick) hover:not-disabled:bg-primary-soft',
+  plain: 'plain text-primary-text transition-colors duration-(--motion-quick) hover:not-disabled:bg-primary-soft',
 };
 const sizes = { normal: 'px-5 py-2.5 text-body', large: 'px-8 py-3.5 text-lead' } as const;
 const shape = (look: Look, size: keyof typeof sizes) => cx(base, looks[look], look === 'plain' ? 'px-3 py-2.5 text-body' : sizes[size]);

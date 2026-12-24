@@ -72,4 +72,46 @@ The first run of odd requests found nothing, and that was wrong: the tool had de
 - **A model for everything.** Rules teach, mark and plan. A model may help and is never needed ([decision 3](docs/adr/0003-rules-first-models-optional.md)).
 - **A proxy for models** (LiteLLM) and **a queue** (Redis): more memory for nothing that was missing.
 - **A hosted database** (Supabase) was turned down at first, because it puts student data on someone else's computer. The owner then asked to try it, for a trial that opens on a phone ([decision 12](docs/adr/0012-asleep-between-requests.md)).
-- **A splash screen drawn in HTML** to make the first paint look faster: it would improve the number and not the wait.
+- **A splash screen drawn in HTML** to make the first paint look faster: it would improve the number and not the wait. Version 2 took a step that is close to it, and says why [below](#what-was-found-by-running-version-2).
+
+# Version 2, 2026-12-24
+
+Times are UTC. The whole of it is on the branch `claude/pensive-turing-r6ascv`.
+
+| Time | Commit | What it brought |
+|---|---|---|
+| 11:31 | `f5c70f5` to `b986d75` | The audit and the plan; 21 original objects; ADE 2 with nine styles; Home, study, library, review and the palace on a stage |
+| 11:47 | `88b1c41` | Readiness, the notebook of mistakes, catching up, the week as glasses, the clock, the Look studio and the Style Lab |
+| 12:06 | `dd3b08e` | Notes on every device, reports, search and commands |
+| 12:26 | `c448154` | The Learning Studio: one player and its simulations |
+| 12:40 | `d875e35` | Two devices that disagree about a note, and tests for every new page |
+| 13:02 | `02ccb21` | Five live scenes in 3D |
+| 14:38 | `41db264` | The component laboratory and the audit of libraries |
+| 14:55 | `2a7ce02` | Words that can be read on every control in every style; recordings |
+| 15:55 | `93d98a2` | A faster first visit, and pages that do not jump |
+| 16:08 | `112316e` | The clock on Today, the first page of every file, looks compared with pictures, the tablet |
+
+## What was found by running version 2
+
+| How | What | Now |
+|---|---|---|
+| Measuring the first visit on the slow phone, as for version 1 | The new look had brought the largest paint from 2.41 to 3.6 seconds. Nobody could have seen it on this computer | The greeting is in the page itself, in its final place, and pictures weigh a third. It is there after 1.8 s. The form is not faster for it: it can be used after 2.7 s, where version 1 needed 2.4, because the app does more ([decision 17](docs/adr/0017-the-welcome-is-in-the-page.md)) |
+| Letting every answer of the server come late and in another order | Fourteen pages pushed what was being read, the worst by two fifths of the window. The palace told everyone for a moment that they had no subject | Every late part has its place from the start, and a test opens 38 pages that way |
+| Taking the time of each tap apart | Every number and date on a page made a formatter of its own | Each kind is made once |
+| Setting nine styles side by side | "Review" was white on white in three of them. The test of the styles had passed because their file was never loaded | The words are measured, and the test makes sure that sixteen looks are sixteen |
+| Writing one file with the editor and reading it with the server | Every note with a list or a table would have been refused | One file is read by the tests of both sides |
+| Counting the budget as the directive writes it, in gzip | A lesson was 18 KB over. The script had counted Brotli since version 1 | Its drawings and its end come after its words |
+| Reading the directive again, line by line | Two things were missing: the state of the clock on Today, and a look at a file before it is opened | Both are there |
+| Opening and leaving a scene twelve times | The memory grew by a quarter of a megabyte each time | Nothing of a scene stays; what grew is code that the browser compiled. But a turned object went on settling for 4.7 seconds: now 1.7 |
+| Laying the nine styles side by side at the end | In three of them the great word ran through the title, a hard line struck through a sentence, and in one of them words stood on a pattern | The word, the line and the pattern keep clear of what is written, on every page, and two tests measure it |
+| Opening the Style Lab as a reader who has another style | The reader's own style reached into the looks that were being compared: a tenth of the picture was wrong | Each style ends where another begins, and a test compares all nine from inside three other styles |
+| Comparing pictures on another computer | GitHub's has two processors, so the app drew less there on its own, and its letters have coloured edges | The test asks for everything to be drawn, and for letters as they are drawn here |
+| Looking at the design file again | Words stood at the left of their columns in every new screen: the tool that makes layers of a page does not know where a line begins in Arabic | All 49 screens were made again, with the app's own letters and from the right |
+| Signing in without the form, as a test does | A signed-in person could have seen the visitor's welcome for a moment | The browser remembers every signed-in visit, however it began |
+
+## Choices that were turned down in version 2
+
+- **Lottie, React Spring and ECharts**, each with its measurement ([audit](docs/reports/dependencies-v2.md)).
+- **Models and pictures from a shop or a generator**: the objects are ASCEND's own ([decision 15](docs/adr/0015-one-photograph-then-a-live-scene.md)).
+- **A shared document that merges letter by letter** for notes ([decision 14](docs/adr/0014-notes-live-on-the-device-first.md)).
+- **Drawing the first page of a file when the list is opened**: the library that does it must never run twice at once, so it is drawn while the file is read.

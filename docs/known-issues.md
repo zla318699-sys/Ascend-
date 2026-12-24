@@ -30,7 +30,7 @@ What is not finished, not proven, or needs the owner. Updated 2026-12-24.
 
 **Speed.** The very first visit, on a line held to slow 4G and a processor four times slower, paints its largest element at 1.97 to 2.00 s, under the limit of 2.5 s. The sign-in form can be used at 2.7 s. No physical phone was measured. Numbers in [performance](reports/performance.md).
 
-**Room for more code.** Today needs 173 KB of the 180 KB that the directive allows, and a lesson 194 of its 200. The next thing on those pages has to be fetched later, or take something out.
+**Room for more code.** Today needs 175 KB of the 180 KB that the directive allows, and a lesson 178. The next thing on those pages has to be fetched later, or take something out.
 
 **3D.** Five live scenes, seen and recorded with software drawing only, because this computer has no graphics card. Their frame rate on a real one is unknown. The photograph underneath always works, and the app says in a sentence why it shows one.
 
@@ -38,7 +38,9 @@ What is not finished, not proven, or needs the owner. Updated 2026-12-24.
 
 **Pictures are AVIF.** Browsers from before 2023 (Safari before 16.4) and Edge before 121 show the pages without them. Nothing is said by a picture alone.
 
-**One process** serves an institute's class of thirty opening the app in the same second with a 95th percentile of 1.5 s. Two processes bring it to 1.0 s (`ASCEND_WORKERS=2`, about 160 MB more).
+**Styles in an older Firefox.** The way eight of the styles compose a page needs `@scope`: Chrome and Edge 118, Safari 17.4, Firefox 146. Before that, colours and materials are right and the layout is the base's.
+
+**One process** serves an institute's class of thirty opening the app in the same second with a 95th percentile of about 2 s. Two processes bring it to 1.3 s (`ASCEND_WORKERS=2`, about 160 MB more).
 
 **Email.** ASCEND sends none. A forgotten password is recovered only with a recovery code.
 

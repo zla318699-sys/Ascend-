@@ -30,6 +30,7 @@ Before any page is drawn, `packages/ade` refuses to build when text has less tha
 | What | How |
 |---|---|
 | Nine styles | ADE computes the contrast of text on every material as it is really composited, in each room by day and by night. `e2e/access.spec.ts` then checks six pages in the eight other styles, day and night, and measures the words on raised buttons and fields by itself, because axe leaves words on a gradient to a person. That found words that were white on white in three styles |
+| Words, and what is drawn behind them | In three styles a great word or a pattern is part of the look. Two tests measure on every page that it does not touch anything written, and that a button on it has a ground of its own |
 | `prefers-contrast`, `prefers-reduced-transparency` | Panes become solid, rims darker |
 | Live 3D | To a screen reader the canvas is one picture with a name. The names on a scene are buttons of the page that follow their part, and beside it stands a list that does the same |
 | Simulations | Buttons with names, a time line that answers the arrow keys, a sentence for each step that is read out while it is stepped by hand, and all steps as a list |

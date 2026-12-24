@@ -26,8 +26,10 @@ interface StageProps extends SetProps {
 
 /** The word keeps to the object's side of the page, whichever way the word itself is written. */
 const Word = ({ children, className }: { children: string; className: string }) => (
-  <span aria-hidden className={cx('word-in stage-word absolute end-[-0.04em] -z-1', className)} style={{ '--len': children.length } as CSSProperties}><bdi dir="ltr">{children}</bdi></span>
+  <span aria-hidden className={cx('word-in stage-word absolute end-[-0.04em] -z-1', className)}><bdi dir="ltr">{children}</bdi></span>
 );
+/** How long the word is, for the size of the word and for what has to stay clear of it. */
+const long = (word: string | undefined) => ({ '--len': word?.length ?? 1 }) as CSSProperties;
 
 /**
  * The top of a page: a wall in daylight, a table, one object on it, and one thing to do. The object is a picture, so
@@ -37,7 +39,7 @@ export function Stage({ thing, live, word, name, title, hint, action, corner, ch
   const Title = name ? 'h2' : 'h1';
   const picture = <Thing name={thing} first sizes="(min-width: 48rem) 27rem, 17rem" className="w-full" />;
   return (
-    <section className={cx('stage ink-room @container/stage', className)}>
+    <section className={cx('stage ink-room @container/stage', className)} style={long(word)}>
       <div aria-hidden className="stage-set daylight [--table-h:56%] @2xl/stage:[--table-h:27%]" />
       {word ? <Word className="top-[4%] text-[min(24cqi,calc(122cqi/var(--len)))] @2xl/stage:top-[12%]">{word}</Word> : null}
       <div className="stage-grid grid @2xl/stage:min-h-[clamp(23rem,54dvh,29rem)] @2xl/stage:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] @2xl/stage:items-center">
@@ -52,7 +54,7 @@ export function Stage({ thing, live, word, name, title, hint, action, corner, ch
           <div className={cx('set-down relative', moving && 'names-thing')}>{live ? live(picture) : picture}</div>
         </Lean>
       </div>
-      {corner ? <div className="absolute end-3 top-3 z-10 @2xl/stage:end-5 @2xl/stage:top-5">{corner}</div> : null}
+      {corner ? <div className="stage-corner absolute end-3 top-3 z-10 @2xl/stage:end-5 @2xl/stage:top-5">{corner}</div> : null}
     </section>
   );
 }
@@ -60,7 +62,7 @@ export function Stage({ thing, live, word, name, title, hint, action, corner, ch
 /** The same set for the top of a working page: lower, the object beside the name, and the work right below. */
 export function PageHead({ thing, word, title, hint, action, corner, children, moving, className }: SetProps) {
   return (
-    <header className={cx('stage page-head ink-room @container/stage', className)}>
+    <header className={cx('stage page-head ink-room @container/stage', className)} style={long(word)}>
       <div aria-hidden className="stage-set daylight [--table-h:30%]" />
       {word ? <Word className="top-[-2%] text-[min(17cqi,calc(80cqi/var(--len)))]">{word}</Word> : null}
       <div className="stage-grid grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2">
@@ -74,7 +76,7 @@ export function PageHead({ thing, word, title, hint, action, corner, children, m
           <div className={cx('set-down', moving && 'names-thing')}><Thing name={thing} first sizes="(min-width: 48rem) 15rem, 10rem" className="w-full" /></div>
         </Lean>
       </div>
-      {corner ? <div className="absolute end-3 top-3 z-10">{corner}</div> : null}
+      {corner ? <div className="stage-corner absolute end-3 top-3 z-10">{corner}</div> : null}
     </header>
   );
 }

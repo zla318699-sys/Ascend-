@@ -87,7 +87,7 @@ One session took the fourteen roles in turn, and no separate agent is claimed. W
 | Target | Measured | |
 |---|---|---|
 | Largest paint within 2.5 s | 2.0 s on a first visit, about 0.8 to 1.1 s afterwards | [Report](performance.md): a slow phone and a slow line, imitated |
-| Response within 200 ms | 176 ms at most | The same |
+| Response within 200 ms | 184 ms at most | The same |
 | Layout shift at most 0.1 | 0.08 at most, over 38 pages in three sizes | `e2e/steady` |
 | 180 KB of script in gzip | 162 at sign-in, 175 on Today, 178 for a lesson | `npm run budget`, on every pull request |
 | Splitting, lazy loading, compressed pictures, caching, IndexedDB, offline | Done | [Decisions 11](../adr/0011-a-small-first-visit.md) and [17](../adr/0017-the-welcome-is-in-the-page.md) |

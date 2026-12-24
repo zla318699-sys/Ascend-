@@ -292,6 +292,29 @@ Every library that the directive names has its own line, with its state and the 
 | Result | VERIFIED |
 | Failure | The first measurement of this version found the largest paint of a first visit at 3.6 s, fourteen pages that jumped while filling, and two answers over 200 ms. All are corrected: [what was done](docs/reports/performance.md) |
 
+## Each tool of version 2 on its own
+
+The tables above say for which task each was called, with what, and what proves it. This one adds where it comes from, why it was chosen, which files it changed and where it ends. Libraries of the app are in [the dependency audit](docs/reports/dependencies-v2.md) with the same facts.
+
+| Name and version | Source | Why this one | Files it changed | Limits | Status |
+|---|---|---|---|---|---|
+| `superpowers:writing-plans` 7.1.0 | Plugin superpowers | The directive names it | `docs/superpowers/plans/2026-12-24-ascend-v2.md` | Its two-agent review was not used: one session worked | VERIFIED |
+| `frontend-design:frontend-design` 1.1.1 | Plugin frontend-design | A look of its own, not a template | `packages/ade/*`, `apps/web/src/styles/*` | Advice; the numbers come from ADE's tests | VERIFIED |
+| `figma:figma-use`, `figma:figma-generate-design` 2.2.211 | Plugin figma | Required before writing to the file | The Figma file, `docs/design/figma.md` | Gradients and pictures do not follow a variable mode | VERIFIED |
+| `test-driven-development`, `systematic-debugging`, `verification-before-completion`, `react-best-practices`, `arabic-ux-microcopy`, `educational-motion-review` | Plugins superpowers, vercel, antigravity-portable-duet | The directive names them | The tests, `docs/design/motion.md`, the words in `i18n` | Loaded for version 1 and followed again; `systematic-debugging` was followed by its idea, not loaded | AVAILABLE, not called again |
+| `ascend-design-system`, `ascend-learning-engine`, `ascend-motion-review`, `ascend-toolkit-governance` | The toolkit's draft pull request 3 | The owner's own rules | None of theirs | Read as files. Not installed | DISCOVERED |
+| Context7 | MCP server | Current pages of a library before its interface is used | Editor, shelf, search, `apps/storybook` | Its pages do not always name the version that is installed; types and tests settled the rest | VERIFIED |
+| Figma | MCP server | The owner's design file | As above | Code Connect needs a paid library | VERIFIED |
+| GitHub through `gh api` | GitHub's own interface | The pull request and its checks | Pull request 3 | GraphQL is closed here | VERIFIED |
+| claude-code-remote | MCP server | News of the pull request | None | | VERIFIED |
+| Playwright 1.63 with Chrome 159, and 153 on GitHub | Microsoft, Apache 2.0 | Journeys, pictures, recordings, measurements | `apps/web/e2e`, `docs/evidence`, `docs/previews` | No Safari and no Firefox | VERIFIED |
+| Blender 5.3.1 as `bpy` | Blender Foundation, GPL | Original objects without a licence of someone else | `art/`, `apps/web/public/objects`, `public/models` | Not part of the app | VERIFIED |
+| ffmpeg 6.1 | Ubuntu, LGPL and GPL | Frames of the owner's videos, and the recordings | `docs/evidence/v2/motion` | The owner's frames were never written into a repository | VERIFIED |
+| Lighthouse 13.9.1 | Google, Apache 2.0 | A second opinion on speed | `docs/reports/performance.md` | Calculates a slow line instead of using one | VERIFIED |
+| Gitleaks, Semgrep, Bandit, pip-audit, npm audit | In CI, all free | Secrets, code and dependencies | None | One advisory for Pillow without a fixed release | VERIFIED |
+| Chrome DevTools, DeepWiki | No server in this session | | None | Playwright's own connection to the browser did the first one's work | BLOCKED |
+| Google Drive | MCP server | Not needed again: the approved folders were not there on 23 and 24 December | None | | AVAILABLE |
+
 ## Not used, on purpose
 
 In both versions. The libraries that were weighed and left out of version 2 are in [their own list](docs/reports/dependencies-v2.md#what-was-looked-at-and-left-out).

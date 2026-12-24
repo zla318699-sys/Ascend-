@@ -131,7 +131,7 @@ function Turning({ to, still, hands, reach }: { to: V3; still: boolean; hands: R
     };
     return () => { hands.current = null; };
   }, [camera, hands, invalidate, reach]);
-  return <OrbitControls ref={controls as never} makeDefault regress target={to} enablePan={false} enableZoom={false} enableDamping={!still} minPolarAngle={0.3} maxPolarAngle={1.5} />;
+  return <OrbitControls ref={controls as never} makeDefault regress target={to} enablePan={false} enableZoom={false} enableDamping={!still} dampingFactor={0.14} minPolarAngle={0.3} maxPolarAngle={1.5} />;
 }
 
 export interface Pin { id: string; at: V3 }

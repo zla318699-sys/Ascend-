@@ -5,6 +5,9 @@ const PORT = 8100;
 const chromium = '/opt/pw-browsers/chromium';
 const database = (role: string) => process.env[`ASCEND_E2E_${role.toUpperCase()}_URL`] ?? `postgresql+psycopg://ascend_${role}:ascend_${role}_dev@localhost:5433/ascend_e2e`;
 
+// Letters and colours are drawn the same way on every computer, or a picture from one could not be compared on another.
+const ALIKE = ['--font-render-hinting=none', '--disable-lcd-text', '--force-color-profile=srgb'];
+
 // Another server than the one below: the lab's, which signs its own certificate, or a real address, whose certificate is checked.
 const elsewhere = process.env.ASCEND_E2E_URL;
 const lab = Boolean(elsewhere?.startsWith('https://localhost'));
@@ -26,7 +29,7 @@ export default defineConfig({
     timezoneId: 'Africa/Cairo',
     trace: 'off',
     screenshot: 'only-on-failure',
-    launchOptions: { ...(existsSync(chromium) ? { executablePath: chromium } : {}), args: lab ? ['--ignore-certificate-errors'] : [] },
+    launchOptions: { ...(existsSync(chromium) ? { executablePath: chromium } : {}), args: [...ALIKE, ...(lab ? ['--ignore-certificate-errors'] : [])] },
   },
   projects: [
     { name: 'phone', use: { ...devices['Pixel 7'] } },

@@ -1,6 +1,6 @@
 # The API
 
-132 operations in 14 modules, described in [openapi.json](openapi.json). The file is written by the code (`uv run python export_openapi.py`), and CI fails when the two differ. The web app's types are generated from it.
+144 operations in 14 modules, described in [openapi.json](openapi.json). The file is written by the code (`uv run python export_openapi.py`), and CI fails when the two differ. The web app's types are generated from it.
 
 While ASCEND runs in development, the same description can be tried at `http://localhost:8000/api/docs`.
 
@@ -37,6 +37,8 @@ Every refusal is a problem document (RFC 9457, `application/problem+json`). `cod
 - **Answers stay on the server.** A question never carries its key before an attempt.
 - **A session step can be repeated safely.** `POST /study-sessions/{id}/actions` sends a `client_id` made on the device, so a retry is counted once, and the `version` of the screen it was made on, so an old screen cannot answer a new question.
 - **Reviews can arrive twice.** Each has its own `client_id`; sending the offline queue again changes nothing.
+- **A note knows what it was written on.** `PUT /notes/{id}` carries `base_rev`, the revision the device started from. If another device was faster the answer is 409 `note_changed` with the newer revision, and nothing is overwritten. The same change sent twice is counted once. `GET /notes/changes?since=` tells what is new and what is gone.
+- **The first page of a file** is at `/documents/{id}/cover` once `has_cover` is true: a small WebP, never kept on the device.
 - **Exams run on the server's clock.** Answers after the deadline are refused, and an exam left open is closed and marked.
 
 ## Hooks

@@ -26,19 +26,21 @@ The same app with another face and more to do in it. Nothing that worked was tak
 - **Search and commands** from every page (Ctrl+K, or the magnifier), also offline, that forgives Arabic spelling.
 - **Am I ready?** The course by weight, what is covered, and a range that says how many answers it stands on.
 - **Catching up:** what the week asked for and did not get is listed, and one press rebuilds the plan with it.
+- Today says whether the focus clock runs, and starts it. Files in the library show their first page before they are opened.
 - A clock that fills the screen, the week as glasses that fill, the review ladder with its real dates before it is changed, and a choice between seeing first and reading first.
 - The concept map folds and unfolds its branches, and points out the weak ones.
 
 ### Speed
 
 - The greeting of a first visit is in the page itself: the largest paint is at 2.0 seconds on the slow phone of the report ([decision 17](docs/adr/0017-the-welcome-is-in-the-page.md)).
-- Nothing jumps while a page fills, on 38 pages and two sizes. A test holds it.
+- Nothing jumps while a page fills, on 38 pages and three sizes. A test holds it.
 - Pictures are AVIF, a quarter to a third of what they weighed.
 
 ### For who runs it
 
 - Database version 4: notes have a title, a structure and a revision. [How to go back](docs/guides/rollback.ar.md).
 - A component laboratory (Storybook) in `apps/storybook`, apart from the app.
+- Pull requests compare pictures of the nine styles and the six rooms, and run the pages on a tablet as well.
 
 ## 0.1.0
 

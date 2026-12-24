@@ -1,7 +1,7 @@
 /** Every page against axe, in the six rooms by day and by night, in both directions. */
 import AxeBuilder from '@axe-core/playwright';
 import { expect, type Page } from '@playwright/test';
-import { test } from './pages';
+import { baseLook, test } from './pages';
 
 const ROOMS = ['snow-white', 'sage-whiskers', 'cream-fur', 'kitten-caramel', 'coffee-brown', 'ocean-granite'];
 const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'];
@@ -91,7 +91,73 @@ test('the eight other styles keep every word readable, by day and by night', asy
     // Sixteen looks that are really sixteen, or nothing was tested.
     expect(made.size, path).toBeGreaterThan(12);
   }
-  await people.learner.patch('/me/preferences', { style: 'botanical' });
+  await baseLook(people.learner);
+  expect(found).toEqual([]);
+});
+
+test('no great word runs through what is written, in any style', async ({ people }) => {
+  test.setTimeout(120_000);
+  const { page } = people.learner;
+  await people.learner.patch('/me/preferences', { style: 'glass' });
+  const found: string[] = []; const size = page.viewportSize()!;
+  const subjects = (await people.learner.get<{ id: string }[]>('/subjects')).map((s) => `/library/${s.id}/lessons`);
+  for (const path of ['/', '/exams', '/library', ...subjects, '/review', '/studio', people.learnerPages.simulation!, '/plan', '/settings']) {
+    await open(page, path);
+    // A small laptop has the page of a large one with less room.
+    for (const width of size.width > 1100 ? [size.width, 1024] : [size.width]) {
+     await page.setViewportSize({ width, height: size.height });
+     for (const style of ['botanical', ...STYLES]) {
+      await page.evaluate((s) => { document.documentElement.dataset.style = s; }, style);
+      const hit = await page.evaluate(() => {
+        const word = document.querySelector('.stage-word'); const text = document.querySelector('.stage .stage-text');
+        if (!word || !text || getComputedStyle(word).display === 'none' || Number(getComputedStyle(word).opacity) < 0.2) return '';
+        // What stands on a ground of its own has nothing behind it.
+        if (/^rgb\(|^oklab\([^/]*\)$|^color\([^/]*\)$/.test(getComputedStyle(text).backgroundColor)) return '';
+        // Where the letters themselves are: a line's box is much higher than what is drawn in it.
+        const pen = document.createElement('canvas').getContext('2d')!;
+        const drawn = (of: Node, box: DOMRect) => {
+          const s = getComputedStyle(of.nodeType === Node.TEXT_NODE ? of.parentElement! : of as Element); const words = of.textContent ?? '';
+          pen.font = `${s.fontWeight} ${s.fontSize} ${s.fontFamily}`; const m = pen.measureText(s.textTransform === 'uppercase' ? words.toUpperCase() : words);
+          return { left: box.left, right: box.right, top: box.top + m.fontBoundingBoxAscent - m.actualBoundingBoxAscent, bottom: box.bottom - m.fontBoundingBoxDescent + m.actualBoundingBoxDescent };
+        };
+        const great = document.createRange(); great.selectNodeContents(word); const w = drawn(word, great.getBoundingClientRect());
+        const meets = (b: { left: number; right: number; top: number; bottom: number }) => b.left < w.right - 1 && b.right > w.left + 1 && b.top < w.bottom - 1 && b.bottom > w.top + 1;
+        const corner = document.querySelector('.stage .stage-corner button');
+        if (corner && meets(corner.getBoundingClientRect()) && getComputedStyle(corner).backgroundColor === 'rgba(0, 0, 0, 0)') return 'the button in the corner has no ground';
+        const walk = document.createTreeWalker(text, NodeFilter.SHOW_TEXT);
+        for (let n = walk.nextNode(); n; n = walk.nextNode()) { const r = document.createRange(); r.selectNodeContents(n); for (const box of r.getClientRects()) { const b = drawn(n, box); if (box.width > 2 && meets(b)) return `${(n.textContent ?? '').trim().slice(0, 30)} (${Math.round(b.top)}-${Math.round(b.bottom)}) on the word (${Math.round(w.top)}-${Math.round(w.bottom)})`; } }
+        return '';
+      });
+      if (hit) found.push(`${path} ${style} ${width}: ${hit}`);
+     }
+    }
+  }
+  await page.setViewportSize(size);
+  await baseLook(people.learner);
+  expect(found).toEqual([]);
+});
+
+test('in the style with a pattern, nothing written stands on the pattern', async ({ people }) => {
+  test.setTimeout(120_000);
+  const { page } = people.learner;
+  await people.learner.patch('/me/preferences', { style: 'maximal' });
+  const found: string[] = [];
+  for (const [name, path] of Object.entries(people.learnerPages)) {
+    await open(page, path);
+    found.push(...(await page.evaluate(() => {
+      const main = document.querySelector('main'); const bare: string[] = []; if (!main) return ['no page'];
+      const walk = document.createTreeWalker(main, NodeFilter.SHOW_TEXT);
+      for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+        const range = document.createRange(); range.selectNodeContents(n); const box = range.getBoundingClientRect();
+        if (!n.textContent?.trim() || box.width < 3 || box.height < 3 || !n.parentElement!.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
+        let e: Element | null = n.parentElement; let ground = false;
+        for (; e && e !== main.parentElement && !ground; e = e.parentElement) { const s = getComputedStyle(e); ground = s.backgroundColor !== 'rgba(0, 0, 0, 0)' || s.backgroundImage !== 'none' || e.matches('.stage, .sr-only'); }
+        if (!ground) bare.push(`${n.parentElement!.tagName.toLowerCase()}: ${n.textContent.trim().slice(0, 30)}`);
+      }
+      return bare;
+    })).map((b) => `${name} ${b}`));
+  }
+  await baseLook(people.learner);
   expect(found).toEqual([]);
 });
 

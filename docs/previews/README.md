@@ -1,8 +1,97 @@
+# Six rooms and nine styles
+
+Taken from the running app on 2026-12-24 with a made-up learner: the same page, on a computer and on a phone. A **room** says the colours, a **style** says what things are made of ([decision 13](../adr/0013-nine-styles-over-six-rooms.md)). Any style goes with any room, by day and by night, so there are 108 looks; ADE computes the contrast of all of them.
+
+Both are tried on one's own page in Settings before anything changes, and compared side by side in the Style Lab (`/lab`).
+
+# The nine styles
+
+In Sage Whiskers. The first is the base.
+
+## Botanical · بوتانيكال
+
+Quiet paper, velvet, one pane of glass, and one real object in daylight.
+
+| Day | Night |
+|---|---|
+| ![Botanical, day, on a computer](style-botanical-light-desktop.webp) | ![Botanical, night, on a computer](style-botanical-dark-desktop.webp) |
+| ![Botanical, day, on a phone](style-botanical-light-phone.webp) | ![Botanical, night, on a phone](style-botanical-dark-phone.webp) |
+
+## Glassmorphism · زجاج
+
+Clear panes with a bright rim, and light that passes behind them. Reference I1 in the [matrix](../VISUAL_REFERENCE_MATRIX.md).
+
+| Day | Night |
+|---|---|
+| ![Glassmorphism, day, on a computer](style-glass-light-desktop.webp) | ![Glassmorphism, night, on a computer](style-glass-dark-desktop.webp) |
+| ![Glassmorphism, day, on a phone](style-glass-light-phone.webp) | ![Glassmorphism, night, on a phone](style-glass-dark-phone.webp) |
+
+## Spatial UI · مساحات
+
+Panels at different distances in front of a room, with tools around the work. Reference I2 in the [matrix](../VISUAL_REFERENCE_MATRIX.md).
+
+| Day | Night |
+|---|---|
+| ![Spatial UI, day, on a computer](style-spatial-light-desktop.webp) | ![Spatial UI, night, on a computer](style-spatial-dark-desktop.webp) |
+| ![Spatial UI, day, on a phone](style-spatial-light-phone.webp) | ![Spatial UI, night, on a phone](style-spatial-dark-phone.webp) |
+
+## Liquid Glass · زجاج سائل
+
+Thick round glass whose edge bends the light. Reference I3 in the [matrix](../VISUAL_REFERENCE_MATRIX.md).
+
+| Day | Night |
+|---|---|
+| ![Liquid Glass, day, on a computer](style-liquid-light-desktop.webp) | ![Liquid Glass, night, on a computer](style-liquid-dark-desktop.webp) |
+| ![Liquid Glass, day, on a phone](style-liquid-light-phone.webp) | ![Liquid Glass, night, on a phone](style-liquid-dark-phone.webp) |
+
+## Bento Grid · بنتو
+
+Blocks locked together, each saying one thing in large type. Reference I4 in the [matrix](../VISUAL_REFERENCE_MATRIX.md).
+
+| Day | Night |
+|---|---|
+| ![Bento Grid, day, on a computer](style-bento-light-desktop.webp) | ![Bento Grid, night, on a computer](style-bento-dark-desktop.webp) |
+| ![Bento Grid, day, on a phone](style-bento-light-phone.webp) | ![Bento Grid, night, on a phone](style-bento-dark-phone.webp) |
+
+## Claymorphism · صلصال
+
+Soft, puffed things that give when they are touched. Reference I5 in the [matrix](../VISUAL_REFERENCE_MATRIX.md).
+
+| Day | Night |
+|---|---|
+| ![Claymorphism, day, on a computer](style-clay-light-desktop.webp) | ![Claymorphism, night, on a computer](style-clay-dark-desktop.webp) |
+| ![Claymorphism, day, on a phone](style-clay-light-phone.webp) | ![Claymorphism, night, on a phone](style-clay-dark-phone.webp) |
+
+## Maximalism · ماكسيماليزم
+
+Energy: turned cards on top of each other, pattern, loud type. Reference I6 in the [matrix](../VISUAL_REFERENCE_MATRIX.md).
+
+| Day | Night |
+|---|---|
+| ![Maximalism, day, on a computer](style-maximal-light-desktop.webp) | ![Maximalism, night, on a computer](style-maximal-dark-desktop.webp) |
+| ![Maximalism, day, on a phone](style-maximal-light-phone.webp) | ![Maximalism, night, on a phone](style-maximal-dark-phone.webp) |
+
+## Neo Brutalism · نيو بروتاليزم
+
+Thick black edges and flat colour: it is always clear where a thing ends. Reference I7 in the [matrix](../VISUAL_REFERENCE_MATRIX.md).
+
+| Day | Night |
+|---|---|
+| ![Neo Brutalism, day, on a computer](style-brutal-light-desktop.webp) | ![Neo Brutalism, night, on a computer](style-brutal-dark-desktop.webp) |
+| ![Neo Brutalism, day, on a phone](style-brutal-light-phone.webp) | ![Neo Brutalism, night, on a phone](style-brutal-dark-phone.webp) |
+
+## 3D Soft Realism · واقعية ناعمة
+
+A photo studio: one object before one enormous word, on a fine grid. Reference I8 in the [matrix](../VISUAL_REFERENCE_MATRIX.md).
+
+| Day | Night |
+|---|---|
+| ![3D Soft Realism, day, on a computer](style-realism-light-desktop.webp) | ![3D Soft Realism, night, on a computer](style-realism-dark-desktop.webp) |
+| ![3D Soft Realism, day, on a phone](style-realism-light-phone.webp) | ![3D Soft Realism, night, on a phone](style-realism-dark-phone.webp) |
+
 # The six rooms
 
-Taken from the running app on 2026-12-23 with a made-up learner. The same page, day and night, on a computer and on a phone. The plant is a different one in each room, and its leaves are the learner's concepts.
-
-The colours are the owner's. `packages/ade` derives the soft tones and the night from them, and checks every pair for contrast. A room is changed in Settings, without reloading.
+In the base style. The colours are the owner's. `packages/ade` derives the soft tones and the night from them, and checks every pair for contrast. The object on the table is painted in the colours of its room.
 
 ## Sage Whiskers · أخضر المريمية
 

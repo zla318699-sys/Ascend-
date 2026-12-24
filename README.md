@@ -2,7 +2,7 @@
 
 An Arabic-first study companion for students, teachers and institutes. It teaches a small part, hides it, asks, marks the answer, repairs what is missing, and brings the idea back just before it would be forgotten. It runs on your own computer, or on free plans on the internet, installs like an app, and needs no subscription.
 
-**بالعربي:** [التثبيت على ويندوز](docs/guides/install-windows.ar.md) · [على الإنترنت من غير تثبيت](docs/guides/cloud.ar.md) · [دليل الاستخدام](docs/guides/user-guide.ar.md) · [النسخ الاحتياطي](docs/guides/backup.ar.md) · [Google Drive](docs/guides/google-drive.ar.md) · [الذكاء الاصطناعي المجاني](docs/guides/ai-providers.ar.md) · [الأتمتة بـ n8n](docs/guides/automation.ar.md)
+**بالعربي:** [التثبيت على ويندوز](docs/guides/install-windows.ar.md) · [على الإنترنت من غير تثبيت](docs/guides/cloud.ar.md) · [دليل الاستخدام](docs/guides/user-guide.ar.md) · [النسخ الاحتياطي](docs/guides/backup.ar.md) · [الرجوع لنسخة قبلها](docs/guides/rollback.ar.md) · [Google Drive](docs/guides/google-drive.ar.md) · [الذكاء الاصطناعي المجاني](docs/guides/ai-providers.ar.md) · [الأتمتة بـ n8n](docs/guides/automation.ar.md)
 
 ## Start
 
@@ -25,11 +25,15 @@ Then open <http://localhost:8000>. `scripts/ascend` also does `stop`, `status`, 
 | Home | What is on today, why, and a plant whose leaves are your concepts |
 | Study | Fifteen steps for each part: explain, hide, ask, mark, repair, ask again, move on |
 | Library | Reads Arabic PDFs and scans, finds the concepts, and cites the page for everything it says |
-| Practice and exams | Seven kinds of question, timed exams on the server's clock, partial marks, and which mistake it was |
+| Learning Studio | 22 simulations to play, step and guess: switching, processors, taking a computer apart, Windows, SQL, Visual Basic and reports |
+| Practice and exams | Seven kinds of question, timed exams on the server's clock, partial marks, which mistake it was, and how ready you are |
+| Notebook of mistakes | What went wrong and why, until two right answers to two questions put it right |
+| Notes and reports | Written with or without a connection, on several devices, and never overwritten in silence |
 | Memory | Reviews after 1, 4, 7, 14, 30 and 60 days, moved by your memory and your exam date, also offline |
 | Planner | Fits reviews, lessons and practice into the hours you really have, and says what will not fit |
 | Your level | Mastery, confusion and an exam estimate that is always a range |
 | Ask | Answers only from your own files and lessons, with the page; never gives away an open question |
+| Search | Concepts, lessons, notes, pages and commands, from anywhere, however it is spelled |
 | Classes and institutes | Codes, assignments, reports, roles and an audit trail |
 | Automation | Optional signed hooks for n8n; everything works without them |
 
@@ -42,7 +46,9 @@ React 19, TypeScript, Vite and Tailwind CSS 4 in front; FastAPI, SQLAlchemy, Ale
 ```
 apps/api        the API and its background worker, one folder for each module
 apps/web        the installable web app, and the browser tests in e2e/
-packages/ade    the ASCEND Design Engine: six rooms, light and dark, checked for contrast
+apps/storybook  every part in every look, for whoever changes one
+packages/ade    the ASCEND Design Engine: six rooms, day and night, nine styles, checked for contrast
+art             the objects in the pictures and in 3D, as scripts
 automation/n8n  three workflows
 docs            guides, decisions, reports, API, agent specifications
 scripts         install, run, back up, restore
@@ -71,10 +77,11 @@ Before a change is offered: `uv run pytest`, `uv run mypy ascend` and `uv run ru
 ## Where things stand
 
 - [Known issues and blockers](docs/known-issues.md): read this first
-- [The directive, line by line](docs/reports/directive.md): what was asked, where it is, what proves it, what is missing
+- [The second directive](docs/reports/directive-v2.md) and [the first](docs/reports/directive.md), line by line: what was asked, where it is, what proves it, what is missing
+- [Before and after](docs/evidence/v2/README.md), with recordings of what moves
 - [Testing](docs/reports/testing.md), [performance](docs/reports/performance.md), [accessibility](docs/reports/accessibility.md) and [security](docs/reports/security.md): what was measured, how, and what was not
 - [Changes](CHANGELOG.md), [how it was built](IMPLEMENTATION-LOG.md), [which tools were really used](TOOLCHAIN_USAGE_LOG.md)
-- [How it teaches](docs/learning.md), [the six rooms](docs/previews/README.md), [the design file](docs/design/figma.md), [the API](docs/api/README.md), [the agents](docs/agents/educational/README.md)
+- [How it teaches](docs/learning.md), [the six rooms and the nine styles](docs/previews/README.md), [the design file](docs/design/figma.md), [the language of movement](docs/design/motion.md), [the API](docs/api/README.md), [the agents](docs/agents/educational/README.md)
 
 ## Rules that stay
 
