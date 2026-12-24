@@ -5,7 +5,7 @@ import { test } from './pages';
 
 const ROOMS = ['snow-white', 'sage-whiskers', 'cream-fur', 'kitten-caramel', 'coffee-brown', 'ocean-granite'];
 const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'];
-const LEARNER = ['today', 'study', 'session', 'computer', 'practice', 'library', 'lessons', 'patterns', 'map', 'bank', 'review', 'palace', 'exams', 'result', 'plan', 'ask', 'talk', 'insights', 'classes', 'settings', 'settings-study', 'settings-account', 'settings-data', 'missing'];
+const LEARNER = ['today', 'study', 'session', 'computer', 'practice', 'library', 'lessons', 'patterns', 'map', 'bank', 'review', 'palace', 'exams', 'result', 'plan', 'ask', 'talk', 'insights', 'classes', 'settings', 'settings-study', 'settings-account', 'settings-data', 'missing', 'mistakes', 'notes', 'note', 'report', 'focus', 'studio', 'simulation', 'code', 'lab', 'readiness'];
 const TEACHER = ['teacher-classes', 'class', 'student', 'institute'];
 
 // React Flow's own attribution link is third-party chrome and must stay as it is.
@@ -48,6 +48,35 @@ test('the same pages in English, left to right', async ({ people }) => {
     expect(await problems(page, path, []), path).toEqual([]);
     await expect(page.locator('html')).toHaveAttribute('dir', 'ltr');
   }
+});
+
+const STYLES = ['glass', 'spatial', 'liquid', 'bento', 'clay', 'maximal', 'brutal', 'realism'];
+test('the eight other styles keep every word readable, by day and by night', async ({ people }) => {
+  test.setTimeout(120_000);
+  const { page } = people.learner;
+  const found: string[] = [];
+  for (const path of ['/', people.learnerPages.simulation!, people.learnerPages.note!, '/plan']) {
+    await open(page, path);
+    for (const style of STYLES) for (const mode of ['light', 'dark']) {
+      await page.evaluate(([s, m]) => { document.documentElement.dataset.style = s!; document.documentElement.dataset.mode = m!; }, [style, mode]);
+      const { violations } = await axe(page).withRules(['color-contrast']).analyze();
+      for (const v of violations) for (const n of v.nodes.slice(0, 3)) found.push(`${path} ${style} ${mode}: ${n.target.join(' ')} ${n.any[0]?.message.slice(0, 150) ?? ''}`);
+    }
+  }
+  expect(found).toEqual([]);
+});
+
+test('search, open and with results', async ({ people }) => {
+  const { page } = people.learner;
+  await open(page, '/');
+  await page.keyboard.press('ControlOrMeta+k');
+  await expect(page.getByRole('combobox')).toBeFocused();
+  const inside = async () => { const { violations } = await axe(page).include('dialog[open]').withTags(TAGS).analyze(); return violations.map((v) => `${v.id}: ${v.nodes.slice(0, 3).map((n) => `${n.target.join(' ')} ${n.any[0]?.message ?? ''}`).join(' | ')}`); };
+  expect(await inside()).toEqual([]);
+  await page.getByRole('combobox').fill('STP');
+  await expect(page.getByRole('option').nth(2)).toBeVisible();
+  for (const mode of ['light', 'dark']) { await page.evaluate((m) => { document.documentElement.dataset.mode = m; }, mode); expect(await inside(), mode).toEqual([]); }
+  await page.keyboard.press('Escape');
 });
 
 test('writing a question and choosing a Drive folder, inside their dialogs', async ({ people }) => {

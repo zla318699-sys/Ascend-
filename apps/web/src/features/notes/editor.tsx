@@ -17,11 +17,11 @@ import { TextField } from '@/ui/field';
 import { wordsIn } from './report';
 import { noteWords } from './words';
 
-export const parts = (placeholder: string) => [
+export const parts = (placeholder: string, task = (words: string) => words) => [
   StarterKit.configure({ heading: { levels: [1, 2, 3] }, link: { openOnClick: false, defaultProtocol: 'https', protocols: ['http', 'https', 'mailto'], HTMLAttributes: { rel: 'noopener noreferrer nofollow', target: '_blank' } } }),
   TableKit.configure({ table: { resizable: false } }),
   TaskList,
-  TaskItem.configure({ nested: true }),
+  TaskItem.configure({ nested: true, a11y: { checkboxLabel: (node) => task(node.firstChild?.textContent ?? '') } }),
   Highlight,
   Placeholder.configure({ placeholder }),
 ];
@@ -103,13 +103,14 @@ const Act = ({ icon: Icon, children, press }: { icon: LucideIcon; children: Reac
 );
 
 /** Where a note is written. What is selected can become a card, a question or a search, without leaving the page. */
-export default function NoteEditor({ doc, label, onChange, onSelection, children }: { doc: NoteTree; label: string; onChange: (written: Written) => void; onSelection: OnSelection; children?: ReactNode }) {
+export default function NoteEditor({ doc, label, focused, onChange, onSelection, children }: { doc: NoteTree; label: string; /** Goes on from the end of the words. */ focused?: boolean; onChange: (written: Written) => void; onSelection: OnSelection; children?: ReactNode }) {
   const say = useWords(noteWords);
   const editor = useEditor({
-    extensions: parts(say('write')),
+    extensions: parts(say('write'), (words) => say('done', { words })),
     content: doc,
     textDirection: 'auto',
     immediatelyRender: true,
+    autofocus: focused ? 'end' : false,
     editorProps: { attributes: { class: 'written min-h-[46dvh] outline-none', role: 'textbox', 'aria-multiline': 'true', 'aria-label': label } },
     onUpdate: ({ editor: e }) => { const tree = e.getJSON() as NoteTree; onChange({ doc: tree, body: ((tree.content as NoteTree[] | undefined) ?? []).map(wordsIn).join('\n') }); },
   });

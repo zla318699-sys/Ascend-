@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useSyncExternalStore } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { api, OfflineError } from '@/api/client';
 import { newId } from '@/api/id';
 import type { Schemas } from '@/api/types';
@@ -16,6 +16,7 @@ export const remote: Remote = {
 };
 
 export type Carrying = 'still' | 'busy' | 'offline' | 'failed';
+export interface Split { from: string; to: string }
 let state: Carrying = 'still';
 const listeners = new Set<() => void>();
 const tell = (next: Carrying) => { state = next; listeners.forEach((f) => f()); };
@@ -27,11 +28,12 @@ export function useShelf(): Shelf {
 }
 
 /** Carries notes to and from the server while a page that shows them is open: at once, when the network returns, when the tab is looked at again, and a moment after the last key. */
-export function useCarry(): { state: Carrying; soon: () => void } {
+export function useCarry(): { state: Carrying; soon: () => void; write: ReturnType<typeof createSync>['write']; /** The last time that an open note and another device disagreed: where this device's words went. */ split: Split | null } {
   const shelf = useShelf();
   const say = useWords(noteWords);
   const copy = say('copyOf');
-  const sync = useMemo(() => createSync(shelf, remote, (title) => (title ? `${title} (${copy})` : copy), newId), [shelf, copy]);
+  const [split, setSplit] = useState<Split | null>(null);
+  const sync = useMemo(() => createSync(shelf, remote, (title) => (title ? `${title} (${copy})` : copy), newId, (from, to) => setSplit({ from, to })), [shelf, copy]);
   const run = useCallback(() => {
     tell('busy');
     sync.run().then(() => tell('still'), (error: unknown) => tell(error instanceof OfflineError ? 'offline' : 'failed'));
@@ -45,7 +47,7 @@ export function useCarry(): { state: Carrying; soon: () => void } {
     document.addEventListener('visibilitychange', look);
     return () => { clearTimeout(timer.current); window.removeEventListener('online', run); document.removeEventListener('visibilitychange', look); };
   }, [run]);
-  return { state: useSyncExternalStore(subscribe, () => state), soon };
+  return { state: useSyncExternalStore(subscribe, () => state), soon, write: sync.write, split };
 }
 
 /** A new note on the shelf. It has its id before the server hears of it, so it can be opened and written at once. */

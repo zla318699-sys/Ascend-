@@ -27,16 +27,17 @@ const kept = (n: Theirs): KeptNote => ({
  * under the note's own id, and this device's beside it as a copy with a name that says so. Nothing is merged by
  * guessing and nothing is dropped.
  */
-export function createSync(shelf: Shelf, remote: Remote, copyName: (title: string) => string, newId: () => string) {
+export function createSync(shelf: Shelf, remote: Remote, copyName: (title: string) => string, newId: () => string, onSplit: (from: string, to: string) => void = () => {}) {
   const now = () => new Date().toISOString();
 
   /** This device's words under a new id, waiting to be sent. */
-  const asNew = (mine: KeptNote): KeptNote => ({ ...mine, id: newId(), rev: 0, origin: 0, edit: mine.edit + 1, state: 'waiting', copy: true, title: copyName(mine.title), updated_at: now() });
+  const asNew = (mine: KeptNote): KeptNote => ({ ...mine, id: newId(), rev: 0, origin: 0, edit: mine.edit + 1, state: 'waiting', copy: true, from: { id: mine.id, origin: mine.origin }, title: copyName(mine.title), updated_at: now() });
+  const split = async (mine: KeptNote) => { const copy = asNew(mine); await shelf.notes.add(copy); onSplit(mine.id, copy.id); };
 
   async function keepBoth(id: string, theirs: Theirs | null) {
     await shelf.transaction('rw', shelf.notes, async () => {
       const mine = await shelf.notes.get(id);
-      if (mine && mine.state !== 'removed') await shelf.notes.add(asNew(mine));
+      if (mine && mine.state !== 'removed') await split(mine);
       if (theirs) await shelf.notes.put(kept(theirs));
       else await shelf.notes.delete(id);
     });
@@ -89,20 +90,38 @@ export function createSync(shelf: Shelf, remote: Remote, copyName: (title: strin
         if (mine?.state === 'sent' && mine.rev === theirs.rev) continue;
         if (!mine || mine.state === 'sent') await shelf.notes.put(kept(theirs));
         else if (mine.state === 'removed') { if (theirs.rev > mine.rev) await shelf.notes.put(kept(theirs)); }
-        else if (theirs.rev > mine.rev) { await shelf.notes.add(asNew(mine)); await shelf.notes.put(kept(theirs)); }
+        else if (theirs.rev > mine.rev) { await split(mine); await shelf.notes.put(kept(theirs)); }
       }
       for (const id of news.gone) {
         const mine = await shelf.notes.get(id);
         if (!mine) continue;
-        if (mine.state === 'waiting' || mine.state === 'refused') await shelf.notes.add(asNew(mine));
+        if (mine.state === 'waiting' || mine.state === 'refused') await split(mine);
         await shelf.notes.delete(id);
       }
       await shelf.facts.put({ key: AT, value: news.at });
     });
   }
 
+  /**
+   * Words from an editor that was opened on version `seen`. When another device's words have come in since, these go
+   * beside them instead of over them. Answers with the note that took the words.
+   */
+  function write(id: string, patch: Patch, seen: number): Promise<string> {
+    return shelf.transaction('rw', shelf.notes, async () => {
+      const note = await shelf.notes.get(id);
+      if (note && note.state !== 'removed' && (note.origin === seen || !patch.doc)) { await change(shelf, id, patch); return id; }
+      const copy = (await shelf.notes.filter((n) => n.from?.id === id && n.from.origin === seen).toArray()).at(-1);
+      // Half a step on, so that an editor already open on the copy starts again from the fuller words.
+      if (copy) { await change(shelf, copy.id, { ...patch, title: patch.title === undefined ? copy.title : copyName(patch.title) }); await shelf.notes.update(copy.id, { origin: copy.origin + 0.5 }); return copy.id; }
+      const words = asNew({ kind: 'note', title: '', doc: treeOf(''), body: '', subject_id: null, lesson_id: null, about: null, edit: 0, ...(note?.state === 'removed' ? {} : note), ...patch, id, rev: 0, origin: seen, state: 'waiting', updated_at: now() });
+      await shelf.notes.add(words);
+      return words.id;
+    });
+  }
+
   let line: Promise<unknown> = Promise.resolve();
   return {
+    write,
     /** One at a time, whoever asks. */
     run: (): Promise<void> => {
       const next = line.then(async () => { await push(); await pull(); });
@@ -114,8 +133,9 @@ export function createSync(shelf: Shelf, remote: Remote, copyName: (title: strin
   };
 }
 
+export type Patch = Partial<Pick<KeptNote, 'title' | 'doc' | 'body' | 'subject_id' | 'kind'>>;
 /** Everything a change here does to the note it changes. */
-export async function change(shelf: Shelf, id: string, patch: Partial<Pick<KeptNote, 'title' | 'doc' | 'body' | 'subject_id' | 'kind'>>) {
+export async function change(shelf: Shelf, id: string, patch: Patch) {
   await shelf.notes.where('id').equals(id).modify((note) => { Object.assign(note, patch, { edit: note.edit + 1, state: 'waiting', updated_at: new Date().toISOString() }); });
 }
 export async function removeNote(shelf: Shelf, id: string) {

@@ -33,10 +33,10 @@ export interface PlayerProps {
 
 const own = words({
   play: 'شغّل', pause: 'وقّف', speed: 'السرعة', slow: 'بطيء', normal: 'عادي', fast: 'سريع', timeline: 'الخط الزمني', all: 'كل الخطوات', one: 'خطوة خطوة', why: 'ليه؟',
-  guess: 'توقّع الأول', guessHint: 'قبل كل خطوة هنسألك تتوقّع اللي هيحصل.', right: 'توقّعك صح.', wrong: 'لأ. الصح: {answer}. شوف الخطوة اللي جاية.', go: 'ورّيني', remark: 'علّق على الخطوة',
+  guess: 'توقّع الأول', guessHint: 'قبل كل خطوة هنسألك تتوقّع اللي هيحصل.', right: 'توقّعك صح.', wrong: 'لأ. الصح: {answer}. شوف الخطوة اللي جاية.', remark: 'علّق على الخطوة',
 }, {
   play: 'Play', pause: 'Pause', speed: 'Speed', slow: 'Slow', normal: 'Normal', fast: 'Fast', timeline: 'Timeline', all: 'All steps', one: 'Step by step', why: 'Why?',
-  guess: 'Guess first', guessHint: 'Before each step you will be asked what happens next.', right: 'You guessed right.', wrong: 'No. It is: {answer}. Watch the next step.', go: 'Show me', remark: 'Remark on this step',
+  guess: 'Guess first', guessHint: 'Before each step you will be asked what happens next.', right: 'You guessed right.', wrong: 'No. It is: {answer}. Watch the next step.', remark: 'Remark on this step',
 });
 const PACE = { slow: 1.9, normal: 1, fast: 0.55 } as const;
 type Pace = keyof typeof PACE;
@@ -95,7 +95,7 @@ export function Player({ id, title, total, step, onStep, caption, view, mark, wh
   return (
     <figure ref={frame} aria-label={title} className="tile ink-room overflow-hidden" data-player={running ? 'playing' : 'resting'}>
       <header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-4 pt-3 sm:px-5">
-        <h3 className="font-title text-lead">{title}</h3>
+        <h2 className="font-title text-lead">{title}</h2>
         <span data-chrome className="flex flex-wrap gap-1">
           {guess ? <button type="button" aria-pressed={asks} title={say('guessHint')} onClick={() => { setAsks(!asks); setPlaying(false); }} className={cx(toggle, asks ? 'bg-primary text-on-primary' : 'hover:bg-sunken')}><Lightbulb size={16} aria-hidden />{say('guess')}</button> : null}
           <button type="button" aria-pressed={all} onClick={() => { setAll(!all); setPlaying(false); }} className={cx(toggle, all ? 'bg-primary text-on-primary' : 'hover:bg-sunken')}><ListVideo size={16} aria-hidden />{say(all ? 'one' : 'all')}</button>

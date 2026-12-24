@@ -35,14 +35,19 @@ def _widths(value: Any) -> bool:
     return value is None or (isinstance(value, list) and all(isinstance(v, int) and 0 < v < 4000 for v in value[:40]))
 
 
-_CELL: dict[str, Check] = {"colspan": _number(1, 40), "rowspan": _number(1, 200), "colwidth": _widths}
-_SIDE: dict[str, Check] = {
-    "dir": lambda v: v in (None, "rtl", "ltr", "auto"),
-    "textAlign": lambda v: v in (None, "left", "right", "center", "justify", "start", "end"),
-}
+def _side(value: Any) -> bool:
+    return value in (None, "left", "right", "center", "justify", "start", "end")
+
+
+# The editor writes the direction on every part, so every part may carry it.
+_ANY: dict[str, Check] = {"dir": lambda v: v in (None, "rtl", "ltr", "auto")}
+_TEXT: dict[str, Check] = {"textAlign": _side}
+_CELL: dict[str, Check] = {
+    "colspan": _number(1, 40), "rowspan": _number(1, 200), "colwidth": _widths, "align": _side,
+}  # fmt: skip
 NODES: dict[str, dict[str, Check]] = {
-    "doc": {}, "paragraph": _SIDE, "text": {}, "hardBreak": {}, "horizontalRule": {}, "blockquote": {},
-    "heading": {**_SIDE, "level": _number(1, 4)}, "bulletList": {}, "orderedList": {"start": _number(0, 9999), "type": _word(3)},
+    "doc": {}, "paragraph": _TEXT, "text": {}, "hardBreak": {}, "horizontalRule": {}, "blockquote": {},
+    "heading": {**_TEXT, "level": _number(1, 4)}, "bulletList": {}, "orderedList": {"start": _number(0, 9999), "type": _word(3)},
     "listItem": {}, "taskList": {}, "taskItem": {"checked": lambda v: isinstance(v, bool)},
     "codeBlock": {"language": _word(30)}, "table": {}, "tableRow": {}, "tableHeader": _CELL, "tableCell": _CELL,
 }  # fmt: skip
@@ -84,7 +89,7 @@ def check(tree: Any) -> dict[str, Any]:
             or set(node) - {"type", "attrs", "content", "marks", "text"}
         ):
             raise NotADocument("part")
-        _attrs(node.get("attrs"), NODES[node["type"]])
+        _attrs(node.get("attrs"), _ANY | NODES[node["type"]])
         if node["type"] == "text" and not isinstance(node.get("text"), str):
             raise NotADocument("text")
         for mark in node.get("marks") or []:

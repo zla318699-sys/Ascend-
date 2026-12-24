@@ -27,6 +27,8 @@ export interface KeptNote {
   state: 'sent' | 'waiting' | 'removed' | 'refused';
   /** Kept beside what another device wrote. */
   copy?: boolean;
+  /** The note that a copy was split from, and the version that its words were written on. */
+  from?: { id: string; origin: number };
 }
 export interface Fact { key: string; value: unknown }
 

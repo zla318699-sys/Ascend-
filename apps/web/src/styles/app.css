@@ -336,7 +336,7 @@
 .written li > p + p { margin-top: 0.35em; }
 .written ul[data-type='taskList'] li { display: flex; gap: 0.7em; align-items: flex-start; }
 .written ul[data-type='taskList'] li > div { flex: 1; min-width: 0; }
-.written ul[data-type='taskList'] input { width: 1.2rem; height: 1.2rem; margin-top: 0.3em; accent-color: var(--primary); }
+.written ul[data-type='taskList'] input { width: 1.5rem; height: 1.5rem; margin-top: 0.15em; accent-color: var(--primary); }
 .written blockquote { border-inline-start: 3px solid var(--accent); padding-inline-start: 1.1em; }
 .written mark { background: var(--accent-soft); color: var(--on-accent-soft); border-radius: 0.25em; padding: 0.05em 0.2em; }
 .written a { color: var(--primary-text); text-decoration: underline; text-underline-offset: 0.25em; }

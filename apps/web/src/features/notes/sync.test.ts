@@ -40,7 +40,8 @@ function server() {
 let shelf: Shelf;
 let there: ReturnType<typeof server>;
 let sync: ReturnType<typeof createSync>;
-beforeEach(() => { shelf = shelfOf('lina'); there = server(); sync = createSync(shelf, there.remote, (t) => `${t} (نسخة)`, newId); });
+let splits: [string, string][];
+beforeEach(() => { shelf = shelfOf('lina'); there = server(); splits = []; sync = createSync(shelf, there.remote, (t) => `${t} (نسخة)`, newId, (from, to) => splits.push([from, to])); });
 afterEach(async () => { await clearShelves(null); });
 
 describe('notes between devices', () => {
@@ -69,6 +70,39 @@ describe('notes between devices', () => {
     expect(copy).toMatchObject({ title: 'STP (نسخة)', body: 'من اللابتوب', copy: true, state: 'sent' });
     // The copy is on the server too, so the other device gets both as well.
     expect(there.notes.has(copy.id)).toBe(true);
+  });
+
+  it('says where the words of an open note went, and takes its last keys there too', async () => {
+    await shelf.notes.add(note('a'));
+    await sync.run();
+    const seen = (await shelf.notes.get('a'))!.origin;
+    there.put('a', { title: 'STP', body: 'من الموبايل' }, 2);
+    expect(await sync.write('a', { body: 'من اللابتوب', doc: treeOf('من اللابتوب') }, seen)).toBe('a');
+    await sync.run();
+    const [[from, to]] = splits as [[string, string]];
+    expect(from).toBe('a');
+    // What was still in the editor when the other device's words came is not written over them.
+    expect(await sync.write('a', { body: 'من اللابتوب وآخر كلمة', doc: treeOf('من اللابتوب وآخر كلمة') }, seen)).toBe(to);
+    await sync.run();
+    expect(there.notes.get('a')).toMatchObject({ body: 'من الموبايل', rev: 2 });
+    expect(there.notes.get(to)).toMatchObject({ body: 'من اللابتوب وآخر كلمة' });
+    expect(await shelf.notes.count()).toBe(2);
+  });
+
+  it('keeps words typed on a version that has just been replaced', async () => {
+    await shelf.notes.add(note('a'));
+    await sync.run();
+    const seen = (await shelf.notes.get('a'))!.origin;
+    there.put('a', { title: 'STP', body: 'من الموبايل' }, 2);
+    // Nothing waited here, so the newer words simply came in. Then the editor's last keys arrive.
+    await sync.run();
+    expect(splits).toEqual([]);
+    const to = await sync.write('a', { body: 'متأخرة', doc: treeOf('متأخرة') }, seen);
+    expect(to).not.toBe('a');
+    expect(await shelf.notes.get(to)).toMatchObject({ body: 'متأخرة', copy: true, state: 'waiting' });
+    expect(await shelf.notes.get('a')).toMatchObject({ body: 'من الموبايل', state: 'sent' });
+    // A new name alone is not worth a second note.
+    expect(await sync.write('a', { title: 'اسم جديد' }, seen)).toBe('a');
   });
 
   it('does not take the answer to an older change for the latest one', async () => {

@@ -1,5 +1,9 @@
+import { randomUUID } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import { test as base, type Browser } from '@playwright/test';
-import { Person } from './helpers';
+import { fixture, Person } from './helpers';
+
+const NOTE = { kind: 'note', title: 'من المحاضرة', base_rev: 0, doc: JSON.parse(readFileSync(fixture('written-note.json'), 'utf8')) as Record<string, unknown> };
 
 /** Two people with work in every page: a learner, and a teacher with a class. */
 export async function peopled(browser: Browser, baseURL: string) {
@@ -26,6 +30,9 @@ export async function peopled(browser: Browser, baseURL: string) {
   const talk = await learner.post<{ id: string }>('/tutor/conversations', { subject_id: subject.id });
   await learner.post(`/tutor/conversations/${talk.id}/messages`, { body: 'يعني إيه الإغراق؟' });
 
+  const note = await learner.put<{ id: string }>(`/notes/${randomUUID()}`, { ...NOTE, subject_id: subject.id });
+  const report = await learner.put<{ id: string }>(`/notes/${randomUUID()}`, { kind: 'report', title: 'تقرير الشبكة', doc: NOTE.doc, base_rev: 0 });
+
   const taught = await teacher.post<{ id: string }>('/starters/switching');
   const room = await teacher.post<{ id: string }>('/classes', { name: 'المجموعة أ', subject_id: taught.id });
   const { code } = await teacher.post<{ code: string }>(`/classes/${room.id}/codes`);
@@ -42,6 +49,7 @@ export async function peopled(browser: Browser, baseURL: string) {
       lessons: `/library/${subject.id}/lessons`, patterns: `/library/${subject.id}/exams`, map: `/library/${subject.id}/map`, bank: `/library/${subject.id}/questions`,
       review: '/review', palace: '/review/palace', exams: '/exams', result: `/exams/attempt/${paper.id}`, plan: '/plan', ask: '/ask', talk: `/ask/${talk.id}`, insights: '/insights',
       classes: '/classes', settings: '/settings', 'settings-study': '/settings/study', 'settings-account': '/settings/account', 'settings-data': '/settings/data', missing: '/nowhere',
+      mistakes: '/mistakes', notes: '/notes', note: `/notes/${note.id}`, report: `/notes/${report.id}`, focus: '/focus', studio: '/studio', simulation: '/studio/topology', code: '/studio/vb-lab', lab: '/lab', readiness: '/exams?new',
     } as Record<string, string>,
     teacherPages: { 'teacher-classes': '/classes', class: `/classes/${room.id}`, student: `/classes/${room.id}/students/${pupilId}`, institute: '/institute' } as Record<string, string>,
   };

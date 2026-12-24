@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { ArrowUpLeft, ArrowUpRight, BookOpen, CornerDownLeft, FileText, LibraryBig, MessageCircleQuestionMark, NotebookPen, Quote, Search, Sprout, Zap, type LucideIcon } from 'lucide-react';
-import { useDeferredValue, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
+import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { useNavigate } from 'react-router';
 import { useLook } from '@/ade/theme';
 import { api } from '@/api/client';
@@ -56,7 +56,6 @@ export default function Palette({ query: first, onClose }: { query: string; onCl
   const box = useRef<HTMLDialogElement>(null);
   const id = useId();
   const learns = me.permissions.includes('learn');
-  const text = useDeferredValue(query);
   const names = useCatalogue(shelf);
   const notes = useLive(() => shelf.notes.toArray(), [shelf]);
   const pages = usePlaceEntries(learns, look.resolvedMode === 'dark', look.quiet);
@@ -102,12 +101,12 @@ export default function Palette({ query: first, onClose }: { query: string; onCl
     const subject = e.kind !== 'subject' && e.subject_id ? subjects.get(e.subject_id) : undefined;
     return { key: e.key, icon: ICON[e.kind], title: <bdi>{e.title}</bdi>, ...(e.kind === 'page' ? {} : { hint: <>{subject ? <><bdi>{subject}</bdi>{e.text ? '، ' : ''}</> : null}<bdi dir={dirOf(e.text)}>{e.text}</bdi></>, tag: say(`kind.${e.kind}`) }), run: () => run(e), ...(more ? { acts: more } : {}) };
   };
-  const trimmed = text.trim();
+  const trimmed = query.trim();
   const groups: Group[] = !trimmed ? [{ name: say('go'), rows: FIRST.flatMap((f) => pages.filter((p) => p.id === f).map(row)) }] : [
     { name: say('go'), rows: index.find(trimmed, { kinds: ['page'], most: 4 }).map(row) },
     { name: say('subjects'), rows: index.find(trimmed, { kinds: ['subject', 'lesson', 'concept', 'document'], most: 7 }).map(row) },
     { name: say('notes'), rows: index.find(trimmed, { kinds: ['note'], most: 4 }).map(row) },
-    { name: say('files'), rows: (resting === trimmed || resting === query.trim() ? inside.data?.hits ?? [] : []).slice(0, 4).map((h) => ({ key: `hit:${h.chunk_id}`, icon: Quote, title: <span dir={dirOf(h.snippet)} className="line-clamp-2 font-normal">{h.snippet}</span>, hint: <><bdi>{h.document_title}</bdi>، {say('page', { page: number(h.page) })}</>, run: () => go(`/read/${h.document_id}?page=${h.page}`) })) },
+    { name: say('files'), rows: (resting === trimmed ? inside.data?.hits ?? [] : []).slice(0, 4).map((h) => ({ key: `hit:${h.chunk_id}`, icon: Quote, title: <span dir={dirOf(h.snippet)} className="line-clamp-2 font-normal">{h.snippet}</span>, hint: <><bdi>{h.document_title}</bdi>، {say('page', { page: number(h.page) })}</>, run: () => go(`/read/${h.document_id}?page=${h.page}`) })) },
     ...(learns ? [{ name: say('ask'), rows: [{ key: 'ask', icon: MessageCircleQuestionMark, title: say('askThis', { q: trimmed }), run: () => ask(trimmed) }] }] : []),
   ];
   // A question goes to the tutor first; a name goes to what has it.
@@ -138,6 +137,7 @@ export default function Palette({ query: first, onClose }: { query: string; onCl
           <button type="button" onClick={onClose} className="tap rounded-control px-2 text-small text-muted hover:text-ink">{t('common.close')}</button>
         </div>
         <p role="status" className="sr-only">{trimmed ? say('found', { count: real }) : ''}</p>
+        {!online && trimmed ? <p className="border-b border-line px-5 py-2 text-small text-muted">{say('offline')}</p> : null}
         <div id={`${id}-list`} role="listbox" aria-label={say('title')} className="grid gap-3 overflow-y-auto p-3">
           {trimmed && real === 0 && !inside.isFetching ? <div className="px-3 pt-3 pb-1"><p className="font-semibold">{say('nothing')}</p><p className="text-small text-muted">{say('nothingHint')}</p></div> : null}
           {shown.map((g) => (
@@ -160,7 +160,7 @@ export default function Palette({ query: first, onClose }: { query: string; onCl
           ))}
         </div>
         <footer className="flex min-h-14 items-center gap-2 overflow-x-auto border-t border-line px-4 py-2 text-small [scrollbar-width:none]">
-          {now?.acts ? <><span className="sr-only">{say('more')}</span>{now.acts.map((a) => <button key={a.label} type="button" onClick={a.run} className="clay tap shrink-0 rounded-full px-3.5 text-small whitespace-nowrap">{a.label}</button>)}</> : !online && trimmed ? <span className="text-muted">{say('offline')}</span> : (
+          {now?.acts ? <><span className="sr-only">{say('more')}</span>{now.acts.map((a) => <button key={a.label} type="button" onClick={a.run} className="clay tap shrink-0 rounded-full px-3.5 text-small whitespace-nowrap">{a.label}</button>)}</> : (
             <span aria-hidden className="flex items-center gap-4 text-micro text-muted max-sm:hidden"><span><kbd className="font-mono">↑ ↓</kbd> {say('move')}</span><span className="flex items-center gap-1"><CornerDownLeft size={13} /> {say('open')}</span><span><kbd className="font-mono">Esc</kbd> {t('common.close')}</span></span>
           )}
         </footer>

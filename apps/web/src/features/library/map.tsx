@@ -11,6 +11,7 @@ import { useI18n } from '@/i18n';
 import { Button, IconButton, LinkButton } from '@/ui/button';
 import { Chip, EmptyState, ErrorState, LoadingBlock, Skeleton } from '@/ui/feedback';
 import { practiceLink } from '../advice/advice';
+import { foldedAtFirst, inSight, leadsTo, pathTo } from './layout';
 import { useSubject } from './subject';
 import { dirOf } from '@/ui/direction';
 
@@ -26,14 +27,23 @@ export function ConceptMap() {
   // Search opens the map at the concept it found.
   const [params] = useSearchParams();
   const [chosen, setChosen] = useState<string | null>(params.get('concept'));
+  // Null until the learner folds something: then the map keeps to what they chose.
+  const [turned, setTurned] = useState<ReadonlySet<string> | null>(null);
   const graph = useQuery({ queryKey: ['subjects', subject.id, 'graph'], queryFn: () => api.get<Schemas['GraphOut']>(`/subjects/${subject.id}/graph`) });
   const plant = usePlant(subject.id);
   const levels = useMemo(() => new Map((plant.data?.leaves ?? []).map((l) => [l.concept_id, l.level])), [plant.data]);
   const [onlyWeak, setOnlyWeak] = useState(false);
+  const first = useMemo(() => (graph.data ? foldedAtFirst(graph.data.nodes, graph.data.links) : new Set<string>()), [graph.data]);
+  const branches = useMemo(() => leadsTo(graph.data?.links ?? []), [graph.data]);
   const weak = useMemo(() => [...levels].filter(([, level]) => level === 'weak').map(([id]) => id), [levels]);
   if (graph.isPending) return <LoadingBlock lines={4} />;
   if (graph.isError) return <ErrorState error={graph.error} onRetry={() => void graph.refetch()} />;
   if (graph.data.nodes.length === 0) return <EmptyState thing="lens" title={t('library.mapNone')} />;
+  // What is chosen, or looked for among the weak, is never left behind a fold.
+  const wanted = [...(chosen ? [chosen] : []), ...(onlyWeak ? weak : [])];
+  const above = new Set(wanted.flatMap((id) => [...pathTo(id, graph.data.links)].filter((x) => x !== id)));
+  const folded = new Set([...(turned ?? first)].filter((id) => !above.has(id)));
+  const fold = (id: string) => { const next = new Set(folded); if (!next.delete(id)) { next.add(id); if (chosen && !inSight(graph.data.nodes, graph.data.links, next).has(chosen)) setChosen(id); } setTurned(next); };
   const names = new Map(graph.data.nodes.map((n) => [n.id, n.title]));
   const concept = graph.data.nodes.find((n) => n.id === chosen) ?? null;
   const near = graph.data.links.filter((l) => l.from_id === chosen || l.to_id === chosen).map((l) => ({ id: l.id, title: names.get(l.from_id === chosen ? l.to_id : l.from_id) ?? '', role: roleOf(l, chosen) }));
@@ -42,10 +52,13 @@ export function ConceptMap() {
     <div className="grid gap-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-small text-muted">{t('library.mapHint')}</p>
+        <div className="flex flex-wrap gap-2">
+          {branches.size > 1 ? <Button look="quiet" onClick={() => { setTurned(folded.size > 0 ? new Set() : new Set(branches.keys())); if (folded.size === 0) setChosen(null); }}>{t(folded.size > 0 ? 'library.mapOpenAll' : 'library.mapFoldAll')}</Button> : null}
         {weak.length > 0 ? <Button look={onlyWeak ? 'primary' : 'quiet'} aria-pressed={onlyWeak} onClick={() => setOnlyWeak(!onlyWeak)}>{t('library.mapWeak', { count: weak.length })}</Button> : null}
+        </div>
       </div>
       <div className="relative grid items-start gap-4">
-        <Suspense fallback={<Skeleton className="h-[min(68dvh,38rem)] rounded-tile" />}><Graph graph={graph.data} levels={levels} chosen={chosen} onChoose={setChosen} lit={onlyWeak ? weak : null} /></Suspense>
+        <Suspense fallback={<Skeleton className="h-[min(68dvh,38rem)] rounded-tile" />}><Graph graph={graph.data} levels={levels} chosen={chosen} onChoose={setChosen} lit={onlyWeak ? weak : null} folded={folded} onFold={fold} /></Suspense>
         <div aria-live="polite" className="@3xl/page:absolute @3xl/page:end-4 @3xl/page:top-4 @3xl/page:w-80">
           {concept ? (
             <article className="set-down pane ink-room grid gap-3 rounded-tile p-5">

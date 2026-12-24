@@ -1,6 +1,6 @@
 import { ArrowLeft, ArrowRight, Check, CircleAlert, CloudOff, Eye, FilePlus2, Plus, Printer, Search, Trash2 } from 'lucide-react';
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
-import { NavLink, useNavigate, useParams } from 'react-router';
+import { NavLink, useLocation, useNavigate, useParams } from 'react-router';
 import { useSubjects } from '@/api/queries';
 import { useOnline } from '@/app/online';
 import { CardDialog } from '@/features/review/card-dialog';
@@ -20,7 +20,7 @@ import { Tile, TileHead } from '@/ui/tile';
 import { useWide } from '@/ui/use-wide';
 import { startNote, useCarry, useShelf, type Carrying } from './live';
 import { partsOf, review, template } from './report';
-import { change, removeNote } from './sync';
+import { removeNote, type Patch } from './sync';
 import { noteWords } from './words';
 import { dirOf } from '@/ui/direction';
 
@@ -54,7 +54,7 @@ function ReportDesk({ note }: { note: KeptNote }) {
   );
 }
 
-function Open({ note, carrying, onChanged, onRemoved }: { note: KeptNote; carrying: Carrying; onChanged: () => void; onRemoved: () => void }) {
+function Open({ note, carrying, write, onChanged, onRemoved, onMoved }: { note: KeptNote; carrying: Carrying; write: (id: string, patch: Patch, seen: number) => Promise<string>; onChanged: () => void; onRemoved: () => void; onMoved: (to: string) => void }) {
   const say = useWords(noteWords);
   const shelf = useShelf();
   const navigate = useNavigate();
@@ -64,17 +64,19 @@ function Open({ note, carrying, onChanged, onRemoved }: { note: KeptNote; carryi
   const [card, setCard] = useState<string | null>(null);
   // The editor keeps its own state while it is open. It starts again only when another device's words arrive.
   const [first] = useState(note.doc);
-  const waiting = useRef<{ patch: Parameters<typeof change>[2]; timer?: ReturnType<typeof setTimeout> }>({ patch: {} });
+  const [seen] = useState(note.origin);
+  const moved = Boolean((useLocation().state as { moved?: boolean } | null)?.moved);
+  const waiting = useRef<{ patch: Patch; timer?: ReturnType<typeof setTimeout> }>({ patch: {} });
   const flush = useRef(() => {});
   useEffect(() => {
     flush.current = () => {
       clearTimeout(waiting.current.timer);
       const { patch } = waiting.current;
       waiting.current = { patch: {} };
-      if (Object.keys(patch).length > 0) void change(shelf, note.id, patch).then(onChanged);
+      if (Object.keys(patch).length > 0) void write(note.id, patch, seen).then((id) => { onChanged(); if (id !== note.id) onMoved(id); });
     };
   });
-  const put = (patch: Parameters<typeof change>[2]) => {
+  const put = (patch: Patch) => {
     clearTimeout(waiting.current.timer);
     waiting.current = { patch: { ...waiting.current.patch, ...patch }, timer: setTimeout(() => flush.current(), 350) };
   };
@@ -94,7 +96,7 @@ function Open({ note, carrying, onChanged, onRemoved }: { note: KeptNote; carryi
         </div>
         {note.copy ? <Notice tone="due">{say('isCopy')}</Notice> : null}
         <Suspense fallback={<Skeleton className="h-96" />}>
-          <NoteEditor doc={first} label={title || say('untitled')} onChange={put}
+          <NoteEditor doc={first} focused={moved} label={title || say('untitled')} onChange={put}
             onSelection={{ onCard: setCard, onAsk: (q) => void navigate(`/ask?q=${encodeURIComponent(q.slice(0, 400))}`), onSearch: openPalette }}>
             <input value={title} dir="auto" maxLength={200} aria-label={say('name')} placeholder={say('untitled')} onChange={(e) => { setTitle(e.target.value); put({ title: e.target.value }); }} className="w-full bg-transparent font-title text-title outline-none placeholder:text-subtle" />
           </NoteEditor>
@@ -148,7 +150,11 @@ export function Notes() {
   const wide = useWide();
   const shelf = useShelf();
   const navigate = useNavigate();
-  const { state, soon } = useCarry();
+  const { state, soon, write, split } = useCarry();
+  const stay = (to: string) => void navigate(`/notes/${to}`, { replace: true, state: { moved: true } });
+  // Another device changed the open note at the same time. The learner stays with their own words, which are now a copy.
+  const mine = split && split.from === noteId ? split.to : null;
+  useEffect(() => { if (mine) void navigate(`/notes/${mine}`, { replace: true, state: { moved: true } }); }, [mine, navigate]);
   const all = useLive(async () => (await shelf.notes.orderBy('updated_at').reverse().toArray()).filter((n) => n.state !== 'removed'), [shelf]);
   const open = all?.find((n) => n.id === noteId);
   const begin = async (kind: 'note' | 'report') => {
@@ -161,7 +167,7 @@ export function Notes() {
     <PageHead thing="report" word="Notes" title={say('title')} hint={say('hint')} action={<><Button icon={<Plus size={18} aria-hidden />} onClick={() => void begin('note')}>{say('new')}</Button><Button look="quiet" icon={<FilePlus2 size={18} aria-hidden />} onClick={() => void begin('report')}>{say('newReport')}</Button></>} />
   );
   const desk = !noteId ? <Tile className="hidden place-content-center p-8 text-center text-muted lg:grid">{say('pick')}</Tile>
-    : open ? <Open key={`${open.id}-${open.origin}`} note={open} carrying={state} onChanged={soon} onRemoved={() => void navigate('/notes', { replace: true })} /> : all ? <Tile className="p-6"><p className="text-muted">{say('gone')}</p></Tile> : <LoadingBlock lines={5} />;
+    : open ? <Open key={`${open.id}-${open.origin}`} note={open} carrying={state} write={write} onMoved={stay} onChanged={soon} onRemoved={() => void navigate('/notes', { replace: true })} /> : all && state !== 'busy' ? <Tile className="p-6"><p className="text-muted">{say(state === 'still' ? 'gone' : 'notHere')}</p></Tile> : <LoadingBlock lines={5} />;
   if (noteId && !wide) return <div className="grid gap-(--gap)"><Button look="plain" className="w-fit" icon={<Back size={18} aria-hidden />} onClick={() => void navigate('/notes')}>{say('back')}</Button>{desk}</div>;
   return (
     <div className="grid gap-(--gap)">
