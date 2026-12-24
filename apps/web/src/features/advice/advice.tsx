@@ -31,12 +31,15 @@ export const practiceLink = (subjectId?: string | null, conceptIds: string[] = [
   return `/practice${text ? `?${text}` : ''}`;
 };
 
+/** A sitting made only of ideas that went wrong and are not put right yet. */
+export const recoveryLink = (subjectId?: string | null) => `/practice?focus=mistakes${subjectId ? `&subject=${subjectId}` : ''}`;
+
 const target = (r: Advice): string | null => {
   switch (r.kind) {
     case 'reviews_due': return '/review';
     case 'add_material': return '/library';
     case 'exam_gap': return `/library/${r.subject_id}/lessons`;
-    case 'try_exam': return `/exams?subject=${r.subject_id}`;
+    case 'try_exam': return `/exams?new&subject=${r.subject_id}`;
     case 'start_lesson':
     case 'continue_lesson': return null;
     default: return practiceLink(r.subject_id, r.concepts.map((c) => c.id));
@@ -44,11 +47,11 @@ const target = (r: Advice): string | null => {
 };
 
 /** The one thing a suggestion leads to: a page, or a lesson that opens. */
-export function AdviceAction({ advice, label, look = 'quiet' }: { advice: Advice; label: string; look?: ButtonProps['look'] }) {
+export function AdviceAction({ advice, label, look = 'quiet', size = 'normal' }: { advice: Advice; label: string } & Pick<ButtonProps, 'look' | 'size'>) {
   const start = useStartLesson();
   const to = target(advice);
-  return to ? <LinkButton to={to} look={look ?? 'quiet'}>{label}</LinkButton>
-    : <Button look={look ?? 'quiet'} busy={start.isPending} onClick={() => start.mutate({ lessonId: advice.lesson_id! })}>{label}</Button>;
+  return to ? <LinkButton to={to} look={look} size={size}>{label}</LinkButton>
+    : <Button look={look} size={size} busy={start.isPending} onClick={() => start.mutate({ lessonId: advice.lesson_id! })}>{label}</Button>;
 }
 
 export function AdviceList({ items }: { items: Advice[] }) {

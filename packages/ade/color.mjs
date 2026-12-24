@@ -88,3 +88,9 @@ export const ensure = (hex, backgrounds, target) => {
   }
   throw new Error(`No accessible lightness for ${hex} on ${list.join(', ')} at ${target}:1`);
 };
+
+/** One colour laid over another, the way a browser composites: on the encoded values. */
+export const over = (top, a, bottom) => {
+  const [x, y] = [parseHex(top), parseHex(bottom)];
+  return toHex(x.map((v, i) => v * a + y[i] * (1 - a)));
+};

@@ -1,7 +1,10 @@
-import { createBrowserRouter } from 'react-router';
-import { NotFound, RouteError } from './error';
+import { createBrowserRouter, type RouteObject } from 'react-router';
+import { NotFound, PageError, RouteError } from './error';
 import { GuestOnly, RequireAccount, Splash } from './guard';
 import { Shell } from './shell';
+
+/** Whatever falls inside the shell falls alone. */
+const alone = (pages: RouteObject[]): RouteObject[] => [{ errorElement: <PageError />, children: pages }];
 
 export const router = createBrowserRouter([
   {
@@ -22,17 +25,21 @@ export const router = createBrowserRouter([
           { path: 'study/session/:sessionId', lazy: async () => ({ Component: (await import('@/features/study/session')).SessionPage }) },
           { path: 'read/:documentId', lazy: async () => ({ Component: (await import('@/features/library/reader')).Reader }) },
           { path: 'exams/attempt/:attemptId', lazy: async () => ({ Component: (await import('@/features/exams/paper')).PaperPage }) },
+          { path: 'focus', lazy: async () => ({ Component: (await import('@/features/plan/focus-page')).FocusPage }) },
           { path: 'practice', lazy: async () => ({ Component: (await import('@/features/practice/practice')).Practice }) },
           { path: 'welcome', lazy: async () => ({ Component: (await import('@/features/onboarding/welcome')).Welcome }) },
           {
             element: <Shell />,
-            children: [
+            children: alone([
               { index: true, lazy: async () => ({ Component: (await import('@/features/today/today')).Today }) },
               { path: 'study', lazy: async () => ({ Component: (await import('@/features/study/study')).Study }) },
               { path: 'exams', lazy: async () => ({ Component: (await import('@/features/exams/exams')).Exams }) },
               { path: 'plan', lazy: async () => ({ Component: (await import('@/features/plan/plan')).PlanPage }) },
               { path: 'review', lazy: async () => ({ Component: (await import('@/features/review/review')).Review }) },
               { path: 'review/palace', lazy: async () => ({ Component: (await import('@/features/review/palace')).Palace }) },
+              { path: 'studio/:simId?', lazy: async () => ({ Component: (await import('@/features/studio/studio')).Studio }) },
+              { path: 'notes/:noteId?', lazy: async () => ({ Component: (await import('@/features/notes/notes')).Notes }) },
+              { path: 'mistakes', lazy: async () => ({ Component: (await import('@/features/mistakes/mistakes')).Mistakes }) },
               { path: 'library', lazy: async () => ({ Component: (await import('@/features/library/library')).Library }) },
               {
                 path: 'library/:subjectId', lazy: async () => ({ Component: (await import('@/features/library/subject')).SubjectPage }),
@@ -50,6 +57,7 @@ export const router = createBrowserRouter([
               { path: 'classes/:classId', lazy: async () => ({ Component: (await import('@/features/classes/class-page')).ClassPage }) },
               { path: 'classes/:classId/students/:studentId', lazy: async () => ({ Component: (await import('@/features/classes/student')).StudentPage }) },
               { path: 'institute', lazy: async () => ({ Component: (await import('@/features/institute/institute')).Institute }) },
+              { path: 'lab', lazy: async () => ({ Component: (await import('@/features/lab/lab')).StyleLab }) },
               {
                 path: 'settings', lazy: async () => ({ Component: (await import('@/features/settings/settings')).SettingsPage }),
                 children: [
@@ -60,7 +68,7 @@ export const router = createBrowserRouter([
                 ],
               },
               { path: '*', element: <NotFound /> },
-            ],
+            ]),
           },
         ],
       },

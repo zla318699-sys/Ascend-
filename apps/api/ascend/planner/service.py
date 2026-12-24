@@ -256,7 +256,7 @@ def _mark_missed(db: Session, desk: Desk) -> None:
             PlanBlock.user_id == desk.me.user_id, PlanBlock.status == "planned", PlanBlock.day <= desk.today
         )
     ):
-        if block.day < desk.today or block.start_minute + block.minutes <= desk.minute - 5:
+        if _is_past(block, desk):
             block.status = "missed"
     db.flush()
 
@@ -265,7 +265,8 @@ def view(db: Session, me: Actor, start: date | None, days: int) -> s.PlanOut:
     desk = Desk(db, me)
     first = start or desk.today
     blocks = desk.blocks(first, days)
-    names = _titles(db, desk, blocks)
+    behind = _behind(db, desk)
+    names = _titles(db, desk, [*blocks, *behind])
     problem = desk.problem([b for b in desk.blocks(desk.today, HORIZON) if b.status in ("planned", "done")])
     open_hours = Problem(
         today=desk.today, days=HORIZON, windows=problem.windows, busy=problem.busy, tasks=[], now_minute=desk.minute
@@ -292,7 +293,21 @@ def view(db: Session, me: Actor, start: date | None, days: int) -> s.PlanOut:
         ],
         milestones=[describe_milestone(desk, m) for m in desk.milestones], week=week_progress(db, me),
         is_default_hours=desk.hours.is_default,
+        behind=[s.BlockOut.model_validate(b).model_copy(update={"title": names[b.id]}) for b in behind],
     )  # fmt: skip
+
+
+def _behind(db: Session, desk: Desk) -> list[PlanBlock]:
+    """What this week's plan asked for and nobody did, oldest first."""
+    planned = select(PlanBlock).where(
+        PlanBlock.user_id == desk.me.user_id, PlanBlock.status == "planned", PlanBlock.day <= desk.today,
+        PlanBlock.day >= desk.today - timedelta(days=7),
+    ).order_by(PlanBlock.day, PlanBlock.start_minute)  # fmt: skip
+    return [b for b in db.scalars(planned) if _is_past(b, desk)]
+
+
+def _is_past(block: PlanBlock, desk: Desk) -> bool:
+    return block.day < desk.today or block.start_minute + block.minutes <= desk.minute - 5
 
 
 def _lesson_titles(db: Session, ids: list[uuid.UUID]) -> dict[uuid.UUID, str]:

@@ -25,7 +25,7 @@ from ..core.events import DocumentReady, publish
 from ..core.jobs import SPARE, Postpone, enqueue, handles, time_left, when_given_up
 from ..core.resources import free_memory_gb, needed_memory_gb
 from .chunking import Passage, chunk_pages, fingerprint, hamming
-from .extract import Ocr, PageText, UnreadablePdf, extract_pages, open_pdf
+from .extract import Ocr, PageText, UnreadablePdf, cover, extract_pages, open_pdf
 from .knowledge import ConceptDraft, exam_questions, match_concepts
 from .models import Chunk, Concept, ConceptLink, Document, DocumentPage
 from .ocr import Tesseract
@@ -112,8 +112,11 @@ def read_document(db: Session, payload: dict[str, Any]) -> None:
     path = storage.path_for(document.storage_key)
     try:
         source = open_pdf(path)
-        document.page_count = len(source)
-        source.close()
+        try:
+            document.page_count = len(source)
+            document.cover = cover(source)
+        finally:
+            source.close()
     except UnreadablePdf as exc:
         document.status = "failed"
         document.problem = "encrypted" if "password" in str(exc).lower() else "damaged"

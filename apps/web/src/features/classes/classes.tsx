@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router';
+import { useNavigate } from 'react-router';
 import { api } from '@/api/client';
 import { keys, useSubjects } from '@/api/queries';
 import type { Schemas } from '@/api/types';
@@ -8,9 +8,13 @@ import { useAccount } from '@/app/guard';
 import { useI18n } from '@/i18n';
 import { Button } from '@/ui/button';
 import { Dialog } from '@/ui/dialog';
-import { Chip, EmptyState, ErrorState, LoadingBlock } from '@/ui/feedback';
+import { Chip, ErrorState, LoadingBlock } from '@/ui/feedback';
 import { SelectField, TextField } from '@/ui/field';
-import { PageTitle, Section } from '@/ui/text';
+import { PageHead } from '@/ui/stage';
+import { Section } from '@/ui/text';
+import { Thing } from '@/ui/thing';
+import { thingFor } from '@/ui/things';
+import { LinkTile, Tile } from '@/ui/tile';
 import { JoinDialog, Spaces } from './join';
 import { WorkList } from './work';
 
@@ -36,8 +40,22 @@ function CreateClass({ open, onClose }: { open: boolean; onClose: () => void }) 
   );
 }
 
+/** How a class begins, for the side that is looking. No example class: a made-up one would look like a real one. */
+function Steps({ teach }: { teach: boolean }) {
+  const { t, number } = useI18n();
+  const steps = teach ? (['teach1', 'teach2', 'teach3'] as const) : (['learn1', 'learn2', 'learn3'] as const);
+  return (
+    <section className="grid gap-3">
+      <h2 className="px-1 text-heading">{t('classes.none')}</h2>
+      <ol className="bento @2xl/page:grid-cols-3">
+        {steps.map((s, i) => <li key={s} className="tile ink-room grid content-start gap-2 p-5"><span aria-hidden className="leaf-bud grid size-9 place-items-center bg-primary font-semibold text-on-primary"><span className="-rotate-45">{number(i + 1)}</span></span><p>{t(`classes.${s}`)}</p></li>)}
+      </ol>
+    </section>
+  );
+}
+
 export function Classes() {
-  const { t } = useI18n();
+  const { comma, t } = useI18n();
   const me = useAccount();
   const teach = me.permissions.includes('classes.manage');
   const [creating, setCreating] = useState(false);
@@ -48,23 +66,24 @@ export function Classes() {
   const open = (work.data ?? []).filter((w) => !w.mine);
   const done = (work.data ?? []).filter((w) => w.mine);
   return (
-    <div className="grid gap-9">
-      <PageTitle title={t('classes.title')} action={<div className="flex flex-wrap gap-2">{teach ? <Button onClick={() => setCreating(true)}>{t('classes.create')}</Button> : null}{join}</div>} />
-      {open.length > 0 ? <Section title={t('classes.work')}><WorkList items={open} showClass /></Section> : null}
-      {rooms.isPending ? <LoadingBlock /> : rooms.isError ? <ErrorState error={rooms.error} onRetry={() => void rooms.refetch()} /> : rooms.data.length === 0 ? <EmptyState title={t('classes.none')} hint={t(teach ? 'classes.noneHint' : 'classes.noneStudent')} /> : (
-        <ul className="grid gap-3 sm:grid-cols-2">
+    <div className="grid grid-cols-1 gap-(--gap)">
+      <PageHead thing="bench" word="Class" title={t('classes.title')} hint={t(teach ? 'classes.headTeach' : 'classes.headLearn')} action={<>{teach ? <Button onClick={() => setCreating(true)}>{t('classes.create')}</Button> : null}{join}</>} />
+      {open.length > 0 ? <Tile className="p-5 @3xl/page:p-6"><Section title={t('classes.work')}><WorkList items={open} showClass /></Section></Tile> : null}
+      {rooms.isPending ? <LoadingBlock /> : rooms.isError ? <ErrorState error={rooms.error} onRetry={() => void rooms.refetch()} /> : rooms.data.length === 0 ? <Steps teach={teach} /> : (
+        <ul className="bento @2xl/page:grid-cols-2 @5xl/page:grid-cols-3">
           {rooms.data.map((r) => (
             <li key={r.id}>
-              <Link to={`/classes/${r.id}`} className="grid h-full content-start gap-1 rounded-tile border border-line bg-surface px-5 py-5 no-underline transition-colors duration-(--motion-quick) hover:border-line-strong hover:bg-raised">
-                <h2 className="flex items-start justify-between gap-3 text-heading"><bdi>{r.name}</bdi>{r.archived_at ? <Chip>{t('classes.archived')}</Chip> : null}</h2>
-                <p className="text-small text-muted">{r.subject ? <><bdi>{r.subject}</bdi>، </> : null}{teach ? t('classes.students', { count: r.students }) : t('classes.teacher', { name: r.teacher })}</p>
-              </Link>
+              <LinkTile to={`/classes/${r.id}`} className="grid min-h-40 grid-cols-[1fr_auto] items-end gap-x-3 ps-5">
+                <span className="grid gap-1 self-center py-5"><span className="flex flex-wrap items-center gap-2 font-title text-heading"><bdi>{r.name}</bdi>{r.archived_at ? <Chip>{t('classes.archived')}</Chip> : null}</span>
+                <span className="text-small text-muted">{r.subject ? <><bdi>{r.subject}</bdi>{comma}</> : null}{teach ? t('classes.students', { count: r.students }) : t('classes.teacher', { name: r.teacher })}</span></span>
+                <Thing name={r.subject ? thingFor(r.subject) : 'bench'} sizes="8rem" className="w-30 pe-2 pb-2" />
+              </LinkTile>
             </li>
           ))}
         </ul>
       )}
-      {done.length > 0 ? <Section title={t('classes.done')}><WorkList items={done} showClass /></Section> : null}
-      {me.memberships.length > 1 ? <Section title={t('institute.switchSpace')} hint={t('institute.spacesHint')}><Spaces /></Section> : null}
+      {done.length > 0 ? <Tile className="p-5 @3xl/page:p-6"><Section title={t('classes.done')}><WorkList items={done} showClass /></Section></Tile> : null}
+      {me.memberships.length > 1 ? <Tile className="p-5 @3xl/page:p-6"><Section title={t('institute.switchSpace')} hint={t('institute.spacesHint')}><Spaces /></Section></Tile> : null}
       <CreateClass open={creating} onClose={() => setCreating(false)} />
       <JoinDialog open={joining} onClose={() => setJoining(false)} />
     </div>

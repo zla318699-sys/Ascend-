@@ -1,0 +1,434 @@
+{
+ "type": "doc",
+ "attrs": {
+  "dir": "auto"
+ },
+ "content": [
+  {
+   "type": "heading",
+   "attrs": {
+    "dir": "auto",
+    "level": 1
+   },
+   "content": [
+    {
+     "type": "text",
+     "text": "عنوان"
+    }
+   ]
+  },
+  {
+   "type": "heading",
+   "attrs": {
+    "dir": "auto",
+    "level": 2
+   },
+   "content": [
+    {
+     "type": "text",
+     "text": "Part"
+    }
+   ]
+  },
+  {
+   "type": "heading",
+   "attrs": {
+    "dir": "auto",
+    "level": 3
+   },
+   "content": [
+    {
+     "type": "text",
+     "text": "جزء"
+    }
+   ]
+  },
+  {
+   "type": "paragraph",
+   "attrs": {
+    "dir": "auto"
+   },
+   "content": [
+    {
+     "type": "text",
+     "text": "كلام "
+    },
+    {
+     "type": "text",
+     "marks": [
+      {
+       "type": "bold"
+      }
+     ],
+     "text": "تقيل"
+    },
+    {
+     "type": "text",
+     "text": " "
+    },
+    {
+     "type": "text",
+     "marks": [
+      {
+       "type": "italic"
+      }
+     ],
+     "text": "مايل"
+    },
+    {
+     "type": "text",
+     "text": " "
+    },
+    {
+     "type": "text",
+     "marks": [
+      {
+       "type": "underline"
+      }
+     ],
+     "text": "تحته خط"
+    },
+    {
+     "type": "text",
+     "text": " "
+    },
+    {
+     "type": "text",
+     "marks": [
+      {
+       "type": "strike"
+      }
+     ],
+     "text": "مشطوب"
+    },
+    {
+     "type": "text",
+     "text": " "
+    },
+    {
+     "type": "text",
+     "marks": [
+      {
+       "type": "code"
+      }
+     ],
+     "text": "x = 1"
+    },
+    {
+     "type": "text",
+     "text": " "
+    },
+    {
+     "type": "text",
+     "marks": [
+      {
+       "type": "highlight"
+      }
+     ],
+     "text": "مهم"
+    },
+    {
+     "type": "text",
+     "text": " "
+    },
+    {
+     "type": "text",
+     "marks": [
+      {
+       "type": "link",
+       "attrs": {
+        "href": "https://example.org/a",
+        "target": "_blank",
+        "rel": "noopener noreferrer nofollow",
+        "class": null,
+        "title": null
+       }
+      }
+     ],
+     "text": "رابط"
+    },
+    {
+     "type": "hardBreak",
+     "attrs": {
+      "dir": "auto"
+     }
+    },
+    {
+     "type": "text",
+     "text": "سطر"
+    }
+   ]
+  },
+  {
+   "type": "bulletList",
+   "attrs": {
+    "dir": "auto"
+   },
+   "content": [
+    {
+     "type": "listItem",
+     "attrs": {
+      "dir": "auto"
+     },
+     "content": [
+      {
+       "type": "paragraph",
+       "attrs": {
+        "dir": "auto"
+       },
+       "content": [
+        {
+         "type": "text",
+         "text": "نقطة"
+        }
+       ]
+      },
+      {
+       "type": "bulletList",
+       "attrs": {
+        "dir": "auto"
+       },
+       "content": [
+        {
+         "type": "listItem",
+         "attrs": {
+          "dir": "auto"
+         },
+         "content": [
+          {
+           "type": "paragraph",
+           "attrs": {
+            "dir": "auto"
+           },
+           "content": [
+            {
+             "type": "text",
+             "text": "جواها"
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "orderedList",
+   "attrs": {
+    "dir": "auto",
+    "start": 3,
+    "type": null
+   },
+   "content": [
+    {
+     "type": "listItem",
+     "attrs": {
+      "dir": "auto"
+     },
+     "content": [
+      {
+       "type": "paragraph",
+       "attrs": {
+        "dir": "auto"
+       },
+       "content": [
+        {
+         "type": "text",
+         "text": "تالت"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "taskList",
+   "attrs": {
+    "dir": "auto"
+   },
+   "content": [
+    {
+     "type": "taskItem",
+     "attrs": {
+      "dir": "auto",
+      "checked": true
+     },
+     "content": [
+      {
+       "type": "paragraph",
+       "attrs": {
+        "dir": "auto"
+       },
+       "content": [
+        {
+         "type": "text",
+         "text": "خلصت"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "taskItem",
+     "attrs": {
+      "dir": "auto",
+      "checked": false
+     },
+     "content": [
+      {
+       "type": "paragraph",
+       "attrs": {
+        "dir": "auto"
+       },
+       "content": [
+        {
+         "type": "text",
+         "text": "لسه"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "blockquote",
+   "attrs": {
+    "dir": "auto"
+   },
+   "content": [
+    {
+     "type": "paragraph",
+     "attrs": {
+      "dir": "auto"
+     },
+     "content": [
+      {
+       "type": "text",
+       "text": "اقتباس"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "horizontalRule",
+   "attrs": {
+    "dir": "auto"
+   }
+  },
+  {
+   "type": "codeBlock",
+   "attrs": {
+    "dir": "auto",
+    "language": "sql"
+   },
+   "content": [
+    {
+     "type": "text",
+     "text": "SELECT 1;"
+    }
+   ]
+  },
+  {
+   "type": "table",
+   "attrs": {
+    "dir": "auto"
+   },
+   "content": [
+    {
+     "type": "tableRow",
+     "attrs": {
+      "dir": "auto"
+     },
+     "content": [
+      {
+       "type": "tableHeader",
+       "attrs": {
+        "dir": "auto",
+        "colspan": 1,
+        "rowspan": 1,
+        "colwidth": null,
+        "align": null
+       },
+       "content": [
+        {
+         "type": "paragraph",
+         "attrs": {
+          "dir": "auto"
+         },
+         "content": [
+          {
+           "type": "text",
+           "text": "اسم"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "type": "tableHeader",
+       "attrs": {
+        "dir": "auto",
+        "colspan": 1,
+        "rowspan": 1,
+        "colwidth": null,
+        "align": null
+       },
+       "content": [
+        {
+         "type": "paragraph",
+         "attrs": {
+          "dir": "auto"
+         },
+         "content": [
+          {
+           "type": "text",
+           "text": "رقم"
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "tableRow",
+     "attrs": {
+      "dir": "auto"
+     },
+     "content": [
+      {
+       "type": "tableCell",
+       "attrs": {
+        "dir": "auto",
+        "colspan": 2,
+        "rowspan": 1,
+        "colwidth": null,
+        "align": null
+       },
+       "content": [
+        {
+         "type": "paragraph",
+         "attrs": {
+          "dir": "auto"
+         },
+         "content": [
+          {
+           "type": "text",
+           "text": "أ"
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

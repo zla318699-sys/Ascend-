@@ -1,9 +1,11 @@
 import { CircleAlert, CircleCheck, Info, TriangleAlert, X } from 'lucide-react';
-import { createContext, useCallback, useContext, useMemo, useRef, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useMemo, useRef, useState, type ReactNode, type CSSProperties } from 'react';
 import { ApiError, OfflineError } from '@/api/client';
 import { useI18n } from '@/i18n';
 import { Button, IconButton, LinkButton } from './button';
 import { cx } from './cx';
+import { Thing } from './thing';
+import type { ThingName } from './things';
 
 export type Tone = 'neutral' | 'info' | 'due' | 'success' | 'warning' | 'error';
 const soft: Record<Tone, string> = {
@@ -19,7 +21,7 @@ export function Chip({ tone = 'neutral', children }: { tone?: Tone; children: Re
 export function Notice({ tone = 'info', children, action, live }: { tone?: Tone; children: ReactNode; action?: ReactNode; live?: boolean }) {
   const Icon = icons[tone];
   return (
-    <div role={live ? (tone === 'error' ? 'alert' : 'status') : undefined} className={cx('flex items-start gap-2.5 rounded-control px-4 py-3 text-small', soft[tone])}>
+    <div role={live ? (tone === 'error' ? 'alert' : 'status') : undefined} className={cx('flex items-start gap-2.5 rounded-control px-4 py-3 text-small shadow-[var(--well-shadow)]', soft[tone])}>
       <Icon size={20} aria-hidden className="mt-0.5 shrink-0" />
       <div className="min-w-0 flex-1">{children}</div>
       {/* An action on a tinted notice takes the notice's own ink, which is tested on that tint. */}
@@ -28,7 +30,12 @@ export function Notice({ tone = 'info', children, action, live }: { tone?: Tone;
   );
 }
 
-export const Skeleton = ({ className }: { className?: string }) => <span aria-hidden className={cx('breathe block rounded-control bg-line', className)} />;
+export const Skeleton = ({ className, style }: { className?: string; style?: CSSProperties }) => <span aria-hidden className={cx('breathe block rounded-control bg-line', className)} style={style} />;
+
+/** Keeps the lines of words that are still on their way, so that nothing below them moves when they come. `lines` is on a narrow and on a wide part. */
+export const Held = ({ known, lines: [narrow, wide], children }: { known: boolean; lines: [number, number]; children: ReactNode }) => (
+  <span className="block min-h-[calc(var(--narrow)*1lh)] @2xl:min-h-[calc(var(--wide)*1lh)]" style={{ '--narrow': narrow, '--wide': wide } as CSSProperties}>{known ? children : <Skeleton className="mt-[0.2lh] h-[0.65lh] w-44 max-w-full" />}</span>
+);
 
 export function LoadingBlock({ lines = 3 }: { lines?: number }) {
   const { t } = useI18n();
@@ -58,14 +65,15 @@ export function ErrorState({ error, onRetry, back }: { error: unknown; onRetry?:
   return <Notice tone="error" live action={action}>{text(error)}</Notice>;
 }
 
-export function EmptyState({ title, hint, action, art, level = 2 }: { title: string; hint?: ReactNode; action?: ReactNode; art?: ReactNode; level?: 1 | 2 }) {
+/** Nothing here yet: an object that belongs to the place, why it is empty, and one way on. */
+export function EmptyState({ title, hint, action, thing, level = 2, className }: { title: string; hint?: ReactNode; action?: ReactNode; thing?: ThingName; level?: 1 | 2 | 3; className?: string }) {
   const Heading = `h${level}` as 'h1';
   return (
-    <div className="grid justify-items-center gap-3 px-4 py-10 text-center">
-      {art}
-      <Heading className="text-heading">{title}</Heading>
-      {hint ? <p className="measure text-muted">{hint}</p> : null}
-      {action ? <div className="mt-2">{action}</div> : null}
+    <div className={cx('grid items-center gap-x-6 gap-y-1 px-5 py-6', thing ? 'text-center @xl:grid-cols-[auto_minmax(0,1fr)] @xl:text-start' : 'justify-items-start', className)}>
+      {thing ? <Thing name={thing} sizes="11rem" className="mx-auto w-36 @xl:row-span-3 @xl:w-44" /> : null}
+      <Heading className="self-end text-heading">{title}</Heading>
+      {hint ? <p className={cx('measure text-muted', thing && 'max-@xl:mx-auto')}>{hint}</p> : null}
+      {action ? <div className={cx('mt-3 flex flex-wrap gap-2 self-start', thing && 'max-@xl:justify-center')}>{action}</div> : null}
     </div>
   );
 }

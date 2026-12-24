@@ -72,7 +72,7 @@ function Grade({ row, onSaved }: { row: Schemas['SubmissionOut']; onSaved: () =>
 }
 
 export function SubmissionsDialog({ work, onClose }: { work: Schemas['AssignmentOut']; onClose: () => void }) {
-  const { t, relativeDay, percent } = useI18n();
+  const { comma, t, relativeDay, percent } = useI18n();
   const client = useQueryClient();
   const key = [...keys.classes, 'submissions', work.id];
   const rows = useQuery({ queryKey: key, queryFn: () => api.get<Schemas['SubmissionOut'][]>(`/assignments/${work.id}/submissions`) });
@@ -84,7 +84,7 @@ export function SubmissionsDialog({ work, onClose }: { work: Schemas['Assignment
           {rows.data?.map((r) => (
             <li key={r.id}>
               <details>
-                <summary className="tap flex cursor-pointer items-center justify-between gap-3 py-2"><span className="min-w-0"><bdi className="font-semibold">{r.student.name}</bdi> <span className="text-small text-muted">{relativeDay(r.submitted_at)}{r.late ? `، ${t('classes.late')}` : ''}</span></span><span className="text-small">{r.score === null ? t('classes.waiting') : percent(r.score)}</span></summary>
+                <summary className="tap flex cursor-pointer items-center justify-between gap-3 py-2"><span className="min-w-0"><bdi className="font-semibold">{r.student.name}</bdi> <span className="text-small text-muted">{relativeDay(r.submitted_at)}{r.late ? `${comma}${t('classes.late')}` : ''}</span></span><span className="text-small">{r.score === null ? t('classes.waiting') : percent(r.score)}</span></summary>
                 <Grade row={r} onSaved={() => { void client.invalidateQueries({ queryKey: key }); void client.invalidateQueries({ queryKey: keys.classes }); }} />
               </details>
             </li>

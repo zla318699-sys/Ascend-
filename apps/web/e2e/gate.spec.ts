@@ -28,6 +28,24 @@ test('an expired session returns to the page it interrupted', async ({ page, con
   await expect(page).toHaveURL(/settings/);
 });
 
+test('a page opened by its address begins at its top, and is found again where it was left', async ({ page }) => {
+  await register(page);
+  await finishWelcome(page, ['Switching']);
+  const place = () => page.evaluate(() => Math.round(window.scrollY));
+  await page.goto('/settings');
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  await page.evaluate(() => window.scrollTo(0, 600));
+  await expect.poll(place).toBe(600);
+  await page.goto('/');
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  await page.waitForTimeout(400);
+  expect(await place()).toBe(0);
+  await page.goBack();
+  await expect.poll(place).toBe(600);
+  await page.reload();
+  await expect.poll(place).toBe(600);
+});
+
 test('a wrong password explains itself and keeps the email', async ({ page }) => {
   await signIn(page, 'nobody@example.com');
   await expect(page.getByRole('alert')).toContainText('البريد أو كلمة السر مش مظبوطين');

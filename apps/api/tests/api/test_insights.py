@@ -1,4 +1,4 @@
-from datetime import date, timedelta
+from datetime import UTC, date, datetime, timedelta
 
 import pytest
 from helpers import Study, study_material
@@ -124,6 +124,17 @@ def test_an_exam_with_gaps_points_to_what_past_exams_ask(student, subject, owner
     assert found["evidence"]["days"] == 5 and found["evidence"]["unseen"] == 8
 
 
+def test_home_says_whether_a_focus_clock_runs(student):
+    assert student.get("/home").json()["focus"] is None
+    clock = student.post("/focus", {"planned_minutes": 25}).json()
+    now = student.get("/home").json()["focus"]
+    assert (now["id"], now["status"], now["planned_minutes"]) == (clock["id"], "running", 25)
+    student.post(f"/focus/{clock['id']}/pause")
+    assert student.get("/home").json()["focus"]["status"] == "paused"
+    student.post(f"/focus/{clock['id']}/finish")
+    assert student.get("/home").json()["focus"] is None
+
+
 def test_home_brings_the_day_together(student, subject, studied):
     day = student.get("/plan").json()["today"]
     block = {"kind": "practice", "subject_id": subject["id"], "day": day, "start_minute": 0, "minutes": 15}
@@ -140,6 +151,48 @@ def test_a_new_learner_is_told_where_to_begin(student):
     home = student.get("/home").json()
     assert home["plant"] is None and home["continue_lesson"] is None and home["due"] == 0
     assert [r["kind"] for r in home["recommendations"]] == ["add_material"]
+
+
+def test_home_shows_every_subject_with_its_own_growth(student, subject, studied):
+    other = student.post("/starters/databases").json()
+    growth = {x["id"]: x for x in student.get("/home").json()["subjects"]}
+    assert set(growth) == {subject["id"], other["id"]}
+    mine, untouched = growth[subject["id"]], growth[other["id"]]
+    leaves = plant(student, subject)["leaves"]
+    assert mine["concepts"] == len(leaves) and mine["seen"] == len(studied["track"])
+    # The mean over the whole subject: what was never asked counts as nothing learned yet.
+    assert mine["mastery"] == pytest.approx(sum(x["mastery"] for x in leaves) / len(leaves), abs=0.002)
+    assert untouched["seen"] == 0 and untouched["mastery"] == 0 and untouched["origin"] == "starter"
+
+
+def test_home_says_when_the_next_review_is(student, subject, studied, owner):
+    home = student.get("/home").json()
+    dates = [x["due_at"] for x in plant(student, subject)["leaves"] if x["due_at"]]
+    assert home["due"] == 0 and home["next_review_at"] == min(dates)
+    with owner.begin() as db:
+        db.execute(
+            text("update cards set due_at = now() - interval '1 day' where user_id = :u"), {"u": student.user_id}
+        )
+    home = student.get("/home").json()
+    assert home["due"] == len(dates) and home["next_review_at"] is None
+
+
+def test_the_first_steps_are_ticked_by_doing_them(student, owner):
+    assert student.get("/home").json()["steps"] == {"subject": False, "lesson": False, "review": False}
+    subject = study_material(student)
+    assert student.get("/home").json()["steps"] == {"subject": True, "lesson": False, "review": False}
+    lesson = student.get(f"/subjects/{subject['id']}/lessons").json()[0]
+    Study(student, student.post(f"/lessons/{lesson['id']}/sessions", {}).json()).finish(owner)
+    assert student.get("/home").json()["steps"] == {"subject": True, "lesson": True, "review": False}
+    with owner.begin() as db:
+        db.execute(
+            text("update cards set due_at = now() - interval '1 day' where user_id = :u"), {"u": student.user_id}
+        )
+    card = student.get("/reviews/queue").json()["cards"][0]
+    now = datetime.now(UTC).isoformat()
+    review = {"card_id": card["id"], "client_id": "first-review", "grade": 3, "reviewed_at": now}
+    assert student.post("/reviews", {"reviews": [review]}).status_code == 200
+    assert student.get("/home").json()["steps"]["review"] is True
 
 
 def test_an_open_lesson_is_offered_first(student, subject):

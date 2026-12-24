@@ -7,20 +7,23 @@ import { CodeDialog, newCode } from '@/features/classes/code';
 import { useI18n } from '@/i18n';
 import { Button } from '@/ui/button';
 import { Confirm } from '@/ui/dialog';
-import { Chip, ErrorState, LoadingBlock, useToast } from '@/ui/feedback';
+import { Chip, ErrorState, LoadingBlock, Skeleton, useToast } from '@/ui/feedback';
 import { InlineSelect } from '@/ui/field';
-import { PageTitle, Section } from '@/ui/text';
+import { Count } from '@/ui/motion';
+import { PageHead } from '@/ui/stage';
+import { Section } from '@/ui/text';
+import { Tile } from '@/ui/tile';
 
 type Member = Schemas['MemberOut'];
 
 function Numbers() {
   const { t, number } = useI18n();
   const facts = useQuery({ queryKey: ['institute'], queryFn: () => api.get<Schemas['InstituteOut']>('/institute') });
-  if (!facts.data) return facts.isError ? <ErrorState error={facts.error} /> : <LoadingBlock lines={1} />;
+  if (facts.isError) return <ErrorState error={facts.error} />;
   const f = facts.data;
   return (
-    <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-tile border border-line bg-line sm:grid-cols-4">
-      {([['students', f.students], ['teachers', f.teachers], ['classes', f.classes], ['active', f.active_week]] as const).map(([k, v]) => <div key={k} className="flex flex-col-reverse bg-surface px-5 py-4"><dt className="text-small text-muted">{t(`institute.${k}`)}</dt><dd className="font-body text-title font-semibold">{number(v)}</dd></div>)}
+    <dl className="bento grid-cols-2 @3xl/page:grid-cols-4">
+      {([['students', f?.students], ['teachers', f?.teachers], ['classes', f?.classes], ['active', f?.active_week]] as const).map(([k, v]) => <div key={k} className="tile ink-room flex flex-col-reverse justify-end px-5 py-4"><dt className="text-small text-muted">{t(`institute.${k}`)}</dt><dd className="font-title text-hero leading-none">{v === undefined ? <Skeleton className="h-[1em] w-16" /> : <Count to={v} format={(n) => number(Math.round(n))} />}</dd></div>)}
     </dl>
   );
 }
@@ -78,12 +81,12 @@ export function Institute() {
   const whole = me.permissions.includes('institute.view');
   const invite = useMutation({ mutationFn: (role: 'teacher' | 'student') => newCode('/institute/codes', { role }) });
   return (
-    <div className="grid gap-9">
-      <PageTitle title={<bdi>{me.organization.name}</bdi>} hint={t(whole ? 'institute.title' : 'institute.members')} action={whole ? <div className="flex flex-wrap gap-2"><Button look="quiet" onClick={() => invite.mutate('teacher')}>{t('institute.inviteTeacher')}</Button><Button look="quiet" onClick={() => invite.mutate('student')}>{t('institute.inviteStudent')}</Button></div> : null} />
+    <div className="grid grid-cols-1 gap-(--gap)">
+      <PageHead thing="bench" word="School" title={<bdi>{me.organization.name}</bdi>} hint={t(whole ? 'institute.title' : 'institute.members')} action={whole ? <><Button look="quiet" onClick={() => invite.mutate('teacher')}>{t('institute.inviteTeacher')}</Button><Button look="quiet" onClick={() => invite.mutate('student')}>{t('institute.inviteStudent')}</Button></> : null} />
       {whole ? <Numbers /> : null}
-      <div className="grid gap-x-14 gap-y-9 lg:grid-cols-[1.4fr_1fr]">
-        <Section title={t('institute.members')}><Members teach={!whole} /></Section>
-        <Section title={t('institute.trail')} hint={t('institute.trailHint')}><Trail /></Section>
+      <div className="bento items-start @4xl/page:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
+        <Tile className="p-5 @3xl/page:p-6"><Section title={t('institute.members')}><Members teach={!whole} /></Section></Tile>
+        <Tile className="p-5 @3xl/page:p-6"><Section title={t('institute.trail')} hint={t('institute.trailHint')}><Trail /></Section></Tile>
       </div>
       {invite.isPending || invite.data || invite.isError ? <CodeDialog code={invite.data} error={invite.error} onClose={() => invite.reset()} /> : null}
     </div>

@@ -10,6 +10,7 @@ from ..core.clock import DEFAULT_ZONE, zone
 from .passwords import check_strength
 
 ThemeId = Literal["snow-white", "sage-whiskers", "cream-fur", "kitten-caramel", "coffee-brown", "ocean-granite"]
+StyleId = Literal["botanical", "glass", "spatial", "liquid", "bento", "clay", "maximal", "brutal", "realism"]
 Name = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=80)]
 Password = Annotated[str, StringConstraints(min_length=10, max_length=200)]
 
@@ -27,15 +28,24 @@ class Preferences(BaseModel):
 
     model_config = ConfigDict(extra="forbid")
     theme: ThemeId = "sage-whiskers"
+    # Shape and material. Chosen apart from the room, which is colour and light.
+    style: StyleId = "botanical"
     mode: Literal["light", "dark", "system"] = "system"
     motion: Literal["system", "full", "none"] = "system"
     scene: Literal["auto", "flat"] = "auto"
+    # "light" leaves out glass, large pictures and live scenes.
+    power: Literal["auto", "light", "full"] = "auto"
+    daylight: Literal["follow", "steady"] = "follow"
+    # Only what is next: no counts, badges or suggestions on the way.
+    quiet: bool = False
     locale: Literal["ar", "en"] = "ar"
     digits: Literal["arab", "latn"] = "arab"
     timezone: str = DEFAULT_ZONE
     weekly_goal_minutes: int = Field(360, ge=30, le=3000)
     block_minutes: int = Field(40, ge=15, le=90)
     explain: Literal["simple", "detailed", "example_first"] = "simple"
+    # Where a part has a picture or a simulation, it comes before the words.
+    visual_first: bool = False
     target_mastery: float = Field(0.8, ge=0.6, le=0.95)
     ladder: list[int] = Field(default_factory=lambda: [1, 4, 7, 14, 30, 60], min_length=2, max_length=10)
     personalise: bool = True

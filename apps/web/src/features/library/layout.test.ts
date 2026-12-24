@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { layoutGraph } from './layout';
+import { foldedAtFirst, inSight, layoutGraph, leadsTo } from './layout';
 
 const node = (id: string, position: number) => ({ id, position });
 const link = (from_id: string, to_id: string, relation = 'prerequisite') => ({ from_id, to_id, relation });
@@ -24,5 +24,24 @@ describe('concept map layout', () => {
     const nodes = Array.from({ length: 20 }, (_, i) => node(`n${i}`, i));
     expect(Math.max(...[...layoutGraph(nodes, []).values()].map((p) => p.row))).toBeLessThanOrEqual(6);
     expect(Math.max(...[...layoutGraph(nodes, [], 2).values()].map((p) => p.row))).toBe(1);
+  });
+});
+
+describe('folding a branch', () => {
+  const nodes = ['a', 'b', 'c', 'd', 'e'].map(node);
+  // a leads to b and c, b to d, and both c and d lead to e.
+  const links = [link('a', 'b'), link('a', 'c'), link('b', 'd'), link('c', 'e'), link('d', 'e'), link('a', 'e', 'contrasts')];
+  const left = (...folded: string[]) => [...inSight(nodes, links, new Set(folded))].join('');
+  it('hides what only that branch leads to', () => {
+    expect(left()).toBe('abcde');
+    expect(left('b')).toBe('abce');
+    expect(left('b', 'c')).toBe('abc');
+    expect(left('a')).toBe('a');
+  });
+  it('keeps a circle in sight rather than losing it', () => { expect(inSight([node('x', 0), node('y', 1)], [link('x', 'y'), link('y', 'x')], new Set())).toEqual(new Set(['x', 'y'])); });
+  it('counts what an idea leads to, not what it is compared with', () => { expect(leadsTo(links).get('a')).toEqual(['b', 'c']); });
+  it('opens a small map whole and a large one on its first steps', () => {
+    expect(foldedAtFirst(nodes, links).size).toBe(0);
+    expect([...foldedAtFirst(nodes, links, 3)].sort()).toEqual(['b', 'c', 'd']);
   });
 });

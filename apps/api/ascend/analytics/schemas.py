@@ -8,7 +8,7 @@ from pydantic import BaseModel, Field
 
 from ..assessment.schemas import ConceptBrief
 from ..memory.schemas import Retention
-from ..planner.schemas import BlockOut, MilestoneOut, WeekOut
+from ..planner.schemas import BlockOut, FocusOut, MilestoneOut, WeekOut
 
 Level = Literal["new", "weak", "growing", "mastered"]
 
@@ -78,6 +78,10 @@ class InsightsOut(BaseModel):
     confusions: list[ConfusionOut]
     errors: list[ErrorCount]
     days: list[DayPoint]
+    # Twelve weeks of study, for the calendar. Then where memory goes from here, and when answers come out right.
+    calendar: list[CalendarDay]
+    forgetting: list[ForgettingPoint]
+    hours: list[DayPart]
     retention: Retention | None
     exams: list[ExamPoint]
 
@@ -105,6 +109,49 @@ class RecommendationOut(BaseModel):
     evidence: dict[str, Any]
 
 
+class CalendarDay(BaseModel):
+    day: date
+    minutes: int
+
+
+class ForgettingPoint(BaseModel):
+    """The mean chance of remembering what was studied, if nothing is reviewed until then."""
+
+    in_days: int
+    recall: float
+
+
+class DayPart(BaseModel):
+    part: Literal["morning", "noon", "evening", "night"]
+    answers: int
+    correct: int
+
+
+class ReadinessTopic(BaseModel):
+    concept_id: uuid.UUID
+    title: str
+    # Its share of the subject: from past exams where there are enough of them, from its importance otherwise.
+    weight: float
+    mastery: float
+    seen: bool
+    risk: float
+
+
+class ReadinessOut(BaseModel):
+    """How ready a learner is for an exam in one subject: a range and its evidence, or how much is missing for one."""
+
+    subject: SubjectBrief
+    exam: MilestoneOut | None
+    estimate: EstimateOut | None
+    answers_needed: int
+    covered: float
+    basis: Literal["past_exams", "importance"]
+    topics: list[ReadinessTopic]
+    concepts: int
+    papers: int
+    last_ratio: float | None
+
+
 class DismissIn(BaseModel):
     key: str = Field(max_length=120)
 
@@ -126,17 +173,44 @@ class Overview(BaseModel):
     new: int
 
 
+class SubjectGrowth(BaseModel):
+    """One subject at a glance. `mastery` is over all of its concepts, so what was never asked counts as nothing yet."""
+
+    id: uuid.UUID
+    title: str
+    origin: Literal["user", "starter"]
+    concepts: int
+    seen: int
+    mastered: int
+    fading: int
+    mastery: float
+
+
+class Steps(BaseModel):
+    """The first path. Each step is ticked by having done it, not by having looked at it."""
+
+    subject: bool
+    lesson: bool
+    review: bool
+
+
 class HomeOut(BaseModel):
     today: date
     blocks: list[BlockOut]
     continue_lesson: ContinueOut | None
     due: int
+    # When nothing is due now: the moment of the next review, if one is waiting.
+    next_review_at: datetime | None
+    subjects: list[SubjectGrowth]
+    steps: Steps
     week: WeekOut
     next_exam: MilestoneOut | None
     plant: PlantOut | None
     overview: Overview
     recommendations: list[RecommendationOut]
     unread: int
+    # The clock that runs or rests now, whichever device it was started on.
+    focus: FocusOut | None = None
 
 
 InsightsOut.model_rebuild()

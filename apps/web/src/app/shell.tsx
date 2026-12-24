@@ -1,10 +1,15 @@
-import { BookOpen, CalendarDays, ChartNoAxesColumn, ClipboardCheck, Ellipsis, Landmark, LibraryBig, MessageCircleQuestionMark, RotateCcw, Settings, Sun, Users, WifiOff, type LucideIcon } from 'lucide-react';
+import { BookOpen, CalendarDays, ChartNoAxesColumn, ClipboardCheck, Ellipsis, Landmark, LibraryBig, MessageCircleQuestionMark, NotebookPen, RotateCcw, Settings, Sun, Users, WifiOff, type LucideIcon } from 'lucide-react';
 import { Suspense, useState } from 'react';
-import { NavLink, Outlet, ScrollRestoration, useLocation } from 'react-router';
+import { NavLink, Outlet, ScrollRestoration, useLocation, type Location } from 'react-router';
+import { useLook } from '@/ade/theme';
+import { PaletteHost, SearchButton } from '@/features/search/host';
 import { useI18n, type Key } from '@/i18n';
 import { cx } from '@/ui/cx';
+import { PageBox } from '@/ui/page-box';
 import { Dialog } from '@/ui/dialog';
 import { LoadingBlock } from '@/ui/feedback';
+import { Mark } from '@/ui/mark';
+import { Glide } from '@/ui/motion';
 import { useAccount } from './guard';
 import { useOnline } from './online';
 import { UpdatePrompt } from './update';
@@ -19,45 +24,73 @@ export const PLACES: Place[] = [
   { to: '/exams', key: 'nav.exams', icon: ClipboardCheck, needs: 'learn' },
   { to: '/plan', key: 'nav.plan', icon: CalendarDays, needs: 'learn' },
   { to: '/ask', key: 'nav.ask', icon: MessageCircleQuestionMark, needs: 'learn' },
+  { to: '/notes', key: 'nav.notes', icon: NotebookPen, needs: 'learn' },
   { to: '/insights', key: 'nav.insights', icon: ChartNoAxesColumn, needs: 'learn' },
   { to: '/classes', key: 'nav.teach', icon: Users, needs: 'learn' },
   { to: '/institute', key: 'nav.institute', icon: Landmark, needs: 'members.manage' },
 ];
+const SETTINGS: Place = { to: '/settings', key: 'nav.settings', icon: Settings };
 
 const usePlaces = () => {
   const { permissions } = useAccount();
   return PLACES.filter((p) => !p.needs || permissions.includes(p.needs));
 };
+const inside = (pathname: string, to: string) => (to === '/' ? pathname === '/' : pathname.startsWith(to));
 
-function Spine({ places }: { places: Place[] }) {
+/** One place in the navigation. The mark behind the open one glides to the next. */
+function PlaceLink({ place: p, group, className }: { place: Place; group: string; className?: string }) {
   const { t } = useI18n();
-  const item = ({ isActive }: { isActive: boolean }) =>
-    cx('tap flex items-center gap-3 rounded-control px-3.5 no-underline transition-colors duration-(--motion-quick)', isActive ? 'bg-nav-active font-semibold text-nav-active-text' : 'text-nav-text hover:bg-[color-mix(in_oklab,var(--nav-active-bg)_45%,transparent)]');
+  const { still } = useLook();
+  const { pathname } = useLocation();
+  const here = inside(pathname, p.to);
   return (
-    <nav aria-label={t('nav.main')} data-chrome className="sticky top-0 hidden h-dvh w-60 shrink-0 flex-col gap-1 overflow-y-auto border-e border-nav-line bg-nav px-4 py-7 lg:flex">
-      <NavLink to="/" className="mb-6 px-3.5 font-title text-heading text-nav-text no-underline" aria-label={`ASCEND، ${t('nav.today')}`}>ASCEND</NavLink>
-      {places.map((p) => <NavLink key={p.to} to={p.to} end={p.to === '/'} className={item}><p.icon size={20} strokeWidth={1.75} aria-hidden />{t(p.key)}</NavLink>)}
-      <NavLink to="/settings" className={({ isActive }) => cx(item({ isActive }), 'mt-auto')}><Settings size={20} strokeWidth={1.75} aria-hidden />{t('nav.settings')}</NavLink>
+    <NavLink to={p.to} end={p.to === '/'} viewTransition={!still}
+      className={cx('tap group relative isolate grid justify-items-center gap-1 rounded-control text-micro [@media(max-height:60rem)]:lg:min-h-0 [@media(max-height:60rem)]:lg:gap-0 no-underline transition-colors duration-(--motion-quick)', here ? 'font-semibold text-ink' : 'text-muted hover:text-ink', className)}>
+      <span className="relative isolate grid h-8 w-13 place-items-center rounded-full [@media(max-height:60rem)]:lg:h-7">
+        {here ? <Glide group={group} className="rounded-full bg-primary shadow-[var(--control-shadow)]" /> : <span aria-hidden className="absolute inset-0 -z-10 rounded-full bg-primary-soft opacity-0 transition-opacity duration-(--motion-quick) group-hover:opacity-100" />}
+        <p.icon size={20} strokeWidth={1.8} aria-hidden className={cx('transition-colors duration-(--motion-base)', here && 'text-on-primary')} />
+      </span>
+      {t(p.key)}
+    </NavLink>
+  );
+}
+
+/** Wide screens: a pane of glass that floats beside the page. */
+function Rail({ places }: { places: Place[] }) {
+  const { comma, t } = useI18n();
+  return (
+    <nav aria-label={t('nav.main')} data-chrome className="pane ink-room sticky top-4 z-30 my-4 ms-4 hidden h-[calc(100dvh-2rem)] w-24 shrink-0 flex-col items-stretch gap-1 overflow-y-auto rounded-panel px-1.5 py-4 [scrollbar-width:none] [view-transition-name:rail] lg:flex">
+      <NavLink to="/" className="mb-2 grid justify-items-center gap-0.5 no-underline" aria-label={`ASCEND${comma}${t('nav.today')}`}><Mark className="w-9" /><span className="font-title text-micro tracking-wide text-muted">ASCEND</span></NavLink>
+      <SearchButton className="mx-auto mb-1 h-10 w-13 rounded-full text-muted hover:bg-sunken hover:text-ink" />
+      {places.map((p) => <PlaceLink key={p.to} place={p} group="rail" className="py-1 [@media(max-height:60rem)]:py-0.5" />)}
+      <PlaceLink place={SETTINGS} group="rail" className="mt-auto py-1" />
     </nav>
   );
 }
 
-function TabBar({ places }: { places: Place[] }) {
+/** Phones: a glass bar above the thumb. What does not fit is one tap away. */
+function Dock({ places }: { places: Place[] }) {
   const { t } = useI18n();
   const { pathname } = useLocation();
   const [open, setOpen] = useState(false);
   const tabs = places.filter((p) => p.tab);
-  const rest = [...places.filter((p) => !p.tab), { to: '/settings', key: 'nav.settings', icon: Settings } as Place];
-  const style = (active: boolean) => cx('tap grid min-w-15 flex-1 justify-items-center gap-0.5 pt-2 pb-1 text-micro no-underline', active ? 'font-semibold text-primary-text' : 'text-muted');
+  const rest = [...places.filter((p) => !p.tab), SETTINGS];
+  const more = rest.some((p) => inside(pathname, p.to));
   return (
     <>
-      <nav aria-label={t('nav.main')} data-chrome className="safe-bottom fixed inset-x-0 bottom-0 z-30 flex border-t border-line bg-glass px-2 backdrop-blur-xl lg:hidden">
-        {tabs.map((p) => <NavLink key={p.to} to={p.to} end={p.to === '/'} className={({ isActive }) => style(isActive)}><p.icon size={22} strokeWidth={1.75} aria-hidden />{t(p.key)}</NavLink>)}
-        <button type="button" aria-haspopup="dialog" aria-expanded={open} onClick={() => setOpen(true)} className={style(rest.some((p) => pathname.startsWith(p.to)))}><Ellipsis size={22} strokeWidth={1.75} aria-hidden />{t('nav.more')}</button>
+      <nav aria-label={t('nav.main')} data-chrome className="pane ink-room fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-30 flex rounded-[1.75rem] px-1.5 pt-2 pb-1.5 [view-transition-name:dock] lg:hidden">
+        {tabs.map((p) => <PlaceLink key={p.to} place={p} group="dock" className="flex-1" />)}
+        <button type="button" aria-haspopup="dialog" aria-expanded={open} onClick={() => setOpen(true)} className={cx('tap relative isolate grid flex-1 justify-items-center gap-1 text-micro', more ? 'font-semibold text-ink' : 'text-muted')}>
+          <span className="relative isolate grid h-8 w-13 place-items-center rounded-full">{more ? <Glide group="dock" className="rounded-full bg-primary shadow-[var(--control-shadow)]" /> : null}<Ellipsis size={20} strokeWidth={1.8} aria-hidden className={cx(more && 'text-on-primary')} /></span>
+          {t('nav.more')}
+        </button>
       </nav>
       <Dialog open={open} onClose={() => setOpen(false)} title={t('nav.more')}>
-        <ul className="rule">
-          {rest.map((p) => <li key={p.to}><NavLink to={p.to} onClick={() => setOpen(false)} className="tap flex items-center gap-3 py-2 no-underline"><p.icon size={22} strokeWidth={1.75} aria-hidden className="text-icon" />{t(p.key)}</NavLink></li>)}
+        <span onClickCapture={() => setOpen(false)} role="presentation"><SearchButton wide /></span>
+        <ul className="grid grid-cols-3 gap-2">
+          {rest.map((p) => (
+            <li key={p.to}><NavLink to={p.to} onClick={() => setOpen(false)} className={({ isActive }) => cx('clay ink-room grid h-full justify-items-center gap-2 rounded-control px-2 py-4 text-center text-small no-underline', isActive && 'font-semibold')}><p.icon size={24} strokeWidth={1.7} aria-hidden className="text-icon-accent" />{t(p.key)}</NavLink></li>
+          ))}
         </ul>
       </Dialog>
     </>
@@ -70,11 +103,21 @@ export function OfflineBanner() {
   return online ? null : <p role="status" className="flex items-center justify-center gap-2 bg-warning-soft px-4 py-2 text-small text-warning-text"><WifiOff size={18} aria-hidden />{t('common.offline')}</p>;
 }
 
-/** A new section arrives with one short movement. The first page of a visit is simply there, and moving inside a section keeps it still. */
+/** What lies behind every page. It is one layer, painted once: nothing in it moves. */
+export const Backdrop = () => (
+  <div aria-hidden className="backdrop fixed inset-0 -z-10"><div className="leaf-shadow aspect-4/3 w-[min(70rem,130vw)]" /></div>
+);
+
+
+const canHandOver = typeof document !== 'undefined' && 'startViewTransition' in document;
+/** Browsers that can hand one page over to the next do so. In the others a new section arrives with one short movement. */
 function Page() {
   const { pathname, key } = useLocation();
-  return <div key={pathname.split('/')[1]} className={key === 'default' ? undefined : 'arrive'}><Suspense fallback={<LoadingBlock />}><Outlet /></Suspense></div>;
+  return <div key={pathname.split('/')[1]} className={key === 'default' || canHandOver ? undefined : 'arrive'}><Suspense fallback={<LoadingBlock />}><Outlet /></Suspense></div>;
 }
+
+/** Where a page was left. The first page of every visit has the same key, so it goes by its address, or it would begin where another one was. */
+const placeOf = ({ key, pathname }: Location) => (key === 'default' ? pathname : key);
 
 export function Shell() {
   const { t } = useI18n();
@@ -82,16 +125,18 @@ export function Shell() {
   return (
     <div className="flex min-h-dvh">
       <a href="#main" className="sr-only-focusable fixed start-3 top-3 z-50 rounded-control bg-overlay px-4 py-3 shadow-high">{t('app.skip')}</a>
-      <Spine places={places} />
+      <Backdrop />
+      <Rail places={places} />
       <div className="flex min-w-0 flex-1 flex-col">
         <OfflineBanner />
-        <main id="main" tabIndex={-1} className="mx-auto w-full max-w-6xl flex-1 px-5 pt-6 pb-28 outline-none sm:px-8 lg:px-12 lg:pt-10 lg:pb-16">
-          <Page />
+        <main id="main" tabIndex={-1} className="mx-auto w-full max-w-(--page-max) flex-1 px-(--pad) pt-3 pb-32 outline-none [--pad:0.75rem] sm:[--pad:var(--gutter)] lg:pt-4 lg:pb-10 lg:[--pad:1.25rem]">
+          <PageBox><Page /></PageBox>
         </main>
       </div>
-      <TabBar places={places} />
+      <Dock places={places} />
+      <PaletteHost />
       <UpdatePrompt />
-      <ScrollRestoration />
+      <ScrollRestoration getKey={placeOf} />
     </div>
   );
 }

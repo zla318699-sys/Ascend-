@@ -21,6 +21,7 @@ _NO_CACHE = {"index.html", "sw.js", "manifest.webmanifest"}
 _INLINE = re.compile(r"<script>(.*?)</script>", re.S)
 _TYPES = {
     ".webmanifest": "application/manifest+json", ".js": "text/javascript", ".mjs": "text/javascript", ".wasm": "application/wasm",
+    ".glb": "model/gltf-binary", ".avif": "image/avif",
 }  # fmt: skip
 # Best first.
 _COPIES = (("br", ".br"), ("gzip", ".gz"))
@@ -57,7 +58,9 @@ def mount(app: FastAPI, dist: Path) -> None:
             if path.startswith("assets/") or "." in path.rsplit("/", 1)[-1]:
                 raise HTTPException(404, "Not Found")
             target = page  # client-side route
-        hashed = target.is_relative_to(root / "assets")
+        # Pictures and models carry the mark of what they hold in their address.
+        marked = path.startswith(("objects/", "models/")) and "v" in request.query_params
+        hashed = target.is_relative_to(root / "assets") or marked
         # s-maxage is for a cache between here and the visitor, such as Vercel's.
         cache = (
             "public, max-age=31536000, s-maxage=31536000, immutable"

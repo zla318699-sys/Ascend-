@@ -2,7 +2,56 @@
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follow [Semantic Versioning](https://semver.org/).
 
-## [Unreleased] 0.1.0
+## 0.2.0, 2026-12-24
+
+The same app with another face and more to do in it. Nothing that worked was taken away. [Before and after](docs/evidence/v2/README.md), and [the directive, line by line](docs/reports/directive-v2.md).
+
+### What it looks like
+
+- Every page stands on a wall in daylight, with one real object on a table: 21 objects, modelled for ASCEND, in the colours of each room.
+- Nine styles over the six rooms: Botanical Luxury, and glass, spatial, liquid glass, bento, clay, maximal, brutal and realism. They are compared side by side in the Style Lab, and tried on the learner's own page before one is used ([decision 13](docs/adr/0013-nine-styles-over-six-rooms.md)).
+- Light follows the hour of the day, or stays, as the learner likes. A quiet mode takes the decoration away, and a light mode is for slow devices.
+- Home is a journey: what comes next, what is about to be forgotten, the exam, the week, and a first path for a new account with true zeros.
+
+### What moves
+
+- One language of movement: an object travels from its card to its page, a card turns over, a map unfolds, a room changes its light. Everything has a still equivalent, and nothing loops while nobody looks.
+- Live 3D on devices that carry it: the plant under its glass, a computer that comes apart, a processor in layers, a network, and a walk through the memory palace. The same object is a photograph everywhere else, with a sentence that says why ([decision 15](docs/adr/0015-one-photograph-then-a-live-scene.md)).
+
+### For learners
+
+- **The Learning Studio:** 22 simulations in seven fields that can be played, stepped, repeated and guessed first: switching and spanning tree, processors, taking a computer apart, Windows permissions and policies, SQL and relations, Visual Basic, and the design of reports. A lesson and the concept map open the one that shows their idea ([decision 16](docs/adr/0016-a-simulation-is-a-model-with-a-player.md)).
+- **Notes and technical reports** with headings, lists, tables and code, written with or without a connection. A report is checked for its parts and prints well. A sentence can become a review card or a question ([decision 14](docs/adr/0014-notes-live-on-the-device-first.md)).
+- **The notebook of mistakes:** what was answered wrongly, why, and practice that heals it.
+- **Search and commands** from every page (Ctrl+K, or the magnifier), also offline, that forgives Arabic spelling.
+- **Am I ready?** The course by weight, what is covered, and a range that says how many answers it stands on.
+- **Catching up:** what the week asked for and did not get is listed, and one press rebuilds the plan with it.
+- Today says whether the focus clock runs, and starts it. Files in the library show their first page before they are opened.
+- A clock that fills the screen, the week as glasses that fill, the review ladder with its real dates before it is changed, and a choice between seeing first and reading first.
+- The concept map folds and unfolds its branches, and points out the weak ones.
+
+### Speed
+
+- The greeting of a first visit is in the page itself: the largest paint is at 2.0 seconds on the slow phone of the report ([decision 17](docs/adr/0017-the-welcome-is-in-the-page.md)).
+- Nothing jumps while a page fills, on 38 pages and three sizes. A test holds it.
+- Pictures are AVIF, a quarter to a third of what they weighed.
+
+### Put right
+
+- English pages use an English comma. Ninety places had an Arabic one.
+- After a newer version was published, a page that this device had never opened fell, and fell again at every try. Trying again now takes the newer version, and a page that falls leaves the bars around it.
+- "Update now" works on the first visit as well.
+- A page opened by its address begins at its top. It began where the page before it was left.
+- The search window opens again the moment after it was closed.
+- Bringing a trial on Supabase to a new version has a command of its own, which touches no password. The guide told to repeat the first set-up, and on another computer that would have made new passwords and shut the running server out ([guide](docs/guides/cloud.ar.md#بعد-أي-تحديث)).
+
+### For who runs it
+
+- Database version 4: notes have a title, a structure and a revision. [How to go back](docs/guides/rollback.ar.md).
+- A component laboratory (Storybook) in `apps/storybook`, apart from the app.
+- Pull requests compare pictures of the nine styles and the six rooms, and run the pages on a tablet as well.
+
+## 0.1.0
 
 The first working version. Before it, the repository held a brief and no code.
 

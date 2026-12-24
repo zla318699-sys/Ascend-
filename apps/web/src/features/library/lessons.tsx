@@ -48,16 +48,17 @@ export function Lessons() {
   const [editing, setEditing] = useState<string | null>(null);
   if (lessons.isPending) return <LoadingBlock lines={4} />;
   if (lessons.isError) return <ErrorState error={lessons.error} onRetry={() => void lessons.refetch()} />;
-  if (lessons.data.length === 0) return <EmptyState title={t('library.lessonsNone')} hint={t('library.lessonsNoneHint')} />;
+  if (lessons.data.length === 0) return <EmptyState thing="book" title={t('library.lessonsNone')} hint={t('library.lessonsNoneHint')} />;
   const studied = lessons.data.some((l) => l.status === 'completed');
   return (
     <div className="grid gap-5">
       {subject.origin === 'starter' ? <Notice tone="info">{t('library.startersHint')}</Notice> : null}
-      <ul className="rule">
+      {/* The order of the path is the order of learning. */}
+      <ol className="lesson-path relative grid gap-(--gap)">
         {lessons.data.map((l) => (
-          <li key={l.id}><LessonRow lesson={l} level={2} />{manage ? <Button look="plain" className="-mt-4 mb-2 -ms-3 text-small font-normal" aria-label={`${t('library.editLesson')}: ${l.title}`} onClick={() => setEditing(l.id)}>{t('library.editLesson')}</Button> : null}</li>
+          <li key={l.id} data-state={l.status} className="tile ink-room px-5 @3xl/page:px-7"><LessonRow lesson={l} level={2} />{manage ? <Button look="plain" className="-mt-4 mb-2 -ms-3 text-small font-normal" aria-label={`${t('library.editLesson')}: ${l.title}`} onClick={() => setEditing(l.id)}>{t('library.editLesson')}</Button> : null}</li>
         ))}
-      </ul>
+      </ol>
       {studied ? <LinkButton look="quiet" className="w-fit" to={practiceLink(subject.id)}>{t('study.practice')}</LinkButton> : null}
       {editing ? <EditLesson lessonId={editing} onClose={() => setEditing(null)} /> : null}
     </div>

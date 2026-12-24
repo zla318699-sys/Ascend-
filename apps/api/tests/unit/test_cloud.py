@@ -48,6 +48,17 @@ def test_running_it_again_keeps_every_secret(tmp_path):
     assert second["ASCEND_PUBLIC_URL"] == "https://other.example"
 
 
+def test_an_update_brings_the_tables_and_nothing_that_could_lock_the_owner_out(tmp_path):
+    sql = cloud.update(tmp_path).read_text("utf-8")
+    assert [p.name for p in tmp_path.iterdir()] == ["update.sql"]
+    steps = [step.revision for step in cloud.steps()]
+    assert len(steps) >= 4 and all(f"$ascend_{step}$" in sql for step in steps)
+    assert "revoke all on all tables in schema public from anon" in sql
+    # A new password or key here would shut out the server that runs with the old one.
+    for other in ("{{", "login password", "role ascend_app", "x-ascend-key", "storage.", "cron.", "http_post"):
+        assert other not in sql, other
+
+
 def test_the_verifier_is_what_postgresql_expects():
     rounds, salt, stored, server = re.fullmatch(
         r"SCRAM-SHA-256\$(\d+):(.+)\$(.+):(.+)", cloud.verifier("olive")

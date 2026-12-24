@@ -10,6 +10,7 @@ import { checkFilled, checkNewPassword } from '@/features/auth/validate';
 import { Spaces } from '@/features/classes/join';
 import { useI18n } from '@/i18n';
 import { Button } from '@/ui/button';
+import { Confirm } from '@/ui/dialog';
 import { Chip, ErrorState, LoadingBlock, Notice, useToast } from '@/ui/feedback';
 import { PasswordField, TextField } from '@/ui/field';
 import { Group } from './group';
@@ -72,12 +73,22 @@ function Recovery() {
 }
 
 function Devices() {
-  const { t, relativeDay } = useI18n();
+  const { comma, t, relativeDay } = useI18n();
   const client = useQueryClient();
   const signOut = useSignOut();
   const devices = useQuery({ queryKey: ['devices'], queryFn: () => api.get<Schemas['DeviceOut'][]>('/auth/sessions') });
   const revoke = useMutation({ mutationFn: (id: string) => api.delete<void>(`/auth/sessions/${id}`), onSuccess: () => client.invalidateQueries({ queryKey: ['devices'] }) });
-  const name = (ua: string) => /\(([^)]+)\)/.exec(ua)?.[1]?.split(';').slice(0, 2).join('،') ?? ua.slice(0, 60);
+  const me = useAccount();
+  const [asking, setAsking] = useState(false);
+  const [unsent, setUnsent] = useState(0);
+  // Signing out clears this device. Notes that only this device has are sent first, or named before they go.
+  const leave = async () => {
+    setAsking(true);
+    const left = await import('@/features/notes/leave').then((m) => m.settle(me.user.id), () => 0);
+    setAsking(false);
+    if (left > 0) setUnsent(left); else signOut.mutate();
+  };
+  const name = (ua: string) => /\(([^)]+)\)/.exec(ua)?.[1]?.split(';').slice(0, 2).join(comma) ?? ua.slice(0, 60);
   return (
     <Group title={t('settings.devices')}>
       {devices.isPending ? <LoadingBlock lines={2} /> : devices.isError ? <ErrorState error={devices.error} /> : (
@@ -88,9 +99,10 @@ function Devices() {
           </li>
         ))}</ul>
       )}
-      <Button look="quiet" className="w-fit" busy={signOut.isPending} onClick={() => signOut.mutate()}>{t('auth.signOut')}</Button>
+      <Button look="quiet" className="w-fit" busy={signOut.isPending || asking} onClick={() => void leave()}>{t('auth.signOut')}</Button>
+      <Confirm open={unsent > 0} onClose={() => setUnsent(0)} onConfirm={() => signOut.mutate()} busy={signOut.isPending} title={t('settings.unsentTitle')} body={t('settings.unsentHint', { count: unsent })} action={t('settings.unsentGo')} />
     </Group>
   );
 }
 
-export const AccountPage = () => <div className="rule"><Profile /><Password /><Recovery /><Devices /></div>;
+export const AccountPage = () => <div className="bento items-start @4xl/page:grid-cols-2"><Profile /><Password /><Recovery /><Devices /></div>;

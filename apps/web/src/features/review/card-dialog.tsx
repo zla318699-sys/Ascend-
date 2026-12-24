@@ -10,14 +10,14 @@ import { ErrorState, useToast } from '@/ui/feedback';
 import { SelectField, TextArea, TextField } from '@/ui/field';
 
 /** A card the learner writes. It is due at once and then follows the same schedule. */
-export function CardDialog({ open, onClose, subjectId }: { open: boolean; onClose: () => void; subjectId?: string }) {
+export function CardDialog({ open, onClose, subjectId, text = '' }: { open: boolean; onClose: () => void; subjectId?: string; /** What was selected somewhere else, as a start for the back of the card. */ text?: string }) {
   const { t } = useI18n();
   const client = useQueryClient();
   const toast = useToast();
   const subjects = useSubjects();
   const [chosen, setChosen] = useState(subjectId ?? '');
   const [front, setFront] = useState('');
-  const [back, setBack] = useState('');
+  const [back, setBack] = useState(text.slice(0, 2000));
   const [hint, setHint] = useState('');
   const subject = subjectId ?? (chosen || subjects.data?.[0]?.id || '');
   const add = useMutation({

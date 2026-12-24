@@ -7,8 +7,11 @@ import type { Schemas } from '@/api/types';
 import { useAccount } from '@/app/guard';
 import { useI18n } from '@/i18n';
 import { Button } from '@/ui/button';
-import { Chip, EmptyState, ErrorState, LoadingBlock, Meter, useToast } from '@/ui/feedback';
-import { PageTitle, Section } from '@/ui/text';
+import { Chip, EmptyState, ErrorState, LoadingBlock, Meter, Skeleton, useToast } from '@/ui/feedback';
+import { PageHead } from '@/ui/stage';
+import { Section } from '@/ui/text';
+import { thingFor } from '@/ui/things';
+import { Tile } from '@/ui/tile';
 import { AssignDialog, SubmissionsDialog } from './assign';
 import { CodeDialog, newCode } from './code';
 import { DueText, WorkList } from './work';
@@ -18,8 +21,8 @@ type Work = Schemas['AssignmentOut'];
 
 function Students({ room, report }: { room: Room; report: Schemas['ClassReport'] | undefined }) {
   const { t, number, percent, minutes, relativeDay } = useI18n();
-  if (room.students.length === 0) return <EmptyState title={t('classes.noStudents')} hint={t('classes.noneHint')} />;
-  if (!report) return <LoadingBlock lines={4} />;
+  if (room.students.length === 0) return <EmptyState level={3} className="px-0" title={t('classes.noStudents')} hint={t('classes.noneHint')} />;
+  if (!report) return <div role="status" className="grid gap-3 py-2 lg:pt-11"><span className="sr-only">{t('common.loading')}</span>{room.students.map((s) => <Skeleton key={s.id} className="h-28 lg:h-12" />)}</div>;
   const rows = [...report.students].sort((a, b) => (a.mastery ?? 2) - (b.mastery ?? 2));
   const cell = 'py-3 pe-4 align-middle max-lg:py-0 max-lg:pe-0';
   const label = (text: string) => <span className="text-muted lg:sr-only">{text}: </span>;
@@ -43,7 +46,7 @@ function Students({ room, report }: { room: Room; report: Schemas['ClassReport']
 }
 
 function WorkTable({ room, onOpen }: { room: Room; onOpen: (w: Work) => void }) {
-  const { t, number } = useI18n();
+  const { comma, t, number } = useI18n();
   const client = useQueryClient();
   const refresh = () => client.invalidateQueries({ queryKey: keys.classes });
   const publish = useMutation({ mutationFn: (id: string) => api.post(`/assignments/${id}/publish`), onSuccess: refresh });
@@ -53,7 +56,7 @@ function WorkTable({ room, onOpen }: { room: Room; onOpen: (w: Work) => void }) 
     <ul className="rule">
       {room.assignments.map((w) => (
         <li key={w.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
-          <div className="min-w-0"><p className="flex flex-wrap items-center gap-2 font-semibold"><bdi>{w.title}</bdi>{w.status === 'draft' ? <Chip>{t('classes.draft')}</Chip> : null}</p><p className="text-small text-muted">{t(`classes.${w.kind}`)}، <DueText at={w.due_at} /></p></div>
+          <div className="min-w-0"><p className="flex flex-wrap items-center gap-2 font-semibold"><bdi>{w.title}</bdi>{w.status === 'draft' ? <Chip>{t('classes.draft')}</Chip> : null}</p><p className="text-small text-muted">{t(`classes.${w.kind}`)}{comma}<DueText at={w.due_at} /></p></div>
           {w.status === 'draft' ? <span className="flex"><Button look="plain" busy={publish.isPending && publish.variables === w.id} onClick={() => publish.mutate(w.id)}>{t('classes.publish')}</Button><Button look="plain" busy={remove.isPending && remove.variables === w.id} aria-label={`${t('common.delete')}: ${w.title}`} onClick={() => remove.mutate(w.id)}>{t('common.delete')}</Button></span>
             : <Button look="plain" aria-label={`${handed(w)}: ${w.title}`} onClick={() => onOpen(w)}>{handed(w)}</Button>}
         </li>
@@ -63,7 +66,7 @@ function WorkTable({ room, onOpen }: { room: Room; onOpen: (w: Work) => void }) 
 }
 
 function TeacherView({ room }: { room: Room }) {
-  const { t } = useI18n();
+  const { comma, t } = useI18n();
   const client = useQueryClient();
   const toast = useToast();
   const [assigning, setAssigning] = useState(false);
@@ -74,14 +77,14 @@ function TeacherView({ room }: { room: Room }) {
   const archive = useMutation({ mutationFn: () => api.patch(`/classes/${room.id}`, { archived: !room.archived_at }), onSuccess: () => client.invalidateQueries({ queryKey: keys.classes }) });
   const hardest = (report.data?.concepts ?? []).filter((c) => c.mastery < 0.8).slice(0, 5);
   return (
-    <div className="grid gap-9">
-      <PageTitle title={<bdi>{room.name}</bdi>} hint={<>{room.subject ? <><bdi>{room.subject}</bdi>، </> : null}{t('classes.students', { count: room.students.length })}</>} action={<div className="flex flex-wrap gap-2"><Button onClick={() => setAssigning(true)}>{t('classes.assign')}</Button><Button look="quiet" onClick={() => code.mutate()}>{t('classes.makeCode')}</Button><Button look="plain" busy={archive.isPending} onClick={() => archive.mutate()}>{t(room.archived_at ? 'classes.restore' : 'classes.archive')}</Button></div>} />
-      <div className="grid gap-x-12 gap-y-9 lg:grid-cols-[1fr_20rem]">
-        <div className="grid min-w-0 content-start gap-9">
-          <Section title={t('classes.report')} hint={t('classes.reportHint')}>{report.isError ? <ErrorState error={report.error} onRetry={() => void report.refetch()} /> : <Students room={room} report={report.data} />}</Section>
-          <Section title={t('classes.work')}>{room.assignments.length > 0 ? <WorkTable room={room} onOpen={setOpened} /> : <p className="text-muted">{t('classes.noWork')}</p>}</Section>
+    <div className="grid grid-cols-1 gap-(--gap)">
+      <PageHead thing={room.subject ? thingFor(room.subject) : 'bench'} word="Class" title={<bdi>{room.name}</bdi>} hint={<>{room.subject ? <><bdi>{room.subject}</bdi>{comma}</> : null}{t('classes.students', { count: room.students.length })}</>} action={<><Button onClick={() => setAssigning(true)}>{t('classes.assign')}</Button><Button look="quiet" onClick={() => code.mutate()}>{t('classes.makeCode')}</Button><Button look="plain" busy={archive.isPending} onClick={() => archive.mutate()}>{t(room.archived_at ? 'classes.restore' : 'classes.archive')}</Button></>} />
+      <div className="bento items-start @5xl/page:grid-cols-[minmax(0,1fr)_20rem]">
+        <div className="grid min-w-0 content-start gap-(--gap)">
+          <Tile className="p-5 @3xl/page:p-6"><Section title={t('classes.report')} hint={t('classes.reportHint')}>{report.isError ? <ErrorState error={report.error} onRetry={() => void report.refetch()} /> : <Students room={room} report={report.data} />}</Section></Tile>
+          <Tile className="p-5 @3xl/page:p-6"><Section title={t('classes.work')}>{room.assignments.length > 0 ? <WorkTable room={room} onOpen={setOpened} /> : <p className="text-muted">{t('classes.noWork')}</p>}</Section></Tile>
         </div>
-        <section className="grid content-start gap-4 rounded-tile border border-line bg-surface p-5 lg:self-start">
+        <section className="tile ink-room grid content-start gap-4 p-5 @3xl/page:p-6">
           <h2 className="text-heading">{t('classes.hardest')}</h2>
           {hardest.length > 0 ? <ul className="grid gap-3">{hardest.map((c) => <HardRow key={c.concept_id} row={c} />)}</ul> : <p className="text-small text-muted">{t('classes.hardestNone')}</p>}
         </section>
@@ -94,22 +97,22 @@ function TeacherView({ room }: { room: Room }) {
 }
 
 function HardRow({ row }: { row: Schemas['ConceptRow'] }) {
-  const { percent, t } = useI18n();
-  return <li className="grid gap-1.5"><div className="flex justify-between gap-3"><bdi>{row.title}</bdi><span className="shrink-0 text-small text-muted">{percent(row.mastery)}، {t('classes.students', { count: row.students })}</span></div><Meter value={row.mastery} label={`${row.title}: ${percent(row.mastery)}`} tone={row.mastery < 0.5 ? 'error' : 'accent'} /></li>;
+  const { comma, percent, t } = useI18n();
+  return <li className="grid gap-1.5"><div className="flex justify-between gap-3"><bdi>{row.title}</bdi><span className="shrink-0 text-small text-muted">{percent(row.mastery)}{comma}{t('classes.students', { count: row.students })}</span></div><Meter value={row.mastery} label={`${row.title}: ${percent(row.mastery)}`} tone={row.mastery < 0.5 ? 'error' : 'accent'} /></li>;
 }
 
 export function ClassPage() {
   const { classId = '' } = useParams();
-  const { t } = useI18n();
+  const { comma, t } = useI18n();
   const { permissions } = useAccount();
   const room = useQuery({ queryKey: [...keys.classes, classId], queryFn: () => api.get<Room>(`/classes/${classId}`) });
   if (room.isPending) return <LoadingBlock lines={5} />;
   if (room.isError) return <ErrorState error={room.error} onRetry={() => void room.refetch()} back="/classes" />;
   if (permissions.includes('classes.manage') && (room.data.mine || permissions.includes('members.manage'))) return <TeacherView room={room.data} />;
   return (
-    <div className="grid gap-7">
-      <PageTitle title={<bdi>{room.data.name}</bdi>} hint={<>{room.data.subject ? <><bdi>{room.data.subject}</bdi>، </> : null}{t('classes.teacher', { name: room.data.teacher })}</>} />
-      <Section title={t('classes.work')}>{room.data.assignments.length > 0 ? <WorkList items={room.data.assignments} /> : <p className="text-muted">{t('classes.noWork')}</p>}</Section>
+    <div className="grid grid-cols-1 gap-(--gap)">
+      <PageHead thing={room.data.subject ? thingFor(room.data.subject) : 'bench'} word="Class" title={<bdi>{room.data.name}</bdi>} hint={<>{room.data.subject ? <><bdi>{room.data.subject}</bdi>{comma}</> : null}{t('classes.teacher', { name: room.data.teacher })}</>} />
+      <Tile className="p-5 @3xl/page:p-6"><Section title={t('classes.work')}>{room.data.assignments.length > 0 ? <WorkList items={room.data.assignments} /> : <p className="text-muted">{t('classes.noWork')}</p>}</Section></Tile>
     </div>
   );
 }

@@ -2,9 +2,12 @@
  * What stays on the device, and for whom.
  *
  * One IndexedDB database holds the name and preferences, today's page, the due
- * reviews and the unsent answers of exactly one account. Signing out, or signing
- * in as someone else, deletes it.
+ * reviews and the unsent answers of exactly one account. What that person writes is
+ * kept beside it (src/store/shelf.ts). Signing out, or signing in as someone else,
+ * deletes both.
  */
+import { clearShelves } from '@/store/names';
+
 const DB = 'ascend-device';
 const STORE = 'kv';
 
@@ -38,5 +41,6 @@ export async function forgetDevice(userId: string | null): Promise<void> {
   const owner = await readDevice<string>('owner');
   if (owner === userId && userId !== null) return;
   await run('readwrite', (s) => s.clear()).catch(() => undefined);
+  await clearShelves(userId);
   if (userId) await writeDevice('owner', userId);
 }

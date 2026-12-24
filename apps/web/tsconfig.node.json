@@ -4,7 +4,7 @@
     "tsBuildInfoFile": "./node_modules/.cache/node.tsbuildinfo",
     "outDir": "./node_modules/.cache/node",
     "target": "ES2023",
-    "lib": ["ES2023", "DOM"],
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
     "module": "ESNext",
     "moduleResolution": "bundler",
     "strict": true,
@@ -12,5 +12,5 @@
     "emitDeclarationOnly": true,
     "types": ["node"]
   },
-  "include": ["vite.config.ts", "playwright.config.ts", "e2e"]
+  "include": ["vite.config.ts", "playwright.config.ts", "e2e", "src/features/auth/frame.ts", "src/i18n/ar.ts"]
 }

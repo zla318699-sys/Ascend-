@@ -2,16 +2,18 @@
 
 What is tested, how to run it, and what is not. All of it runs in CI on every push to a pull request.
 
-## Results on 2026-12-24
+## Results on 2026-12-24, version 2
 
 | Suite | Result | Command |
 |---|---|---|
-| API and engines, Pytest with PostgreSQL 17 | 535 passed, 10 skipped | `cd apps/api && uv run pytest` |
-| Web units, Vitest | 92 passed | `cd apps/web && npm test` |
-| Journeys on a phone (Pixel 7) and a desktop, Playwright | 70 passed on the phone, 63 on the desktop | `npm run e2e` |
-| The API as on Vercel, through Supabase's own pooler and file store | 268 passed, 6 skipped | `infra/supabase/lab/test.sh` |
-| The journeys as on Vercel, on two containers that are frozen between requests | 68 passed on the phone, 62 on the desktop, 1 skipped on each | `infra/supabase/lab/serve.sh` |
-| Design tokens, Node | 9 passed | `cd packages/ade && node --test` |
+| API and engines, Pytest with PostgreSQL 17 | 578 passed, 10 skipped | `cd apps/api && uv run pytest` |
+| Web units, simulations and engines in the browser, Vitest | 190 passed | `cd apps/web && npm test` |
+| Journeys and every page, on a phone (Pixel 7) and a desktop, Playwright | 115 passed on the phone, 110 on the desktop | `npm run e2e` |
+| Every page on a tablet (820 x 1180) | 54 passed | `npx playwright test --project=tablet` |
+| Component laboratory, Storybook | 25 stories in 219 looks, no error | `cd apps/storybook && npm run build && npm run check` |
+| The API as on Vercel, through Supabase's own pooler and file store, on GitHub | 303 passed, 6 skipped | `infra/supabase/lab/test.sh` |
+| Signing up, files, reviews and the installed app as on Vercel, on two containers that are frozen between requests, on GitHub | 18 passed, 1 skipped. All journeys were run that way for version 1: 68 on the phone, 62 on the desktop | `infra/supabase/lab/serve.sh` |
+| Design tokens, Node | 16 passed | `cd packages/ade && node --test` |
 | Types | no error | `uv run mypy ascend`, `npm run typecheck` |
 | Style | no finding | `uv run ruff check .`, `npm run lint` |
 
@@ -21,7 +23,26 @@ Nine of the skipped tests need the lab in the next section. The tenth asks the r
 cd apps/api && uv sync --extra semantic && ASCEND_TEST_SEMANTIC=1 uv run pytest tests/unit/test_semantic.py
 ```
 
-Environment: Ubuntu 24.04, 4 processors, 16 GB, Python 3.13, Node 22, PostgreSQL 17.12 with pgvector 1.0.0, Chromium 143. Every person in a test is made up.
+Environment: Ubuntu 24.04, 4 processors, 16 GB, Python 3.13, Node 22, PostgreSQL 17.12 with pgvector 1.0.0, Chrome 159 (153 on GitHub). Every person in a test is made up.
+
+Three of the phone's tests are skipped on purpose: pictures of the looks are compared on one size only.
+
+### New with version 2
+
+| Rule | Test |
+|---|---|
+| The welcome of a first visit does not move when the app takes over | `first.spec.ts` |
+| Nothing jumps while a page fills, however late and in whatever order the answers come | `steady.spec.ts`, 38 pages in three sizes |
+| Nine styles, and six rooms at night, look as they did | `looks.spec.ts`, against pictures in `e2e/looks` |
+| A look that is compared stays itself, whatever look the reader has | `looks.spec.ts` |
+| Words on raised controls can be read in every style, by day and by night | `access.spec.ts` |
+| No great word and no pattern runs through what is written | `access.spec.ts` |
+| A simulation says the truth at every step | a test for each model beside it, and `studio.spec.ts` in the browser |
+| A note is never lost: offline, on two devices, at signing out | `test_notes.py`, `sync.test.ts`, `notes.spec.ts` |
+| A mistake leaves the notebook after two right answers to two questions | `test_mistakes.py`, `search.spec.ts` |
+| An open or installed app takes a newer version and keeps everything, also from a page whose code is gone | `update.spec.ts`. The step from 0.1.0 to 0.2.0 was walked in two browsers, with both versions behind one address |
+| Going back to the version before keeps every word, and the owner's update file leads forward again | `test_way_back.py`, and on Supabase's own database in the lab |
+| No page brings more than 180 KB of script in gzip before its first word, nor Three.js without a scene | `npm run budget` |
 
 ## As on Supabase and Vercel
 

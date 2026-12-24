@@ -1,21 +1,36 @@
-import type { ReactNode } from 'react';
-import { OfflineBanner } from '@/app/shell';
+import { useState, type ReactNode } from 'react';
+import { Backdrop, OfflineBanner } from '@/app/shell';
 import { UpdatePrompt } from '@/app/update';
-import { Plant, type PlantConcept } from '@/plant/plant';
+import { cx } from '@/ui/cx';
+import { Mark } from '@/ui/mark';
+import { Lean } from '@/ui/motion';
+import { Thing } from '@/ui/thing';
+import type { ThingName } from '@/ui/things';
+import { FRAME } from './frame';
 
-/** An illustration, not data: nobody is signed in yet. */
-const SKETCH: PlantConcept[] = [1, 0.95, 0.9, 0.7, 0.88, 0.5, 1, 0.6, 0.35, 0.92, 0.75, 0.3].map((mastery, i) => ({ id: `s${i}`, title: '', mastery, risk: i === 3 ? 0.5 : 0 }));
+/** The table by the window that everything else in the app is seen in. The words are beside it, never on it. */
+export function Scenery({ thing, word, className }: { thing: ThingName; word: string; className?: string }) {
+  // Where the page itself already showed the wall, the light and the object, they stay. They do not come in twice.
+  const [shown, setShown] = useState(() => ('first' in document.documentElement.dataset ? thing : null));
+  if (shown !== null && shown !== thing) setShown(null);
+  return (
+    <section aria-hidden className={cx(FRAME.stage, className)}>
+      <div className={cx(FRAME.set, !shown && 'daylight')} />
+      <span className="word-in stage-word absolute end-[-0.03em] top-[3%] -z-1 text-[min(26cqi,10rem)]"><bdi dir="ltr">{word}</bdi></span>
+      <Lean className={FRAME.thing}><div key={thing} className={cx(!shown && 'set-down')}><Thing name={thing} first sizes="(min-width: 64rem) 30rem, 8.5rem" className="w-full" /></div></Lean>
+    </section>
+  );
+}
 
 export function AuthLayout({ title, hint, children }: { title: string; hint: string; children: ReactNode }) {
   return (
-    <div className="flex min-h-dvh flex-col">
+    <div className={FRAME.page}>
+      <Backdrop />
       <OfflineBanner />
-      <main className="mx-auto grid w-full max-w-6xl flex-1 content-start gap-7 px-5 py-6 lg:grid-cols-2 lg:content-center lg:gap-16 lg:px-10">
-        <div aria-hidden className="flex max-h-[34dvh] items-end justify-center overflow-hidden rounded-panel bg-linear-160 from-feature to-feature-deep pt-6 lg:order-2 lg:max-h-none lg:self-stretch lg:pt-16">
-          <div className="arch w-52 self-end bg-window lg:w-80"><Plant concepts={SKETCH} label="" unfurl className="block h-auto w-full" /></div>
-        </div>
-        <div className="mx-auto grid w-full max-w-md content-center gap-6">
-          <header className="grid gap-1"><h1 className="text-title">{title}</h1><p className="text-muted">{hint}</p></header>
+      <main className={FRAME.main}>
+        <Scenery thing="seed" word="ASCEND" className={FRAME.scene} />
+        <div className={FRAME.card}>
+          <header className={FRAME.head}><Mark className={FRAME.mark} /><h1 className={FRAME.title}>{title}</h1><p className={FRAME.hint}>{hint}</p></header>
           {children}
         </div>
       </main>

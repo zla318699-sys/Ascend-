@@ -4,7 +4,7 @@ import { useI18n } from '@/i18n';
 import { cx } from './cx';
 
 const control =
-  'w-full rounded-control border border-field-line bg-field px-3.5 py-2.5 text-body text-ink placeholder:text-subtle min-h-12 aria-invalid:border-error aria-invalid:border-2 disabled:opacity-60';
+  'field w-full rounded-control px-4 py-2.5 text-body text-ink placeholder:text-subtle min-h-12 aria-invalid:border-error aria-invalid:border-2 disabled:opacity-60';
 
 interface Shell { label: string; hint?: ReactNode; error?: string | null; optional?: boolean }
 
@@ -79,7 +79,7 @@ export function SelectField({ label, hint, error, optional, className, children,
 export function InlineSelect({ label, className, children, ...rest }: { label: string } & SelectHTMLAttributes<HTMLSelectElement>) {
   return (
     <span className="relative inline-block">
-      <select {...rest} aria-label={label} className={cx('min-h-11 appearance-none rounded-control border border-field-line bg-field ps-3 pe-9 text-small disabled:opacity-60', className)}>{children}</select>
+      <select {...rest} aria-label={label} className={cx('field min-h-11 appearance-none rounded-control ps-3 pe-9 text-small disabled:opacity-60', className)}>{children}</select>
       <ChevronDown size={16} aria-hidden className="pointer-events-none absolute end-2.5 top-1/2 -translate-y-1/2 text-icon-muted" />
     </span>
   );

@@ -1,17 +1,18 @@
 from __future__ import annotations
 
 import uuid
+from datetime import datetime
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Path, Response
+from fastapi import APIRouter, Depends, Header, Path, Response
 from sqlalchemy import select
 
 from ..core.deps import Author, Db, Learner, Reader
 from ..core.errors import not_found
 from ..core.ratelimit import rate_limit
 from ..library.router import subject_or_404
+from . import catalogue, notes, service, starters
 from . import schemas as s
-from . import service, starters
 from .models import Note, Segment
 
 router = APIRouter(tags=["learning"])
@@ -94,7 +95,12 @@ def leave_session(session_id: uuid.UUID, me: Learner, db: Db) -> None:
 def list_notes(
     me: Learner, db: Db, lesson_id: uuid.UUID | None = None, subject_id: uuid.UUID | None = None
 ) -> list[s.NoteOut]:
-    query = select(Note).where(Note.user_id == me.user_id).order_by(Note.updated_at.desc()).limit(200)
+    query = (
+        select(Note)
+        .where(Note.user_id == me.user_id, Note.deleted_at.is_(None))
+        .order_by(Note.updated_at.desc())
+        .limit(200)
+    )
     if lesson_id:
         query = query.where(Note.lesson_id == lesson_id)
     if subject_id:
@@ -120,24 +126,47 @@ def create_note(data: s.NoteIn, me: Learner, db: Db) -> s.NoteOut:
     return s.NoteOut.model_validate(note)
 
 
-def _own_note(db: Db, me: Learner, note_id: uuid.UUID) -> Note:
-    note = db.scalar(select(Note).where(Note.id == note_id, Note.user_id == me.user_id))
-    if note is None:
-        raise not_found("note")
-    return note
+@router.get("/notes/changes")
+def read_note_changes(me: Learner, db: Db, since: datetime | None = None) -> s.NoteChanges:
+    """Everything written or deleted since a moment, for a device that keeps its own copy."""
+    return notes.changes(db, me, since)
+
+
+@router.get("/notes/{note_id}")
+def read_note(note_id: uuid.UUID, me: Learner, db: Db) -> s.NoteDetail:
+    return s.NoteDetail.model_validate(notes.own(db, me, note_id))
+
+
+@router.put("/notes/{note_id}")
+def write_note(note_id: uuid.UUID, data: s.NoteWrite, me: Learner, db: Db) -> s.NoteDetail:
+    """Keeps a note under the id its device gave it. 409 when another device changed it first; nothing is overwritten."""
+    return notes.write(db, me, note_id, data)
 
 
 @router.patch("/notes/{note_id}")
 def update_note(note_id: uuid.UUID, data: s.NotePatch, me: Learner, db: Db) -> s.NoteOut:
-    note = _own_note(db, me, note_id)
-    note.body = data.body
+    note = notes.own(db, me, note_id)
+    note.body, note.doc, note.rev = data.body, None, note.rev + 1
     db.flush()
     return s.NoteOut.model_validate(note)
 
 
 @router.delete("/notes/{note_id}", status_code=204)
 def delete_note(note_id: uuid.UUID, me: Learner, db: Db) -> None:
-    db.delete(_own_note(db, me, note_id))
+    notes.remove(notes.own(db, me, note_id))
+
+
+@router.get("/catalogue", response_model=s.CatalogueOut, responses={304: {"description": "Nothing has changed"}})
+def read_catalogue(
+    me: Reader, db: Db, response: Response, if_none_match: Annotated[str | None, Header(max_length=1000)] = None
+) -> Response | s.CatalogueOut:
+    """The names of everything that can be opened, for search on the device. Send the last `ETag` to hear only of news."""
+    items = catalogue.catalogue(db)
+    headers = {"ETag": catalogue.stamp(items), "Cache-Control": "private, no-cache"}
+    if if_none_match and headers["ETag"] in if_none_match:
+        return Response(status_code=304, headers=headers)
+    response.headers.update(headers)
+    return s.CatalogueOut(items=items)
 
 
 @router.get("/starters")

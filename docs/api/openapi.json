@@ -971,6 +971,25 @@
     "title": "Body_upload_document",
     "type": "object"
    },
+   "CalendarDay": {
+    "properties": {
+     "day": {
+      "format": "date",
+      "title": "Day",
+      "type": "string"
+     },
+     "minutes": {
+      "title": "Minutes",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "day",
+     "minutes"
+    ],
+    "title": "CalendarDay",
+    "type": "object"
+   },
    "CardIn": {
     "properties": {
      "back": {
@@ -1144,6 +1163,101 @@
      }
     },
     "title": "CardPatch",
+    "type": "object"
+   },
+   "CatalogueItem": {
+    "description": "One thing that can be opened, by its names.",
+    "properties": {
+     "id": {
+      "format": "uuid",
+      "title": "Id",
+      "type": "string"
+     },
+     "kind": {
+      "enum": [
+       "subject",
+       "lesson",
+       "concept",
+       "document"
+      ],
+      "title": "Kind",
+      "type": "string"
+     },
+     "lesson_id": {
+      "anyOf": [
+       {
+        "format": "uuid",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Lesson Id"
+     },
+     "subject_id": {
+      "format": "uuid",
+      "title": "Subject Id",
+      "type": "string"
+     },
+     "text": {
+      "default": "",
+      "title": "Text",
+      "type": "string"
+     },
+     "title": {
+      "title": "Title",
+      "type": "string"
+     },
+     "words": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Words",
+      "type": "array"
+     }
+    },
+    "required": [
+     "kind",
+     "id",
+     "subject_id",
+     "title"
+    ],
+    "title": "CatalogueItem",
+    "type": "object"
+   },
+   "CatalogueOut": {
+    "properties": {
+     "items": {
+      "items": {
+       "$ref": "#/components/schemas/CatalogueItem"
+      },
+      "title": "Items",
+      "type": "array"
+     }
+    },
+    "required": [
+     "items"
+    ],
+    "title": "CatalogueOut",
+    "type": "object"
+   },
+   "CauseCount": {
+    "properties": {
+     "count": {
+      "title": "Count",
+      "type": "integer"
+     },
+     "kind": {
+      "title": "Kind",
+      "type": "string"
+     }
+    },
+    "required": [
+     "kind",
+     "count"
+    ],
+    "title": "CauseCount",
     "type": "object"
    },
    "CauseOut": {
@@ -2000,6 +2114,35 @@
     "title": "DayOut",
     "type": "object"
    },
+   "DayPart": {
+    "properties": {
+     "answers": {
+      "title": "Answers",
+      "type": "integer"
+     },
+     "correct": {
+      "title": "Correct",
+      "type": "integer"
+     },
+     "part": {
+      "enum": [
+       "morning",
+       "noon",
+       "evening",
+       "night"
+      ],
+      "title": "Part",
+      "type": "string"
+     }
+    },
+    "required": [
+     "part",
+     "answers",
+     "correct"
+    ],
+    "title": "DayPart",
+    "type": "object"
+   },
    "DayPoint": {
     "properties": {
      "answers": {
@@ -2095,6 +2238,10 @@
       "title": "Filename",
       "type": "string"
      },
+     "has_cover": {
+      "title": "Has Cover",
+      "type": "boolean"
+     },
      "id": {
       "format": "uuid",
       "title": "Id",
@@ -2171,6 +2318,7 @@
      "pages_done",
      "source",
      "details",
+     "has_cover",
      "created_at"
     ],
     "title": "DocumentOut",
@@ -3167,6 +3315,25 @@
     "title": "FocusOut",
     "type": "object"
    },
+   "ForgettingPoint": {
+    "description": "The mean chance of remembering what was studied, if nothing is reviewed until then.",
+    "properties": {
+     "in_days": {
+      "title": "In Days",
+      "type": "integer"
+     },
+     "recall": {
+      "title": "Recall",
+      "type": "number"
+     }
+    },
+    "required": [
+     "in_days",
+     "recall"
+    ],
+    "title": "ForgettingPoint",
+    "type": "object"
+   },
    "GradeIn": {
     "properties": {
      "comment": {
@@ -3321,6 +3488,16 @@
       "title": "Due",
       "type": "integer"
      },
+     "focus": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/FocusOut"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
      "next_exam": {
       "anyOf": [
        {
@@ -3330,6 +3507,18 @@
         "type": "null"
        }
       ]
+     },
+     "next_review_at": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Next Review At"
      },
      "overview": {
       "$ref": "#/components/schemas/Overview"
@@ -3351,6 +3540,16 @@
       "title": "Recommendations",
       "type": "array"
      },
+     "steps": {
+      "$ref": "#/components/schemas/Steps"
+     },
+     "subjects": {
+      "items": {
+       "$ref": "#/components/schemas/SubjectGrowth"
+      },
+      "title": "Subjects",
+      "type": "array"
+     },
      "today": {
       "format": "date",
       "title": "Today",
@@ -3369,6 +3568,9 @@
      "blocks",
      "continue_lesson",
      "due",
+     "next_review_at",
+     "subjects",
+     "steps",
      "week",
      "next_exam",
      "plant",
@@ -3405,6 +3607,13 @@
      "answers_needed": {
       "title": "Answers Needed",
       "type": "integer"
+     },
+     "calendar": {
+      "items": {
+       "$ref": "#/components/schemas/CalendarDay"
+      },
+      "title": "Calendar",
+      "type": "array"
      },
      "confusions": {
       "items": {
@@ -3444,6 +3653,20 @@
       "title": "Exams",
       "type": "array"
      },
+     "forgetting": {
+      "items": {
+       "$ref": "#/components/schemas/ForgettingPoint"
+      },
+      "title": "Forgetting",
+      "type": "array"
+     },
+     "hours": {
+      "items": {
+       "$ref": "#/components/schemas/DayPart"
+      },
+      "title": "Hours",
+      "type": "array"
+     },
      "leaves": {
       "items": {
        "$ref": "#/components/schemas/LeafOut"
@@ -3473,6 +3696,9 @@
      "confusions",
      "errors",
      "days",
+     "calendar",
+     "forgetting",
+     "hours",
      "retention",
      "exams"
     ],
@@ -4284,6 +4510,134 @@
     "title": "MilestoneOut",
     "type": "object"
    },
+   "MistakeOut": {
+    "description": "One idea that went wrong, with the last question that showed it. Closed while an exam is running.",
+    "properties": {
+     "cause": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Cause"
+     },
+     "concept": {
+      "$ref": "#/components/schemas/ConceptBrief"
+     },
+     "confidence": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Confidence"
+     },
+     "feedback": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/FeedbackOut"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "last_at": {
+      "format": "date-time",
+      "title": "Last At",
+      "type": "string"
+     },
+     "question": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/QuestionOut"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "state": {
+      "enum": [
+       "open",
+       "healing",
+       "fixed"
+      ],
+      "title": "State",
+      "type": "string"
+     },
+     "subject": {
+      "$ref": "#/components/schemas/SubjectName"
+     },
+     "times": {
+      "title": "Times",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "concept",
+     "subject",
+     "state",
+     "times",
+     "last_at",
+     "cause",
+     "confidence",
+     "question",
+     "feedback"
+    ],
+    "title": "MistakeOut",
+    "type": "object"
+   },
+   "MistakesOut": {
+    "properties": {
+     "causes": {
+      "items": {
+       "$ref": "#/components/schemas/CauseCount"
+      },
+      "title": "Causes",
+      "type": "array"
+     },
+     "fixed": {
+      "title": "Fixed",
+      "type": "integer"
+     },
+     "healing": {
+      "title": "Healing",
+      "type": "integer"
+     },
+     "items": {
+      "items": {
+       "$ref": "#/components/schemas/MistakeOut"
+      },
+      "title": "Items",
+      "type": "array"
+     },
+     "locked": {
+      "title": "Locked",
+      "type": "boolean"
+     },
+     "open": {
+      "title": "Open",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "open",
+     "healing",
+     "fixed",
+     "causes",
+     "items",
+     "locked"
+    ],
+    "title": "MistakesOut",
+    "type": "object"
+   },
    "NextDays": {
     "description": "When the card returns for each answer, in days.",
     "properties": {
@@ -4311,6 +4665,197 @@
      "easy"
     ],
     "title": "NextDays",
+    "type": "object"
+   },
+   "NoteAbout": {
+    "description": "What a note was written beside, so it can lead back there.",
+    "properties": {
+     "id": {
+      "maxLength": 60,
+      "title": "Id",
+      "type": "string"
+     },
+     "kind": {
+      "enum": [
+       "sim",
+       "page",
+       "concept"
+      ],
+      "title": "Kind",
+      "type": "string"
+     },
+     "page": {
+      "anyOf": [
+       {
+        "maximum": 99999.0,
+        "minimum": 1.0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Page"
+     },
+     "step": {
+      "anyOf": [
+       {
+        "maximum": 999.0,
+        "minimum": 0.0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Step"
+     }
+    },
+    "required": [
+     "kind",
+     "id"
+    ],
+    "title": "NoteAbout",
+    "type": "object"
+   },
+   "NoteChanges": {
+    "description": "Ask again with `at` as `since`, and nothing is missed.",
+    "properties": {
+     "at": {
+      "format": "date-time",
+      "title": "At",
+      "type": "string"
+     },
+     "gone": {
+      "items": {
+       "format": "uuid",
+       "type": "string"
+      },
+      "title": "Gone",
+      "type": "array"
+     },
+     "notes": {
+      "items": {
+       "$ref": "#/components/schemas/NoteDetail"
+      },
+      "title": "Notes",
+      "type": "array"
+     }
+    },
+    "required": [
+     "at",
+     "notes",
+     "gone"
+    ],
+    "title": "NoteChanges",
+    "type": "object"
+   },
+   "NoteDetail": {
+    "description": "With the structure the editor works on. Empty for a note that was only typed.",
+    "properties": {
+     "about": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/NoteAbout"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "body": {
+      "title": "Body",
+      "type": "string"
+     },
+     "doc": {
+      "anyOf": [
+       {
+        "additionalProperties": true,
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Doc"
+     },
+     "id": {
+      "format": "uuid",
+      "title": "Id",
+      "type": "string"
+     },
+     "kind": {
+      "enum": [
+       "note",
+       "report"
+      ],
+      "title": "Kind",
+      "type": "string"
+     },
+     "lesson_id": {
+      "anyOf": [
+       {
+        "format": "uuid",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Lesson Id"
+     },
+     "rev": {
+      "title": "Rev",
+      "type": "integer"
+     },
+     "segment_id": {
+      "anyOf": [
+       {
+        "format": "uuid",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Segment Id"
+     },
+     "subject_id": {
+      "anyOf": [
+       {
+        "format": "uuid",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Subject Id"
+     },
+     "title": {
+      "title": "Title",
+      "type": "string"
+     },
+     "updated_at": {
+      "format": "date-time",
+      "title": "Updated At",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "kind",
+     "title",
+     "subject_id",
+     "lesson_id",
+     "segment_id",
+     "about",
+     "body",
+     "rev",
+     "updated_at",
+     "doc"
+    ],
+    "title": "NoteDetail",
     "type": "object"
    },
    "NoteIn": {
@@ -4365,6 +4910,16 @@
    },
    "NoteOut": {
     "properties": {
+     "about": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/NoteAbout"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
      "body": {
       "title": "Body",
       "type": "string"
@@ -4372,6 +4927,14 @@
      "id": {
       "format": "uuid",
       "title": "Id",
+      "type": "string"
+     },
+     "kind": {
+      "enum": [
+       "note",
+       "report"
+      ],
+      "title": "Kind",
       "type": "string"
      },
      "lesson_id": {
@@ -4385,6 +4948,10 @@
        }
       ],
       "title": "Lesson Id"
+     },
+     "rev": {
+      "title": "Rev",
+      "type": "integer"
      },
      "segment_id": {
       "anyOf": [
@@ -4410,6 +4977,10 @@
       ],
       "title": "Subject Id"
      },
+     "title": {
+      "title": "Title",
+      "type": "string"
+     },
      "updated_at": {
       "format": "date-time",
       "title": "Updated At",
@@ -4418,10 +4989,14 @@
     },
     "required": [
      "id",
+     "kind",
+     "title",
      "subject_id",
      "lesson_id",
      "segment_id",
+     "about",
      "body",
+     "rev",
      "updated_at"
     ],
     "title": "NoteOut",
@@ -4439,6 +5014,78 @@
      "body"
     ],
     "title": "NotePatch",
+    "type": "object"
+   },
+   "NoteWrite": {
+    "description": "A whole note. `base_rev` is the version it was written on: 0 for one that the server has not seen.",
+    "properties": {
+     "about": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/NoteAbout"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "base_rev": {
+      "maximum": 1000000000.0,
+      "minimum": 0.0,
+      "title": "Base Rev",
+      "type": "integer"
+     },
+     "doc": {
+      "additionalProperties": true,
+      "maxProperties": 3,
+      "title": "Doc",
+      "type": "object"
+     },
+     "kind": {
+      "default": "note",
+      "enum": [
+       "note",
+       "report"
+      ],
+      "title": "Kind",
+      "type": "string"
+     },
+     "lesson_id": {
+      "anyOf": [
+       {
+        "format": "uuid",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Lesson Id"
+     },
+     "subject_id": {
+      "anyOf": [
+       {
+        "format": "uuid",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Subject Id"
+     },
+     "title": {
+      "default": "",
+      "maxLength": 200,
+      "title": "Title",
+      "type": "string"
+     }
+    },
+    "required": [
+     "doc",
+     "base_rev"
+    ],
+    "title": "NoteWrite",
     "type": "object"
    },
    "NotificationOut": {
@@ -4908,6 +5555,13 @@
    },
    "PlanOut": {
     "properties": {
+     "behind": {
+      "items": {
+       "$ref": "#/components/schemas/BlockOut"
+      },
+      "title": "Behind",
+      "type": "array"
+     },
      "days": {
       "items": {
        "$ref": "#/components/schemas/DayOut"
@@ -4948,7 +5602,8 @@
      "unscheduled",
      "milestones",
      "week",
-     "is_default_hours"
+     "is_default_hours",
+     "behind"
     ],
     "title": "PlanOut",
     "type": "object"
@@ -5059,6 +5714,15 @@
       "title": "Concept Ids",
       "type": "array"
      },
+     "focus": {
+      "default": "mixed",
+      "enum": [
+       "mixed",
+       "mistakes"
+      ],
+      "title": "Focus",
+      "type": "string"
+     },
      "recent": {
       "items": {
        "format": "uuid",
@@ -5090,6 +5754,16 @@
      "left": {
       "title": "Left",
       "type": "integer"
+     },
+     "level": {
+      "default": "steady",
+      "enum": [
+       "easier",
+       "steady",
+       "harder"
+      ],
+      "title": "Level",
+      "type": "string"
      },
      "question": {
       "anyOf": [
@@ -5135,6 +5809,15 @@
       "minimum": 15.0,
       "title": "Block Minutes",
       "type": "integer"
+     },
+     "daylight": {
+      "default": "follow",
+      "enum": [
+       "follow",
+       "steady"
+      ],
+      "title": "Daylight",
+      "type": "string"
      },
      "digits": {
       "default": "arab",
@@ -5198,6 +5881,21 @@
       "title": "Personalise",
       "type": "boolean"
      },
+     "power": {
+      "default": "auto",
+      "enum": [
+       "auto",
+       "light",
+       "full"
+      ],
+      "title": "Power",
+      "type": "string"
+     },
+     "quiet": {
+      "default": false,
+      "title": "Quiet",
+      "type": "boolean"
+     },
      "reminders": {
       "$ref": "#/components/schemas/Reminders"
      },
@@ -5208,6 +5906,22 @@
        "flat"
       ],
       "title": "Scene",
+      "type": "string"
+     },
+     "style": {
+      "default": "botanical",
+      "enum": [
+       "botanical",
+       "glass",
+       "spatial",
+       "liquid",
+       "bento",
+       "clay",
+       "maximal",
+       "brutal",
+       "realism"
+      ],
+      "title": "Style",
       "type": "string"
      },
      "target_mastery": {
@@ -5234,6 +5948,11 @@
       "default": "Africa/Cairo",
       "title": "Timezone",
       "type": "string"
+     },
+     "visual_first": {
+      "default": false,
+      "title": "Visual First",
+      "type": "boolean"
      },
      "weekly_goal_minutes": {
       "default": 360,
@@ -5603,6 +6322,129 @@
      "next_due_at"
     ],
     "title": "QueueOut",
+    "type": "object"
+   },
+   "ReadinessOut": {
+    "description": "How ready a learner is for an exam in one subject: a range and its evidence, or how much is missing for one.",
+    "properties": {
+     "answers_needed": {
+      "title": "Answers Needed",
+      "type": "integer"
+     },
+     "basis": {
+      "enum": [
+       "past_exams",
+       "importance"
+      ],
+      "title": "Basis",
+      "type": "string"
+     },
+     "concepts": {
+      "title": "Concepts",
+      "type": "integer"
+     },
+     "covered": {
+      "title": "Covered",
+      "type": "number"
+     },
+     "estimate": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/EstimateOut"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "exam": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/MilestoneOut"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "last_ratio": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Last Ratio"
+     },
+     "papers": {
+      "title": "Papers",
+      "type": "integer"
+     },
+     "subject": {
+      "$ref": "#/components/schemas/SubjectBrief"
+     },
+     "topics": {
+      "items": {
+       "$ref": "#/components/schemas/ReadinessTopic"
+      },
+      "title": "Topics",
+      "type": "array"
+     }
+    },
+    "required": [
+     "subject",
+     "exam",
+     "estimate",
+     "answers_needed",
+     "covered",
+     "basis",
+     "topics",
+     "concepts",
+     "papers",
+     "last_ratio"
+    ],
+    "title": "ReadinessOut",
+    "type": "object"
+   },
+   "ReadinessTopic": {
+    "properties": {
+     "concept_id": {
+      "format": "uuid",
+      "title": "Concept Id",
+      "type": "string"
+     },
+     "mastery": {
+      "title": "Mastery",
+      "type": "number"
+     },
+     "risk": {
+      "title": "Risk",
+      "type": "number"
+     },
+     "seen": {
+      "title": "Seen",
+      "type": "boolean"
+     },
+     "title": {
+      "title": "Title",
+      "type": "string"
+     },
+     "weight": {
+      "title": "Weight",
+      "type": "number"
+     }
+    },
+    "required": [
+     "concept_id",
+     "title",
+     "weight",
+     "mastery",
+     "seen",
+     "risk"
+    ],
+    "title": "ReadinessTopic",
     "type": "object"
    },
    "RecommendationOut": {
@@ -6618,6 +7460,30 @@
     "title": "StatusIn",
     "type": "object"
    },
+   "Steps": {
+    "description": "The first path. Each step is ticked by having done it, not by having looked at it.",
+    "properties": {
+     "lesson": {
+      "title": "Lesson",
+      "type": "boolean"
+     },
+     "review": {
+      "title": "Review",
+      "type": "boolean"
+     },
+     "subject": {
+      "title": "Subject",
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "subject",
+     "lesson",
+     "review"
+    ],
+    "title": "Steps",
+    "type": "object"
+   },
    "StudentOut": {
     "properties": {
      "id": {
@@ -6765,6 +7631,60 @@
     "title": "SubjectBrief",
     "type": "object"
    },
+   "SubjectGrowth": {
+    "description": "One subject at a glance. `mastery` is over all of its concepts, so what was never asked counts as nothing yet.",
+    "properties": {
+     "concepts": {
+      "title": "Concepts",
+      "type": "integer"
+     },
+     "fading": {
+      "title": "Fading",
+      "type": "integer"
+     },
+     "id": {
+      "format": "uuid",
+      "title": "Id",
+      "type": "string"
+     },
+     "mastered": {
+      "title": "Mastered",
+      "type": "integer"
+     },
+     "mastery": {
+      "title": "Mastery",
+      "type": "number"
+     },
+     "origin": {
+      "enum": [
+       "user",
+       "starter"
+      ],
+      "title": "Origin",
+      "type": "string"
+     },
+     "seen": {
+      "title": "Seen",
+      "type": "integer"
+     },
+     "title": {
+      "title": "Title",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "title",
+     "origin",
+     "concepts",
+     "seen",
+     "mastered",
+     "fading",
+     "mastery"
+    ],
+    "title": "SubjectGrowth",
+    "type": "object"
+   },
    "SubjectIn": {
     "properties": {
      "description": {
@@ -6784,6 +7704,25 @@
      "title"
     ],
     "title": "SubjectIn",
+    "type": "object"
+   },
+   "SubjectName": {
+    "properties": {
+     "id": {
+      "format": "uuid",
+      "title": "Id",
+      "type": "string"
+     },
+     "title": {
+      "title": "Title",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "title"
+    ],
+    "title": "SubjectName",
     "type": "object"
    },
    "SubjectOut": {
@@ -7347,7 +8286,7 @@
  },
  "info": {
   "title": "ASCEND STUDY API",
-  "version": "0.1.0"
+  "version": "0.2.0"
  },
  "openapi": "3.1.0",
  "paths": {
@@ -8636,6 +9575,60 @@
     ]
    }
   },
+  "/api/v1/catalogue": {
+   "get": {
+    "description": "The names of everything that can be opened, for search on the device. Send the last `ETag` to hear only of news.",
+    "operationId": "read_catalogue",
+    "parameters": [
+     {
+      "in": "header",
+      "name": "if-none-match",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "maxLength": 1000,
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "If-None-Match"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/CatalogueOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "304": {
+      "description": "Nothing has changed"
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Client Error"
+     }
+    },
+    "summary": "Read Catalogue",
+    "tags": [
+     "learning"
+    ]
+   }
+  },
   "/api/v1/classes": {
    "get": {
     "operationId": "list_classes",
@@ -9240,6 +10233,45 @@
      }
     },
     "summary": "Read Document Info",
+    "tags": [
+     "library"
+    ]
+   }
+  },
+  "/api/v1/documents/{document_id}/cover": {
+   "get": {
+    "operationId": "read_document_cover",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "document_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Document Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "image/webp": {}
+      },
+      "description": "Successful Response"
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Client Error"
+     }
+    },
+    "summary": "Read Document Cover",
     "tags": [
      "library"
     ]
@@ -10895,6 +11927,78 @@
     ]
    }
   },
+  "/api/v1/mistakes": {
+   "get": {
+    "description": "What went wrong, by idea, with its cause. An idea is put right by two right answers to different questions.",
+    "operationId": "read_mistakes",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "subject_id",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "format": "uuid",
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Subject Id"
+      }
+     },
+     {
+      "in": "query",
+      "name": "state",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "enum": [
+          "open",
+          "healing",
+          "fixed"
+         ],
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "State"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MistakesOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Client Error"
+     }
+    },
+    "summary": "Read Mistakes",
+    "tags": [
+     "assessment"
+    ]
+   }
+  },
   "/api/v1/notes": {
    "get": {
     "operationId": "list_notes",
@@ -11005,6 +12109,57 @@
     ]
    }
   },
+  "/api/v1/notes/changes": {
+   "get": {
+    "description": "Everything written or deleted since a moment, for a device that keeps its own copy.",
+    "operationId": "read_note_changes",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "since",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "format": "date-time",
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Since"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/NoteChanges"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Client Error"
+     }
+    },
+    "summary": "Read Note Changes",
+    "tags": [
+     "learning"
+    ]
+   }
+  },
   "/api/v1/notes/{note_id}": {
    "delete": {
     "operationId": "delete_note",
@@ -11036,6 +12191,47 @@
      }
     },
     "summary": "Delete Note",
+    "tags": [
+     "learning"
+    ]
+   },
+   "get": {
+    "operationId": "read_note",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "note_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Note Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/NoteDetail"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Client Error"
+     }
+    },
+    "summary": "Read Note",
     "tags": [
      "learning"
     ]
@@ -11087,6 +12283,58 @@
      }
     },
     "summary": "Update Note",
+    "tags": [
+     "learning"
+    ]
+   },
+   "put": {
+    "description": "Keeps a note under the id its device gave it. 409 when another device changed it first; nothing is overwritten.",
+    "operationId": "write_note",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "note_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Note Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/NoteWrite"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/NoteDetail"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Client Error"
+     }
+    },
+    "summary": "Write Note",
     "tags": [
      "learning"
     ]
@@ -11608,6 +12856,42 @@
     "summary": "Set Question Status",
     "tags": [
      "assessment"
+    ]
+   }
+  },
+  "/api/v1/readiness": {
+   "get": {
+    "description": "How ready the learner is in each subject, as a range with its evidence. Without enough answers it says how many are missing.",
+    "operationId": "read_readiness",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/ReadinessOut"
+         },
+         "title": "Response Read Readiness",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Client Error"
+     }
+    },
+    "summary": "Read Readiness",
+    "tags": [
+     "insights"
     ]
    }
   },

@@ -98,13 +98,13 @@ jobs:
         run: npm run budget
 
   browser:
-    # Every journey on a phone and on a desktop, and every page against axe in twelve looks.
+    # Every journey on a phone and on a desktop, and every page on a tablet as well: axe in twelve looks, and nothing jumps.
     runs-on: ubuntu-latest
     timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
-        project: [phone, desktop]
+        project: [phone, desktop, tablet]
     services:
       db:
         image: pgvector/pgvector:pg17
@@ -145,6 +145,24 @@ jobs:
           name: failed-${{ matrix.project }}
           path: apps/web/test-results
           retention-days: 5
+
+  storybook:
+    # Every component by itself, on two sizes, in both languages, and in the nine styles by day and by night.
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            apps/web/package-lock.json
+            apps/storybook/package-lock.json
+      - run: npm ci --no-audit --no-fund && npx playwright install --with-deps chromium
+        working-directory: apps/web
+      - run: npm ci --no-audit --no-fund && npm run typecheck && npm run build && npm run check
+        working-directory: apps/storybook
 
   security:
     runs-on: ubuntu-latest

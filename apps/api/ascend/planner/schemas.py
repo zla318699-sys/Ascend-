@@ -121,6 +121,8 @@ class PlanOut(BaseModel):
     milestones: list[MilestoneOut]
     week: WeekOut
     is_default_hours: bool
+    # Planned, not done, and its time has passed. Making the plan again moves these forward.
+    behind: list[BlockOut]
 
 
 class FocusIn(BaseModel):

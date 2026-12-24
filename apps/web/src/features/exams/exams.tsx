@@ -1,17 +1,22 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Trash2 } from 'lucide-react';
+import { Timer, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
 import { api, ApiError } from '@/api/client';
 import { keys, useSubjects } from '@/api/queries';
 import type { Schemas } from '@/api/types';
+import { Ring } from '@/features/today/parts';
 import { useI18n } from '@/i18n';
+import { useWords, words } from '@/i18n/words';
 import { Button, IconButton, LinkButton } from '@/ui/button';
 import { OptionCards } from '@/ui/choice';
+import { cx } from '@/ui/cx';
 import { Dialog } from '@/ui/dialog';
 import { Chip, EmptyState, ErrorState, LoadingBlock, Notice, useToast } from '@/ui/feedback';
 import { SelectField, TextField } from '@/ui/field';
-import { PageTitle } from '@/ui/text';
+import { PageHead } from '@/ui/stage';
+import { Tile } from '@/ui/tile';
+import { ReadinessCentre, useReadiness } from './readiness';
 
 type Exam = Schemas['ExamOut'];
 type Focus = Exam['focus'];
@@ -46,45 +51,55 @@ function CreateExam({ open, onClose, subject }: { open: boolean; onClose: () => 
   );
 }
 
+const own = words({ papers: 'امتحاناتك', running: 'لسه شغّال والوقت بيعد', fresh: 'مستني تبدأه' }, { papers: 'Your exams', running: 'Still running, and so is the clock', fresh: 'Ready when you are' });
+
 export function Exams() {
-  const { t, minutes, percent, relativeDay } = useI18n();
+  const { comma, t, minutes, percent, relativeDay } = useI18n();
+  const say = useWords(own);
   const client = useQueryClient();
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const subjects = useSubjects();
-  const [creating, setCreating] = useState(params.has('subject'));
+  // A suggestion that says "try an exam" opens the form. A subject alone only shows how ready its learner is.
+  const [creating, setCreating] = useState<string | null>(params.has('new') ? params.get('subject') ?? '' : null);
   const [starting, setStarting] = useState<Exam | null>(null);
+  // The papers stand below the readiness, so they come with it and are not pushed down by it.
+  const above = useReadiness().isPending;
   const exams = useQuery({ queryKey: keys.exams, queryFn: () => api.get<Exam[]>('/exams') });
   const begin = useMutation({ mutationFn: (id: string) => api.post<Schemas['ExamAttemptOut']>(`/exams/${id}/attempts`), onSuccess: (paper) => { client.setQueryData(['paper', paper.id], paper); void navigate(`/exams/attempt/${paper.id}`); } });
   const remove = useMutation({ mutationFn: (id: string) => api.delete<void>(`/exams/${id}`), onSuccess: () => client.invalidateQueries({ queryKey: keys.exams }) });
   const subject = (id: string) => subjects.data?.find((s) => s.id === id)?.title ?? '';
   const name = (e: Exam) => e.title || t('exam.untitled', { subject: subject(e.subject_id) });
   return (
-    <div className="grid gap-7">
-      <PageTitle title={t('exam.title')} hint={t('exam.hint')} action={<Button onClick={() => setCreating(true)}>{t('exam.create')}</Button>} />
-      {exams.isPending ? <LoadingBlock lines={3} /> : exams.isError ? <ErrorState error={exams.error} onRetry={() => void exams.refetch()} /> : exams.data.length === 0 ? <EmptyState title={t('exam.none')} hint={t('exam.noneHint')} /> : (
-        <ul className="rule">
+    <div className="grid grid-cols-1 gap-(--gap)">
+      <PageHead thing="hourglass" word="Exam" title={t('exam.title')} hint={t('exam.hint')} action={<Button onClick={() => setCreating('')}>{t('exam.create')}</Button>} />
+      {subjects.data?.length === 0 ? null : <ReadinessCentre first={params.get('subject')} onDate={(id) => void navigate(`/plan?add=exam&subject=${id}`)} onTry={setCreating} />}
+      {above ? null : exams.isPending ? <LoadingBlock lines={3} /> : exams.isError ? <ErrorState error={exams.error} onRetry={() => void exams.refetch()} /> : exams.data.length === 0 ? <Tile className="p-2"><EmptyState title={t('exam.none')} hint={t('exam.noneHint')} /></Tile> : (
+        <section className="grid gap-3"><h2 className="px-1 text-heading">{say('papers')}</h2>
+        <ul className="bento @3xl/page:grid-cols-2">
           {exams.data.map((e) => (
-            <li key={e.id} className="grid gap-3 py-5 sm:grid-cols-[1fr_auto] sm:items-center">
-              <div className="grid min-w-0 gap-1">
-                <h2 className="flex flex-wrap items-center gap-2 font-title text-lead"><bdi>{name(e)}</bdi>{e.mine ? null : <Chip tone="info">{t('exam.shared')}</Chip>}{e.ratio === null ? null : <Chip tone={e.ratio! >= 0.8 ? 'success' : e.ratio! >= 0.5 ? 'due' : 'error'}>{percent(e.ratio!)}</Chip>}</h2>
-                <p className="text-small text-muted"><bdi>{subject(e.subject_id)}</bdi>، {t('exam.questions', { count: e.questions })}، {minutes(e.minutes)}، {relativeDay(e.created_at)}</p>
+            <li key={e.id} className="tile ink-room grid grid-cols-[auto_1fr] items-center gap-x-4 gap-y-3 p-4 @3xl/page:p-5">
+              {e.ratio === null ? <span aria-hidden className={cx('well grid size-14 place-items-center rounded-full', e.status === 'running' && 'text-icon-accent')}><Timer size={22} /></span> : <Ring size={56} value={e.ratio!} label={percent(e.ratio!)}>{percent(e.ratio!)}</Ring>}
+              <div className="grid min-w-0 gap-0.5">
+                <h3 className="flex flex-wrap items-center gap-2 font-title text-lead"><bdi>{name(e)}</bdi>{e.mine ? null : <Chip tone="info">{t('exam.shared')}</Chip>}</h3>
+                <p className="text-small text-muted"><bdi>{subject(e.subject_id)}</bdi>{comma}{t('exam.questions', { count: e.questions })}{comma}{minutes(e.minutes)}{comma}{relativeDay(e.created_at)}</p>
+                {e.status === 'running' ? <p className="text-small font-semibold">{say('running')}</p> : e.ratio === null ? <p className="text-small">{say('fresh')}</p> : null}
               </div>
-              <div className="flex items-center gap-1">
+              <div className="col-span-2 flex items-center gap-1.5">
                 {e.status === 'running' ? <Button busy={begin.isPending} onClick={() => begin.mutate(e.id)}>{t('exam.resume')}</Button> : <>
                   {e.attempt_id ? <LinkButton look="quiet" to={`/exams/attempt/${e.attempt_id}`}>{t('exam.result')}</LinkButton> : null}
                   <Button look={e.attempt_id ? 'plain' : 'quiet'} onClick={() => setStarting(e)}>{t(e.attempt_id ? 'exam.again' : 'exam.begin')}</Button>
                 </>}
-                {e.mine && e.status !== 'running' ? <IconButton label={`${t('exam.delete')}: ${name(e)}`} disabled={remove.isPending} onClick={() => remove.mutate(e.id)}><Trash2 size={18} aria-hidden /></IconButton> : null}
+                {e.mine && e.status !== 'running' ? <IconButton label={`${t('exam.delete')}: ${name(e)}`} className="ms-auto" disabled={remove.isPending} onClick={() => remove.mutate(e.id)}><Trash2 size={18} aria-hidden /></IconButton> : null}
               </div>
             </li>
           ))}
-        </ul>
+        </ul></section>
       )}
-      <CreateExam key={params.get('subject') ?? ''} open={creating} onClose={() => setCreating(false)} subject={params.get('subject')} />
+      <CreateExam key={creating ?? 'closed'} open={creating !== null} onClose={() => setCreating(null)} subject={creating} />
       <Dialog open={starting !== null} onClose={() => setStarting(null)} title={t('exam.before')} footer={<Button busy={begin.isPending} onClick={() => begin.mutate(starting!.id)}>{t('exam.begin')}</Button>}>
         {begin.isError ? <ErrorState error={begin.error} /> : null}
-        {starting ? <p><strong><bdi>{name(starting)}</bdi></strong>، {t('exam.questions', { count: starting.questions })}، {minutes(starting.minutes)}.</p> : null}
+        {starting ? <p><strong><bdi>{name(starting)}</bdi></strong>{comma}{t('exam.questions', { count: starting.questions })}{comma}{minutes(starting.minutes)}.</p> : null}
         <p className="text-muted">{t('exam.beforeHint')}</p>
       </Dialog>
     </div>

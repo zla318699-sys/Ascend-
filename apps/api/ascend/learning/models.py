@@ -69,11 +69,25 @@ class Note(Identified, Owned, Timestamped, Base):
     """Private to the learner. Teachers and administrators cannot read notes."""
 
     __tablename__ = "notes"
-    __table_args__ = {"info": PRIVATE}  # noqa: RUF012
+    __table_args__ = (
+        one_of("kind", "note", "report"),
+        Index("ix_notes_user_updated", "user_id", "updated_at"),
+        {"info": PRIVATE},
+    )
+    kind: Mapped[str] = mapped_column(String(8), default="note", server_default="note")
+    title: Mapped[str] = mapped_column(String(200), default="", server_default="")
     subject_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("subjects.id", ondelete="CASCADE"), index=True)
     lesson_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("lessons.id", ondelete="CASCADE"), index=True)
     segment_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("segments.id", ondelete="SET NULL"))
+    # The words alone. With a structure in `doc`, they are read from it.
     body: Mapped[str] = mapped_column(Text, default="")
+    doc: Mapped[dict[str, Any] | None]
+    # What the note was written beside: a step of a simulation, a page of a file.
+    about: Mapped[dict[str, Any] | None]
+    # Goes up with every change, so a device that wrote on an older one is told instead of overwriting.
+    rev: Mapped[int] = mapped_column(default=1, server_default="1")
+    # Only the id outlives a deleted note, so that other devices hear of it.
+    deleted_at: Mapped[datetime | None]
 
 
 __all__ = ["Lesson", "Note", "Segment", "StudySession", "utcnow"]

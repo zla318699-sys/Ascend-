@@ -15,6 +15,8 @@ test('a PDF becomes searchable, cites its page and opens there', async ({ browse
   await page.getByRole('button', { name: 'ارفع ملف' }).click();
   await page.locator('input[type=file]').setInputFiles(fixture('guide.pdf'));
   await expect(page.getByText('جاهز', { exact: true })).toBeVisible({ timeout: 25_000 });
+  // Its first page lies beside the name, drawn by the server when the file was read.
+  await expect.poll(() => page.locator('main img[src$="/cover"]').evaluate((i: HTMLImageElement) => i.naturalHeight)).toBeGreaterThan(200);
 
   // The same file again is recognised, not stored twice.
   await page.getByRole('button', { name: 'ارفع ملف' }).click();

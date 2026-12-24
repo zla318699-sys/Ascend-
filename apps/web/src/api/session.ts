@@ -7,7 +7,7 @@ import { forgetDevice, readDevice, writeDevice } from './offline';
 import { patiently } from './patient';
 import type { Me, Preferences } from './types';
 
-/** Tells boot.js that someone is signed in, so it may ask for their day early. Says nothing about who. */
+/** Tells boot.js that someone is signed in: it asks for their day early, and keeps the welcome for a visitor. Says nothing about who. */
 const here = (yes: boolean) => { try { if (yes) localStorage.setItem('ascend.here', '1'); else localStorage.removeItem('ascend.here'); } catch { /* storage blocked: only a little slower */ } };
 
 /**
@@ -29,10 +29,11 @@ async function askWhoIsHere(): Promise<Me | null> {
   try {
     const me = await api.get<Me>('/auth/me');
     setCsrf(me.csrf_token);
+    here(true);
     await forgetDevice(me.user.id);
     return me;
   } catch (error) {
-    if (error instanceof ApiError && error.status === 401) return null;
+    if (error instanceof ApiError && error.status === 401) { here(false); return null; }
     throw error;
   }
 }
@@ -49,7 +50,7 @@ export const meQuery = queryOptions({
 
 export const useMe = () => useQuery(meQuery);
 
-const LOOK = ['theme', 'mode', 'motion', 'scene', 'locale', 'digits'] as const;
+const LOOK = ['theme', 'style', 'mode', 'motion', 'scene', 'power', 'daylight', 'quiet', 'locale', 'digits'] as const;
 /** The part of the preferences that this device paints with. */
 export const lookOf = (preferences: Partial<Preferences>): Partial<Look> => Object.fromEntries(LOOK.flatMap((key) => (preferences[key] === undefined ? [] : [[key, preferences[key]]])));
 

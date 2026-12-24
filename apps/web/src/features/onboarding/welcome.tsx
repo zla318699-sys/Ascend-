@@ -1,24 +1,33 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
+import { useLook } from '@/ade/theme';
 import { useAccount } from '@/app/guard';
+import { Backdrop } from '@/app/shell';
+import { PageBox } from '@/ui/page-box';
 import { api } from '@/api/client';
 import { keepNewest } from '@/api/newest';
 import { meQuery, usePreferences } from '@/api/session';
 import type { Me, Schemas } from '@/api/types';
+import { Scenery } from '@/features/auth/layout';
 import { RoomPicker } from '@/features/settings/rooms';
 import { useI18n } from '@/i18n';
 import { Button } from '@/ui/button';
 import { cx } from '@/ui/cx';
 import { ErrorState, LoadingBlock } from '@/ui/feedback';
 import { TextField } from '@/ui/field';
+import { Thing } from '@/ui/thing';
+import { thingFor } from '@/ui/things';
 
+const THINGS_OF = ['swatches', 'sundial', 'cabinet'] as const;
+const WORDS_OF = ['Room', 'Time', 'Begin'];
 const GOALS = [180, 300, 360, 480, 600, 900];
 
 export function Welcome() {
   const { t, minutes } = useI18n();
   const me = useAccount();
   const { change } = usePreferences();
+  const { theme } = useLook();
   const client = useQueryClient();
   const navigate = useNavigate();
   const [step, setStep] = useState(1);
@@ -45,8 +54,12 @@ export function Welcome() {
   const titles = [t('onboarding.roomTitle'), t('onboarding.timeTitle'), t('onboarding.subjectTitle')];
   const hints = [t('onboarding.roomHint'), t('onboarding.timeHint'), t('onboarding.subjectHint')];
   return (
-    <main className="mx-auto grid min-h-dvh w-full max-w-2xl content-start gap-6 px-5 pt-8 pb-10 sm:content-center">
-      <div aria-hidden className="flex gap-1.5">{[1, 2, 3].map((i) => <span key={i} className={cx('h-1 flex-1 rounded-full transition-colors duration-(--motion-calm)', i <= step ? 'bg-primary' : 'bg-line-strong')} />)}</div>
+    <div className="relative">
+    <Backdrop />
+    <main className="mx-auto grid min-h-dvh w-full max-w-7xl content-start px-3 pt-3 pb-10 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:content-center lg:gap-8 lg:px-8">
+      <Scenery thing={THINGS_OF[step - 1]!} word={WORDS_OF[step - 1]!} className="h-48 lg:order-2 lg:h-auto lg:min-h-[min(42rem,86dvh)]" />
+      <PageBox className="tile ink-room z-1 -mt-7 grid content-center gap-6 self-center p-5 sm:p-8 lg:mt-0">
+      <div aria-hidden className="flex items-center gap-2">{[1, 2, 3].map((i) => <span key={i} className={cx('leaf-bud border-2 transition-all duration-(--time-settle) ease-settle', i <= step ? 'size-5 border-primary bg-primary' : 'size-4 border-line-strong')} />)}</div>
       {/* Each step arrives as a whole; the bar above it only fills. */}
       <div key={step} className={cx('grid gap-6', step > 1 && 'arrive')}>
       <header className="grid gap-1">
@@ -54,7 +67,7 @@ export function Welcome() {
         <h1 ref={heading} tabIndex={-1} className="text-title outline-none">{titles[step - 1]}</h1>
         <p className="measure text-muted">{hints[step - 1]}</p>
       </header>
-      {step === 1 ? <RoomPicker onChoose={(theme) => change({ theme })} /> : null}
+      {step === 1 ? <RoomPicker value={theme} onChoose={(id) => change({ theme: id })} /> : null}
       {step === 2 ? (
         <fieldset className="grid gap-2">
           <legend className="mb-2 text-small font-semibold">{t('onboarding.goal')}</legend>
@@ -62,7 +75,7 @@ export function Welcome() {
             {GOALS.map((g) => (
               <label key={g} className="relative">
                 <input type="radio" name="goal" checked={goal === g} onChange={() => setGoal(g)} className="peer absolute inset-0 opacity-0" />
-                <span className="tap grid place-items-center rounded-control border border-line-strong bg-surface py-3 peer-checked:border-primary peer-checked:bg-primary-soft peer-checked:font-semibold peer-focus-visible:outline-3 peer-focus-visible:outline-focus">{minutes(g)}</span>
+                <span className="tap answer clay grid place-items-center rounded-control py-3.5 peer-checked:answer-chosen peer-checked:bg-primary-soft peer-checked:font-semibold peer-focus-visible:outline-3 peer-focus-visible:outline-focus peer-focus-visible:outline-offset-2">{minutes(g)}</span>
               </label>
             ))}
           </div>
@@ -78,7 +91,7 @@ export function Welcome() {
                 {starters.data.map((s) => (
                   <label key={s.slug} className="relative">
                     <input type="checkbox" checked={picked.includes(s.slug)} onChange={(e) => setPicked((list) => (e.target.checked ? [...list, s.slug] : list.filter((x) => x !== s.slug)))} className="peer absolute inset-0 opacity-0" />
-                    <span className="tap grid place-items-center rounded-control border border-line-strong bg-surface px-4 peer-checked:border-primary peer-checked:bg-primary-soft peer-checked:font-semibold peer-focus-visible:outline-3 peer-focus-visible:outline-focus" dir="auto">{s.title}</span>
+                    <span className="tap answer clay flex items-center gap-2 rounded-control py-1.5 ps-2 pe-4 peer-checked:answer-chosen peer-checked:bg-primary-soft peer-checked:font-semibold peer-focus-visible:outline-3 peer-focus-visible:outline-focus peer-focus-visible:outline-offset-2"><Thing name={thingFor(s.title)} sizes="3rem" className="w-11" /><bdi>{s.title}</bdi></span>
                   </label>
                 ))}
               </div>
@@ -94,6 +107,8 @@ export function Welcome() {
         {step > 1 ? <Button look="quiet" onClick={() => setStep(step - 1)}>{t('common.back')}</Button> : null}
         {step === 3 ? <Button look="plain" onClick={() => finish.mutate(false)}>{t('onboarding.skip')}</Button> : null}
       </div>
+      </PageBox>
     </main>
+    </div>
   );
 }

@@ -37,7 +37,7 @@ export function MinutesChart({ days, title }: { days: Schemas['DayPoint'][]; tit
 }
 
 export function AccuracyChart({ weeks, title }: { weeks: Week[]; title: string }) {
-  const { t, dir, date, percent } = useI18n();
+  const { comma, t, dir, date, percent } = useI18n();
   const rtl = dir === 'rtl';
   return (
     <div dir="ltr">
@@ -47,9 +47,27 @@ export function AccuracyChart({ weeks, title }: { weeks: Week[]; title: string }
         <YAxis orientation={rtl ? 'right' : 'left'} tickLine={false} axisLine={false} tick={tick} width={48} domain={[0, 1]} ticks={[0, 0.5, 1]} tickFormatter={(v: number) => percent(v)} />
         <Tooltip isAnimationActive={false} cursor={{ stroke: 'var(--chart-axis)' }} content={({ active, payload }) => {
           const w = payload?.[0]?.payload as Week | undefined;
-          return w && w.ratio !== null ? <Tip active={active} value={percent(w.ratio)} label={`${date(noon(w.from), { day: 'numeric', month: 'short' })} – ${date(noon(w.to), { day: 'numeric', month: 'short' })}، ${t('insights.answersCount', { count: w.answers })}`} /> : null;
+          return w && w.ratio !== null ? <Tip active={active} value={percent(w.ratio)} label={`${date(noon(w.from), { day: 'numeric', month: 'short' })} – ${date(noon(w.to), { day: 'numeric', month: 'short' })}${comma}${t('insights.answersCount', { count: w.answers })}`} /> : null;
         }} />
         <Line dataKey="ratio" stroke="var(--chart-1)" strokeWidth={2} isAnimationActive={false} dot={{ r: 4, fill: 'var(--chart-1)', stroke: 'var(--surface)', strokeWidth: 2 }} activeDot={{ r: 6, fill: 'var(--chart-1)', stroke: 'var(--surface)', strokeWidth: 2 }} />
+      </LineChart>
+    </div>
+  );
+}
+
+/** Where memory goes from today if nothing is reviewed. It is the curve that sets the review dates, so it is an estimate. */
+export function ForgettingChart({ points, title }: { points: Schemas['ForgettingPoint'][]; title: string }) {
+  const { t, dir, percent, relativeDay } = useI18n();
+  const rtl = dir === 'rtl';
+  const when = (days: number) => (days === 0 ? t('home.examToday') : relativeDay(new Date(Date.now() + days * 86_400_000)));
+  return (
+    <div dir="ltr">
+      <LineChart responsive style={size} data={points} title={title} margin={{ top: 12, right: rtl ? 4 : 28, left: rtl ? 28 : 4, bottom: 0 }}>
+        <CartesianGrid vertical={false} stroke="var(--chart-grid)" />
+        <XAxis dataKey="in_days" type="number" domain={[0, 'dataMax']} ticks={[0, 7, 14]} reversed={rtl} tickLine={false} axisLine={{ stroke: 'var(--border-strong)' }} tick={tick} tickFormatter={(d: number) => when(d)} />
+        <YAxis orientation={rtl ? 'right' : 'left'} tickLine={false} axisLine={false} tick={tick} width={48} domain={[0, 1]} ticks={[0, 0.5, 1]} tickFormatter={(v: number) => percent(v)} />
+        <Tooltip isAnimationActive={false} cursor={{ stroke: 'var(--chart-axis)' }} content={({ active, payload }) => { const p = payload?.[0]?.payload as Schemas['ForgettingPoint'] | undefined; return p ? <Tip active={active} value={percent(p.recall)} label={when(p.in_days)} /> : null; }} />
+        <Line dataKey="recall" stroke="var(--chart-1)" strokeWidth={2} isAnimationActive={false} dot={false} activeDot={{ r: 6, fill: 'var(--chart-1)', stroke: 'var(--surface)', strokeWidth: 2 }} />
       </LineChart>
     </div>
   );

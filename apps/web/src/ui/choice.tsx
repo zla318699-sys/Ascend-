@@ -1,6 +1,7 @@
 import { useId, type ReactNode } from 'react';
 import { NavLink } from 'react-router';
 import { cx } from './cx';
+import { Glide } from './motion';
 
 export interface Choice<T extends string> { value: T; label: ReactNode; hint?: ReactNode }
 
@@ -10,11 +11,12 @@ export function Segmented<T extends string>({ label, value, options, onChange, h
   return (
     <fieldset className="grid gap-2">
       <legend className={cx('mb-1 text-small font-semibold', hideLabel && 'sr-only')}>{label}</legend>
-      <div className="flex rounded-control bg-sunken p-1 gap-1">
+      <div className="well flex gap-1 p-1">
         {options.map((o) => (
-          <label key={o.value} className="relative flex-1 min-w-0">
+          <label key={o.value} className="relative isolate min-w-0 flex-1">
             <input type="radio" name={name} value={o.value} checked={o.value === value} onChange={() => onChange(o.value)} className="peer absolute inset-0 opacity-0" />
-            <span className="tap grid place-items-center rounded-[calc(var(--shape-control)-3px)] px-2 py-1.5 text-center text-small text-muted transition-colors duration-(--motion-quick) peer-checked:bg-raised peer-checked:font-semibold peer-checked:text-ink peer-checked:shadow-soft peer-focus-visible:outline-3 peer-focus-visible:outline-focus peer-focus-visible:outline-offset-2">{o.label}</span>
+            {o.value === value ? <Glide group={name} className="clay rounded-[calc(var(--r-control)-3px)]" /> : null}
+            <span className="tap grid place-items-center rounded-[calc(var(--r-control)-3px)] px-2 py-1.5 text-center text-small text-muted transition-colors duration-(--motion-quick) peer-checked:font-semibold peer-checked:text-ink peer-focus-visible:outline-3 peer-focus-visible:outline-focus peer-focus-visible:outline-offset-2">{o.label}</span>
           </label>
         ))}
       </div>
@@ -31,7 +33,7 @@ export function OptionCards<T extends string>({ label, value, options, onChange 
         {options.map((o) => (
           <label key={o.value} className="relative block">
             <input type="radio" name={name} value={o.value} checked={o.value === value} onChange={() => onChange(o.value)} className="peer absolute inset-0 opacity-0" />
-            <span className="grid h-full rounded-control border border-line-strong bg-surface px-4 py-3 peer-checked:border-primary peer-checked:bg-primary-soft peer-checked:shadow-[inset_0_0_0_1px_var(--primary)] peer-focus-visible:outline-3 peer-focus-visible:outline-focus peer-focus-visible:outline-offset-2">
+            <span className="answer clay grid h-full rounded-control px-4 py-3 peer-checked:answer-chosen peer-checked:bg-primary-soft peer-focus-visible:outline-3 peer-focus-visible:outline-focus peer-focus-visible:outline-offset-2">
               <span className="font-semibold">{o.label}</span>
               {o.hint ? <span className="text-small text-muted">{o.hint}</span> : null}
             </span>
@@ -61,12 +63,13 @@ export function Switch({ label, hint, checked, onChange, disabled }: { label: st
 }
 
 export function Tabs({ label, items }: { label: string; items: { to: string; label: ReactNode; end?: boolean }[] }) {
+  const group = useId();
   return (
-    <nav aria-label={label} className="-mx-1 flex gap-1 overflow-x-auto px-1">
+    <nav aria-label={label} className="pane ink-room flex w-fit max-w-full gap-1 overflow-x-auto rounded-full p-1 [scrollbar-width:none]">
       {items.map((i) => (
         <NavLink key={i.to} to={i.to} end={i.end ?? false} replace preventScrollReset
-          className={({ isActive }) => cx('tap grid shrink-0 place-items-center border-b-2 px-2 text-small no-underline sm:px-3 sm:text-body transition-colors duration-(--motion-quick)', isActive ? 'border-primary font-semibold text-primary-text' : 'border-transparent text-muted hover:text-ink')}>
-          {i.label}
+          className={({ isActive }) => cx('tap relative isolate grid shrink-0 place-items-center rounded-full px-4 text-small no-underline transition-colors duration-(--motion-quick) sm:px-5 sm:text-body', isActive ? 'font-semibold text-on-primary' : 'text-muted hover:text-ink')}>
+          {({ isActive }) => <>{isActive ? <Glide group={group} className="rounded-full bg-primary shadow-[var(--control-shadow)]" /> : null}{i.label}</>}
         </NavLink>
       ))}
     </nav>

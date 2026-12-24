@@ -4,6 +4,7 @@ import { usePreferences } from '@/api/session';
 import type { Preferences } from '@/api/types';
 import { useAccount } from '@/app/guard';
 import { useI18n } from '@/i18n';
+import { useWords, words } from '@/i18n/words';
 import { Button } from '@/ui/button';
 import { OptionCards, Switch } from '@/ui/choice';
 import { ErrorState, useToast } from '@/ui/feedback';
@@ -15,22 +16,46 @@ const GOALS = [60, 120, 180, 240, 300, 360, 480, 600, 720, 900, 1200, 1500, 1800
 const zones = (): string[] => (typeof Intl.supportedValuesOf === 'function' ? Intl.supportedValuesOf('timeZone') : []);
 const withOwn = (list: number[], own: number) => (list.includes(own) ? list : [...list, own].sort((a, b) => a - b));
 
+const own = words({
+  today: 'لو راجعت مفهوم النهارده وافتكرته كل مرة، هيرجعلك في الأيام دي:', unsaved: 'لسه ما اتحفظش',
+  picture: 'الصورة قبل الكلام', pictureHint: 'الرسم أو المحاكاة يظهروا الأول، والشرح المكتوب بعدهم.',
+}, {
+  today: 'If you review an idea today and recall it every time, it comes back on these days:', unsaved: 'Not saved yet',
+  picture: 'Picture before words', pictureHint: 'The drawing or simulation comes first and the written explanation after it.',
+});
+
 function Ladder({ value, onSave }: { value: number[]; onSave: (days: number[]) => void }) {
-  const { t, number } = useI18n();
-  const show = (days: number[]) => days.map((d) => number(d)).join('، ');
+  const { comma, t, number, date } = useI18n();
+  const show = (days: number[]) => days.map((d) => number(d)).join(comma);
+  const say = useWords(own);
   const [text, setText] = useState(show(value));
   const [wrong, setWrong] = useState(false);
-  const save = (days: number[] | null) => { setWrong(!days); if (days) { setText(show(days)); onSave(days); } };
+  const typed = parseLadder(text);
+  const changed = typed ? typed.join() !== value.join() : text !== show(value);
+  const [now] = useState(() => Date.now());
+  const day = (d: number) => new Date(now + d * 86_400_000);
   return (
-    <form className="grid gap-2" onSubmit={(e) => { e.preventDefault(); save(parseLadder(text)); }}>
-      <TextField label={t('prefs.ladder')} hint={t('prefs.ladderHint')} error={wrong ? t('prefs.ladderBad') : null} value={text} onChange={(e) => setText(e.target.value)} />
-      <div className="flex gap-2"><Button type="submit" look="quiet">{t('common.save')}</Button><Button look="plain" onClick={() => save(DEFAULT_LADDER)}>{t('prefs.ladderReset')}</Button></div>
+    <form className="grid gap-3" onSubmit={(e) => { e.preventDefault(); setWrong(!typed); if (typed) { setText(show(typed)); onSave(typed); } }}>
+      <TextField label={t('prefs.ladder')} hint={t('prefs.ladderHint')} error={wrong && !typed ? t('prefs.ladderBad') : null} value={text} onChange={(e) => setText(e.target.value)} />
+      {typed ? (
+        <figure className="grid gap-2">
+          <figcaption className="text-small text-muted">{say('today')}</figcaption>
+          {/* Steps of a real staircase: each review stands as far along as the days that it waits. */}
+          <ol className="flex items-end gap-1.5">{typed.map((d, i) => <li key={d} className="grid min-w-0 flex-1 gap-1 text-center"><span aria-hidden className="grow-in block origin-bottom rounded-t-[0.6rem] bg-primary-soft" style={{ height: `${0.6 + (i + 1) * (3.4 / typed.length)}rem` }} /><strong className="text-small tabular-nums">{number(d)}</strong><time dateTime={day(d).toISOString().slice(0, 10)} className="truncate text-micro text-muted">{date(day(d), { day: 'numeric', month: 'short' })}</time></li>)}</ol>
+        </figure>
+      ) : null}
+      <div className="flex flex-wrap items-center gap-2">
+        <Button type="submit" look={changed ? 'primary' : 'quiet'} disabled={!changed}>{t('common.save')}</Button>
+        <Button look="plain" disabled={typed?.join() === DEFAULT_LADDER.join()} onClick={() => { setText(show(DEFAULT_LADDER)); setWrong(false); }}>{t('prefs.ladderReset')}</Button>
+        <span role="status" className="text-small text-muted">{changed ? say('unsaved') : null}</span>
+      </div>
     </form>
   );
 }
 
 export function StudySettings() {
   const { t, minutes, percent } = useI18n();
+  const say = useWords(own);
   const toast = useToast();
   const client = useQueryClient();
   const p = useAccount().user.preferences;
@@ -38,7 +63,7 @@ export function StudySettings() {
   const set = (patch: Partial<Preferences>) => { change(patch); void client.invalidateQueries({ queryKey: ['home'] }); void client.invalidateQueries({ queryKey: ['plan'] }); };
   const r = p.reminders!;
   return (
-    <div className="rule">
+    <>
       <Group title={t('prefs.study')}>
         {save.isError ? <ErrorState error={save.error} /> : null}
         <div className="grid gap-5 sm:grid-cols-2">
@@ -48,7 +73,8 @@ export function StudySettings() {
           <SelectField label={t('prefs.timezone')} hint={t('prefs.timezoneHint')} value={p.timezone} onChange={(e) => set({ timezone: e.target.value })}>{[...new Set([p.timezone!, ...zones()])].map((z) => <option key={z} value={z}>{z.replaceAll('_', ' ')}</option>)}</SelectField>
         </div>
         <OptionCards label={t('prefs.explain')} value={p.explain!} onChange={(explain) => set({ explain })} options={[{ value: 'simple', label: t('prefs.explainSimple') }, { value: 'detailed', label: t('prefs.explainDetailed') }, { value: 'example_first', label: t('prefs.explainExample') }]} />
-        <Ladder value={p.ladder!} onSave={(ladder) => { set({ ladder }); toast(t('prefs.saved')); }} />
+        <Switch label={say('picture')} hint={say('pictureHint')} checked={p.visual_first!} onChange={(visual_first) => set({ visual_first })} />
+        <Ladder key={p.ladder!.join()} value={p.ladder!} onSave={(ladder) => { set({ ladder }); toast(t('prefs.saved')); }} />
         <Switch label={t('prefs.personalise')} hint={t('prefs.personaliseHint')} checked={p.personalise!} onChange={(personalise) => set({ personalise })} />
       </Group>
       <Group title={t('prefs.reminders')} hint={t('prefs.remindersHint')}>
@@ -57,6 +83,6 @@ export function StudySettings() {
           {([['reviews', 'remindReviews'], ['exams', 'remindExams'], ['missed', 'remindMissed']] as const).map(([k, label]) => <Switch key={k} label={t(`prefs.${label}`)} disabled={!r.enabled} checked={r[k]!} onChange={(on) => set({ reminders: { ...r, [k]: on } })} />)}
         </div>
       </Group>
-    </div>
+    </>
   );
 }

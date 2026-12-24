@@ -1,0 +1,164 @@
+/*
+ * How each of the eight styles composes a page. ADE owns what things are made of (ade/styles.css); this file only
+ * moves, joins and turns them. It is loaded together with the first style that is not the base.
+ *
+ * Every rule is about the shared parts (.stage, .tile, .home-bento), never about one page's content.
+ *
+ * A style ends where another begins: the Style Lab and the look studio show one look inside another, and the reader's
+ * own must not reach into it. A browser without @scope (Firefox before 146) keeps the materials and the base's layout.
+ */
+
+/*
+ * In these styles a tile that matters is one solid colour. A raised control or a field on it is made of that same
+ * colour and stands out by its rim and its shadow: with a fill of its own, the words that suit the tile would be lost
+ * on it.
+ */
+@scope ([data-style='glass'], [data-style='spatial'], [data-style='liquid'], [data-style='bento'], [data-style='maximal'], [data-style='brutal']) to (:scope [data-style]) {
+  :scope .ink-tone { --clay-fill: linear-gradient(var(--tone), var(--tone)); --field: var(--tone); --field-border: var(--border-strong); --control-line: var(--border-strong); }
+  :scope .ink-velvet, :scope[data-style='bento'] .stage-text { --clay-fill: linear-gradient(var(--surface-raised), var(--surface-raised)); --field: var(--surface-raised); --field-border: var(--border-strong); --control-line: var(--border-strong); }
+}
+
+/* I1 Glassmorphism: the page is one pane after another, and bright spheres pass behind them. */
+@scope ([data-style='glass']) to (:scope [data-style]) {
+  :scope .stage { background: var(--tile-fill); backdrop-filter: var(--tile-blur); }
+  :scope .stage-set { background: none; }
+  :scope .leaf-shadow { display: none; }
+  :scope .backdrop::before, :scope .backdrop::after, :scope .stage-set::before, :scope .stage-set::after {
+    content: ''; position: absolute; border-radius: 50%; opacity: 1;
+    background: radial-gradient(circle at 34% 28%, rgb(255 255 255 / 0.75) 0, transparent 22%), radial-gradient(circle at 38% 34%, color-mix(in oklab, var(--orb), white 34%), var(--orb) 46%, color-mix(in oklab, var(--orb), black 46%) 96%);
+    box-shadow: 0 2.5rem 4rem -1.5rem rgb(0 0 0 / 0.5);
+  }
+  :scope .backdrop::before { --orb: var(--glow-1); inset-inline-start: 3%; bottom: 4%; width: 21rem; height: 21rem; }
+  :scope .backdrop::after { --orb: var(--glow-2); inset-inline-end: -5rem; top: 47%; width: 15rem; height: 15rem; }
+  :scope .stage-set::before { --orb: var(--feature-action); inset: auto; inset-inline-end: 5%; top: 9%; width: 9.5rem; height: 9.5rem; }
+  :scope .stage-set::after { --orb: var(--chart-4); inset: auto; inset-inline-end: 35%; bottom: 12%; width: 5rem; height: 5rem; }
+  /* On a narrow stage the words are below the object, so the small sphere goes to the side where no word is. */
+  @container stage (max-width: 42rem) { :scope .stage-set::after { inset-inline-end: 6%; bottom: 8%; width: 3.75rem; height: 3.75rem; } }
+}
+
+/* I2 Spatial: a cockpit. The work stands in front, the panels beside it turn towards the reader. */
+@scope ([data-style='spatial'], [data-style='liquid']) to (:scope [data-style]) {
+  :scope .stage { background: var(--tile-fill); backdrop-filter: var(--tile-blur); }
+  :scope .stage-set, :scope .stage-set::before, :scope .stage-set::after { background: none; }
+  :scope .leaf-shadow { display: none; }
+}
+@scope ([data-style='spatial']) to (:scope [data-style]) {
+  :scope .backdrop { transform: scale(1.06); }
+  @container page (min-width: 64rem) {
+    :scope .home-bento { perspective: 95rem; --gap: 1.375rem; }
+    :scope :is(.t-reviews, .t-exam) { --turn: 9deg; transform: rotateY(var(--turn)) translateZ(-1.5rem); transform-origin: 100% 50%; }
+    :scope:dir(ltr) :is(.t-reviews, .t-exam) { --turn: -9deg; transform-origin: 0 50%; }
+    :scope :is(.t-journey, .t-steps) { transform: translateZ(2.2rem); z-index: 1; }
+  }
+}
+
+/* I3 Liquid Glass: round, thick and clear, and what is behind stays visible. Its stage is the one above. */
+
+/* I4 Bento: the stage comes apart into two blocks of the same grid, one for the words and one for the object. */
+@scope ([data-style='bento']) to (:scope [data-style]) {
+  :scope .leaf-shadow, :scope .stage-set, :scope .stage-word { display: none; }
+  :scope .stage { border-radius: 0; box-shadow: none; overflow: visible; }
+  :scope .stage-grid { gap: var(--gap); align-items: stretch; }
+  :scope .stage-text { border-radius: var(--r-tile); background: var(--feature); color: var(--on-feature); --surface-raised: color-mix(in oklab, var(--on-feature) 14%, var(--feature)); --border-strong: color-mix(in oklab, var(--on-feature) 34%, transparent); align-content: center; padding-top: 1.75rem;
+    --text: var(--on-feature); --text-muted: var(--on-feature-muted); --primary: var(--feature-action); --primary-hover: color-mix(in oklab, var(--feature-action), var(--on-feature) 14%); --on-primary: var(--on-feature-action); --focus: var(--on-feature); }
+  :scope .stage-thing { width: 100%; max-width: none; align-self: stretch; display: grid; place-items: center; border-radius: var(--r-tile); background: var(--accent); }
+  :scope .stage-thing > div { width: min(24rem, 78%); }
+}
+
+/* I5 Claymorphism: the stage is pressed from the same dough as the cards on it. */
+@scope ([data-style='clay']) to (:scope [data-style]) {
+  :scope .leaf-shadow, :scope .stage-set::before, :scope .stage-word { display: none; }
+  :scope .stage { border-radius: calc(var(--r-panel) * 1.25); }
+  :scope .stage-set { background: linear-gradient(178deg, color-mix(in oklab, var(--primary-soft), var(--surface-raised) 45%), var(--primary-soft)); }
+  :scope .stage-set::after { background: radial-gradient(60% 120% at 50% 130%, color-mix(in oklab, var(--primary) 26%, transparent), transparent); }
+  :scope .tile[data-tone='velvet'] { box-shadow: inset 0 4px 8px rgb(255 255 255 / 0.22), inset 0 -12px 22px rgb(0 0 0 / 0.26), 0 26px 38px -18px color-mix(in oklab, var(--feature) 70%, transparent); }
+}
+
+/*
+ * Three styles draw the great word strongly. There it keeps to the object's half and out of the corner, where a button
+ * may be. The object stands in front of it, and nothing is written across it.
+ */
+@scope ([data-style='maximal'], [data-style='brutal'], [data-style='realism']) to (:scope [data-style]) {
+  :scope .stage-corner button { background: var(--surface); color: var(--text); box-shadow: 0 0 0 var(--edge, 1px) var(--border-strong); }
+  :scope .page-head:has(> .stage-corner) .stage-word { inset-inline-end: 4.25rem; }
+  @container stage (max-width: 42rem) { :scope .stage:not(.page-head) .stage-word { top: 3.5rem; } }
+}
+/*
+ * In two of them the table ends in a hard line. Across the whole head it would strike through the words, so the object
+ * has a block of its own to stand on. On a phone the words of Home are below the object, and stand on the table.
+ */
+@scope ([data-style='maximal'], [data-style='brutal']) to (:scope [data-style]) {
+  :scope .stage-set::after { inset-inline-start: 56%; background: linear-gradient(var(--secondary-soft), var(--secondary-soft)); border: 0 solid var(--text); border-block-start-width: var(--table-edge); border-inline-start-width: var(--table-edge); }
+  :scope .page-head .stage-word { top: 0.375rem; }
+  @container stage (min-width: 42rem) {
+    :scope .stage-word { font-size: min(18cqi, calc(94cqi / var(--len))); }
+    :scope .stage:not(.page-head) .stage-word { top: 4.25rem; }
+  }
+  /* A tablet: beside the word there is no room for a whole line, so the word ends above it. */
+  @container stage (min-width: 42rem) and (max-width: 62rem) { :scope .page-head .stage-word { font-size: min(12.5cqi, calc(78cqi / var(--len))); } }
+  @container stage (max-width: 42rem) {
+    :scope .page-head .stage-word { font-size: min(14cqi, calc(68cqi / var(--len))); }
+    /* Beside a button there is no room left for it, and it would only say the title again. */
+    :scope .page-head:has(> .stage-corner) .stage-word { display: none; }
+    :scope .page-head > .stage-set::after { inset-inline-start: 62%; }
+    :scope .stage:not(.page-head) > .stage-set::after { display: none; }
+    :scope .stage:not(.page-head) .stage-text { background: var(--secondary-soft); border-block-start: var(--table-edge) solid var(--text); padding-block-start: 1.75rem; }
+    :scope .stage:not(.page-head) .stage-thing { margin-block-end: -1.25rem; z-index: 1; }
+  }
+}
+
+/* I6 Maximalism: nothing lies straight, and the objects come along as stickers. */
+@scope ([data-style='maximal']) to (:scope [data-style]) {
+  :scope { --table-edge: 2px; }
+  :scope .leaf-shadow { display: none; }
+  :scope .backdrop { background-size: 16rem, auto; }
+  :scope .stage { box-shadow: 6px 8px 0 -2px var(--primary), 6px 8px 0 0 var(--text), 13px 16px 0 -2px var(--surface), 13px 16px 0 0 var(--text); margin: 0 0.75rem 1.25rem; }
+  :scope .stage-set { background: radial-gradient(70% 90% at 22% 40%, color-mix(in oklab, var(--surface), transparent 20%), transparent), linear-gradient(var(--accent-soft), var(--accent-soft)); }
+  /* The pattern keeps to the object's side, and leaves room around whatever is written on the page itself. */
+  :scope .stage-set::before { --to: to left; background: var(--doodle); opacity: 1; mask-image: linear-gradient(var(--to), transparent 48%, #000 62%); }
+  :scope :dir(ltr) > .stage-set::before { --to: to right; }
+  @container stage (max-width: 42rem) {
+    :scope .stage-set::before { mask-image: none; }
+    :scope .page-head > .stage-set::before { mask-image: linear-gradient(var(--to), transparent 60%, #000 74%); }
+  }
+  :scope main :is(h1, h2, h3, p, label, legend, summary, li, a.tap, .plain:not(:hover)):not(:is(.tile, .stage, .pane, .well, button, dialog) *) { background: var(--page); box-shadow: 0 0 0 0.3rem var(--page); }
+  /* The bar under a question is a pane on a phone, and nothing at all on a wide page. */
+  @media (min-width: 40rem) { :scope main .safe-bottom.pane .plain:not(:hover) { background: var(--page); box-shadow: 0 0 0 0.3rem var(--page); } }
+  :scope .stage-word { opacity: 1; color: transparent; -webkit-text-stroke: 2px color-mix(in oklab, var(--text) 30%, transparent); transform: rotate(-3deg); }
+  :scope .home-bento { --gap: 1.5rem; padding: 0.25rem 0.75rem; }
+  :scope .home-bento > :nth-child(odd) { rotate: calc(var(--tilt) * -1); }
+  :scope .home-bento > :nth-child(even) { rotate: calc(var(--tilt) * 1.5); }
+}
+
+/* I7 Neo Brutalism: flat colour, one hard shadow, and a line where each thing ends. */
+@scope ([data-style='brutal']) to (:scope [data-style]) {
+  :scope { --table-edge: 3px; }
+  :scope .leaf-shadow, :scope .stage-set::before { display: none; }
+  :scope .stage { box-shadow: 8px 8px 0 var(--text); margin-bottom: 0.5rem; }
+  :scope .stage-set { background: var(--accent-soft); }
+  :scope .stage-word { opacity: 1; color: var(--surface); -webkit-text-stroke: 3px var(--text); paint-order: stroke fill; }
+  :scope .t-week { --tile-fill: linear-gradient(var(--secondary-soft), var(--secondary-soft)); --text: var(--on-secondary-soft); --text-muted: var(--on-secondary-soft); }
+}
+
+/* I8 3D Soft Realism: the word is the size of the page, the object stands in front of it, the rest is small print. */
+@scope ([data-style='realism']) to (:scope [data-style]) {
+  :scope .leaf-shadow, :scope .stage-set::before { display: none; }
+  :scope .stage-set { --lamp: 60%; background: radial-gradient(60% 80% at 24% 34%, color-mix(in oklab, var(--page), white var(--lamp)), transparent 72%), linear-gradient(var(--page), var(--page)); }
+  :scope[data-mode='dark'] .stage-set { --lamp: 14%; }
+  :scope .stage-set::after { background: linear-gradient(180deg, color-mix(in oklab, var(--text) 10%, transparent), transparent 40%); }
+  :scope .stage { --word: min(21cqi, calc(146cqi / var(--len))); }
+  :scope .page-head { --word: min(15cqi, calc(70cqi / var(--len))); }
+  :scope .stage-word { opacity: 0.92; letter-spacing: -0.03em; top: 0.75rem; font-size: var(--word); text-transform: uppercase; }
+  :scope .stage-text { align-self: end; }
+  :scope .stage-text h2 { font-size: var(--type-title); line-height: var(--line-title); }
+  @container stage (min-width: 42rem) {
+    :scope .stage:not(.page-head) .stage-word { inset-inline-end: 4.75rem; }
+    :scope .stage:not(.page-head) .stage-text { padding-top: calc(var(--word) * 0.76 + 2.25rem); }
+  }
+  /* A phone has no room beside the word, so on every page the words start below it. */
+  @container stage (max-width: 42rem) {
+    :scope .page-head :is(.stage-word, .stage-text) { --word: min(24cqi, calc(152cqi / var(--len))); }
+    :scope .page-head:has(> .stage-corner) :is(.stage-word, .stage-text) { --word: min(20cqi, calc(124cqi / var(--len))); }
+    :scope .page-head .stage-text { padding-top: calc(var(--word) * 0.76 + 1.5rem); }
+  }
+}

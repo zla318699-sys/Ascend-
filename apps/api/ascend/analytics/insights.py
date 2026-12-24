@@ -6,8 +6,8 @@ import uuid
 from collections import Counter, defaultdict
 from collections.abc import Collection
 from dataclasses import dataclass
-from datetime import datetime, timedelta
-from typing import Any
+from datetime import date, datetime, timedelta
+from typing import Any, Literal
 
 from sqlalchemy import func, select
 from sqlalchemy.dialects.postgresql import insert
@@ -24,7 +24,7 @@ from ..identity.schemas import Preferences
 from ..learning.models import Lesson, StudySession
 from ..learning.service import describe_lessons
 from ..library.models import Concept, ConceptLink, Subject
-from ..memory.models import Card
+from ..memory.models import Card, ReviewLog
 from ..memory.scheduler import fade, recall
 from ..memory.schemas import Retention
 from ..memory.service import retention
@@ -47,6 +47,7 @@ class ConceptState:
     belief: Belief
     recall: float
     due_at: datetime | None
+    stability: float = 1.0
 
 
 def states_of(
@@ -73,7 +74,8 @@ def states_of(
         chance = 1.0
         if row and row.last_seen_at:
             chance = recall((now - row.last_seen_at).total_seconds() / 86_400, row.stability_days)
-        result[concept.subject_id].append(ConceptState(concept, belief, chance, due.get(concept.id)))
+        stability = row.stability_days if row else 1.0
+        result[concept.subject_id].append(ConceptState(concept, belief, chance, due.get(concept.id), stability))
     return result
 
 
@@ -96,11 +98,14 @@ def _brief(concept: Concept) -> ConceptBrief:
     return ConceptBrief(id=concept.id, title=concept.title, summary=concept.summary)
 
 
+def weigh(found: list[ConceptState]) -> tuple[list[float], bool]:
+    """How much each concept counts. Past exams decide once there are enough of their questions to mean something."""
+    from_exams = sum(x.concept.exam_hits for x in found) >= 5
+    return [(0.2 + x.concept.exam_hits) if from_exams else x.concept.importance for x in found], from_exams
+
+
 def estimate(found: list[ConceptState]) -> s.EstimateOut | None:
-    asked = sum(x.concept.exam_hits for x in found)
-    # Past exams decide the weights once there are enough of their questions to mean something.
-    from_exams = asked >= 5
-    weights = [(0.2 + x.concept.exam_hits) if from_exams else x.concept.importance for x in found]
+    weights, from_exams = weigh(found)
     result = estimate_exam([(w, x.belief, x.recall) for w, x in zip(weights, found, strict=True)], TYPICAL_EXAM)
     if result is None or result.answers < ENOUGH_ANSWERS:
         return None
@@ -126,21 +131,52 @@ def confusions(db: Session, user_id: uuid.UUID, subject_id: uuid.UUID | None, li
     ]
 
 
+CALENDAR_DAYS = 84
+AHEAD_DAYS = 14
+PARTS: tuple[tuple[Literal["morning", "noon", "evening", "night"], range], ...] = (
+    ("morning", range(5, 12)), ("noon", range(12, 17)), ("evening", range(17, 21)), ("night", range(0)),
+)  # fmt: skip
+
+
+def _part(hour: int) -> str:
+    return next((name for name, hours in PARTS if hour in hours), "night")
+
+
+def forgetting(found: list[ConceptState]) -> list[s.ForgettingPoint]:
+    """Where memory goes from here without a review. An estimate from the same curve that sets the review dates."""
+    known = [x for x in found if x.belief.answers]
+    if not known:
+        return []
+    return [
+        s.ForgettingPoint(
+            in_days=k, recall=round(sum(x.recall * recall(k, x.stability) for x in known) / len(known), 3)
+        )
+        for k in range(AHEAD_DAYS + 1)
+    ]
+
+
 def insights(db: Session, user_id: uuid.UUID, preferences: Preferences, subject: Subject) -> s.InsightsOut:
     found = states(db, user_id, subject.id)
     today = local_now(preferences.timezone).date()
     first = today - timedelta(days=27)
     since = day_bounds(first, preferences.timezone)[0]
-    minutes = activity.minutes_by_day(activity.spans(db, user_id, since, utcnow(), subject.id), preferences.timezone)
+    opening = today - timedelta(days=CALENDAR_DAYS - 1)
+    whole = activity.spans(db, user_id, day_bounds(opening, preferences.timezone)[0], utcnow(), subject.id)
+    minutes = activity.minutes_by_day(whole, preferences.timezone)
+    parts: dict[str, list[int]] = {name: [0, 0] for name, _ in PARTS}
     answers: Counter[object] = Counter()
     correct: Counter[object] = Counter()
     errors: Counter[str] = Counter()
     for attempt in db.scalars(
         select(Attempt).where(Attempt.user_id == user_id, Attempt.subject_id == subject.id, Attempt.created_at >= since)
     ):
-        day = attempt.created_at.astimezone(zone(preferences.timezone)).date()
+        local = attempt.created_at.astimezone(zone(preferences.timezone))
+        day, part = local.date(), parts[_part(local.hour)]
         answers[day] += 1
-        correct[day] += attempt.verdict == "correct"
+        part[0] += 1
+        if attempt.verdict == "correct":
+            correct[day] += 1
+            part[1] += 1
         if attempt.error_type:
             errors[attempt.error_type] += 1
     exams = db.execute(
@@ -159,9 +195,60 @@ def insights(db: Session, user_id: uuid.UUID, preferences: Preferences, subject:
             s.DayPoint(day=(d := first + timedelta(days=i)), minutes=round(minutes.get(d, 0)), answers=answers[d], correct=correct[d])
             for i in range(28)
         ],
+        calendar=[
+            s.CalendarDay(day=(d := opening + timedelta(days=i)), minutes=round(minutes.get(d, 0))) for i in range(CALENDAR_DAYS)
+        ],
+        forgetting=forgetting(found),
+        hours=[s.DayPart(part=name, answers=parts[name][0], correct=parts[name][1]) for name, _ in PARTS],
         retention=Retention(rate=round(remembered / reviews, 3), reviews=reviews) if reviews else None,
         exams=[s.ExamPoint(title=t, at=at, ratio=round((score or 0) / (top or 1), 3)) for t, at, score, top in exams if at],
     )  # fmt: skip
+
+
+# --- readiness -----------------------------------------------------------------------
+
+HEAVIEST = 8
+
+
+def readiness(db: Session, me: Actor) -> list[s.ReadinessOut]:
+    """Every subject that can be examined: the ones with a date first, the nearest date before the others."""
+    subjects = {x.id: x for x in _subjects(db, me)}
+    found = states_of(db, me.user_id, list(subjects))
+    exams = {m.subject_id: m for m in reversed(planner.view(db, me, None, 1).milestones)}
+    papers: dict[uuid.UUID, tuple[int, float]] = {}
+    taken = db.execute(
+        select(Exam.subject_id, ExamAttempt.score, ExamAttempt.max_score)
+        .join(Exam, Exam.id == ExamAttempt.exam_id)
+        .where(ExamAttempt.user_id == me.user_id, ExamAttempt.submitted_at.is_not(None), ExamAttempt.max_score > 0)
+        .order_by(ExamAttempt.submitted_at)
+    )
+    for subject_id, score, top in taken:
+        papers[subject_id] = (papers.get(subject_id, (0, 0.0))[0] + 1, round((score or 0) / (top or 1), 3))
+    result = []
+    for subject in subjects.values():
+        own = found[subject.id]
+        if not own:
+            continue
+        weights, from_exams = weigh(own)
+        total = sum(weights) or 1.0
+        ranked = sorted(zip(weights, own, strict=True), key=lambda x: (-x[0], x[1].concept.position))
+        result.append(
+            s.ReadinessOut(
+                subject=s.SubjectBrief(id=subject.id, title=subject.title), exam=exams.get(subject.id), estimate=estimate(own),
+                answers_needed=max(0, ENOUGH_ANSWERS - sum(x.belief.answers for x in own)),
+                covered=round(sum(w for w, x in ranked if x.belief.answers) / total, 3),
+                basis="past_exams" if from_exams else "importance", concepts=len(own),
+                topics=[
+                    s.ReadinessTopic(
+                        concept_id=x.concept.id, title=x.concept.title, weight=round(w / total, 4), seen=x.belief.answers > 0,
+                        mastery=round(x.belief.mean, 3) if x.belief.answers else 0, risk=fade(x.recall) if x.belief.answers else 0,
+                    )
+                    for w, x in ranked[:HEAVIEST]
+                ],
+                papers=papers.get(subject.id, (0, 0.0))[0], last_ratio=papers[subject.id][1] if subject.id in papers else None,
+            )
+        )  # fmt: skip
+    return sorted(result, key=lambda r: (r.exam is None, r.exam.day if r.exam else date.max))
 
 
 # --- recommendations ----------------------------------------------------------------
@@ -360,47 +447,67 @@ def dismiss(db: Session, me: Actor, key: str) -> None:
 # --- home ---------------------------------------------------------------------------
 
 
-def _latest_subject(db: Session, me: Actor) -> Subject | None:
-    """The subject studied last, or the first one with something to study."""
-    recent = db.scalar(
-        select(LearningEvent.subject_id)
-        .join(Subject, Subject.id == LearningEvent.subject_id)
-        .where(LearningEvent.user_id == me.user_id, Subject.archived_at.is_(None))
-        .order_by(LearningEvent.occurred_at.desc())
-        .limit(1)
+FADING = 0.25  # a chance of having forgotten that is worth a word
+
+
+def _subjects(db: Session, me: Actor) -> list[Subject]:
+    """The subjects in use, the one studied last first and the untouched ones in the order they were added."""
+    touched = (
+        select(LearningEvent.subject_id, func.max(LearningEvent.occurred_at).label("at"))
+        .where(LearningEvent.user_id == me.user_id)
+        .group_by(LearningEvent.subject_id)
+        .subquery()
     )
-    if recent:
-        return db.get(Subject, recent)
-    return db.scalar(
-        select(Subject)
-        .where(Subject.archived_at.is_(None), Subject.id.in_(select(Concept.subject_id)))
-        .order_by(Subject.created_at)
-        .limit(1)
+    return list(
+        db.scalars(
+            select(Subject)
+            .outerjoin(touched, touched.c.subject_id == Subject.id)
+            .where(Subject.archived_at.is_(None))
+            .order_by(touched.c.at.desc().nulls_last(), Subject.created_at)
+        )
     )
+
+
+def _growth(subject: Subject, grown: list[s.LeafOut]) -> s.SubjectGrowth:
+    return s.SubjectGrowth(
+        id=subject.id, title=subject.title, origin=subject.origin, concepts=len(grown),
+        seen=sum(x.answers > 0 for x in grown), mastered=sum(x.level == "mastered" for x in grown),
+        fading=sum(x.risk > FADING for x in grown),
+        mastery=round(sum(x.mastery for x in grown) / len(grown), 3) if grown else 0,
+    )  # fmt: skip
 
 
 def home(db: Session, me: Actor) -> s.HomeOut:
     plan = planner.view(db, me, None, 1)
-    subject = _latest_subject(db, me)
+    subjects = _subjects(db, me)
+    found = states_of(db, me.user_id, [x.id for x in subjects])
+    grown = {i: leaves(x, me.preferences.target_mastery) for i, x in found.items()}
+    # The subject studied last, or the first one with something to study.
+    subject = next((x for x in subjects if grown[x.id]), None)
     plant = None
     if subject:
-        plant = s.PlantOut(
-            subject=s.SubjectBrief(id=subject.id, title=subject.title),
-            leaves=leaves(states(db, me.user_id, subject.id), me.preferences.target_mastery),
-        )
+        plant = s.PlantOut(subject=s.SubjectBrief(id=subject.id, title=subject.title), leaves=grown[subject.id])
     counts = Counter(x.level for x in plant.leaves) if plant else Counter()
     recommendations = recommend(db, me, 4)
     opened = next((r for r in recommendations if r.kind == "continue_lesson"), None)
     unread = db.scalar(select(func.count()).where(Notification.user_id == me.user_id, Notification.read_at.is_(None)))
-    due = db.scalar(
-        select(func.count()).where(Card.user_id == me.user_id, Card.suspended.is_(False), Card.due_at <= utcnow())
-    )
+    now = utcnow()
+    clock = planner.current_focus(db, me.user_id)
+    due, coming = db.execute(
+        select(func.count().filter(Card.due_at <= now), func.min(Card.due_at)).where(
+            Card.user_id == me.user_id, Card.suspended.is_(False)
+        )
+    ).one()
+    reviewed = db.scalar(select(select(ReviewLog.id).where(ReviewLog.user_id == me.user_id).exists()))
     return s.HomeOut(
         today=plan.today, blocks=plan.days[0].blocks,
-        continue_lesson=_continue(db, me, opened) if opened else None, due=due or 0, week=plan.week,
-        next_exam=plan.milestones[0] if plan.milestones else None, plant=plant,
+        continue_lesson=_continue(db, me, opened) if opened else None, due=due, next_review_at=None if due else coming,
+        subjects=[_growth(x, grown[x.id]) for x in subjects],
+        steps=s.Steps(subject=bool(subjects), lesson=any(x.answers for row in grown.values() for x in row), review=bool(reviewed)),
+        week=plan.week, next_exam=plan.milestones[0] if plan.milestones else None, plant=plant,
         overview=s.Overview(mastered=counts["mastered"], growing=counts["growing"], weak=counts["weak"], new=counts["new"]),
         recommendations=[r for r in recommendations if r.kind != "continue_lesson"][:3], unread=unread or 0,
+        focus=planner.show_focus(clock) if clock else None,
     )  # fmt: skip
 
 

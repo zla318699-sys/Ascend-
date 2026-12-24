@@ -14,9 +14,9 @@ from ..core.arabic import normalize
 from ..core.deps import Actor
 from ..core.errors import conflict, invalid, not_found
 from ..library.models import Concept
+from . import mistakes, service
 from . import schemas as s
-from . import service
-from .adaptive import Candidate, choose_next, initial_rating
+from .adaptive import Candidate, choose_next, initial_rating, sitting
 from .grading import grade
 from .models import Attempt, Question
 
@@ -27,17 +27,33 @@ def next_question(db: Session, me: Actor, wanted: s.PracticeIn) -> s.PracticeOut
         query = query.where(Question.subject_id == wanted.subject_id)
     if wanted.concept_ids:
         query = query.where(Question.concept_id.in_(wanted.concept_ids))
+    missed = mistakes.to_mend(db, me.user_id, wanted.subject_id) if wanted.focus == "mistakes" else {}
+    if wanted.focus == "mistakes":
+        query = query.where(Question.concept_id.in_(missed))
     rows = {q.id: q for q in db.scalars(query.limit(2000))}
     pool = [Candidate(q.id, q.concept_id, q.rating, q.kind) for q in rows.values()]
     by_id = {c.id: c for c in pool}
     recent = [by_id[i] for i in wanted.recent if i in by_id]
     rated = db.execute(select(Mastery.concept_id, Mastery.ability).where(Mastery.user_id == me.user_id))
     abilities: dict[uuid.UUID, float] = {row[0]: row[1] for row in rated}
-    chosen = choose_next(pool, abilities, recent)
+    level, target = sitting(_scores(db, me.user_id, wanted.recent[-6:]))
+    wait = mistakes.held_back({c.id: c.concept_id for c in pool}, missed, set(wanted.recent))
+    chosen = choose_next([c for c in pool if c.id not in wait], abilities, recent, target)
     left = len(pool) - len(recent)
     if chosen is None:
-        return s.PracticeOut(question=None, left=0)
-    return s.PracticeOut(question=service.show(rows[chosen.id], f"{me.user_id}:{len(recent)}"), left=left)
+        return s.PracticeOut(question=None, left=0, level=level)
+    return s.PracticeOut(question=service.show(rows[chosen.id], f"{me.user_id}:{len(recent)}"), left=left, level=level)
+
+
+def _scores(db: Session, user_id: uuid.UUID, asked: list[uuid.UUID]) -> list[float]:
+    """What the last questions of this sitting were answered with. One that was skipped without an answer says nothing."""
+    if not asked:
+        return []
+    query = select(Attempt.question_id, Attempt.score).where(Attempt.user_id == user_id, Attempt.question_id.in_(asked))
+    last: dict[uuid.UUID, float] = {
+        row[0]: row[1] for row in db.execute(query.order_by(Attempt.created_at, Attempt.id))
+    }
+    return [last[q] for q in asked if q in last]
 
 
 def _belief(db: Session, user_id: uuid.UUID, concept_id: uuid.UUID) -> Belief:

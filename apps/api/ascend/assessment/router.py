@@ -9,7 +9,7 @@ from sqlalchemy import func, select
 from ..core.deps import Author, Db, Learner
 from ..core.errors import not_found
 from ..library.router import subject_or_404
-from . import exams, practice, service
+from . import exams, mistakes, practice, service
 from . import schemas as s
 from .models import Exam, Question
 
@@ -32,6 +32,16 @@ def answer_practice_question(data: s.PracticeAnswerIn, me: Learner, db: Db) -> s
 def claim_practice_points(attempt_id: uuid.UUID, data: s.ClaimIn, me: Learner, db: Db) -> s.PracticeResult:
     """The learner marks key points they said in other words."""
     return practice.claim(db, me, attempt_id, data.points)
+
+
+@router.get("/mistakes")
+def read_mistakes(
+    me: Learner, db: Db, subject_id: uuid.UUID | None = None, state: s.MistakeState | None = None
+) -> s.MistakesOut:
+    """What went wrong, by idea, with its cause. An idea is put right by two right answers to different questions."""
+    if subject_id:
+        subject_or_404(db, subject_id)
+    return mistakes.notebook(db, me, subject_id, state)
 
 
 @router.get("/subjects/{subject_id}/questions")

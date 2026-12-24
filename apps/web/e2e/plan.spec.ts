@@ -43,6 +43,11 @@ test('the focus timer survives closing the page', async ({ browser, baseURL }) =
   await page.getByRole('button', { name: 'ابدأ التركيز' }).click();
   await expect(page.getByRole('timer')).toBeVisible();
   await page.waitForTimeout(1300);
+  // Today knows about the clock, wherever it was started.
+  await page.goto('/');
+  await expect(page.getByText('جلسة تركيز شغّالة، باقي ٢٥ دقيقة')).toBeVisible();
+  await page.getByRole('link', { name: 'ارجع لها' }).click();
+  await expect(page).toHaveURL(/\/focus$/);
   await page.goto('/library');
   await page.goto('/plan');
   await expect(page.getByRole('timer')).toHaveText(/^٢٤:|^٢٥:٠٠$/);

@@ -9,7 +9,8 @@
 import { clientsClaim } from 'workbox-core';
 import { cleanupOutdatedCaches, createHandlerBoundToURL, precacheAndRoute } from 'workbox-precaching';
 import { NavigationRoute, registerRoute } from 'workbox-routing';
-import { CacheFirst } from 'workbox-strategies';
+import { ExpirationPlugin } from 'workbox-expiration';
+import { CacheFirst, StaleWhileRevalidate } from 'workbox-strategies';
 
 declare let self: ServiceWorkerGlobalScope;
 
@@ -24,6 +25,12 @@ registerRoute(
   ({ url, request }) => url.origin === self.location.origin && url.pathname.startsWith('/assets/') && ['script', 'style', 'font', 'worker'].includes(request.destination),
   new CacheFirst({ cacheName: 'ascend-code' }),
 );
+
+// Pictures of objects and their models. An address with a mark never changes what it holds; the few without one are looked at again.
+const things = ({ url }: { url: URL }) => url.origin === self.location.origin && /^\/(objects|models)\//.test(url.pathname);
+const keep = { cacheName: 'ascend-things', plugins: [new ExpirationPlugin({ maxEntries: 140, purgeOnQuotaError: true })] };
+registerRoute((r) => things(r) && r.url.searchParams.has('v'), new CacheFirst(keep));
+registerRoute((r) => things(r), new StaleWhileRevalidate(keep));
 
 self.addEventListener('message', (event) => {
   if ((event.data as { type?: string } | null)?.type === 'SKIP_WAITING') void self.skipWaiting();

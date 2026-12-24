@@ -86,7 +86,7 @@ const firstTime = () => {
 
 /** The room's window. Its text list carries the same information as the drawing. */
 export function PlantWindow({ subject, concepts, className, showList }: { subject: string; concepts: PlantConcept[]; className?: string; showList?: boolean }) {
-  const { t, percent } = useI18n();
+  const { comma, t, percent } = useI18n();
   const [unfurl] = useState(firstTime);
   const id = useId();
   const mastered = concepts.filter((c) => c.mastery >= MASTERED).length;
@@ -104,7 +104,7 @@ export function PlantWindow({ subject, concepts, className, showList }: { subjec
               {concepts.map((c) => (
                 <li key={c.id} className="flex justify-between gap-3">
                   <bdi>{c.title}</bdi>
-                  <span>{percent(c.shown ?? c.mastery)}{c.risk > 0.4 ? `، ${t('plant.due')}` : ''}</span>
+                  <span>{percent(c.shown ?? c.mastery)}{c.risk > 0.4 ? `${comma}${t('plant.due')}` : ''}</span>
                 </li>
               ))}
             </ul>

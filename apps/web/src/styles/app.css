@@ -38,6 +38,8 @@
   --color-on-feature: var(--on-feature);
   --color-on-feature-muted: var(--on-feature-muted);
   --color-feature-line: var(--feature-line);
+  --color-wall: var(--wall);
+  --color-table: var(--table);
   --color-feature-action: var(--feature-action);
   --color-on-feature-action: var(--on-feature-action);
   --color-window: var(--window);
@@ -76,6 +78,10 @@
   --font-text: var(--font-body);
   --font-mono: var(--font-code);
   --text-*: initial;
+  --text-display: calc(var(--type-display) * var(--display-k));
+  --text-display--line-height: var(--line-display);
+  --text-figure: calc(var(--type-figure) * var(--figure-k));
+  --text-figure--line-height: var(--line-figure);
   --text-hero: var(--type-hero);
   --text-hero--line-height: var(--line-hero);
   --text-title: var(--type-title);
@@ -92,9 +98,9 @@
   --text-micro--line-height: var(--line-micro);
 
   --radius-*: initial;
-  --radius-control: var(--shape-control);
-  --radius-tile: var(--shape-tile);
-  --radius-panel: var(--shape-panel);
+  --radius-control: var(--r-control);
+  --radius-tile: var(--r-tile);
+  --radius-panel: var(--r-panel);
   --radius-full: 999px;
 
   --shadow-*: initial;
@@ -105,6 +111,9 @@
   --ease-in-view: var(--ease-enter);
   --ease-leave: var(--ease-exit);
   --ease-shift: var(--ease-move);
+  --ease-press: var(--spring-press);
+  --ease-glide: var(--spring-glide);
+  --ease-object: var(--spring-object);
 }
 
 @layer base {
@@ -119,25 +128,113 @@
   body {
     min-height: 100dvh;
     margin: 0;
-    background: var(--texture), var(--bg);
+    background: var(--bg);
     font-size: var(--type-body);
     line-height: var(--line-body);
     overflow-wrap: break-word;
   }
   #root { isolation: isolate; }
-  h1, h2, h3 { font-family: var(--font-display); font-weight: 600; text-wrap: balance; }
+  h1, h2, h3 { font-family: var(--font-display); font-weight: var(--title-weight); text-wrap: balance; }
   p { text-wrap: pretty; }
   button, input, select, textarea { font: inherit; color: inherit; }
   button, summary, [role='button'], label[for] { cursor: pointer; }
   a { color: inherit; }
-  :focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; border-radius: calc(var(--shape-control) * 0.6); }
+  :focus-visible { outline: var(--focus-width) solid var(--focus); outline-offset: var(--focus-gap); border-radius: calc(var(--r-control) * 0.6); }
   ::selection { background: var(--accent-soft); color: var(--on-accent-soft); }
   code, kbd, pre, samp { font-family: var(--font-code); font-size: 0.92em; }
   dialog::backdrop { background: var(--scrim); }
   [hidden] { display: none !important; }
 }
 
+/*
+ * Materials. ADE says what each is made of in every style and room; these classes only put it on.
+ * A part that has a colour of its own turns the inks over for whatever lies on it, so a button on velvet is brass
+ * without being told. Paper on top of it takes the room's own inks back.
+ */
 @layer components {
+  .ink-room {
+    --text: var(--room-text); --text-muted: var(--room-text-muted); --text-subtle: var(--room-text-subtle);
+    --primary: var(--room-primary); --primary-hover: var(--room-primary-hover); --primary-active: var(--room-primary-active); --on-primary: var(--room-on-primary);
+    --primary-text: var(--room-primary-text); --primary-soft: var(--room-primary-soft); --on-primary-soft: var(--room-on-primary-soft);
+    --surface: var(--room-surface); --surface-raised: var(--room-surface-raised); --bg-sunken: var(--room-bg-sunken);
+    --border: var(--room-border); --border-strong: var(--room-border-strong); --icon: var(--room-icon); --icon-muted: var(--room-icon-muted); --focus: var(--room-focus);
+    color: var(--text);
+  }
+  .ink-velvet {
+    --text: var(--on-feature); --text-muted: var(--on-feature-muted); --text-subtle: var(--on-feature-muted);
+    --primary: var(--feature-action); --primary-hover: color-mix(in oklab, var(--feature-action), var(--on-feature) 14%); --primary-active: color-mix(in oklab, var(--feature-action), var(--on-feature-action) 10%); --on-primary: var(--on-feature-action);
+    --primary-text: var(--on-feature); --primary-soft: color-mix(in oklab, var(--on-feature) 13%, transparent); --on-primary-soft: var(--on-feature);
+    --surface: color-mix(in oklab, var(--on-feature) 9%, var(--feature)); --surface-raised: color-mix(in oklab, var(--on-feature) 14%, var(--feature)); --bg-sunken: color-mix(in oklab, black 13%, var(--feature));
+    --border: var(--feature-line); --border-strong: color-mix(in oklab, var(--on-feature) 34%, transparent); --icon: var(--on-feature-muted); --icon-muted: var(--on-feature-muted); --focus: var(--on-feature);
+    color: var(--text);
+  }
+  .ink-tone {
+    --text: var(--ink); --text-muted: var(--ink); --text-subtle: var(--ink); --primary: var(--ink); --on-primary: var(--tone); --primary-text: var(--ink);
+    --primary-hover: color-mix(in oklab, var(--ink), var(--tone) 12%); --primary-active: color-mix(in oklab, var(--ink), var(--tone) 20%);
+    --primary-soft: color-mix(in oklab, var(--ink) 12%, transparent); --on-primary-soft: var(--ink);
+    --surface: color-mix(in oklab, var(--tone), var(--ink) 7%); --surface-raised: color-mix(in oklab, var(--tone), var(--ink) 12%); --bg-sunken: color-mix(in oklab, var(--ink) 10%, var(--tone));
+    --border: color-mix(in oklab, var(--ink) 18%, transparent); --border-strong: color-mix(in oklab, var(--ink) 30%, transparent); --icon: var(--ink); --icon-muted: var(--ink); --focus: var(--ink);
+    color: var(--text);
+  }
+
+  .tile { position: relative; border: var(--edge) solid var(--tile-line); border-radius: var(--r-tile); background: var(--tile-fill); box-shadow: var(--tile-shadow); backdrop-filter: var(--tile-blur); }
+  .tile[data-tone='primary'] { --tone: var(--tone-primary); --ink: var(--tone-primary-ink); background: var(--tone); }
+  .tile[data-tone='accent'] { --tone: var(--tone-accent); --ink: var(--tone-accent-ink); background: var(--tone); }
+  .tile[data-tone='secondary'] { --tone: var(--tone-secondary); --ink: var(--tone-secondary-ink); background: var(--tone); }
+  .tile[data-tone='velvet'] { background: var(--velvet-fill); border-color: var(--velvet-line); }
+  .tile[data-look='well'] { background: var(--well-fill); box-shadow: var(--well-shadow); border-color: transparent; }
+  .tile[data-look='pane'] { background: var(--pane-fill); box-shadow: var(--pane-shadow); border-color: var(--pane-line); backdrop-filter: var(--pane-blur); }
+  /* One corner opens like a leaf. For the tile that matters most on a page, and only for that one. */
+  .tile[data-petal] { border-start-end-radius: var(--r-petal); }
+  .tile-press { transition: transform var(--time-press) var(--spring-press), box-shadow var(--motion-gentle) var(--ease-enter); }
+  @media (hover: hover) { .tile-press:hover { transform: translateY(-3px); box-shadow: var(--tile-shadow-up); } }
+  .tile-press:active { transform: var(--press); box-shadow: var(--clay-pressed); }
+
+  .pane { border: var(--edge) solid var(--pane-line); background: var(--pane-fill); box-shadow: var(--pane-shadow); backdrop-filter: var(--pane-blur); }
+  .clay { border: var(--edge) solid var(--control-line); background: var(--clay-fill); box-shadow: var(--clay-shadow); transition: transform var(--time-press) var(--spring-press), box-shadow var(--time-press) var(--spring-press); }
+  .clay:active, .clay[data-down] { box-shadow: var(--clay-pressed); transform: var(--press); }
+  .answer { transition: transform var(--time-press) var(--spring-press), box-shadow var(--time-press) var(--spring-press), background-color var(--motion-quick), color var(--motion-quick); }
+  .control { border: var(--edge) solid var(--control-line); box-shadow: var(--control-shadow); transition: transform var(--time-press) var(--spring-press), box-shadow var(--time-press) var(--spring-press), background-color var(--motion-quick), color var(--motion-quick), filter var(--motion-quick); }
+  .control:active:not(:disabled) { transform: var(--press); box-shadow: none; }
+
+  .well { border-radius: var(--r-control); background: var(--well-fill); box-shadow: var(--well-shadow); }
+  .field { border: max(1px, var(--edge)) solid var(--field-border); background: var(--field); box-shadow: var(--well-shadow); transition: border-color var(--motion-quick), box-shadow var(--motion-quick); }
+  .field:hover:not(:disabled) { border-color: var(--text-muted); }
+  .bento { display: grid; gap: var(--gap); }
+  /* The mark of a step: a bud, round on three sides and pointed where it opens. */
+  .leaf-bud { border-radius: 0 60% 60% 60%; transform: rotate(45deg); }
+
+  /*
+   * How strong the sun, the shadow of leaves and the great word are, by day and by night. Said by the element that says
+   * which of the two it is, so that a page in the light can be shown inside one in the dark.
+   */
+  :root, [data-mode='light'] { --sun-k: 100%; --branch: 0.17; --branch-page: 0.13; --whisper: 0.055; }
+  [data-mode='dark'] { --sun-k: 24%; --branch: 0.4; --branch-page: 0.34; --whisper: 0.075; }
+
+  /* What is behind every page: the room's paper, light from the window, and the shadow of a branch. */
+  .backdrop { background: var(--page-fill); background-blend-mode: var(--page-blend); }
+  /* The window is on the left in both languages, where the light on every object comes from. */
+  .leaf-shadow { position: absolute; top: 0; left: 0; background: url('/objects/leaves.avif') no-repeat 0 0 / 100% auto; opacity: var(--branch-page); pointer-events: none; }
+  /* The great word waits for its letters. src/boot.js says that they are missing, and src/main.tsx that they are here. */
+  [data-bare] .stage-word { animation-play-state: paused; }
+  /* The welcome that is in the page itself, for a first visitor. */
+  .first { display: none; }
+  [data-first] .first { display: contents; }
+  .first-thing { background: var(--first) center / contain no-repeat; }
+
+  /*
+   * The stage: a wall, a table and the sun. The object on it is a photograph that carries its own shadow, so all it
+   * needs is a table under it. Where the sun stands comes from the hour.
+   */
+  .stage { position: relative; isolation: isolate; overflow: hidden; border-radius: var(--r-panel); border: var(--edge) solid var(--tile-line); box-shadow: var(--tile-shadow); }
+  .stage-set { position: absolute; inset: 0; z-index: -2; background:
+    radial-gradient(56% 74% at var(--sun-x) var(--sun-y), color-mix(in oklab, var(--sun) calc(var(--sun-glow) * var(--sun-k)), transparent), transparent 72%),
+    linear-gradient(180deg, var(--wall) 0%, var(--wall-low) 100%); }
+  .stage-set::before { content: ''; position: absolute; inset: 0; background: url('/objects/leaves.avif') no-repeat 0 0 / min(46rem, 90%) auto; opacity: var(--branch); }
+  .stage-set::after { content: ''; position: absolute; inset-inline: 0; bottom: 0; height: var(--table-h, 27%);
+    background: linear-gradient(180deg, color-mix(in oklab, var(--text) 9%, transparent), transparent 1.1rem), linear-gradient(180deg, var(--table), var(--table-low)); }
+  .stage-word { font-family: var(--font-display); font-weight: 700; line-height: 0.9; white-space: nowrap; color: var(--text); opacity: var(--whisper); user-select: none; pointer-events: none; }
+
   .tap { min-height: 2.75rem; min-width: 2.75rem; }
   .arch { border-start-start-radius: 999px; border-start-end-radius: 999px; }
   .measure { max-width: 66ch; }
@@ -145,6 +242,9 @@
   .rule > * + * { border-top: 1px solid var(--border-strong); }
 }
 
+@utility answer-chosen {
+  box-shadow: inset 0 0 0 2px var(--primary), var(--clay-pressed);
+}
 @layer utilities {
   .sr-only-focusable:not(:focus):not(:focus-within) {
     position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
@@ -156,12 +256,58 @@
 @keyframes appear { from { opacity: 0; } }
 @keyframes arrive { from { opacity: 0; transform: translateY(0.5rem); } }
 @keyframes breathe { 50% { opacity: 0.45; } }
+/* The light comes on: the sun reaches the wall, then the object is set down. Once, when a page with a stage opens. */
+@keyframes daylight { from { opacity: 0; } }
+@keyframes set-down { from { opacity: 0; transform: translateY(-0.9rem) scale(1.035); } }
+@keyframes word-in { from { opacity: 0; transform: translateX(var(--from, 2rem)); } }
+/* A sheet rises from the edge that the thumb is near, and on a wide screen it is set down in the middle. */
+@keyframes sheet { from { opacity: 0; transform: translateY(2.5rem); } }
+@keyframes sheet-back { from { opacity: 0; } }
+.sheet { animation: sheet var(--time-settle) var(--spring-settle) backwards; }
+.sheet::backdrop { animation: sheet-back var(--motion-gentle) var(--ease-enter) backwards; }
+/* A card is turned over: it comes round to its other face. Without movement the face simply changes. */
+@keyframes turn-over { from { transform: perspective(70rem) rotateY(-88deg); } }
+@keyframes deal { from { opacity: 0; transform: translateY(1.2rem) rotate(-1.2deg) scale(0.985); } }
+.card-face { animation: deal var(--time-settle) var(--spring-settle) backwards; }
+.card-face.turned { animation: turn-over var(--time-object) var(--spring-object) backwards; }
+@keyframes grow-in { from { transform: scaleX(0); } }
+.grow-in { transform-origin: 0 50%; animation: grow-in var(--motion-trace) var(--ease-enter) calc(var(--i, 0) * 45ms) backwards; }
+@keyframes rise-in { from { transform: scaleY(0); } }
+.rise-in { transform-origin: 50% 100%; animation: rise-in var(--time-object) var(--spring-object) backwards; }
+[dir='rtl'] .grow-in { transform-origin: 100% 50%; }
+/* The timeline of an explanation: a tick for each step, and what has passed is filled. */
+.timeline { appearance: none; height: 2.75rem; background: none; cursor: pointer; }
+.timeline::-webkit-slider-runnable-track { height: 0.5rem; border-radius: 99px;
+  background: linear-gradient(var(--primary), var(--primary)) no-repeat 0 0 / calc(var(--at) * 100%) 100%, repeating-linear-gradient(90deg, var(--bg) 0 2px, transparent 2px calc(100% / var(--steps))), var(--border-strong); }
+[dir='rtl'] .timeline::-webkit-slider-runnable-track { background-position: 100% 0, 0 0, 0 0; }
+.timeline::-moz-range-track { height: 0.5rem; border-radius: 99px; background: var(--border-strong); }
+.timeline::-moz-range-progress { height: 0.5rem; border-radius: 99px; background: var(--primary); }
+.timeline::-webkit-slider-thumb { appearance: none; width: 1.35rem; height: 1.35rem; margin-top: -0.43rem; border-radius: 50%; border: 3px solid var(--surface-raised); background: var(--accent); box-shadow: var(--shadow-soft); transition: transform var(--time-press) var(--spring-press); }
+.timeline::-moz-range-thumb { width: 1rem; height: 1rem; border-radius: 50%; border: 3px solid var(--surface-raised); background: var(--accent); }
+.timeline:hover::-webkit-slider-thumb { transform: scale(1.15); }
+
+/* The next page of a document is laid on the last one. Two names, so the same movement can start again. */
+@keyframes leaf-0 { from { opacity: 0.25; transform: perspective(90rem) translateY(0.6rem) rotateY(var(--from-left, -9deg)); } }
+@keyframes leaf-1 { from { opacity: 0.25; transform: perspective(90rem) translateY(0.6rem) rotateY(var(--from-left, -9deg)); } }
+.leaf-over { animation: leaf-0 var(--time-settle) var(--spring-settle) backwards; }
+.leaf-over[data-leaf='1'] { animation-name: leaf-1; }
+[dir='rtl'] .leaf-over { --from-left: 9deg; }
+@keyframes petal { from { transform: scale(0.2); opacity: 0; } }
+@keyframes ring-in { from { stroke-dashoffset: var(--round); } }
+.petal { animation: petal var(--time-object) var(--spring-object) calc(var(--i, 0) * 45ms) backwards; }
+.ring-in { animation: ring-in var(--motion-trace) var(--ease-enter) backwards; transition: stroke-dashoffset var(--motion-reveal) var(--ease-move); }
+.daylight { animation: daylight var(--motion-reveal) var(--ease-enter) backwards; }
+.set-down { animation: set-down var(--time-object) var(--spring-object) backwards; }
+.word-in { animation: word-in var(--motion-trace) var(--ease-enter) backwards; }
 .unfurl { animation: unfurl var(--motion-unfurl) var(--ease-enter) backwards; transform-origin: 0 0; }
 .appear { animation: appear var(--motion-gentle) var(--ease-enter) backwards; }
 .arrive { animation: arrive var(--motion-base) var(--ease-enter) backwards; }
 .breathe { animation: breathe 1.6s ease-in-out infinite; }
 
 /* The name on a card becomes the title of its page. The rest of the page changes under it. */
+::view-transition-group(thing) { animation-duration: var(--motion-reveal); animation-timing-function: var(--ease-move); }
+::view-transition-old(thing), ::view-transition-new(thing) { height: 100%; width: 100%; object-fit: contain; }
+.names-thing { view-transition-name: thing; }
 ::view-transition-group(subject) { animation-duration: var(--motion-gentle); animation-timing-function: var(--ease-move); }
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: var(--motion-base); }
 .names-subject { view-transition-name: subject; display: inline-block; }
@@ -176,5 +322,39 @@
   animation-duration: 0.01ms !important; animation-delay: 0ms !important; animation-iteration-count: 1 !important;
   transition-duration: 0.01ms !important; scroll-behavior: auto !important;
 }
+/* A small or tired device: no glass, no wide shadows, no pictures behind the page. Everything else is the same. */
+[data-power='light'] [data-theme], [data-power='light'][data-theme] { --tile-blur: none; --pane-blur: none; --pane-fill: var(--surface); }
+[data-power='light'] .leaf-shadow, [data-power='light'] .stage-set::before { display: none; }
+
+/* Quiet mode: no giant word, no moving shadow, and nothing that makes an entrance. What answers a press still does. */
+[data-quiet] :is(.stage-word, .leaf-shadow) { display: none; }
+[data-quiet] :is(.set-down, .petal, .grow-in, .rise-in, .ring-in, .card-face, .leaf-over) { animation: none; }
 @media (forced-colors: active) { .arch, [data-leaf] { forced-color-adjust: none; } }
-@media print { nav, [data-chrome] { display: none !important; } }
+@media print {
+  nav, [data-chrome], .backdrop, .leaf-shadow { display: none !important; }
+  .tile { border: 0 !important; box-shadow: none !important; background: none !important; padding: 0 !important; }
+  .written { min-height: 0; }
+}
+
+/* What a learner writes. The editor draws these, so they are named here and not by classes in a component. */
+.written > * + * { margin-top: 0.7em; }
+.written :is(h1, h2, h3) { font-family: var(--font-title); line-height: 1.3; margin-top: 1.2em; }
+.written h1 { font-size: 1.75rem; } .written h2 { font-size: 1.4rem; } .written h3 { font-size: 1.15rem; }
+.written :is(ul, ol):not([data-type]) { padding-inline-start: 1.6em; }
+.written ul:not([data-type]) { list-style: disc; } .written ol { list-style: decimal; }
+.written li > p + p { margin-top: 0.35em; }
+.written ul[data-type='taskList'] li { display: flex; gap: 0.7em; align-items: flex-start; }
+.written ul[data-type='taskList'] li > div { flex: 1; min-width: 0; }
+.written ul[data-type='taskList'] input { width: 1.5rem; height: 1.5rem; margin-top: 0.15em; accent-color: var(--primary); }
+.written blockquote { border-inline-start: 3px solid var(--accent); padding-inline-start: 1.1em; }
+.written mark { background: var(--accent-soft); color: var(--on-accent-soft); border-radius: 0.25em; padding: 0.05em 0.2em; }
+.written a { color: var(--primary-text); text-decoration: underline; text-underline-offset: 0.25em; }
+.written code { font-family: var(--font-mono); font-size: 0.92em; background: var(--bg-sunken); border-radius: 0.35em; padding: 0.1em 0.35em; }
+.written pre { direction: ltr; text-align: left; overflow-x: auto; background: var(--bg-sunken); border-radius: var(--r-control); padding: 0.9em 1.1em; }
+.written pre code { background: none; padding: 0; }
+.written .tableWrapper { overflow-x: auto; }
+.written table { width: 100%; border-collapse: collapse; }
+.written :is(th, td) { border: 1px solid var(--border-strong); padding: 0.45em 0.7em; min-width: 5rem; text-align: start; vertical-align: top; }
+.written th { background: var(--bg-sunken); font-weight: 600; }
+.written .selectedCell { background: var(--primary-soft); }
+.written p.is-editor-empty:first-child::before { content: attr(data-placeholder); color: var(--text-subtle); float: inline-start; height: 0; pointer-events: none; }

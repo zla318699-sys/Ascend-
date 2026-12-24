@@ -7,6 +7,7 @@ import { useI18n } from '@/i18n';
 import { IconButton } from '@/ui/button';
 import { ErrorState, LoadingBlock } from '@/ui/feedback';
 import { TextArea } from '@/ui/field';
+import { dirOf } from '@/ui/direction';
 
 type Note = Schemas['NoteOut'];
 
@@ -57,7 +58,7 @@ export function Notes({ lessonId, onClose }: { lessonId: string; onClose?: () =>
         <ul className="rule">
           {linked.map((n) => (
             <li key={n.id} className="flex items-start gap-2 py-2.5">
-              <p dir="auto" className="min-w-0 flex-1 text-small whitespace-pre-line">{n.body}</p>
+              <p dir={dirOf(n.body)} className="min-w-0 flex-1 text-small whitespace-pre-line">{n.body}</p>
               <IconButton label={t('common.delete')} disabled={remove.isPending} onClick={() => remove.mutate(n.id)}><Trash2 size={18} aria-hidden /></IconButton>
             </li>
           ))}
