@@ -77,7 +77,7 @@ function TeacherView({ room }: { room: Room }) {
   const archive = useMutation({ mutationFn: () => api.patch(`/classes/${room.id}`, { archived: !room.archived_at }), onSuccess: () => client.invalidateQueries({ queryKey: keys.classes }) });
   const hardest = (report.data?.concepts ?? []).filter((c) => c.mastery < 0.8).slice(0, 5);
   return (
-    <div className="grid gap-(--gap)">
+    <div className="grid grid-cols-1 gap-(--gap)">
       <PageHead thing={room.subject ? thingFor(room.subject) : 'bench'} word="Class" title={<bdi>{room.name}</bdi>} hint={<>{room.subject ? <><bdi>{room.subject}</bdi>، </> : null}{t('classes.students', { count: room.students.length })}</>} action={<><Button onClick={() => setAssigning(true)}>{t('classes.assign')}</Button><Button look="quiet" onClick={() => code.mutate()}>{t('classes.makeCode')}</Button><Button look="plain" busy={archive.isPending} onClick={() => archive.mutate()}>{t(room.archived_at ? 'classes.restore' : 'classes.archive')}</Button></>} />
       <div className="bento items-start @5xl/page:grid-cols-[minmax(0,1fr)_20rem]">
         <div className="grid min-w-0 content-start gap-(--gap)">
@@ -110,7 +110,7 @@ export function ClassPage() {
   if (room.isError) return <ErrorState error={room.error} onRetry={() => void room.refetch()} back="/classes" />;
   if (permissions.includes('classes.manage') && (room.data.mine || permissions.includes('members.manage'))) return <TeacherView room={room.data} />;
   return (
-    <div className="grid gap-(--gap)">
+    <div className="grid grid-cols-1 gap-(--gap)">
       <PageHead thing={room.data.subject ? thingFor(room.data.subject) : 'bench'} word="Class" title={<bdi>{room.data.name}</bdi>} hint={<>{room.data.subject ? <><bdi>{room.data.subject}</bdi>، </> : null}{t('classes.teacher', { name: room.data.teacher })}</>} />
       <Tile className="p-5 @3xl/page:p-6"><Section title={t('classes.work')}>{room.data.assignments.length > 0 ? <WorkList items={room.data.assignments} /> : <p className="text-muted">{t('classes.noWork')}</p>}</Section></Tile>
     </div>

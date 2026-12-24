@@ -116,7 +116,7 @@ export function Ask() {
       <div className="-mb-8 flex min-h-[calc(100dvh-9rem)] flex-col gap-6 lg:mb-0 lg:min-h-[calc(100dvh-4rem)]">
         <PageHead thing="lens" word="Ask" title={t('ask.title')} hint={about ? <>{t('ask.about')} <bdi>{about}</bdi></> : t('ask.hint')} action={wide && !talkId ? null : <div className="flex gap-1">{wide ? null : <IconButton label={t('ask.talks')} onClick={() => setList(true)}><MessagesSquare size={22} aria-hidden /></IconButton>}{talkId ? <IconButton label={t('ask.newTalk')} onClick={() => { void navigate('/ask'); box.current?.focus(); }}><Plus size={22} aria-hidden /></IconButton> : null}</div>}><p className="well px-3.5 py-2 text-small text-muted">{ai.data ? (ai.data.available ? t('prefs.aiOn', { names: ai.data.providers.map((p) => p.name).join('، ') }) : t('ask.noModel')) : '…'}</p></PageHead>
         {fresh ? (
-          <div className="grid gap-(--gap)">
+          <div className="grid grid-cols-1 gap-(--gap)">
             {subjects.data?.length === 0 ? <Tile className="grid justify-items-start gap-3 p-6"><h2 className="text-heading">{t('ask.noFiles')}</h2><p className="measure text-muted">{t('ask.noFilesHint')}</p><LinkButton to="/library">{t('today.emptyAction')}</LinkButton></Tile> : null}
             {subjects.data && subjects.data.length > 1 ? <SelectField label={t('ask.about')} value={subject} onChange={(e) => setSubject(e.target.value)}><option value="">{t('ask.all')}</option>{subjects.data.map((s) => <option key={s.id} value={s.id}>{s.title}</option>)}</SelectField> : null}
             {plant.data && plant.data.leaves.length > 0 ? (

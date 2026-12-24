@@ -1,0 +1,23 @@
+{
+  "name": "ascend-storybook",
+  "private": true,
+  "version": "2.0.0",
+  "type": "module",
+  "description": "The component laboratory of ASCEND. It is a tool for developers: nothing in it is built into the app.",
+  "scripts": {
+    "dev": "storybook dev -p 6100 --disable-telemetry",
+    "build": "storybook build -o dist --disable-telemetry --quiet",
+    "typecheck": "tsc -p . --noEmit",
+    "check": "node check.mjs"
+  },
+  "devDependencies": {
+    "@storybook/addon-a11y": "11.1.0",
+    "@storybook/react-vite": "11.1.0",
+    "@types/node": "24.19.5",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "storybook": "11.1.0",
+    "typescript": "5.9.3",
+    "vite": "8.4.6"
+  }
+}

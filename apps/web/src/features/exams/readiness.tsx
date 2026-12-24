@@ -104,7 +104,7 @@ export function ReadinessCentre({ first, onDate, onTry }: { first: string | null
   if (!main) return null;
   const rest = all.data.filter((r) => r !== main);
   return (
-    <section aria-label={t('title')} className="grid gap-(--gap)">
+    <section aria-label={t('title')} className="grid grid-cols-1 gap-(--gap)">
       <h2 className="sr-only">{t('title')}</h2>
       <Main key={main.subject.id} r={main} onDate={onDate} onTry={onTry} />
       {rest.length > 0 ? (

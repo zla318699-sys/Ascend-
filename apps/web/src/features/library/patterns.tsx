@@ -48,7 +48,7 @@ export function ExamPatterns() {
   const focus = p.topics.filter((x) => p.focus.includes(x.concept_id));
   const rest = p.topics.filter((x) => !p.focus.includes(x.concept_id));
   return (
-    <div className="grid gap-(--gap)">
+    <div className="grid grid-cols-1 gap-(--gap)">
       <Tile className="px-5 py-5 @3xl/page:px-7"><Section title={t('library.focus')} hint={`${t('library.focusHint')} ${t('library.examsHint', { questions: t('exam.questions', { count: p.questions }), exams: t('library.examCount', { count: p.exams }) })}`} action={focus.length > 0 ? <LinkButton look="quiet" to={practiceLink(subject.id, p.focus)}>{t('advice.fix_confusion.action')}</LinkButton> : null}>
         <ul className="rule">{focus.map((x) => <TopicRow key={x.concept_id} topic={x} top={top} />)}</ul>
       </Section></Tile>

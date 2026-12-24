@@ -118,7 +118,7 @@ export function Palace() {
   const saved = ready && pairs.every((p) => p.card.hint === p.place || p.card.hint.startsWith(`${p.place}:`)) && Object.keys(images).length === 0;
   const chosen = at !== null ? pairs[at] : undefined;
   return (
-    <div className="grid gap-(--gap)">
+    <div className="grid grid-cols-1 gap-(--gap)">
       <PageHead thing="key" word="Palace" title={t('review.palace')} hint={t('review.palaceHint')}
         action={<>{ready ? <Button icon={walking ? <DoorOpen size={18} aria-hidden /> : <Footprints size={18} aria-hidden />} onClick={() => { setWalking(!walking); setAt(walking ? null : 0); }}>{t(walking ? 'review.palaceLeave' : 'review.palaceWalk')}</Button> : null}<LinkButton to="/review" look="quiet">{t('nav.review')}</LinkButton></>} />
       {!subject ? <Tile className="grid justify-items-start gap-3 p-6"><p className="text-muted">{t('review.palaceNeed')}</p><LinkButton to="/library">{t('today.emptyAction')}</LinkButton></Tile> : null}

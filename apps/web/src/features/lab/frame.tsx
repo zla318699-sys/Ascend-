@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { LookScope } from '@/ade/theme';
 import type { ColourMode, Hour, StyleId, ThemeId } from '@/ade/tokens';
-import { PageBox } from '@/app/shell';
+import { PageBox } from '@/ui/page-box';
 import { useI18n } from '@/i18n';
 import { cx } from '@/ui/cx';
 

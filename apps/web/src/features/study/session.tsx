@@ -221,7 +221,7 @@ function Feedback({ session, send, busy }: StepProps) {
   const next = session.outcome === 'passed' ? t('study.next') : session.outcome === 'confirm' ? t('study.another') : t('study.explainAgain');
   return (
     <>
-      <div className="grid gap-(--gap)">
+      <div className="grid grid-cols-1 gap-(--gap)">
         <Verdict title={t(verdictKey(f, session.outcome))} before={before} after={after}>
           {after !== before ? <p className="text-small text-on-feature-muted">{t(after > before ? 'practice.grew' : 'practice.fell', { title, before: percent(before), after: percent(after) })}</p> : null}
         </Verdict>

@@ -33,12 +33,12 @@ export function Study() {
   const subjects = useSubjects();
   const start = useStartLesson();
   const lessons = useQueries({ queries: (subjects.data ?? []).map((s) => ({ queryKey: keys.lessons(s.id), queryFn: () => api.get<Lesson[]>(`/subjects/${s.id}/lessons`) })) });
-  if (subjects.isPending || lessons.some((l) => l.isPending)) return <div role="status" className="grid gap-(--gap)"><Skeleton className="h-[clamp(23rem,54dvh,29rem)] rounded-panel" /><Skeleton className="h-40 rounded-tile" /></div>;
+  if (subjects.isPending || lessons.some((l) => l.isPending)) return <div role="status" className="grid grid-cols-1 gap-(--gap)"><Skeleton className="h-[clamp(23rem,54dvh,29rem)] rounded-panel" /><Skeleton className="h-40 rounded-tile" /></div>;
   if (subjects.isError) return <ErrorState error={subjects.error} onRetry={() => void subjects.refetch()} />;
   const all = lessons.flatMap((l) => l.data ?? []);
   if (all.length === 0) {
     return (
-      <div className="grid gap-(--gap)">
+      <div className="grid grid-cols-1 gap-(--gap)">
         <Stage thing="book" word="Learn" name={t('study.title')} title={t('study.empty')} hint={t('study.emptyHint')} action={<LinkButton size="large" to="/library">{t('today.emptyAction')}</LinkButton>} />
         <StudioTile />
         <CycleDemo />
@@ -54,7 +54,7 @@ export function Study() {
     ? t('home.continueHint', { part: Math.min(lead.concepts.length, lead.done + lead.parked + 1), total: lead.concepts.length, subject: home?.title ?? '' })
     : `${home?.title ?? ''}، ${t('study.about', { time: minutes(lead.minutes) })}`;
   return (
-    <div className="grid gap-(--gap)">
+    <div className="grid grid-cols-1 gap-(--gap)">
       <Stage thing={home ? thingFor(home.title) : 'book'} {...(home && /^[\x20-\x7e]+$/.test(home.title) ? { word: home.title.split(' ')[0]! } : {})} name={t('study.title')} title={lead ? <bdi>{lead.title}</bdi> : t('study.allDone')} hint={place}
         action={lead ? <Button size="large" busy={start.isPending} onClick={() => start.mutate({ lessonId: lead.id })}>{t(active ? 'study.continue' : 'study.start')}</Button> : <LinkButton size="large" to="/practice">{t('study.practiceStart')}</LinkButton>} />
       <StudioTile />

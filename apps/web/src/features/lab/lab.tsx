@@ -52,7 +52,7 @@ function QuestionScreen() {
 function LibraryScreen() {
   const { t } = useI18n();
   return (
-    <div className="grid gap-(--gap)">
+    <div className="grid grid-cols-1 gap-(--gap)">
       <PageHead thing="cabinet" word="Library" title={t('library.title')} hint={t('library.hint')} action={<Button>{t('library.addSubject')}</Button>} />
       <ul className="bento @2xl/page:grid-cols-2 @5xl/page:grid-cols-4">{SUBJECTS.map((s, i) => <li key={s.id} className={cx(i === 0 && '@2xl/page:col-span-2')}><SubjectCard subject={s} growth={GROWTH.get(s.id)} lead={i === 0} /></li>)}</ul>
     </div>
@@ -68,7 +68,7 @@ function PartsScreen() {
       <Tile className="grid content-start gap-3 p-5"><Segmented label={say('view')} value="a" onChange={() => undefined} options={[{ value: 'a', label: '1' }, { value: 'b', label: '2' }, { value: 'c', label: '3' }]} /><Switch label={say('on')} checked onChange={() => undefined} /><Switch label={say('off')} checked={false} onChange={() => undefined} /></Tile>
       <Tile className="grid content-start gap-4 p-5"><div className="flex flex-wrap gap-2"><Chip tone="success">{say('good')}</Chip><Chip tone="due">{say('due')}</Chip><Chip tone="error">{say('bad')}</Chip></div><Meter value={0.62} label={say('progress')} /><Notice tone="info">{say('note')}</Notice></Tile>
       <Tile tone="velvet" petal className="grid content-end gap-1 p-6"><p className="font-title text-title">{say('velvet')}</p><p className="text-small text-muted">{say('tones')}</p></Tile>
-      <div className="grid gap-(--gap)"><Tile tone="accent" className="p-5">{say('tint')}</Tile><Tile look="well" className="p-5">{say('well')}</Tile><Tile className="p-5">{say('paper')}</Tile></div>
+      <div className="grid grid-cols-1 gap-(--gap)"><Tile tone="accent" className="p-5">{say('tint')}</Tile><Tile look="well" className="p-5">{say('well')}</Tile><Tile className="p-5">{say('paper')}</Tile></div>
     </div>
   );
 }
@@ -115,7 +115,7 @@ export function StyleLab() {
   const Next = dir === 'rtl' ? ChevronLeft : ChevronRight;
   const Prev = dir === 'rtl' ? ChevronRight : ChevronLeft;
   return (
-    <div className="grid gap-(--gap)">
+    <div className="grid grid-cols-1 gap-(--gap)">
       <PageHead thing="swatches" word="Lab" title={say('title')} hint={say('hint')}><p className="text-small text-muted">{say('sample')}</p></PageHead>
       <Tile className="grid items-end gap-4 p-4 @2xl/page:grid-cols-2 @3xl/page:p-5 @5xl/page:grid-cols-4">
         <Segmented label={say('screen')} value={screen} onChange={(v) => put('screen', v)} options={SCREENS.map((s) => ({ value: s, label: say(s) }))} />

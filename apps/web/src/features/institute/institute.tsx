@@ -81,7 +81,7 @@ export function Institute() {
   const whole = me.permissions.includes('institute.view');
   const invite = useMutation({ mutationFn: (role: 'teacher' | 'student') => newCode('/institute/codes', { role }) });
   return (
-    <div className="grid gap-(--gap)">
+    <div className="grid grid-cols-1 gap-(--gap)">
       <PageHead thing="bench" word="School" title={<bdi>{me.organization.name}</bdi>} hint={t(whole ? 'institute.title' : 'institute.members')} action={whole ? <><Button look="quiet" onClick={() => invite.mutate('teacher')}>{t('institute.inviteTeacher')}</Button><Button look="quiet" onClick={() => invite.mutate('student')}>{t('institute.inviteStudent')}</Button></> : null} />
       {whole ? <Numbers /> : null}
       <div className="bento items-start @4xl/page:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">

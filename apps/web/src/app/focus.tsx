@@ -3,7 +3,8 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { useI18n } from '@/i18n';
 import { IconButton } from '@/ui/button';
 import { cx } from '@/ui/cx';
-import { Backdrop, OfflineBanner, PageBox } from './shell';
+import { PageBox } from '@/ui/page-box';
+import { Backdrop, OfflineBanner } from './shell';
 
 const canFill = typeof document !== 'undefined' && document.fullscreenEnabled;
 

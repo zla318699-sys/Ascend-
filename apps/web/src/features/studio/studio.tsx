@@ -48,7 +48,7 @@ function Shelf() {
     return [...found.values()].slice(0, 3);
   }, [home.data]);
   return (
-    <div className="grid gap-(--gap)">
+    <div className="grid grid-cols-1 gap-(--gap)">
       <PageHead thing="processor" word="Studio" title={say('title')} hint={say('hint')}><p className="text-small text-muted">{say('ours')}</p></PageHead>
       {wanted.length > 0 ? <section className="grid gap-3"><h2 className="px-1 text-heading">{say('forYou')}</h2><ul className="bento @2xl/page:grid-cols-3">{wanted.map((w) => <li key={w.sim.id}><Card sim={w.sim} note={say('because', { title: w.title })} /></li>)}</ul></section> : null}
       {FIELDS.map((f) => {
@@ -76,11 +76,11 @@ function Bench({ sim }: { sim: Sim }) {
   const Scene = SCENES[sim.id]!;
   const Back = dir === 'rtl' ? ArrowRight : ArrowLeft;
   return (
-    <div className="grid gap-(--gap)">
+    <div className="grid grid-cols-1 gap-(--gap)">
       <PageHead thing={field.thing} word="Studio" title={sim.title[at(locale)]} hint={sim.about[at(locale)]} action={<LinkButton look="quiet" to="/studio" icon={<Back size={18} aria-hidden />}>{say('back')}</LinkButton>} />
       <div className="grid items-start gap-(--gap) @5xl/page:grid-cols-[minmax(0,1fr)_19rem]">
         <div className="min-w-0"><Suspense fallback={<Skeleton className="h-[28rem] rounded-tile" />}><Scene key={sim.id} /></Suspense></div>
-        <div className="grid gap-(--gap)">
+        <div className="grid grid-cols-1 gap-(--gap)">
           <Tile className="grid content-start gap-3 p-5">
             <TileHead title={say('inYours')} />
             {mine.length === 0 ? <p className="text-small text-muted">{say('inYoursNone')}</p> : <ul className="rule">{mine.map((c) => <li key={c.id} className="grid gap-2 py-3"><span><bdi className="font-semibold">{c.title}</bdi><span className="block text-small text-muted"><bdi>{subject(c.subject_id)}</bdi></span></span><span className="flex flex-wrap gap-2">{c.lesson_id ? <Button look="quiet" className="text-small" busy={start.isPending && start.variables.lessonId === c.lesson_id} onClick={() => start.mutate({ lessonId: c.lesson_id! })}>{say('study')}</Button> : null}<LinkButton look="plain" className="text-small" to={practiceLink(c.subject_id, [c.id])}>{say('practise')}</LinkButton></span></li>)}</ul>}

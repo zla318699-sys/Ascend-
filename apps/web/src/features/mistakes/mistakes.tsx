@@ -104,7 +104,7 @@ export function Mistakes() {
   const total = all ? all.open + all.healing + all.fixed : 0;
   const waiting = all ? all.open + all.healing : 0;
   return (
-    <div className="grid gap-(--gap)">
+    <div className="grid grid-cols-1 gap-(--gap)">
       <PageHead thing="notebook" word="Mend" title={t('mistakes.title')} hint={say('hint')}
         action={<>{waiting > 0 && !all?.locked ? <LinkButton to={recoveryLink(subject)}>{say('start')}</LinkButton> : null}<LinkButton look="quiet" to="/study">{t('nav.study')}</LinkButton></>} />
       {book.isPending ? <LoadingBlock lines={5} /> : book.isError ? <ErrorState error={book.error} onRetry={() => void book.refetch()} /> : total === 0 ? (
@@ -121,7 +121,7 @@ export function Mistakes() {
           </div>
           <div className={cx('grid gap-(--gap) transition-opacity duration-(--motion-quick)', book.isPlaceholderData && 'opacity-60')}>
             {book.data.locked ? <Notice tone="info"><span className="flex items-center gap-2"><Lock size={18} aria-hidden />{say('locked')}</span></Notice> : null}
-            {book.data.items.length === 0 ? <Tile className="p-6"><p className="text-muted">{say('noneState')}</p></Tile> : <ul className="grid gap-(--gap)">{book.data.items.map((x) => <Row key={x.concept.id} item={x} />)}</ul>}
+            {book.data.items.length === 0 ? <Tile className="p-6"><p className="text-muted">{say('noneState')}</p></Tile> : <ul className="grid grid-cols-1 gap-(--gap)">{book.data.items.map((x) => <Row key={x.concept.id} item={x} />)}</ul>}
           </div>
         </div>
       )}

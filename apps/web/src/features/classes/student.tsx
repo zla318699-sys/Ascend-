@@ -21,7 +21,7 @@ export function StudentPage() {
   if (report.isError) return <ErrorState error={report.error} onRetry={() => void report.refetch()} back="/classes" />;
   const { student, insights, assignments } = report.data;
   return (
-    <div className="grid gap-(--gap)">
+    <div className="grid grid-cols-1 gap-(--gap)">
       <PageHead thing="rings" word="Growth" title={<bdi>{student.name}</bdi>} hint={t('classes.reportHint')} action={<LinkButton look="quiet" to={`/classes/${classId}`}>{t('classes.backToClass')}</LinkButton>} />
       {insights ? <InsightsView data={insights} own={false} /> : <Tile><EmptyState title={t('classes.noSubject')} /></Tile>}
       {assignments.length > 0 ? (

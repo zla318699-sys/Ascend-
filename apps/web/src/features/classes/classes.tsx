@@ -66,7 +66,7 @@ export function Classes() {
   const open = (work.data ?? []).filter((w) => !w.mine);
   const done = (work.data ?? []).filter((w) => w.mine);
   return (
-    <div className="grid gap-(--gap)">
+    <div className="grid grid-cols-1 gap-(--gap)">
       <PageHead thing="bench" word="Class" title={t('classes.title')} hint={t(teach ? 'classes.headTeach' : 'classes.headLearn')} action={<>{teach ? <Button onClick={() => setCreating(true)}>{t('classes.create')}</Button> : null}{join}</>} />
       {open.length > 0 ? <Tile className="p-5 @3xl/page:p-6"><Section title={t('classes.work')}><WorkList items={open} showClass /></Section></Tile> : null}
       {rooms.isPending ? <LoadingBlock /> : rooms.isError ? <ErrorState error={rooms.error} onRetry={() => void rooms.refetch()} /> : rooms.data.length === 0 ? <Steps teach={teach} /> : (

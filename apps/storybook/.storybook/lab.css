@@ -1,0 +1,3 @@
+/* The app's own styles. Tailwind looks for class names beside the stories only, so it is told where the components are. */
+@import '../../web/src/styles/app.css';
+@source '../../web/src';

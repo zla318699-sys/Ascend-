@@ -18,7 +18,7 @@ const isMorning = (hour: number) => hour >= 4 && hour < 12;
 
 /** The frame of the page while its first answer is on the way: the same shapes in the same places. */
 const Waiting = () => (
-  <div className="grid gap-(--gap)" role="status">
+  <div className="grid grid-cols-1 gap-(--gap)" role="status">
     <div className="stage min-h-[34rem] @2xl/page:min-h-[clamp(23rem,54dvh,29rem)]"><div aria-hidden className="stage-set daylight" /></div>
     <div className="bento grid-cols-2 @5xl/page:grid-cols-12"><Skeleton className="col-span-2 h-72 rounded-tile @5xl/page:col-span-7" /><Skeleton className="col-span-2 h-72 rounded-tile @5xl/page:col-span-5" /></div>
   </div>

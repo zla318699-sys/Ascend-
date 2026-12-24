@@ -69,7 +69,7 @@ export function Exams() {
   const subject = (id: string) => subjects.data?.find((s) => s.id === id)?.title ?? '';
   const name = (e: Exam) => e.title || t('exam.untitled', { subject: subject(e.subject_id) });
   return (
-    <div className="grid gap-(--gap)">
+    <div className="grid grid-cols-1 gap-(--gap)">
       <PageHead thing="hourglass" word="Exam" title={t('exam.title')} hint={t('exam.hint')} action={<Button onClick={() => setCreating('')}>{t('exam.create')}</Button>} />
       {subjects.data?.length === 0 ? null : <ReadinessCentre first={params.get('subject')} onDate={(id) => void navigate(`/plan?add=exam&subject=${id}`)} onTry={setCreating} />}
       {exams.isPending ? <LoadingBlock lines={3} /> : exams.isError ? <ErrorState error={exams.error} onRetry={() => void exams.refetch()} /> : exams.data.length === 0 ? <Tile className="p-2"><EmptyState title={t('exam.none')} hint={t('exam.noneHint')} /></Tile> : (

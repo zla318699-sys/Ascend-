@@ -1,10 +1,11 @@
 import { BookOpen, CalendarDays, ChartNoAxesColumn, ClipboardCheck, Ellipsis, Landmark, LibraryBig, MessageCircleQuestionMark, NotebookPen, RotateCcw, Settings, Sun, Users, WifiOff, type LucideIcon } from 'lucide-react';
-import { Suspense, useState, type ReactNode } from 'react';
+import { Suspense, useState } from 'react';
 import { NavLink, Outlet, ScrollRestoration, useLocation } from 'react-router';
 import { useLook } from '@/ade/theme';
 import { PaletteHost, SearchButton } from '@/features/search/host';
 import { useI18n, type Key } from '@/i18n';
 import { cx } from '@/ui/cx';
+import { PageBox } from '@/ui/page-box';
 import { Dialog } from '@/ui/dialog';
 import { LoadingBlock } from '@/ui/feedback';
 import { Mark } from '@/ui/mark';
@@ -107,8 +108,6 @@ export const Backdrop = () => (
   <div aria-hidden className="backdrop fixed inset-0 -z-10"><div className="leaf-shadow aspect-4/3 w-[min(70rem,130vw)]" /></div>
 );
 
-/** Pages follow the width of this box, so the same page can also stand in a frame of another size. */
-export const PageBox = ({ children, className }: { children: ReactNode; className?: string }) => <div className={cx('@container/page', className)}>{children}</div>;
 
 const canHandOver = typeof document !== 'undefined' && 'startViewTransition' in document;
 /** Browsers that can hand one page over to the next do so. In the others a new section arrives with one short movement. */

@@ -128,7 +128,7 @@ export function PlanPage() {
     </span>
   );
   return (
-    <div className="grid gap-(--gap)">
+    <div className="grid grid-cols-1 gap-(--gap)">
       <PageHead thing="sundial" word="Plan" title={t('plan.title')} hint={next ? t('plan.daysLeft', { title: next.title, when: relativeDay(noon(next.day)) }) : undefined} action={<><Button look="quiet" onClick={() => setExam(true)}>{t('plan.exam')}</Button><Button look="quiet" onClick={() => setHours(true)}>{t('plan.hours')}</Button></>} />
       {p.is_default_hours ? <Notice tone="info" action={<Button look="plain" onClick={() => setHours(true)}>{t('plan.setHours')}</Button>}>{t('plan.defaultHours')}</Notice> : null}
       {p.behind.length > 0 ? <Behind blocks={p.behind} today={p.today} busy={rebuild.isPending} onRecover={() => rebuild.mutate()} /> : null}

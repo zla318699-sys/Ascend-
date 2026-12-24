@@ -213,7 +213,7 @@ export function HomeView({ home, name, starters, onAdd, adding, ladder, morning,
   const hint = open ? t('home.continueHint', { part: open.part, total: open.total, subject: open.subject }) : text?.why ?? t('today.emptyHint');
   const subject = open?.subject ?? home.plant?.subject.title;
   return (
-    <div className="grid gap-(--gap)">
+    <div className="grid grid-cols-1 gap-(--gap)">
       <Stage thing="seed" {...(live ? { live } : {})} corner={corner} word={subject && /^[\x20-\x7e]+$/.test(subject) ? subject.split(' ')[0]! : 'ASCEND'}
         name={t(morning ? 'today.morning' : 'today.evening', { name })}
         title={open ? <bdi>{open.title}</bdi> : text?.title ?? t('today.emptyTitle')} hint={hint}

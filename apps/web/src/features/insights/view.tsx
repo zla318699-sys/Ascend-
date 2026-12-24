@@ -95,13 +95,13 @@ export function InsightsView({ data, own }: { data: Insights; own: boolean }) {
   const pad = 'grid content-start gap-4 p-5 @3xl/page:p-6';
   const chart = (node: ReactNode) => <WhenSeen placeholder={<Skeleton className="h-52" />}><Suspense fallback={<Skeleton className="h-52" />}>{node}</Suspense></WhenSeen>;
   return (
-    <div className="grid gap-(--gap)">
+    <div className="grid grid-cols-1 gap-(--gap)">
       <div className="bento @4xl/page:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
         <Estimate data={data} own={own} />
         <Tile className={cx(pad, 'content-between')}><TileHead title={say('plant')} /><PlantWindow subject={data.subject.title} concepts={toConcepts(data.leaves)} className="mx-auto w-full max-w-60" /><p className="text-small text-muted">{say('plantHint')}</p></Tile>
       </div>
       <div className="bento items-start @4xl/page:grid-cols-2">
-        <div className="grid gap-(--gap)">
+        <div className="grid grid-cols-1 gap-(--gap)">
           {work.length > 0 ? <Tile className={pad}><Section title={t('insights.needsWork')} action={own ? <LinkButton look="quiet" to={practiceLink(data.subject.id, work.map((l) => l.concept_id))}>{t('advice.weak_concept.action')}</LinkButton> : null}><ul className="rule">{work.map((l) => <LeafRow key={l.concept_id} leaf={l} />)}</ul></Section></Tile> : null}
           {data.confusions.length > 0 ? <Tile className={pad}><Confusions data={data} own={own} /></Tile> : null}
           {fading.length > 0 ? <Tile className={pad}><Section title={t('insights.fading')} action={own ? <LinkButton look="quiet" to="/review">{t('nav.review')}</LinkButton> : null}><ul className="grid gap-1">{fading.map((l) => <li key={l.concept_id} className="flex items-center gap-3"><Droop risk={l.risk} /><span className="min-w-0"><bdi className="block truncate font-semibold">{l.title}</bdi><span className="text-small text-muted">{say('risk', { value: percent(l.risk) })}</span></span></li>)}</ul></Section></Tile> : null}
@@ -124,7 +124,7 @@ export function InsightsView({ data, own }: { data: Insights; own: boolean }) {
             </Section></Tile>
           ) : null}
         </div>
-        <div className="grid gap-(--gap)">
+        <div className="grid grid-cols-1 gap-(--gap)">
           <Tile className={pad}><TileHead title={say('calendar')} /><StudyCalendar days={data.calendar} /></Tile>
           <Tile className={pad}><Section title={say('forgetting')} hint={say('forgettingHint')}>
             {chart(<ForgettingChart points={data.forgetting} title={say('forgettingHint')} />)}

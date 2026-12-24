@@ -1,0 +1,9 @@
+{
+  "extends": "../web/tsconfig.app.json",
+  "compilerOptions": {
+    "composite": false, "noEmit": true, "emitDeclarationOnly": false, "tsBuildInfoFile": null, "outDir": null,
+    "types": ["node"],
+    "paths": { "@/*": ["../web/src/*"], "react": ["../web/node_modules/@types/react"], "react/*": ["../web/node_modules/@types/react/*"], "react-router": ["../web/node_modules/react-router/dist/development/index.d.ts"], "lucide-react": ["../web/node_modules/lucide-react"] }
+  },
+  "include": [".storybook/*", "stories"], "exclude": []
+}

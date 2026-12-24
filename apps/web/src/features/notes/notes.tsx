@@ -168,9 +168,9 @@ export function Notes() {
   );
   const desk = !noteId ? <Tile className="hidden place-content-center p-8 text-center text-muted lg:grid">{say('pick')}</Tile>
     : open ? <Open key={`${open.id}-${open.origin}`} note={open} carrying={state} write={write} onMoved={stay} onChanged={soon} onRemoved={() => void navigate('/notes', { replace: true })} /> : all && state !== 'busy' ? <Tile className="p-6"><p className="text-muted">{say(state === 'still' ? 'gone' : 'notHere')}</p></Tile> : <LoadingBlock lines={5} />;
-  if (noteId && !wide) return <div className="grid gap-(--gap)"><Button look="plain" className="w-fit" icon={<Back size={18} aria-hidden />} onClick={() => void navigate('/notes')}>{say('back')}</Button>{desk}</div>;
+  if (noteId && !wide) return <div className="grid grid-cols-1 gap-(--gap)"><Button look="plain" className="w-fit" icon={<Back size={18} aria-hidden />} onClick={() => void navigate('/notes')}>{say('back')}</Button>{desk}</div>;
   return (
-    <div className="grid gap-(--gap)">
+    <div className="grid grid-cols-1 gap-(--gap)">
       {noteId ? null : head}
       {!all ? <LoadingBlock lines={5} /> : all.length === 0 && !noteId ? <Tile className="p-2"><EmptyState title={say('nothing')} hint={say('nothingHint')} /></Tile> : (
         <div className="grid items-start gap-(--gap) lg:grid-cols-[18rem_minmax(0,1fr)]">

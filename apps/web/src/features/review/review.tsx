@@ -162,7 +162,7 @@ export function Review() {
   const actions = <><LinkButton to="/review/palace" look="quiet">{t('review.palace')}</LinkButton><Button look="plain" onClick={() => setWriting(true)}>{t('review.addCard')}</Button></>;
   const pieces: Piece[] = [...Array<Piece>(done.size).fill('done'), ...due.map((_, i): Piece => (i === 0 ? 'now' : 'left'))];
   return (
-    <div className="grid gap-(--gap)">
+    <div className="grid grid-cols-1 gap-(--gap)">
       <PageHead thing="cards" word="Recall" title={t('review.title')} hint={card ? `${t('review.left', { count: due.length })}، ${t('review.about', { time: minutes(Math.max(1, Math.round(due.length * 0.75))) })}` : undefined} action={actions}>{card && pieces.length < 40 ? <Pieces pieces={pieces} label={t('review.left', { count: due.length })} className="mt-1 w-full max-w-md" /> : null}</PageHead>
       {!online ? <Notice tone="warning" live>{t('review.offline')}</Notice> : null}
       {waiting > 0 ? <Notice tone="info" live>{t('review.waiting', { count: waiting })}</Notice> : null}
@@ -171,7 +171,7 @@ export function Review() {
           : <div className="bento items-start @4xl/page:grid-cols-2">
             <Tile className="@container grid content-center p-2"><EmptyState thing="seed" title={t(done.size > 0 ? 'review.doneTitle' : 'review.emptyTitle')} hint={<>{t(done.size > 0 ? 'review.doneHint' : 'review.emptyHint')} {queue.data.next_due_at ? t('review.nextAt', { when: relativeDay(queue.data.next_due_at) }) : ''}</>}
               action={later > 0 ? <Button look="quiet" onClick={() => setAhead(true)}>{t('review.extra')}</Button> : done.size > 0 ? <LinkButton to="/">{t('study.toToday')}</LinkButton> : <LinkButton to="/study">{t('nav.study')}</LinkButton>} /></Tile>
-            <div className="grid gap-(--gap)">
+            <div className="grid grid-cols-1 gap-(--gap)">
               <Week />
               <Tile className="grid gap-2 p-5 @3xl/page:p-6"><TileHead title={t('home.method')} /><Ladder days={ladder} /><p className="text-small text-muted">{t('review.methodHint')}</p></Tile>
             </div>
