@@ -1,4 +1,6 @@
 /** Files: what was uploaded is read, searched, cited by page, and removed. */
+import { randomBytes } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
 import { fixture, Person } from './helpers';
 
@@ -35,6 +37,28 @@ test('a PDF becomes searchable, cites its page and opens there', async ({ browse
   }), { message: 'the page is drawn, not blank' }).toBeGreaterThan(100);
   await page.getByRole('radio', { name: 'اقراها كنص' }).check({ force: true });
   await expect(page.locator('article')).toContainText('السويتش');
+});
+
+test('a large file arrives in parts, though the network cuts once', async ({ browser, baseURL }) => {
+  const learner = await Person.create(browser, baseURL!);
+  const subject = await learner.post<{ id: string }>('/subjects', { title: 'كتاب كبير' });
+  const { page } = learner;
+  // A real file with a long comment in it, so that it is over 6 MB and still opens.
+  const small = readFileSync(fixture('guide.pdf')), line = small.indexOf('\n') + 1;
+  const large = Buffer.concat([small.subarray(0, line), Buffer.from(`%${randomBytes(3_200_000).toString('hex')}\n`), small.subarray(line)]);
+  const parts: string[] = [];
+  await page.route('**/uploads/*/parts/*', async (route) => {
+    parts.push(route.request().url().split('/').pop()!);
+    await (parts.length === 2 ? route.abort('connectionreset') : route.continue());
+  });
+  await page.goto(`/library/${subject.id}`);
+  await page.getByRole('button', { name: 'ارفع ملف' }).first().click();
+  await page.locator('input[type=file]').setInputFiles({ name: 'كتاب.pdf', mimeType: 'application/pdf', buffer: large });
+  await expect(page.getByRole('meter', { name: /^وصل/ }).or(page.getByRole('progressbar', { name: /^وصل/ }))).toBeVisible();
+  await expect(page.getByText('جاهز', { exact: true })).toBeVisible({ timeout: 30_000 });
+  expect(parts).toEqual(['0', '1', '1']);
+  const [doc] = await learner.get<{ title: string; size: number; page_count: number }[]>(`/subjects/${subject.id}/documents`);
+  expect(doc).toMatchObject({ title: 'كتاب', size: large.length, page_count: 3 });
 });
 
 test('a file that is not a PDF is refused with a reason', async ({ browser, baseURL }) => {

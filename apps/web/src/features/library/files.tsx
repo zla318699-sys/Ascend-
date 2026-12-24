@@ -4,6 +4,7 @@ import { useDeferredValue, useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { api, ApiError } from '@/api/client';
 import { keys } from '@/api/queries';
+import { sendFile } from '@/api/send-file';
 import type { Schemas } from '@/api/types';
 import { useI18n, type I18n } from '@/i18n';
 import { Button, IconButton } from '@/ui/button';
@@ -48,26 +49,27 @@ function SearchBox({ subjectId }: { subjectId: string }) {
 }
 
 function UploadDialog({ open, onClose, subjectId, fromDrive }: { open: boolean; onClose: () => void; subjectId: string; fromDrive: boolean }) {
-  const { t, number } = useI18n();
+  const { t, number, percent } = useI18n();
   const client = useQueryClient();
   const toast = useToast();
   const say = useErrorText();
   const input = useRef<HTMLInputElement>(null);
   const [kind, setKind] = useState<Doc['kind']>('study_guide');
+  // The file on its way, and how much of it has arrived. A small one goes in one piece, so nothing is known until then.
+  const [sent, setSent] = useState<{ name: string; done: number } | null>(null);
   const send = useMutation({
     mutationFn: async (files: File[]) => {
       for (const file of files) {
         if (file.size > MAX_MB * 1024 * 1024) throw new ApiError({ code: 'too_large', title: 'too large', status: 413 });
-        const form = new FormData();
-        form.set('file', file);
-        form.set('kind', kind);
-        const doc = await api.upload<Doc>(`/subjects/${subjectId}/documents`, form);
+        setSent({ name: file.name, done: 0 });
+        const doc = await sendFile(subjectId, file, kind, (done) => setSent({ name: file.name, done }));
         toast(t(busy(doc) ? 'library.uploaded' : 'library.duplicate', { name: file.name }), busy(doc) ? 'success' : 'info');
         void client.invalidateQueries({ queryKey: ['documents', subjectId] });
       }
     },
     onSuccess: () => { void client.invalidateQueries({ queryKey: keys.subjects }); onClose(); },
     onError: (error) => toast(say(error), 'error'),
+    onSettled: () => setSent(null),
   });
   const take = (list: FileList | null) => { if (list?.length) send.mutate([...list]); };
   return (
@@ -76,9 +78,10 @@ function UploadDialog({ open, onClose, subjectId, fromDrive }: { open: boolean; 
       <button type="button" disabled={send.isPending} onClick={() => input.current?.click()} onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); take(e.dataTransfer.files); }}
         className="grid min-h-36 place-items-center gap-1 rounded-tile border-2 border-dashed border-line-strong bg-sunken px-5 py-6 text-center transition-colors duration-(--motion-quick) hover:border-primary disabled:opacity-60">
         <Upload size={26} aria-hidden className="text-icon" />
-        <span className="font-semibold">{send.isPending ? t('library.uploading', { name: send.variables?.[0]?.name ?? '' }) : t('library.chooseFile')}</span>
+        <span className="font-semibold">{sent ? t('library.uploading', { name: sent.name }) : t('library.chooseFile')}</span>
         <span className="text-small text-muted">{t('library.uploadHint', { size: number(MAX_MB) })}</span>
       </button>
+      {sent && sent.done > 0 ? <Meter value={sent.done} label={t('library.uploadingPart', { percent: percent(sent.done) })} tone="accent" /> : null}
       <input ref={input} type="file" accept="application/pdf,.pdf" multiple hidden onChange={(e) => { take(e.target.files); e.target.value = ''; }} aria-label={t('library.chooseFile')} />
       <DrivePicker subjectId={subjectId} start={fromDrive} />
     </Dialog>

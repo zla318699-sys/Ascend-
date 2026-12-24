@@ -1,9 +1,9 @@
-import { useMutation } from '@tanstack/react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Link } from 'react-router';
 import { api } from '@/api/client';
 import { useAdoptMe } from '@/api/session';
-import type { Me } from '@/api/types';
+import type { Me, Schemas } from '@/api/types';
 import { useI18n } from '@/i18n';
 import { Button } from '@/ui/button';
 import { OptionCards } from '@/ui/choice';
@@ -19,9 +19,12 @@ export function Register() {
   const { t } = useI18n();
   const adopt = useAdoptMe();
   const [kind, setKind] = useState<Kind>('student');
+  // On a public address only people with the owner's code may sign up.
+  const options = useQuery({ queryKey: ['auth', 'options'], queryFn: () => api.get<Schemas['AuthOptions']>('/auth/options'), staleTime: Infinity });
+  const closed = options.data?.signup === 'code';
   const form = useForm(
-    { display_name: '', organization_name: '', email: '', password: '' },
-    { display_name: checkFilled, ...(kind === 'student' ? {} : { organization_name: checkFilled }), email: checkEmail, password: checkNewPassword },
+    { code: '', display_name: '', organization_name: '', email: '', password: '' },
+    { ...(closed ? { code: checkFilled } : {}), display_name: checkFilled, ...(kind === 'student' ? {} : { organization_name: checkFilled }), email: checkEmail, password: checkNewPassword },
   );
   const create = useMutation({
     mutationFn: () => {
@@ -35,6 +38,7 @@ export function Register() {
     <AuthLayout title={t('auth.registerTitle')} hint={t('auth.registerHint')}>
       <form noValidate className="grid gap-4" onSubmit={(e) => { e.preventDefault(); if (form.ready(e.currentTarget)) create.mutate(); }}>
         {create.isError ? <ErrorState error={create.error} /> : null}
+        {closed ? <TextField label={t('auth.signupCode')} hint={t('auth.signupCodeHint')} autoComplete="off" autoCapitalize="characters" spellCheck={false} maxLength={60} dir="ltr" className="text-start" error={say('code')} {...form.bind('code')} /> : null}
         <OptionCards label={t('auth.accountType')} value={kind} onChange={setKind} options={[
           { value: 'student', label: t('auth.student'), hint: t('auth.studentHint') },
           { value: 'teacher', label: t('auth.teacher'), hint: t('auth.teacherHint') },

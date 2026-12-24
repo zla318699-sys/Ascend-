@@ -35,7 +35,7 @@ let csrf = '';
 export const setCsrf = (value: string) => { csrf = value; };
 
 type Query = Record<string, string | number | boolean | undefined | null>;
-export interface Options { query?: Query; body?: unknown; form?: FormData; signal?: AbortSignal }
+export interface Options { query?: Query; body?: unknown; form?: FormData; bytes?: Blob; signal?: AbortSignal }
 
 export const url = (path: string, query?: Query) => {
   const params = new URLSearchParams();
@@ -57,11 +57,12 @@ export async function request<T>(method: string, path: string, options: Options 
   const headers: Record<string, string> = { Accept: 'application/json' };
   if (method !== 'GET') headers['X-CSRF-Token'] = csrf;
   if (options.body !== undefined) headers['Content-Type'] = 'application/json';
+  if (options.bytes) headers['Content-Type'] = 'application/octet-stream';
   let response: Response;
   try {
     response = await ((method === 'GET' && takeEarly(url(path, options.query))) || fetch(url(path, options.query), {
       method, headers, credentials: 'same-origin', signal: options.signal ?? null,
-      body: options.form ?? (options.body !== undefined ? JSON.stringify(options.body) : null),
+      body: options.form ?? options.bytes ?? (options.body !== undefined ? JSON.stringify(options.body) : null),
     }));
   } catch (error) {
     if (error instanceof DOMException && error.name === 'AbortError') throw error;
@@ -86,4 +87,5 @@ export const api = {
   patch: <T>(path: string, body?: unknown) => request<T>('PATCH', path, { body: body ?? {} }),
   delete: <T>(path: string) => request<T>('DELETE', path),
   upload: <T>(path: string, form: FormData) => request<T>('POST', path, { form }),
+  send: <T>(path: string, bytes: Blob) => request<T>('PUT', path, { bytes }),
 };
