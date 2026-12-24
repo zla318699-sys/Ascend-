@@ -270,9 +270,9 @@ def test_a_deletion_that_removed_nothing_is_not_taken_for_done(remote):
 
 def test_the_copies_on_the_small_disk_do_not_grow_without_end(remote, monkeypatch):
     monkeypatch.setattr(storage, "COPIES", 20_000)
-    keys = [_key() for _ in range(4)]
+    keys = [_key(), f"exports/{uuid.uuid4()}.zip", _key(), _key()]
     for key in keys:
         storage.put_block(key, 0, b"x" * 8_000)
         storage.path_for(key)
-    on_disk = list(storage.root().rglob("*.pdf"))
+    on_disk = [p for p in get_settings().data_dir.rglob("*") if p.is_file()]
     assert len(on_disk) == 2 and storage.path_for(keys[0]).stat().st_size == 8_000

@@ -1,7 +1,7 @@
 /** A public address, where signing up needs the owner's code. The server's side of it is in apps/api/tests/api/test_identity.py. */
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
-import { newEmail, PASSWORD } from './helpers';
+import { CODE, newEmail, PASSWORD } from './helpers';
 
 test('the page asks for the code, says when it is wrong, and sends what was typed', async ({ page }) => {
   await page.route('**/auth/options', (route) => route.fulfill({ json: { signup: 'code' } }));
@@ -23,13 +23,14 @@ test('the page asks for the code, says when it is wrong, and sends what was type
   await page.getByRole('button', { name: 'اعمل حساب' }).click();
   await expect(page.getByRole('alert')).toContainText('الكود ده مش مظبوط');
   expect((await new AxeBuilder({ page: page as never }).analyze()).violations.map((v) => v.id)).toEqual([]);
-  await code.fill('k7qm-2xrt-9pwa');
+  await code.fill(CODE.toLowerCase() || 'k7qm-2xrt-9pwa');
   await page.getByRole('button', { name: 'اعمل حساب' }).click();
   await expect(page).toHaveURL(/\/welcome$/);
-  expect(typed).toEqual(['k7qm-2xrt-9pwb', 'k7qm-2xrt-9pwa']);
+  expect(typed).toEqual(['k7qm-2xrt-9pwb', CODE.toLowerCase() || 'k7qm-2xrt-9pwa']);
 });
 
 test('a computer of one’s own asks for no code', async ({ page }) => {
+  test.skip(Boolean(CODE), 'this server asks for one');
   await page.goto('/register');
   await expect(page.getByLabel('البريد الإلكتروني')).toBeVisible();
   await expect(page.getByLabel('كود التسجيل')).toHaveCount(0);

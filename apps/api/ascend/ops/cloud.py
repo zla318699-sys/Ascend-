@@ -37,8 +37,11 @@ READABLE = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"
 
 
 def verifier(password: str) -> str:
-    """What PostgreSQL keeps instead of a password (SCRAM-SHA-256). The password cannot be found from it."""
-    salt, rounds = secrets.token_bytes(16), 4096
+    """What PostgreSQL keeps instead of a password (SCRAM-SHA-256). The password cannot be found from it.
+
+    The salt comes from the password, so that running the set-up again changes nothing. That is safe for a password
+    of 24 random bytes, and only for such a one: nobody has a list of guesses to try."""
+    salt, rounds = hmac.digest(password.encode(), b"ascend salt", "sha256")[:16], 4096
     salted = hashlib.pbkdf2_hmac("sha256", password.encode(), salt, rounds)
     client = hashlib.sha256(hmac.digest(salted, b"Client Key", "sha256")).digest()
     server = hmac.digest(salted, b"Server Key", "sha256")

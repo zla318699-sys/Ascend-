@@ -1,0 +1,14 @@
+# Only what the container is built from.
+*
+!apps/web
+!apps/api/ascend
+!apps/api/pyproject.toml
+!apps/api/uv.lock
+!infra/supabase/root.crt
+apps/web/node_modules
+apps/web/dist
+apps/web/e2e
+apps/web/src/**/*.test.ts
+apps/web/test-results
+**/__pycache__
+**/*.tsbuildinfo

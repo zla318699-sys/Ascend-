@@ -119,7 +119,8 @@ def path_for(key: str) -> Path:
 
 def _make_room(needed: int) -> None:
     """The copy that was not used for longest goes first."""
-    copies = sorted((p.stat().st_mtime, p.stat().st_size, p) for p in root().rglob("*.pdf") if p.is_file())
+    everything = [*root().glob("*/*.pdf"), *(get_settings().data_dir / "exports").glob("*.zip")]
+    copies = sorted((p.stat().st_mtime, p.stat().st_size, p) for p in everything)
     taken = sum(size for _, size, _ in copies)
     for _, size, path in copies:
         if taken + needed <= COPIES:

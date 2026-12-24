@@ -36,7 +36,8 @@ def right(kind: str, answer: dict) -> dict:
 
 def main() -> None:
     url = make_url(os.environ.get("ASCEND_E2E_OWNER_URL", DEFAULT))
-    if "e2e" not in (url.database or ""):
+    # The lab of infra/supabase/lab has one database only that its background parts serve. Its port is its own.
+    if "e2e" not in (url.database or "") and (url.host, url.port) != ("localhost", 55432):
         sys.exit("answer_key.py works only on the end-to-end database")
     with create_engine(url).connect() as db:
         rows = db.execute(text("select id, kind, answer from questions where id = any(:ids)"), {"ids": sys.argv[1:]})

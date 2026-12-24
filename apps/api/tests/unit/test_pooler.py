@@ -3,6 +3,7 @@ the real one; this only keeps the setting from being lost."""
 
 import asyncio
 
+import psycopg
 import pytest
 
 from ascend import main
@@ -25,6 +26,29 @@ def threshold(monkeypatch):
 
 def test_statements_are_not_prepared_behind_the_pooler(threshold):
     assert threshold("postgresql+psycopg://a.b:c@pooler.example:6543/postgres?sslmode=require") is None
+
+
+class _Pooler:
+    """Refuses the first connection after a password was changed, and says: retry the connection."""
+
+    def __init__(self, refusals):
+        self.refusals, self.asked = refusals, 0
+
+    def connect(self, **_options):
+        self.asked += 1
+        if self.asked <= self.refusals:
+            raise psycopg.OperationalError(
+                "HINT: The password for this user was recently changed. Retry the connection."
+            )
+        return "connected"
+
+
+def test_a_refused_connection_is_tried_once_more_behind_the_pooler():
+    once, always = _Pooler(1), _Pooler(9)
+    assert db.connect_again(once, None, [], {}) == "connected" and once.asked == 2
+    with pytest.raises(psycopg.OperationalError):
+        db.connect_again(always, None, [], {})
+    assert always.asked == 2
 
 
 def test_a_worker_that_never_ends_does_not_start_behind_the_pooler(monkeypatch):

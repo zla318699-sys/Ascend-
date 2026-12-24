@@ -9,10 +9,14 @@ export const newEmail = () => `e2e-${randomUUID().slice(0, 12)}@example.com`;
 export const API_DIR = fileURLToPath(new URL('../../api/', import.meta.url));
 export const fixture = (name: string) => `${API_DIR}tests/fixtures/${name}`;
 
+/** Set where signing up needs a code. */
+export const CODE = process.env.ASCEND_E2E_CODE ?? '';
+
 /** Creates a fictional account through the real form. */
 export async function register(page: Page, email = newEmail(), kind: 'طالب' | 'مدرّس' | 'معهد' = 'طالب') {
   await page.goto('/register');
   await page.getByRole('radio', { name: kind }).check({ force: true });
+  if (CODE) await page.getByLabel('كود التسجيل').fill(CODE);
   await page.getByLabel('اسمك').fill('زين تجربة');
   if (kind !== 'طالب') await page.getByLabel('اسم المعهد أو المجموعة').fill('معهد تجريبي');
   await page.getByLabel('البريد الإلكتروني').fill(email);
@@ -54,11 +58,11 @@ export class Person {
   private constructor(readonly page: Page, readonly email: string, public me: Json) {}
 
   static async create(browser: Browser, baseURL: string, options: { kind?: 'student' | 'teacher' | 'institute'; name?: string; welcomed?: boolean; still?: boolean } = {}) {
-    const context = await browser.newContext({ baseURL, ...(options.still ? { reducedMotion: 'reduce' as const } : {}) });
+    const context = await browser.newContext({ baseURL, ignoreHTTPSErrors: Boolean(CODE), ...(options.still ? { reducedMotion: 'reduce' as const } : {}) });
     const email = newEmail();
     const r = await context.request.post('/api/v1/auth/register', {
       headers: { Origin: baseURL },
-      data: { email, password: PASSWORD, display_name: options.name ?? 'زين تجربة', account_type: options.kind ?? 'student', ...(options.kind && options.kind !== 'student' ? { organization_name: 'معهد تجريبي' } : {}) },
+      data: { email, password: PASSWORD, display_name: options.name ?? 'زين تجربة', account_type: options.kind ?? 'student', code: CODE, ...(options.kind && options.kind !== 'student' ? { organization_name: 'معهد تجريبي' } : {}) },
     });
     expect(r.ok(), await r.text()).toBe(true);
     const person = new Person(await context.newPage(), email, (await r.json()) as Json);

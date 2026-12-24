@@ -48,7 +48,7 @@ def mount(app: FastAPI, dist: Path) -> None:
         return
     page = root / "index.html"
 
-    @app.get("/{path:path}", include_in_schema=False)
+    @app.api_route("/{path:path}", methods=["GET", "HEAD"], include_in_schema=False)
     def web(path: str, request: Request) -> Response:
         if path.startswith("api/"):
             raise HTTPException(404, "Not Found")
@@ -58,7 +58,12 @@ def mount(app: FastAPI, dist: Path) -> None:
                 raise HTTPException(404, "Not Found")
             target = page  # client-side route
         hashed = target.is_relative_to(root / "assets")
-        cache = "public, max-age=31536000, immutable" if hashed else "public, max-age=3600"
+        # s-maxage is for a cache between here and the visitor, such as Vercel's.
+        cache = (
+            "public, max-age=31536000, s-maxage=31536000, immutable"
+            if hashed
+            else "public, max-age=3600, s-maxage=3600"
+        )
         if target.name in _NO_CACHE:
             cache = "no-cache"
         headers = {"Cache-Control": cache, "Vary": "Accept-Encoding"}

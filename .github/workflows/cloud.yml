@@ -1,0 +1,43 @@
+name: Cloud
+
+# ASCEND as it runs on Supabase and Vercel, with Supabase's own database, pooler and file store (infra/supabase/lab).
+on:
+  pull_request:
+    paths: ["apps/**", "infra/supabase/**", "Dockerfile.vercel", ".dockerignore", ".github/workflows/cloud.yml"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cloud-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lab:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6
+        with:
+          enable-cache: true
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+      - run: sudo apt-get install -y -qq tesseract-ocr tesseract-ocr-ara tesseract-ocr-eng
+      - run: uv sync --frozen
+        working-directory: apps/api
+      - name: The server's tests through the pooler, with every file in the bucket
+        run: infra/supabase/lab/test.sh
+      - name: The container, frozen between requests
+        run: infra/supabase/lab/serve.sh
+      - run: npm ci --no-audit --no-fund && npx playwright install --with-deps chromium
+        working-directory: apps/web
+      - name: Signing up, files and the installed app, on it
+        run: |
+          eval "$(../../infra/supabase/lab/serve.sh env)"
+          npx playwright test --project=phone --trace off e2e/closed.spec.ts e2e/gate.spec.ts e2e/library.spec.ts e2e/review.spec.ts
+          tail -1 ../../.data/lab/front.log
+        working-directory: apps/web

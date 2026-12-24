@@ -86,3 +86,17 @@ def test_the_page_may_run_its_own_inline_script_and_no_other(tmp_path):
     fresh = base64.b64encode(hashlib.sha256(b"document.title='new'").digest()).decode()
     renewed = TestClient(app).get("/").headers["content-security-policy"]
     assert f"'sha256-{fresh}'" in renewed and expected not in renewed
+
+
+def test_a_cache_in_front_may_keep_files_that_never_change_and_not_the_page(client):
+    """On the internet a host keeps copies near the visitor, when it is told that everybody gets the same file."""
+    assert "s-maxage=31536000" in get(client, "/assets/index-abc.js").headers["cache-control"]
+    assert get(client, "/").headers["cache-control"] == "no-cache"
+
+
+def test_whoever_only_asks_for_the_headers_gets_them(client):
+    """Link previews and uptime checks do."""
+    for path in ("/", "/library/1", "/assets/index-abc.js"):
+        answer = client.request("HEAD", path)
+        assert answer.status_code == 200 and answer.content == b"" and int(answer.headers["content-length"]) > 0
+    assert client.request("HEAD", "/assets/none.js").status_code == 404
