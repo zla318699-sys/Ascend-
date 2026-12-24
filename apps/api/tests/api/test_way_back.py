@@ -8,6 +8,8 @@ from alembic import command
 from alembic.config import Config
 from sqlalchemy import text
 
+from ascend.ops import cloud
+
 ROOT = Path(__file__).resolve().parents[2]
 
 
@@ -45,8 +47,10 @@ def test_going_back_a_version_keeps_every_word_of_every_note(student, owner):
         assert likes["theme"] == "cream-fur" and not {"style", "quiet"} & set(likes)
         assert db.scalar(text("select version_num from alembic_version")) == "0003"
 
-        for statement in as_sql("0003:0004", command.upgrade):
-            db.execute(text(statement.replace(":", r"\:")))
+        # Forward again with what the owner pastes into Supabase, twice: it does only what is missing.
+        for _ in range(2):
+            db.connection.cursor().execute(cloud.tables())
+            assert db.scalar(text("select version_num from alembic_version")) == cloud.steps()[-1].revision
         again = db.execute(text("select kind, rev, body from notes where id = :id"), {"id": kept}).one()
         assert again == ("note", 1, "شجرة الامتداد\nالجذر هو صاحب أقل Bridge ID")
         change.rollback()

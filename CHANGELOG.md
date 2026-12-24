@@ -39,6 +39,7 @@ The same app with another face and more to do in it. Nothing that worked was tak
 ### Put right
 
 - English pages use an English comma. Ninety places had an Arabic one.
+- Bringing a trial on Supabase to a new version has a command of its own, which touches no password. The guide told to repeat the first set-up, and on another computer that would have made new passwords and shut the running server out ([guide](docs/guides/cloud.ar.md#بعد-أي-تحديث)).
 
 ### For who runs it
 

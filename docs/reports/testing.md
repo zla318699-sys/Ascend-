@@ -6,7 +6,7 @@ What is tested, how to run it, and what is not. All of it runs in CI on every pu
 
 | Suite | Result | Command |
 |---|---|---|
-| API and engines, Pytest with PostgreSQL 17 | 576 passed, 10 skipped | `cd apps/api && uv run pytest` |
+| API and engines, Pytest with PostgreSQL 17 | 577 passed, 10 skipped | `cd apps/api && uv run pytest` |
 | Web units, simulations and engines in the browser, Vitest | 190 passed | `cd apps/web && npm test` |
 | Journeys and every page, on a phone (Pixel 7) and a desktop, Playwright | 111 passed on the phone, 107 on the desktop | `npm run e2e` |
 | Every page on a tablet (820 x 1180) | 54 passed | `npx playwright test --project=tablet` |
@@ -40,7 +40,7 @@ Three of the phone's tests are skipped on purpose: pictures of the looks are com
 | A simulation says the truth at every step | a test for each model beside it, and `studio.spec.ts` in the browser |
 | A note is never lost: offline, on two devices, at signing out | `test_notes.py`, `sync.test.ts`, `notes.spec.ts` |
 | A mistake leaves the notebook after two right answers to two questions | `test_mistakes.py`, `search.spec.ts` |
-| Going back to the version before keeps every word | `test_way_back.py` |
+| Going back to the version before keeps every word, and the owner's update file leads forward again | `test_way_back.py`, and on Supabase's own database in the lab |
 | No page brings more than 180 KB of script in gzip before its first word, nor Three.js without a scene | `npm run budget` |
 
 ## As on Supabase and Vercel

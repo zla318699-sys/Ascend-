@@ -1,5 +1,5 @@
 -- What ASCEND needs at Supabase. `python -m ascend.ops.cloud prepare` fills in the {{...}} and puts the tables in the middle.
--- Run it in the SQL editor of a new, empty project, and again after an update: only what is missing is done.
+-- Run it in the SQL editor of a new, empty project. After an update of ASCEND, `ascend.ops.cloud update` writes the tables alone.
 -- It holds no secret: the password and the key of the file store appear only as one-way values.
 
 -- 1. Extensions, in the place that Supabase keeps for them.
