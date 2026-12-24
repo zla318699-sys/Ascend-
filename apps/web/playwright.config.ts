@@ -1,0 +1,46 @@
+import { existsSync } from 'node:fs';
+import { defineConfig, devices } from '@playwright/test';
+
+const PORT = 8100;
+const chromium = '/opt/pw-browsers/chromium';
+const database = (role: string) => process.env[`ASCEND_E2E_${role.toUpperCase()}_URL`] ?? `postgresql+psycopg://ascend_${role}:ascend_${role}_dev@localhost:5433/ascend_e2e`;
+
+/** Runs against the production build served by the real API and PostgreSQL. */
+export default defineConfig({
+  testDir: './e2e',
+  timeout: 45_000,
+  expect: { timeout: 8_000 },
+  fullyParallel: true,
+  workers: process.env.CI ? 2 : 3,
+  forbidOnly: Boolean(process.env.CI),
+  reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : [['list']],
+  use: {
+    baseURL: `http://localhost:${PORT}`,
+    locale: 'ar-EG',
+    timezoneId: 'Africa/Cairo',
+    trace: 'off',
+    screenshot: 'only-on-failure',
+    launchOptions: existsSync(chromium) ? { executablePath: chromium } : {},
+  },
+  projects: [
+    { name: 'phone', use: { ...devices['Pixel 7'] } },
+    { name: 'desktop', use: { ...devices['Desktop Chrome'], viewport: { width: 1360, height: 860 } }, testIgnore: /gate/ },
+  ],
+  webServer: {
+    command: `uv run alembic upgrade head && uv run uvicorn ascend.main:create_app --factory --port ${PORT} --log-level warning`,
+    cwd: '../api',
+    url: `http://localhost:${PORT}/api/v1/health`,
+    reuseExistingServer: !process.env.CI,
+    timeout: 60_000,
+    env: {
+      ASCEND_ENV: 'test',
+      ASCEND_DATABASE_URL: database('app'),
+      ASCEND_OWNER_DATABASE_URL: database('owner'),
+      ASCEND_PUBLIC_URL: `http://localhost:${PORT}`,
+      ASCEND_DATA_DIR: 'node_modules/.cache/e2e-data',
+      ASCEND_RATE_LIMITS: 'false',
+      ASCEND_ARGON2_MEMORY_KIB: '8192',
+      ASCEND_MIN_FREE_RAM_GB: '0.3',
+    },
+  },
+});

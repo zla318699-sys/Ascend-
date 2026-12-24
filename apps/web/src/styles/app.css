@@ -1,0 +1,180 @@
+@import 'tailwindcss';
+@import '../ade/tokens.css';
+
+@custom-variant dark (&:where([data-mode='dark'], [data-mode='dark'] *));
+@custom-variant coarse (@media (pointer: coarse));
+
+/* Only ADE colours exist. A stray palette class fails to compile into anything. */
+@theme inline {
+  --color-*: initial;
+  --color-page: var(--bg);
+  --color-sunken: var(--bg-sunken);
+  --color-surface: var(--surface);
+  --color-raised: var(--surface-raised);
+  --color-overlay: var(--overlay);
+  --color-glass: var(--glass);
+  --color-scrim: var(--scrim);
+  --color-ink: var(--text);
+  --color-muted: var(--text-muted);
+  --color-subtle: var(--text-subtle);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-active: var(--primary-active);
+  --color-on-primary: var(--on-primary);
+  --color-primary-soft: var(--primary-soft);
+  --color-on-primary-soft: var(--on-primary-soft);
+  --color-primary-text: var(--primary-text);
+  --color-secondary: var(--secondary);
+  --color-on-secondary: var(--on-secondary);
+  --color-secondary-soft: var(--secondary-soft);
+  --color-on-secondary-soft: var(--on-secondary-soft);
+  --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-on-accent-soft: var(--on-accent-soft);
+  --color-accent-text: var(--accent-text);
+  --color-feature: var(--feature);
+  --color-feature-deep: var(--feature-deep);
+  --color-on-feature: var(--on-feature);
+  --color-on-feature-muted: var(--on-feature-muted);
+  --color-feature-line: var(--feature-line);
+  --color-feature-action: var(--feature-action);
+  --color-on-feature-action: var(--on-feature-action);
+  --color-window: var(--window);
+  --color-line: var(--border);
+  --color-line-strong: var(--border-strong);
+  --color-focus: var(--focus);
+  --color-field: var(--field);
+  --color-field-line: var(--field-border);
+  --color-success: var(--success);
+  --color-on-success: var(--on-success);
+  --color-success-soft: var(--success-soft);
+  --color-success-text: var(--success-text);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-warning-text: var(--warning-text);
+  --color-error: var(--error);
+  --color-on-error: var(--on-error);
+  --color-error-soft: var(--error-soft);
+  --color-error-text: var(--error-text);
+  --color-icon: var(--icon);
+  --color-icon-muted: var(--icon-muted);
+  --color-icon-accent: var(--icon-accent);
+  --color-nav: var(--nav-bg);
+  --color-nav-text: var(--nav-text);
+  --color-nav-active: var(--nav-active-bg);
+  --color-nav-active-text: var(--nav-active-text);
+  --color-nav-line: var(--nav-border);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-chart-6: var(--chart-6);
+
+  --font-title: var(--font-display);
+  --font-text: var(--font-body);
+  --font-mono: var(--font-code);
+  --text-*: initial;
+  --text-hero: var(--type-hero);
+  --text-hero--line-height: var(--line-hero);
+  --text-title: var(--type-title);
+  --text-title--line-height: var(--line-title);
+  --text-heading: var(--type-heading);
+  --text-heading--line-height: var(--line-heading);
+  --text-lead: var(--type-lead);
+  --text-lead--line-height: var(--line-lead);
+  --text-body: var(--type-body);
+  --text-body--line-height: var(--line-body);
+  --text-small: var(--type-small);
+  --text-small--line-height: var(--line-small);
+  --text-micro: var(--type-micro);
+  --text-micro--line-height: var(--line-micro);
+
+  --radius-*: initial;
+  --radius-control: var(--shape-control);
+  --radius-tile: var(--shape-tile);
+  --radius-panel: var(--shape-panel);
+  --radius-full: 999px;
+
+  --shadow-*: initial;
+  --shadow-soft: var(--shadow-raised);
+  --shadow-high: var(--shadow-float);
+
+  --ease-*: initial;
+  --ease-in-view: var(--ease-enter);
+  --ease-leave: var(--ease-exit);
+  --ease-shift: var(--ease-move);
+}
+
+@layer base {
+  html {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: 100%;
+    -webkit-text-size-adjust: 100%;
+    scrollbar-color: var(--border-strong) transparent;
+  }
+  body {
+    min-height: 100dvh;
+    margin: 0;
+    background: var(--texture), var(--bg);
+    font-size: var(--type-body);
+    line-height: var(--line-body);
+    overflow-wrap: break-word;
+  }
+  #root { isolation: isolate; }
+  h1, h2, h3 { font-family: var(--font-display); font-weight: 600; text-wrap: balance; }
+  p { text-wrap: pretty; }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  button, summary, [role='button'], label[for] { cursor: pointer; }
+  a { color: inherit; }
+  :focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; border-radius: calc(var(--shape-control) * 0.6); }
+  ::selection { background: var(--accent-soft); color: var(--on-accent-soft); }
+  code, kbd, pre, samp { font-family: var(--font-code); font-size: 0.92em; }
+  dialog::backdrop { background: var(--scrim); }
+  [hidden] { display: none !important; }
+}
+
+@layer components {
+  .tap { min-height: 2.75rem; min-width: 2.75rem; }
+  .arch { border-start-start-radius: 999px; border-start-end-radius: 999px; }
+  .measure { max-width: 66ch; }
+  .safe-bottom { padding-bottom: max(0.75rem, env(safe-area-inset-bottom)); }
+  .rule > * + * { border-top: 1px solid var(--border-strong); }
+}
+
+@layer utilities {
+  .sr-only-focusable:not(:focus):not(:focus-within) {
+    position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+  }
+}
+
+/* A leaf opens once, from its base. */
+@keyframes unfurl { from { transform: scale(0.05) rotate(-14deg); opacity: 0; } }
+@keyframes appear { from { opacity: 0; } }
+@keyframes arrive { from { opacity: 0; transform: translateY(0.5rem); } }
+@keyframes breathe { 50% { opacity: 0.45; } }
+.unfurl { animation: unfurl var(--motion-unfurl) var(--ease-enter) backwards; transform-origin: 0 0; }
+.appear { animation: appear var(--motion-gentle) var(--ease-enter) backwards; }
+.arrive { animation: arrive var(--motion-base) var(--ease-enter) backwards; }
+.breathe { animation: breathe 1.6s ease-in-out infinite; }
+
+/* The name on a card becomes the title of its page. The rest of the page changes under it. */
+::view-transition-group(subject) { animation-duration: var(--motion-gentle); animation-timing-function: var(--ease-move); }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: var(--motion-base); }
+.names-subject { view-transition-name: subject; display: inline-block; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after {
+    animation-duration: 0.01ms !important; animation-delay: 0ms !important; animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important; scroll-behavior: auto !important;
+  }
+}
+[data-motion='none'] *, [data-motion='none'] ::before, [data-motion='none'] ::after {
+  animation-duration: 0.01ms !important; animation-delay: 0ms !important; animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important; scroll-behavior: auto !important;
+}
+@media (forced-colors: active) { .arch, [data-leaf] { forced-color-adjust: none; } }
+@media print { nav, [data-chrome] { display: none !important; } }

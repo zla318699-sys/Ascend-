@@ -1,0 +1,554 @@
+{
+  "id": "ascendDiagnosis",
+  "name": "ASCEND 03: Diagnosis and improvement",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## 03 Diagnosis and improvement\nAfter a lesson or an exam, ASCEND says what needs attention and the evidence for it: weak concepts, pairs that get mixed up, and the range an exam would land in today.",
+        "height": 240,
+        "width": 520
+      },
+      "id": "fe5af229-7975-5b0f-abe0-a458a2b945e2",
+      "name": "Note 0",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -160,
+        -300
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "ascend-lesson-completed",
+        "options": {
+          "rawBody": true
+        }
+      },
+      "id": "31a0beaa-885f-5b58-a152-36408abd6835",
+      "name": "ASCEND says (lesson-completed)",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -120,
+        0
+      ],
+      "webhookId": "781671ad-f4fb-5ae0-9223-8ba83e0682f0"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "ascend-exam-submitted",
+        "options": {
+          "rawBody": true
+        }
+      },
+      "id": "2824bcc4-f905-5738-a65f-942fe18d73f3",
+      "name": "ASCEND says (exam-submitted)",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -120,
+        220
+      ],
+      "webhookId": "62ce4625-5687-56c1-abb1-6b1d98728253"
+    },
+    {
+      "parameters": {
+        "operation": "text",
+        "binaryPropertyName": "data",
+        "destinationKey": "raw",
+        "options": {
+          "keepSource": "json"
+        }
+      },
+      "id": "71d10c46-2c99-5a06-81ec-99c314cf2328",
+      "name": "Read the raw message",
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [
+        100,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const header = String($json.headers?.['x-ascend-signature'] ?? '');\nconst [, t, sent] = header.match(/^t=(\\d{9,12}),v1=([0-9a-f]{64})$/) ?? [null, '0', ''];\nreturn [{ json: { t, sent, raw: $json.raw, toSign: `${t}.${$json.raw}`, fresh: Math.abs(Date.now() / 1000 - Number(t)) <= 300 } }];"
+      },
+      "id": "5dc74fc1-f5c1-53a9-86cc-e76bd15bd85d",
+      "name": "Read the signature",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        320,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "action": "hmac",
+        "type": "SHA256",
+        "value": "={{ $json.toSign }}",
+        "dataPropertyName": "expected",
+        "encoding": "hex"
+      },
+      "id": "6ae8b125-8509-53fb-a5ab-cbf470d24d94",
+      "name": "Sign it ourselves",
+      "type": "n8n-nodes-base.crypto",
+      "typeVersion": 2,
+      "position": [
+        540,
+        100
+      ],
+      "credentials": {
+        "crypto": {
+          "id": "ascendSharedSecret",
+          "name": "ASCEND shared secret"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "0e1ae6ea-646f-5f01-b922-86eadd2dc507",
+              "leftValue": "={{ $json.sent }}",
+              "rightValue": "={{ $json.expected }}",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "0319f59d-7c6b-5cc1-aa43-4d31bccd6c86",
+              "leftValue": "={{ $json.fresh }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "2cf23ad6-8fef-57ff-b6f2-2bc430d149fa",
+      "name": "Is it really ASCEND?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        760,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const event = JSON.parse($json.raw);\nreturn [{ json: { event_id: event.event_id, kind: event.kind, event_ref: event.ref } }];"
+      },
+      "id": "2289842d-74fc-5ee8-a6f2-662bd53a6afe",
+      "name": "Open the message",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        980,
+        0
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "ba87bcc6-9fb1-5f29-a965-fe8dfce7e80a",
+      "name": "Ignore it",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        980,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "e8943ace-ff91-56bf-97d8-c65f65600b0f",
+              "name": "ascend_url",
+              "value": "http://localhost:8000",
+              "type": "string"
+            },
+            {
+              "id": "fd5e1bbe-f203-5393-b724-71f240c67c64",
+              "name": "ref",
+              "value": "PASTE-THE-CODE-FROM-ASCEND",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "a2a72073-cb77-535a-b94d-7917fd1d4de6",
+      "name": "Settings",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1200,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const { ascend_url, ref, event_ref, event_id } = $json;\nconst body = JSON.stringify({ ref: event_ref ?? ref });\nconst t = Math.floor(Date.now() / 1000);\nreturn [{ json: { ascend_url, t, body, key: `diagnosis-${event_id ?? $execution.id}`, toSign: `${t}.${body}` } }];"
+      },
+      "id": "fa35cb65-89bc-5bec-a4bd-ae4d4e1df78a",
+      "name": "Prepare",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1420,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "action": "hmac",
+        "type": "SHA256",
+        "value": "={{ $json.toSign }}",
+        "dataPropertyName": "signature",
+        "encoding": "hex"
+      },
+      "id": "3a067799-9c64-5c4e-ae21-d266d5569d68",
+      "name": "Sign",
+      "type": "n8n-nodes-base.crypto",
+      "typeVersion": 2,
+      "position": [
+        1640,
+        0
+      ],
+      "credentials": {
+        "crypto": {
+          "id": "ascendSharedSecret",
+          "name": "ASCEND shared secret"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $json.ascend_url }}/api/v1/automation/hooks/diagnosis",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Ascend-Signature",
+              "value": "=t={{ $json.t }},v1={{ $json.signature }}"
+            },
+            {
+              "name": "Idempotency-Key",
+              "value": "={{ $json.key }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "raw",
+        "rawContentType": "application/json",
+        "body": "={{ $json.body }}",
+        "options": {
+          "timeout": 60000
+        }
+      },
+      "id": "b3436bd1-d879-5c7e-9277-8942088c0c8e",
+      "name": "Ask what needs attention",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1860,
+        0
+      ],
+      "retryOnFail": true,
+      "maxTries": 4,
+      "waitBetweenTries": 5000,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const lines = [];\nfor (const s of $json.subjects ?? []) {\n  if (s.weak?.length > 0) lines.push(`${s.title}: محتاج شغل على ${s.weak.slice(0, 3).map((c) => c.title).join('، ')}`);\n  if (s.fading?.length > 0) lines.push(`${s.title}: قرّب يتنسي ${s.fading.slice(0, 3).join('، ')}`);\n}\nfor (const r of $json.recommendations ?? []) if (r.kind === 'fix_confusion') lines.push(`بتلخبط بين ${r.concepts.join(' و')}`);\nif ($json.due_reviews > 0) lines.push(`عندك ${$json.due_reviews} بطاقة مراجعة.`);\nreturn [{ json: { text: lines.join('\\n') || 'مفيش حاجة محتاجة شغل دلوقتي.', diagnosis: $json } }];"
+      },
+      "id": "c0a069c7-b6c8-5563-b9cb-ed74e6aaf9ba",
+      "name": "Say it in words",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2080,
+        -100
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "489f611f-10b3-53bc-b9ad-068f02e5a534",
+      "name": "Send it on",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        2300,
+        -100
+      ],
+      "notes": "Replace with Telegram, WhatsApp or mail, using your own account. The message is in {{ $json.text }}.",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "7247fc9e-a9cc-5c78-9c13-bf987ce06227",
+              "name": "workflow",
+              "value": "ASCEND 03: Diagnosis and improvement",
+              "type": "string"
+            },
+            {
+              "id": "53ba6d61-e9ae-5042-a896-fe4fbee69a35",
+              "name": "at",
+              "value": "={{ $now.toISO() }}",
+              "type": "string"
+            },
+            {
+              "id": "802fcbb0-dfe8-5f31-bc21-11910b35f18b",
+              "name": "message",
+              "value": "={{ $json.error?.message ?? $json.message ?? 'unknown' }}",
+              "type": "string"
+            },
+            {
+              "id": "b00cd6a5-a704-506b-98e1-5b7000223c0d",
+              "name": "execution",
+              "value": "={{ $execution.id }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "139d993c-7ecf-5b73-b92e-54500e00364e",
+      "name": "What went wrong",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2080,
+        120
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "1a45a5c9-c545-534e-af9e-296878553495",
+      "name": "Send the problem on",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        2300,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "errorMessage": "={{ $json.message }}"
+      },
+      "id": "cf408305-d3df-510c-8c0b-7393ad2089a4",
+      "name": "Mark the run as failed",
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1,
+      "position": [
+        2520,
+        120
+      ]
+    }
+  ],
+  "connections": {
+    "ASCEND says (lesson-completed)": {
+      "main": [
+        [
+          {
+            "node": "Read the raw message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ASCEND says (exam-submitted)": {
+      "main": [
+        [
+          {
+            "node": "Read the raw message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read the raw message": {
+      "main": [
+        [
+          {
+            "node": "Read the signature",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read the signature": {
+      "main": [
+        [
+          {
+            "node": "Sign it ourselves",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sign it ourselves": {
+      "main": [
+        [
+          {
+            "node": "Is it really ASCEND?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is it really ASCEND?": {
+      "main": [
+        [
+          {
+            "node": "Open the message",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Ignore it",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Open the message": {
+      "main": [
+        [
+          {
+            "node": "Settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Settings": {
+      "main": [
+        [
+          {
+            "node": "Prepare",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare": {
+      "main": [
+        [
+          {
+            "node": "Sign",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sign": {
+      "main": [
+        [
+          {
+            "node": "Ask what needs attention",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ask what needs attention": {
+      "main": [
+        [
+          {
+            "node": "Say it in words",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "What went wrong",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Say it in words": {
+      "main": [
+        [
+          {
+            "node": "Send it on",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "What went wrong": {
+      "main": [
+        [
+          {
+            "node": "Send the problem on",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send the problem on": {
+      "main": [
+        [
+          {
+            "node": "Mark the run as failed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataErrorExecution": "all",
+    "saveDataSuccessExecution": "none",
+    "saveManualExecutions": true,
+    "timezone": "Africa/Cairo",
+    "executionTimeout": 300
+  },
+  "tags": []
+}

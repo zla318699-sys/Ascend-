@@ -1,0 +1,173 @@
+name: CI
+
+on:
+  pull_request:
+    paths-ignore: ["docs/**", "**.md"]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  api:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      db:
+        image: pgvector/pgvector:pg17
+        env:
+          POSTGRES_PASSWORD: ci-only
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U postgres" --health-interval 5s --health-retries 20
+    env:
+      ASCEND_TEST_DATABASE_URL: postgresql+psycopg://ascend_app:ci-app@localhost:5432/ascend_test
+      ASCEND_TEST_OWNER_DATABASE_URL: postgresql+psycopg://ascend_owner:ci-owner@localhost:5432/ascend_test
+      # The backup drill restores here.
+      ASCEND_TEST_RESTORE_DATABASE_URL: postgresql+psycopg://ascend_owner:ci-owner@localhost:5432/ascend_restore
+    defaults:
+      run:
+        working-directory: apps/api
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6
+        with:
+          enable-cache: true
+      - name: System packages, with the database's own version of pg_dump
+        run: |
+          curl -fsSL https://www.postgresql.org/media/keys/ACCC4CF8.asc | sudo tee /usr/share/keyrings/postgresql.asc >/dev/null
+          echo "deb [signed-by=/usr/share/keyrings/postgresql.asc] https://apt.postgresql.org/pub/repos/apt $(lsb_release -cs)-pgdg main" | sudo tee /etc/apt/sources.list.d/pgdg.list
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq tesseract-ocr tesseract-ocr-ara tesseract-ocr-eng postgresql-client-17
+      - run: uv sync --frozen
+      - name: Database roles
+        run: |
+          for name in ascend_test ascend_restore; do
+            psql -v owner_password=ci-owner -v app_password=ci-app -v database=$name -f ../../infra/roles.sql
+          done
+        env:
+          PGHOST: localhost
+          PGUSER: postgres
+          PGPASSWORD: ci-only
+      - run: uv run ruff check . && uv run ruff format --check .
+      - run: uv run mypy ascend
+      - run: uv run pytest
+      - name: The published API description is current
+        run: uv run python export_openapi.py && git diff --exit-code ../../docs/api
+      - name: Migrations match the models
+        run: uv run alembic check
+        env:
+          ASCEND_OWNER_DATABASE_URL: ${{ env.ASCEND_TEST_OWNER_DATABASE_URL }}
+      - name: The start command works, with one process and with two
+        working-directory: .
+        run: |
+          for workers in 1 2; do
+            printf '%s\n' "ASCEND_DATABASE_URL=$ASCEND_TEST_DATABASE_URL" "ASCEND_OWNER_DATABASE_URL=$ASCEND_TEST_OWNER_DATABASE_URL" \
+              "ASCEND_PUBLIC_URL=http://localhost:8000" "ASCEND_WORKERS=$workers" > .env
+            scripts/ascend start && scripts/ascend status && scripts/ascend stop
+          done
+          scripts/ascend meaning on && apps/api/.venv/bin/python -c 'import fastembed' && scripts/ascend meaning off
+          rm .env
+
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: apps/web
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - name: Tokens are generated and accessible
+        working-directory: packages/ade
+        run: node build.mjs && git diff --exit-code . ../../apps/web/src/ade && node --test
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      - name: The first visit stays small, and no two files import each other
+        run: npm run budget
+
+  browser:
+    # Every journey on a phone and on a desktop, and every page against axe in twelve looks.
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        project: [phone, desktop]
+    services:
+      db:
+        image: pgvector/pgvector:pg17
+        env:
+          POSTGRES_PASSWORD: ci-only
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U postgres" --health-interval 5s --health-retries 20
+    env:
+      ASCEND_E2E_APP_URL: postgresql+psycopg://ascend_app:ci-app@localhost:5432/ascend_e2e
+      ASCEND_E2E_OWNER_URL: postgresql+psycopg://ascend_owner:ci-owner@localhost:5432/ascend_e2e
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6
+        with:
+          enable-cache: true
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+      - run: sudo apt-get install -y -qq tesseract-ocr tesseract-ocr-ara tesseract-ocr-eng
+      - name: Database roles
+        run: psql -v owner_password=ci-owner -v app_password=ci-app -v database=ascend_e2e -f infra/roles.sql
+        env:
+          PGHOST: localhost
+          PGUSER: postgres
+          PGPASSWORD: ci-only
+      - run: uv sync --frozen
+        working-directory: apps/api
+      - run: npm ci --no-audit --no-fund && npm run build && npx playwright install --with-deps chromium
+        working-directory: apps/web
+      - run: npx playwright test --project=${{ matrix.project }} --trace off
+        working-directory: apps/web
+      - name: Keep the screenshots of what failed
+        if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: failed-${{ matrix.project }}
+          path: apps/web/test-results
+          retention-days: 5
+
+  security:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6
+        with:
+          enable-cache: true
+      - name: No secret in any commit
+        run: docker run --rm -v "$PWD:/repo:ro" ghcr.io/gitleaks/gitleaks:v8.30.0 git /repo --no-banner --redact
+      - name: Python packages
+        # CVE-2026-137940 is in Pillow's ImageMath, which nothing here calls, and has no fixed release yet.
+        # With the package that search by meaning brings, since one command installs it.
+        run: uv run --extra semantic pip-audit --progress-spinner off --ignore-vuln CVE-2026-137940
+        working-directory: apps/api
+      - name: Python code
+        run: uv run bandit -q -r ascend -ll
+        working-directory: apps/api
+      - name: Web packages
+        run: npm audit --audit-level=moderate
+        working-directory: apps/web
+      - name: Semgrep
+        run: uvx semgrep scan --metrics=off --error --quiet --config p/python --config p/typescript --config p/react --config p/owasp-top-ten --config p/secrets --config p/github-actions .

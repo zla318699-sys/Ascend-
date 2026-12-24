@@ -1,0 +1,57 @@
+/** Reviews: they work without a connection and nothing is counted twice when it returns. */
+import { execFile } from 'node:child_process';
+import { promisify } from 'node:util';
+import { expect, test } from '@playwright/test';
+import { answerKey, API_DIR, Person, serviceWorkerReady } from './helpers';
+
+interface Session { id: string; version: number; step: string; question: { id: string } | null }
+
+/** Studies one lesson through the API, then lets its cards come due. */
+async function withDueCards(learner: Person) {
+  const subject = await learner.post<{ id: string }>('/starters/technical-reports');
+  const [lesson] = await learner.get<{ id: string }[]>(`/subjects/${subject.id}/lessons`);
+  let s = await learner.post<Session>(`/lessons/${lesson!.id}/sessions`);
+  for (let i = 0; s.step !== 'summary'; i += 1) {
+    const kind = s.step === 'recall' ? 'answer' : s.step === 'explain' || s.step === 'repair' ? 'ready' : 'continue';
+    const answer = kind === 'answer' ? { answer: (await answerKey(s.question!.id))[s.question!.id], confidence: 3, response_ms: 9000 } : {};
+    s = await learner.post<Session>(`/study-sessions/${s.id}/actions`, { client_id: `step-${s.id}-${i}`.slice(-60), version: s.version, kind, ...answer });
+  }
+  const script = `
+import os, sys
+from sqlalchemy import create_engine, text
+url = os.environ.get("ASCEND_E2E_OWNER_URL", "postgresql+psycopg://ascend_owner:ascend_owner_dev@localhost:5433/ascend_e2e")
+assert "e2e" in url
+with create_engine(url).begin() as db:
+    db.execute(text("update cards set due_at = now() - interval '1 hour', last_reviewed_at = last_reviewed_at - interval '2 days' where user_id = :u"), {"u": sys.argv[1]})
+`;
+  await promisify(execFile)(`${API_DIR}.venv/bin/python`, ['-c', script, String((learner.me.user as { id: string }).id)], { cwd: API_DIR });
+}
+
+test('cards reviewed offline are sent once when the connection returns', async ({ browser, baseURL }) => {
+  test.setTimeout(80_000);
+  const learner = await Person.create(browser, baseURL!);
+  await withDueCards(learner);
+  const before = await learner.get<{ cards: unknown[] }>('/reviews/queue');
+  expect(before.cards.length).toBeGreaterThan(1);
+  const { page } = learner;
+  await page.goto('/review');
+  await serviceWorkerReady(page);
+  await expect(page.getByRole('button', { name: 'اقلب البطاقة' })).toBeVisible();
+
+  await page.context().setOffline(true);
+  await page.reload();
+  for (let i = 0; i < 2; i += 1) {
+    await page.getByRole('button', { name: 'اقلب البطاقة' }).click();
+    await page.getByRole('button', { name: /^عارفها/ }).click();
+  }
+  await expect(page.getByText('مفيش نت دلوقتي')).toBeVisible();
+
+  const batch = page.waitForResponse((r) => r.url().endsWith('/reviews') && r.request().method() === 'POST' && r.ok());
+  await page.context().setOffline(false);
+  await batch;
+  await expect.poll(async () => (await learner.get<{ cards: { due_at: string }[] }>('/reviews/queue')).cards.filter((c) => new Date(c.due_at) < new Date()).length).toBe(before.cards.length - 2);
+  await page.reload();
+  await page.waitForTimeout(400);
+  const after = await learner.get<{ cards: { due_at: string }[] }>('/reviews/queue');
+  expect(after.cards.filter((c) => new Date(c.due_at) < new Date()).length).toBe(before.cards.length - 2);
+});

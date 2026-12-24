@@ -1,0 +1,11 @@
+{
+  "name": "@ascend/ade",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "ADE: canonical design tokens for ASCEND STUDY (six identities, light and dark).",
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node --test"
+  }
+}

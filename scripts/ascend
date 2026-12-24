@@ -1,0 +1,99 @@
+#!/usr/bin/env bash
+# Runs ASCEND on this computer: start, stop, status, logs, backup, restore, update, meaning, doctor.
+set -euo pipefail
+cd "$(dirname "${BASH_SOURCE[0]}")/.."
+ROOT=$PWD
+export PATH="$HOME/.local/bin:$PATH"
+[ -f .env ] || { echo "There is no .env here. Run scripts/install.sh first." >&2; exit 1; }
+value() { sed -n "s/^$1=//p" "$ROOT/.env" | head -1; }
+URL=$(value ASCEND_PUBLIC_URL)
+PORT=${ASCEND_PORT:-$(echo "$URL" | sed -nE 's#^http://[^:/]+:([0-9]+).*#\1#p')}
+PORT=${PORT:-8000}
+LOCAL=http://localhost:$PORT
+RUN=$ROOT/.data/run
+PID=$RUN/ascend.pid
+LOG=$RUN/ascend.log
+CLUSTER=$(value ASCEND_PG_CLUSTER); CLUSTER=${CLUSTER:-main}
+mkdir -p "$RUN"
+
+running() { [ -f "$PID" ] && kill -0 "$(cat "$PID")" 2>/dev/null && grep -qa uvicorn "/proc/$(cat "$PID")/cmdline"; }
+healthy() { curl -fsS -m 3 "$LOCAL/api/v1/health" >/dev/null 2>&1; }
+database() {
+  local port; port=$(value ASCEND_DATABASE_URL | sed -E 's#.*:([0-9]+)/[^/]*$#\1#')
+  pg_isready -q -h localhost -p "$port" && return
+  if [ "$(id -u)" = 0 ]; then pg_ctlcluster 17 "$CLUSTER" start; else sudo pg_ctlcluster 17 "$CLUSTER" start; fi
+}
+# Search by meaning needs a package of its own. It is installed for as long as the search is switched on.
+meaning() { [ "$(value ASCEND_EMBEDDINGS)" = local ]; }
+packages() { if meaning; then uv sync --frozen --no-dev --extra semantic -q; else uv sync --frozen --no-dev -q; fi; }
+as_postgres() { if [ "$(id -u)" = 0 ]; then runuser -u postgres -- "$@"; else sudo -u postgres "$@"; fi; }
+password() { value "$1" | sed -E 's#^[^:]+://[^:]+:([^@]*)@.*#\1#'; }
+
+case "${1:-help}" in
+  start)
+    if running; then echo "ASCEND is already running: $URL"; exit 0; fi
+    database
+    if healthy; then echo "Another program answers on port $PORT. Stop it, or set ASCEND_PORT." >&2; exit 1; fi
+    cd apps/api
+    # One process is right for a person and a few classes. An institute can set ASCEND_WORKERS=2 in .env.
+    workers=$(value ASCEND_WORKERS)
+    nohup .venv/bin/uvicorn ascend.main:create_app --factory --host 127.0.0.1 --port "$PORT" --workers "${workers:-1}" --log-level warning --no-access-log >> "$LOG" 2>&1 &
+    echo $! > "$PID"
+    for _ in $(seq 60); do healthy && { echo "ASCEND is ready: $URL"; exit 0; }; running || break; sleep 0.5; done
+    echo "It did not start. The last lines of the log:" >&2; tail -15 "$LOG" >&2; exit 1 ;;
+  stop)
+    if running; then kill "$(cat "$PID")"; for _ in $(seq 40); do running || break; sleep 0.25; done; fi
+    rm -f "$PID"; echo "ASCEND is stopped. The database keeps running." ;;
+  status)
+    if running && healthy; then
+      memory=$(ps -o rss= -p "$(cat "$PID")" --ppid "$(cat "$PID")" | awk '{sum += $1} END {printf "%d", sum/1024}')
+      echo "Running at $URL, using ${memory} MB"
+    else echo "Stopped"; exit 3; fi ;;
+  logs) tail -n "${2:-60}" "$LOG" ;;
+  backup) cd apps/api && .venv/bin/python -m ascend.ops.backup create ${2:+--to "$2"} ;;
+  restore)
+    [ -n "${2:-}" ] || { echo "Which backup? scripts/ascend restore backups/<folder>" >&2; exit 1; }
+    if running; then echo "Stop ASCEND first: scripts/ascend stop" >&2; exit 1; fi
+    folder=$(realpath "$2"); database
+    # Into a new database. The one in use now is kept, so a mistake costs nothing.
+    old=$(value ASCEND_DATABASE_URL | sed -E 's#.*/([^/]+)$#\1#'); new=ascend_$(date +%Y%m%d_%H%M%S)
+    port=$(value ASCEND_DATABASE_URL | sed -E 's#.*:([0-9]+)/[^/]*$#\1#')
+    as_postgres psql -q -p "$port" -v owner_password="$(password ASCEND_OWNER_DATABASE_URL)" -v app_password="$(password ASCEND_DATABASE_URL)" -v database="$new" -f - < infra/roles.sql
+    target=$(value ASCEND_OWNER_DATABASE_URL | sed -E "s#/[^/]+\$#/$new#")
+    (cd apps/api && ASCEND_RESTORE_DATABASE_URL=$target .venv/bin/python -m ascend.ops.backup restore "$folder" && ASCEND_OWNER_DATABASE_URL=$target uv run --no-dev alembic upgrade head)
+    cp -p .env ".env.before-$new"
+    sed -i -E "s#^(ASCEND_(OWNER_)?DATABASE_URL=.*/)[^/]+\$#\1$new#" .env
+    echo "Restored into $new. The previous database, $old, is still there, and its settings are in .env.before-$new." ;;
+  update)
+    was=0; running && was=1
+    "$0" backup
+    [ $was = 1 ] && "$0" stop
+    git pull --ff-only
+    (cd apps/api && packages && uv run --no-dev alembic upgrade head)
+    (cd apps/web && npm ci --no-audit --no-fund --loglevel=error && npm run build --silent -- --logLevel warn)
+    [ $was = 1 ] && "$0" start || echo "Updated." ;;
+  meaning)
+    case "${2:-}" in on) to=local ;; off) to=off ;; *) echo "scripts/ascend meaning on | off" >&2; exit 1 ;; esac
+    was=0; running && was=1
+    if grep -q '^ASCEND_EMBEDDINGS=' .env; then sed -i "s/^ASCEND_EMBEDDINGS=.*/ASCEND_EMBEDDINGS=$to/" .env; else echo "ASCEND_EMBEDDINGS=$to" >> .env; fi
+    if [ $was = 1 ]; then "$0" stop; fi
+    (cd apps/api && packages)
+    if [ $was = 1 ]; then "$0" start; fi
+    if meaning; then
+      echo "Search by meaning is on. The free model, 130 MB, is fetched once, with the first file. From its first use it keeps about 500 MB of memory."
+    else echo "Search by meaning is off. Search goes on by words."; fi ;;
+  doctor)
+    ok() { printf '  ok    %s\n' "$1"; }
+    bad() { printf '  FIX   %s\n' "$1"; problems=1; }
+    problems=0
+    [ "$(stat -c %a .env)" = 600 ] && ok ".env is readable only by you" || bad ".env is readable by others: chmod 600 .env"
+    if git ls-files --error-unmatch .env >/dev/null 2>&1; then bad ".env is in Git. Remove it and change every secret"; else ok ".env is not in Git"; fi
+    database && ok "PostgreSQL answers"
+    (cd apps/api && uv run --no-dev alembic check >/dev/null 2>&1) && ok "the database matches this version" || bad "the database is older: cd apps/api && uv run alembic upgrade head"
+    [ -f apps/web/dist/index.html ] && ok "the interface is built" || bad "the interface is missing: cd apps/web && npm run build"
+    tesseract --list-langs 2>/dev/null | grep -qx ara && ok "Arabic text recognition is installed" || bad "scanned pages cannot be read: sudo apt install tesseract-ocr-ara"
+    if meaning; then apps/api/.venv/bin/python -c 'import fastembed' 2>/dev/null && ok "search by meaning is on" || bad "search by meaning is on but its package is missing: scripts/ascend meaning on"; fi
+    free=$(awk '/MemAvailable/ {print int($2/1024)}' /proc/meminfo); [ "$free" -ge 1000 ] && ok "${free} MB of memory is free" || bad "only ${free} MB of memory is free; reading scanned files will wait"
+    exit $problems ;;
+  *) echo "scripts/ascend start | stop | status | logs [lines] | backup [folder] | restore <folder> | update | meaning on|off | doctor" ;;
+esac

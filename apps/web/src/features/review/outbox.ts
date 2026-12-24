@@ -1,0 +1,48 @@
+import { api, OfflineError } from '@/api/client';
+import { readDevice, writeDevice } from '@/api/offline';
+import type { Schemas } from '@/api/types';
+
+export type Review = Schemas['ReviewIn'];
+interface Store { read: () => Promise<Review[]>; write: (list: Review[]) => Promise<void> }
+export interface Sent { sent: boolean; waiting: number }
+
+/**
+ * Reviews wait here until the server confirms them. Each carries its own id, so
+ * sending one twice counts once.
+ */
+export function createOutbox(store: Store, send: (batch: Review[]) => Promise<unknown>) {
+  let line: Promise<unknown> = Promise.resolve();
+  const inTurn = <T>(work: () => Promise<T>): Promise<T> => {
+    const next = line.then(work, work);
+    line = next.catch(() => undefined);
+    return next;
+  };
+  const flush = async (): Promise<Sent> => {
+    const batch = await store.read();
+    if (batch.length === 0) return { sent: true, waiting: 0 };
+    try {
+      await send(batch.slice(0, 300));
+    } catch (error) {
+      if (error instanceof OfflineError) return { sent: false, waiting: batch.length };
+      throw error;
+    }
+    const done = new Set(batch.slice(0, 300).map((r) => r.client_id));
+    const left = (await store.read()).filter((r) => !done.has(r.client_id));
+    await store.write(left);
+    return left.length > 0 ? flush() : { sent: true, waiting: 0 };
+  };
+  return {
+    add: (review: Review) => inTurn(async () => { await store.write([...(await store.read()), review]); return flush(); }),
+    flush: () => inTurn(flush),
+    waiting: async () => (await store.read()).length,
+  };
+}
+
+const KEY = 'reviews.waiting';
+export const outbox = createOutbox(
+  { read: async () => (await readDevice<Review[]>(KEY)) ?? [], write: (list) => writeDevice(KEY, list) },
+  (reviews) => api.post('/reviews', { reviews }),
+);
+
+export const dueNow = <T extends { id: string; due_at: string }>(cards: T[], done: ReadonlySet<string>, now: Date): T[] =>
+  cards.filter((c) => !done.has(c.id) && new Date(c.due_at) <= now);

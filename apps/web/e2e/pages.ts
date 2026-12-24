@@ -1,0 +1,53 @@
+import { test as base, type Browser } from '@playwright/test';
+import { Person } from './helpers';
+
+/** Two people with work in every page: a learner, and a teacher with a class. */
+export async function peopled(browser: Browser, baseURL: string) {
+  const [learner, teacher, pupil] = await Promise.all([Person.create(browser, baseURL, { still: true }), Person.create(browser, baseURL, { still: true, kind: 'institute', name: 'سلمى تجربة' }), Person.create(browser, baseURL, { name: 'مريم تجربة' })]);
+  const subject = await learner.post<{ id: string }>('/starters/switching');
+  const [lesson] = await learner.get<{ id: string }[]>(`/subjects/${subject.id}/lessons`);
+  // Every question is answered "I don't know", so each page has something to show and no answer key is needed.
+  type S = { id: string; version: number; step: string; question: { kind: string } | null; can_park?: boolean };
+  let s = await learner.post<S>(`/lessons/${lesson!.id}/sessions`);
+  for (let i = 0; s.step !== 'summary' && i < 80; i += 1) {
+    const kind = s.step === 'recall' ? 'answer' : s.can_park ? 'park' : s.step === 'explain' || s.step === 'repair' ? 'ready' : 'continue';
+    s = await learner.post<S>(`/study-sessions/${s.id}/actions`, { client_id: `p-${i}-${s.id}`.slice(0, 60), version: s.version, kind, ...(kind === 'answer' ? { answer: { text: 'مش عارف' }, confidence: 1, response_ms: 4000 } : {}) });
+  }
+  const open = await learner.post<S>(`/lessons/${lesson!.id}/sessions`);
+  const service = await learner.post<{ id: string }>('/starters/computer-services');
+  const [parts] = await learner.get<{ id: string }[]>(`/subjects/${service.id}/lessons`);
+  const computer = await learner.post<S>(`/lessons/${parts!.id}/sessions`);
+  const day = new Date(Date.now() + 9 * 86_400_000).toISOString().slice(0, 10);
+  await learner.post('/milestones', { subject_id: subject.id, title: 'امتحان الشبكات', day });
+  await learner.post('/plan/rebuild');
+  const exam = await learner.post<{ id: string }>('/exams', { subject_id: subject.id, title: 'تجريبي', minutes: 20, count: 5, focus: 'balanced' });
+  const paper = await learner.post<{ id: string }>(`/exams/${exam.id}/attempts`);
+  await learner.post(`/exam-attempts/${paper.id}/submit`);
+  const talk = await learner.post<{ id: string }>('/tutor/conversations', { subject_id: subject.id });
+  await learner.post(`/tutor/conversations/${talk.id}/messages`, { body: 'يعني إيه الإغراق؟' });
+
+  const taught = await teacher.post<{ id: string }>('/starters/switching');
+  const room = await teacher.post<{ id: string }>('/classes', { name: 'المجموعة أ', subject_id: taught.id });
+  const { code } = await teacher.post<{ code: string }>(`/classes/${room.id}/codes`);
+  await pupil.post('/join', { code });
+  const [first] = await teacher.get<{ id: string }[]>(`/subjects/${taught.id}/lessons`);
+  const work = await teacher.post<{ id: string }>(`/classes/${room.id}/assignments`, { kind: 'lesson', title: 'ذاكر الدرس الأول', lesson_id: first!.id });
+  await teacher.post(`/assignments/${work.id}/publish`);
+  const pupilId = (pupil.me.user as { id: string }).id;
+
+  return {
+    learner, teacher, pupil,
+    learnerPages: {
+      today: '/', study: '/study', session: `/study/session/${open.id}`, computer: `/study/session/${computer.id}`, practice: `/practice?subject=${subject.id}`, library: '/library',
+      lessons: `/library/${subject.id}/lessons`, patterns: `/library/${subject.id}/exams`, map: `/library/${subject.id}/map`, bank: `/library/${subject.id}/questions`,
+      review: '/review', palace: '/review/palace', exams: '/exams', result: `/exams/attempt/${paper.id}`, plan: '/plan', ask: '/ask', talk: `/ask/${talk.id}`, insights: '/insights',
+      classes: '/classes', settings: '/settings', 'settings-study': '/settings/study', 'settings-account': '/settings/account', 'settings-data': '/settings/data', missing: '/nowhere',
+    } as Record<string, string>,
+    teacherPages: { 'teacher-classes': '/classes', class: `/classes/${room.id}`, student: `/classes/${room.id}/students/${pupilId}`, institute: '/institute' } as Record<string, string>,
+  };
+}
+
+/** One set of people for each worker, because making them takes longer than most checks. */
+export const test = base.extend<object, { people: Awaited<ReturnType<typeof peopled>> }>({
+  people: [async ({ browser }, use, info) => { await use(await peopled(browser, info.project.use.baseURL!)); }, { scope: 'worker' }],
+});

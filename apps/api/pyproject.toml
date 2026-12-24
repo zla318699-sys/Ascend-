@@ -1,0 +1,63 @@
+[project]
+name = "ascend-api"
+version = "0.1.0"
+description = "ASCEND STUDY API: a modular monolith for study, assessment and planning."
+requires-python = ">=3.12"
+dependencies = [
+  "fastapi>=0.168,<0.169",
+  "uvicorn>=0.58,<0.59",
+  "sqlalchemy>=2.1,<2.2",
+  "tzdata>=2026.1",
+  "alembic>=1.20,<1.21",
+  "psycopg[binary]>=3.3,<3.4",
+  "pydantic>=2.14,<3",
+  "pydantic-settings>=2.16,<3",
+  "email-validator>=2.2",
+  "argon2-cffi>=25.1",
+  "cryptography>=51",
+  "python-multipart>=0.0.34",
+  "httpx>=0.29",
+  "pgvector>=0.5",
+  "pypdf>=7.4",
+  "pypdfium2>=5.15",
+  "pytesseract>=0.3.13",
+  "pillow>=11",
+  "psutil>=7",
+]
+
+[project.optional-dependencies]
+# Local multilingual embeddings. Free, runs on the CPU, about 130 MB on disk.
+semantic = ["fastembed>=0.10"]
+
+[dependency-groups]
+dev = ["pytest>=9", "ruff>=0.17", "mypy>=2.5", "pip-audit>=2.10", "bandit>=1.9"]
+
+[tool.uv]
+package = false
+# A release is taken only after it has been public for a week, so a poisoned one is likely to be found first.
+exclude-newer = "7 days"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["tests/unit", "tests/api"]
+addopts = "-q --no-header"
+filterwarnings = ["error::sqlalchemy.exc.SAWarning", "ignore:Using `httpx` with"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+extend-exclude = ["migrations/versions"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "S", "C4", "SIM", "RUF"]
+ignore = ["E501", "RUF001", "RUF002", "RUF003", "B008"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "S105", "S106", "S311"]
+
+[tool.mypy]
+python_version = "3.12"
+plugins = ["pydantic.mypy"]
+ignore_missing_imports = true
+check_untyped_defs = true
+warn_unused_ignores = true

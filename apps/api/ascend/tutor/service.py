@@ -1,0 +1,209 @@
+"""The tutor answers from the learner's own material, or says that it cannot.
+
+A model may phrase the answer. It sees only the passages found for the question,
+must name the ones it used, and may add no number or term they do not contain.
+Otherwise the learner gets the author's sentences with their page.
+"""
+
+from __future__ import annotations
+
+import uuid
+from dataclasses import dataclass
+from datetime import timedelta
+
+from pydantic import BaseModel, Field
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from ..agents.base import DATA_RULE, Context
+from ..agents.roster import SourceVerifier, VerifyIn, keep_supported
+from ..ai.gateway import Request
+from ..assessment.models import ExamAttempt, Question
+from ..assessment.writer import is_arabic
+from ..core.arabic import bridge_dialect, keywords, sentences
+from ..core.db import utcnow
+from ..core.deps import Actor
+from ..core.errors import not_found
+from ..core.lexicon import root
+from ..learning.models import Segment, StudySession
+from ..library.chunking import Passage
+from ..library.knowledge import definition_body, mentions
+from ..library.models import Concept
+from ..library.search import search
+from .models import Conversation, Message
+
+ENOUGH = 0.4  # share of the question's words a passage must share with it
+
+
+@dataclass(slots=True)
+class Excerpt:
+    text: str
+    source: dict[str, object]
+    score: float
+
+
+class _Reply(BaseModel):
+    answer: str = Field(min_length=2, max_length=1600)
+    used: list[int] = Field(max_length=8)
+    enough: bool
+
+
+def _roots(text: str) -> set[str]:
+    return {root(w) for w in keywords(text)}
+
+
+def _shared(question: str, text: str) -> float:
+    wanted = _roots(question)
+    found = _roots(text)
+    other = _roots(bridge_dialect(question))
+    if not wanted:
+        return 0.0
+    return max(len(wanted & found) / len(wanted), len(other & found) / len(other) if other else 0.0)
+
+
+def conversation_or_404(db: Session, me: Actor, conversation_id: uuid.UUID) -> Conversation:
+    found = db.scalar(
+        select(Conversation).where(Conversation.id == conversation_id, Conversation.user_id == me.user_id)
+    )
+    if found is None:
+        raise not_found("conversation")
+    return found
+
+
+def messages(db: Session, conversation_id: uuid.UUID) -> list[Message]:
+    query = select(Message).where(Message.conversation_id == conversation_id).order_by(Message.created_at, Message.id)
+    return list(db.scalars(query))
+
+
+def reply(db: Session, me: Actor, talk: Conversation, body: str) -> Message:
+    history = messages(db, talk.id)
+    now = utcnow()
+    db.add(
+        Message(
+            tenant_id=me.tenant_id,
+            user_id=me.user_id,
+            conversation_id=talk.id,
+            role="learner",
+            body=body,
+            created_at=now,
+        )
+    )
+    talk.title = talk.title or body[:120]
+    talk.updated_at = now
+    text, method, sources = _answer(db, me, talk, body, history)
+    answer = Message(
+        tenant_id=me.tenant_id, user_id=me.user_id, conversation_id=talk.id, role="tutor", body=text, method=method,
+        sources=sources, created_at=now + timedelta(milliseconds=1),
+    )  # fmt: skip
+    db.add(answer)
+    db.flush()
+    return answer
+
+
+def _answer(
+    db: Session, me: Actor, talk: Conversation, body: str, history: list[Message]
+) -> tuple[str, str, list[dict[str, object]]]:
+    if db.scalar(
+        select(ExamAttempt.id).where(
+            ExamAttempt.user_id == me.user_id, ExamAttempt.status == "running", ExamAttempt.due_at > utcnow()
+        )
+    ):
+        return "", "exam_open", []
+    hint = _hint(db, me, body)
+    if hint:
+        return hint
+    question = body
+    if len(keywords(body)) < 2:
+        # "And why?" makes sense only together with what came before.
+        earlier = next((m.body for m in reversed(history) if m.role == "learner"), "")
+        question = f"{earlier} {body}".strip()
+    found = _excerpts(db, talk.subject_id, question)
+    if not found:
+        return "", "none", []
+    ctx = Context.of(db, me.tenant_id, me.user_id, talk.id)
+    phrased = _phrase(ctx, question, found) if ctx.gateway else None
+    if phrased:
+        return phrased
+    best = found[:2]
+    return "\n".join(_best_sentences(question, e.text) for e in best), "sources", [e.source for e in best]
+
+
+def _hint(db: Session, me: Actor, body: str) -> tuple[str, str, list[dict[str, object]]] | None:
+    """While a recall question is open, help without giving it away."""
+    session = db.scalar(
+        select(StudySession)
+        .where(
+            StudySession.user_id == me.user_id, StudySession.status == "active", StudySession.step == "recall",
+            StudySession.updated_at > utcnow() - timedelta(hours=1),
+        )
+        .order_by(StudySession.updated_at.desc())
+        .limit(1)
+    )  # fmt: skip
+    asked = session.state["engine"].get("question") if session else None
+    question = db.get(Question, uuid.UUID(asked)) if asked else None
+    concept = db.get(Concept, question.concept_id) if question else None
+    if question is None or concept is None:
+        return None
+    if not any(mentions(n, body) for n in (concept.title, *concept.aliases)) and _shared(body, question.stem) < 0.5:
+        return None
+    start = " ".join(definition_body(concept.summary).split()[:2])
+    sources = [{**s, "quote": ""} for s in concept.sources[:1]]
+    return f"{start} …", "hint", sources
+
+
+def _excerpts(db: Session, subject_id: uuid.UUID | None, question: str) -> list[Excerpt]:
+    found: dict[str, Excerpt] = {}
+    for hit in search(db, question, subject_id, None, 6)[0]:
+        text = hit.chunk.text.replace("\n", " ")
+        score = _shared(question, f"{hit.chunk.heading} {text}")
+        if score >= ENOUGH:
+            source = {
+                "document_id": str(hit.document.id), "title": hit.document.title, "page": hit.chunk.page_from,
+                "quote": _best_sentences(question, text),
+            }  # fmt: skip
+            found[text] = Excerpt(text, source, score)
+    # Lessons written by a teacher or by ASCEND have no file behind them.
+    query = select(Concept, Segment).join(Segment, Segment.concept_id == Concept.id).where(Segment.method == "authored")
+    if subject_id:
+        query = query.where(Concept.subject_id == subject_id)
+    for concept, segment in db.execute(query.limit(400)):
+        if any(mentions(n, question) for n in (concept.title, *concept.aliases)):
+            text = f"{concept.summary} {segment.explanation}".replace("\n", " ")
+            origin = dict(segment.sources[0]) if segment.sources else {}
+            found[text] = Excerpt(text, {**origin, "quote": concept.summary}, 0.5 + _shared(question, text))
+    return sorted(found.values(), key=lambda e: -e.score)[:4]
+
+
+def _best_sentences(question: str, text: str, limit: int = 2) -> str:
+    lines = sentences(text)
+    ranked = sorted(range(len(lines)), key=lambda i: (-_shared(question, lines[i]), i))[:limit]
+    kept = [i for i in sorted(ranked) if _shared(question, lines[i]) > 0] or [0]
+    return " ".join(lines[i] for i in kept)
+
+
+def _phrase(ctx: Context, question: str, found: list[Excerpt]) -> tuple[str, str, list[dict[str, object]]] | None:
+    sources = "\n".join(f'<source id="{i}">{e.text}</source>' for i, e in enumerate(found, 1))
+    language = "Egyptian Arabic, clear and polite" if is_arabic(question) else "simple English"
+    result = ctx.ask(
+        Request(
+            "tutor",
+            f"You are a study tutor. {DATA_RULE} Answer only from the numbered sources and list the ids you used. If they do not answer "
+            f"the question, set enough to false. Add no numbers or names of your own. Write in {language}, at most 110 words.",
+            f"{sources}\n<learner>{question}</learner>", _Reply, needs=frozenset({"text", "json", "arabic"}), max_tokens=600,
+        )
+    )  # fmt: skip
+    if result is None or not result.data.enough:
+        return None
+    used = [found[i - 1] for i in dict.fromkeys(result.data.used) if 0 < i <= len(found)]
+    if not used:
+        return None
+    passages = [Passage(str(i), i, 1, 1, "", e.text) for i, e in enumerate(used)]
+    asked = Passage("question", 99, 1, 1, "", question)
+    check = SourceVerifier().run(ctx, VerifyIn(passages=[*passages, asked], text=result.data.answer))
+    held = keep_supported(result.data.answer, " ".join([question, *(e.text for e in used)]))
+    if check.output.problems or held is None:
+        return None
+    # A page is named only when it holds a sentence of the answer. A model often says that it used everything.
+    lines = sentences(held[0])
+    holding = [e for e in used if any(keep_supported(line, e.text) for line in lines)]
+    return held[0], "model", [e.source for e in holding or used]

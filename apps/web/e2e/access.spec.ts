@@ -1,0 +1,65 @@
+/** Every page against axe, in the six rooms by day and by night, in both directions. */
+import AxeBuilder from '@axe-core/playwright';
+import { expect, type Page } from '@playwright/test';
+import { test } from './pages';
+
+const ROOMS = ['snow-white', 'sage-whiskers', 'cream-fur', 'kitten-caramel', 'coffee-brown', 'ocean-granite'];
+const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'];
+const LEARNER = ['today', 'study', 'session', 'computer', 'practice', 'library', 'lessons', 'patterns', 'map', 'bank', 'review', 'palace', 'exams', 'result', 'plan', 'ask', 'talk', 'insights', 'classes', 'settings', 'settings-study', 'settings-account', 'settings-data', 'missing'];
+const TEACHER = ['teacher-classes', 'class', 'student', 'institute'];
+
+// React Flow's own attribution link is third-party chrome and must stay as it is.
+const axe = (page: Page) => new AxeBuilder({ page: page as never }).exclude('.react-flow__attribution');
+
+async function open(page: Page, path: string) {
+  await page.goto(path);
+  await page.waitForLoadState('networkidle');
+  await expect(page.locator('.breathe')).toHaveCount(0);
+  await page.addStyleTag({ content: '*, ::before, ::after { transition: none !important; animation: none !important; }' });
+}
+
+/** The full rule set once, because structure is the same in every room, then contrast in each of the twelve looks. */
+async function problems(page: Page, path: string, rooms = ROOMS) {
+  await open(page, path);
+  const found: string[] = [];
+  const { violations } = await axe(page).withTags(TAGS).analyze();
+  for (const v of violations) found.push(`${v.id} (${v.impact}): ${v.nodes.slice(0, 3).map((n) => `${n.target.join(' ')} ${n.any[0]?.message ?? ''}`).join(' | ')}`);
+  for (const room of rooms) for (const mode of ['light', 'dark']) {
+    // Colours are attributes on <html>, so a new look needs no reload.
+    await page.evaluate(([r, m]) => { document.documentElement.dataset.theme = r!; document.documentElement.dataset.mode = m!; }, [room, mode]);
+    const contrast = await axe(page).withRules(['color-contrast']).analyze();
+    for (const v of contrast.violations) for (const n of v.nodes.slice(0, 4)) found.push(`${room} ${mode}: ${n.target.join(' ')} ${n.any[0]?.message.slice(0, 150) ?? ''}`);
+  }
+  const extra = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  if (extra > 0) found.push(`scrolls sideways by ${extra}px`);
+  return found;
+}
+
+for (const name of LEARNER) test(`learner: ${name}`, async ({ people }) => { expect(await problems(people.learner.page, people.learnerPages[name]!)).toEqual([]); });
+for (const name of TEACHER) test(`teacher: ${name}`, async ({ people }) => { expect(await problems(people.teacher.page, people.teacherPages[name]!)).toEqual([]); });
+for (const path of ['/signin', '/register', '/recover']) test(`guest: ${path}`, async ({ page }) => { expect(await problems(page, path)).toEqual([]); });
+
+test('the same pages in English, left to right', async ({ people }) => {
+  const { page } = people.pupil;
+  await people.pupil.patch('/me/preferences', { locale: 'en' });
+  for (const path of ['/', '/study', '/library', '/exams', '/plan', '/insights', '/settings/study']) {
+    expect(await problems(page, path, []), path).toEqual([]);
+    await expect(page.locator('html')).toHaveAttribute('dir', 'ltr');
+  }
+});
+
+test('writing a question and choosing a Drive folder, inside their dialogs', async ({ people }) => {
+  const { page } = people.learner;
+  await page.route('**/api/v1/integrations/google-drive**', (route) => route.fulfill({ json: route.request().url().includes('/folders') ? [{ id: 'a', name: 'ASCEND' }, { id: 'b', name: 'صور' }] : { configured: true, connected: true, expired: false, reading: false, folder: null } }));
+  const inDialog = async () => { const { violations } = await axe(page).include('dialog[open]').withTags(TAGS).analyze(); return violations.map((v) => `${v.id}: ${v.nodes.slice(0, 3).map((n) => n.target.join(' ')).join(' | ')}`); };
+  await open(page, people.learnerPages.bank!);
+  await page.getByRole('button', { name: 'اكتب سؤال' }).click();
+  for (const kind of ['choice', 'multi', 'boolean', 'cloze', 'numeric', 'short', 'order']) {
+    await page.getByLabel('نوع السؤال').selectOption(kind);
+    expect(await inDialog(), kind).toEqual([]);
+  }
+  await open(page, `${people.learnerPages.bank!.replace('/questions', '')}?drive=connected`);
+  await expect(page.getByRole('dialog').getByRole('button', { name: 'ASCEND' })).toBeVisible();
+  expect(await inDialog()).toEqual([]);
+  await page.unroute('**/api/v1/integrations/google-drive**');
+});

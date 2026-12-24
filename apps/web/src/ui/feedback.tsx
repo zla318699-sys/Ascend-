@@ -1,0 +1,115 @@
+import { CircleAlert, CircleCheck, Info, TriangleAlert, X } from 'lucide-react';
+import { createContext, useCallback, useContext, useMemo, useRef, useState, type ReactNode } from 'react';
+import { ApiError, OfflineError } from '@/api/client';
+import { useI18n } from '@/i18n';
+import { Button, IconButton, LinkButton } from './button';
+import { cx } from './cx';
+
+export type Tone = 'neutral' | 'info' | 'due' | 'success' | 'warning' | 'error';
+const soft: Record<Tone, string> = {
+  neutral: 'bg-secondary-soft text-on-secondary-soft', info: 'bg-primary-soft text-on-primary-soft', due: 'bg-accent-soft text-on-accent-soft',
+  success: 'bg-success-soft text-success-text', warning: 'bg-warning-soft text-warning-text', error: 'bg-error-soft text-error-text',
+};
+const icons = { neutral: Info, info: Info, due: Info, success: CircleCheck, warning: TriangleAlert, error: CircleAlert } as const;
+
+export function Chip({ tone = 'neutral', children }: { tone?: Tone; children: ReactNode }) {
+  return <span className={cx('inline-flex shrink-0 items-center rounded-full px-3 py-0.5 text-micro whitespace-nowrap', soft[tone])}>{children}</span>;
+}
+
+export function Notice({ tone = 'info', children, action, live }: { tone?: Tone; children: ReactNode; action?: ReactNode; live?: boolean }) {
+  const Icon = icons[tone];
+  return (
+    <div role={live ? (tone === 'error' ? 'alert' : 'status') : undefined} className={cx('flex items-start gap-2.5 rounded-control px-4 py-3 text-small', soft[tone])}>
+      <Icon size={20} aria-hidden className="mt-0.5 shrink-0" />
+      <div className="min-w-0 flex-1">{children}</div>
+      {/* An action on a tinted notice takes the notice's own ink, which is tested on that tint. */}
+      {action ? <span className="-my-1.5 shrink-0 [&_a]:text-current [&_button]:text-current">{action}</span> : null}
+    </div>
+  );
+}
+
+export const Skeleton = ({ className }: { className?: string }) => <span aria-hidden className={cx('breathe block rounded-control bg-line', className)} />;
+
+export function LoadingBlock({ lines = 3 }: { lines?: number }) {
+  const { t } = useI18n();
+  return (
+    <div role="status" className="grid gap-3 py-2">
+      <span className="sr-only">{t('common.loading')}</span>
+      {Array.from({ length: lines }, (_, i) => <Skeleton key={i} className={cx('h-12', i % 3 === 2 && 'w-2/3')} />)}
+    </div>
+  );
+}
+
+export function useErrorText() {
+  const { tx, t } = useI18n();
+  return useCallback((error: unknown): string => {
+    if (error instanceof OfflineError) return t('errors.offline');
+    if (error instanceof ApiError) return tx('errors', error.code, error.status >= 500 ? t('errors.server') : t('errors.http_error'));
+    return t('errors.server');
+  }, [t, tx]);
+}
+
+/** `back` is where to go when the thing itself is not there: asking for it again would not help. */
+export function ErrorState({ error, onRetry, back }: { error: unknown; onRetry?: () => void; back?: string }) {
+  const text = useErrorText();
+  const { t } = useI18n();
+  const gone = error instanceof ApiError && error.status === 404;
+  const action = gone && back ? <LinkButton look="plain" to={back}>{t('common.back')}</LinkButton> : onRetry && !gone ? <Button look="plain" onClick={onRetry}>{t('common.retry')}</Button> : null;
+  return <Notice tone="error" live action={action}>{text(error)}</Notice>;
+}
+
+export function EmptyState({ title, hint, action, art, level = 2 }: { title: string; hint?: ReactNode; action?: ReactNode; art?: ReactNode; level?: 1 | 2 }) {
+  const Heading = `h${level}` as 'h1';
+  return (
+    <div className="grid justify-items-center gap-3 px-4 py-10 text-center">
+      {art}
+      <Heading className="text-heading">{title}</Heading>
+      {hint ? <p className="measure text-muted">{hint}</p> : null}
+      {action ? <div className="mt-2">{action}</div> : null}
+    </div>
+  );
+}
+
+/** Value and meaning are always written next to the bar by the caller. */
+export function Meter({ value, label, tone = 'primary', className }: { value: number; label: string; tone?: 'primary' | 'accent' | 'error'; className?: string }) {
+  const pct = Math.round(Math.min(1, Math.max(0, value)) * 100);
+  const fill = { primary: 'bg-primary', accent: 'bg-accent', error: 'bg-error' }[tone];
+  return (
+    <div role="meter" aria-label={label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} className={cx('h-1.5 overflow-hidden rounded-full bg-line-strong', className)}>
+      <div className={cx('h-full rounded-full transition-[width] duration-(--motion-calm) ease-shift', fill)} style={{ width: `${pct}%` }} />
+    </div>
+  );
+}
+
+interface Toast { id: number; tone: Tone; text: string }
+const ToastContext = createContext<(text: string, tone?: Tone) => void>(() => {});
+export const useToast = () => useContext(ToastContext);
+
+export function ToastProvider({ children }: { children: ReactNode }) {
+  const { t } = useI18n();
+  const [toasts, setToasts] = useState<Toast[]>([]);
+  const next = useRef(1);
+  const push = useCallback((text: string, tone: Tone = 'success') => {
+    const id = next.current++;
+    setToasts((list) => [...list.slice(-2), { id, tone, text }]);
+    setTimeout(() => setToasts((list) => list.filter((x) => x.id !== id)), tone === 'error' ? 9000 : 5000);
+  }, []);
+  const value = useMemo(() => push, [push]);
+  return (
+    <ToastContext value={value}>
+      {children}
+      <div aria-live="polite" data-chrome className="pointer-events-none fixed inset-x-0 bottom-24 z-50 grid justify-items-center gap-2 px-4 lg:bottom-6">
+        {toasts.map((toast) => {
+          const Icon = icons[toast.tone];
+          return (
+            <div key={toast.id} className="appear pointer-events-auto flex w-full max-w-md items-center gap-3 rounded-control border border-line bg-overlay ps-4 text-small text-ink shadow-high">
+              <Icon size={20} aria-hidden className={toast.tone === 'error' ? 'text-error-text' : 'text-success-text'} />
+              <span className="flex-1 py-3">{toast.text}</span>
+              <IconButton label={t('common.close')} onClick={() => setToasts((list) => list.filter((x) => x.id !== toast.id))}><X size={18} aria-hidden /></IconButton>
+            </div>
+          );
+        })}
+      </div>
+    </ToastContext>
+  );
+}

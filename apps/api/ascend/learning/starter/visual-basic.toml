@@ -1,0 +1,103 @@
+title = "Visual Basic"
+description = "أساسيات البرمجة بالأحداث في Visual Basic"
+
+[[lesson]]
+title = "أول برنامج: أحداث ومتغيرات"
+minutes = 11
+
+[[lesson.part]]
+key = "event"
+title = "الحدث"
+aliases = ["Event", "Event-driven"]
+importance = 0.9
+summary = "الحدث إجراء يقع أثناء تشغيل البرنامج، مثل الضغط على زر، وينفذ البرنامج الكود المرتبط به."
+explanation = """
+برنامج Visual Basic مابيمشيش من أول سطر لآخر سطر لوحده.
+بيستنى حاجة تحصل: ضغطة زر، كتابة في خانة، فتح النموذج. دي الأحداث.
+كل حدث ليه إجراء (Sub) بيتنفّذ لما يحصل، زي Button1_Click."""
+alternative = "زي جرس الباب: مافيش حاجة بتحصل لحد ما حد يضغط، وساعتها بتقوم تفتح."
+example = "Private Sub Button1_Click(...) Handles Button1.Click : MsgBox(\"أهلًا\") : End Sub"
+q = [
+  { short = "يعني إيه حدث في Visual Basic؟ واذكر مثال.", points = ["إجراء يقع أثناء تشغيل البرنامج فينفذ الكود المرتبط به", "مثل الضغط على زر"] },
+  { choice = "الكود اللي جوه Button1_Click بيتنفّذ:", right = "كل مرة المستخدم يضغط على الزر", wrong = ["أول ما البرنامج يفتح # هذا حدث تحميل النموذج Form Load", "مرة واحدة بس", "بعد إغلاق البرنامج"] },
+  { boolean = "البرنامج المبني على الأحداث بينفّذ كل سطوره بالترتيب أول ما يفتح.", value = false, why = "بيستنى الأحداث وينفّذ الإجراء المرتبط بكل حدث." },
+]
+
+[[lesson.part]]
+key = "variable"
+title = "المتغير"
+aliases = ["Variable", "Dim"]
+importance = 0.9
+summary = "المتغير مكان في الذاكرة له اسم ونوع، يحفظ قيمة يمكن أن تتغير أثناء التشغيل."
+explanation = """
+المتغير بيحفظ قيمة عشان تستخدمها بعدين.
+بتعرّفه بكلمة Dim، وبعدها الاسم، وبعدها النوع: Dim age As Integer.
+النوع بيحدد إيه اللي ينفع يتحفظ: Integer لعدد صحيح، Double لعدد عشري، String لنص، Boolean لصح أو غلط."""
+alternative = "علبة عليها اسم ومكتوب عليها نوع اللي جواها. ينفع تغيّر المحتوى، بس من نفس النوع."
+q = [
+  { short = "إيه هو المتغير؟", points = ["مكان في الذاكرة له اسم ونوع", "يحفظ قيمة يمكن أن تتغير"] },
+  { cloze = "لتعريف متغير بنبدأ السطر بكلمة ____.", accept = ["Dim", "dim"] },
+  { choice = "أنسب نوع لحفظ اسم الطالب:", right = "String", wrong = ["Integer # للأعداد الصحيحة فقط", "Boolean", "Double"] },
+]
+
+[[lesson.part]]
+key = "condition"
+title = "الشرط If"
+aliases = ["If", "If Then Else"]
+importance = 0.85
+needs = ["variable"]
+summary = "جملة If تنفذ كودًا إذا تحقق الشرط، وElse تنفذ كودًا آخر إذا لم يتحقق."
+explanation = """
+If بتخلي البرنامج ياخد قرار.
+الشرط نتيجته True أو False.
+لو True بينفّذ اللي بعد Then. لو False بيروح لـ Else لو موجودة.
+لو عندك أكتر من حالة بتستخدم ElseIf، وبتقفل بـ End If."""
+alternative = "لو الدنيا بتمطر، خد شمسية. وإلا، خد نضارة. قرار واحد وطريقين."
+example = "If grade >= 50 Then : result = \"ناجح\" : Else : result = \"راسب\" : End If"
+q = [
+  { short = "إمتى الكود اللي بعد Else بيتنفّذ؟", points = ["إذا لم يتحقق الشرط أو كانت نتيجته False"] },
+  { choice = "If x > 10 Then A Else B وقيمة x = 10. هيتنفّذ:", right = "B", wrong = ["A # الشرط أكبر من، و10 ليست أكبر من 10", "الاتنين", "ولا واحد"] },
+  { cloze = "جملة If اللي على أكتر من سطر لازم تتقفل بـ ____.", accept = ["End If", "EndIf"] },
+]
+
+[[lesson]]
+title = "التكرار والإجراءات"
+minutes = 9
+
+[[lesson.part]]
+key = "loop"
+title = "التكرار For"
+aliases = ["For Next", "Loop", "الحلقة"]
+importance = 0.85
+needs = ["variable"]
+summary = "حلقة For تكرر كودًا عددًا معروفًا من المرات باستخدام عدّاد."
+explanation = """
+لما تعرف هتكرر كام مرة، استخدم For.
+For i = 1 To 5 بتدي i القيم 1 و2 و3 و4 و5، يعني خمس مرات.
+كل لفة بتنتهي عند Next وترجع بالقيمة اللي بعدها.
+لو مش عارف العدد وبتكرر لحد ما شرط يتحقق، استخدم While أو Do."""
+alternative = "«اعمل 5 تمارين ضغط» دي For. «افضل اضغط لحد ما تتعب» دي While."
+q = [
+  { short = "الفرق بين For وWhile؟", points = ["For لعدد مرات معروف", "While تكرر حسب شرط"] },
+  { numeric = "الحلقة For i = 0 To 5 بتتنفّذ ____ مرات.", value = 6 },
+  { choice = "عايز تطبع رسالة 10 مرات بالظبط. الأنسب:", right = "For i = 1 To 10", wrong = ["If i = 10 @condition", "For i = 0 To 10 # هذه 11 مرة", "Dim i = 10 @variable"] },
+]
+
+[[lesson.part]]
+key = "function"
+title = "الدالة والإجراء"
+aliases = ["Function", "Sub"]
+importance = 0.8
+needs = ["event", "variable"]
+summary = "الدالة Function تنفذ كودًا وترجع قيمة، أما الإجراء Sub فينفذ كودًا ولا يرجع قيمة."
+explanation = """
+بنجمع الكود اللي بيتكرر في مكان واحد وننادي عليه باسمه.
+Function بترجّع نتيجة، زي حساب المتوسط: بتستخدم Return.
+Sub بتعمل حاجة وخلاص، زي مسح الخانات."""
+alternative = "Function زي آلة حاسبة: بتديها أرقام وبترجّعلك ناتج. Sub زي مفتاح النور: بيعمل حاجة ومابيرجّعش قيمة."
+visual = { kind = "compare", left = { title = "Function", points = ["ترجع قيمة", "تستخدم Return", "مثال: المتوسط"] }, right = { title = "Sub", points = ["لا ترجع قيمة", "تنفذ عملًا", "مثال: مسح الخانات"] } }
+q = [
+  { short = "الفرق بين Function وSub؟", points = ["Function ترجع قيمة", "Sub تنفذ ولا ترجع قيمة"] },
+  { choice = "محتاج كود يحسب الضريبة وتستخدم الناتج في معادلة:", right = "Function", wrong = ["Sub # لا يمكن استخدام ناتجه داخل معادلة لأنه لا يرجع قيمة", "حدث Click @event", "حلقة For @loop"] },
+  { cloze = "الكلمة اللي بترجّع النتيجة من الدالة هي ____.", accept = ["Return", "return"] },
+]

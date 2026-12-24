@@ -1,0 +1,508 @@
+{
+  "id": "ascendIntake",
+  "name": "ASCEND 01: Intake",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## 01 Intake\nAdds a PDF to one learner's library.\n\n1. Credential **ASCEND shared secret** (type Crypto): put `ASCEND_N8N_SECRET` in *Hmac Secret*.\n2. In **Settings**: the address of ASCEND, and the code from ASCEND > Settings > Your data.\n\nThe same file twice is recognised by ASCEND and kept once.",
+        "height": 300,
+        "width": 520
+      },
+      "id": "a878acb4-3d14-527d-9fd3-5e2f7cb0aaf5",
+      "name": "Note 0",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -160,
+        -360
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "none",
+        "formTitle": "ضيف ملف لمكتبتك في ASCEND",
+        "formDescription": "PDF بس، لحد ٦٠ ميجا.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "المادة",
+              "fieldName": "subject",
+              "placeholder": "Switching",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "نوع الملف",
+              "fieldName": "kind",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "study_guide"
+                  },
+                  {
+                    "option": "exam"
+                  },
+                  {
+                    "option": "exam_solution"
+                  }
+                ]
+              },
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "الملف",
+              "fieldName": "file",
+              "fieldType": "file",
+              "multipleFiles": false,
+              "acceptFileTypes": ".pdf",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {
+          "path": "ascend-intake",
+          "respondWithOptions": {
+            "values": {
+              "formSubmittedText": "وصل. هتلاقيه في المكتبة بعد ما يتقري."
+            }
+          }
+        }
+      },
+      "id": "bd20f168-0c12-5c07-936a-cbd72c6fd465",
+      "name": "Add a file",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.5,
+      "position": [
+        -120,
+        0
+      ],
+      "webhookId": "260395fe-6155-5234-aa9f-42a08ddae64a"
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyHour"
+            }
+          ]
+        },
+        "triggerOn": "specificFolder",
+        "folderToWatch": {
+          "__rl": true,
+          "mode": "id",
+          "value": "PASTE-THE-FOLDER-ID"
+        },
+        "event": "fileCreated",
+        "options": {
+          "fileType": "application/pdf"
+        }
+      },
+      "id": "c0766c59-a896-501d-9ea5-7889d53021d2",
+      "name": "New file in the approved folder",
+      "type": "n8n-nodes-base.googleDriveTrigger",
+      "typeVersion": 1,
+      "position": [
+        -120,
+        260
+      ],
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $json.id }}"
+        },
+        "options": {
+          "binaryPropertyName": "file"
+        }
+      },
+      "id": "a7f039e1-0ffc-5854-abcd-82904f2b3ac6",
+      "name": "Get the file",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        100,
+        260
+      ],
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "2f667872-e58c-5efd-a6fa-35d427cf09ba",
+              "name": "subject",
+              "value": "Switching",
+              "type": "string"
+            },
+            {
+              "id": "02f910a4-64c9-520e-8d0e-e3e611462b37",
+              "name": "kind",
+              "value": "study_guide",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {
+          "stripBinary": false
+        }
+      },
+      "id": "31341dc9-da3d-505d-a25e-b59ce6813204",
+      "name": "Which subject?",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        320,
+        260
+      ],
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "operation": "binaryToPropery",
+        "binaryPropertyName": "file",
+        "destinationKey": "content",
+        "options": {
+          "keepSource": "both"
+        }
+      },
+      "id": "4246935c-aa63-5e59-ac9a-9a4079ebccbc",
+      "name": "File as text",
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [
+        540,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "69409afc-622d-55cb-83fa-e46ec86c7630",
+              "name": "ascend_url",
+              "value": "http://localhost:8000",
+              "type": "string"
+            },
+            {
+              "id": "4fd8e6ec-9239-518b-adcd-f4966fb95284",
+              "name": "ref",
+              "value": "PASTE-THE-CODE-FROM-ASCEND",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "a3850ffe-7f8f-561b-95a1-295d105d8065",
+      "name": "Settings",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        760,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// The text that is signed must be the text that is sent, so it is built once, here.\nconst { subject, kind, content, ref, ascend_url, id, modifiedTime } = $json;\nconst filename = $input.first().binary?.file?.fileName ?? 'document.pdf';\nconst body = JSON.stringify({ ref, subject: String(subject).trim(), kind, filename, content });\nconst t = Math.floor(Date.now() / 1000);\n// One key for one delivery: a retry repeats it, so ASCEND adds the file once.\nconst key = id ? `intake-${id}-${modifiedTime ?? ''}`.slice(0, 120) : `intake-run-${$execution.id}`;\nreturn [{ json: { ascend_url, t, body, key, toSign: `${t}.${body}` } }];"
+      },
+      "id": "16431505-1e6c-5049-9815-f06f8968855a",
+      "name": "Prepare",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        980,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "action": "hmac",
+        "type": "SHA256",
+        "value": "={{ $json.toSign }}",
+        "dataPropertyName": "signature",
+        "encoding": "hex"
+      },
+      "id": "9fa7ecbb-d658-5158-8732-ab9ed3d58504",
+      "name": "Sign",
+      "type": "n8n-nodes-base.crypto",
+      "typeVersion": 2,
+      "position": [
+        1200,
+        0
+      ],
+      "credentials": {
+        "crypto": {
+          "id": "ascendSharedSecret",
+          "name": "ASCEND shared secret"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $json.ascend_url }}/api/v1/automation/hooks/intake",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Ascend-Signature",
+              "value": "=t={{ $json.t }},v1={{ $json.signature }}"
+            },
+            {
+              "name": "Idempotency-Key",
+              "value": "={{ $json.key }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "raw",
+        "rawContentType": "application/json",
+        "body": "={{ $json.body }}",
+        "options": {
+          "timeout": 60000
+        }
+      },
+      "id": "cc6bfa6c-513d-5b1a-89c3-fc858ee97203",
+      "name": "Add it to ASCEND",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1420,
+        0
+      ],
+      "retryOnFail": true,
+      "maxTries": 4,
+      "waitBetweenTries": 5000,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {},
+      "id": "76457490-fd57-537a-97c8-860ee9d0ee5a",
+      "name": "Send it on",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1640,
+        -100
+      ],
+      "notes": "Replace with Telegram, WhatsApp or mail, using your own account.",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a9c351c1-d411-548d-bc51-6c77e21d7d7e",
+              "name": "workflow",
+              "value": "ASCEND 01: Intake",
+              "type": "string"
+            },
+            {
+              "id": "d34e99c5-f358-56e6-8b2a-40471c90338d",
+              "name": "at",
+              "value": "={{ $now.toISO() }}",
+              "type": "string"
+            },
+            {
+              "id": "b0dc0b6a-4483-57ad-823c-3fa0e4f4aa02",
+              "name": "message",
+              "value": "={{ $json.error?.message ?? $json.message ?? 'unknown' }}",
+              "type": "string"
+            },
+            {
+              "id": "32f0ee82-dadc-5b6f-88cb-36640b3ef597",
+              "name": "execution",
+              "value": "={{ $execution.id }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "7bf92b1e-1441-5f73-b513-638b9df116bb",
+      "name": "What went wrong",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1640,
+        120
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "80af961b-8e95-50ec-b780-8265e86e14b9",
+      "name": "Send the problem on",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1860,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "errorMessage": "={{ $json.message }}"
+      },
+      "id": "3645111f-2f3a-54a9-b98c-342a90dcfecb",
+      "name": "Mark the run as failed",
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1,
+      "position": [
+        2080,
+        120
+      ]
+    }
+  ],
+  "connections": {
+    "Add a file": {
+      "main": [
+        [
+          {
+            "node": "File as text",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "File as text": {
+      "main": [
+        [
+          {
+            "node": "Settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Settings": {
+      "main": [
+        [
+          {
+            "node": "Prepare",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare": {
+      "main": [
+        [
+          {
+            "node": "Sign",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sign": {
+      "main": [
+        [
+          {
+            "node": "Add it to ASCEND",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Add it to ASCEND": {
+      "main": [
+        [
+          {
+            "node": "Send it on",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "What went wrong",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "New file in the approved folder": {
+      "main": [
+        [
+          {
+            "node": "Get the file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get the file": {
+      "main": [
+        [
+          {
+            "node": "Which subject?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Which subject?": {
+      "main": [
+        [
+          {
+            "node": "File as text",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "What went wrong": {
+      "main": [
+        [
+          {
+            "node": "Send the problem on",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send the problem on": {
+      "main": [
+        [
+          {
+            "node": "Mark the run as failed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataErrorExecution": "all",
+    "saveDataSuccessExecution": "none",
+    "saveManualExecutions": true,
+    "timezone": "Africa/Cairo",
+    "executionTimeout": 300
+  },
+  "tags": []
+}
