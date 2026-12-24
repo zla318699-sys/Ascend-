@@ -160,7 +160,8 @@ jobs:
         run: docker run --rm -v "$PWD:/repo:ro" ghcr.io/gitleaks/gitleaks:v8.30.0 git /repo --no-banner --redact
       - name: Python packages
         # CVE-2026-137940 is in Pillow's ImageMath, which nothing here calls, and has no fixed release yet.
-        run: uv run pip-audit --progress-spinner off --ignore-vuln CVE-2026-137940
+        # With the package that search by meaning brings, since one command installs it.
+        run: uv run --extra semantic pip-audit --progress-spinner off --ignore-vuln CVE-2026-137940
         working-directory: apps/api
       - name: Python code
         run: uv run bandit -q -r ascend -ll

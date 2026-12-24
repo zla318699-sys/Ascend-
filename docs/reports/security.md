@@ -35,7 +35,7 @@ What protects the people who use ASCEND, how each part is proven, and what was s
 | Gitleaks 8.30 | Every commit | No leak. One made-up password in a test is listed in `.gitleaksignore` by its fingerprint |
 | Semgrep, six rule sets | Python, TypeScript, React, OWASP top ten, secrets, GitHub Actions | No finding left. Four lines, two in the backup tool and two in tests, are marked `nosemgrep`: they name tables from the catalogue |
 | Bandit 1.9 | The API | Nothing at medium or above |
-| pip-audit | 78 Python packages | One, accepted below |
+| pip-audit | 94 Python packages, with the 16 that search by meaning brings | One, accepted below |
 | npm audit | The web app's packages | None. `glob` was raised to 15.0.10 to get there |
 | Schemathesis 4.36, by hand | 105 addresses, as an institute's owner and as a learner, with their real identifiers: 11,988 odd requests | A run before it found two causes of a server error, an enormous number and an empty character in a text. Both are fixed, and this run found none. 92 addresses accepted at least one request; the other 13 need Google's or n8n's key, the password, or a question whose key is right |
 
