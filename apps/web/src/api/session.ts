@@ -1,35 +1,45 @@
-import { queryOptions, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { queryOptions, useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { useEffect } from 'react';
 import { useLook, type Look } from '@/ade/theme';
-import { api, ApiError, OfflineError, setCsrf } from './client';
+import { api, ApiError, setCsrf } from './client';
 import { keepNewest } from './newest';
 import { forgetDevice, readDevice, writeDevice } from './offline';
+import { patiently } from './patient';
 import type { Me, Preferences } from './types';
 
 /** Tells boot.js that someone is signed in, so it may ask for their day early. Says nothing about who. */
 const here = (yes: boolean) => { try { if (yes) localStorage.setItem('ascend.here', '1'); else localStorage.removeItem('ascend.here'); } catch { /* storage blocked: only a little slower */ } };
 
-/** Kept so the app can open without a connection. No token, no CSRF value. */
-const remember = (me: Me) => writeDevice('me', { ...me, csrf_token: '' });
+/**
+ * Kept so the app can open without a connection, or before a slow server answers. No token, no CSRF value.
+ * Follows what the app knows, whatever changed it: an answer, a new name, the end of the welcome.
+ */
+export const rememberOwner = (client: QueryClient) => client.getQueryCache().subscribe((event) => {
+  if (event.type !== 'updated' || event.action.type !== 'success' || event.query.queryKey[0] !== 'me') return;
+  const me = event.query.state.data as Me | null;
+  if (me) void writeDevice('me', { ...me, csrf_token: '' });
+});
+/** Nobody, when this device has no sign of anyone. Not known, when it says that someone is here but not who. */
+const remembered = async (): Promise<Me | null | undefined> => {
+  const known = await readDevice<Me>('me');
+  try { return known ?? (localStorage.getItem('ascend.here') ? undefined : null); } catch { return known; }
+};
+
+async function askWhoIsHere(): Promise<Me | null> {
+  try {
+    const me = await api.get<Me>('/auth/me');
+    setCsrf(me.csrf_token);
+    await forgetDevice(me.user.id);
+    return me;
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 401) return null;
+    throw error;
+  }
+}
 
 export const meQuery = queryOptions({
   queryKey: ['me'],
-  queryFn: async (): Promise<Me | null> => {
-    try {
-      const me = await api.get<Me>('/auth/me');
-      setCsrf(me.csrf_token);
-      await forgetDevice(me.user.id);
-      await remember(me);
-      return me;
-    } catch (error) {
-      if (error instanceof ApiError && error.status === 401) return null;
-      if (error instanceof OfflineError) {
-        const known = await readDevice<Me>('me');
-        if (known) return known;
-      }
-      throw error;
-    }
-  },
+  queryFn: ({ client }) => patiently(client, ['me'], askWhoIsHere(), remembered),
   staleTime: 5 * 60_000,
   retry: 1,
   // Ask again when the connection returns: the remembered copy has no CSRF value.
@@ -66,7 +76,6 @@ export function useAdoptMe() {
       setLook(lookOf(me.user.preferences));
       here(true);
       await forgetDevice(me.user.id);
-      await remember(me);
     } else {
       setCsrf('');
       here(false);

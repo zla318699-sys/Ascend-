@@ -38,7 +38,6 @@ export function Register() {
     <AuthLayout title={t('auth.registerTitle')} hint={t('auth.registerHint')}>
       <form noValidate className="grid gap-4" onSubmit={(e) => { e.preventDefault(); if (form.ready(e.currentTarget)) create.mutate(); }}>
         {create.isError ? <ErrorState error={create.error} /> : null}
-        {closed ? <TextField label={t('auth.signupCode')} hint={t('auth.signupCodeHint')} autoComplete="off" autoCapitalize="characters" spellCheck={false} maxLength={60} dir="ltr" className="text-start" error={say('code')} {...form.bind('code')} /> : null}
         <OptionCards label={t('auth.accountType')} value={kind} onChange={setKind} options={[
           { value: 'student', label: t('auth.student'), hint: t('auth.studentHint') },
           { value: 'teacher', label: t('auth.teacher'), hint: t('auth.teacherHint') },
@@ -48,6 +47,8 @@ export function Register() {
         {kind === 'student' ? null : <TextField label={t('auth.organization')} autoComplete="organization" maxLength={80} error={say('organization_name')} {...form.bind('organization_name')} />}
         <TextField label={t('auth.email')} type="email" inputMode="email" autoComplete="username" dir="ltr" className="text-start" placeholder="name@example.com" error={say('email')} {...form.bind('email')} />
         <PasswordField label={t('auth.password')} autoComplete="new-password" hint={t('auth.passwordHint')} error={say('password')} {...form.bind('password')} />
+        {/* Last, because a server that was asleep says late that it wants a code, and nothing above should move then. */}
+        {closed ? <TextField label={t('auth.signupCode')} hint={t('auth.signupCodeHint')} autoComplete="off" autoCapitalize="characters" spellCheck={false} maxLength={60} dir="ltr" className="text-start" error={say('code')} {...form.bind('code')} /> : null}
         <Button type="submit" wide busy={create.isPending}>{t('auth.register')}</Button>
       </form>
       <p className="text-small">{t('auth.haveAccount')} <Link to="/signin" className="tap inline-flex items-center font-semibold text-primary-text">{t('auth.signIn')}</Link></p>

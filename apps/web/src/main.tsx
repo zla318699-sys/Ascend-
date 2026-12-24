@@ -15,10 +15,11 @@ import { newClient, Providers } from './app/providers';
 import { router } from './app/router';
 import { savedLocale } from './ade/theme';
 import { homeQuery } from './api/queries';
-import { meQuery } from './api/session';
+import { meQuery, rememberOwner } from './api/session';
 import { loadLocale } from './i18n';
 
 const client = newClient();
+rememberOwner(client);
 const start = () => createRoot(document.getElementById('root')!).render(
   <StrictMode><Providers client={client}><RouterProvider router={router} /></Providers></StrictMode>,
 );
