@@ -243,10 +243,14 @@
     background: linear-gradient(180deg, color-mix(in oklab, var(--text) 9%, transparent), transparent 1.1rem), linear-gradient(180deg, var(--table), var(--table-low)); }
   /* What stands in the corner of a stage stands on glass, because the word and the branch pass behind it. */
   .stage-corner > button, .stage-corner > a, .stage-corner > div > button, .on-glass button { border: var(--edge) solid var(--pane-line); background: var(--pane-fill); box-shadow: var(--pane-shadow); backdrop-filter: var(--pane-blur); }
+  /* What the word does on a narrow page belongs to the nearest style and is handed down, so a look that is shown inside another keeps its own. */
+  [data-style] { --word-place: 0px; --word-align: center; --word-in-head: none; }
+  [data-style]:is([data-style='spatial'], [data-style='liquid'], [data-style='maximal'], [data-style='brutal'], [data-style='realism']) { --word-in-head: block; }
+  [data-style='realism'] { --word-place: auto -0.04em; --word-align: start; }
   /* On a narrow page the head of a page is too low for the word: a part of a word is a stain. */
-  @container stage (max-width: 42rem) { [data-style]:is([data-style='botanical'], [data-style='clay'], [data-style='glass'], [data-style='bento']) .page-head .stage-word { display: none; } }
+  @container stage (max-width: 42rem) { .page-head .stage-word { display: var(--word-in-head); } }
   /* Above the text the object stands in the middle, and the word stands behind it. */
-  @container stage (max-width: 42rem) { [data-style]:not([data-style='realism']) .stage:not(.page-head) > .stage-word { inset-inline: 0; text-align: center; } }
+  @container stage (max-width: 42rem) { .stage:not(.page-head) > .stage-word { inset-inline: var(--word-place); text-align: var(--word-align); } }
   .stage-word { font-family: var(--font-display); font-weight: 700; line-height: 0.9; white-space: nowrap; color: var(--text); opacity: var(--whisper); user-select: none; pointer-events: none; }
 
   .tap { min-height: 2.75rem; min-width: 2.75rem; }
