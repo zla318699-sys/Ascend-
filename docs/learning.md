@@ -1,6 +1,6 @@
 # How ASCEND teaches
 
-For a teacher, or anyone who wants to know why a lesson behaves as it does. Everything here is done by rules that can be read and tested. A model may only reword an explanation or give a second opinion, after its text has been checked against the source.
+For a teacher, or anyone who wants to know why a lesson behaves as it does. Everything here is done by rules that can be read and tested. A model works only when the owner switches one on. It may then reword an explanation, without the sentences that the source does not hold, and two that agree may complete a mark, never create one.
 
 ## The fifteen steps
 
