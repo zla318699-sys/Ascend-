@@ -7,7 +7,7 @@
 **Decision.** The same program runs in both places. Nothing in the stack changes: the container holds the same FastAPI app and the same pages, and Supabase is PostgreSQL 17.
 
 - **Work is done inside requests.** When a job is due, the database itself knocks on `POST /system/work`, and the job runs while that request is open. A turn ends in time; a long file is read over several. A job is lent for six minutes, so one whose server was stopped is taken over, and one that never ends is given up and says so.
-- **Nothing keeps the server awake.** It is woken for jobs, and four times a day for reminders. Vercel keeps the page itself until the next version, and the device remembers its owner and today, so the app opens while the server is still waking.
+- **Nothing keeps the server awake.** It is woken for jobs, and four times a day for reminders. The device keeps the app's files and remembers its owner and today, so the app opens while the server is still waking. Vercel is asked to keep a copy of the page for new devices, and does not always have one.
 - **Anyone may knock.** The address takes nothing, tells nothing, and brings nothing forward. A secret would have to be kept in the database and would protect nothing.
 - **Files are kept in blocks of 4 MB in a private bucket.** They arrive in the same blocks, so a cut on a weak network costs one block. The disk holds copies.
 - **The bucket opens for a key of its own.** A rule in the database compares it. Supabase's secret key passes every rule for every table, so the app does not have it.
