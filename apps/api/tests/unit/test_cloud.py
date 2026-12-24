@@ -11,7 +11,7 @@ from ascend.ops import cloud
 
 GIVEN = {
     "supabase": "https://abcdefghijklmnopqrst.supabase.co", "pooler": "aws-1-eu-central-1.pooler.supabase.com",
-    "public_key": "sb_publishable_x", "app": "https://ascend-study.vercel.app/",
+    "public_key": "sb_publishable_x", "app": "https://my-ascend.example/",
 }  # fmt: skip
 SECRET = ("ASCEND_SECRET_KEY", "ASCEND_SIGNUP_CODE", "ASCEND_BUCKET_KEY")
 
@@ -27,7 +27,7 @@ def test_the_sql_holds_no_secret_and_the_settings_are_for_the_owner_alone(tmp_pa
         assert len(secret) >= 14 and secret not in sql
     assert file.stat().st_mode & 0o077 == 0
     assert "{{" not in sql.partition("\n")[2]
-    assert "https://ascend-study.vercel.app/api/v1/system/work" in sql
+    assert "https://my-ascend.example/api/v1/system/work" in sql
 
 
 def test_the_settings_are_enough_for_the_server_to_start(tmp_path, monkeypatch):
@@ -38,7 +38,7 @@ def test_the_settings_are_enough_for_the_server_to_start(tmp_path, monkeypatch):
         monkeypatch.setenv(name, value)
     made = Settings(_env_file=None)
     assert made.env == "prod" and made.bucket_url == "https://abcdefghijklmnopqrst.supabase.co/storage/v1"
-    assert "sslmode=verify-full" in made.database_url and made.public_url == "https://ascend-study.vercel.app"
+    assert "sslmode=verify-full" in made.database_url and made.public_url == "https://my-ascend.example"
 
 
 def test_running_it_again_keeps_every_secret(tmp_path):

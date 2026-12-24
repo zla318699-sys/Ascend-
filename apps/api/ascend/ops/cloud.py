@@ -78,7 +78,7 @@ def prepare(supabase: str, pooler: str, public_key: str, app: str, folder: Path)
     if not re.fullmatch(r"[a-z0-9]{20}", project):
         raise SystemExit("--supabase is the project's address, for example https://abcdefghijklmnopqrst.supabase.co")
     if not re.fullmatch(r"https://[a-z0-9.-]+", app):
-        raise SystemExit("--app is the address people will open, for example https://ascend-study.vercel.app")
+        raise SystemExit("--app is the address people will open, for example https://my-ascend.example")
     folder.mkdir(parents=True, exist_ok=True, mode=0o700)
     settings, script = folder / "vercel.env", folder / "setup.sql"
     known = read(settings)

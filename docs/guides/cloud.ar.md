@@ -34,14 +34,14 @@
 
 ## 2. جهّز الملفين
 
-في فولدر ASCEND على جهازك، حط التلات حاجات مكان الأمثلة، واختار اسم للرابط:
+في فولدر ASCEND على جهازك، حط التلات حاجات مكان الأمثلة. واختار اسم للرابط بحروف إنجليزي، واتأكد إن محدش واخده: افتحه في المتصفح، ولازم يقولك `DEPLOYMENT_NOT_FOUND`.
 
 ```bash
 cd apps/api && uv run python -m ascend.ops.cloud prepare \
   --supabase https://abcdefghijklmnopqrst.supabase.co \
   --pooler aws-1-eu-central-1.pooler.supabase.com \
   --public-key sb_publishable_xxxx \
-  --app https://ascend-study.vercel.app
+  --app https://اسم-من-اختيارك.vercel.app
 ```
 
 هيطلعلك ملفين في `.data/cloud`:
@@ -56,7 +56,8 @@ cd apps/api && uv run python -m ascend.ops.cloud prepare \
 ## 4. شغّل التطبيق على Vercel
 
 1. في [vercel.com](https://vercel.com/new) اختار مستودع `Ascend-` من GitHub.
-2. سمّي المشروع بنفس الاسم اللي في `--app`.
+2. سمّي المشروع، وبعد ما يتعمل افتح **Settings ← Domains** وضيف نفس العنوان اللي في `--app`.
+   في **Settings ← Deployment Protection** اختار **Standard Protection**، عشان العنوان الأساسي يفتح للناس.
 3. افتح **Environment Variables** والصق محتوى `vercel.env` كله مرة واحدة.
 4. دوس **Deploy**. أول مرة بتاخد كام دقيقة.
 
