@@ -21,6 +21,15 @@ describe('translations', () => {
     for (const key of flatten(ar as unknown as Tree)) expect(names(key, en), key).toEqual(names(key, ar));
   });
 
+  it('leaves the comma between two values to the language', () => {
+    // An Arabic comma belongs in an Arabic sentence. Between two values it would stand in the English page as well.
+    const files = import.meta.glob<string>('../**/*.{ts,tsx}', { query: '?raw', import: 'default', eager: true });
+    const found = Object.entries(files).filter(([name]) => !/\.test\.|\/ar\.ts$|^\.\/core\.ts$/.test(name)).flatMap(([name, source]) =>
+      [...source.matchAll(/[}>'"`]،\s?[{<$'"`]/g)].map((m) => `${name}:${source.slice(0, m.index).split('\n').length} ${source.slice(Math.max(0, m.index - 24), m.index + 16)}`));
+    expect(Object.keys(files).length).toBeGreaterThan(100);
+    expect(found).toEqual([]);
+  });
+
   it('has words for every error the server can answer with', () => {
     expect(codes.length).toBeGreaterThan(30);
     expect(codes.filter((code) => !(code in ar.errors))).toEqual([]);

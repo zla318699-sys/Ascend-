@@ -53,7 +53,7 @@ function useDays() {
 }
 
 function CardView({ card, onGrade }: { card: Card; onGrade: (grade: Grade, ms: number) => void }) {
-  const { t, percent } = useI18n();
+  const { comma, t, percent } = useI18n();
   const online = useOnline();
   const days = useDays();
   const [text, setText] = useState('');
@@ -83,7 +83,7 @@ function CardView({ card, onGrade }: { card: Card; onGrade: (grade: Grade, ms: n
           <div className="appear grid gap-4 border-t border-line pt-4">
             {text.trim() ? <div><h3 className="text-small text-muted">{t('study.yourAnswer')}</h3><p dir={dirOf(text)} className="measure whitespace-pre-line">{text}</p></div> : null}
             <div><h3 className="sr-only">{t('study.solution')}</h3><Prose text={card.back} className="text-lead" /></div>
-            {check.data?.missing.length ? <Notice tone="due">{t('study.missing')}: <span dir="auto">{check.data.missing.map((m) => m.text).join('، ')}</span></Notice> : null}
+            {check.data?.missing.length ? <Notice tone="due">{t('study.missing')}: <span dir="auto">{check.data.missing.map((m) => m.text).join(comma)}</span></Notice> : null}
             {card.kind === 'concept' ? <SourceLine source={card.sources[0]} /> : null}
           </div>
         ) : <TextArea label={t('review.yourWords')} hint={t('review.yourWordsHint')} rows={3} maxLength={4000} value={text} onChange={(e) => setText(e.target.value)} />}
@@ -120,7 +120,7 @@ function Week() {
 }
 
 export function Review() {
-  const { t, relativeDay, minutes } = useI18n();
+  const { comma, t, relativeDay, minutes } = useI18n();
   const client = useQueryClient();
   const toast = useToast();
   const say = useErrorText();
@@ -164,7 +164,7 @@ export function Review() {
   const pieces: Piece[] = [...Array<Piece>(done.size).fill('done'), ...due.map((_, i): Piece => (i === 0 ? 'now' : 'left'))];
   return (
     <div className="grid grid-cols-1 gap-(--gap)">
-      <PageHead thing="cards" word="Recall" title={t('review.title')} hint={<Held known={!queue.isPending} lines={[1, 1]}>{card ? `${t('review.left', { count: due.length })}، ${t('review.about', { time: minutes(Math.max(1, Math.round(due.length * 0.75))) })}` : queue.data?.next_due_at ? t('review.nextAt', { when: relativeDay(queue.data.next_due_at) }) : t('review.methodHint')}</Held>} action={actions}>{card && pieces.length < 40 ? <Pieces pieces={pieces} label={t('review.left', { count: due.length })} className="mt-1 w-full max-w-md" /> : null}</PageHead>
+      <PageHead thing="cards" word="Recall" title={t('review.title')} hint={<Held known={!queue.isPending} lines={[1, 1]}>{card ? `${t('review.left', { count: due.length })}${comma}${t('review.about', { time: minutes(Math.max(1, Math.round(due.length * 0.75))) })}` : queue.data?.next_due_at ? t('review.nextAt', { when: relativeDay(queue.data.next_due_at) }) : t('review.methodHint')}</Held>} action={actions}>{card && pieces.length < 40 ? <Pieces pieces={pieces} label={t('review.left', { count: due.length })} className="mt-1 w-full max-w-md" /> : null}</PageHead>
       {!online ? <Notice tone="warning" live>{t('review.offline')}</Notice> : null}
       {waiting > 0 ? <Notice tone="info" live>{t('review.waiting', { count: waiting })}</Notice> : null}
       {queue.isPending ? <LoadingBlock lines={4} /> : queue.isError ? <ErrorState error={queue.error} onRetry={() => void queue.refetch()} />

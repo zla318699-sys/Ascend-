@@ -37,7 +37,7 @@ function useCountdown(paper: Paper, onEnd: () => void): number {
 }
 
 function Running({ paper }: { paper: Paper }) {
-  const { t, clock, number, minutes } = useI18n();
+  const { comma, t, clock, number, minutes } = useI18n();
   const client = useQueryClient();
   const navigate = useNavigate();
   const toast = useToast();
@@ -122,7 +122,7 @@ function Running({ paper }: { paper: Paper }) {
       </div>
       <Dialog open={map} onClose={() => setMap(false)} title={t('exam.map')} footer={<Button onClick={() => { setMap(false); setAsking(true); }}>{t('exam.submit')}</Button>}>
         <ol className="grid grid-cols-5 gap-2 sm:grid-cols-8">
-          {paper.questions.map((q, i) => <li key={q.id}><button type="button" onClick={() => go(i)} aria-current={i === at || undefined} aria-label={`${t('exam.question', { current: i + 1, total: paper.questions.length })}، ${t(filled(q.id) ? 'exam.answered' : 'exam.unanswered')}${flags.includes(q.id) ? `، ${t('exam.flagged')}` : ''}`} className={cx('tap relative grid w-full place-items-center rounded-control border', filled(q.id) ? 'border-primary bg-primary text-on-primary' : 'border-line-strong bg-surface', i === at && 'outline-3 outline-offset-2 outline-focus')}>{number(i + 1)}{flags.includes(q.id) ? <span aria-hidden className="absolute end-1 top-1 size-2 rounded-full bg-accent" /> : null}</button></li>)}
+          {paper.questions.map((q, i) => <li key={q.id}><button type="button" onClick={() => go(i)} aria-current={i === at || undefined} aria-label={`${t('exam.question', { current: i + 1, total: paper.questions.length })}${comma}${t(filled(q.id) ? 'exam.answered' : 'exam.unanswered')}${flags.includes(q.id) ? `${comma}${t('exam.flagged')}` : ''}`} className={cx('tap relative grid w-full place-items-center rounded-control border', filled(q.id) ? 'border-primary bg-primary text-on-primary' : 'border-line-strong bg-surface', i === at && 'outline-3 outline-offset-2 outline-focus')}>{number(i + 1)}{flags.includes(q.id) ? <span aria-hidden className="absolute end-1 top-1 size-2 rounded-full bg-accent" /> : null}</button></li>)}
         </ol>
       </Dialog>
       <Dialog open={asking} onClose={() => setAsking(false)} title={t('exam.submit')} footer={<><Button busy={close.isPending} onClick={() => close.mutate()}>{t('exam.submit')}</Button><Button look="quiet" onClick={() => setAsking(false)}>{t('exam.keepGoing')}</Button></>}>

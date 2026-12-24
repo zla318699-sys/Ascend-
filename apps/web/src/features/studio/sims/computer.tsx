@@ -26,7 +26,7 @@ const PIECE: Record<Piece, { icon: LucideIcon; ar: string; en: string; how: [str
 /** A computer that the learner puts together, in any order that works. The button can be pressed at any time, and it answers the way a real one would. */
 export function Assembly() {
   const say = useSay();
-  const { number } = useI18n();
+  const { comma, number } = useI18n();
   const [done, setDone] = useState<Piece[]>([]);
   const [step, setStep] = useState(0);
   const [refused, setRefused] = useState<Piece | null>(null);
@@ -47,7 +47,7 @@ export function Assembly() {
       view={(i, still) => {
         const placed = new Set(done.slice(0, i));
         const last = i > 0 ? done[i - 1]! : null;
-        const seen = say(`جوه العلبة: ${[...placed].map(word).join('، ') || 'فاضية'}`, `In the case: ${[...placed].map(word).join(', ') || 'nothing'}`);
+        const seen = say(`جوه العلبة: ${[...placed].map(word).join(comma) || 'فاضية'}`, `In the case: ${[...placed].map(word).join(', ') || 'nothing'}`);
         const picture = (
           <svg viewBox="0 0 360 300" role="img" aria-label={seen} className="mx-auto block w-full max-w-md" style={{ direction: 'ltr' }}>
             <rect x={14} y={14} width={332} height={280} rx={16} fill="var(--bg-sunken)" stroke="var(--border-strong)" strokeWidth={3} /><path d="M14 216H346" stroke="var(--border-strong)" strokeWidth={2} />
@@ -76,7 +76,7 @@ export function Assembly() {
           <ul aria-label={say('القطع', 'The parts')} className="grid grid-cols-2 gap-2 sm:grid-cols-4">
             {PIECES.map((p) => { const { icon: Icon } = PIECE[p]; const on = done.includes(p); return <li key={p}><button type="button" disabled={on} onClick={() => place(p)} className={cx('clay flex h-full w-full items-center gap-2 rounded-control px-3 py-2.5 text-start text-small disabled:opacity-55', refused === p && 'outline-2 outline-error')}><Icon size={20} aria-hidden className="shrink-0" /><span>{word(p)}</span>{on ? <Check size={16} aria-label={say('اتركّبت', 'In place')} className="ms-auto shrink-0 text-success-text" /> : null}</button></li>; })}
           </ul>
-          {refused ? <Notice tone="warning" live>{say(`${PIECE[refused].ar} محتاجة قبلها: ${missing(done, refused).map(word).join('، ')}.`, `${PIECE[refused].en} needs this first: ${missing(done, refused).map(word).join(', ')}.`)}</Notice> : null}
+          {refused ? <Notice tone="warning" live>{say(`${PIECE[refused].ar} محتاجة قبلها: ${missing(done, refused).map(word).join(comma)}.`, `${PIECE[refused].en} needs this first: ${missing(done, refused).map(word).join(', ')}.`)}</Notice> : null}
           <div className="flex flex-wrap items-center gap-3"><Button icon={<Power size={18} aria-hidden />} onClick={() => { setRefused(null); setTried(boot(done)); }}>{say('شغّل الجهاز', 'Press the power button')}</Button><Button look="plain" disabled={done.length === 0} onClick={() => { setDone([]); setStep(0); setTried(null); setRefused(null); }}>{say('فكّه من الأول', 'Take it apart')}</Button><span className="text-small text-muted">{say(`${number(done.length)} من ${number(PIECES.length)}`, `${done.length} of ${PIECES.length}`)}</span></div>
           {tried ? <Notice tone={tried === 'good' ? 'success' : 'due'} live>{say(...answers[tried])}</Notice> : null}
         </div>

@@ -10,7 +10,7 @@ type Lesson = Schemas['LessonOut'];
 /** One lesson and the single thing to do with it next. */
 export function LessonRow({ lesson, level = 3 }: { lesson: Lesson; level?: 2 | 3 }) {
   const Heading = `h${level}` as 'h3';
-  const { t, minutes, number } = useI18n();
+  const { comma, t, minutes, number } = useI18n();
   const start = useStartLesson();
   const total = lesson.concepts.length;
   const active = lesson.status === 'active';
@@ -22,8 +22,8 @@ export function LessonRow({ lesson, level = 3 }: { lesson: Lesson; level?: 2 | 3
       <div className="grid min-w-0 gap-1.5">
         <Heading className="font-title text-lead"><bdi>{lesson.title}</bdi></Heading>
         <p className="text-small text-muted">
-          {t('study.concepts', { count: total })}، {t('study.about', { time: minutes(lesson.minutes) })}
-          {lesson.exam_hits > 0 ? `، ${t('study.inExams', { count: lesson.exam_hits })}` : ''}
+          {t('study.concepts', { count: total })}{comma}{t('study.about', { time: minutes(lesson.minutes) })}
+          {lesson.exam_hits > 0 ? `${comma}${t('study.inExams', { count: lesson.exam_hits })}` : ''}
         </p>
         {active || finished ? <Pieces pieces={pieces} label={t('study.progress', { done: number(lesson.done), total: number(total) })} className="max-w-56 pt-1" /> : null}
       </div>

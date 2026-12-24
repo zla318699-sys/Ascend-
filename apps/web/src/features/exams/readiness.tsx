@@ -60,7 +60,7 @@ function Days({ exam }: { exam: NonNullable<Readiness['exam']> }) {
 
 function Main({ r, onDate, onTry }: { r: Readiness; onDate: (subject: string) => void; onTry: (subject: string) => void }) {
   const t = useWords(own);
-  const { t: say, percent } = useI18n();
+  const { comma, t: say, percent } = useI18n();
   const heavy = [...r.topics].sort((a, b) => b.weight * (1 - b.mastery) - a.weight * (1 - a.mastery)).slice(0, 3);
   return (
     <div className="bento @4xl/page:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
@@ -86,7 +86,7 @@ function Main({ r, onDate, onTry }: { r: Readiness; onDate: (subject: string) =>
         <TileHead title={t('weights')} action={<span className="text-small text-muted">{t('covered', { value: percent(r.covered) })}</span>} />
         <Weights topics={r.topics} />
         <p className="text-small text-muted">{t('weightsHint')} {t(r.basis === 'past_exams' ? 'fromExams' : 'fromImportance')} {r.concepts > r.topics.length ? t('more', { count: r.concepts - r.topics.length }) : ''}</p>
-        <p className="text-small text-muted">{t('papers', { count: r.papers })}{r.last_ratio === null ? '' : `، ${t('last', { value: percent(r.last_ratio!) })}`}</p>
+        <p className="text-small text-muted">{t('papers', { count: r.papers })}{r.last_ratio === null ? '' : `${comma}${t('last', { value: percent(r.last_ratio!) })}`}</p>
       </Tile>
     </div>
   );
@@ -97,7 +97,7 @@ export const useReadiness = () => useQuery({ queryKey: keys.readiness, queryFn: 
 /** How ready someone is, subject by subject. The one that comes first is open, the others are one press away. */
 export function ReadinessCentre({ first, onDate, onTry }: { first: string | null; onDate: (subject: string) => void; onTry: (subject: string) => void }) {
   const t = useWords(own);
-  const { t: say, percent, number } = useI18n();
+  const { comma, t: say, percent, number } = useI18n();
   const all = useReadiness();
   const [open, setOpen] = useState(first);
   if (all.isPending) return <Skeleton className="h-80 rounded-tile" />;
@@ -114,7 +114,7 @@ export function ReadinessCentre({ first, onDate, onTry }: { first: string | null
           {rest.map((r) => (
             <li key={r.subject.id}>
               <button type="button" onClick={() => setOpen(r.subject.id)} className="tile tile-press ink-room grid w-full grid-cols-[1fr_auto] items-center gap-x-4 gap-y-2 p-4 text-start">
-                <span className="grid min-w-0"><bdi className="truncate font-title text-lead">{r.subject.title}</bdi><span className="truncate text-small text-muted">{r.exam ? <><bdi>{r.exam.title}</bdi>، {r.exam.days_left === 0 ? say('home.examToday') : `${number(r.exam.days_left)} ${say('home.days', { count: r.exam.days_left })}`}</> : t('noDate')}</span></span>
+                <span className="grid min-w-0"><bdi className="truncate font-title text-lead">{r.subject.title}</bdi><span className="truncate text-small text-muted">{r.exam ? <><bdi>{r.exam.title}</bdi>{comma}{r.exam.days_left === 0 ? say('home.examToday') : `${number(r.exam.days_left)} ${say('home.days', { count: r.exam.days_left })}`}</> : t('noDate')}</span></span>
                 <Thing name={thingFor(r.subject.title)} sizes="4rem" className="w-14" />
                 <span className="col-span-2 grid gap-1.5 text-small">
                   {r.estimate ? <><RangeBar thin low={r.estimate.low} high={r.estimate.high} mean={r.estimate.mean} /><span aria-hidden>{say('insights.range', { low: percent(r.estimate.low), high: percent(r.estimate.high) })}</span></> : <span className="text-muted">{t('need', { count: r.answers_needed })}</span>}

@@ -14,12 +14,12 @@ const own = words({ write: 'تعليقك على الخطوة {step}', keep: 'ا�
 /** The learner's own words beside a step. They are notes like any other, and lead back to the step they were written on. */
 export default function Remarks({ sim, title, step, onStep }: { sim: string; title: string; step: number; onStep: (step: number) => void }) {
   const say = useWords(own);
-  const { number } = useI18n();
+  const { comma, number } = useI18n();
   const shelf = useShelf();
   const { soon } = useCarry();
   const [text, setText] = useState('');
   const mine = useLive(async () => (await shelf.notes.toArray()).filter((n) => n.state !== 'removed' && n.about?.kind === 'sim' && n.about.id === sim).sort((a, b) => (a.about?.step ?? 0) - (b.about?.step ?? 0)), [shelf, sim]);
-  const keep = () => { void startNote(shelf, { title: `${title}، ${say('at', { step: number(step + 1) })}`, body: text.trim(), doc: treeOf(text.trim()), about: { kind: 'sim', id: sim, step, page: null } }).then(() => { setText(''); soon(); }); };
+  const keep = () => { void startNote(shelf, { title: `${title}${comma}${say('at', { step: number(step + 1) })}`, body: text.trim(), doc: treeOf(text.trim()), about: { kind: 'sim', id: sim, step, page: null } }).then(() => { setText(''); soon(); }); };
   return (
     <section className="appear grid gap-3 rounded-control border border-line p-3">
       <TextArea label={say('write', { step: number(step + 1) })} hint={say('where')} rows={2} maxLength={1000} value={text} onChange={(e) => setText(e.target.value)} />

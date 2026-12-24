@@ -35,7 +35,7 @@ const nodeTypes = { concept: Concept };
 interface GraphProps { graph: Schemas['GraphOut']; levels: Map<string, Level>; chosen: string | null; onChoose: (id: string) => void; /** Only these stay lit, with what they rest on. */ lit?: string[] | null; folded: ReadonlySet<string>; onFold: (id: string) => void }
 
 function Map2D({ graph: whole, levels, chosen, onChoose, lit, folded, onFold }: GraphProps) {
-  const { t, dir, number } = useI18n();
+  const { comma, t, dir, number } = useI18n();
   const { still } = useLook();
   const flow = useReactFlow();
   const rtl = dir === 'rtl';
@@ -55,10 +55,10 @@ function Map2D({ graph: whole, levels, chosen, onChoose, lit, folded, onFold }: 
     const at = spots.get(n.id)!;
     const level = levels.get(n.id) ?? 'new';
     const say = t(`insights.level.${level}`);
-    return { id: n.id, type: 'concept', position: down ? { x: at.row * 190 * (rtl ? -1 : 1), y: at.level * 112 } : { x: at.level * 236 * (rtl ? -1 : 1), y: at.row * 104 }, data: { title: n.title, level, say, chosen: n.id === chosen, rtl, down, branch: leads.has(n.id) ? { count: leads.get(n.id)!.length, folded: folded.has(n.id), name: t(folded.has(n.id) ? 'library.mapUnfold' : 'library.mapFold', { title: n.title, count: number(leads.get(n.id)!.length) }), turn: () => onFold(n.id) } : null }, ariaLabel: `${n.title}، ${say}`,
+    return { id: n.id, type: 'concept', position: down ? { x: at.row * 190 * (rtl ? -1 : 1), y: at.level * 112 } : { x: at.level * 236 * (rtl ? -1 : 1), y: at.row * 104 }, data: { title: n.title, level, say, chosen: n.id === chosen, rtl, down, branch: leads.has(n.id) ? { count: leads.get(n.id)!.length, folded: folded.has(n.id), name: t(folded.has(n.id) ? 'library.mapUnfold' : 'library.mapFold', { title: n.title, count: number(leads.get(n.id)!.length) }), turn: () => onFold(n.id) } : null }, ariaLabel: `${n.title}${comma}${say}`,
       // The map draws itself in the order things are learned: what comes first appears first.
       className: 'appear map-node', style: { animationDelay: `${at.level * 70}ms`, opacity: bright(n.id) ? 1 : 0.28, transition: 'opacity var(--motion-calm) var(--ease-move), transform var(--motion-calm) var(--ease-move)' } };
-  }), [graph, spots, levels, chosen, t, rtl, down, bright, leads, folded, onFold, number]);
+  }), [graph, spots, levels, chosen, t, rtl, down, bright, leads, folded, onFold, number, comma]);
   const edges = useMemo<Edge[]>(() => graph.links.map((l) => {
     const onPath = Boolean(path?.has(l.from_id) && path.has(l.to_id)) && l.relation === 'prerequisite';
     const close = lit ? lit.includes(l.from_id) && lit.includes(l.to_id) : chosen === null || onPath || l.from_id === chosen || l.to_id === chosen;

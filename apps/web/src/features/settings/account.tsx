@@ -73,7 +73,7 @@ function Recovery() {
 }
 
 function Devices() {
-  const { t, relativeDay } = useI18n();
+  const { comma, t, relativeDay } = useI18n();
   const client = useQueryClient();
   const signOut = useSignOut();
   const devices = useQuery({ queryKey: ['devices'], queryFn: () => api.get<Schemas['DeviceOut'][]>('/auth/sessions') });
@@ -88,7 +88,7 @@ function Devices() {
     setAsking(false);
     if (left > 0) setUnsent(left); else signOut.mutate();
   };
-  const name = (ua: string) => /\(([^)]+)\)/.exec(ua)?.[1]?.split(';').slice(0, 2).join('،') ?? ua.slice(0, 60);
+  const name = (ua: string) => /\(([^)]+)\)/.exec(ua)?.[1]?.split(';').slice(0, 2).join(comma) ?? ua.slice(0, 60);
   return (
     <Group title={t('settings.devices')}>
       {devices.isPending ? <LoadingBlock lines={2} /> : devices.isError ? <ErrorState error={devices.error} /> : (

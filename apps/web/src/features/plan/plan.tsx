@@ -90,7 +90,7 @@ function Behind({ blocks, today, busy, onRecover }: { blocks: Block[]; today: st
       <div className="grid gap-1.5">
         <h2 className="font-title text-heading">{say('behind', { count: blocks.length })}</h2>
         <p className="text-small">{say('behindHint')}</p>
-        <ul className="flex flex-wrap gap-x-4 gap-y-1 text-small">{blocks.slice(0, 4).map((b) => <li key={b.id}><strong><bdi>{blockTitle(b, i18n)}</bdi></strong>، {say('wasOn', { when: b.day === today ? i18n.time(b.start_minute) : i18n.relativeDay(noon(b.day)) })}</li>)}</ul>
+        <ul className="flex flex-wrap gap-x-4 gap-y-1 text-small">{blocks.slice(0, 4).map((b) => <li key={b.id}><strong><bdi>{blockTitle(b, i18n)}</bdi></strong>{i18n.comma}{say('wasOn', { when: b.day === today ? i18n.time(b.start_minute) : i18n.relativeDay(noon(b.day)) })}</li>)}</ul>
       </div>
       <Button look="quiet" busy={busy} onClick={onRecover}>{say('recover')}</Button>
     </Tile>
@@ -151,14 +151,14 @@ export function PlanPage() {
           {p.unscheduled.length > 0 ? (
             <section className="grid gap-2 rounded-tile bg-warning-soft px-6 py-5 text-warning-text">
               <h2 className="font-title text-lead">{t('plan.overload')}</h2><p className="text-small">{t('plan.overloadHint')}</p>
-              <ul className="grid gap-1 text-small">{p.unscheduled.slice(0, 5).map((u, i) => <li key={i}><bdi>{u.title || t(`plan.kind.${u.kind}`)}</bdi>، {minutes(u.minutes)}{u.reason === 'no_time_before_due' ? '' : `، ${t(u.reason === 'no_free_time' ? 'plan.noTime' : 'plan.dayFull')}`}</li>)}{p.unscheduled.length > 5 ? <li>+{number(p.unscheduled.length - 5)}</li> : null}</ul>
+              <ul className="grid gap-1 text-small">{p.unscheduled.slice(0, 5).map((u, i) => <li key={i}><bdi>{u.title || t(`plan.kind.${u.kind}`)}</bdi>{i18n.comma}{minutes(u.minutes)}{u.reason === 'no_time_before_due' ? '' : `${i18n.comma}${t(u.reason === 'no_free_time' ? 'plan.noTime' : 'plan.dayFull')}`}</li>)}{p.unscheduled.length > 5 ? <li>+{number(p.unscheduled.length - 5)}</li> : null}</ul>
             </section>
           ) : null}
         </div>
         <div className="grid content-start gap-(--gap)">
           <FocusTimer />
           <Tile className="grid gap-1 p-5"><TileHead title={t('plan.week')} /><p className="text-small text-muted">{t('plan.weekDone', { done: minutes(p.week.done_minutes), goal: minutes(p.week.goal_minutes) })}</p><WeekFlower days={p.week.days} today={p.today} goal={p.week.goal_minutes} className="mx-auto w-56" /></Tile>
-          {p.milestones.length > 0 ? <Tile className="p-5"><Section title={t('plan.upcoming')} action={<LinkButton look="plain" to="/exams">{say('ready')}</LinkButton>}><ul className="rule">{p.milestones.map((m) => <li key={m.id} className="flex items-center justify-between gap-3 py-2.5"><div><bdi className="font-semibold">{m.title}</bdi><p className="text-small text-muted"><bdi>{m.subject}</bdi>، {relativeDay(noon(m.day))}</p></div><Button look="plain" aria-label={`${t('plan.removeExam')}: ${m.title}`} busy={removeExam.isPending && removeExam.variables === m.id} onClick={() => removeExam.mutate(m.id)}>{t('common.delete')}</Button></li>)}</ul></Section></Tile> : null}
+          {p.milestones.length > 0 ? <Tile className="p-5"><Section title={t('plan.upcoming')} action={<LinkButton look="plain" to="/exams">{say('ready')}</LinkButton>}><ul className="rule">{p.milestones.map((m) => <li key={m.id} className="flex items-center justify-between gap-3 py-2.5"><div><bdi className="font-semibold">{m.title}</bdi><p className="text-small text-muted"><bdi>{m.subject}</bdi>{i18n.comma}{relativeDay(noon(m.day))}</p></div><Button look="plain" aria-label={`${t('plan.removeExam')}: ${m.title}`} busy={removeExam.isPending && removeExam.variables === m.id} onClick={() => removeExam.mutate(m.id)}>{t('common.delete')}</Button></li>)}</ul></Section></Tile> : null}
         </div>
       </div>
       {open ? <BlockDialog key={open.id} block={open} onClose={() => setOpen(null)} /> : null}

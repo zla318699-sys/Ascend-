@@ -33,7 +33,7 @@ export function WeekBoard({ days, chosen, today, label, onChoose }: { days: Day[
           <button key={d.day} type="button" role="tab" aria-selected={now} onClick={() => onChoose(d.day)}
             className={cx('tap relative isolate grid min-w-0 content-start justify-items-center gap-1.5 rounded-[1.1rem] px-0.5 pt-2.5 pb-2.5 transition-colors duration-(--motion-quick) @4xl/page:px-2.5', now ? 'text-on-primary' : 'hover:bg-sunken')}>
             {now ? <Glide group="plan-day" className="rounded-[1.1rem] bg-primary shadow-[var(--control-shadow)]" /> : null}
-            <span className="sr-only">{date(noon(d.day))}، {minutes(d.planned_minutes)}، {d.free_minutes ? t('free', { time: minutes(d.free_minutes) }) : t('noTime')}</span>
+            <span className="sr-only">{date(noon(d.day))}{i18n.comma}{minutes(d.planned_minutes)}{i18n.comma}{d.free_minutes ? t('free', { time: minutes(d.free_minutes) }) : t('noTime')}</span>
             <span aria-hidden className={cx('text-micro', !now && (d.day === today ? 'font-semibold text-ink' : 'text-muted'))}><span className="@3xl/page:hidden">{date(noon(d.day), { weekday: 'narrow' })}</span><span className="hidden @3xl/page:inline">{date(noon(d.day), { weekday: 'long' })}</span></span>
             <strong aria-hidden className={cx('font-title text-heading leading-none', d.day === today && !now && 'underline decoration-(--accent) decoration-2 underline-offset-6')}>{date(noon(d.day), { day: 'numeric' })}</strong>
             <span aria-hidden className="mt-1 flex h-16 w-full max-w-9 items-end @3xl/page:h-24 @3xl/page:max-w-14">

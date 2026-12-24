@@ -19,6 +19,8 @@ export interface Formatter {
   locale: Locale;
   dir: 'rtl' | 'ltr';
   tag: string;
+  /** What stands between two values in a row. */
+  comma: string;
   number: (value: number, options?: Intl.NumberFormatOptions) => string;
   percent: (ratio: number) => string;
   date: (value: string | Date, options?: Intl.DateTimeFormatOptions) => string;
@@ -28,6 +30,7 @@ export interface Formatter {
   relativeDay: (value: string | Date, from?: Date) => string;
 }
 
+export const commaOf = (locale: Locale) => (locale === 'ar' ? '، ' : ', ');
 export const tagFor = (locale: Locale, digits: Digits) => (locale === 'en' ? 'en-GB' : `ar-EG-u-nu-${digits}`);
 
 const startOfDay = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
@@ -54,7 +57,7 @@ export function makeFormatter(locale: Locale, digits: Digits): Formatter {
   const spoken = (text: string) => (locale === 'ar' ? text.replace('ساعتان', 'ساعتين').replace('دقيقتان', 'دقيقتين').replace('دقائق', 'دقايق') : text);
   const unit = (value: number, name: 'hour' | 'minute') => spoken(number(value, { style: 'unit', unit: name, unitDisplay: 'long' }));
   return {
-    locale, dir: locale === 'ar' ? 'rtl' : 'ltr', tag, number,
+    locale, dir: locale === 'ar' ? 'rtl' : 'ltr', tag, comma: commaOf(locale), number,
     percent: (ratio) => number(ratio, { style: 'percent', maximumFractionDigits: 0 }),
     date: (value, options) => dates(options ?? { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date(value)),
     time: (minute) => dates({ hour: 'numeric', minute: '2-digit' }).format(new Date(2026, 0, 1, Math.floor(minute / 60), minute % 60)),

@@ -14,19 +14,19 @@ import { dirOf } from '@/ui/direction';
 type Topic = Schemas['TopicOut'];
 
 function TopicRow({ topic, top }: { topic: Topic; top: number }) {
-  const { t, number, percent } = useI18n();
+  const { comma, t, number, percent } = useI18n();
   return (
     <li>
       <details>
         <summary className="grid cursor-pointer gap-2 py-3">
-          <span className="flex items-baseline justify-between gap-3"><bdi className="font-semibold">{topic.title}</bdi><span className="text-small text-muted">{t('library.timesAsked', { count: topic.questions })}، {percent(topic.share)}</span></span>
+          <span className="flex items-baseline justify-between gap-3"><bdi className="font-semibold">{topic.title}</bdi><span className="text-small text-muted">{t('library.timesAsked', { count: topic.questions })}{comma}{percent(topic.share)}</span></span>
           <Meter value={topic.questions / top} label={`${topic.title}: ${number(topic.questions)}`} />
         </summary>
         <ul className="grid gap-2 pb-4">
           {topic.evidence.map((e) => (
             <li key={`${e.document_id}-${e.number}`} className="well px-4 py-3 text-small">
               <p dir={dirOf(e.text)}>{e.text}</p>
-              <Link className="tap inline-flex items-center text-muted underline underline-offset-4" to={`/read/${e.document_id}?page=${e.page}`}><bdi>{e.document_title}</bdi>، {t('library.page', { page: number(e.page) })}</Link>
+              <Link className="tap inline-flex items-center text-muted underline underline-offset-4" to={`/read/${e.document_id}?page=${e.page}`}><bdi>{e.document_title}</bdi>{comma}{t('library.page', { page: number(e.page) })}</Link>
             </li>
           ))}
         </ul>

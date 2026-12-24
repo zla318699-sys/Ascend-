@@ -36,6 +36,10 @@ The same app with another face and more to do in it. Nothing that worked was tak
 - Nothing jumps while a page fills, on 38 pages and three sizes. A test holds it.
 - Pictures are AVIF, a quarter to a third of what they weighed.
 
+### Put right
+
+- English pages use an English comma. Ninety places had an Arabic one.
+
 ### For who runs it
 
 - Database version 4: notes have a title, a structure and a revision. [How to go back](docs/guides/rollback.ar.md).

@@ -25,7 +25,7 @@ const Onward = ({ what, children }: { what: string; children: ReactNode }) => <s
 
 export function SubjectPage() {
   const { subjectId = '' } = useParams();
-  const { t, percent, relativeDay } = useI18n();
+  const { comma, t, percent, relativeDay } = useI18n();
   const client = useQueryClient();
   const navigate = useNavigate();
   const { permissions } = useAccount();
@@ -47,7 +47,7 @@ export function SubjectPage() {
   const seen = (plant.data?.leaves ?? []).filter((l) => l.answers > 0);
   const mastery = seen.length > 0 ? seen.reduce((sum, l) => sum + l.mastery, 0) / (plant.data?.leaves.length ?? 1) : null;
   const exam = milestones.data?.find((m) => m.subject_id === subjectId);
-  const hint = [mastery === null ? null : t('library.mastery', { value: percent(mastery) }), exam ? t('library.examIn', { title: exam.title, when: relativeDay(`${exam.day}T12:00`) }) : null].filter(Boolean).join('، ');
+  const hint = [mastery === null ? null : t('library.mastery', { value: percent(mastery) }), exam ? t('library.examIn', { title: exam.title, when: relativeDay(`${exam.day}T12:00`) }) : null].filter(Boolean).join(comma);
   const root = `/library/${subjectId}`;
   return (
     <div className="grid gap-6">

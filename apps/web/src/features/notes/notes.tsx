@@ -114,7 +114,7 @@ function Open({ note, carrying, write, onChanged, onRemoved, onMoved }: { note: 
 
 function List({ notes, here }: { notes: KeptNote[]; here: string | undefined }) {
   const say = useWords(noteWords);
-  const { t, relativeDay } = useI18n();
+  const { comma, t, relativeDay } = useI18n();
   const [query, setQuery] = useState('');
   const [kind, setKind] = useState<'all' | 'note' | 'report'>('all');
   const index = useMemo(() => createIndex(fromNotes(notes, say('untitled'))), [notes, say]);
@@ -133,7 +133,7 @@ function List({ notes, here }: { notes: KeptNote[]; here: string | undefined }) 
               <NavLink to={`/notes/${n.id}`} className={cx('grid gap-0.5 rounded-control px-3.5 py-2.5 no-underline', n.id === here ? 'well' : 'hover:bg-sunken')}>
                 <span className="flex items-center justify-between gap-2"><bdi className="truncate font-semibold">{n.title || say('untitled')}</bdi>{n.state === 'sent' ? null : <span title={say('waiting')} className="size-2 shrink-0 rounded-full bg-accent"><span className="sr-only">{say('waiting')}</span></span>}</span>
                 <span dir={dirOf(n.body)} className="truncate text-small text-muted">{n.body.split('\n').find(Boolean) ?? say('wordsCount', { count: 0 })}</span>
-                <span className="text-micro text-muted">{n.kind === 'report' ? `${say('newReport')}، ` : ''}{relativeDay(n.updated_at)}</span>
+                <span className="text-micro text-muted">{n.kind === 'report' ? `${say('newReport')}${comma}` : ''}{relativeDay(n.updated_at)}</span>
               </NavLink>
             </li>
           ))}

@@ -1,3 +1,4 @@
+import { commaOf } from '@/i18n/core';
 import type { NoteTree } from '@/store/shelf';
 
 /** The parts of a technical report, in the order of ASCEND's own lessons on Technical Reports. */
@@ -79,7 +80,7 @@ export function review(tree: NoteTree, locale: 'ar' | 'en'): Check[] {
   const own = (p: Written) => p.nodes.filter((n) => !asks.has(plain(wordsIn(n)).trim()));
   const unwritten = named.filter((p) => count(own(p).map(wordsIn).join(' ')) === 0);
   const words = (p: Part) => { const x = named.find((n) => n.part === p); return x ? own(x).map(wordsIn).join(' ').trim() : ''; };
-  const list = (names: Part[]) => names.map((p) => said[p].title).join('، ');
+  const list = (names: Part[]) => names.map((p) => said[p].title).join(commaOf(locale));
   const checks: Check[] = [
     { id: 'parts', state: missing.length === 0 ? 'good' : 'todo', values: { list: list(missing) } },
     { id: 'order', state: order.every((v, i) => i === 0 || v > order[i - 1]!) ? 'good' : 'look', values: {} },

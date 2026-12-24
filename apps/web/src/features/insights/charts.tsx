@@ -37,7 +37,7 @@ export function MinutesChart({ days, title }: { days: Schemas['DayPoint'][]; tit
 }
 
 export function AccuracyChart({ weeks, title }: { weeks: Week[]; title: string }) {
-  const { t, dir, date, percent } = useI18n();
+  const { comma, t, dir, date, percent } = useI18n();
   const rtl = dir === 'rtl';
   return (
     <div dir="ltr">
@@ -47,7 +47,7 @@ export function AccuracyChart({ weeks, title }: { weeks: Week[]; title: string }
         <YAxis orientation={rtl ? 'right' : 'left'} tickLine={false} axisLine={false} tick={tick} width={48} domain={[0, 1]} ticks={[0, 0.5, 1]} tickFormatter={(v: number) => percent(v)} />
         <Tooltip isAnimationActive={false} cursor={{ stroke: 'var(--chart-axis)' }} content={({ active, payload }) => {
           const w = payload?.[0]?.payload as Week | undefined;
-          return w && w.ratio !== null ? <Tip active={active} value={percent(w.ratio)} label={`${date(noon(w.from), { day: 'numeric', month: 'short' })} – ${date(noon(w.to), { day: 'numeric', month: 'short' })}، ${t('insights.answersCount', { count: w.answers })}`} /> : null;
+          return w && w.ratio !== null ? <Tip active={active} value={percent(w.ratio)} label={`${date(noon(w.from), { day: 'numeric', month: 'short' })} – ${date(noon(w.to), { day: 'numeric', month: 'short' })}${comma}${t('insights.answersCount', { count: w.answers })}`} /> : null;
         }} />
         <Line dataKey="ratio" stroke="var(--chart-1)" strokeWidth={2} isAnimationActive={false} dot={{ r: 4, fill: 'var(--chart-1)', stroke: 'var(--surface)', strokeWidth: 2 }} activeDot={{ r: 6, fill: 'var(--chart-1)', stroke: 'var(--surface)', strokeWidth: 2 }} />
       </LineChart>

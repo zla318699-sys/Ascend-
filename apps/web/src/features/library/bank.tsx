@@ -14,19 +14,19 @@ import { dirOf } from '@/ui/direction';
 type Row = Schemas['BankQuestion'];
 const SIZE = 20;
 
-const keyOf = (q: Row): string => {
+const keyOf = (q: Row, comma: string): string => {
   const a = q.answer as { option?: string; options?: string[]; value?: unknown; accept?: string[]; points?: { text: string }[]; order?: string[] };
   const text = new Map((q.options as { id: string; text?: string }[]).map((o) => [o.id, o.text ?? '']));
   if (a.option) return text.get(a.option) ?? '';
-  if (a.points) return a.points.map((p) => p.text).join('، ');
+  if (a.points) return a.points.map((p) => p.text).join(comma);
   if (a.accept) return a.accept[0] ?? '';
-  if (a.order) return a.order.map((id) => text.get(id)).join('، ');
-  if (a.options) return a.options.map((id) => text.get(id)).join('، ');
+  if (a.order) return a.order.map((id) => text.get(id)).join(comma);
+  if (a.options) return a.options.map((id) => text.get(id)).join(comma);
   return String(a.value);
 };
 
 export function QuestionBank() {
-  const { t } = useI18n();
+  const { comma, t } = useI18n();
   const { subject } = useSubject();
   const client = useQueryClient();
   const [shown, setShown] = useState(SIZE);
@@ -44,7 +44,7 @@ export function QuestionBank() {
           <li key={q.id} className="grid gap-2 py-4 sm:grid-cols-[1fr_auto]">
             <div className="grid min-w-0 gap-1">
               <p dir={dirOf(q.stem)} className="whitespace-pre-line font-semibold">{q.stem}</p>
-              {q.kind === 'boolean' ? <p className="text-small">{t(keyOf(q) === 'true' ? 'study.yes' : 'study.no')}</p> : <p dir={dirOf(keyOf(q))} className="text-small">{keyOf(q)}</p>}
+              {q.kind === 'boolean' ? <p className="text-small">{t(keyOf(q, comma) === 'true' ? 'study.yes' : 'study.no')}</p> : <p dir={dirOf(keyOf(q, comma))} className="text-small">{keyOf(q, comma)}</p>}
               <SourceLine source={q.sources[0]} />
               {q.review_note ? <p className="text-small text-warning-text"><bdi>{q.review_note}</bdi></p> : null}
             </div>

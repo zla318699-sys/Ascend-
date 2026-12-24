@@ -56,14 +56,14 @@ const AsTable = ({ head, rows }: { head: string[]; rows: ReactNode[][] }) => {
 };
 
 function Confusions({ data, own }: { data: Insights; own: boolean }) {
-  const { t } = useI18n();
+  const { comma, t } = useI18n();
   return (
     <Section title={t('insights.confusions')}>
       <ul className="rule">
         {data.confusions.map((c) => (
           <li key={`${c.concept.id}-${c.other.id}`} className="flex flex-wrap items-center justify-between gap-3 py-3">
             <div className="min-w-0"><p className="font-semibold"><bdi>{c.concept.title}</bdi> {t('insights.and')} <bdi>{c.other.title}</bdi></p><p className="text-small text-muted">{t('insights.confusion', { times: t('common.times', { count: c.times }) })}</p></div>
-            {own ? <LinkButton look="quiet" to={practiceLink(data.subject.id, [c.concept.id, c.other.id])} aria-label={`${t('insights.confusionFix')}: ${c.concept.title}، ${c.other.title}`}>{t('insights.confusionFix')}</LinkButton> : null}
+            {own ? <LinkButton look="quiet" to={practiceLink(data.subject.id, [c.concept.id, c.other.id])} aria-label={`${t('insights.confusionFix')}: ${c.concept.title}${comma}${c.other.title}`}>{t('insights.confusionFix')}</LinkButton> : null}
           </li>
         ))}
       </ul>
@@ -79,7 +79,7 @@ const own2 = words({
 
 /** Where the learner stands in one subject. A teacher sees the same facts without the actions. */
 export function InsightsView({ data, own }: { data: Insights; own: boolean }) {
-  const { t, tx, number, percent, date, minutes } = useI18n();
+  const { comma, t, tx, number, percent, date, minutes } = useI18n();
   const say = useWords(own2);
   const seen = data.leaves.filter((l) => l.answers > 0);
   if (seen.length === 0) return <Tile><EmptyState thing="seed" title={t('insights.none')} hint={own ? t('insights.noneHint') : undefined} action={own ? <LinkButton to={`/library/${data.subject.id}/lessons`}>{t('advice.exam_gap.action')}</LinkButton> : null} /></Tile>;
@@ -113,7 +113,7 @@ export function InsightsView({ data, own }: { data: Insights; own: boolean }) {
               </ul>
             </Section></Tile>
           ) : null}
-          <Tile className={pad}><Section title={t('insights.time')} hint={total > 0 ? `${t('insights.timeHint')}، ${minutes(total)}` : t('insights.timeNone')}>
+          <Tile className={pad}><Section title={t('insights.time')} hint={total > 0 ? `${t('insights.timeHint')}${comma}${minutes(total)}` : t('insights.timeNone')}>
             {total > 0 ? chart(<MinutesChart days={data.days} title={t('insights.timeHint')} />) : null}
             <AsTable head={[t('insights.day'), t('insights.minutes'), t('insights.answers')]} rows={[...data.days].reverse().filter((d) => d.minutes > 0 || d.answers > 0).map((d) => [date(noon(d.day)), number(d.minutes), number(d.answers)])} />
           </Section></Tile>
@@ -134,7 +134,7 @@ export function InsightsView({ data, own }: { data: Insights; own: boolean }) {
           {data.retention ? <Tile className={pad}><Section title={t('insights.retention')} hint={t('insights.retentionBasis', { count: data.retention.reviews })}><p>{t('insights.retentionValue', { value: percent(data.retention.rate) })}</p><Meter value={data.retention.rate} label={t('insights.retention')} /></Section></Tile> : null}
           {data.exams.length > 0 ? (
             <Tile className={pad}><Section title={t('insights.exams')}>
-              <ul className="rule">{data.exams.map((e) => <li key={e.at} className="grid gap-2 py-3"><div className="flex items-baseline justify-between gap-3"><bdi>{e.title || t('exam.title')}</bdi><span className="text-small text-muted">{date(e.at, { day: 'numeric', month: 'short' })}، <strong className="text-ink">{percent(e.ratio)}</strong></span></div><Meter value={e.ratio} label={`${e.title}: ${percent(e.ratio)}`} /></li>)}</ul>
+              <ul className="rule">{data.exams.map((e) => <li key={e.at} className="grid gap-2 py-3"><div className="flex items-baseline justify-between gap-3"><bdi>{e.title || t('exam.title')}</bdi><span className="text-small text-muted">{date(e.at, { day: 'numeric', month: 'short' })}{comma}<strong className="text-ink">{percent(e.ratio)}</strong></span></div><Meter value={e.ratio} label={`${e.title}: ${percent(e.ratio)}`} /></li>)}</ul>
             </Section></Tile>
           ) : null}
         </div>

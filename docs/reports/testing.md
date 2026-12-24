@@ -7,7 +7,7 @@ What is tested, how to run it, and what is not. All of it runs in CI on every pu
 | Suite | Result | Command |
 |---|---|---|
 | API and engines, Pytest with PostgreSQL 17 | 576 passed, 10 skipped | `cd apps/api && uv run pytest` |
-| Web units, simulations and engines in the browser, Vitest | 189 passed | `cd apps/web && npm test` |
+| Web units, simulations and engines in the browser, Vitest | 190 passed | `cd apps/web && npm test` |
 | Journeys and every page, on a phone (Pixel 7) and a desktop, Playwright | 111 passed on the phone, 107 on the desktop | `npm run e2e` |
 | Every page on a tablet (820 x 1180) | 54 passed | `npx playwright test --project=tablet` |
 | Component laboratory, Storybook | 25 stories in 219 looks, no error | `cd apps/storybook && npm run build && npm run check` |

@@ -12,7 +12,7 @@ import { dirOf } from '@/ui/direction';
 
 /** The result: the score, where it was lost, and every answer with its page. */
 export function Result({ paper }: { paper: Schemas['ExamAttemptOut'] }) {
-  const { t, tx, number, percent, minutes } = useI18n();
+  const { comma, t, tx, number, percent, minutes } = useI18n();
   const r = paper.result!;
   const missed = r.by_concept.filter((c) => c.score < c.max_score).map((c) => c.concept_id);
   const errors = Object.entries(r.by_error);
@@ -21,7 +21,7 @@ export function Result({ paper }: { paper: Schemas['ExamAttemptOut'] }) {
       <header data-tone="velvet" data-petal="" className="tile ink-velvet grid gap-2 px-7 py-8">
         <p><bdi>{paper.title || t('exam.title')}</bdi></p>
         <h1 className="font-title text-display leading-none"><Count to={r.ratio} format={percent} /></h1>
-        <p className="text-muted">{t('exam.score', { score: number(r.score), total: number(r.max_score) })}، {t('exam.used', { time: minutes(r.minutes_used) })}{r.unanswered > 0 ? `، ${t('exam.unansweredCount', { count: r.unanswered })}` : ''}</p>
+        <p className="text-muted">{t('exam.score', { score: number(r.score), total: number(r.max_score) })}{comma}{t('exam.used', { time: minutes(r.minutes_used) })}{r.unanswered > 0 ? `${comma}${t('exam.unansweredCount', { count: r.unanswered })}` : ''}</p>
       </header>
       {paper.status === 'expired' ? <Notice tone="info">{t('exam.closed')}</Notice> : null}
       <Tile className="p-5 sm:p-6"><Section title={t('exam.byConcept')} action={missed.length > 0 ? <LinkButton to={practiceLink(paper.subject_id, missed)}>{t('exam.practiceWeak')}</LinkButton> : null}>
@@ -43,7 +43,7 @@ export function Result({ paper }: { paper: Schemas['ExamAttemptOut'] }) {
                   <Stem text={item.question.stem} level={3} />
                   {item.feedback ? null : <Notice tone="info">{t('exam.noAnswer')}</Notice>}
                   {item.question.kind === 'choice' || item.question.kind === 'multi' || item.question.kind === 'boolean' ? <AnswerForm question={item.question} value={(item.feedback?.given ?? {}) as Answer} onChange={() => undefined} locked solution={item.solution} /> : null}
-                  {item.feedback ? <FeedbackDetails feedback={item.feedback} kind={item.question.kind} /> : <p dir={dirOf(`${item.solution.text ?? ''} ${item.explanation}`)}>{item.solution.text || item.solution.items?.join('، ')} {item.explanation}</p>}
+                  {item.feedback ? <FeedbackDetails feedback={item.feedback} kind={item.question.kind} /> : <p dir={dirOf(`${item.solution.text ?? ''} ${item.explanation}`)}>{item.solution.text || item.solution.items?.join(comma)} {item.explanation}</p>}
                 </div>
               </details>
             </li>

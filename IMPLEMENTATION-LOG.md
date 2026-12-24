@@ -107,6 +107,7 @@ Times are UTC. The whole of it is on the branch `claude/pensive-turing-r6ascv`.
 | Opening the Style Lab as a reader who has another style | The reader's own style reached into the looks that were being compared: a tenth of the picture was wrong | Each style ends where another begins, and a test compares all nine from inside three other styles |
 | Comparing pictures on another computer | GitHub's has two processors, so the app drew less there on its own, and its letters have coloured edges | The test asks for everything to be drawn, and for letters as they are drawn here |
 | Looking at the design file again | Words stood at the left of their columns in every new screen: the tool that makes layers of a page does not know where a line begins in Arabic | All 49 screens were made again, with the app's own letters and from the right |
+| Reading the pages in English, from the left | Ninety Arabic commas stood between English words, most of them since version 1 | The comma belongs to the language, and a test looks through the source for one written by hand |
 | Signing in without the form, as a test does | A signed-in person could have seen the visitor's welcome for a moment | The browser remembers every signed-in visit, however it began |
 
 ## Choices that were turned down in version 2

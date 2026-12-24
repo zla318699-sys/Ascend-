@@ -14,7 +14,7 @@ const own = words({ less: 'أقل', more: 'أكتر', hint: 'آخر ١٢ أسب�
 
 /** Twelve weeks of study in one look. One hue, more is darker; the words under it name the day that is pointed at. */
 export function StudyCalendar({ days }: { days: Schemas['CalendarDay'][] }) {
-  const { locale, date, minutes } = useI18n();
+  const { comma, locale, date, minutes } = useI18n();
   const t = useWords(own);
   const [at, setAt] = useState<number | null>(null);
   const lead = (new Date(noon(days[0]!.day)).getDay() - FIRST[locale] + 7) % 7;
@@ -29,7 +29,7 @@ export function StudyCalendar({ days }: { days: Schemas['CalendarDay'][] }) {
         {days.map((d, i) => <span key={d.day} data-i={i} className={cx('aspect-square rounded-[28%] transition-transform duration-(--time-press)', paint[STEPS.filter((s) => d.minutes >= s).length], at === i && 'scale-125 outline-2 outline-focus')} />)}
       </div>
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-small text-muted">
-        <span aria-hidden>{shown ? <><strong className="text-ink">{shown.minutes ? minutes(shown.minutes) : t('none')}</strong>، {date(noon(shown.day))}</> : t('pick')}</span>
+        <span aria-hidden>{shown ? <><strong className="text-ink">{shown.minutes ? minutes(shown.minutes) : t('none')}</strong>{comma}{date(noon(shown.day))}</> : t('pick')}</span>
         <span aria-hidden className="flex items-center gap-1 text-micro">{t('less')}{paint.map((p) => <span key={p} className={cx('size-3 rounded-[28%]', p)} />)}{t('more')}</span>
       </div>
     </div>

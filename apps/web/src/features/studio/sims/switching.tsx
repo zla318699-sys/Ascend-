@@ -104,6 +104,7 @@ export function MacLearning() {
 
 export function VlanBroadcast() {
   const say = useSay();
+  const { comma } = useI18n();
   const [vlans, setVlans] = useState<Vlans>({ A: 10, B: 10, C: 20, D: 20 });
   const [step, setStep] = useState(0);
   const caption = (i: number) => {
@@ -115,7 +116,7 @@ export function VlanBroadcast() {
   return (
     <Player id="vlan" title={say('بث جوه VLAN', 'A broadcast inside a VLAN')} step={step} total={HOSTS.length} onStep={setStep} caption={caption} mark={(i) => HOSTS[i]!}
       why={() => say('كل VLAN بتتصرّف كأنها سويتش لوحده. البث ما بيعدّيش من واحدة للتانية إلا عن طريق راوتر.', 'Each VLAN acts like a switch of its own. A broadcast does not pass from one to another except through a router.')}
-      guess={(i) => { const next = HOSTS[i + 1]; if (!next) return null; const heard = receivers(vlans, next); const all = HOSTS.filter((h) => h !== next).join('، '); return { ask: say(`${term(next)} هيبعت بث. مين هيسمعه؟`, `${next} will broadcast. Who hears it?`), options: [heard.length ? heard.join('، ') : say('ولا حد', 'Nobody'), ...(heard.length === 3 ? [say('ولا حد', 'Nobody')] : [all])], right: 0 }; }}
+      guess={(i) => { const next = HOSTS[i + 1]; if (!next) return null; const heard = receivers(vlans, next); const all = HOSTS.filter((h) => h !== next).join(comma); return { ask: say(`${term(next)} هيبعت بث. مين هيسمعه؟`, `${next} will broadcast. Who hears it?`), options: [heard.length ? heard.join(comma) : say('ولا حد', 'Nobody'), ...(heard.length === 3 ? [say('ولا حد', 'Nobody')] : [all])], right: 0 }; }}
       extra={(
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           {HOSTS.map((h) => <Segmented key={h} label={h} value={String(vlans[h])} onChange={(v) => setVlans((x) => ({ ...x, [h]: Number(v) }))} options={[{ value: '10', label: '10' }, { value: '20', label: '20' }]} />)}
@@ -205,7 +206,7 @@ const FIELD: Record<Field['id'], { name: string; ar: string; en: string }> = {
 /** The parts of a frame at their own width. The learner sets the data and the tag, and the size is worked out. */
 export function FrameAnatomy() {
   const say = useSay();
-  const { locale, number } = useI18n();
+  const { comma, locale, number } = useI18n();
   const [data, setData] = useState(20);
   const [tagged, setTagged] = useState(false);
   const [step, setStep] = useState(0);
@@ -213,7 +214,7 @@ export function FrameAnatomy() {
   const at = Math.min(step, fields.length - 1);
   return (
     <Player id="frame" title={say('جوه الإطار', 'Inside a frame')} step={at} total={fields.length} onStep={setStep} mark={(i) => FIELD[fields[i]!.id].name}
-      caption={(i) => { const f = fields[i]!; return <><strong><bdi>{FIELD[f.id].name}</bdi></strong>، {say(`${number(f.bytes)} بايت.`, `${f.bytes} bytes.`)} {FIELD[f.id][locale]}</>; }}
+      caption={(i) => { const f = fields[i]!; return <><strong><bdi>{FIELD[f.id].name}</bdi></strong>{comma}{say(`${number(f.bytes)} بايت.`, `${f.bytes} bytes.`)} {FIELD[f.id][locale]}</>; }}
       why={() => say('الـ Preamble والـ SFD مش محسوبين في حجم الإطار. أقل حجم ٦٤ بايت، وأكبر حجم ١٥١٨، أو ١٥٢٢ بالوسم.', 'The preamble and SFD are not counted in the size. The smallest frame is 64 bytes and the largest 1518, or 1522 with a tag.')}
       extra={(
         <div className="grid items-end gap-4 sm:grid-cols-2">
@@ -248,7 +249,7 @@ const STATE: Record<PortState, { name: string; ar: string; en: string }> = {
 /** From the moment a cable goes in until data passes. The wait is the point, so the clock is the picture. */
 export function PortLife() {
   const say = useSay();
-  const { locale, number } = useI18n();
+  const { comma, locale, number } = useI18n();
   const [kind, setKind] = useState<'new' | 'lost' | 'fast'>('new');
   const [step, setStep] = useState(0);
   const life = portLife({ lost: kind === 'lost', fast: kind === 'fast' });
@@ -256,7 +257,7 @@ export function PortLife() {
   const end = life.at(-1)!.at;
   return (
     <Player id="port-states" title={say('حياة منفذ مع STP', 'The life of a port under STP')} step={at} total={life.length} onStep={setStep} mark={(i) => STATE[life[i]!.state].name}
-      caption={(i) => <><strong><bdi>{STATE[life[i]!.state].name}</bdi></strong>، {say(`عند الثانية ${number(life[i]!.at)}.`, `at second ${life[i]!.at}.`)} {STATE[life[i]!.state][locale]}</>}
+      caption={(i) => <><strong><bdi>{STATE[life[i]!.state].name}</bdi></strong>{comma}{say(`عند الثانية ${number(life[i]!.at)}.`, `at second ${life[i]!.at}.`)} {STATE[life[i]!.state][locale]}</>}
       why={() => (kind === 'fast' ? say('PortFast بيعدّي الانتظار، ومكانه منافذ الأجهزة بس. لو اتوصّل بيه سويتش ممكن تحصل حلقة.', 'PortFast skips the wait. It belongs on ports with end devices only: with a switch behind it, a loop can form.') : say('الانتظار مقصود: Forward Delay ١٥ ثانية لكل من Listening وLearning، وMax Age ٢٠ ثانية قبل ما المنفذ المتوقف يتحرك.', 'The wait is on purpose: a forward delay of 15 seconds for listening and again for learning, and a max age of 20 before a blocked port moves.'))}
       guess={(i) => (life[i]!.state === 'listening' ? { ask: say('بعد Listening، المنفذ هيعمل إيه؟', 'What will the port do after listening?'), options: [say('يعدّي البيانات على طول', 'Carry data at once'), say('يتعلّم العناوين من غير ما يعدّي بيانات', 'Learn addresses without carrying data')], right: 1 } : null)}
       extra={<Segmented label={say('إيه اللي حصل؟', 'What happened?')} value={kind} onChange={(v) => { setKind(v); setStep(0); }} options={[{ value: 'new', label: say('كابل جديد', 'New cable') }, { value: 'lost', label: say('الطريق للجذر ضاع', 'Root path lost') }, { value: 'fast', label: <bdi>PortFast</bdi> }]} />}

@@ -43,7 +43,7 @@ const Buds = ({ left }: { left: number }) => (
 
 function Row({ item }: { item: Mistake }) {
   const say = useWords(own);
-  const { tx, relativeDay } = useI18n();
+  const { comma, tx, relativeDay } = useI18n();
   const [open, setOpen] = useState(false);
   const id = useId();
   const { question, feedback } = item;
@@ -51,7 +51,7 @@ function Row({ item }: { item: Mistake }) {
   return (
     <li className="tile ink-room grid gap-3 p-5">
       <header className="flex flex-wrap items-start justify-between gap-3">
-        <div className="grid gap-0.5"><h2 className="font-title text-heading"><bdi>{item.concept.title}</bdi></h2><p className="text-small text-muted"><bdi>{item.subject.title}</bdi>، {say('times', { count: item.times })}، {relativeDay(item.last_at)}</p></div>
+        <div className="grid gap-0.5"><h2 className="font-title text-heading"><bdi>{item.concept.title}</bdi></h2><p className="text-small text-muted"><bdi>{item.subject.title}</bdi>{comma}{say('times', { count: item.times })}{comma}{relativeDay(item.last_at)}</p></div>
         <Chip tone={tone[item.state]}>{say(item.state)}</Chip>
       </header>
       <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-small">

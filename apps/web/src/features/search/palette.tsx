@@ -42,7 +42,7 @@ interface Group { name: string; rows: Row[] }
 
 /** One field that finds anything and starts anything. It works from the device, so it is as fast without a connection. */
 export default function Palette({ query: first, onClose }: { query: string; onClose: () => void }) {
-  const { t, locale, dir, number } = useI18n();
+  const { comma, t, locale, dir, number } = useI18n();
   const say = useWords(own);
   const me = useAccount();
   const look = useLook();
@@ -99,14 +99,14 @@ export default function Palette({ query: first, onClose }: { query: string; onCl
   const row = (e: Entry): Row => {
     const more = acts(e);
     const subject = e.kind !== 'subject' && e.subject_id ? subjects.get(e.subject_id) : undefined;
-    return { key: e.key, icon: ICON[e.kind], title: <bdi>{e.title}</bdi>, ...(e.kind === 'page' ? {} : { hint: <>{subject ? <><bdi>{subject}</bdi>{e.text ? '، ' : ''}</> : null}<bdi dir={dirOf(e.text)}>{e.text}</bdi></>, tag: say(`kind.${e.kind}`) }), run: () => run(e), ...(more ? { acts: more } : {}) };
+    return { key: e.key, icon: ICON[e.kind], title: <bdi>{e.title}</bdi>, ...(e.kind === 'page' ? {} : { hint: <>{subject ? <><bdi>{subject}</bdi>{e.text ? comma : ''}</> : null}<bdi dir={dirOf(e.text)}>{e.text}</bdi></>, tag: say(`kind.${e.kind}`) }), run: () => run(e), ...(more ? { acts: more } : {}) };
   };
   const trimmed = query.trim();
   const groups: Group[] = !trimmed ? [{ name: say('go'), rows: FIRST.flatMap((f) => pages.filter((p) => p.id === f).map(row)) }] : [
     { name: say('go'), rows: index.find(trimmed, { kinds: ['page'], most: 4 }).map(row) },
     { name: say('subjects'), rows: index.find(trimmed, { kinds: ['subject', 'lesson', 'concept', 'document'], most: 7 }).map(row) },
     { name: say('notes'), rows: index.find(trimmed, { kinds: ['note'], most: 4 }).map(row) },
-    { name: say('files'), rows: (resting === trimmed ? inside.data?.hits ?? [] : []).slice(0, 4).map((h) => ({ key: `hit:${h.chunk_id}`, icon: Quote, title: <span dir={dirOf(h.snippet)} className="line-clamp-2 font-normal">{h.snippet}</span>, hint: <><bdi>{h.document_title}</bdi>، {say('page', { page: number(h.page) })}</>, run: () => go(`/read/${h.document_id}?page=${h.page}`) })) },
+    { name: say('files'), rows: (resting === trimmed ? inside.data?.hits ?? [] : []).slice(0, 4).map((h) => ({ key: `hit:${h.chunk_id}`, icon: Quote, title: <span dir={dirOf(h.snippet)} className="line-clamp-2 font-normal">{h.snippet}</span>, hint: <><bdi>{h.document_title}</bdi>{comma}{say('page', { page: number(h.page) })}</>, run: () => go(`/read/${h.document_id}?page=${h.page}`) })) },
     ...(learns ? [{ name: say('ask'), rows: [{ key: 'ask', icon: MessageCircleQuestionMark, title: say('askThis', { q: trimmed }), run: () => ask(trimmed) }] }] : []),
   ];
   // A question goes to the tutor first; a name goes to what has it.

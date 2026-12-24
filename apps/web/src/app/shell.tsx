@@ -57,10 +57,10 @@ function PlaceLink({ place: p, group, className }: { place: Place; group: string
 
 /** Wide screens: a pane of glass that floats beside the page. */
 function Rail({ places }: { places: Place[] }) {
-  const { t } = useI18n();
+  const { comma, t } = useI18n();
   return (
     <nav aria-label={t('nav.main')} data-chrome className="pane ink-room sticky top-4 z-30 my-4 ms-4 hidden h-[calc(100dvh-2rem)] w-24 shrink-0 flex-col items-stretch gap-1 overflow-y-auto rounded-panel px-1.5 py-4 [scrollbar-width:none] [view-transition-name:rail] lg:flex">
-      <NavLink to="/" className="mb-2 grid justify-items-center gap-0.5 no-underline" aria-label={`ASCEND، ${t('nav.today')}`}><Mark className="w-9" /><span className="font-title text-micro tracking-wide text-muted">ASCEND</span></NavLink>
+      <NavLink to="/" className="mb-2 grid justify-items-center gap-0.5 no-underline" aria-label={`ASCEND${comma}${t('nav.today')}`}><Mark className="w-9" /><span className="font-title text-micro tracking-wide text-muted">ASCEND</span></NavLink>
       <SearchButton className="mx-auto mb-1 h-10 w-13 rounded-full text-muted hover:bg-sunken hover:text-ink" />
       {places.map((p) => <PlaceLink key={p.to} place={p} group="rail" className="py-1 [@media(max-height:60rem)]:py-0.5" />)}
       <PlaceLink place={SETTINGS} group="rail" className="mt-auto py-1" />

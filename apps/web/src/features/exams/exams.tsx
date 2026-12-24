@@ -54,7 +54,7 @@ function CreateExam({ open, onClose, subject }: { open: boolean; onClose: () => 
 const own = words({ papers: 'امتحاناتك', running: 'لسه شغّال والوقت بيعد', fresh: 'مستني تبدأه' }, { papers: 'Your exams', running: 'Still running, and so is the clock', fresh: 'Ready when you are' });
 
 export function Exams() {
-  const { t, minutes, percent, relativeDay } = useI18n();
+  const { comma, t, minutes, percent, relativeDay } = useI18n();
   const say = useWords(own);
   const client = useQueryClient();
   const navigate = useNavigate();
@@ -82,7 +82,7 @@ export function Exams() {
               {e.ratio === null ? <span aria-hidden className={cx('well grid size-14 place-items-center rounded-full', e.status === 'running' && 'text-icon-accent')}><Timer size={22} /></span> : <Ring size={56} value={e.ratio!} label={percent(e.ratio!)}>{percent(e.ratio!)}</Ring>}
               <div className="grid min-w-0 gap-0.5">
                 <h3 className="flex flex-wrap items-center gap-2 font-title text-lead"><bdi>{name(e)}</bdi>{e.mine ? null : <Chip tone="info">{t('exam.shared')}</Chip>}</h3>
-                <p className="text-small text-muted"><bdi>{subject(e.subject_id)}</bdi>، {t('exam.questions', { count: e.questions })}، {minutes(e.minutes)}، {relativeDay(e.created_at)}</p>
+                <p className="text-small text-muted"><bdi>{subject(e.subject_id)}</bdi>{comma}{t('exam.questions', { count: e.questions })}{comma}{minutes(e.minutes)}{comma}{relativeDay(e.created_at)}</p>
                 {e.status === 'running' ? <p className="text-small font-semibold">{say('running')}</p> : e.ratio === null ? <p className="text-small">{say('fresh')}</p> : null}
               </div>
               <div className="col-span-2 flex items-center gap-1.5">
@@ -99,7 +99,7 @@ export function Exams() {
       <CreateExam key={creating ?? 'closed'} open={creating !== null} onClose={() => setCreating(null)} subject={creating} />
       <Dialog open={starting !== null} onClose={() => setStarting(null)} title={t('exam.before')} footer={<Button busy={begin.isPending} onClick={() => begin.mutate(starting!.id)}>{t('exam.begin')}</Button>}>
         {begin.isError ? <ErrorState error={begin.error} /> : null}
-        {starting ? <p><strong><bdi>{name(starting)}</bdi></strong>، {t('exam.questions', { count: starting.questions })}، {minutes(starting.minutes)}.</p> : null}
+        {starting ? <p><strong><bdi>{name(starting)}</bdi></strong>{comma}{t('exam.questions', { count: starting.questions })}{comma}{minutes(starting.minutes)}.</p> : null}
         <p className="text-muted">{t('exam.beforeHint')}</p>
       </Dialog>
     </div>

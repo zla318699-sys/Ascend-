@@ -59,7 +59,7 @@ export function Journey({ blocks, action, most = 5 }: { blocks: Block[]; action:
             <div className={cx('flex min-w-0 flex-wrap items-center justify-between gap-x-4 gap-y-2', now && 'well -mt-2 -mb-1 px-4 py-3')}>
               <div className="min-w-0">
                 <p className={cx(now && 'text-lead font-semibold', b.status !== 'planned' && 'text-muted')}><bdi>{blockTitle(b, i18n)}</bdi></p>
-                <p className="text-small text-muted"><time className="tabular-nums">{i18n.time(b.start_minute)}</time>، {blockReason(b, i18n)}{b.status === 'planned' ? `، ${i18n.minutes(b.minutes)}` : ''}</p>
+                <p className="text-small text-muted"><time className="tabular-nums">{i18n.time(b.start_minute)}</time>{i18n.comma}{blockReason(b, i18n)}{b.status === 'planned' ? `${i18n.comma}${i18n.minutes(b.minutes)}` : ''}</p>
               </div>
               {action(b, now)}
             </div>

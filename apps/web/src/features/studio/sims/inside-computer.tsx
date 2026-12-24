@@ -42,7 +42,7 @@ function Drawing({ mark, onPick, name, label }: { mark: (id: PartId) => Verdict;
  * given a sign and finds the part. The drawing is always enough; the 3D object is there for those who want to turn it.
  */
 export function InsideComputer() {
-  const { locale } = useI18n();
+  const { comma, locale } = useI18n();
   const say = (ar: string, en: string) => (locale === 'ar' ? ar : en);
   const word = (pair: [string, string]) => pair[locale === 'ar' ? 0 : 1];
   const [task, setTask] = useState<'learn' | 'find'>('learn');
@@ -61,7 +61,7 @@ export function InsideComputer() {
   const named = useMemo(() => (seen ? { [MODEL[seen.id]]: word(seen.name) } : {}), [seen, locale]); // eslint-disable-line react-hooks/exhaustive-deps -- a name changes with the language only
   const caption = (i: number) => { const now = task === 'learn' ? PARTS[i]! : partOf(ASKED[i]!); return task === 'learn' ? <><strong>{word(now.name)}</strong>: {word(now.job)} {say('لو عطل:', 'If it fails:')} {word(now.sign)}</>
     : <><strong>{word(now.sign)}</strong> {picked === null ? say('أنهي قطعة؟ دوس عليها.', 'Which part? Press it.') : found ? say(`صح، ${word(now.name)}: ${word(now.job)}`, `Right, the ${word(now.name).toLowerCase()}: ${word(now.job)}`) : say(`مش ${word(partOf(picked).name)}. ${word(partOf(picked).name)}: ${word(partOf(picked).job)} جرّب تاني.`, `Not the ${word(partOf(picked).name).toLowerCase()}: it ${word(partOf(picked).job)} Try again.`)}</>; };
-  const label = say(`الكمبيوتر من فوق: ${PARTS.map((p) => p.name[0]).join('، ')}`, `The computer from above: ${PARTS.map((p) => p.name[1]).join(', ')}`);
+  const label = say(`الكمبيوتر من فوق: ${PARTS.map((p) => p.name[0]).join(comma)}`, `The computer from above: ${PARTS.map((p) => p.name[1]).join(', ')}`);
   return (
     <Player id="inside-computer" title={say('جوه الكمبيوتر', 'Inside the computer')} step={step} total={PARTS.length} onStep={go} caption={caption} mark={(i) => (task === 'learn' ? word(PARTS[i]!.name) : say('عَرَض', 'Sign'))}
       extra={(

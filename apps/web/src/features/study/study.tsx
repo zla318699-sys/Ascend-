@@ -29,7 +29,7 @@ function StudioTile() {
 }
 
 export function Study() {
-  const { t, minutes } = useI18n();
+  const { comma, t, minutes } = useI18n();
   const subjects = useSubjects();
   const start = useStartLesson();
   const lessons = useQueries({ queries: (subjects.data ?? []).map((s) => ({ queryKey: keys.lessons(s.id), queryFn: () => api.get<Lesson[]>(`/subjects/${s.id}/lessons`) })) });
@@ -52,7 +52,7 @@ export function Study() {
   const active = lead?.status === 'active';
   const place = !lead ? t('study.hint') : active
     ? t('home.continueHint', { part: Math.min(lead.concepts.length, lead.done + lead.parked + 1), total: lead.concepts.length, subject: home?.title ?? '' })
-    : `${home?.title ?? ''}، ${t('study.about', { time: minutes(lead.minutes) })}`;
+    : `${home?.title ?? ''}${comma}${t('study.about', { time: minutes(lead.minutes) })}`;
   return (
     <div className="grid grid-cols-1 gap-(--gap)">
       <Stage thing={home ? thingFor(home.title) : 'book'} {...(home && /^[\x20-\x7e]+$/.test(home.title) ? { word: home.title.split(' ')[0]! } : {})} name={t('study.title')} title={lead ? <bdi>{lead.title}</bdi> : t('study.allDone')} hint={place}

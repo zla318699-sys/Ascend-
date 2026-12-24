@@ -44,7 +44,7 @@ function AddSubject({ open, onClose }: { open: boolean; onClose: () => void }) {
 
 /** Introductions written by ASCEND. Nothing here enters the library until the learner asks for it. */
 export function Starters() {
-  const { t } = useI18n();
+  const { comma, t } = useI18n();
   const client = useQueryClient();
   const starters = useQuery({ queryKey: ['starters'], queryFn: () => api.get<Schemas['StarterOut'][]>('/starters') });
   const add = useMutation({
@@ -60,7 +60,7 @@ export function Starters() {
             <Thing name={thingFor(s.title)} sizes="7rem" className="w-24" />
             <div className="grid min-w-0 justify-items-start gap-0.5">
               <p className="font-semibold"><bdi>{s.title}</bdi></p>
-              <p className="text-small text-muted">{s.description}، {t('study.concepts', { count: s.concepts })}</p>
+              <p className="text-small text-muted">{s.description}{comma}{t('study.concepts', { count: s.concepts })}</p>
               {s.subject_id ? <LinkButton look="plain" className="-ms-3 text-small" to={`/library/${s.subject_id}/lessons`} aria-label={`${t('library.starterOpen')}: ${s.title}`}>{t('library.starterOpen')}</LinkButton>
                 : <Button look="plain" className="-ms-3 text-small" icon={<Plus size={16} aria-hidden />} aria-label={`${t('library.starterAdd')}: ${s.title}`} busy={add.isPending && add.variables === s.slug} onClick={() => add.mutate(s.slug)}>{t('library.starterAdd')}</Button>}
             </div>
@@ -73,7 +73,7 @@ export function Starters() {
 
 /** One subject as its object. The first one, which was studied last, is larger. */
 export function SubjectCard({ subject: s, growth, lead }: { subject: Subject; growth: Schemas['SubjectGrowth'] | undefined; lead: boolean }) {
-  const { t, percent } = useI18n();
+  const { comma, t, percent } = useI18n();
   const { still } = useLook();
   const to = `/library/${s.id}${s.origin === 'starter' ? '/lessons' : ''}`;
   // True only while this very card is on its way to its page, or back from it.
@@ -85,7 +85,7 @@ export function SubjectCard({ subject: s, growth, lead }: { subject: Subject; gr
       <div className={cx('grid content-between gap-3', lead ? 'p-5 @2xl/page:p-7' : 'order-2 px-5 pb-5')}>
         <div className="grid gap-1">
           <h2 className={lead ? 'text-title' : 'text-heading'}><bdi className={moving ? 'names-subject' : undefined}>{s.title}</bdi></h2>
-          <p className="text-small text-muted">{s.origin === 'starter' ? `${t('library.starterTag')}، ` : `${t('library.files', { count: s.documents })}، `}{t('study.concepts', { count: s.concepts })}</p>
+          <p className="text-small text-muted">{s.origin === 'starter' ? `${t('library.starterTag')}${comma}` : `${t('library.files', { count: s.documents })}${comma}`}{t('study.concepts', { count: s.concepts })}</p>
         </div>
         <div className="flex items-center gap-3">
           <Ring value={growth?.mastery ?? 0} label={started ? t('library.mastery', { value: percent(growth.mastery) }) : t('home.notStarted')}>{started ? percent(growth.mastery).replace(/[%٪]/, '') : ''}</Ring>

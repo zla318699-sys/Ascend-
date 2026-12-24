@@ -25,8 +25,8 @@ const own = words({
 });
 
 function Ladder({ value, onSave }: { value: number[]; onSave: (days: number[]) => void }) {
-  const { t, number, date } = useI18n();
-  const show = (days: number[]) => days.map((d) => number(d)).join('، ');
+  const { comma, t, number, date } = useI18n();
+  const show = (days: number[]) => days.map((d) => number(d)).join(comma);
   const say = useWords(own);
   const [text, setText] = useState(show(value));
   const [wrong, setWrong] = useState(false);

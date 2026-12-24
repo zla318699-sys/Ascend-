@@ -134,6 +134,7 @@ const PAIRS = {
 /** From two things and how they relate to the tables that keep them. The learner reads the relation both ways first. */
 export function ErdLab() {
   const say = useSay();
+  const { comma } = useI18n();
   const [pair, setPair] = useState<keyof typeof PAIRS>('department');
   const [relation, setRelation] = useState<Relation>('1:N');
   const [step, setStep] = useState(0);
@@ -143,7 +144,7 @@ export function ErdLab() {
   const [left, rightEnd] = relation.split(':') as [string, string];
   const captions = [
     say(`عندنا كيانين: ${term(a.name)} و${term(b.name)}. كل واحد ليه مفتاح بيميّز كل صف فيه.`, `There are two entities: ${a.name} and ${b.name}. Each has a key that tells its rows apart.`),
-    `${say('اقرا العلاقة من الناحيتين:', 'Read the relation both ways:')} ${read[0]}، ${read[1]}. ${relation === right ? say(`يعني ${term(right)}.`, `So it is ${right}.`) : say(`ده ${term(right)}، وانت مختار ${term(relation)}. شوف هيحصل إيه.`, `That is ${right}, and you chose ${relation}. See what comes of it.`)}`,
+    `${say('اقرا العلاقة من الناحيتين:', 'Read the relation both ways:')} ${read[0]}${comma}${read[1]}. ${relation === right ? say(`يعني ${term(right)}.`, `So it is ${right}.`) : say(`ده ${term(right)}، وانت مختار ${term(relation)}. شوف هيحصل إيه.`, `That is ${right}, and you chose ${relation}. See what comes of it.`)}`,
     relation === 'N:M' ? say(`كتير لكتير محتاجة جدول تالت: ${term(made[1]!.name)}. مفتاحه المفتاحين مع بعض.`, `Many to many needs a third table, ${made[1]!.name}. Its key is both keys together.`)
       : relation === '1:N' ? say(`مفتاح ناحية الواحد ${term(a.key)} بيروح لناحية الكتير ${term(b.name)} كمفتاح أجنبي.`, `The key of the one side, ${a.key}, goes to the many side, ${b.name}, as a foreign key.`)
         : say(`واحد لواحد: المفتاح الأجنبي ينفع في أي ناحية، بشرط ما يتكررش. هنا في ${term(b.name)}.`, `One to one: the foreign key may stand on either side, as long as it is unique. Here it is in ${b.name}.`),
@@ -173,7 +174,7 @@ const DEPENDS: Depends[] = [{ on: ['student_id'], gives: ['student', 'dept_id', 
 /** One sheet that says everything many times, taken apart until each thing is said once. The count of repeats goes down as the learner watches. */
 export function NormalForms() {
   const say = useSay();
-  const { number } = useI18n();
+  const { comma, number } = useI18n();
   const [step, setStep] = useState(0);
   const key = ['student_id', 'course_id'];
   const states = useMemo(() => {
@@ -206,7 +207,7 @@ export function NormalForms() {
         <div className="grid gap-4">
           <p className="well flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 text-small"><span>{say('خلايا بتكرر معلومة اتقالت قبل كده', 'Cells that repeat what was already said')}</span><strong className="font-title text-heading">{again[i] === null ? '؟' : number(again[i]!)}</strong></p>
           <div className={cx('grid items-start gap-4', states[i]!.length > 1 && 'sm:grid-cols-2')}>
-            {states[i]!.map((s) => <DataTable key={s.name} className="appear" caption={<bdi className="font-mono">{s.name}</bdi>} columns={s.columns.map((c) => ({ key: c, label: s.key.includes(c) ? `${c} 🔑` : c }))} rows={s.rows.map((r) => r.map((v) => (typeof v === 'string' ? v.replaceAll('|', '، ') : v)))} />)}
+            {states[i]!.map((s) => <DataTable key={s.name} className="appear" caption={<bdi className="font-mono">{s.name}</bdi>} columns={s.columns.map((c) => ({ key: c, label: s.key.includes(c) ? `${c} 🔑` : c }))} rows={s.rows.map((r) => r.map((v) => (typeof v === 'string' ? v.replaceAll('|', comma) : v)))} />)}
           </div>
         </div>
       )} />

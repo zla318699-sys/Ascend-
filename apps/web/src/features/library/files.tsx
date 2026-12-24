@@ -23,10 +23,10 @@ const busy = (d: Doc) => d.status === 'queued' || d.status === 'reading' || d.st
 const tone: Record<Doc['status'], Tone> = { queued: 'neutral', reading: 'due', ocr: 'due', ready: 'success', needs_attention: 'warning', failed: 'error' };
 const MAX_MB = 60;
 
-const pages = (list: unknown, { number }: I18n) => (Array.isArray(list) ? list : []).slice(0, 12).map((n) => number(Number(n))).join('، ');
+const pages = (list: unknown, { comma, number }: I18n) => (Array.isArray(list) ? list : []).slice(0, 12).map((n) => number(Number(n))).join(comma);
 
 function SearchBox({ subjectId }: { subjectId: string }) {
-  const { t, number } = useI18n();
+  const { comma, t, number } = useI18n();
   const [text, setText] = useState('');
   const query = useDeferredValue(text.trim());
   const found = useQuery({ queryKey: ['search', subjectId, query], queryFn: ({ signal }) => api.get<Schemas['SearchOut']>('/search', { q: query, subject_id: subjectId }, signal), enabled: query.length > 1, placeholderData: (old) => old });
@@ -41,7 +41,7 @@ function SearchBox({ subjectId }: { subjectId: string }) {
           {found.data?.hits.map((h) => (
             <li key={h.chunk_id}>
               <Link to={`/read/${h.document_id}?page=${h.page}`} className="grid gap-1 py-4 no-underline">
-                <span className="flex flex-wrap justify-between gap-x-4 text-small text-muted"><bdi>{h.document_title}</bdi><span>{t('library.page', { page: number(h.page) })}، {t('library.foundBy')} {h.found_by.map((f) => by[f]).join(' و')}</span></span>
+                <span className="flex flex-wrap justify-between gap-x-4 text-small text-muted"><bdi>{h.document_title}</bdi><span>{t('library.page', { page: number(h.page) })}{comma}{t('library.foundBy')} {h.found_by.map((f) => by[f]).join(' و')}</span></span>
                 {h.heading ? <strong><bdi>{h.heading}</bdi></strong> : null}<span dir={dirOf(h.snippet)} className="text-small">{h.snippet}</span>
               </Link>
             </li>
@@ -109,7 +109,7 @@ function FileRow({ doc, manage }: { doc: Doc; manage: boolean }) {
   const remove = useMutation({ mutationFn: () => api.delete<void>(`/documents/${doc.id}`), onSuccess: () => { setAsking(false); refresh(); } });
   const Icon = doc.kind === 'study_guide' ? FileText : ClipboardCheck;
   const d = doc.details as { concepts?: number; questions?: unknown[]; unreadable?: number[]; doubtful?: number[]; similar_to?: string | null };
-  const facts = [doc.page_count > 0 ? t('library.pages', { count: doc.page_count }) : null, d.concepts ? t('study.concepts', { count: d.concepts }) : null, d.questions?.length ? t('exam.questions', { count: d.questions.length }) : null].filter(Boolean).join('، ');
+  const facts = [doc.page_count > 0 ? t('library.pages', { count: doc.page_count }) : null, d.concepts ? t('study.concepts', { count: d.concepts }) : null, d.questions?.length ? t('exam.questions', { count: d.questions.length }) : null].filter(Boolean).join(i18n.comma);
   const problem = doc.problem ? tx('library.problem', doc.problem).replace('{pages}', pages(d.unreadable, i18n)) : '';
   return (
     <li className="grid gap-2 py-4">

@@ -232,7 +232,7 @@ export function HomeView({ home, name, starters, onAdd, adding, ladder, morning,
         title={open ? <bdi>{open.title}</bdi> : text?.title ?? t('today.emptyTitle')} hint={hint}
         action={open ? <Button size="large" busy={start.isPending} onClick={() => start.mutate({ lessonId: open.lesson_id })}>{t('study.continue')}</Button>
           : first ? <AdviceAction advice={first} look="primary" size="large" label={text!.action} /> : <LinkButton size="large" to="/library">{t('today.emptyAction')}</LinkButton>}>
-        {quiet || !home.steps.subject ? null : <p className="text-small text-muted">{load > 0 ? t('home.minutesToday', { time: minutes(load) }) : t('home.freeToday')}{home.next_exam ? `، ${t('plan.daysLeft', { title: home.next_exam.title, when: relativeDay(`${home.next_exam.day}T12:00`) })}` : ''}</p>}
+        {quiet || !home.steps.subject ? null : <p className="text-small text-muted">{load > 0 ? t('home.minutesToday', { time: minutes(load) }) : t('home.freeToday')}{home.next_exam ? `${i18n.comma}${t('plan.daysLeft', { title: home.next_exam.title, when: relativeDay(`${home.next_exam.day}T12:00`) })}` : ''}</p>}
       </Stage>
       {home.subjects.length === 0 ? <Shelf home={home} {...(starters ? { starters } : {})} {...(onAdd ? { onAdd } : {})} adding={adding} className="mt-4" /> : null}
       <div className="home-bento bento grid-flow-dense grid-cols-2 @2xl/page:grid-cols-6 @5xl/page:grid-cols-12">

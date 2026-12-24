@@ -55,7 +55,7 @@ function Steps({ teach }: { teach: boolean }) {
 }
 
 export function Classes() {
-  const { t } = useI18n();
+  const { comma, t } = useI18n();
   const me = useAccount();
   const teach = me.permissions.includes('classes.manage');
   const [creating, setCreating] = useState(false);
@@ -75,7 +75,7 @@ export function Classes() {
             <li key={r.id}>
               <LinkTile to={`/classes/${r.id}`} className="grid min-h-40 grid-cols-[1fr_auto] items-end gap-x-3 ps-5">
                 <span className="grid gap-1 self-center py-5"><span className="flex flex-wrap items-center gap-2 font-title text-heading"><bdi>{r.name}</bdi>{r.archived_at ? <Chip>{t('classes.archived')}</Chip> : null}</span>
-                <span className="text-small text-muted">{r.subject ? <><bdi>{r.subject}</bdi>، </> : null}{teach ? t('classes.students', { count: r.students }) : t('classes.teacher', { name: r.teacher })}</span></span>
+                <span className="text-small text-muted">{r.subject ? <><bdi>{r.subject}</bdi>{comma}</> : null}{teach ? t('classes.students', { count: r.students }) : t('classes.teacher', { name: r.teacher })}</span></span>
                 <Thing name={r.subject ? thingFor(r.subject) : 'bench'} sizes="8rem" className="w-30 pe-2 pb-2" />
               </LinkTile>
             </li>
