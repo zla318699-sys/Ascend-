@@ -5,8 +5,11 @@ import os
 import httpx
 import pytest
 from sqlalchemy import create_engine, text
+from sqlalchemy.orm import Session
 
 from ascend.core.config import get_settings
+from ascend.core.jobs import enqueue
+from ascend.identity.models import Organization
 from ascend.ops import cloud
 
 LAB = os.environ.get("ASCEND_TEST_LAB_URL", "")
@@ -56,13 +59,29 @@ def test_the_tables_are_those_of_this_version(supabase):
 
 def test_the_database_knocks_for_a_job_and_by_the_clock(supabase):
     jobs = dict(supabase.execute(text("select jobname, schedule from cron.job")).all())
-    assert jobs == {"ascend-jobs": "* * * * *", "ascend-duties": "*/4 * * * *", "ascend-tidy": "17 3 * * *"}
+    # Seldom for the duties: Vercel counts a server that is awake, and every knock keeps it so for five minutes.
+    assert jobs == {"ascend-jobs": "* * * * *", "ascend-duties": "7 */6 * * *", "ascend-tidy": "17 3 * * *"}
     assert (
         supabase.scalar(
             text("select count(*) from pg_trigger where tgname = 'knock' and tgrelid = 'public.jobs'::regclass")
         )
         == 1
     )
+
+
+def test_a_job_made_at_the_end_of_a_long_request_is_knocked_for_at_once(supabase):
+    """To PostgreSQL, now() is the start of the transaction. A large file takes seconds to put together, so its job
+    looked like one for later, and waited for the minute's round."""
+    with Session(bind=supabase) as db:
+        home = Organization(name="t", kind="personal")
+        db.add(home)
+        db.flush()
+        db.execute(text("select pg_sleep(2.2)"))
+        enqueue(db, home.id, None, "read_document", "knock-now")
+        enqueue(db, home.id, None, "read_document", "knock-later", delay=60)
+        knocks = text("select count(*) from net.http_request_queue where url like '%/api/v1/system/work'")
+        assert db.scalar(knocks) == 1
+        db.rollback()
 
 
 def ask(method, path, key=None, **request):

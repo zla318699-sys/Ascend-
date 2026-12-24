@@ -67,6 +67,9 @@ def mount(app: FastAPI, dist: Path) -> None:
         if target.name in _NO_CACHE:
             cache = "no-cache"
         headers = {"Cache-Control": cache, "Vary": "Accept-Encoding"}
+        if cache == "no-cache":
+            # Vercel alone reads this, and forgets it with every new version. So the page opens while the server is asleep.
+            headers["Vercel-CDN-Cache-Control"] = "max-age=31536000"
         if target == page:
             headers["Content-Security-Policy"] = _permission(page, page.stat().st_mtime_ns)
         sent, wanted = target, accepted(request.headers.get("accept-encoding", ""))

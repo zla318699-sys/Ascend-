@@ -57,14 +57,16 @@ begin
   return null;
 end $$;
 
+-- clock_timestamp(), because now() is when the transaction began, and one that puts a large file together lasts seconds.
 drop trigger if exists knock on public.jobs;
 create trigger knock after insert or update of status, run_after on public.jobs
-  for each row when (new.status = 'queued' and new.run_after <= now() + interval '2 seconds')
+  for each row when (new.status = 'queued' and new.run_after <= clock_timestamp() + interval '2 seconds')
   execute function ascend_private.knock_for_a_job();
 
--- Every minute, for jobs that had to wait or whose server was stopped. Every four, for reminders and tidying up.
+-- Every minute, for jobs that had to wait or whose server was stopped. Four times a day, for reminders and tidying up,
+-- and not more often: Vercel counts a server for as long as it is awake, which is five minutes after the last request.
 select cron.schedule('ascend-jobs', '* * * * *',
   $$ select ascend_private.knock() where exists (select from public.jobs where status in ('queued', 'running') and run_after <= now()) $$);
-select cron.schedule('ascend-duties', '*/4 * * * *', $$ select ascend_private.knock() $$);
+select cron.schedule('ascend-duties', '7 */6 * * *', $$ select ascend_private.knock() $$);
 select cron.schedule('ascend-tidy', '17 3 * * *',
   $$ delete from cron.job_run_details where end_time < now() - interval '2 days' $$);
