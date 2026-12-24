@@ -25,6 +25,10 @@ class Model:
     abilities: frozenset[str]  # text, json, arabic, vision
     per_minute: int
     per_day: int | None = None
+    # Request fields that this model knows. Others may refuse the whole request because of them.
+    extra: dict[str, Any] = field(default_factory=dict, compare=False, hash=False)
+    # Extra length for a model that thinks before it answers. Without it the thinking uses up the reply.
+    room: int = 0
 
 
 @dataclass(frozen=True, slots=True)
@@ -84,7 +88,11 @@ REGISTRY: tuple[Provider, ...] = (
         base_url="https://api.groq.com/openai/v1",
         key_env="GROQ_API_KEY",
         # The limits page showed one table without saying clearly which plan it was. These are its lower figures.
-        models=(Model("openai/gpt-oss-120b", TEXT, 10, 100), Model("openai/gpt-oss-20b", TEXT, 10, 100)),
+        # How much they think, from https://console.groq.com/docs/reasoning. Not tried here: there was no key.
+        models=(
+            Model("openai/gpt-oss-120b", TEXT, 10, 100, {"reasoning_effort": "low"}, room=500),
+            Model("openai/gpt-oss-20b", TEXT, 10, 100, {"reasoning_effort": "low"}, room=500),
+        ),
         terms_url="https://console.groq.com/docs/your-data",
         checked_on="2026-12-23",
         free=True,
@@ -162,6 +170,6 @@ def with_models(providers: Iterable[Provider], chosen: dict[str, list[str]]) -> 
         names = chosen.get(provider.name)
         if names:
             limits = provider.models[0]
-            provider = replace(provider, models=tuple(replace(limits, id=n) for n in names))
+            provider = replace(provider, models=tuple(replace(limits, id=n, extra={}) for n in names))
         result.append(provider)
     return result

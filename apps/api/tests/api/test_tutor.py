@@ -74,6 +74,18 @@ def test_an_unsupported_model_answer_falls_back_to_quotes(student, talk, models,
     assert say(student, talk, "إيه هو جدول MAC؟")["method"] == "sources"
 
 
+def test_what_a_model_adds_to_the_passages_is_left_out(student, talk, models):
+    models(
+        {
+            "answer": "جدول MAC بيربط كل عنوان بالمنفذ بتاعه. وده بيخلي النت أسرع وأوفر في الفواتير.",
+            "used": [1],
+            "enough": True,
+        }
+    )
+    reply = say(student, talk, "إيه هو جدول MAC؟")
+    assert (reply["method"], reply["body"]) == ("model", "جدول MAC بيربط كل عنوان بالمنفذ بتاعه.")
+
+
 def test_an_open_question_gets_a_hint_not_the_answer(student, subject, talk):
     lesson = student.get(f"/subjects/{subject['id']}/lessons").json()[0]
     study = Study(student, student.post(f"/lessons/{lesson['id']}/sessions", {}).json())

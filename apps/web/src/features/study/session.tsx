@@ -82,7 +82,7 @@ function Rephrase({ sessionId }: { sessionId: string }) {
     shown: ask.data ? (
       <section aria-live="polite" className="appear grid gap-2 rounded-tile border border-line-strong bg-surface px-5 py-4">
         <Prose text={ask.data.text} />
-        <p className="text-small text-muted">{t(ask.data.method === 'model' ? 'study.byModel' : 'study.byRules')}</p>
+        <p className="text-small text-muted">{t(ask.data.method !== 'model' ? 'study.byRules' : ask.variables === 'example' || ask.variables === 'analogy' ? 'study.byModelOwn' : 'study.byModel')}</p>
       </section>
     ) : null,
     button: (

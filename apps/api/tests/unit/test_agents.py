@@ -44,6 +44,9 @@ class Script:
     def second_opinion(self, request, record=None):
         return self.complete(request), self.complete(request)
 
+    def can_compare(self, needs):
+        return True
+
 
 def ctx(*replies):
     return Context(gateway=Script(*replies) if replies else None)
@@ -96,12 +99,78 @@ def test_a_model_explanation_with_an_invented_number_is_dropped():
     assert outcome.method == "rules" and outcome.checks["rejected"] == ["8192"]
 
 
+# What a small model really wrote on 2026-12-23, and the source it was given.
+SWITCH = (
+    "السويتش جهاز يربط أجهزة الشبكة المحلية ويرسل كل إطار إلى المنفذ المطلوب فقط. لما يوصله إطار، بيقرأ عنوان الوجهة ويبعته للمنفذ "
+    "المطلوب بس. بيشتغل في الطبقة الثانية من نموذج OSI، يعني بيتعامل مع عناوين MAC مش عناوين IP."
+)
+TRUE = (
+    "السويتش هو جهاز يربط أجهزة الشبكة المحلية ويرسل كل إطار إلى المنفذ المطلوب فقط. يقرأ السويتش عنوان الوجهة في الإطار ويبعته للمنفذ "
+    "المناسب."
+)
+ADDED = "يساعد السويتش في تحسين سرعة الشبكة وتجنب التداخل بين الأجهزة."
+
+
+def reworded(reply, style="simple"):
+    given = Explainer.Input(title="السويتش", source=SWITCH, alternative="بالقواعد", style=style)
+    return Explainer().run(ctx({"text": reply}), given)
+
+
+def test_a_sentence_the_source_does_not_hold_is_left_out():
+    outcome = reworded(f"{TRUE} {ADDED}")
+    assert (outcome.method, outcome.output.text) == ("model", TRUE)
+    assert outcome.checks["left out"] == 1
+
+
+def test_a_reply_that_is_mostly_unsupported_is_not_used():
+    outcome = reworded(f"{ADDED} أمل أن يفهم هذا السؤال. السويتش يربط الأجهزة في الشبكة المحلية.")
+    assert (outcome.method, outcome.output.text) == ("rules", "بالقواعد")
+
+
+def test_numbered_steps_are_not_taken_for_invented_numbers():
+    steps = "1. السويتش يستقبل الإطار.\n2. يقرأ عنوان الوجهة في الإطار.\n3. يرسل الإطار إلى المنفذ المطلوب فقط."
+    assert reworded(steps, "steps").output.text == steps
+    assert reworded(steps.replace("المنفذ المطلوب", "7 منافذ"), "steps").checks["rejected"] == ["7"]
+
+
+def test_the_plural_of_a_term_is_the_same_term():
+    assert unsupported_facts("بين VLANs مختلفة", "الشبكة الافتراضية VLAN") == []
+    assert unsupported_facts("عبر HTTPS", "بروتوكول HTTP") == ["HTTPS"]
+
+
+def test_an_example_may_bring_its_own_words_but_no_numbers():
+    example = "زي موظف استقبال في عمارة: بيقرأ اسم الساكن على الجواب ويوصّله لباب واحد."
+    assert reworded(example, "analogy").output.text == example
+    assert reworded(example.replace("لباب واحد", "للدور 12"), "analogy").method == "rules"
+
+
 def mark(context, text):
     return Assessor().run(context, Assessor.Input(question=SHORT, given={"text": text})).output
 
 
 def test_rules_mark_alone_when_no_model_is_set():
     assert mark(ctx(), "يربط العنوان بالمنفذ").score == 0.5
+
+
+def finds(quote, *points):
+    return {"points": [{"id": i, "present": True, "quote": quote} for i in points]}
+
+
+def test_models_give_nothing_to_an_answer_in_which_the_rules_found_nothing():
+    """Two live ones agreed on full marks for wrong answers like this, and quoted all of it as their proof."""
+    wrong = "قائمة بأسماء المستخدمين وكلمات المرور"
+    sure = finds(wrong, "1", "2")
+    both = ctx(sure, sure)
+    assert (mark(both, wrong).score, both.gateway.asked) == (0, [])
+
+
+def test_one_model_alone_never_touches_a_mark():
+    text, more = "يربط العنوان بالمنفذ وكمان بينضف نفسه لو محدش كلمه", finds("بينضف نفسه لو محدش كلمه", "2")
+    assert mark(ctx(more, None), text).score == 0.5
+    alone = ctx(more)
+    alone.gateway.can_compare = lambda needs: False
+    # The learner is not kept waiting for an opinion that cannot count.
+    assert (mark(alone, text).score, alone.gateway.asked) == (0.5, [])
 
 
 def test_a_model_can_find_a_point_said_in_other_words_if_it_quotes_the_learner():

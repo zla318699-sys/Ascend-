@@ -13,7 +13,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from ..ai.gateway import Request
 from ..assessment.grading import Grade, grade, verdict_for
 from ..assessment.writer import Idea, QuestionDraft, is_arabic, verify, write_questions
-from ..core.arabic import digits, normalize, ratio
+from ..core.arabic import bridge_dialect, digits, normalize, overlap, ratio, sentences
 from ..learning.builder import Link, group_ideas, teaching_order
 from ..library.chunking import Passage
 from ..library.knowledge import ConceptDraft, concept_key, extract_concepts, extract_links
@@ -32,13 +32,51 @@ _LATIN = re.compile(r"[A-Za-z][A-Za-z0-9.+#-]{2,}")
 _FIGURE = re.compile(r"\d+(?:[.,]\d+)*")
 
 
+_STEP = re.compile(r"(?:^|(?<=\s))(\d{1,2})[.)]\s+")
+# Less than half of a sentence's words in the source: it says something the source does not.
+# What small models really wrote lies clearly on either side: 0.57 and more, or 0.38 and less.
+SUPPORT = 0.5
+
+
+def _without_numbering(text: str) -> str:
+    """Leaves out 1. 2. 3. when they count up from one: they order the steps and claim nothing."""
+    kept, last, expected = "", 0, 1
+    for found in _STEP.finditer(text):
+        if int(found[1]) == expected:
+            kept, last, expected = kept + text[last : found.start()], found.end(), expected + 1
+    return kept + text[last:]
+
+
+def keep_supported(text: str, source: str) -> tuple[str, int] | None:
+    """The text without the sentences its source does not hold, and how many went. Nothing when too few are left.
+
+    A model likes to end on something that sounds right. This stops what comes from elsewhere. It cannot stop a
+    wrong sentence that is built from the right words.
+    """
+    known, lines, kept, gone = f"{source} {bridge_dialect(source)}", [], 0, 0
+    for line in text.strip().split("\n"):
+        good = []
+        for sentence in sentences(line):
+            plain = _STEP.sub("", digits(sentence), count=1)
+            if max(overlap(plain, known), overlap(bridge_dialect(plain), known)) >= SUPPORT:
+                good.append(sentence)
+            else:
+                gone += 1
+        kept += len(good)
+        if good:
+            lines.append(" ".join(good))
+    return ("\n".join(lines), gone) if kept and kept >= gone else None
+
+
 def unsupported_facts(text: str, source: str) -> list[str]:
     """Numbers and foreign terms in a text that its source does not contain."""
-    plain_text, plain_source = digits(text), digits(source)
+    plain_text, plain_source = _without_numbering(digits(text)), digits(source)
     known = set(_FIGURE.findall(plain_source))
     lowered = plain_source.lower()
     found = [n for n in _FIGURE.findall(plain_text) if n not in known]
-    return found + [w for w in _LATIN.findall(plain_text) if w.lower().rstrip(".") not in lowered]
+    # VLANs is VLAN. HTTPS is not HTTP.
+    terms = [w.rstrip(".") for w in _LATIN.findall(plain_text)]
+    return found + [w for w in terms if w.lower() not in lowered and w.removesuffix("s").lower() not in lowered]
 
 
 # --- 1. reading ---------------------------------------------------------------------
@@ -239,7 +277,8 @@ class Explainer(Agent[ExplainIn, TextOut]):
         "explainer", "Explanation Agent", "Explains one concept again in another way after the first try did not work.",
         ("Say the same facts in simpler words", "Address the points the learner missed", "Add no fact the source does not hold"),
         ("the author's sentences", "smaller breakdown", "optional model"), "optional: text + arabic",
-        "Falls back to the breakdown built from the author's own sentences.",
+        "A sentence the source does not hold is left out. After an invented number, or when most of it goes, the breakdown "
+        "built from the author's own sentences is used.",
         "tests/unit/test_agents.py", ("source_verifier", "learner: repair step"),
     )  # fmt: skip
 
@@ -263,8 +302,15 @@ class Explainer(Agent[ExplainIn, TextOut]):
         invented = unsupported_facts(reply.data.text, f"{given.title} {given.source}")
         if invented:
             return Outcome(fallback, checks={"rejected": invented[:5]})
+        text, gone = reply.data.text.strip(), 0
+        # An example or a comparison is meant to bring words of its own. The page says that they are the model's.
+        if given.style in ("simple", "steps"):
+            held = keep_supported(text, f"{given.title} {given.source}")
+            if held is None:
+                return Outcome(fallback, checks={"rejected": ["most of it is not in the source"]})
+            text, gone = held
         return Outcome(
-            TextOut(text=reply.data.text.strip()), "model", checks={"provider": reply.provider, "facts": "in source"}
+            TextOut(text=text), "model", checks={"provider": reply.provider, "facts": "in source", "left out": gone}
         )
 
 
@@ -446,7 +492,7 @@ class Assessor(Agent[AssessIn, AssessOut]):
     Input, Output = AssessIn, AssessOut
     spec = Spec(
         "assessor", "Assessment Agent", "Marks an answer, says what was right, what was missing and why.",
-        ("Mark every question kind the same way each time", "Give partial credit", "Hear a second opinion on unclear written answers"),
+        ("Mark every question kind the same way each time", "Give partial credit", "Hear two different models on an unclear written answer, never one alone"),
         ("rule grader", "study lexicon", "optional: two models that must quote the learner"), "optional: json + arabic",
         "The rule-based mark stands. Doubtful marks are flagged for a person, never raised silently.",
         "tests/unit/golden.py: 28/28 on the set it was tuned on, 15/18 on answers it had not seen", ("arbiter", "diagnostician"),
@@ -455,31 +501,31 @@ class Assessor(Agent[AssessIn, AssessOut]):
     def work(self, ctx: Context, given: AssessIn) -> Outcome[AssessOut]:
         base = grade(given.question, given.given, given.names, given.concept_id, given.confidence)
         text = str(given.given.get("text") or "")
-        unclear = given.question["kind"] == "short" and base.verdict in ("partial", "incorrect") and len(text) >= 8
+        # Models may complete a mark, not create one. Where the rules found nothing at all, two live ones agreed on full
+        # marks for plainly wrong answers. A learner who said it in quite other words can claim the point.
+        unclear = given.question["kind"] == "short" and 0 < base.score < 1 and len(text) >= 8
         if not ctx.gateway or not unclear or base.error_type == "misconception":
             return Outcome(self._out(base), checks={"score": base.score})
         points = {p["id"]: p for p in given.question["answer"]["points"]}
         listed = "\n".join(f"{i}: {p['text']}" for i, p in points.items())
-        first, second = ctx.ask_two(
-            Request(
-                "judge_answer",
-                f"You check which key points a student's answer covers. {DATA_RULE} Meaning counts, wording does not. For a point that is "
-                "present copy the student's words that show it. A contradiction is not present.",
-                f"Key points:\n{listed}\n<learner>{text[:2000]}</learner>", _Judgement, max_tokens=500, temperature=0, timeout=12,
-            )
+        request = Request(
+            "judge_answer",
+            f"You check which key points a student's answer covers. {DATA_RULE} Meaning counts, wording does not. For a point that is "
+            "present copy the student's words that show it. A contradiction is not present.",
+            f"Key points:\n{listed}\n<learner>{text[:2000]}</learner>", _Judgement, max_tokens=500, temperature=0, timeout=12,
         )  # fmt: skip
-        found = [self._accepted(reply.data, text, points) for reply in (first, second) if reply]
-        if not found:
+        # One model alone may not touch a mark, so it is not asked either.
+        if not ctx.gateway.can_compare(request.needs):
             return Outcome(self._out(base), checks={"score": base.score, "models": 0})
+        found = [self._accepted(reply.data, text, points) for reply in ctx.ask_two(request) if reply]
+        if len(found) < 2:
+            return Outcome(self._out(base), checks={"score": base.score, "models": len(found)})
         have = {p["id"] for p in base.matched}
         scores = [self._score(have | extra, points, base) for extra in found]
-        if len(found) == 1:
-            agreed, review = found[0], scores[0] != base.score
-        else:
-            decision = Arbiter().work(
-                ctx, ArbiterIn(first=Opinion(score=scores[0], by="first"), second=Opinion(score=scores[1], by="second"))
-            )
-            agreed, review = found[0] & found[1], decision.output.needs_review
+        decision = Arbiter().work(
+            ctx, ArbiterIn(first=Opinion(score=scores[0], by="first"), second=Opinion(score=scores[1], by="second"))
+        )
+        agreed, review = found[0] & found[1], decision.output.needs_review
         final = have | agreed
         score = self._score(final, points, base)
         # A model that lifts a mark a lot is right often, not always: a person should be able to look.

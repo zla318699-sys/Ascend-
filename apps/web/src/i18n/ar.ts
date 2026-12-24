@@ -58,7 +58,7 @@ export const ar = {
     concepts: { one: 'مفهوم واحد', two: 'مفهومين', few: '{count} مفاهيم', many: '{count} مفهوم', other: '{count} مفهوم' },
     inExams: { one: 'جه في الامتحانات مرة', two: 'جه في الامتحانات مرتين', few: 'جه في الامتحانات {count} مرات', many: 'جه في الامتحانات {count} مرة', other: 'جه في الامتحانات {count} مرة' },
     ready: 'فهمت، اسألني', rephrase: 'اشرحها بطريقة تانية', rephraseTitle: 'تحب الشرح إزاي؟', styleSimple: 'أبسط', styleExample: 'بمثال', styleAnalogy: 'بتشبيه', styleSteps: 'على خطوات',
-    byModel: 'صاغها نموذج لغوي من نص المصدر، واتراجعت عليه.', byRules: 'من كلام المصدر نفسه، مقسّم لأجزاء أصغر.',
+    byModel: 'صاغها نموذج لغوي من نص المصدر. الجمل اللي مالهاش أصل فيه اتشالت.', byModelOwn: 'ده من عند نموذج لغوي للتوضيح، مش من ملفك. اتراجعت أرقامه ومصطلحاته بس.', byRules: 'من كلام المصدر نفسه، مقسّم لأجزاء أصغر.',
     example: 'مثال', mnemonic: 'جملة تفتكر بيها', fromPage: 'من صفحة {page}، {title}', fromAscend: 'شرح تمهيدي كتبه فريق ASCEND، مش من ملفاتك.', fromTeacher: 'من شرح المدرّس', openPage: 'افتح الصفحة',
     recallHint: 'الشرح مستخبي لحد ما تجاوب، لأن المحاولة هي اللي بتثبّت المعلومة.', submit: 'سجّل إجابتك', dontKnow: 'مش فاكر', reread: 'رجّعني للشرح',
     yourAnswer: 'إجابتك', answerPlaceholder: 'اكتب اللي فاكره بكلامك', numberAnswer: 'الرقم', chooseOne: 'اختار إجابة', chooseMany: 'اختار كل الإجابات الصح', yes: 'أيوه', no: 'لأ', orderHint: 'رتّبهم بالأسهم', up: 'قدّم {item}', down: 'أخّر {item}',

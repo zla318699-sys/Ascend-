@@ -30,7 +30,7 @@ the author's sentences, smaller breakdown, optional model
 optional: text + arabic
 
 ## Failure handling
-Falls back to the breakdown built from the author's own sentences.
+A sentence the source does not hold is left out. After an invented number, or when most of it goes, the breakdown built from the author's own sentences is used.
 
 ## Evaluation criteria
 tests/unit/test_agents.py

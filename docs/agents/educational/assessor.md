@@ -7,7 +7,7 @@ Marks an answer, says what was right, what was missing and why.
 ## Responsibilities
 - Mark every question kind the same way each time
 - Give partial credit
-- Hear a second opinion on unclear written answers
+- Hear two different models on an unclear written answer, never one alone
 
 ## Inputs
 | Field | Type | Required |

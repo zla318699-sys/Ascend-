@@ -176,6 +176,14 @@ def test_a_second_opinion_comes_from_another_model(one, two):
     assert first.data != second.data and {first.provider, second.provider} == {"one", "two"}
 
 
+def test_two_different_models_are_needed_to_compare(one):
+    needs = frozenset({"text", "json"})
+    small, large = Model("small", needs, 9), Model("large", needs, 9)
+    assert not Gateway([provider("one", one.url, models=(small,))]).can_compare(needs)
+    assert Gateway([provider("one", one.url, models=(small, large))]).can_compare(needs)
+    assert not Gateway([provider("one", one.url, models=(small, large))]).can_compare(needs | {"vision"})
+
+
 def test_the_registry_lists_only_checked_facts():
     for item in REGISTRY:
         assert item.checked_on and item.terms_url.startswith("https://")
@@ -207,6 +215,19 @@ def test_a_model_on_this_computer_is_asked_not_to_think_aloud(one):
     one.reply({"answer": "STP", "page": 3})
     assert Gateway([local], quota=MemoryQuota()).complete(Request("test", "s", "p", Fact)).data.page == 3
     assert one.seen[0]["body"]["reasoning_effort"] == "none"
+
+
+def test_a_model_that_thinks_first_gets_room_for_it_and_another_name_does_not_inherit_its_settings(one):
+    thinker = Model("thinker", frozenset({"text", "json"}), 9, extra={"reasoning_effort": "low"}, room=400)
+    named = provider("one", one.url, models=(thinker,))
+    one.reply(GOOD)
+    one.reply(GOOD)
+    Gateway([named]).complete(ask(max_tokens=120))
+    # A service refuses a request with a setting its model does not know.
+    Gateway(with_models([named], {"one": ["plain"]})).complete(ask(max_tokens=120))
+    first, second = one.seen[0]["body"], one.seen[1]["body"]
+    assert (first["max_tokens"], first["reasoning_effort"]) == (520, "low")
+    assert second["model"] == "plain" and "reasoning_effort" not in second
 
 
 def test_services_that_train_on_data_are_refused_by_default(monkeypatch):

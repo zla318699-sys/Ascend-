@@ -16,7 +16,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from ..agents.base import DATA_RULE, Context
-from ..agents.roster import SourceVerifier, VerifyIn
+from ..agents.roster import SourceVerifier, VerifyIn, keep_supported
 from ..ai.gateway import Request
 from ..assessment.models import ExamAttempt, Question
 from ..assessment.writer import is_arabic
@@ -200,6 +200,10 @@ def _phrase(ctx: Context, question: str, found: list[Excerpt]) -> tuple[str, str
     passages = [Passage(str(i), i, 1, 1, "", e.text) for i, e in enumerate(used)]
     asked = Passage("question", 99, 1, 1, "", question)
     check = SourceVerifier().run(ctx, VerifyIn(passages=[*passages, asked], text=result.data.answer))
-    if check.output.problems:
+    held = keep_supported(result.data.answer, " ".join([question, *(e.text for e in used)]))
+    if check.output.problems or held is None:
         return None
-    return result.data.answer.strip(), "model", [e.source for e in used]
+    # A page is named only when it holds a sentence of the answer. A model often says that it used everything.
+    lines = sentences(held[0])
+    holding = [e for e in used if any(keep_supported(line, e.text) for line in lines)]
+    return held[0], "model", [e.source for e in holding or used]

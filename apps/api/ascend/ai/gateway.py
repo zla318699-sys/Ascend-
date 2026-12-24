@@ -207,6 +207,10 @@ class Gateway:
                     break
         return None
 
+    def can_compare(self, needs: frozenset[str]) -> bool:
+        """Whether two different models could answer, so that neither decides alone."""
+        return len({(p.name, m.id) for p in self.providers for m in p.models if needs <= m.abilities}) > 1
+
     def second_opinion(self, request: Request, record: Recorder | None = None) -> tuple[Result | None, Result | None]:
         """The same question to two different models. They never see each other's reply."""
         first = self.complete(request, record)
@@ -269,8 +273,9 @@ class Gateway:
         self, provider: Provider, model: Model, messages: list[dict[str, str]], request: Request
     ) -> dict[str, Any] | str:
         body = {
-            "model": model.id, "messages": messages, "temperature": request.temperature, "max_tokens": request.max_tokens,
-            "response_format": {"type": "json_object"}, **provider.extra,
+            "model": model.id, "messages": messages, "temperature": request.temperature,
+            "max_tokens": request.max_tokens + model.room, "response_format": {"type": "json_object"},
+            **provider.extra, **model.extra,
         }  # fmt: skip
         try:
             reply = self.http.post(
