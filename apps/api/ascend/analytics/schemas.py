@@ -126,11 +126,36 @@ class Overview(BaseModel):
     new: int
 
 
+class SubjectGrowth(BaseModel):
+    """One subject at a glance. `mastery` is over all of its concepts, so what was never asked counts as nothing yet."""
+
+    id: uuid.UUID
+    title: str
+    origin: Literal["user", "starter"]
+    concepts: int
+    seen: int
+    mastered: int
+    fading: int
+    mastery: float
+
+
+class Steps(BaseModel):
+    """The first path. Each step is ticked by having done it, not by having looked at it."""
+
+    subject: bool
+    lesson: bool
+    review: bool
+
+
 class HomeOut(BaseModel):
     today: date
     blocks: list[BlockOut]
     continue_lesson: ContinueOut | None
     due: int
+    # When nothing is due now: the moment of the next review, if one is waiting.
+    next_review_at: datetime | None
+    subjects: list[SubjectGrowth]
+    steps: Steps
     week: WeekOut
     next_exam: MilestoneOut | None
     plant: PlantOut | None

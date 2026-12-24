@@ -107,6 +107,19 @@ def test_a_change_from_another_site_is_refused(student):
     assert response.json()["code"] == "origin"
 
 
+def test_style_and_room_are_chosen_apart_and_kept(browser, student):
+    fresh = student.me["user"]["preferences"]
+    assert (fresh["style"], fresh["power"], fresh["daylight"], fresh["quiet"], fresh["visual_first"]) == (
+        "botanical", "auto", "follow", False, False
+    )  # fmt: skip
+    chosen = {"style": "clay", "power": "light", "daylight": "steady", "quiet": True, "visual_first": True}
+    assert student.patch("/me/preferences", chosen).status_code == 200
+    kept = browser().login(student.email).me["user"]["preferences"]
+    assert {k: kept[k] for k in chosen} == chosen and kept["theme"] == fresh["theme"]
+    for wrong in ({"style": "neon"}, {"power": "turbo"}, {"daylight": "noon"}, {"quiet": "very"}):
+        assert student.patch("/me/preferences", wrong).status_code == 422
+
+
 def test_preferences_persist_and_reject_unknown_values(browser, student):
     assert student.patch("/me/preferences", {"theme": "coffee-brown", "mode": "dark"}).status_code == 200
     again = browser().login(student.email)

@@ -3331,6 +3331,18 @@
        }
       ]
      },
+     "next_review_at": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Next Review At"
+     },
      "overview": {
       "$ref": "#/components/schemas/Overview"
      },
@@ -3351,6 +3363,16 @@
       "title": "Recommendations",
       "type": "array"
      },
+     "steps": {
+      "$ref": "#/components/schemas/Steps"
+     },
+     "subjects": {
+      "items": {
+       "$ref": "#/components/schemas/SubjectGrowth"
+      },
+      "title": "Subjects",
+      "type": "array"
+     },
      "today": {
       "format": "date",
       "title": "Today",
@@ -3369,6 +3391,9 @@
      "blocks",
      "continue_lesson",
      "due",
+     "next_review_at",
+     "subjects",
+     "steps",
      "week",
      "next_exam",
      "plant",
@@ -5136,6 +5161,15 @@
       "title": "Block Minutes",
       "type": "integer"
      },
+     "daylight": {
+      "default": "follow",
+      "enum": [
+       "follow",
+       "steady"
+      ],
+      "title": "Daylight",
+      "type": "string"
+     },
      "digits": {
       "default": "arab",
       "enum": [
@@ -5198,6 +5232,21 @@
       "title": "Personalise",
       "type": "boolean"
      },
+     "power": {
+      "default": "auto",
+      "enum": [
+       "auto",
+       "light",
+       "full"
+      ],
+      "title": "Power",
+      "type": "string"
+     },
+     "quiet": {
+      "default": false,
+      "title": "Quiet",
+      "type": "boolean"
+     },
      "reminders": {
       "$ref": "#/components/schemas/Reminders"
      },
@@ -5208,6 +5257,22 @@
        "flat"
       ],
       "title": "Scene",
+      "type": "string"
+     },
+     "style": {
+      "default": "botanical",
+      "enum": [
+       "botanical",
+       "glass",
+       "spatial",
+       "liquid",
+       "bento",
+       "clay",
+       "maximal",
+       "brutal",
+       "realism"
+      ],
+      "title": "Style",
       "type": "string"
      },
      "target_mastery": {
@@ -5234,6 +5299,11 @@
       "default": "Africa/Cairo",
       "title": "Timezone",
       "type": "string"
+     },
+     "visual_first": {
+      "default": false,
+      "title": "Visual First",
+      "type": "boolean"
      },
      "weekly_goal_minutes": {
       "default": 360,
@@ -6618,6 +6688,30 @@
     "title": "StatusIn",
     "type": "object"
    },
+   "Steps": {
+    "description": "The first path. Each step is ticked by having done it, not by having looked at it.",
+    "properties": {
+     "lesson": {
+      "title": "Lesson",
+      "type": "boolean"
+     },
+     "review": {
+      "title": "Review",
+      "type": "boolean"
+     },
+     "subject": {
+      "title": "Subject",
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "subject",
+     "lesson",
+     "review"
+    ],
+    "title": "Steps",
+    "type": "object"
+   },
    "StudentOut": {
     "properties": {
      "id": {
@@ -6763,6 +6857,60 @@
      "title"
     ],
     "title": "SubjectBrief",
+    "type": "object"
+   },
+   "SubjectGrowth": {
+    "description": "One subject at a glance. `mastery` is over all of its concepts, so what was never asked counts as nothing yet.",
+    "properties": {
+     "concepts": {
+      "title": "Concepts",
+      "type": "integer"
+     },
+     "fading": {
+      "title": "Fading",
+      "type": "integer"
+     },
+     "id": {
+      "format": "uuid",
+      "title": "Id",
+      "type": "string"
+     },
+     "mastered": {
+      "title": "Mastered",
+      "type": "integer"
+     },
+     "mastery": {
+      "title": "Mastery",
+      "type": "number"
+     },
+     "origin": {
+      "enum": [
+       "user",
+       "starter"
+      ],
+      "title": "Origin",
+      "type": "string"
+     },
+     "seen": {
+      "title": "Seen",
+      "type": "integer"
+     },
+     "title": {
+      "title": "Title",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "title",
+     "origin",
+     "concepts",
+     "seen",
+     "mastered",
+     "fading",
+     "mastery"
+    ],
+    "title": "SubjectGrowth",
     "type": "object"
    },
    "SubjectIn": {

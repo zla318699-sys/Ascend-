@@ -24,7 +24,7 @@ from ..identity.schemas import Preferences
 from ..learning.models import Lesson, StudySession
 from ..learning.service import describe_lessons
 from ..library.models import Concept, ConceptLink, Subject
-from ..memory.models import Card
+from ..memory.models import Card, ReviewLog
 from ..memory.scheduler import fade, recall
 from ..memory.schemas import Retention
 from ..memory.service import retention
@@ -360,45 +360,63 @@ def dismiss(db: Session, me: Actor, key: str) -> None:
 # --- home ---------------------------------------------------------------------------
 
 
-def _latest_subject(db: Session, me: Actor) -> Subject | None:
-    """The subject studied last, or the first one with something to study."""
-    recent = db.scalar(
-        select(LearningEvent.subject_id)
-        .join(Subject, Subject.id == LearningEvent.subject_id)
-        .where(LearningEvent.user_id == me.user_id, Subject.archived_at.is_(None))
-        .order_by(LearningEvent.occurred_at.desc())
-        .limit(1)
+FADING = 0.25  # a chance of having forgotten that is worth a word
+
+
+def _subjects(db: Session, me: Actor) -> list[Subject]:
+    """The subjects in use, the one studied last first and the untouched ones in the order they were added."""
+    touched = (
+        select(LearningEvent.subject_id, func.max(LearningEvent.occurred_at).label("at"))
+        .where(LearningEvent.user_id == me.user_id)
+        .group_by(LearningEvent.subject_id)
+        .subquery()
     )
-    if recent:
-        return db.get(Subject, recent)
-    return db.scalar(
-        select(Subject)
-        .where(Subject.archived_at.is_(None), Subject.id.in_(select(Concept.subject_id)))
-        .order_by(Subject.created_at)
-        .limit(1)
+    return list(
+        db.scalars(
+            select(Subject)
+            .outerjoin(touched, touched.c.subject_id == Subject.id)
+            .where(Subject.archived_at.is_(None))
+            .order_by(touched.c.at.desc().nulls_last(), Subject.created_at)
+        )
     )
+
+
+def _growth(subject: Subject, grown: list[s.LeafOut]) -> s.SubjectGrowth:
+    return s.SubjectGrowth(
+        id=subject.id, title=subject.title, origin=subject.origin, concepts=len(grown),
+        seen=sum(x.answers > 0 for x in grown), mastered=sum(x.level == "mastered" for x in grown),
+        fading=sum(x.risk > FADING for x in grown),
+        mastery=round(sum(x.mastery for x in grown) / len(grown), 3) if grown else 0,
+    )  # fmt: skip
 
 
 def home(db: Session, me: Actor) -> s.HomeOut:
     plan = planner.view(db, me, None, 1)
-    subject = _latest_subject(db, me)
+    subjects = _subjects(db, me)
+    found = states_of(db, me.user_id, [x.id for x in subjects])
+    grown = {i: leaves(x, me.preferences.target_mastery) for i, x in found.items()}
+    # The subject studied last, or the first one with something to study.
+    subject = next((x for x in subjects if grown[x.id]), None)
     plant = None
     if subject:
-        plant = s.PlantOut(
-            subject=s.SubjectBrief(id=subject.id, title=subject.title),
-            leaves=leaves(states(db, me.user_id, subject.id), me.preferences.target_mastery),
-        )
+        plant = s.PlantOut(subject=s.SubjectBrief(id=subject.id, title=subject.title), leaves=grown[subject.id])
     counts = Counter(x.level for x in plant.leaves) if plant else Counter()
     recommendations = recommend(db, me, 4)
     opened = next((r for r in recommendations if r.kind == "continue_lesson"), None)
     unread = db.scalar(select(func.count()).where(Notification.user_id == me.user_id, Notification.read_at.is_(None)))
-    due = db.scalar(
-        select(func.count()).where(Card.user_id == me.user_id, Card.suspended.is_(False), Card.due_at <= utcnow())
-    )
+    now = utcnow()
+    due, coming = db.execute(
+        select(func.count().filter(Card.due_at <= now), func.min(Card.due_at)).where(
+            Card.user_id == me.user_id, Card.suspended.is_(False)
+        )
+    ).one()
+    reviewed = db.scalar(select(select(ReviewLog.id).where(ReviewLog.user_id == me.user_id).exists()))
     return s.HomeOut(
         today=plan.today, blocks=plan.days[0].blocks,
-        continue_lesson=_continue(db, me, opened) if opened else None, due=due or 0, week=plan.week,
-        next_exam=plan.milestones[0] if plan.milestones else None, plant=plant,
+        continue_lesson=_continue(db, me, opened) if opened else None, due=due, next_review_at=None if due else coming,
+        subjects=[_growth(x, grown[x.id]) for x in subjects],
+        steps=s.Steps(subject=bool(subjects), lesson=any(x.answers for row in grown.values() for x in row), review=bool(reviewed)),
+        week=plan.week, next_exam=plan.milestones[0] if plan.milestones else None, plant=plant,
         overview=s.Overview(mastered=counts["mastered"], growing=counts["growing"], weak=counts["weak"], new=counts["new"]),
         recommendations=[r for r in recommendations if r.kind != "continue_lesson"][:3], unread=unread or 0,
     )  # fmt: skip
