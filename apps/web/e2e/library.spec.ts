@@ -14,7 +14,7 @@ test('a PDF becomes searchable, cites its page and opens there', async ({ browse
 
   await page.getByRole('button', { name: 'ارفع ملف' }).click();
   await page.locator('input[type=file]').setInputFiles(fixture('guide.pdf'));
-  await expect(page.getByText('جاهز', { exact: true })).toBeVisible({ timeout: 25_000 });
+  await expect(page.getByText(/^جاهز/)).toBeVisible({ timeout: 25_000 });
   // Its first page lies beside the name, drawn by the server when the file was read.
   await expect.poll(() => page.locator('main img[src$="/cover"]').evaluate((i: HTMLImageElement) => i.naturalHeight)).toBeGreaterThan(200);
 
@@ -22,7 +22,7 @@ test('a PDF becomes searchable, cites its page and opens there', async ({ browse
   await page.getByRole('button', { name: 'ارفع ملف' }).click();
   await page.locator('input[type=file]').setInputFiles(fixture('guide.pdf'));
   await expect(page.getByRole('dialog')).toBeHidden();
-  await expect(page.getByText('جاهز', { exact: true })).toHaveCount(1);
+  await expect(page.getByText(/^جاهز/)).toHaveCount(1);
 
   await page.getByRole('searchbox', { name: 'دوّر جوه ملفاتك' }).fill('جدول MAC');
   const hit = page.getByRole('link', { name: /صفحة/ }).first();
@@ -48,7 +48,7 @@ test('an Arabic page is drawn as another program draws it', async ({ browser, ba
   await page.goto(`/library/${subject.id}`);
   await page.getByRole('button', { name: 'ارفع ملف' }).first().click();
   await page.locator('input[type=file]').setInputFiles(fixture('guide.pdf'));
-  await expect(page.getByText('جاهز', { exact: true })).toBeVisible({ timeout: 25_000 });
+  await expect(page.getByText(/^جاهز/)).toBeVisible({ timeout: 25_000 });
   const [doc] = await learner.get<{ id: string }[]>(`/subjects/${subject.id}/documents`);
   const wanted = await inkOf('guide.pdf', 1);
   await page.goto(`/read/${doc!.id}?page=1`);
@@ -71,7 +71,7 @@ test('a large file arrives in parts, though the network cuts once', async ({ bro
   await page.getByRole('button', { name: 'ارفع ملف' }).first().click();
   await page.locator('input[type=file]').setInputFiles({ name: 'كتاب.pdf', mimeType: 'application/pdf', buffer: large });
   await expect(page.getByRole('meter', { name: /^وصل/ }).or(page.getByRole('progressbar', { name: /^وصل/ }))).toBeVisible();
-  await expect(page.getByText('جاهز', { exact: true })).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByText(/^جاهز/)).toBeVisible({ timeout: 30_000 });
   expect(parts).toEqual(['0', '1', '1']);
   const [doc] = await learner.get<{ title: string; size: number; page_count: number }[]>(`/subjects/${subject.id}/documents`);
   expect(doc).toMatchObject({ title: 'كتاب', size: large.length, page_count: 3 });

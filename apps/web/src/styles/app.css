@@ -333,12 +333,15 @@
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: var(--motion-base); }
 .names-subject { view-transition-name: subject; display: inline-block; }
 
+/* A device that asks for less motion: nothing moves, turns or grows. A colour that changes and a thing that fades still do
+   so in their own short time, because that is how someone sees what a press has done. */
 @media (prefers-reduced-motion: reduce) {
   *, ::before, ::after {
     animation-duration: 0.01ms !important; animation-delay: 0ms !important; animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important; scroll-behavior: auto !important;
+    transition-property: opacity, color, background-color, border-color, outline-color, fill, stroke !important; transition-delay: 0ms !important; scroll-behavior: auto !important;
   }
 }
+/* Someone who chose no movement at all in the settings has the end of everything at once. */
 [data-motion='none'] *, [data-motion='none'] ::before, [data-motion='none'] ::after {
   animation-duration: 0.01ms !important; animation-delay: 0ms !important; animation-iteration-count: 1 !important;
   transition-duration: 0.01ms !important; scroll-behavior: auto !important;

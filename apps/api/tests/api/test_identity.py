@@ -145,6 +145,14 @@ def test_a_device_can_be_signed_out_from_another(browser, student):
     assert phone.get("/auth/me").status_code == 401
 
 
+def test_every_other_device_can_be_signed_out_at_once(browser, student):
+    phone, lab, stranger = browser().login(student.email), browser().login(student.email), browser().register()
+    assert student.delete("/auth/sessions").status_code == 204
+    assert [phone.get("/auth/me").status_code, lab.get("/auth/me").status_code] == [401, 401]
+    assert [s["current"] for s in student.get("/auth/sessions").json()] == [True]
+    assert stranger.get("/auth/me").status_code == 200, "somebody else was signed out"
+
+
 def test_a_recovery_code_resets_the_password_once(browser, student):
     codes = student.post("/auth/recovery-codes", {"password": PASSWORD}).json()["codes"]
     assert len(set(codes)) == 8

@@ -45,7 +45,7 @@ test('a page whose code is gone opens at the next try, with the new version', as
   await page.goto(`/library/${subject.id}`);
   await page.getByRole('button', { name: 'ارفع ملف' }).first().click();
   await page.locator('input[type=file]').setInputFiles(fixture('guide.pdf'));
-  await expect(page.getByText('جاهز', { exact: true })).toBeVisible({ timeout: 25_000 });
+  await expect(page.getByText(/^جاهز/)).toBeVisible({ timeout: 25_000 });
   await serviceWorkerReady(page);
   door.publish(/^\/assets\/pdf-page-.*\.js$/);
   await page.locator('main a[href^="/read/"]:not([aria-hidden])').first().click();

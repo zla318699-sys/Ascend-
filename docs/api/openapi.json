@@ -8812,6 +8812,29 @@
    }
   },
   "/api/v1/auth/sessions": {
+   "delete": {
+    "description": "Every device but the one that asks.",
+    "operationId": "sign_out_other_devices",
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Client Error"
+     }
+    },
+    "summary": "Sign Out Other Devices",
+    "tags": [
+     "identity"
+    ]
+   },
    "get": {
     "operationId": "list_devices",
     "responses": {

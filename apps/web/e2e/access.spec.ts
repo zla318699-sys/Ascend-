@@ -34,6 +34,27 @@ async function problems(page: Page, path: string, rooms = ROOMS) {
   }
   const extra = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   if (extra > 0) found.push(`scrolls sideways by ${extra}px`);
+  if (test.info().project.name === 'phone') found.push(...(await squeezed(page)));
+  return found;
+}
+
+/** WCAG 1.4.10 and 1.4.4: a window of 320 px, and letters twice as large. No page is wider than its window, and no name is cut. */
+async function squeezed(page: Page) {
+  const found: string[] = [];
+  const size = page.viewportSize()!;
+  for (const [what, width, letters] of [['at 320 px', 320, '100%'], ['with letters twice as large', size.width, '200%']] as const) {
+    await page.setViewportSize({ width, height: size.height });
+    found.push(...(await page.evaluate(async ([w, l]) => {
+      const root = document.documentElement;
+      root.style.fontSize = l;
+      await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+      const over = root.scrollWidth - root.clientWidth;
+      const cut = [...document.querySelectorAll('main :is(button, a, h1, h2, h3, label, time, strong)')].filter((e) => e.clientWidth > 0 && e.scrollWidth > e.clientWidth + 2 && getComputedStyle(e).overflowX !== 'visible' && !e.closest('.sr-only')).map((e) => e.textContent.trim().slice(0, 30));
+      root.style.fontSize = '';
+      return [...(over > 1 ? [`${w}: scrolls sideways by ${over}px`] : []), ...cut.map((t) => `${w}: "${t}" is cut`)];
+    }, [what, letters] as const)));
+  }
+  await page.setViewportSize(size);
   return found;
 }
 

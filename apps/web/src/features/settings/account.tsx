@@ -18,9 +18,9 @@ import { deviceOf } from './device';
 import { Group } from './group';
 
 const own = words({
-  on: '{browser} على {system}', unknown: 'جهاز مش معروف', rest: 'وريني الباقي ({count})', system: { iphone: 'آيفون', ipad: 'آيباد', android: 'أندرويد', chromebook: 'كروم بوك', windows: 'ويندوز', mac: 'ماك', linux: 'لينكس' },
+  on: '{browser} على {system}', unknown: 'جهاز مش معروف', rest: 'وريني الباقي ({count})', others: 'اخرج من كل الأجهزة التانية', othersHint: 'كل جهاز غير اللي معاك هيحتاج كلمة السر تاني.', othersDone: 'خرجت من كل الأجهزة التانية.', system: { iphone: 'آيفون', ipad: 'آيباد', android: 'أندرويد', chromebook: 'كروم بوك', windows: 'ويندوز', mac: 'ماك', linux: 'لينكس' },
 }, {
-  on: '{browser} on {system}', unknown: 'Unknown device', rest: 'Show the rest ({count})', system: { iphone: 'iPhone', ipad: 'iPad', android: 'Android', chromebook: 'Chromebook', windows: 'Windows', mac: 'Mac', linux: 'Linux' },
+  on: '{browser} on {system}', unknown: 'Unknown device', rest: 'Show the rest ({count})', others: 'Sign out every other device', othersHint: 'Every device but this one will ask for the password again.', othersDone: 'Every other device is signed out.', system: { iphone: 'iPhone', ipad: 'iPad', android: 'Android', chromebook: 'Chromebook', windows: 'Windows', mac: 'Mac', linux: 'Linux' },
 });
 /** How many devices are shown before somebody asks for all of them. */
 const FIRST = 5;
@@ -90,6 +90,9 @@ function Devices() {
   const signOut = useSignOut();
   const devices = useQuery({ queryKey: ['devices'], queryFn: () => api.get<Schemas['DeviceOut'][]>('/auth/sessions') });
   const revoke = useMutation({ mutationFn: (id: string) => api.delete<void>(`/auth/sessions/${id}`), onSuccess: () => client.invalidateQueries({ queryKey: ['devices'] }) });
+  const toast = useToast();
+  const [sure, setSure] = useState(false);
+  const others = useMutation({ mutationFn: () => api.delete<void>('/auth/sessions'), onSuccess: () => { setSure(false); setAll(false); toast(say('othersDone')); void client.invalidateQueries({ queryKey: ['devices'] }); } });
   const me = useAccount();
   const [asking, setAsking] = useState(false);
   const [unsent, setUnsent] = useState(0);
@@ -116,7 +119,11 @@ function Devices() {
         {!all && list.length > FIRST ? <Button look="plain" className="-ms-3 w-fit" onClick={() => setAll(true)}>{say('rest', { count: number(list.length - FIRST) })}</Button> : null}
         </>
       )}
-      <Button look="quiet" className="w-fit" busy={signOut.isPending || asking} onClick={() => void leave()}>{t('auth.signOut')}</Button>
+      <div className="flex flex-wrap gap-2">
+        <Button look="quiet" busy={signOut.isPending || asking} onClick={() => void leave()}>{t('auth.signOut')}</Button>
+        {list.length > 1 ? <Button look="plain" onClick={() => setSure(true)}>{say('others')}</Button> : null}
+      </div>
+      <Confirm open={sure} onClose={() => setSure(false)} onConfirm={() => others.mutate()} busy={others.isPending} title={say('others')} body={say('othersHint')} action={say('others')} />
       <Confirm open={unsent > 0} onClose={() => setUnsent(0)} onConfirm={() => signOut.mutate()} busy={signOut.isPending} title={t('settings.unsentTitle')} body={t('settings.unsentHint', { count: unsent })} action={t('settings.unsentGo')} />
     </Group>
   );

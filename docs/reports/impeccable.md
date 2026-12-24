@@ -1,0 +1,73 @@
+# What impeccable found, and what became of it
+
+[impeccable](https://github.com/pbakaus/impeccable) (Apache 2.0, skill 4.13.20, engine 0.1.55) is a skill for reviewing an interface: a detector that reads rendered pages, an audit of what can be measured, and a critique of what can only be judged. The owner asked for it on the whole app. It ran on 2026-12-24, on `083bc07` (version 0.2.0) and again on version 0.3.0, on 41 pages, on a phone (390 px) and a desktop (1280 px), by day and by night, with fictional people. Its telemetry and its update check were off.
+
+## Audit
+
+What can be measured. Each line is scored from 0 to 4.
+
+| # | Dimension | 0.2.0 | 0.3.0 | What decided it |
+|---|---|---|---|---|
+| 1 | Accessibility | 2 | 3 | The names on the floating bar fell to 3.3:1 over a dark tile, on every page. Now 4.5:1 or more over every colour of every room, held by a test. No screen reader user has tried it yet, so it is not a 4 |
+| 2 | Performance | 3 | 3 | First files of 161, 174 and 178 KB of 180, largest paint in the lab under 2.5 s. Nothing is known from real phones in the field |
+| 3 | Theming | 4 | 4 | Every colour, radius, shadow and time comes from ADE; six rooms, nine styles, two modes, all measured |
+| 4 | Responsive | 3 | 4 | At 390 px, at 320 px, and with letters twice as large, no page is wider than its window and nothing is cut. Before, file names broke, a title was cut in its button, and dates were cut |
+| 5 | Implementation integrity | 3 | 4 | A system of its own, used everywhere. What is left of the detector's list is meant, or is a false alarm; both are explained below |
+| | **Total** | **15 / 20, good** | **18 / 20, excellent** | |
+
+## Critique
+
+⚠️ DEGRADED: single-context (sub-agents are started here only when the owner asks for them, so one reader did both parts; the detector's first counts were already seen when the review by eye was finished)
+
+| # | Heuristic | 0.2.0 | 0.3.0 | What decided it |
+|---|---|---|---|---|
+| 1 | Visibility of system status | 3 | 4 | A question on its way, a file being read and a copied code now say so where the eyes are |
+| 2 | Match with the real world | 3 | 3 | Devices have names. The introductions stay Arabic inside an English interface |
+| 3 | User control and freedom | 3 | 3 | Every other device can be signed out at once. What is deleted cannot be brought back; it is asked about first |
+| 4 | Consistency and standards | 3 | 4 | One rule for objects and drawings, one place for what stands in a corner, one way out for everything that comes in |
+| 5 | Error prevention | 3 | 3 | |
+| 6 | Recognition rather than recall | 3 | 3 | A row of a file has two signs without words; their names appear on hover only |
+| 7 | Flexibility and efficiency | 3 | 3 | Search and commands from every page, grades by key |
+| 8 | Aesthetic and minimalist design | 2 | 3 | Labels over titles, parts of words, boxes for single numbers and cards for rows are gone. Today is still long on a phone |
+| 9 | Error recovery | 3 | 3 | |
+| 10 | Help and documentation | 2 | 2 | A first path and good hints, but no help inside the app. The guide is a page of the repository |
+| | **Total** | **28 / 40, good** | **31 / 40, good** | |
+
+**Does it look like it was made for this product?** Yes: the wall in the light of the hour, the object that belongs to the subject, the Egyptian voice and the plant as the only measure of progress could not be moved to another app. What could be, before, were its letters (Roboto inside Vazirmatn), its empty pages, and the parts that were rows of equal cards.
+
+## What was found, and what was done
+
+| | Where | What | Now | Proof |
+|---|---|---|---|---|
+| **P1** | The bar on every page, `ade/styles.mjs` | A pane of 72% paper let a dark tile through: 17 of 144 pairs of ink and ground under 4.5:1, the worst 3.33 | 90% paper, 0 of 144 | `packages/ade/tokens.test.mjs`, "a floating pane" |
+| **P1** | Letters, `ade/source.mjs` | I, l and 1, 0 and O alike, in material made of addresses and commands | Atkinson Hyperlegible for Latin | [Decision 18](../adr/0018-letters-for-reading-and-letters-for-use.md) |
+| **P2** | A subject, `library/subject.tsx` | The lesson's title was cut inside the button: "السويتش، جدول MAC …" | Its own line, in full | `e2e/access.spec.ts`, every page at 320 px and with letters twice as large |
+| **P2** | Files, `library/files.tsx` | A badge that says "ready" on every row broke the names in two | Ready is a word in the line; a badge is for what is not | By eye |
+| **P2** | Account, `settings/account.tsx` | Devices were called "X11، Linux x86_64", and a long list pushed the page to 374% of the window | "Chrome على لينكس", this device first, five at a time, one press for all others | `settings/device.test.ts`, `e2e/drawings.spec.ts`, `tests/api/test_identity.py` |
+| **P2** | Less motion, `styles/app.css` | Everything was stopped, also the fade that shows what a press did | What moves stops. Colours and fades stay | `e2e/moves.spec.ts` |
+| **P2** | Dialogs and messages | They came in with care and vanished | They go back the way they came, and cannot be pressed on the way | `e2e/moves.spec.ts` |
+| **P2** | Empty pages | A sentence in a box | A drawing of what will be there | `e2e/drawings.spec.ts` |
+| **P2** | The ladder of reviews, `settings/study.tsx` | "٢٨ ديس…" | Day and month under each other | The same test |
+| **P2** | Library, notebook of mistakes on a phone | One subject filled a third of the screen; a card for every mistake | Rows; one sheet | By eye |
+| **P3** | Study, a lesson | A label over the title | The title alone; the step of the lesson is a stamp in the corner | By eye |
+| **P3** | The great word on a phone | Half a word behind a bell | Whole, behind the object; not at all on low heads | By eye |
+| **P3** | Institute | Four boxes for four small numbers | A sentence | By eye |
+| **P3** | Focus | An empty bar with one button | The button | By eye |
+| **P3** | Tabs | Cut at the edge, and the open one could be out of sight | They fade where there is more, and the open one is in view | `e2e/moves.spec.ts` |
+| **P3** | Concept map | The name of the library that draws it: 10 px, 2.6:1 | 11 px, 4.5:1. It stays, as its makers ask | Detector |
+| **P3** | The skip link | Grew by 81 px when it took the focus | Waits above the window in its full size | Detector |
+
+## The detector, before and after
+
+DETECTOR_TABLE
+
+**Meant, and kept.** The *leaf shadow* is a picture at an opacity of 0.13: it is the shadow of a branch on the wall. The *halo* at night is the lamp of the room, which follows the hour. *Hard shadows* belong to the style Neo-brutalism, shown in the Style Lab. The *great word* at 1.1:1 is hidden from whoever listens, and says nothing that the title does not. *Springs* that pass their end by less than 1% are ADE's, for things a hand has moved.
+
+**False alarms.** The open tab is reported at 1.0:1 because its mark is a layer of its own under the words; on the pixels it is 8.7:1. A tray inside a sheet (a control with its choices, the canvas of a simulation, a listing of code) is reported as a card in a card.
+
+## Left for another day
+
+- Today is long on a phone: seven sheets under the first. Which of them someone really uses is a question for people, not for a detector.
+- Help inside the app, in the words of the guide.
+- Bringing back what was deleted, for a minute.
+- A test with learners who listen to the page.

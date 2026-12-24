@@ -13,6 +13,9 @@ test('an answer is quoted with its source, and an unknown question gets an hones
   await expect(page.getByText('ده اللي مكتوب عندك:')).toBeVisible();
   await expect(page.getByRole('log').locator('blockquote').first()).toContainText('MAC');
   await expect(page).toHaveURL(/ask\/[0-9a-f-]{36}/);
+  // How it got there, in steps that did happen.
+  await page.getByText('إزاي وصلت لها').click();
+  for (const step of ['دوّرت في كل المواد', /^لقيت .*مقطع/, 'نقلت الكلام زي ما هو مكتوب، من غير ما أزوّد عليه']) await expect(page.getByRole('log').getByRole('listitem').filter({ hasText: step }).first()).toBeVisible();
   await box.fill('مين كسب كاس العالم سنة ١٩٩٠؟');
   await page.getByRole('button', { name: 'اسأل', exact: true }).click();
   await expect(page.getByText('مش لاقي إجابة في ملفاتك', { exact: false })).toBeVisible();

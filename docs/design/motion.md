@@ -27,6 +27,15 @@ ADE's tests keep the interface between 110 and 240 ms, and mark the one spring t
 | A leaf grows from what was to what is | This answer did that | The new size, and the number beside it |
 | The glass of a day fills | How much of the free time is taken | It is full |
 | Branches of a map unfold in the order of learning | This comes before that | They are there |
+| A sheet or a message goes back the way it came, faster than it came in | It was closed, and nothing was lost | It is gone |
+| A field shakes once | Not like this. The words under it say why | The line is thick and red, with the words |
+| The mark of a right answer turns in and is drawn | Yes | The mark is there |
+| One sign becomes another in its place: an eye, a copy that was made | The press did something here | The other sign is there |
+| A light passes along the words of a button; dots search or weave | It is being done | The words, and the dots at rest |
+| A row that was taken away closes | What comes up was under it | The row is gone |
+| A number leaves upwards and the next one follows | One less to go | The new number |
+| A file held over its place lifts the arrow | Let go here | The colour changes |
+| A sphere of glass fills for four seconds and empties for six | Breathe with it | A disc, and the words |
 | A frame runs along a cable, a row enters a result, a value moves over a bus | The step of the simulation | Each state at once, with its sentence |
 | Parts of a computer come apart and go together | Where each one sits | A picture, with the parts named |
 | The camera walks to a place in the palace | One idea in each place | The pin is lit |

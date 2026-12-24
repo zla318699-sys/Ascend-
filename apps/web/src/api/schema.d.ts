@@ -240,7 +240,11 @@ export interface paths {
         get: operations["list_devices"];
         put?: never;
         post?: never;
-        delete?: never;
+        /**
+         * Sign Out Other Devices
+         * @description Every device but the one that asks.
+         */
+        delete: operations["sign_out_other_devices"];
         options?: never;
         head?: never;
         patch?: never;
@@ -5801,6 +5805,33 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["DeviceOut"][];
                 };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    sign_out_other_devices: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Client Error */
             "4XX": {

@@ -74,3 +74,7 @@ details[open]::details-content { block-size: auto; opacity: 1; }
 /* Stillness, for the parts that the general rule cannot name: a browser that does not know the name drops the whole rule. */
 @media (prefers-reduced-motion: reduce) { details::details-content { transition: none; } }
 [data-motion='none'] details::details-content { transition: none; }
+/* The browser keeps a closed sheet for as long as something about it changes, however short that is. */
+@media (prefers-reduced-motion: reduce) { .sheet, .sheet::backdrop { transition: none; } }
+[data-motion='none'] .sheet { transition: none; }
+[data-motion='none'] .sheet::backdrop { transition: none; }
