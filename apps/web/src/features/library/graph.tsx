@@ -15,7 +15,7 @@ const paint: Record<Level, string> = { new: 'border-line-strong bg-raised text-i
 const Concept = memo(function Concept({ data }: NodeProps<ConceptNode>) {
   const handle = '!size-1 !min-w-0 !border-0 !bg-transparent';
   return (
-    <div className={cx('relative grid w-44 gap-0.5 rounded-control border-2 px-3.5 py-2.5 text-center shadow-[var(--clay-shadow)] transition-transform duration-(--time-press) ease-press hover:scale-105', paint[data.level], data.chosen && 'scale-105 ring-3 ring-focus')}>
+    <div className={cx('relative grid w-44 gap-0.5 rounded-control border-2 px-3.5 py-2.5 text-center shadow-[var(--clay-shadow)] transition-transform duration-(--time-press) ease-press hover:scale-105', paint[data.level], data.branch && data.down && 'pb-5', data.chosen && 'scale-105 ring-3 ring-focus')}>
       <Handle type="target" position={data.down ? Position.Top : data.rtl ? Position.Right : Position.Left} className={handle} isConnectable={false} />
       <bdi className="font-semibold leading-snug">{data.title}</bdi>
       <span className="text-micro">{data.say}</span>

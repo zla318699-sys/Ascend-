@@ -20,8 +20,8 @@ test('a subject carries its name and its object into its page, and sections hand
   await expect(page.getByRole('heading', { level: 1, name: 'Switching' })).toBeVisible();
   expect(await page.evaluate(() => window.__morphs)).toBe(1);
   // The name and the object left the card and reached the top of the page: both ends of both took part.
-  const parts = await page.evaluate(() => window.__parts);
-  for (const what of ['subject', 'thing']) expect(parts).toEqual(expect.arrayContaining([`::view-transition-old(${what})`, `::view-transition-new(${what})`]));
+  // The browser names them once both pictures are taken, which can be after the page itself is there.
+  for (const what of ['subject', 'thing']) await expect.poll(() => page.evaluate(() => window.__parts), { message: what }).toEqual(expect.arrayContaining([`::view-transition-old(${what})`, `::view-transition-new(${what})`]));
   await page.getByRole('link', { name: 'ذاكر' }).first().click();
   await expect(page).toHaveURL(/\/study$/);
   await expect.poll(() => page.evaluate(() => window.__morphs)).toBe(2);
