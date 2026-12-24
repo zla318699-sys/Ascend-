@@ -54,6 +54,9 @@ One free project at Supabase and one at Vercel, both in Frankfurt, on 24 Decembe
 | The same file in one piece | Refused with 413, as Vercel's documentation says |
 | A copy of everything, 24 MB in one answer | Arrived whole |
 | A scan of 30 pages | 20.6 s, of which 19 s of processor |
+| Coming back after the server slept, with the app installed | Today is on the screen after 0.6 s, from the device, and the server's answer after 5.5 s. Before the last change, 6.1 s of waiting |
+| The first visit after a new version, on a browser that never saw the app, while the server sleeps | 6 s, because Vercel does not have the page yet |
+| What a visit costs | One server, counted until five minutes after the last request. One that was awake for 17 minutes and worked for one second was counted for 17 |
 | The pooler's certificate | Checked in full against Supabase's own root |
 | What Supabase's public key can read | No table. The file store refused a wrong key |
 | Files and rows left after erasing the accounts | None |
