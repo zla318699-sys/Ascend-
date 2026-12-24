@@ -33,9 +33,9 @@ const inlineBoot = (): Plugin => ({
     order: 'post',
     async handler(html, { bundle }) {
       const file = fileURLToPath(new URL('./src/boot.js', import.meta.url));
-      const home = Object.keys(bundle ?? {}).find((name) => /\/home-[\w-]{8}\.js$/.test(name));
+      const [home, way] = ['home', 'auth'].map((part) => Object.keys(bundle ?? {}).find((name) => new RegExp(`/${part}-[\\w-]{8}\\.js$`).test(name)));
       const fonts = Object.keys(bundle ?? {}).filter((name) => /\/(vazirmatn-arabic-(400|600)|atkinson-hyperlegible-next-latin-(400|600)|alyamama-latin-700)-normal-[\w-]{8}\.woff2$/.test(name)).map((name) => `/${name}`);
-      const source = readFileSync(file, 'utf8').replace('__HOME__', home ? `/${home}` : '').replace('__FONTS__', fonts.join(' ')).replaceAll('__MARK__', MARK);
+      const source = readFileSync(file, 'utf8').replace('__HOME__', home ? `/${home}` : '').replace('__AUTH__', way ? `/${way}` : '').replace('__FONTS__', fonts.join(' ')).replaceAll('__MARK__', MARK);
       const { code } = await minify(file, source, { mangle: true, compress: true });
       return html.replace('<!-- boot -->', () => `<script>${code.trim()}</script>`)
         .replace('<!-- first -->', () => firstScreen({ title: ar.auth.signInTitle, hint: ar.auth.signInHint, waiting: ar.common.loading }));

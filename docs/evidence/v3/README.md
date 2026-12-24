@@ -11,7 +11,9 @@ What was changed and why: [the review of the whole interface](../../reports/impe
 | **A lesson**, where people read for a quarter of an hour | ![A lesson, before](before/session.webp) | ![A lesson, after](after/session.webp) |
 | **Mixed terms**: addresses, commands, port names | ![Terms, before](before/terms.webp) | ![Terms, after](after/terms.webp) |
 
-Before, Latin words came from Vazirmatn, which draws them as Roboto, and titles from El Messiri, whose Latin is half as heavy as its Arabic. Now titles and lessons are set in Alyamama, and everything small in Vazirmatn with Atkinson Hyperlegible Next, in which I, l and 1 cannot be taken for each other.
+Look at the number over "أيام فاضلة": eight days were left, and it read as none. El Messiri rounds ٧ and ٨ until they look like a zero, and it set every number that matters. It was found only here, with the two versions side by side.
+
+Before, Latin words came from Vazirmatn, which draws them as Roboto, and El Messiri's own Latin is half as heavy as its Arabic. Now titles and lessons are set in Alyamama, and everything small in Vazirmatn with Atkinson Hyperlegible Next, in which I, l and 1 cannot be taken for each other.
 
 ## Pages
 

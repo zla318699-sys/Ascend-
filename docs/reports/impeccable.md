@@ -40,7 +40,8 @@ What can be measured. Each line is scored from 0 to 4.
 | | Where | What | Now | Proof |
 |---|---|---|---|---|
 | **P1** | The bar on every page, `ade/styles.mjs` | A pane of 72% paper let a dark tile through: 17 of 144 pairs of ink and ground under 4.5:1, the worst 3.33 | 90% paper, 0 of 144 | `packages/ade/tokens.test.mjs`, "a floating pane" |
-| **P1** | Letters, `ade/source.mjs` | I, l and 1, 0 and O alike, in material made of addresses and commands | Atkinson Hyperlegible for Latin | [Decision 18](../adr/0018-letters-for-reading-and-letters-for-use.md) |
+| **P1** | Numbers, `ade/source.mjs` | El Messiri rounds ٧ and ٨ until they read as a zero, and it set the days left before an exam, the cards that wait and the expected mark | Alyamama, in which they are strokes | [Side by side](../evidence/v3/README.md#letters), [decision 18](../adr/0018-letters-for-reading-and-letters-for-use.md) |
+| **P1** | Letters, `ade/source.mjs` | I, l and 1, 0 and O alike, in material made of addresses and commands | Atkinson Hyperlegible for Latin | The same decision |
 | **P2** | A subject, `library/subject.tsx` | The lesson's title was cut inside the button: "السويتش، جدول MAC …" | Its own line, in full | `e2e/access.spec.ts`, every page at 320 px and with letters twice as large |
 | **P2** | Files, `library/files.tsx` | A badge that says "ready" on every row broke the names in two | Ready is a word in the line; a badge is for what is not | By eye |
 | **P2** | Account, `settings/account.tsx` | Devices were called "X11، Linux x86_64", and a long list pushed the page to 374% of the window | "Chrome على لينكس", this device first, five at a time, one press for all others | `settings/device.test.ts`, `e2e/drawings.spec.ts`, `tests/api/test_identity.py` |

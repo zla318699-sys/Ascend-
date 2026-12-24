@@ -1,14 +1,14 @@
 # Accessibility
 
-The target is WCAG 2.2 AA, in Arabic first. Checked on 2026-12-24, on version 2.
+The target is WCAG 2.2 AA, in Arabic first. Checked on 2026-12-24, on version 3.
 
 ## Measured on every page
 
 `e2e/access.spec.ts` opens 41 pages as a learner, a teacher and a guest, on a phone, a tablet and a desktop:
 
 - the full axe-core 4.14 rule set for WCAG 2.0, 2.1 and 2.2 A and AA, plus its best practices, once for each page;
-- contrast again in each of the twelve looks, six rooms by day and by night;
-- no sideways scrolling;
+- contrast again in each of the twelve looks, six rooms by day and by night, also of words of one letter, which axe passes over by itself;
+- no sideways scrolling, and on the phone none in a window of 320 px (1.4.10) nor with letters twice as large (1.4.4), and no name that is cut;
 - seven main pages again in English, left to right.
 
 Result: no violation. The first run found six kinds, all fixed: a plain button on a tinted notice, a skipped heading level, a page without a main heading, and labels that did not match what is seen.
@@ -24,6 +24,17 @@ Before any page is drawn, `packages/ade` refuses to build when text has less tha
 | The concept map as a list, the plant as a list, each chart as a table | `the concept map can be read as a list`, and axe |
 | Without movement | The plant is finished, the simulations show each state with its text, and a room changes at once |
 | Touch targets | 44 by 44 pixels at least (`.tap`) |
+
+## What version 3 found and put right
+
+| Found | Now |
+|---|---|
+| ٧ and ٨ in titles could be read as a zero | Letters in which they are strokes: [side by side](../evidence/v3/README.md#letters) |
+| The names on the floating bar fell to 3.3:1 over a dark tile | 4.5:1 or more over every colour of every room, held by a test |
+| With letters twice as large, 15 of 36 pages could be pushed sideways on a phone | None, in either language |
+| The number of the running line in the Visual Basic laboratory had 3.8 to 4.3:1 in six of twelve looks | The ink of its line |
+| Whoever asked for less motion also lost the fades that show what a press did | What moves stops, colours and fades stay |
+| A sheet on its way out could still be pressed | It is inert |
 
 ## What version 2 brought, and how it was kept readable
 

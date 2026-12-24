@@ -14,8 +14,8 @@
     root.dataset.mode = dark ? 'dark' : 'light';
     if (look.motion === 'none') root.dataset.motion = 'none';
     if (look.locale === 'en') { root.lang = 'en'; root.dir = 'ltr'; }
-    // The shadow on the wall lies over the whole window. Four kilobytes now, and it is there with the first word.
-    if (root.dataset.style === 'botanical' && look.quiet !== true) ahead('preload', { as: 'image', type: 'image/avif', href: '/objects/leaves.avif' });
+    // The shadow on the wall lies over the whole window. Four kilobytes now, before the code, and it is there with the first word.
+    if (root.dataset.style === 'botanical' && look.quiet !== true) ahead('preload', { as: 'image', type: 'image/avif', fetchPriority: 'high', href: '/objects/leaves.avif' });
     // A visitor reads the welcome while the app's code is on its way: it is in the page itself. Only in the language and
     // the style that the page is written in.
     if (!here && /^\/(signin)?$/.test(location.pathname) && root.lang === 'ar' && root.dataset.style === 'botanical') {
@@ -46,6 +46,10 @@
         var code = '__HOME__';
         if (code) ahead('modulepreload', { href: code });
       }
+    } else {
+      // Whoever was never here is shown the way in. Its file would else be asked for when all the others have come.
+      var way = '__AUTH__';
+      if (way) ahead('modulepreload', { href: way });
     }
   } catch { /* the app asks by itself */ }
 })();

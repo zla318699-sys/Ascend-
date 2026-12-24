@@ -1,6 +1,6 @@
 # Performance
 
-Measured on 2026-12-24 on version 2, with the browser and the server on the same Linux computer (4 processors, 16 GB, no graphics card, Chrome 159). The limits in the directive are a largest paint within 2.5 seconds, a response within 200 ms, a layout shift of at most 0.1 and 180 KB of script in gzip before the first screen. **No physical phone, no graphics card and no Windows computer was measured**, and there are no numbers from real visitors yet.
+Measured on 2026-12-24 on version 3, with the browser and the server on the same Linux computer (4 processors, 16 GB, no graphics card, Chrome 159). The limits in the directive are a largest paint within 2.5 seconds, a response within 200 ms, a layout shift of at most 0.1 and 180 KB of script in gzip before the first screen. **No physical phone, no graphics card and no Windows computer was measured**, and there are no numbers from real visitors yet.
 
 ## In the browser, as a slow phone
 
@@ -8,40 +8,46 @@ A Pixel 7 screen, a processor held four times slower and a line held to slow 4G 
 
 | Page | Largest paint | Whole | Layout shift |
 |---|---|---|---|
-| **First visit ever**, sign-in, nothing stored, middle of seven | **1.98 s** (1.95 to 2.00) | 2.72 s | 0.0002 |
-| Coming back: today | 0.87 s | 1.0 s | 0 |
-| Coming back: study | 0.86 s | 2.1 s | 0 |
-| Coming back: review | 0.85 s | 1.4 s | 0.002 |
-| Coming back: your level | 0.81 s | 2.1 s | 0 |
-| Coming back: plan | 0.92 s | 1.7 s | 0 |
-| Coming back: library | 0.88 s | 1.5 s | 0 |
-| Coming back: exams and readiness | 0.86 s | 1.5 s | 0 |
-| Coming back: a lesson | 0.86 s | 1.8 s | 0.001 |
-| Coming back: the studio | 0.86 s | 1.2 s | 0.036 |
-| Coming back: a simulation | 0.86 s | 1.0 s | 0 |
-| Coming back: the concept map | 0.82 s | 2.4 s | 0.004 |
-| Coming back: notes | 0.86 s | 0.9 s | 0 |
-| Coming back: the notebook of mistakes | 0.75 s | 1.4 s | 0 |
-| Coming back: the memory palace | 0.92 s | 2.0 s | 0.011 |
-| Coming back: the look studio | 1.08 s | 1.5 s | 0 |
+| **First visit ever**, sign-in, nothing stored, middle of seven | **1.96 s** (1.96 to 1.99) | 2.60 s | 0.0004 |
+| Coming back: today | 0.84 s | 1.0 s | 0 |
+| Coming back: study | 0.82 s | 2.0 s | 0 |
+| Coming back: review | 0.80 s | 1.4 s | 0.002 |
+| Coming back: your level | 0.80 s | 2.1 s | 0 |
+| Coming back: plan | 0.85 s | 1.5 s | 0 |
+| Coming back: library | 0.80 s | 1.4 s | 0 |
+| Coming back: exams and readiness | 0.73 s | 1.3 s | 0 |
+| Coming back: a lesson | 0.80 s | 1.7 s | 0.001 |
+| Coming back: the studio | 0.74 s | 1.1 s | 0 |
+| Coming back: a simulation | 0.81 s | 1.0 s | 0 |
+| Coming back: the concept map | 0.81 s | 2.4 s | 0.014 |
+| Coming back: notes | 0.75 s | 0.8 s | 0 |
+| Coming back: the notebook of mistakes | 0.73 s | 1.4 s | 0 |
+| Coming back: the memory palace | 0.81 s | 2.0 s | 0.011 |
+| Coming back: the look studio | 0.88 s | 1.1 s | 0 |
 
-**Read the largest paint with care.** On most pages the browser counts the shadow of the leaves, which lies over the whole window and is there early. "Whole" says more about waiting. On the first visit the greeting is there after 1.8 s, the plant after about 2.3 s, and the form can be used after 2.7 s. Version 1 drew everything at once, after 2.4 s: the greeting now comes earlier and the form a little later.
+**Read the largest paint with care.** On most pages the browser counts the shadow of the leaves, which lies over the whole window and is there early. "Whole" says more about waiting. On the first visit the greeting is there after 1.8 s and the form can be used after 2.6 s, where version 2 needed 2.7.
 
 | What was done, in two rounds | Slowest response |
 |---|---|
 | Typing in the sign-in form | 48 ms |
-| Signing in | 56 ms |
-| Writing, turning and grading a card | 96 ms |
-| Changing the day of the plan | 176 ms |
+| Signing in | 48 ms |
+| Writing, turning and grading a card | 88 ms |
+| Changing the day of the plan | 136 ms |
 | Opening the hours, closing them | 144 ms |
-| Opening the search | 32 ms |
-| Choosing an answer in practice, asking for the solution | 48 ms |
-| Playing a simulation, changing its values | 56 ms |
-| Folding the map, choosing a concept | 104 ms |
-| Writing a note | 88 ms |
-| Trying another room, another style | 184 ms, 40 ms |
+| Opening the search | 24 ms |
+| Choosing an answer in practice, asking for the solution | 56 ms |
+| Playing a simulation, changing its values | 48 ms |
+| Folding the map, choosing a concept | 80 ms |
+| Writing a note | 80 ms |
+| Trying another room, another style | 112 ms, 32 ms |
 
-### What the first round of this version found
+### What version 3 found
+
+| Found | Why | Now |
+|---|---|---|
+| The way in could be used after 3.2 s of a first visit instead of 2.7 | It had been given a file of its own, which makes every other page lighter. But the file was asked for by the code, one round trip after everything else | The page itself asks for it, when nobody has been here before, and for the shadow on the wall before both: 2.6 s. A test holds the code back and looks for the file (`e2e/first.spec.ts`) |
+
+### What the first round of version 2 found
 
 The new look had made the app slower than the limits in three ways, and none of it could be seen on a fast computer.
 
@@ -73,13 +79,17 @@ Script in gzip, as the directive counts it, and what is really sent with Brotli,
 
 | Page | Script, gzip | Limit | Sent |
 |---|---|---|---|
-| Sign-in | 162 KB | 180 | 162 KB |
-| Today | 175 KB | 180 | 174 KB |
-| A lesson | 178 KB | 180 | 176 KB |
+| Sign-in | 161 KB | 180 | 163 KB |
+| Today | 174 KB | 180 | 175 KB |
+| A lesson | 178 KB | 180 | 178 KB |
 
 `npm run budget` fails in CI above the limit, when Three.js, charts, the map, the editor or PDF.js slip in, and when two files import each other. Until version 2 the script counted Brotli, which flatters by a tenth; counted in gzip, a lesson stood at 198 KB, so its drawings and its end are now fetched after its words. Five kilobytes are left on Today and two in a lesson.
 
 Pictures: 264 files that weighed 8.8 MB as WebP weigh 3.6 MB as AVIF. The plant is 14 KB on a phone, where it was 78.
+
+## What version 3 fetches later
+
+The drawings (43.5 KB) come when the first of them is about to be seen, the working signs (10.5 KB) with the first wait, the light around a question (12.8 KB) with the first question, the glass of the break (4 KB, and Three.js) with the first break. Letters: 100 KB on a first visit, where it was 103. A lesson adds 32 KB of them once.
 
 ## 3D
 
