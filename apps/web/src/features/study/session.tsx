@@ -16,6 +16,7 @@ import { Dialog } from '@/ui/dialog';
 import { TextArea } from '@/ui/field';
 import { Pieces, type Piece } from '@/ui/progress';
 import { Tile } from '@/ui/tile';
+import { RightMark } from '@/ui/moves';
 import { Prose } from '@/ui/text';
 import { cx } from '@/ui/cx';
 import { useWide } from '@/ui/use-wide';
@@ -194,10 +195,10 @@ function Recall({ session, send, busy }: StepProps) {
   );
 }
 
-function Verdict({ title, children, before, after }: { title: string; children?: ReactNode; before: number; after: number }) {
+function Verdict({ title, right, children, before, after }: { title: string; right?: boolean; children?: ReactNode; before: number; after: number }) {
   return (
     <header data-tone="velvet" className="tile ink-velvet grid grid-cols-[1fr_auto] items-end gap-4 overflow-hidden ps-6 @2xl/page:ps-9">
-      <div className="grid gap-1 self-center py-6"><h1 className="text-title">{title}</h1>{children}</div>
+      <div className="grid gap-1 self-center py-6"><h1 className="flex items-center gap-3 text-title">{right ? <RightMark /> : null}{title}</h1>{children}</div>
       <div className="arch me-5 mt-5 w-24 overflow-hidden bg-window @2xl/page:me-9 @2xl/page:w-32"><span className="block aspect-6/7"><Suspense fallback={null}><LeafGrowth before={before} after={after} className="block w-full" /></Suspense></span></div>
     </header>
   );
@@ -230,7 +231,7 @@ function Feedback({ session, send, busy }: StepProps) {
   return (
     <>
       <div className="grid grid-cols-1 gap-(--gap)">
-        <Verdict title={t(verdictKey(f, session.outcome))} before={before} after={after}>
+        <Verdict title={t(verdictKey(f, session.outcome))} right={f.verdict === 'correct'} before={before} after={after}>
           {after !== before ? <p className="text-small text-on-feature-muted">{t(after > before ? 'practice.grew' : 'practice.fell', { title, before: percent(before), after: percent(after) })}</p> : null}
         </Verdict>
         <Tile className="grid gap-6 px-5 py-5 @2xl/page:px-9 @2xl/page:py-7">

@@ -16,6 +16,7 @@ import { InlineSelect } from '@/ui/field';
 import { Sketch } from '@/ui/sketch';
 import { PageHead } from '@/ui/stage';
 import { Prose } from '@/ui/text';
+import { useLeaving } from '@/ui/moves';
 import { Tile } from '@/ui/tile';
 import { useWide } from '@/ui/use-wide';
 import { Riding, Working } from '@/ui/working';
@@ -88,9 +89,10 @@ function Talks({ onPick }: { onPick?: () => void }) {
   const { talkId } = useParams();
   const [removing, setRemoving] = useState<Schemas['ConversationOut'] | null>(null);
   const talks = useQuery({ queryKey: ['talks'], queryFn: () => api.get<Schemas['ConversationOut'][]>('/tutor/conversations') });
+  const [leaves, leave] = useLeaving(() => void client.invalidateQueries({ queryKey: ['talks'] }));
   const remove = useMutation({
     mutationFn: (id: string) => api.delete<void>(`/tutor/conversations/${id}`),
-    onSuccess: (_, id) => { setRemoving(null); void client.invalidateQueries({ queryKey: ['talks'] }); if (id === talkId) void navigate('/ask', { replace: true }); },
+    onSuccess: (_, id) => { setRemoving(null); leave(id); if (id === talkId) void navigate('/ask', { replace: true }); },
   });
   if (talks.isPending) return <LoadingBlock lines={3} />;
   if (talks.isError) return <ErrorState error={talks.error} />;
@@ -98,7 +100,7 @@ function Talks({ onPick }: { onPick?: () => void }) {
     <>
       <ul className="grid gap-0.5">
         {talks.data.filter((x) => x.title).map((x) => (
-          <li key={x.id} className="flex items-center">
+          <li key={x.id} className={cx('flex items-center', leaves(x.id))}>
             <NavLink to={`/ask/${x.id}`} onClick={onPick} className={({ isActive }) => cx('tap grid min-w-0 flex-1 content-center rounded-control px-3 py-1.5 no-underline', isActive ? 'well font-semibold' : 'hover:bg-sunken')}><bdi className="truncate">{x.title}</bdi><span className="text-micro font-normal text-muted">{relativeDay(x.updated_at)}</span></NavLink>
             <IconButton label={`${t('ask.deleteTalk')}: ${x.title}`} onClick={() => setRemoving(x)}><Trash2 size={17} aria-hidden /></IconButton>
           </li>

@@ -50,7 +50,7 @@ function Row({ item }: { item: Mistake }) {
   const { question, feedback } = item;
   const picked = question?.kind === 'choice' || question?.kind === 'multi' || question?.kind === 'boolean';
   return (
-    <li className="tile ink-room grid gap-3 p-5">
+    <li className="grid gap-3 py-5">
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div className="grid gap-0.5"><h2 className="font-title text-heading"><bdi>{item.concept.title}</bdi></h2><p className="text-small text-muted"><bdi>{item.subject.title}</bdi>{comma}{say('times', { count: item.times })}{comma}{relativeDay(item.last_at)}</p></div>
         <Chip tone={tone[item.state]}>{say(item.state)}</Chip>
@@ -60,19 +60,19 @@ function Row({ item }: { item: Mistake }) {
         {item.cause ? <span className="font-semibold">{tx('mistake', item.cause)}</span> : null}
         {item.confidence === 3 && item.state === 'open' ? <span className="text-warning-text">{say('sure')}</span> : null}
       </div>
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+        {item.state === 'fixed' ? null : <LinkButton look="quiet" to={practiceLink(item.subject.id, [item.concept.id])}>{say('fix')}</LinkButton>}
+        {question && feedback ? <button type="button" aria-expanded={open} aria-controls={id} onClick={() => setOpen(!open)} className="tap inline-flex items-center gap-1.5 text-small font-semibold">{say('look')}<ChevronDown size={18} aria-hidden className={cx('transition-transform duration-(--time-press) ease-press', open && 'rotate-180')} /></button> : null}
+      </div>
       {question && feedback ? (
-        <div>
-          <button type="button" aria-expanded={open} aria-controls={id} onClick={() => setOpen(!open)} className="tap inline-flex items-center gap-1.5 text-small font-semibold">{say('look')}<ChevronDown size={18} aria-hidden className={cx('transition-transform duration-(--time-press) ease-press', open && 'rotate-180')} /></button>
-          <Fold id={id} open={open}>
-            <div className="grid gap-5 pt-2 pb-1">
-              <Stem text={question.stem} level={3} />
-              {picked ? <AnswerForm question={question} value={feedback.given as Answer} onChange={() => undefined} locked solution={feedback.solution} /> : null}
-              <FeedbackDetails feedback={feedback} kind={question.kind} />
-            </div>
-          </Fold>
-        </div>
+        <Fold id={id} open={open}>
+          <div className="grid gap-5 pt-1 pb-2">
+            <Stem text={question.stem} level={3} />
+            {picked ? <AnswerForm question={question} value={feedback.given as Answer} onChange={() => undefined} locked solution={feedback.solution} /> : null}
+            <FeedbackDetails feedback={feedback} kind={question.kind} />
+          </div>
+        </Fold>
       ) : null}
-      {item.state === 'fixed' ? null : <LinkButton look="quiet" className="w-fit" to={practiceLink(item.subject.id, [item.concept.id])}>{say('fix')}</LinkButton>}
     </li>
   );
 }
@@ -122,7 +122,7 @@ export function Mistakes() {
           </div>
           <div className={cx('grid gap-(--gap) transition-opacity duration-(--motion-quick)', book.isPlaceholderData && 'opacity-60')}>
             {book.data.locked ? <Notice tone="info"><span className="flex items-center gap-2"><Lock size={18} aria-hidden />{say('locked')}</span></Notice> : null}
-            {book.data.items.length === 0 ? <Tile className="p-6"><p className="text-muted">{say('noneState')}</p></Tile> : <ul className="grid grid-cols-1 gap-(--gap)">{book.data.items.map((x) => <Row key={x.concept.id} item={x} />)}</ul>}
+            {book.data.items.length === 0 ? <Tile className="p-6"><p className="text-muted">{say('noneState')}</p></Tile> : <Tile className="px-5 @3xl/page:px-6"><ul className="rule">{book.data.items.map((x) => <Row key={x.concept.id} item={x} />)}</ul></Tile>}
           </div>
         </div>
       )}

@@ -13,6 +13,7 @@ import { useWords, words } from '@/i18n/words';
 import { LeafGrowth } from '@/plant/growth';
 import { Button, LinkButton } from '@/ui/button';
 import { EmptyState, ErrorState, LoadingBlock } from '@/ui/feedback';
+import { RightMark } from '@/ui/moves';
 import { Sketch } from '@/ui/sketch';
 import { Pieces } from '@/ui/progress';
 
@@ -97,7 +98,7 @@ export function Practice() {
               <>
                 <div className="grid gap-6">
                   <header data-tone="velvet" className="grid grid-cols-[1fr_auto] items-end gap-4 overflow-hidden tile ink-velvet ps-6">
-                    <div className="grid gap-1 self-center py-5"><h1 className="text-title">{t(verdictKey(shown.feedback))}</h1><p dir="auto" className="text-small text-on-feature-muted">{t(shown.mastery.after >= shown.mastery.before ? 'practice.grew' : 'practice.fell', { title: shown.mastery.concept.title, before: percent(shown.mastery.before), after: percent(shown.mastery.after) })}</p></div>
+                    <div className="grid gap-1 self-center py-5"><h1 className="flex items-center gap-3 text-title">{shown.feedback.verdict === 'correct' ? <RightMark /> : null}{t(verdictKey(shown.feedback))}</h1><p dir="auto" className="text-small text-on-feature-muted">{t(shown.mastery.after >= shown.mastery.before ? 'practice.grew' : 'practice.fell', { title: shown.mastery.concept.title, before: percent(shown.mastery.before), after: percent(shown.mastery.after) })}</p></div>
                     <div className="arch me-5 mt-5 w-24 overflow-hidden bg-window"><LeafGrowth before={shown.mastery.before} after={shown.mastery.after} className="block w-full" /></div>
                   </header>
                   <Stem text={question.stem} level={2} />

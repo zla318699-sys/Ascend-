@@ -71,7 +71,7 @@ export function Starters() {
   );
 }
 
-/** One subject as its object. The first one, which was studied last, is larger. */
+/** One subject as its object. The first one, which was studied last, is larger. On a narrow page the others are rows, so that a shelf of six is one look and not six. */
 export function SubjectCard({ subject: s, growth, lead }: { subject: Subject; growth: Schemas['SubjectGrowth'] | undefined; lead: boolean }) {
   const { comma, t, percent } = useI18n();
   const { still } = useLook();
@@ -80,9 +80,9 @@ export function SubjectCard({ subject: s, growth, lead }: { subject: Subject; gr
   const moving = useViewTransitionState(to);
   const started = growth !== undefined && growth.seen > 0;
   return (
-    <LinkTile to={to} viewTransition={!still} {...(lead ? { tone: 'velvet' as const, petal: true } : {})} className={cx('relative grid h-full overflow-hidden', lead ? '@2xl/page:grid-cols-[1fr_auto]' : 'content-between')}>
+    <LinkTile to={to} viewTransition={!still} {...(lead ? { tone: 'velvet' as const, petal: true } : {})} className={cx('relative grid h-full overflow-hidden', lead ? '@2xl/page:grid-cols-[1fr_auto]' : 'grid-cols-[7rem_minmax(0,1fr)] items-center @2xl/page:grid-cols-1 @2xl/page:content-between')}>
       {/* The name comes first for whoever listens; the object stands above it on the card. */}
-      <div className={cx('grid content-between gap-3', lead ? 'p-5 @2xl/page:p-7' : 'order-2 px-5 pb-5')}>
+      <div className={cx('grid content-between gap-3', lead ? 'p-5 @2xl/page:p-7' : 'order-2 py-4 pe-5 @2xl/page:px-5 @2xl/page:pt-0 @2xl/page:pb-5')}>
         <div className="grid gap-1">
           <h2 className={lead ? 'text-title' : 'text-heading'}><bdi className={moving ? 'names-subject' : undefined}>{s.title}</bdi></h2>
           <p className="text-small text-muted">{s.origin === 'starter' ? `${t('library.starterTag')}${comma}` : `${t('library.files', { count: s.documents })}${comma}`}{t('study.concepts', { count: s.concepts })}</p>
@@ -92,7 +92,7 @@ export function SubjectCard({ subject: s, growth, lead }: { subject: Subject; gr
           <span aria-hidden className="text-small text-muted">{started ? t('library.mastery', { value: percent(growth.mastery) }) : t('home.notStarted')}{started && growth.fading > 0 ? <><br />{t('library.fading', { count: growth.fading })}</> : null}</span>
         </div>
       </div>
-      <Thing name={thingFor(s.title)} first={lead} sizes={lead ? '18rem' : '12rem'} className={cx(lead ? 'mx-auto w-52 self-end @2xl/page:w-72' : 'order-1 mx-auto w-44', moving && 'names-thing')} />
+      <Thing name={thingFor(s.title)} first={lead} sizes={lead ? '18rem' : '12rem'} className={cx(lead ? 'mx-auto w-52 self-end @2xl/page:w-72' : 'order-1 ms-2 w-26 @2xl/page:mx-auto @2xl/page:w-44', moving && 'names-thing')} />
     </LinkTile>
   );
 }
@@ -116,7 +116,7 @@ export function Library() {
           <ul className="bento @2xl/page:grid-cols-2 @5xl/page:grid-cols-4">
             {own.map((s, i) => <li key={s.id} className={cx(i === 0 && '@2xl/page:col-span-2', i === 0 && own.length > 3 && '@5xl/page:row-span-2')}><SubjectCard subject={s} growth={growth.get(s.id)} lead={i === 0} /></li>)}
             {/* Fills the grid where it would have a hole, and says what the hole is for. */}
-            {manage && [1, 2, 4].includes(own.length) ? <li className="flex"><button type="button" onClick={() => setAdding(true)} className="well grid min-h-44 w-full place-items-center content-center gap-2 rounded-tile border-2 border-dashed border-line-strong text-muted transition-colors duration-(--motion-quick) hover:border-primary hover:text-ink"><Plus size={26} aria-hidden />{t('library.another')}</button></li> : null}
+            {manage && [1, 2, 4].includes(own.length) ? <li className="flex"><button type="button" onClick={() => setAdding(true)} className="well flex min-h-20 w-full flex-wrap items-center justify-center gap-2 @2xl/page:min-h-44 @2xl/page:flex-col rounded-tile border-2 border-dashed border-line-strong text-muted transition-colors duration-(--motion-quick) hover:border-primary hover:text-ink"><Plus size={26} aria-hidden />{t('library.another')}</button></li> : null}
           </ul>
         )}
       {/* After the subjects, so that nothing below them jumps when they arrive. */}

@@ -5,7 +5,7 @@ import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
 export default tseslint.config(
-  { ignores: ['dist', 'dev-dist', 'node_modules', 'src/api/schema.d.ts', 'src/ade/tokens.ts', 'playwright-report', 'test-results'] },
+  { ignores: ['dist', 'dev-dist', 'node_modules', 'src/api/schema.d.ts', 'src/ade/tokens.ts', 'src/three/*.engine.js', 'playwright-report', 'test-results'] },
   js.configs.recommended,
   ...tseslint.configs.recommended,
   jsxA11y.flatConfigs.recommended,

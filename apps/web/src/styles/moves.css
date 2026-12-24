@@ -58,6 +58,10 @@ details[open]::details-content { block-size: auto; opacity: 1; }
 .turning > :last-child:not(:first-child) { animation: turn-in var(--motion-calm) var(--ease-enter) backwards; }
 .turning > [aria-hidden] { animation: turn-out var(--motion-calm) var(--ease-enter) forwards; }
 
+/* A breath: four seconds in, six out. The one movement in the app that is meant to be followed, not noticed. */
+.breath { scale: 0.8; transition: scale 6s cubic-bezier(0.37, 0, 0.4, 1); }
+.breath[data-in] { scale: 1.12; transition-duration: 4s; }
+
 /* A row that runs past its edge fades there, on the side that has more. A row that fits has no timeline, and no fade. */
 @property --near { syntax: '<number>'; inherits: false; initial-value: 0; }
 @property --far { syntax: '<number>'; inherits: false; initial-value: 0; }

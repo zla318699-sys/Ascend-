@@ -14,7 +14,9 @@ import { Chip, EmptyState, ErrorState, LoadingBlock, Meter, Notice, useErrorText
 import { Sketch } from '@/ui/sketch';
 import { cx } from '@/ui/cx';
 import { Thing } from '@/ui/thing';
+import { useLeaving } from '@/ui/moves';
 import { Tile } from '@/ui/tile';
+import { Working } from '@/ui/working';
 import { DrivePicker } from './drive';
 import { useSubject } from './subject';
 import { dirOf } from '@/ui/direction';
@@ -62,6 +64,8 @@ function UploadDialog({ open, onClose, subjectId, fromDrive }: { open: boolean; 
   const [kind, setKind] = useState<Doc['kind']>('study_guide');
   // The file on its way, and how much of it has arrived. A small one goes in one piece, so nothing is known until then.
   const [sent, setSent] = useState<{ name: string; done: number } | null>(null);
+  // A file held over the place: it says that it will take it.
+  const [over, setOver] = useState(false);
   const send = useMutation({
     mutationFn: async (files: File[]) => {
       for (const file of files) {
@@ -80,10 +84,10 @@ function UploadDialog({ open, onClose, subjectId, fromDrive }: { open: boolean; 
   return (
     <Dialog open={open} onClose={onClose} title={t('library.upload')}>
       <Segmented label={t('library.kind')} value={kind} onChange={setKind} options={[{ value: 'study_guide', label: t('library.kindGuide') }, { value: 'exam', label: t('library.kindExam') }, { value: 'exam_solution', label: t('library.kindSolution') }]} />
-      <button type="button" disabled={send.isPending} onClick={() => input.current?.click()} onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); take(e.dataTransfer.files); }}
-        className="well grid min-h-36 place-items-center gap-1 border-2 border-dashed border-line-strong px-5 py-6 text-center transition-colors duration-(--motion-quick) hover:border-primary disabled:opacity-60">
-        <Upload size={26} aria-hidden className="text-icon" />
-        <span className="font-semibold">{sent ? t('library.uploading', { name: sent.name }) : t('library.chooseFile')}</span>
+      <button type="button" disabled={send.isPending} onClick={() => input.current?.click()} data-over={over || undefined} onDragOver={(e) => { e.preventDefault(); setOver(true); }} onDragLeave={(e) => { if (!(e.relatedTarget instanceof Node && e.currentTarget.contains(e.relatedTarget))) setOver(false); }} onDrop={(e) => { e.preventDefault(); setOver(false); take(e.dataTransfer.files); }}
+        className="drop well grid min-h-36 place-items-center gap-1 border-2 border-dashed border-line-strong px-5 py-6 text-center hover:border-primary">
+        {sent ? <Working doing="composing" /> : <Upload size={26} aria-hidden className="text-icon" />}
+        <span className={cx('font-semibold', sent && 'sheen')}>{sent ? t('library.uploading', { name: sent.name }) : t('library.chooseFile')}</span>
         <span className="text-small text-muted">{t('library.uploadHint', { size: number(MAX_MB) })}</span>
       </button>
       {sent && sent.done > 0 ? <Meter value={sent.done} label={t('library.uploadingPart', { percent: percent(sent.done) })} tone="accent" /> : null}
@@ -107,19 +111,20 @@ function FileRow({ doc, manage }: { doc: Doc; manage: boolean }) {
   const [asking, setAsking] = useState(false);
   const refresh = () => { void client.invalidateQueries({ queryKey: ['documents', doc.subject_id] }); void client.invalidateQueries({ queryKey: keys.subjects }); void client.invalidateQueries({ queryKey: keys.home }); };
   const again = useMutation({ mutationFn: () => api.post<Doc>(`/documents/${doc.id}/reprocess`), onSuccess: refresh });
-  const remove = useMutation({ mutationFn: () => api.delete<void>(`/documents/${doc.id}`), onSuccess: () => { setAsking(false); refresh(); } });
+  const [leaves, leave] = useLeaving(refresh);
+  const remove = useMutation({ mutationFn: () => api.delete<void>(`/documents/${doc.id}`), onSuccess: () => { setAsking(false); leave(doc.id); } });
   const Icon = doc.kind === 'study_guide' ? FileText : ClipboardCheck;
   const d = doc.details as { concepts?: number; questions?: unknown[]; unreadable?: number[]; doubtful?: number[]; similar_to?: string | null };
   // A file that is ready says so in its line. A mark beside the name is for one that is not.
   const facts = [doc.status === 'ready' ? t('library.status.ready') : null, doc.page_count > 0 ? t('library.pages', { count: doc.page_count }) : null, d.concepts ? t('study.concepts', { count: d.concepts }) : null, d.questions?.length ? t('exam.questions', { count: d.questions.length }) : null].filter(Boolean).join(i18n.comma);
   const problem = doc.problem ? tx('library.problem', doc.problem).replace('{pages}', pages(d.unreadable, i18n)) : '';
   return (
-    <li className="grid gap-2 py-4">
+    <li className={cx('grid gap-2 py-4', leaves(doc.id))}>
       <div className="flex items-start gap-3">
         {doc.has_cover ? <Sheet doc={doc} /> : <Icon size={22} strokeWidth={1.75} aria-hidden className="mt-1 shrink-0 text-icon" />}
         <div className="min-w-0 flex-1">
           {doc.page_count > 0 ? <Link to={`/read/${doc.id}`} className="font-semibold no-underline hover:underline"><bdi>{doc.title}</bdi></Link> : <bdi className="font-semibold">{doc.title}</bdi>}
-          <p className="text-small text-muted">{busy(doc) && doc.page_count > 0 ? t('library.progress', { done: number(doc.pages_done), total: number(doc.page_count) }) : facts}</p>
+          {busy(doc) ? <p className="flex items-center gap-2 text-small text-muted"><Working doing="weaving" />{doc.page_count > 0 ? <span className="sheen">{t('library.progress', { done: number(doc.pages_done), total: number(doc.page_count) })}</span> : null}</p> : <p className="text-small text-muted">{facts}</p>}
         </div>
         {doc.status === 'ready' ? null : <Chip tone={tone[doc.status]}>{t(`library.status.${doc.status}`)}</Chip>}
         {manage && !busy(doc) ? <div className="-my-2 flex"><IconButton label={`${t('library.readAgain')}: ${doc.title}`} disabled={again.isPending} onClick={() => again.mutate()}><RotateCw size={18} aria-hidden /></IconButton><IconButton label={`${t('library.removeFile')}: ${doc.title}`} onClick={() => setAsking(true)}><Trash2 size={18} aria-hidden /></IconButton></div> : null}
