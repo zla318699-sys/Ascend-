@@ -54,6 +54,7 @@ export const ar = {
     morning: 'صباح الخير يا {name}', evening: 'مساء الخير يا {name}', emptyTitle: 'نزرع أول ورقة؟', emptyHint: 'ضيف مادة أو ملف، وكل مفهوم فيها هيبقى ورقة على نبتتك.', emptyAction: 'افتح المكتبة',
   },
   study: {
+    allDone: 'خلّصت كل دروسك', phase: { explain: 'الشرح', recall: 'افتكر من غير ما تبص', feedback: 'التصحيح', repair: 'نشرحها بطريقة تانية', link: 'اربطها باللي تعرفه' },
     title: 'ذاكر', hint: 'درس قصير، وسؤال بعد كل جزء.', continue: 'كمّل الدرس', start: 'ابدأ الدرس', again: 'ذاكره تاني', onlyParked: 'ذاكر المؤجل بس',
     nextUp: 'الجاهز للمذاكرة', practice: 'أسئلة مخلوطة', practiceHint: 'أسئلة من كل اللي ذاكرته، على قد مستواك.', practiceStart: 'ابدأ الأسئلة',
     empty: 'مفيش دروس لسه', emptyHint: 'ارفع ملف مادة، وهنطلّع منه دروس قصيرة بكلام المؤلف نفسه.', completed: 'خلص', part: 'الجزء {current} من {total}', about: 'حوالي {time}',
@@ -89,7 +90,7 @@ export const ar = {
   library: {
     title: 'المكتبة', hint: 'مواد وملفات ودروس، كلها من عندك.', addSubject: 'ضيف مادة', subjectName: 'اسم المادة', empty: 'المكتبة لسه فاضية', emptyHint: 'ضيف مادة وارفع ملفها، أو جرّب محتوى تمهيدي.',
     files: { zero: 'من غير ملفات', one: 'ملف واحد', two: 'ملفين', few: '{count} ملفات', many: '{count} ملف', other: '{count} ملف' },
-    starters: 'محتوى تمهيدي من ASCEND', startersHint: 'دروس قصيرة كتبها فريق ASCEND. مش مأخوذة من ملفاتك ولا من منهجك، وتقدر تمسحها.', starterAdd: 'ضيفها', starterOpen: 'افتحها', starterTag: 'تمهيدي',
+    starters: 'محتوى تمهيدي من ASCEND', startersHint: 'دروس قصيرة كتبها فريق ASCEND. مش مأخوذة من ملفاتك ولا من منهجك، وتقدر تمسحها.', starterAdd: 'ضيفها', starterOpen: 'افتحها', starterTag: 'تمهيدي', another: 'مادة كمان', mapWeak: { one: 'ورّي نقطة الضعف', two: 'ورّي نقطتين الضعف', few: 'ورّي {count} نقط ضعف', many: 'ورّي {count} نقطة ضعف', other: 'ورّي {count} نقطة ضعف' }, kindGuides: 'المذكرات والكتب', kindExams: 'الامتحانات', kindSolutions: 'حلول الامتحانات', fading: { one: 'ورقة قرّبت تتنسي', two: 'ورقتين قرّبوا يتنسوا', few: '{count} ورقات قرّبوا يتنسوا', many: '{count} ورقة قرّبت تتنسي', other: '{count} ورقة قرّبت تتنسي' },
     tabFiles: 'الملفات', tabLessons: 'الدروس', tabExams: 'الامتحانات', tabMap: 'الخريطة', tabQuestions: 'الأسئلة', mastery: 'إتقانك {value}', examIn: '{title} {when}',
     search: 'دوّر جوه ملفاتك', searchHint: 'اكتب سؤال أو كلمة. النتيجة بتوريك الصفحة.', searchNone: 'مفيش حاجة عن «{query}» في ملفاتك.', page: 'صفحة {page}', foundBy: 'التطابق في', byWords: 'الكلمات', bySpelling: 'كتابة قريبة', byMeaning: 'المعنى',
     upload: 'ارفع ملف', uploadHint: 'PDF بس، ولحد {size} ميجا.', kind: 'نوع الملف', kindGuide: 'مذكرة أو كتاب', kindExam: 'امتحان', kindSolution: 'حل امتحان', uploading: 'بنرفع {name}', uploadingPart: 'وصل {percent}', uploaded: '«{name}» وصل، وبنقراه دلوقتي.', duplicate: 'الملف ده عندك بالفعل.', chooseFile: 'اختار ملف',
@@ -112,6 +113,7 @@ export const ar = {
     title: 'أسئلة مخلوطة', next: 'السؤال اللي بعده', finish: 'كفاية كده', done: 'جلسة أسئلة خلصت', score: '{right} صح من {total}', none: 'خلصت كل الأسئلة المناسبة ليك دلوقتي.', noneHint: 'ذاكر درس جديد وهتلاقي أسئلة أكتر.', grew: '«{title}» من {before} لـ {after}', fell: '«{title}» نزلت من {before} لـ {after}', again: 'جلسة تانية', count: 'سؤال {count}',
   },
   review: {
+    palaceRoom: 'بيت من فوق فيه خمس محطات: باب، صالة، مطبخ، مكتب، سرير', palaceWalk: 'امشي في القصر', palaceLeave: 'اخرج من القصر', palaceAsk: 'إيه الفكرة اللي سيبتها هنا؟', palaceShow: 'ورّيني', palaceNext: 'المحطة اللي بعدها', palaceKept: 'محفوظ في تلميحات بطاقاتك.', palaceNotYet: 'لسه ما اتحفظش.', methodHint: 'دي الأيام اللي بين كل مراجعة واللي بعدها. بتتغيّر على حسب ذاكرتك، وتقدر تعدّلها من الإعدادات.',
     title: 'مراجعة النهارده', left: { one: 'باقي بطاقة واحدة', two: 'باقي بطاقتين', few: 'باقي {count} بطاقات', many: 'باقي {count} بطاقة', other: 'باقي {count} بطاقة' }, about: 'حوالي {time}', explainPrompt: 'اشرح «{title}» بكلامك، وبعدين اقلب.', yourWords: 'جرّب تكتبها', yourWordsHint: 'اختياري. الكتابة قبل ما تقلب بتثبّت أكتر.',
     flip: 'اقلب البطاقة', check: 'قارن إجابتي', suggest: 'اقتراحنا: {grade}', question: 'افتكرتها قد إيه؟', again: 'نسيتها', hard: 'صعبة', good: 'عارفها', easy: 'سهلة', tomorrow: 'بكرة', hint: 'تلميح', recallNow: 'احتمال تفتكرها دلوقتي {value}',
     doneTitle: 'مراجعة النهارده خلصت', doneHint: 'اللي راجعته هيرجعلك قبل ما تنساه.', nextAt: 'المراجعة الجاية {when}.', emptyTitle: 'مفيش مراجعة دلوقتي', emptyHint: 'كل درس تخلصه هيرجعلك هنا في ميعاده.', extra: 'راجع بطاقات بكرة من دلوقتي',
@@ -161,7 +163,17 @@ export const ar = {
     try_exam: { title: 'جرّب امتحان كامل', action: 'اعمل امتحان', why: '{exam} {when}، وانت مريت على المادة كلها.' },
     add_material: { title: 'ضيف أول مادة', action: 'افتح المكتبة', why: 'كل حاجة هنا بتبدأ من ملفاتك.' },
   },
-  home: { minutesToday: 'عندك {time} النهارده', freeToday: 'مفيش حاجة عليك النهارده', continueLesson: 'كمّل {title}', continueHint: 'الجزء {part} من {total} في {subject}', plantOf: 'نبتة {subject}', fading: 'أقرب حاجات للنسيان', overview: '{mastered} متقن، {growing} بيتحسّن، {new} لسه', dueNow: { one: 'بطاقة واحدة مستنياك', two: 'بطاقتين مستنيينك', few: '{count} بطاقات مستنياك', many: '{count} بطاقة مستنياك', other: '{count} بطاقة مستنياك' }, planLink: 'الخطة كلها' },
+  mistakes: { title: 'دفتر الأخطاء', hint: 'اللي غلطت فيه وليه، وتدريب يصلّحه.' },
+  home: {
+    minutesToday: 'عندك {time} النهارده', freeToday: 'مفيش حاجة عليك النهارده', continueLesson: 'كمّل {title}', continueHint: 'الجزء {part} من {total} في {subject}', fading: 'أقرب حاجات للنسيان', overview: '{mastered} متقن، {growing} بيتحسّن، {new} لسه', planLink: 'الخطة كلها',
+    journey: 'رحلة النهارده', noPlan: 'اليوم فاضي. اعمل خطة ونوزّع الدروس والمراجعة على وقتك.', first: 'أول طريقك', go: 'يلا', why: 'التفاصيل',
+    stepSubject: 'ضيف مادة', stepSubjectHint: 'من ملفك، أو ابدأ بمقدمة جاهزة.', stepLesson: 'ذاكر أول درس', stepLessonHint: 'أجزاء قصيرة، وسؤال بعد كل جزء.', stepReview: 'راجع أول بطاقة', stepReviewHint: 'بتيجي لوحدها قبل ما تنسى.',
+    method: 'المراجعة بتيجي في وقتها', methodHint: 'دي طريقة المراجعة بالأيام، مش مواعيد متسجّلة. مواعيدك هتبان بعد أول درس.', afterDays: 'بعد كام يوم:',
+    cardsDue: { one: 'بطاقة مستنياك', two: 'بطاقتين مستنيينك', few: 'بطاقات مستنياك', many: 'بطاقة مستنياك', other: 'بطاقة مستنياك' }, nextReview: 'مفيش حاجة مستنية. الجاية {when}.', reviewNow: 'راجع دلوقتي', reviewOpen: 'افتح المراجعة',
+    days: { one: 'يوم فاضل', two: 'يومين فاضلين', few: 'أيام فاضلة', many: 'يوم فاضل', other: 'يوم فاضل' }, examToday: 'النهارده', examReady: 'شوف استعدادك', noExam: 'عندك امتحان قريب؟', noExamHint: 'حط ميعاده، والخطة هتتوزّع على الأيام اللي قبله.',
+    leaves: 'اللي حفظته', leavesHint: 'كل مفهوم تذاكره بيبقى ورقة. اللي يقرّب يتنسي بيدبل، وتشوفه هنا.', forgetRisk: 'احتمال نسيانه {value}',
+    shelf: 'موادك', shelfStart: 'ابدأ بمقدمة جاهزة', ownFile: 'عندي ملفي', notStarted: 'لسه ما بدأتش',
+  },
   classes: {
     title: 'الفصول', mine: 'فصولك', none: 'مفيش فصول لسه', noneHint: 'اعمل فصل، وابعت الكود للطلاب.', noneStudent: 'خد كود من المدرّس واكتبه هنا.', create: 'اعمل فصل', name: 'اسم الفصل', subject: 'المادة', join: 'انضم بكود', code: 'الكود', joinHint: 'المدرّس بيبعتهولك. مساحتك الشخصية بتفضل ليك لوحدك.', joined: 'انضميت لـ {name}', openSpace: 'افتح المساحة',
     students: { zero: 'من غير طلاب', one: 'طالب واحد', two: 'طالبين', few: '{count} طلاب', many: '{count} طالب', other: '{count} طالب' }, teacher: 'مع {name}', makeCode: 'اعمل كود انضمام', codeOnce: 'الكود ده بيظهر مرة واحدة، وبيشتغل لحد {when}.', copy: 'انسخ', copied: 'اتنسخ', revoke: 'وقّف كل الأكواد', revoked: 'الأكواد القديمة بطّلت تشتغل.', archive: 'أرشفة', restore: 'رجّعه',

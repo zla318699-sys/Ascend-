@@ -56,6 +56,7 @@ export const en: Shape<typeof ar> = {
     morning: 'Good morning, {name}', evening: 'Good evening, {name}', emptyTitle: 'Shall we grow the first leaf?', emptyHint: 'Add a subject or a file. Every concept in it becomes a leaf on your plant.', emptyAction: 'Open the library',
   },
   study: {
+    allDone: 'All your lessons are done', phase: { explain: 'The explanation', recall: 'Remember without looking', feedback: 'How it went', repair: 'Another way to say it', link: 'Tie it to what you know' },
     title: 'Study', hint: 'A short lesson, and a question after each part.', continue: 'Continue the lesson', start: 'Start the lesson', again: 'Study it again', onlyParked: 'Study only what you left',
     nextUp: 'Ready to study', practice: 'Mixed questions', practiceHint: 'Questions from everything you studied, at your level.', practiceStart: 'Start the questions',
     empty: 'No lessons yet', emptyHint: 'Upload a study file and it becomes short lessons in the author’s own words.', completed: 'Finished', part: 'Part {current} of {total}', about: 'about {time}',
@@ -91,7 +92,7 @@ export const en: Shape<typeof ar> = {
   library: {
     title: 'Library', hint: 'Subjects, files and lessons, all of them yours.', addSubject: 'Add a subject', subjectName: 'Subject name', empty: 'The library is empty', emptyHint: 'Add a subject and upload its file, or try an introduction.',
     files: { zero: 'no files', one: '{count} file', other: '{count} files' },
-    starters: 'Introductions by ASCEND', startersHint: 'Short lessons written by the ASCEND team. They are not taken from your files or your curriculum, and you can delete them.', starterAdd: 'Add', starterOpen: 'Open', starterTag: 'Introduction',
+    starters: 'Introductions by ASCEND', startersHint: 'Short lessons written by the ASCEND team. They are not taken from your files or your curriculum, and you can delete them.', starterAdd: 'Add', starterOpen: 'Open', starterTag: 'Introduction', another: 'Another subject', mapWeak: { one: 'Show the weak spot', other: 'Show {count} weak spots' }, kindGuides: 'Guides and books', kindExams: 'Exams', kindSolutions: 'Exam solutions', fading: { one: '{count} leaf is fading', other: '{count} leaves are fading' },
     tabFiles: 'Files', tabLessons: 'Lessons', tabExams: 'Exams', tabMap: 'Map', tabQuestions: 'Questions', mastery: 'Mastery {value}', examIn: '{title} {when}',
     search: 'Search inside your files', searchHint: 'Type a question or a word. Each result shows its page.', searchNone: 'Nothing about “{query}” in your files.', page: 'Page {page}', foundBy: 'Found by', byWords: 'words', bySpelling: 'close spelling', byMeaning: 'meaning',
     upload: 'Upload a file', uploadHint: 'PDF only, up to {size} MB.', kind: 'Type of file', kindGuide: 'Notes or a book', kindExam: 'Exam', kindSolution: 'Exam solution', uploading: 'Uploading {name}', uploadingPart: '{percent} has arrived', uploaded: '“{name}” arrived and is being read.', duplicate: 'You already have this file.', chooseFile: 'Choose a file',
@@ -114,6 +115,7 @@ export const en: Shape<typeof ar> = {
     title: 'Mixed questions', next: 'Next question', finish: 'That’s enough', done: 'Practice finished', score: '{right} right of {total}', none: 'You answered every question that suits you now.', noneHint: 'Study a new lesson and there will be more.', grew: '“{title}” went from {before} to {after}', fell: '“{title}” dropped from {before} to {after}', again: 'Another round', count: 'Question {count}',
   },
   review: {
+    palaceRoom: 'A home seen from above with five stations: door, living room, kitchen, desk, bed', palaceWalk: 'Walk through it', palaceLeave: 'Leave the palace', palaceAsk: 'Which idea did you leave here?', palaceShow: 'Show me', palaceNext: 'Next station', palaceKept: 'Kept in the hints of your cards.', palaceNotYet: 'Not saved yet.', methodHint: 'These are the days between one review and the next. They move with your memory, and you can change them in Settings.',
     title: 'Today’s review', left: { one: '{count} card left', other: '{count} cards left' }, about: 'about {time}', explainPrompt: 'Explain “{title}” in your own words, then turn it over.', yourWords: 'Try writing it', yourWordsHint: 'Optional. Writing before you turn the card helps more.',
     flip: 'Turn the card', check: 'Compare my answer', suggest: 'We suggest: {grade}', question: 'How well did you remember?', again: 'Forgot it', hard: 'Hard', good: 'Knew it', easy: 'Easy', tomorrow: 'tomorrow', hint: 'Hint', recallNow: 'Chance you remember it now: {value}',
     doneTitle: 'Today’s review is done', doneHint: 'What you reviewed comes back before you forget it.', nextAt: 'Next review {when}.', emptyTitle: 'Nothing to review now', emptyHint: 'Every lesson you finish comes back here on its day.', extra: 'Review tomorrow’s cards now',
@@ -163,7 +165,17 @@ export const en: Shape<typeof ar> = {
     try_exam: { title: 'Try a full exam', action: 'Make an exam', why: '{exam} is {when}, and you went through the whole subject.' },
     add_material: { title: 'Add your first subject', action: 'Open the library', why: 'Everything here starts from your files.' },
   },
-  home: { minutesToday: '{time} planned today', freeToday: 'Nothing planned today', continueLesson: 'Continue {title}', continueHint: 'Part {part} of {total} in {subject}', plantOf: 'The plant of {subject}', fading: 'Closest to being forgotten', overview: '{mastered} mastered, {growing} improving, {new} not yet', dueNow: { one: '{count} card is waiting', other: '{count} cards are waiting' }, planLink: 'The whole plan' },
+  mistakes: { title: 'Mistake notebook', hint: 'What went wrong and why, with practice that puts it right.' },
+  home: {
+    minutesToday: '{time} planned today', freeToday: 'Nothing planned today', continueLesson: 'Continue {title}', continueHint: 'Part {part} of {total} in {subject}', fading: 'Closest to being forgotten', overview: '{mastered} mastered, {growing} improving, {new} not yet', planLink: 'The whole plan',
+    journey: 'Today, step by step', noPlan: 'Today is free. Make a plan and we will fit lessons and reviews into your time.', first: 'Where to begin', go: 'Go', why: 'Details',
+    stepSubject: 'Add a subject', stepSubjectHint: 'From your own file, or start with an introduction.', stepLesson: 'Study your first lesson', stepLessonHint: 'Short parts, and a question after each.', stepReview: 'Review your first card', stepReviewHint: 'It comes by itself, before you forget.',
+    method: 'Reviews come when they are needed', methodHint: 'These are the days of the method, not dates in your plan. Yours appear after the first lesson.', afterDays: 'Days after:',
+    cardsDue: { one: 'card is waiting', other: 'cards are waiting' }, nextReview: 'Nothing is waiting. The next one is {when}.', reviewNow: 'Review now', reviewOpen: 'Open review',
+    days: { one: 'day left', other: 'days left' }, examToday: 'Today', examReady: 'See how ready you are', noExam: 'An exam coming up?', noExamHint: 'Add its date, and the plan spreads over the days before it.',
+    leaves: 'What you know', leavesHint: 'Every concept you study becomes a leaf. One that is about to be forgotten droops, and shows up here.', forgetRisk: '{value} likely to be forgotten',
+    shelf: 'Your subjects', shelfStart: 'Start with an introduction', ownFile: 'I have my own file', notStarted: 'Not started yet',
+  },
   classes: {
     title: 'Classes', mine: 'Your classes', none: 'No classes yet', noneHint: 'Make a class and send its code to your students.', noneStudent: 'Get a code from your teacher and enter it here.', create: 'Make a class', name: 'Class name', subject: 'Subject', join: 'Join with a code', code: 'Code', joinHint: 'Your teacher sends it to you. Your own space stays yours alone.', joined: 'You joined {name}', openSpace: 'Open the space',
     students: { zero: 'no students', one: '{count} student', other: '{count} students' }, teacher: 'With {name}', makeCode: 'Make a join code', codeOnce: 'This code is shown once and works until {when}.', copy: 'Copy', copied: 'Copied', revoke: 'Stop all codes', revoked: 'The old codes no longer work.', archive: 'Archive', restore: 'Restore',

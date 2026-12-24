@@ -20,7 +20,7 @@ function PageText({ documentId, page }: { documentId: string; page: number }) {
   if (text.isError) return <ErrorState error={text.error} onRetry={() => void text.refetch()} />;
   if (text.data.method === 'unreadable') return <Notice tone="warning">{t('library.readerUnreadable')}</Notice>;
   return (
-    <article className="mx-auto grid max-w-3xl gap-3 rounded-tile border border-line bg-surface px-6 py-7">
+    <article className="mx-auto grid max-w-3xl gap-3 tile ink-room px-6 py-7">
       {text.data.method === 'ocr' ? <Notice tone="warning">{t('library.readerOcr')}</Notice> : null}
       {blocksOf(text.data.text).map((b, i) => (b.list ? <ul key={i} className="list-inside list-disc">{b.items.map((x, n) => <li key={n} dir="auto">{x}</li>)}</ul> : b.text.startsWith('## ') ? <h2 key={i} dir="auto" className="pt-2 text-heading">{b.text.slice(3)}</h2> : <p key={i} dir="auto" className="measure">{b.text}</p>))}
     </article>

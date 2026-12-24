@@ -56,7 +56,7 @@ export function FocusTimer() {
   });
   const now = focus.data?.now;
   return (
-    <section className="grid gap-3 rounded-tile border border-line bg-surface p-5">
+    <section className="grid gap-3 tile ink-room p-5">
       <h2 className="text-heading">{t('plan.focus')}</h2>
       {start.isError || move.isError ? <ErrorState error={start.error ?? move.error} /> : null}
       {/* Until the server says whether a timer is running, there is nothing to press: a tap would be lost. */}

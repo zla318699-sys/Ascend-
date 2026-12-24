@@ -146,7 +146,7 @@ export default defineConfig({
           // each other, which broke the concept map. `npm run budget` now fails on both.
           groups: [
             { name: 'react', test: /node_modules[\\/](react|react-dom|scheduler|react-router|@tanstack|use-sync-external-store)[\\/]/, priority: 10 },
-            { name: 'core', test: /src[\\/](ade|api|app|i18n|ui|features[\\/]auth)[\\/](?!en\.ts)/, priority: 5 },
+            { name: 'core', test: /src[\\/](ade|api|app|i18n|ui|features[\\/]auth)[\\/](?!en\.ts|motion-features|styles\.css)/, priority: 5 },
             { name: 'home', test: /src[\\/](plant[\\/](?!scene\.tsx)|features[\\/](today|advice|progress)[\\/])/, priority: 4 },
             // The icons that only other pages use: one small file instead of a file for each.
             { name: 'icons', test: /lucide-react/, priority: 1 },

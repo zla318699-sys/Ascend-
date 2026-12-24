@@ -4,6 +4,8 @@ import { ApiError, OfflineError } from '@/api/client';
 import { useI18n } from '@/i18n';
 import { Button, IconButton, LinkButton } from './button';
 import { cx } from './cx';
+import { Thing } from './thing';
+import type { ThingName } from './things';
 
 export type Tone = 'neutral' | 'info' | 'due' | 'success' | 'warning' | 'error';
 const soft: Record<Tone, string> = {
@@ -19,7 +21,7 @@ export function Chip({ tone = 'neutral', children }: { tone?: Tone; children: Re
 export function Notice({ tone = 'info', children, action, live }: { tone?: Tone; children: ReactNode; action?: ReactNode; live?: boolean }) {
   const Icon = icons[tone];
   return (
-    <div role={live ? (tone === 'error' ? 'alert' : 'status') : undefined} className={cx('flex items-start gap-2.5 rounded-control px-4 py-3 text-small', soft[tone])}>
+    <div role={live ? (tone === 'error' ? 'alert' : 'status') : undefined} className={cx('flex items-start gap-2.5 rounded-control px-4 py-3 text-small shadow-[var(--well-shadow)]', soft[tone])}>
       <Icon size={20} aria-hidden className="mt-0.5 shrink-0" />
       <div className="min-w-0 flex-1">{children}</div>
       {/* An action on a tinted notice takes the notice's own ink, which is tested on that tint. */}
@@ -58,14 +60,15 @@ export function ErrorState({ error, onRetry, back }: { error: unknown; onRetry?:
   return <Notice tone="error" live action={action}>{text(error)}</Notice>;
 }
 
-export function EmptyState({ title, hint, action, art, level = 2 }: { title: string; hint?: ReactNode; action?: ReactNode; art?: ReactNode; level?: 1 | 2 }) {
+/** Nothing here yet: an object that belongs to the place, why it is empty, and one way on. */
+export function EmptyState({ title, hint, action, thing, level = 2, className }: { title: string; hint?: ReactNode; action?: ReactNode; thing?: ThingName; level?: 1 | 2 | 3; className?: string }) {
   const Heading = `h${level}` as 'h1';
   return (
-    <div className="grid justify-items-center gap-3 px-4 py-10 text-center">
-      {art}
-      <Heading className="text-heading">{title}</Heading>
-      {hint ? <p className="measure text-muted">{hint}</p> : null}
-      {action ? <div className="mt-2">{action}</div> : null}
+    <div className={cx('grid items-center gap-x-6 gap-y-1 px-5 py-6 text-center', thing && '@xl:grid-cols-[auto_minmax(0,1fr)] @xl:text-start', className)}>
+      {thing ? <Thing name={thing} sizes="11rem" className="mx-auto w-36 @xl:row-span-3 @xl:w-44" /> : null}
+      <Heading className="self-end text-heading">{title}</Heading>
+      {hint ? <p className="measure text-muted max-@xl:mx-auto">{hint}</p> : null}
+      {action ? <div className="mt-3 flex flex-wrap gap-2 self-start max-@xl:justify-center">{action}</div> : null}
     </div>
   );
 }

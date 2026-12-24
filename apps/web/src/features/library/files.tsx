@@ -11,6 +11,9 @@ import { Button, IconButton } from '@/ui/button';
 import { Segmented } from '@/ui/choice';
 import { Confirm, Dialog } from '@/ui/dialog';
 import { Chip, EmptyState, ErrorState, LoadingBlock, Meter, Notice, useErrorText, useToast, type Tone } from '@/ui/feedback';
+import { cx } from '@/ui/cx';
+import { Thing } from '@/ui/thing';
+import { Tile } from '@/ui/tile';
 import { DrivePicker } from './drive';
 import { useSubject } from './subject';
 
@@ -31,9 +34,9 @@ function SearchBox({ subjectId }: { subjectId: string }) {
     <search className="grid gap-3">
       <label className="relative block"><span className="sr-only">{t('library.search')}</span>
         <Search size={20} aria-hidden className="pointer-events-none absolute start-4 top-1/2 -translate-y-1/2 text-icon-muted" />
-        <input type="search" value={text} onChange={(e) => setText(e.target.value)} placeholder={t('library.search')} maxLength={200} className="min-h-13 w-full rounded-control border border-field-line bg-field ps-12 pe-4 placeholder:text-subtle" /></label>
+        <input type="search" value={text} onChange={(e) => setText(e.target.value)} placeholder={t('library.search')} maxLength={200} className="field min-h-13 w-full rounded-full ps-12 pe-4 placeholder:text-subtle" /></label>
       {query.length < 2 ? null : found.isError ? <ErrorState error={found.error} /> : found.data && found.data.hits.length === 0 ? <p role="status" className="text-muted">{t('library.searchNone', { query })}</p> : (
-        <ol aria-live="polite" className="rule rounded-tile border border-line bg-surface px-5">
+        <ol aria-live="polite" className="rule tile ink-room px-5">
           {found.data?.hits.map((h) => (
             <li key={h.chunk_id}>
               <Link to={`/read/${h.document_id}?page=${h.page}`} className="grid gap-1 py-4 no-underline">
@@ -76,7 +79,7 @@ function UploadDialog({ open, onClose, subjectId, fromDrive }: { open: boolean; 
     <Dialog open={open} onClose={onClose} title={t('library.upload')}>
       <Segmented label={t('library.kind')} value={kind} onChange={setKind} options={[{ value: 'study_guide', label: t('library.kindGuide') }, { value: 'exam', label: t('library.kindExam') }, { value: 'exam_solution', label: t('library.kindSolution') }]} />
       <button type="button" disabled={send.isPending} onClick={() => input.current?.click()} onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); take(e.dataTransfer.files); }}
-        className="grid min-h-36 place-items-center gap-1 rounded-tile border-2 border-dashed border-line-strong bg-sunken px-5 py-6 text-center transition-colors duration-(--motion-quick) hover:border-primary disabled:opacity-60">
+        className="well grid min-h-36 place-items-center gap-1 border-2 border-dashed border-line-strong px-5 py-6 text-center transition-colors duration-(--motion-quick) hover:border-primary disabled:opacity-60">
         <Upload size={26} aria-hidden className="text-icon" />
         <span className="font-semibold">{sent ? t('library.uploading', { name: sent.name }) : t('library.chooseFile')}</span>
         <span className="text-small text-muted">{t('library.uploadHint', { size: number(MAX_MB) })}</span>
@@ -120,6 +123,9 @@ function FileRow({ doc, manage }: { doc: Doc; manage: boolean }) {
   );
 }
 
+/** The three shelves that a subject's files belong to. */
+const GROUPS = [{ kind: 'study_guide', title: 'library.kindGuides', thing: 'book' }, { kind: 'exam', title: 'library.kindExams', thing: 'hourglass' }, { kind: 'exam_solution', title: 'library.kindSolutions', thing: 'key' }] as const;
+
 export function Files() {
   const { t } = useI18n();
   const { subject, manage } = useSubject();
@@ -153,7 +159,22 @@ export function Files() {
   return (
     <div className="grid gap-6">
       {docs.data?.some((d) => d.status === 'ready' || d.status === 'needs_attention') ? <SearchBox subjectId={subject.id} /> : null}
-      {docs.isPending ? <LoadingBlock /> : docs.isError ? <ErrorState error={docs.error} onRetry={() => void docs.refetch()} /> : docs.data.length === 0 ? <EmptyState title={t('library.noFiles')} hint={t('library.noFilesHint')} action={manage ? add : null} /> : <><ul className="rule">{docs.data.map((d) => <FileRow key={d.id} doc={d} manage={manage} />)}</ul>{manage ? add : null}</>}
+      {docs.isPending ? <LoadingBlock /> : docs.isError ? <ErrorState error={docs.error} onRetry={() => void docs.refetch()} /> : docs.data.length === 0 ? <EmptyState thing="cabinet" title={t('library.noFiles')} hint={t('library.noFilesHint')} action={manage ? add : null} /> : (
+        <>
+          <div className="bento @4xl/page:grid-cols-2">
+            {GROUPS.map(({ kind, title, thing }) => {
+              const own = docs.data.filter((d) => d.kind === kind);
+              return own.length === 0 ? null : (
+                <Tile key={kind} className={cx('grid content-start px-5 pt-3 pb-1 @3xl/page:px-6', kind === 'study_guide' && '@4xl/page:row-span-2')}>
+                  <header className="flex items-center gap-2"><Thing name={thing} sizes="4rem" className="-ms-1 w-14" /><h2 className="flex-1 text-heading">{t(title)}</h2><span className="text-small text-muted">{t('library.files', { count: own.length })}</span></header>
+                  <ul className="rule">{own.map((d) => <FileRow key={d.id} doc={d} manage={manage} />)}</ul>
+                </Tile>
+              );
+            })}
+          </div>
+          {manage ? add : null}
+        </>
+      )}
       <UploadDialog open={uploading} onClose={() => setUploading(false)} subjectId={subject.id} fromDrive={returned === 'connected'} />
     </div>
   );

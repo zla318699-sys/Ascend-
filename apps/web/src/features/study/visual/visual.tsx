@@ -44,7 +44,7 @@ function Compare({ left, right }: { left: Side; right: Side }) {
   const { t } = useI18n();
   const rows = Math.max(left.points.length, right.points.length);
   return (
-    <figure className="overflow-hidden rounded-tile border border-line bg-surface">
+    <figure className="overflow-hidden tile ink-room">
       <table className="w-full table-fixed">
         <caption className="sr-only">{t('visual.compare')}</caption>
         <thead><tr>{[left, right].map((s, i) => <th key={s.title} scope="col" className={cx('px-4 py-3 text-start', i === 0 ? 'bg-primary-soft text-on-primary-soft' : 'bg-accent-soft text-on-accent-soft')}><bdi>{s.title}</bdi></th>)}</tr></thead>

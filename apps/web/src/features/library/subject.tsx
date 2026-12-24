@@ -3,15 +3,16 @@ import { Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { Outlet, useNavigate, useOutletContext, useParams } from 'react-router';
 import { api } from '@/api/client';
-import { keys, usePlant } from '@/api/queries';
+import { keys, useLessons, usePlant, useStartLesson } from '@/api/queries';
 import type { Schemas } from '@/api/types';
 import { useAccount } from '@/app/guard';
 import { useI18n } from '@/i18n';
-import { IconButton } from '@/ui/button';
+import { Button, IconButton } from '@/ui/button';
 import { Tabs } from '@/ui/choice';
 import { Confirm } from '@/ui/dialog';
 import { ErrorState, LoadingBlock } from '@/ui/feedback';
-import { PageTitle } from '@/ui/text';
+import { PageHead } from '@/ui/stage';
+import { thingFor } from '@/ui/things';
 
 export interface SubjectContext { subject: Schemas['SubjectOut']; manage: boolean }
 export const useSubject = () => useOutletContext<SubjectContext>();
@@ -28,6 +29,9 @@ export function SubjectPage() {
     // The list the person came from already knows the name, so the page opens with it.
     placeholderData: () => client.getQueryData<Schemas['SubjectOut'][]>(keys.subjects)?.find((s) => s.id === subjectId) });
   const plant = usePlant(subjectId);
+  const lessons = useLessons(subjectId);
+  const start = useStartLesson();
+  const next = permissions.includes('learn') ? lessons.data?.find((l) => l.status === 'active') ?? lessons.data?.find((l) => l.status === 'new') : undefined;
   const milestones = useQuery({ queryKey: [...keys.plan, 'milestones'], queryFn: () => api.get<Schemas['MilestoneOut'][]>('/milestones') });
   const remove = useMutation({ mutationFn: () => api.delete<void>(`/subjects/${subjectId}`), onSuccess: () => { client.removeQueries({ queryKey: keys.subject(subjectId) }); void client.invalidateQueries(); void navigate('/library', { replace: true }); } });
   if (subject.isPending) return <LoadingBlock lines={4} />;
@@ -39,7 +43,9 @@ export function SubjectPage() {
   const root = `/library/${subjectId}`;
   return (
     <div className="grid gap-6">
-      <PageTitle title={<bdi className="names-subject">{subject.data.title}</bdi>} hint={hint || subject.data.description} action={manage ? <IconButton label={t('library.removeSubject')} onClick={() => setRemoving(true)}><Trash2 size={20} aria-hidden /></IconButton> : null} />
+      <PageHead thing={thingFor(subject.data.title)} moving {...(/^[\x20-\x7e]+$/.test(subject.data.title) ? { word: subject.data.title.split(' ')[0]! } : {})} title={<bdi className="names-subject">{subject.data.title}</bdi>} hint={hint || subject.data.description}
+        action={next ? <Button busy={start.isPending} onClick={() => start.mutate({ lessonId: next.id })}>{t(next.status === 'active' ? 'study.continue' : 'study.start')}: <bdi className="max-w-[16ch] truncate">{next.title}</bdi></Button> : null}
+        corner={manage ? <IconButton label={t('library.removeSubject')} onClick={() => setRemoving(true)}><Trash2 size={20} aria-hidden /></IconButton> : null} />
       <Tabs label={subject.data.title} items={[
         ...(subject.data.origin === 'starter' ? [] : [{ to: root, label: t('library.tabFiles'), end: true }]),
         { to: `${root}/lessons`, label: t('library.tabLessons') }, { to: `${root}/exams`, label: t('library.tabExams') }, { to: `${root}/map`, label: t('library.tabMap') },

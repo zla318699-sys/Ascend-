@@ -81,7 +81,7 @@ function TeacherView({ room }: { room: Room }) {
           <Section title={t('classes.report')} hint={t('classes.reportHint')}>{report.isError ? <ErrorState error={report.error} onRetry={() => void report.refetch()} /> : <Students room={room} report={report.data} />}</Section>
           <Section title={t('classes.work')}>{room.assignments.length > 0 ? <WorkTable room={room} onOpen={setOpened} /> : <p className="text-muted">{t('classes.noWork')}</p>}</Section>
         </div>
-        <section className="grid content-start gap-4 rounded-tile border border-line bg-surface p-5 lg:self-start">
+        <section className="grid content-start gap-4 tile ink-room p-5 lg:self-start">
           <h2 className="text-heading">{t('classes.hardest')}</h2>
           {hardest.length > 0 ? <ul className="grid gap-3">{hardest.map((c) => <HardRow key={c.concept_id} row={c} />)}</ul> : <p className="text-small text-muted">{t('classes.hardestNone')}</p>}
         </section>

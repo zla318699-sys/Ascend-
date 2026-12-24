@@ -13,7 +13,7 @@ import './styles/app.css';
 import './app/install';
 import { newClient, Providers } from './app/providers';
 import { router } from './app/router';
-import { savedLocale } from './ade/theme';
+import { loadStyle, savedLocale } from './ade/theme';
 import { homeQuery } from './api/queries';
 import { meQuery, rememberOwner } from './api/session';
 import { loadLocale } from './i18n';
@@ -33,5 +33,6 @@ const routed = new Promise<void>((done) => {
 // complete, instead of a waiting screen first and the page after it. When the answer is slow the waiting screen shows.
 const known = Promise.all([routed, client.prefetchQuery(meQuery).then(() => (window.location.pathname === '/' && client.getQueryData(meQuery.queryKey) ? client.prefetchQuery(homeQuery) : undefined))]);
 const soon = new Promise<void>((done) => setTimeout(done, 200));
-// Arabic is already here. A reader of English waits for the words instead of seeing the other language first.
-void loadLocale(savedLocale()).then(() => Promise.race([known, soon])).then(start, start);
+// Arabic and the base style are already here. Whoever chose English or another style waits for that file instead of
+// seeing the wrong one first.
+void Promise.all([loadLocale(savedLocale()), loadStyle().catch(() => undefined)]).then(() => Promise.race([known, soon])).then(start, start);

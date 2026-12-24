@@ -27,7 +27,7 @@ function Estimate({ data, own }: { data: Insights; own: boolean }) {
   const at = (ratio: number) => `${Math.round(ratio * 1000) / 10}%`;
   const range = t('insights.range', { low: percent(e.low), high: percent(e.high) });
   return (
-    <section className="grid gap-5 rounded-panel bg-linear-160 from-feature to-feature-deep px-6 py-7 text-on-feature sm:px-8">
+    <section data-tone="velvet" className="grid gap-5 tile ink-velvet px-6 py-7 sm:px-8">
       <div><h2 className="font-body text-body font-normal">{t(own ? 'insights.estimate' : 'insights.estimateOther')}</h2><p className="font-body text-[clamp(1.9rem,7vw,2.75rem)] font-semibold leading-tight">{range}</p></div>
       <div>
         <div role="img" aria-label={`${range}، ${t('insights.middle', { value: percent(e.mean) })}`} className="relative h-3 rounded-full bg-feature-line">

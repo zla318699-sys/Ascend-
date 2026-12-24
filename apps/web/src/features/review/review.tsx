@@ -5,14 +5,19 @@ import { newId } from '@/api/id';
 import { readDevice, writeDevice } from '@/api/offline';
 import { keys, refreshProgress } from '@/api/queries';
 import type { Schemas } from '@/api/types';
+import { useAccount } from '@/app/guard';
 import { useOnline } from '@/app/online';
 import { SourceLine } from '@/features/study/source';
+import { Ladder } from '@/features/today/parts';
 import { useI18n } from '@/i18n';
 import { Button, LinkButton } from '@/ui/button';
 import { cx } from '@/ui/cx';
 import { Chip, EmptyState, ErrorState, LoadingBlock, Notice, useErrorText, useToast } from '@/ui/feedback';
 import { TextArea } from '@/ui/field';
-import { PageTitle, Prose, Section } from '@/ui/text';
+import { Pieces, type Piece } from '@/ui/progress';
+import { PageHead } from '@/ui/stage';
+import { Prose, Section } from '@/ui/text';
+import { Tile, TileHead } from '@/ui/tile';
 import { CardDialog } from './card-dialog';
 import { dueNow, outbox } from './outbox';
 
@@ -68,11 +73,11 @@ function CardView({ card, onGrade }: { card: Card; onGrade: (grade: Grade, ms: n
     return () => window.removeEventListener('keydown', press);
   }, [turned, onGrade, started]);
   return (
-    <article className="grid gap-6">
-      <div className="grid gap-4 rounded-panel border border-line bg-surface px-6 py-7 shadow-soft sm:px-9">
+    <article className="grid gap-5">
+      <div key={turned ? 'back' : 'front'} className={cx('card-face tile ink-room grid gap-5 px-6 py-7 @2xl/page:px-9 @2xl/page:py-9', turned && 'turned')}>
         <div className="flex flex-wrap items-center justify-between gap-2 text-small text-muted"><bdi>{card.subject}</bdi>{card.kind === 'own' ? <Chip>{t('review.own')}</Chip> : <span>{t('review.recallNow', { value: percent(card.recall) })}</span>}</div>
         <h2 className="text-title">{card.kind === 'own' ? card.front : t('review.explainPrompt', { title: card.front })}</h2>
-        {card.hint ? (hint || turned ? <p dir="auto" className="rounded-control bg-sunken px-4 py-3 text-small">{card.hint}</p> : <Button look="plain" className="w-fit" onClick={() => setHint(true)}>{t('review.hint')}</Button>) : null}
+        {card.hint ? (hint || turned ? <p dir="auto" className="well px-4 py-3 text-small">{card.hint}</p> : <Button look="plain" className="w-fit" onClick={() => setHint(true)}>{t('review.hint')}</Button>) : null}
         {turned ? (
           <div className="appear grid gap-4 border-t border-line pt-4">
             {text.trim() ? <div><h3 className="text-small text-muted">{t('study.yourAnswer')}</h3><p dir="auto" className="measure whitespace-pre-line">{text}</p></div> : null}
@@ -87,13 +92,13 @@ function CardView({ card, onGrade }: { card: Card; onGrade: (grade: Grade, ms: n
           <legend className="mx-auto mb-3 text-small font-semibold">{t('review.question')}{check.data ? <span className="font-normal text-muted"> {t('review.suggest', { grade: t(`review.${GRADES[check.data.suggested_grade - 1]!.key}`) })}</span> : null}</legend>
           <div className="grid grid-cols-4 gap-2">
             {GRADES.map(({ grade, key, look }) => (
-              <button key={key} type="button" onClick={() => onGrade(grade, Math.round(performance.now() - started))} className={cx('tap grid justify-items-center gap-0.5 rounded-control px-1 py-3 transition-[filter] duration-(--motion-quick) hover:brightness-97', look, check.data?.suggested_grade === grade && 'outline-2 outline-current')}>
+              <button key={key} type="button" onClick={() => onGrade(grade, Math.round(performance.now() - started))} className={cx('tap clay grid justify-items-center gap-0.5 rounded-control px-1 py-3.5', look, check.data?.suggested_grade === grade && 'outline-2 outline-offset-2 outline-current')}>
                 <span className="font-semibold">{t(`review.${key}`)}</span><span className="text-micro">{days(card.next_days[key])}</span>
               </button>
             ))}
           </div>
         </fieldset>
-      ) : <Button className="sm:w-fit" onClick={turn}>{t('review.flip')}</Button>}
+      ) : <Button size="large" className="@2xl/page:mx-auto @2xl/page:w-72" onClick={turn}>{t('review.flip')}</Button>}
     </article>
   );
 }
@@ -104,11 +109,11 @@ function Week() {
   if (!summary.data || summary.data.cards === 0) return null;
   const { week, retention, factor } = summary.data;
   return (
-    <Section title={t('review.week')} hint={retention ? `${t('review.retention', { value: percent(retention.rate) })}.${factor !== 1 ? ` ${t('review.factor', { value: number(factor, { maximumFractionDigits: 2 }) })}.` : ''}` : undefined}>
+    <Tile className="p-5 @3xl/page:p-6"><Section title={t('review.week')} hint={retention ? `${t('review.retention', { value: percent(retention.rate) })}.${factor !== 1 ? ` ${t('review.factor', { value: number(factor, { maximumFractionDigits: 2 }) })}.` : ''}` : undefined}>
       <ul className="grid grid-cols-7 gap-1.5 text-center">
-        {week.map((d) => <li key={d.day} className={cx('grid gap-0.5 rounded-control px-1 py-2.5', d.count > 0 ? 'bg-primary-soft text-on-primary-soft' : 'bg-sunken text-muted')}><span className="text-micro">{date(`${d.day}T12:00`, { weekday: 'short' })}</span><strong>{number(d.count)}</strong></li>)}
+        {week.map((d) => <li key={d.day} className={cx('grid gap-0.5 rounded-control px-1 py-2.5', d.count > 0 ? 'bg-primary-soft text-on-primary-soft' : 'well text-muted')}><span className="text-micro">{date(`${d.day}T12:00`, { weekday: 'short' })}</span><strong>{number(d.count)}</strong></li>)}
       </ul>
-    </Section>
+    </Section></Tile>
   );
 }
 
@@ -118,6 +123,7 @@ export function Review() {
   const toast = useToast();
   const say = useErrorText();
   const online = useOnline();
+  const { ladder = [1, 4, 7, 14, 30, 60] } = useAccount().user.preferences;
   const [done, setDone] = useState<ReadonlySet<string>>(new Set());
   const [ahead, setAhead] = useState(false);
   const [waiting, setWaiting] = useState(0);
@@ -152,19 +158,23 @@ export function Review() {
       .then((r) => { setWaiting(r.waiting); if (r.sent && due.length === 1) refreshProgress(client); }, (error: unknown) => toast(say(error), 'error'));
   };
 
-  const actions = <div className="flex flex-wrap gap-1"><Button look="plain" onClick={() => setWriting(true)}>{t('review.addCard')}</Button><LinkButton to="/review/palace" look="plain">{t('review.palace')}</LinkButton></div>;
+  const actions = <><LinkButton to="/review/palace" look="quiet">{t('review.palace')}</LinkButton><Button look="plain" onClick={() => setWriting(true)}>{t('review.addCard')}</Button></>;
+  const pieces: Piece[] = [...Array<Piece>(done.size).fill('done'), ...due.map((_, i): Piece => (i === 0 ? 'now' : 'left'))];
   return (
-    <div className="mx-auto grid max-w-3xl gap-7">
-      <PageTitle title={t('review.title')} hint={card ? `${t('review.left', { count: due.length })}، ${t('review.about', { time: minutes(Math.max(1, Math.round(due.length * 0.75))) })}` : undefined} action={actions} />
+    <div className="grid gap-(--gap)">
+      <PageHead thing="cards" word="Recall" title={t('review.title')} hint={card ? `${t('review.left', { count: due.length })}، ${t('review.about', { time: minutes(Math.max(1, Math.round(due.length * 0.75))) })}` : undefined} action={actions}>{card && pieces.length < 40 ? <Pieces pieces={pieces} label={t('review.left', { count: due.length })} className="mt-1 w-full max-w-md" /> : null}</PageHead>
       {!online ? <Notice tone="warning" live>{t('review.offline')}</Notice> : null}
       {waiting > 0 ? <Notice tone="info" live>{t('review.waiting', { count: waiting })}</Notice> : null}
       {queue.isPending ? <LoadingBlock lines={4} /> : queue.isError ? <ErrorState error={queue.error} onRetry={() => void queue.refetch()} />
-        : card ? <CardView key={card.id} card={card} onGrade={grade} />
-          : <>
-            <EmptyState title={t(done.size > 0 ? 'review.doneTitle' : 'review.emptyTitle')} hint={<>{t(done.size > 0 ? 'review.doneHint' : 'review.emptyHint')} {queue.data.next_due_at ? t('review.nextAt', { when: relativeDay(queue.data.next_due_at) }) : ''}</>}
-              action={later > 0 ? <Button look="quiet" onClick={() => setAhead(true)}>{t('review.extra')}</Button> : done.size > 0 ? <LinkButton to="/">{t('study.toToday')}</LinkButton> : <LinkButton to="/study">{t('nav.study')}</LinkButton>} />
-            <Week />
-          </>}
+        : card ? <div className="mx-auto w-full max-w-3xl"><CardView key={card.id} card={card} onGrade={grade} /></div>
+          : <div className="bento items-start @4xl/page:grid-cols-2">
+            <Tile className="@container grid content-center p-2"><EmptyState thing="seed" title={t(done.size > 0 ? 'review.doneTitle' : 'review.emptyTitle')} hint={<>{t(done.size > 0 ? 'review.doneHint' : 'review.emptyHint')} {queue.data.next_due_at ? t('review.nextAt', { when: relativeDay(queue.data.next_due_at) }) : ''}</>}
+              action={later > 0 ? <Button look="quiet" onClick={() => setAhead(true)}>{t('review.extra')}</Button> : done.size > 0 ? <LinkButton to="/">{t('study.toToday')}</LinkButton> : <LinkButton to="/study">{t('nav.study')}</LinkButton>} /></Tile>
+            <div className="grid gap-(--gap)">
+              <Week />
+              <Tile className="grid gap-2 p-5 @3xl/page:p-6"><TileHead title={t('home.method')} /><Ladder days={ladder} /><p className="text-small text-muted">{t('review.methodHint')}</p></Tile>
+            </div>
+          </div>}
       <CardDialog open={writing} onClose={() => setWriting(false)} />
     </div>
   );

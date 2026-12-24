@@ -55,7 +55,7 @@ export function Classes() {
         <ul className="grid gap-3 sm:grid-cols-2">
           {rooms.data.map((r) => (
             <li key={r.id}>
-              <Link to={`/classes/${r.id}`} className="grid h-full content-start gap-1 rounded-tile border border-line bg-surface px-5 py-5 no-underline transition-colors duration-(--motion-quick) hover:border-line-strong hover:bg-raised">
+              <Link to={`/classes/${r.id}`} className="grid h-full content-start gap-1 tile ink-room px-5 py-5 no-underline transition-colors duration-(--motion-quick) hover:border-line-strong hover:bg-raised">
                 <h2 className="flex items-start justify-between gap-3 text-heading"><bdi>{r.name}</bdi>{r.archived_at ? <Chip>{t('classes.archived')}</Chip> : null}</h2>
                 <p className="text-small text-muted">{r.subject ? <><bdi>{r.subject}</bdi>، </> : null}{teach ? t('classes.students', { count: r.students }) : t('classes.teacher', { name: r.teacher })}</p>
               </Link>

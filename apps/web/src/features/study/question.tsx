@@ -31,7 +31,7 @@ export function Stem({ text, level = 1 }: { text: string; level?: 1 | 2 | 3 }) {
   return (
     <div className="grid gap-3">
       <Heading dir="auto" className={level === 1 ? 'text-title' : 'text-heading'}>{first}</Heading>
-      {rest.length > 0 ? <p dir="auto" className="measure rounded-control bg-sunken px-4 py-3 text-lead">{rest.join('\n').replace(/^«|»$/g, '')}</p> : null}
+      {rest.length > 0 ? <p dir="auto" className="well measure px-4 py-3 text-lead">{rest.join('\n').replace(/^«|»$/g, '')}</p> : null}
     </div>
   );
 }
@@ -42,9 +42,8 @@ function Option({ type, name, checked, onChange, label, state, locked }: { type:
     <label className={cx('relative block', locked && 'cursor-default')}>
       <input type={type} name={name} checked={checked} disabled={locked} onChange={onChange} className="peer absolute inset-0 opacity-0" />
       <span className={cx(
-        'flex min-h-14 items-center gap-3 rounded-control border bg-surface px-4 py-3 transition-colors duration-(--motion-quick) peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-focus',
-        state === 'right' ? 'border-success bg-success-soft text-success-text' : state === 'wrong' ? 'border-error bg-error-soft text-error-text' : checked ? 'border-primary bg-primary-soft text-on-primary-soft shadow-[inset_0_0_0_1px_var(--primary)]' : 'border-line-strong',
-        !locked && !checked && 'hover:bg-raised',
+        'answer flex min-h-15 items-center gap-3.5 rounded-control px-4.5 py-3.5 peer-focus-visible:outline-(length:--focus-width) peer-focus-visible:outline-offset-(--focus-gap) peer-focus-visible:outline-focus',
+        state === 'right' ? 'bg-success-soft text-success-text shadow-[inset_0_0_0_2px_var(--success)]' : state === 'wrong' ? 'bg-error-soft text-error-text shadow-[inset_0_0_0_2px_var(--error)]' : checked ? 'answer-chosen bg-primary-soft text-on-primary-soft' : 'clay ink-room',
       )}>
         <span aria-hidden className={cx('grid size-6 shrink-0 place-items-center border-2', type === 'radio' ? 'rounded-full' : 'rounded-[6px]', state ? 'border-current' : checked ? 'border-primary bg-primary text-on-primary' : 'border-field-line')}>
           {state === 'right' ? <Check size={16} strokeWidth={3} /> : state === 'wrong' ? <X size={16} strokeWidth={3} /> : checked && type === 'checkbox' ? <Check size={16} strokeWidth={3} /> : checked ? <span className="size-2.5 rounded-full bg-on-primary" /> : null}
@@ -73,7 +72,7 @@ function Ordered({ options, value, locked, onChange }: { options: Question['opti
     <div className="grid gap-2"><p className="text-small text-muted">{t('study.orderHint')}</p>
       <ol ref={list} className="grid gap-2">
         {order.map((id, i) => (
-          <li key={id} data-row={id} className="flex min-h-14 items-center gap-2 rounded-control border border-line-strong bg-surface ps-4 pe-1.5">
+          <li key={id} data-row={id} className="clay ink-room flex min-h-14 items-center gap-2 rounded-control ps-4 pe-1.5">
             <span className="min-w-0 flex-1 py-2"><bdi>{text.get(id)}</bdi></span>
             {locked ? null : <>
               <IconButton label={t('study.up', { item: text.get(id) })} disabled={i === 0} onClick={() => move(i, -1)}><ArrowUp size={20} aria-hidden /></IconButton>

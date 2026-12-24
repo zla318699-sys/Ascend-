@@ -44,11 +44,11 @@ const target = (r: Advice): string | null => {
 };
 
 /** The one thing a suggestion leads to: a page, or a lesson that opens. */
-export function AdviceAction({ advice, label, look = 'quiet' }: { advice: Advice; label: string; look?: ButtonProps['look'] }) {
+export function AdviceAction({ advice, label, look = 'quiet', size = 'normal' }: { advice: Advice; label: string } & Pick<ButtonProps, 'look' | 'size'>) {
   const start = useStartLesson();
   const to = target(advice);
-  return to ? <LinkButton to={to} look={look ?? 'quiet'}>{label}</LinkButton>
-    : <Button look={look ?? 'quiet'} busy={start.isPending} onClick={() => start.mutate({ lessonId: advice.lesson_id! })}>{label}</Button>;
+  return to ? <LinkButton to={to} look={look} size={size}>{label}</LinkButton>
+    : <Button look={look} size={size} busy={start.isPending} onClick={() => start.mutate({ lessonId: advice.lesson_id! })}>{label}</Button>;
 }
 
 export function AdviceList({ items }: { items: Advice[] }) {

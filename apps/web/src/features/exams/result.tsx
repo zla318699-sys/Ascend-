@@ -15,7 +15,7 @@ export function Result({ paper }: { paper: Schemas['ExamAttemptOut'] }) {
   const errors = Object.entries(r.by_error);
   return (
     <div className="grid gap-9 pb-14">
-      <header className="grid gap-2 rounded-panel bg-linear-160 from-feature to-feature-deep px-7 py-8 text-on-feature">
+      <header data-tone="velvet" className="grid gap-2 tile ink-velvet px-7 py-8">
         <p><bdi>{paper.title || t('exam.title')}</bdi></p>
         <h1 className="font-title text-hero">{percent(r.ratio)}</h1>
         <p className="text-on-feature-muted">{t('exam.score', { score: number(r.score), total: number(r.max_score) })}، {t('exam.used', { time: minutes(r.minutes_used) })}{r.unanswered > 0 ? `، ${t('exam.unansweredCount', { count: r.unanswered })}` : ''}</p>

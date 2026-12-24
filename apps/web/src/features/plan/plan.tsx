@@ -133,7 +133,7 @@ export function PlanPage() {
               </section>
             ) : null}
             <FocusTimer />
-            <section className="grid gap-1 rounded-tile border border-line bg-surface p-5"><h2 className="text-heading">{t('plan.week')}</h2><p className="text-small text-muted">{t('plan.weekDone', { done: minutes(p.week.done_minutes), goal: minutes(p.week.goal_minutes) })}</p><WeekBars days={p.week.days} today={p.today} /></section>
+            <section className="grid gap-1 tile ink-room p-5"><h2 className="text-heading">{t('plan.week')}</h2><p className="text-small text-muted">{t('plan.weekDone', { done: minutes(p.week.done_minutes), goal: minutes(p.week.goal_minutes) })}</p><WeekBars days={p.week.days} today={p.today} /></section>
             {p.milestones.length > 0 ? <Section title={t('plan.upcoming')}><ul className="rule">{p.milestones.map((m) => <li key={m.id} className="flex items-center justify-between gap-3 py-2.5"><div><bdi className="font-semibold">{m.title}</bdi><p className="text-small text-muted"><bdi>{m.subject}</bdi>، {relativeDay(noon(m.day))}</p></div><Button look="plain" aria-label={`${t('plan.removeExam')}: ${m.title}`} busy={removeExam.isPending && removeExam.variables === m.id} onClick={() => removeExam.mutate(m.id)}>{t('common.delete')}</Button></li>)}</ul></Section> : null}
           </div>
         </div>

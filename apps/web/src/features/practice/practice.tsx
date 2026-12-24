@@ -75,7 +75,7 @@ export function Practice() {
       <div key={stage} ref={top} tabIndex={-1} className="appear flex flex-1 flex-col outline-none">
         {ended ? (
           <div className="grid gap-7 pb-12">
-            <header className="rounded-panel bg-linear-160 from-feature to-feature-deep px-7 py-8 text-on-feature"><h1 className="text-title">{t('practice.done')}</h1><p className="text-lead">{t('practice.score', { right, total: results.length })}</p></header>
+            <header data-tone="velvet" className="tile ink-velvet px-7 py-8"><h1 className="text-title">{t('practice.done')}</h1><p className="text-lead">{t('practice.score', { right, total: results.length })}</p></header>
             <ul className="rule">{moved.map((m) => <li key={m.title} className="flex items-center gap-4 py-3"><LeafGrowth before={m.before} after={m.after} className="arch w-12 shrink-0 bg-window" /><span dir="auto">{t(m.after >= m.before ? 'practice.grew' : 'practice.fell', { title: m.title, before: percent(m.before), after: percent(m.after) })}</span></li>)}</ul>
             <div className="flex flex-wrap gap-2"><Button onClick={() => { setResults([]); setEnded(false); onward(); }}>{t('practice.again')}</Button><LinkButton to="/" look="quiet">{t('study.toToday')}</LinkButton></div>
           </div>
@@ -84,7 +84,7 @@ export function Practice() {
             : shown ? (
               <>
                 <div className="grid gap-6">
-                  <header className="grid grid-cols-[1fr_auto] items-end gap-4 overflow-hidden rounded-panel bg-linear-160 from-feature to-feature-deep ps-6 text-on-feature">
+                  <header data-tone="velvet" className="grid grid-cols-[1fr_auto] items-end gap-4 overflow-hidden tile ink-velvet ps-6">
                     <div className="grid gap-1 self-center py-5"><h1 className="text-title">{t(verdictKey(shown.feedback))}</h1><p dir="auto" className="text-small text-on-feature-muted">{t(shown.mastery.after >= shown.mastery.before ? 'practice.grew' : 'practice.fell', { title: shown.mastery.concept.title, before: percent(shown.mastery.before), after: percent(shown.mastery.after) })}</p></div>
                     <div className="arch me-5 mt-5 w-24 overflow-hidden bg-window"><LeafGrowth before={shown.mastery.before} after={shown.mastery.after} className="block w-full" /></div>
                   </header>

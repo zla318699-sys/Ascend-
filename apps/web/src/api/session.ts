@@ -49,7 +49,7 @@ export const meQuery = queryOptions({
 
 export const useMe = () => useQuery(meQuery);
 
-const LOOK = ['theme', 'mode', 'motion', 'scene', 'locale', 'digits'] as const;
+const LOOK = ['theme', 'style', 'mode', 'motion', 'scene', 'power', 'daylight', 'quiet', 'locale', 'digits'] as const;
 /** The part of the preferences that this device paints with. */
 export const lookOf = (preferences: Partial<Preferences>): Partial<Look> => Object.fromEntries(LOOK.flatMap((key) => (preferences[key] === undefined ? [] : [[key, preferences[key]]])));
 

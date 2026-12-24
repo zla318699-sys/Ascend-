@@ -9,7 +9,7 @@ export function Stage({ title, caption, step, total, onStep, children, extra }: 
   const Next = dir === 'rtl' ? ChevronLeft : ChevronRight;
   const Back = dir === 'rtl' ? ChevronRight : ChevronLeft;
   return (
-    <figure className="overflow-hidden rounded-tile border border-line bg-surface" aria-label={title}>
+    <figure className="overflow-hidden tile ink-room" aria-label={title}>
       <div className="grid gap-3 p-4 sm:p-5">{children}</div>
       <figcaption className="grid gap-2 border-t border-line px-3 py-2">
         <p aria-live="polite" className="min-h-[3.4em] px-1 pt-1 text-small">{caption}</p>

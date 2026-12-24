@@ -3255,10 +3255,15 @@ export interface components {
             /** Due */
             due: number;
             next_exam: components["schemas"]["MilestoneOut"] | null;
+            /** Next Review At */
+            next_review_at: string | null;
             overview: components["schemas"]["Overview"];
             plant: components["schemas"]["PlantOut"] | null;
             /** Recommendations */
             recommendations: components["schemas"]["RecommendationOut"][];
+            steps: components["schemas"]["Steps"];
+            /** Subjects */
+            subjects: components["schemas"]["SubjectGrowth"][];
             /**
              * Today
              * Format: date
@@ -3980,6 +3985,12 @@ export interface components {
              */
             block_minutes: number;
             /**
+             * Daylight
+             * @default follow
+             * @enum {string}
+             */
+            daylight: "follow" | "steady";
+            /**
              * Digits
              * @default arab
              * @enum {string}
@@ -4016,6 +4027,17 @@ export interface components {
              * @default true
              */
             personalise: boolean;
+            /**
+             * Power
+             * @default auto
+             * @enum {string}
+             */
+            power: "auto" | "light" | "full";
+            /**
+             * Quiet
+             * @default false
+             */
+            quiet: boolean;
             reminders?: components["schemas"]["Reminders"];
             /**
              * Scene
@@ -4023,6 +4045,12 @@ export interface components {
              * @enum {string}
              */
             scene: "auto" | "flat";
+            /**
+             * Style
+             * @default botanical
+             * @enum {string}
+             */
+            style: "botanical" | "glass" | "spatial" | "liquid" | "bento" | "clay" | "maximal" | "brutal" | "realism";
             /**
              * Target Mastery
              * @default 0.8
@@ -4039,6 +4067,11 @@ export interface components {
              * @default Africa/Cairo
              */
             timezone: string;
+            /**
+             * Visual First
+             * @default false
+             */
+            visual_first: boolean;
             /**
              * Weekly Goal Minutes
              * @default 360
@@ -4579,6 +4612,18 @@ export interface components {
              */
             status: "verified" | "rejected";
         };
+        /**
+         * Steps
+         * @description The first path. Each step is ticked by having done it, not by having looked at it.
+         */
+        Steps: {
+            /** Lesson */
+            lesson: boolean;
+            /** Review */
+            review: boolean;
+            /** Subject */
+            subject: boolean;
+        };
         /** StudentOut */
         StudentOut: {
             /**
@@ -4630,6 +4675,34 @@ export interface components {
              * Format: uuid
              */
             id: string;
+            /** Title */
+            title: string;
+        };
+        /**
+         * SubjectGrowth
+         * @description One subject at a glance. `mastery` is over all of its concepts, so what was never asked counts as nothing yet.
+         */
+        SubjectGrowth: {
+            /** Concepts */
+            concepts: number;
+            /** Fading */
+            fading: number;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Mastered */
+            mastered: number;
+            /** Mastery */
+            mastery: number;
+            /**
+             * Origin
+             * @enum {string}
+             */
+            origin: "user" | "starter";
+            /** Seen */
+            seen: number;
             /** Title */
             title: string;
         };
