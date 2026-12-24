@@ -2,7 +2,7 @@
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follow [Semantic Versioning](https://semver.org/).
 
-## [Unreleased] 0.2.0
+## 0.2.0, 2026-12-24
 
 The same app with another face and more to do in it. Nothing that worked was taken away. [Before and after](docs/evidence/v2/README.md), and [the directive, line by line](docs/reports/directive-v2.md).
 

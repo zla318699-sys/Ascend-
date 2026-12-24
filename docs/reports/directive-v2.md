@@ -11,7 +11,7 @@ Tests are named by file: `api/` is `apps/api/tests/api`, `unit/` is `apps/api/te
 | Not rebuilt, nothing removed, the same stack | The tests of version 1 still run, and pass. New libraries: [four at run time, two for development](dependencies-v2.md) |
 | No invented data, no dead button, no empty page | Zero, "not started", "not enough answers yet" and "not available" are four different things on screen. Sample data is in the Style Lab and Storybook only, and is called a sample |
 | Nothing paid, no Stitch | [Dependency audit](dependencies-v2.md) |
-| No merge, no deployment | A draft pull request. The published trial was only looked at |
+| No merge, no deployment without the owner's word | The work stayed in a draft pull request, and the published trial was only looked at, until the owner agreed to both on 2026-12-24 |
 | No claim without evidence | This page, and what it links to |
 
 ## 4 and 5 Audit and references
@@ -104,4 +104,4 @@ One session took the fourteen roles in turn, and no separate agent is claimed. W
 | Proof of every movement and scene, not one still picture | Done | [Recordings and frames](../evidence/v2/README.md#what-moves) |
 | Usage log | Done | [Log](../../TOOLCHAIN_USAGE_LOG.md#version-2-2026-12-24) |
 | Blockers, and the way back | Done | [Known issues](../known-issues.md), [going back](../guides/rollback.ar.md), walked by `api/test_way_back` |
-| A pull request that waits for the owner | Done | [Pull request 3](https://github.com/zla318699-sys/Ascend-/pull/3) |
+| A pull request that waits for the owner | Done | [Pull request 3](https://github.com/zla318699-sys/Ascend-/pull/3), a draft until the owner agreed |

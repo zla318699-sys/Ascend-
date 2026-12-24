@@ -1,6 +1,6 @@
 # Version 2: before, after, and what moves
 
-Every picture here was taken by a browser from the running app, with made-up people and introductory content. **Before** is commit `55a9ddf` on 2026-12-24 in the morning, the state of `main`. **After** is this branch on the same day. The owner's own reference pictures and videos are private and are not in this repository.
+Every picture here was taken by a browser from the running app, with made-up people and introductory content. **Before** is commit `55a9ddf` on 2026-12-24 in the morning, the state of `main`. **After** is version 0.2.0, on the same day. The owner's own reference pictures and videos are private and are not in this repository.
 
 What was wrong on each screen, and when it counts as put right, is in the [gap analysis](../../VISUAL_GAP_ANALYSIS.md).
 
