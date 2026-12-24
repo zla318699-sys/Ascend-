@@ -1,6 +1,6 @@
 import { BookOpen, CalendarDays, ChartNoAxesColumn, ClipboardCheck, Ellipsis, Landmark, LibraryBig, MessageCircleQuestionMark, NotebookPen, RotateCcw, Settings, Sun, Users, WifiOff, type LucideIcon } from 'lucide-react';
 import { Suspense, useState } from 'react';
-import { NavLink, Outlet, ScrollRestoration, useLocation } from 'react-router';
+import { NavLink, Outlet, ScrollRestoration, useLocation, type Location } from 'react-router';
 import { useLook } from '@/ade/theme';
 import { PaletteHost, SearchButton } from '@/features/search/host';
 import { useI18n, type Key } from '@/i18n';
@@ -116,6 +116,9 @@ function Page() {
   return <div key={pathname.split('/')[1]} className={key === 'default' || canHandOver ? undefined : 'arrive'}><Suspense fallback={<LoadingBlock />}><Outlet /></Suspense></div>;
 }
 
+/** Where a page was left. The first page of every visit has the same key, so it goes by its address, or it would begin where another one was. */
+const placeOf = ({ key, pathname }: Location) => (key === 'default' ? pathname : key);
+
 export function Shell() {
   const { t } = useI18n();
   const places = usePlaces();
@@ -133,7 +136,7 @@ export function Shell() {
       <Dock places={places} />
       <PaletteHost />
       <UpdatePrompt />
-      <ScrollRestoration />
+      <ScrollRestoration getKey={placeOf} />
     </div>
   );
 }

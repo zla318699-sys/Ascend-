@@ -38,6 +38,24 @@ test('it still finds names without a connection, and says what it cannot search'
   await expect(page.getByText('من غير نت بندوّر في الأسماء والملاحظات بس، مش جوه الملفات.')).toBeVisible();
 });
 
+test('it opens again the moment after it was closed', async ({ browser, baseURL }) => {
+  const { page } = await Person.create(browser, baseURL!, { still: true });
+  await page.goto('/');
+  await page.waitForLoadState('networkidle');
+  await page.keyboard.press('ControlOrMeta+k');
+  await expect(field(page)).toBeFocused();
+  // On a slow computer the next key comes at once, and Chrome 153 still sends it to the field that has just closed.
+  await page.evaluate(() => {
+    const first = document.querySelector<HTMLDialogElement>('dialog[open]')!, typed = first.querySelector('input')!;
+    first.close();
+    typed.dispatchEvent(new KeyboardEvent('keydown', { key: '/', code: 'Slash', bubbles: true, cancelable: true }));
+  });
+  await page.waitForTimeout(300);
+  await expect(field(page)).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(field(page)).toHaveCount(0);
+});
+
 test('commands act, and the key that opens it can still be typed', async ({ browser, baseURL }) => {
   const { page } = await Person.create(browser, baseURL!, { still: true });
   await page.goto('/ask');

@@ -5,7 +5,8 @@ import { cx } from '@/ui/cx';
 import { openPalette, PALETTE } from './open';
 
 const Palette = lazy(() => import('./palette'));
-const typing = (target: EventTarget | null) => target instanceof HTMLElement && (target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName));
+/** A key goes to whoever is typing. A field in a window that has just closed is nobody: some browsers leave the focus there for a moment. */
+const typing = (target: EventTarget | null) => target instanceof HTMLElement && !target.closest('dialog:not([open])') && (target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName));
 
 /** Listens for Ctrl or Command with K, and for a slash where nobody is typing. Its code comes with the first use. */
 export function PaletteHost() {

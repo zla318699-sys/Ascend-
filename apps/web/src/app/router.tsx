@@ -1,7 +1,10 @@
-import { createBrowserRouter } from 'react-router';
-import { NotFound, RouteError } from './error';
+import { createBrowserRouter, type RouteObject } from 'react-router';
+import { NotFound, PageError, RouteError } from './error';
 import { GuestOnly, RequireAccount, Splash } from './guard';
 import { Shell } from './shell';
+
+/** Whatever falls inside the shell falls alone. */
+const alone = (pages: RouteObject[]): RouteObject[] => [{ errorElement: <PageError />, children: pages }];
 
 export const router = createBrowserRouter([
   {
@@ -27,7 +30,7 @@ export const router = createBrowserRouter([
           { path: 'welcome', lazy: async () => ({ Component: (await import('@/features/onboarding/welcome')).Welcome }) },
           {
             element: <Shell />,
-            children: [
+            children: alone([
               { index: true, lazy: async () => ({ Component: (await import('@/features/today/today')).Today }) },
               { path: 'study', lazy: async () => ({ Component: (await import('@/features/study/study')).Study }) },
               { path: 'exams', lazy: async () => ({ Component: (await import('@/features/exams/exams')).Exams }) },
@@ -65,7 +68,7 @@ export const router = createBrowserRouter([
                 ],
               },
               { path: '*', element: <NotFound /> },
-            ],
+            ]),
           },
         ],
       },

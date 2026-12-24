@@ -39,6 +39,10 @@ The same app with another face and more to do in it. Nothing that worked was tak
 ### Put right
 
 - English pages use an English comma. Ninety places had an Arabic one.
+- After a newer version was published, a page that this device had never opened fell, and fell again at every try. Trying again now takes the newer version, and a page that falls leaves the bars around it.
+- "Update now" works on the first visit as well.
+- A page opened by its address begins at its top. It began where the page before it was left.
+- The search window opens again the moment after it was closed.
 - Bringing a trial on Supabase to a new version has a command of its own, which touches no password. The guide told to repeat the first set-up, and on another computer that would have made new passwords and shut the running server out ([guide](docs/guides/cloud.ar.md#بعد-أي-تحديث)).
 
 ### For who runs it
