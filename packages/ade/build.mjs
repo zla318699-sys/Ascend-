@@ -1,8 +1,9 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { alpha, atLightness, contrast, ensure, hexToOklch, luminance, mix, shift } from './color.mjs';
+import { alpha, atLightness, contrast, ensure, hexToOklch, luminance, mix, over, parseHex, shift } from './color.mjs';
 import { source } from './source.mjs';
+import { base, light, styles } from './styles.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, '../..');
@@ -17,14 +18,28 @@ const inkOn = (fill, dark, light, target = 4.5) => {
 /** Status hues are shared so that meaning never changes with the identity. */
 const STATUS = { success: '#4E7F52', warning: '#B7791F', error: '#B0483C' };
 
-const colours = (theme, mode) => {
+const triple = (hex) => parseHex(hex).map((v) => Math.round(v * 255)).join(' ');
+
+/** A colour with as much light on it as its ink can bear. */
+const lit = (hex, inks) => {
+  let best = hex;
+  for (let t = 0; t <= 0.16; t += 0.01) { const next = mix(hex, '#FFFFFF', t); if (inks.every((ink) => contrast(ink, next) >= 4.7)) best = next; }
+  return best;
+};
+
+/** Every colour of a room by day or by night. `more` are further surfaces that its text must be readable on. */
+const colours = (theme, mode, more = []) => {
   const s = theme[mode];
   const dark = mode === 'dark';
   const paper = dark ? '#FFFFFF' : s.surface;
   const deep = dark ? s.bg : s.ink;
   const sunken = dark ? shift(s.bg, { l: -0.022 }) : mix(s.bg, s.ink, 0.035);
   const raised = dark ? shift(s.surface, { l: 0.03 }) : mix(s.surface, '#FFFFFF', 0.6);
-  const reading = [s.bg, s.surface, raised, sunken];
+  // The set on which Home's object stands: a wall, lighter towards the table, and the table.
+  const wall = dark ? mix(s.bg, s.feature, 0.55) : mix(s.bg, s.secondary, 0.11);
+  const wallLow = dark ? mix(s.bg, s.feature, 0.95) : mix(s.bg, s.surface, 0.55);
+  const table = dark ? mix(s.bg, s.feature, 0.5) : mix(s.surface, s.secondary, 0.075);
+  const reading = [s.bg, s.surface, raised, sunken, ...more];
 
   // Hover and pressed move away from the label colour, so contrast only improves.
   const fill = (hex, darkInk = deep, lightInk = paper) => {
@@ -45,7 +60,8 @@ const colours = (theme, mode) => {
   const secondarySoft = soft(s.secondary, dark ? 0.14 : 0.3);
   const accentSoft = soft(s.accent, dark ? 0.16 : 0.42);
   const featureDeep = shift(s.feature, { l: luminance(s.featureInk) > luminance(s.feature) ? -0.045 : 0.045 });
-  const text = ensure(s.ink, reading, 7);
+  const text = ensure(s.ink, [s.bg, s.surface, raised, sunken, wall, wallLow], more.length ? 4.5 : 7);
+  const quiet = [...reading, wall, wallLow, table];
   const navInk = inkOn(s.navBg, s.ink, dark ? s.ink : s.surface);
   const navActive = theme.id === 'coffee-brown' && !dark ? s.secondary : s.surface;
 
@@ -53,12 +69,16 @@ const colours = (theme, mode) => {
     Object.entries(STATUS).flatMap(([name, hue]) => {
       const tone = dark ? atLightness(hue, 0.76) : hue;
       const f = fill(tone, dark ? s.bg : s.ink, '#FFFFFF');
-      const bg = mix(s.surface, tone, dark ? 0.16 : 0.2);
+      // As much of the hue as still leaves a readable ink for it, here and on every other surface.
+      const bears = (hex) => ['#FFFFFF', '#000000'].some((far) => [...quiet, hex].every((b) => contrast(far, b) >= 4.8));
+      let amount = dark ? 0.16 : 0.2;
+      while (amount > 0 && !bears(mix(s.surface, tone, amount))) amount -= 0.02;
+      const bg = mix(s.surface, tone, Math.max(0, amount));
       return [
         [name, f.base],
         [`on-${name}`, f.on],
         [`${name}-soft`, bg],
-        [`${name}-text`, ensure(tone, [...reading, bg], 4.5)],
+        [`${name}-text`, ensure(tone, [...quiet, bg], 4.5)],
       ];
     }),
   );
@@ -78,16 +98,20 @@ const colours = (theme, mode) => {
     overlay: raised,
     glass: alpha(s.surface, dark ? 0.72 : 0.74),
     scrim: alpha(dark ? '#000000' : s.ink, dark ? 0.6 : 0.42),
-    text,
-    'text-muted': ensure(mix(s.ink, s.bg, dark ? 0.3 : 0.24), reading, 4.5),
-    'text-subtle': ensure(mix(s.ink, s.bg, dark ? 0.42 : 0.36), reading, 4.5),
+    wall,
+    'wall-low': wallLow,
+    table,
+    'table-low': dark ? mix(s.bg, s.feature, 0.25) : mix(s.bg, s.secondary, 0.09),
+    text: more.length ? ensure(text, reading, 4.5) : text,
+    'text-muted': ensure(mix(s.ink, s.bg, dark ? 0.3 : 0.24), quiet, 4.5),
+    'text-subtle': ensure(mix(s.ink, s.bg, dark ? 0.42 : 0.36), quiet, 4.5),
     primary: primary.base,
     'primary-hover': primary.hover,
     'primary-active': primary.active,
     'on-primary': primary.on,
     'primary-soft': primarySoft.bg,
     'on-primary-soft': primarySoft.on,
-    'primary-text': ensure(s.primary, reading, 4.5),
+    'primary-text': ensure(s.primary, quiet, 4.5),
     secondary: secondary.base,
     'secondary-hover': secondary.hover,
     'on-secondary': secondary.on,
@@ -98,9 +122,10 @@ const colours = (theme, mode) => {
     'on-accent': accent.on,
     'accent-soft': accentSoft.bg,
     'on-accent-soft': accentSoft.on,
-    'accent-text': ensure(s.accent, reading, 4.5),
+    'accent-text': ensure(s.accent, quiet, 4.5),
     feature: s.feature,
     'feature-deep': featureDeep,
+    'velvet-hi': lit(s.feature, [s.featureInk, mix(s.featureInk, s.feature, 0.18)]),
     'on-feature': ensure(s.featureInk, [s.feature, featureDeep], 4.5),
     'on-feature-muted': ensure(mix(s.featureInk, s.feature, 0.18), [s.feature, featureDeep], 4.5),
     'feature-line': alpha(s.featureInk, 0.22),
@@ -147,22 +172,104 @@ const shadows = (theme, mode) => {
   };
 };
 
+/** The most of something that still leaves the text readable. */
+const most = (from, ok, step = 0.02) => { let t = from; while (t > 0 && !ok(t)) t -= step; return Math.max(0, Math.round(t * 100) / 100); };
+
+/**
+ * The room turned inside out: its feature colour is the page and glass lies on it. Behind the glass there may be a
+ * photograph, so the reckoning is done against the brightest and the darkest point that it can have on the page.
+ */
+const immersed = (theme, mode) => {
+  const s = theme[mode];
+  const own = colours(theme, mode);
+  const [feature, deep, ink] = [own.feature, own['feature-deep'], own['on-feature']];
+  const pale = luminance(ink) < luminance(feature);
+  const calm = (hex) => (pale ? luminance(hex) >= 0.34 : luminance(hex) <= 0.16);
+  const far = pale ? '#000000' : '#FFFFFF';
+  const per = {};
+  for (const style of styles.filter((x) => x.scheme === 'immersed')) {
+    // Smoke for bright pictures, a white film for plain colour.
+    const film = pale || !style.picture ? '#FFFFFF' : deep;
+    if (style.picture) {
+      // The photograph is multiplied by a tint (or screened, in pale rooms), so none of it can be brighter (or darker)
+      // than that tint, whatever it shows. The text is measured against the tint and against the far end.
+      const a = style.id === 'spatial' ? 0.46 : 0.3;
+      const t = most(0.5, (x) => { const c = mix(feature, far, x); return calm(c) && calm(over(film, a, c)); });
+      const [tint, end] = [mix(feature, far, t), pale ? '#FFFFFF' : '#000000'];
+      per[style.id] = { vars: { film: triple(film), 'film-a': a, tint, blend: pale ? 'screen' : 'multiply' }, reads: [['page', tint], ['page, far end', end], ['pane', over(film, a, tint)], ['pane, far end', over(film, a, end)]] };
+    } else {
+      // Thin film, so that what the ink can bear is left for the light behind it.
+      const a = pale ? 0.5 : most(0.11, (x) => calm(over(film, x, feature)));
+      const glow = (hue) => { const t = most(0.72, (x) => calm(over(film, a, mix(feature, hue, x))) && calm(mix(feature, hue, x))); return mix(feature, hue, t); };
+      const glows = [glow(s.featureAction), glow(theme.charts[3])];
+      per[style.id] = { vars: { film: triple(film), 'film-a': a, 'glow-1': glows[0], 'glow-2': glows[1] }, reads: [feature, deep, ...glows].flatMap((hex, i) => [[`page ${i + 1}`, hex], [`pane ${i + 1}`, over(film, a, hex)]]) };
+    }
+  }
+  const all = Object.values(per).flatMap((x) => x.reads.map(([, hex]) => hex));
+  const turned = { ...s, bg: feature, surface: over('#FFFFFF', pale ? 0.45 : 0.08, feature), ink, primary: s.featureAction, secondary: mix(feature, ink, pale ? 0.3 : 0.42), feature: deep, featureInk: ink, navBg: deep };
+  const as = pale ? 'light' : 'dark';
+  return { as, color: { ...colours({ ...theme, [as]: turned }, as, all), deep }, per };
+};
+
+const GREY = { light: '#DADBDC', dark: '#1D1F21' };
+/** What each style makes of one room by day or by night, with every surface that text will lie on. */
+const looksOf = (theme, mode, color) => {
+  const inside = immersed(theme, mode);
+  return Object.fromEntries(styles.map((style) => {
+    const deepRoom = style.scheme === 'immersed';
+    const c = deepRoom ? inside.color : color;
+    const tones = Object.fromEntries(['primary', 'accent', 'secondary'].map((tone) => {
+      const [bg, on] = style.tones === 'solid' ? [c[tone], c[`on-${tone}`]] : [c[`${tone}-soft`], c[`on-${tone}-soft`]];
+      return [tone, { bg, text: on, muted: on }];
+    }));
+    tones.feature = { bg: c['velvet-hi'], text: c['on-feature'], muted: c['on-feature-muted'] };
+    if (deepRoom) return [style.id, { color: c, as: inside.as, vars: inside.per[style.id].vars, reads: inside.per[style.id].reads, tones }];
+    if (!style.page) return [style.id, { reads: ['bg', 'surface', 'surface-raised', 'wall', 'wall-low'].map((n) => [n, c[n]]), tones }];
+    const [name, amount] = style.page;
+    const hue = name === 'grey' ? GREY[mode] : theme[mode][name];
+    // As much of the hue as leaves room for a clear ink; then the room's inks are measured again on that page.
+    const page = mix(theme[mode].bg, hue, most(amount, (t) => ['#FFFFFF', '#000000'].some((ink) => contrast(ink, mix(theme[mode].bg, hue, t)) >= 7.4)));
+    const own = colours(theme, mode, [page]);
+    const changed = Object.fromEntries(Object.entries(own).filter(([key, value]) => value !== color[key]));
+    return [style.id, { color: own, vars: { page, ...changed }, reads: [['page', page], ['tile', own.surface], ['tile, raised', own['surface-raised']]], tones }];
+  }));
+};
+
+/** How a spring moves from 0 to 1, and when it has come to rest within half a per cent. */
+const swing = ({ stiffness, damping, mass }) => {
+  const path = [];
+  let [x, v, rest] = [0, 0, 0];
+  for (let ms = 0; ms <= 2000; ms += 1) {
+    path.push(x);
+    if (Math.abs(1 - x) > 0.005) rest = ms + 1;
+    for (let i = 0; i < 4; i += 1) { v += ((stiffness * (1 - x) - damping * v) / mass) * 0.00025; x += v * 0.00025; }
+  }
+  const points = Array.from({ length: 21 }, (_, i) => Math.round(path[Math.round((i / 20) * rest)] * 1000) / 1000);
+  points[20] = 1;
+  return { settles: rest, points };
+};
+
 export const build = () => ({
   version: source.version,
   generated: 'packages/ade/build.mjs - do not edit by hand',
   authority: source.authority,
   defaultTheme: source.defaultTheme,
+  defaultStyle: source.defaultStyle,
   type: source.type,
   space: source.space,
-  motion: source.motion,
-  themes: source.themes.map(({ light, dark, charts, ...theme }) => {
-    const full = { ...theme, light, dark, charts };
+  layout: source.layout,
+  access: source.access,
+  motion: { ...source.motion, spring: Object.fromEntries(Object.entries(source.motion.spring).map(([name, s]) => [name, { ...s, ...swing(s) }])) },
+  light,
+  styles: styles.map(({ css, page, ...style }) => ({ ...style, css })),
+  themes: source.themes.map(({ light: day, dark, charts, ...theme }) => {
+    const full = { ...theme, light: day, dark, charts };
     return {
       ...theme,
-      modes: {
-        light: { color: colours(full, 'light'), shadow: shadows(full, 'light') },
-        dark: { color: colours(full, 'dark'), shadow: shadows(full, 'dark') },
-      },
+      modes: Object.fromEntries(['light', 'dark'].map((mode) => {
+        const color = colours(full, mode);
+        return [mode, { color, shadow: shadows(full, mode), looks: looksOf(full, mode, color) }];
+      })),
     };
   }),
 });
@@ -189,11 +296,51 @@ const texture = ({ kind, opacity: k }, hex) => {
   }[kind];
 };
 
+/** Names that a part of a page may turn over for what lies on it, and that paper on top of it takes back. */
+const ROOM_INKS = ['text', 'text-muted', 'text-subtle', 'primary', 'primary-hover', 'primary-active', 'on-primary', 'primary-text', 'primary-soft', 'on-primary-soft', 'surface', 'surface-raised', 'border', 'border-strong', 'icon', 'icon-muted', 'focus', 'bg-sunken'];
+const edges = (mode, shade) => [
+  `  --shade: ${triple(shade)};`, `  --shade-k: ${mode === 'dark' ? 1.9 : 1};`,
+  `  --rim: rgb(255 255 255 / ${mode === 'dark' ? 0.09 : 0.85});`, `  --rim-soft: rgb(255 255 255 / ${mode === 'dark' ? 0.1 : 0.6});`,
+];
+
+/** Loose marks for the loud style: leaves, dots and strokes, in the room's own ink. */
+const doodle = (ink, accent) => {
+  const [a, b] = [ink, accent].map(encodeURIComponent);
+  const leaf = (x, y, r, c) => `%3Cg transform='translate(${x} ${y}) rotate(${r})'%3E%3Cpath d='M0 0c10-14 28-14 38 0c-10 14-28 14-38 0z' fill='none' stroke='${c}' stroke-width='2'/%3E%3Cpath d='M4 0h26' stroke='${c}' stroke-width='1.5'/%3E%3C/g%3E`;
+  const star = (x, y, c) => `%3Cpath d='M${x} ${y - 9}l2.6 6.4 6.4 2.6-6.4 2.6-2.6 6.4-2.6-6.4-6.4-2.6 6.4-2.6z' fill='${c}'/%3E`;
+  const wave = (x, y, c) => `%3Cpath d='M${x} ${y}c5-8 10 8 15 0s10 8 15 0 10 8 15 0' fill='none' stroke='${c}' stroke-width='2.5' stroke-linecap='round'/%3E`;
+  return `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260' opacity='.5'%3E${leaf(20, 40, -24, a)}${star(150, 34, b)}${wave(186, 110, a)}${leaf(120, 190, 38, b)}${star(46, 150, a)}${wave(18, 226, b)}%3Ccircle cx='220' cy='206' r='6' fill='${a}'/%3E%3Ccircle cx='96' cy='96' r='4' fill='${b}'/%3E%3C/svg%3E")`;
+};
+
+/** The other eight styles, loaded when one of them is chosen. */
+const css8 = (tokens) => {
+  const lines = ['/* Generated by packages/ade/build.mjs. Do not edit. */'];
+  const deep = tokens.styles.filter((s) => s.scheme === 'immersed');
+  const any = `:is(${deep.map((s) => `[data-style='${s.id}']`).join(', ')})`;
+  for (const theme of tokens.themes) for (const [mode, set] of Object.entries(theme.modes)) {
+    const look = set.looks[deep[0].id];
+    lines.push(`${any}[data-theme='${theme.id}'][data-mode='${mode}'] {`, `  color-scheme: ${look.as};`, ...Object.entries(look.color).map(([name, value]) => `  --${name}: ${value};`), ...edges('dark', '#000000'), '}');
+  }
+  for (const style of tokens.styles.slice(1)) {
+    lines.push(`[data-style='${style.id}'][data-theme] {`, ...Object.entries(style.css).map(([name, value]) => `  ${name}: ${value};`), '}');
+    for (const theme of tokens.themes) {
+      if (style.picture) lines.push(`[data-style='${style.id}'][data-theme='${theme.id}'] { --picture: url('/objects/${theme.id}/${style.id}.webp'); }`);
+      for (const [mode, set] of Object.entries(theme.modes)) {
+        const vars = Object.entries(set.looks[style.id].vars ?? {}).map(([name, value]) => `--${name}: ${value};`);
+        if (style.id === 'maximal') vars.push(`--doodle: ${doodle(set.color.text, set.color.primary)};`);
+        if (vars.length) lines.push(`[data-style='${style.id}'][data-theme='${theme.id}'][data-mode='${mode}'] { ${vars.join(' ')} }`);
+      }
+    }
+  }
+  return `${lines.join('\n')}\n`;
+};
+
 const css = (tokens) => {
   const fluid = ({ min, max }) => {
     if (min === max) return `${min}rem`;
     const slope = ((max - min) * 16) / (1280 - 360);
-    return `clamp(${min}rem, ${(min - (slope * 360) / 16).toFixed(4)}rem + ${(slope * 100).toFixed(4)}vw, ${max}rem)`;
+    // cqi is a hundredth of the page's own width, or of the window where there is no page around it.
+    return `clamp(${min}rem, ${(min - (slope * 360) / 16).toFixed(4)}rem + ${(slope * 100).toFixed(4)}cqi, ${max}rem)`;
   };
   const lines = ['/* Generated by packages/ade/build.mjs. Do not edit. */', ':root {'];
   lines.push(`  --font-display: ${tokens.type.display};`, `  --font-body: ${tokens.type.body};`, `  --font-code: ${tokens.type.code};`);
@@ -202,7 +349,11 @@ const css = (tokens) => {
   }
   for (const [name, ms] of Object.entries({ ...tokens.motion.ui, ...tokens.motion.teach })) lines.push(`  --motion-${name}: ${ms}ms;`);
   for (const [name, curve] of Object.entries(tokens.motion.ease)) lines.push(`  --ease-${name}: cubic-bezier(${curve.join(', ')});`);
+  for (const [name, s] of Object.entries(tokens.motion.spring)) lines.push(`  --spring-${name}: linear(${s.points.join(', ')});`, `  --time-${name}: ${s.settles}ms;`);
+  lines.push(`  --gutter: ${fluid(tokens.layout.gutter)};`, `  --page-max: ${tokens.layout.page}rem;`, `  --target: ${tokens.access.target}px;`, `  --focus-width: ${tokens.access.focus}px;`, `  --focus-gap: ${tokens.access.focusGap}px;`);
   lines.push('}');
+  // Where the sun stands on the wall, and how warm it is, at four hours of the day.
+  for (const [hour, l] of Object.entries(tokens.light)) lines.push(`${hour === 'day' ? ':root, ' : ''}[data-hour='${hour}'] { --sun: ${l.sun}; --sun-x: ${l.x}%; --sun-y: ${l.y}%; --sun-glow: ${l.glow}; }`);
   for (const theme of tokens.themes) {
     lines.push(`[data-theme='${theme.id}'] {`);
     for (const [name, px] of Object.entries(theme.shape)) lines.push(`  --shape-${name}: ${px}px;`);
@@ -211,9 +362,15 @@ const css = (tokens) => {
       lines.push(`[data-theme='${theme.id}'][data-mode='${mode}'] {`, `  color-scheme: ${mode};`);
       for (const [name, value] of Object.entries(set.color)) lines.push(`  --${name}: ${value};`);
       for (const [name, value] of Object.entries(set.shadow)) lines.push(`  --shadow-${name}: ${value};`);
-      lines.push(`  --texture: ${texture(theme.texture, set.color.text)};`, '}');
+      lines.push(...edges(mode, mode === 'dark' ? '#000000' : set.color.text), `  --texture: ${texture(theme.texture, set.color.text)};`, '}');
     }
   }
+  // The base style: what the parts of a page are made of. A tinted part changes its own ink, and what lies on it
+  // takes the room's ink back from the names that begin with room.
+  lines.push('[data-theme] {', ...ROOM_INKS.map((name) => `  --room-${name}: var(--${name});`), ...Object.entries(base).map(([name, value]) => `  ${name}: ${value};`), '}');
+  // Someone who asked the device for more contrast or less glass gets solid paper and a clear edge.
+  const plain = "--tile-blur: none; --pane-blur: none; --tile-fill: linear-gradient(var(--surface), var(--surface)); --pane-fill: var(--surface);";
+  lines.push(`@media (prefers-reduced-transparency: reduce) { [data-theme][data-mode] { ${plain} } }`, `@media (prefers-contrast: more) { [data-theme][data-mode] { ${plain} --tile-line: var(--text-muted); --pane-line: var(--text-muted); --border: var(--text-muted); --border-strong: var(--text); } }`);
   // A new room arrives as one movement. The browser can only move a colour that it knows is a colour, so each
   // token is registered. Nothing is photographed or covered meanwhile: every tap during the change still lands.
   const first = tokens.themes.find((t) => t.id === tokens.defaultTheme);
@@ -256,7 +413,19 @@ export interface ThemeInfo {
 }
 export const DEFAULT_THEME: ThemeId = '${tokens.defaultTheme}';
 export const THEMES: ThemeInfo[] = ${JSON.stringify(slim, null, 2)};
-export const MOTION = ${JSON.stringify(tokens.motion, null, 2)} as const;
+export const MOTION = ${JSON.stringify({ ...tokens.motion, spring: undefined }, null, 2)} as const;
+/** Springs for Motion. The same ones are in the style sheet as --spring-*. */
+export const SPRING = ${JSON.stringify(Object.fromEntries(Object.entries(tokens.motion.spring).map(([name, { stiffness, damping, mass }]) => [name, { type: 'spring', stiffness, damping, mass }])))} as const;
+
+export type StyleId = ${tokens.styles.map((s) => `'${s.id}'`).join(' | ')};
+export interface StyleInfo { id: StyleId; name: { ar: string; en: string }; idea: { ar: string; en: string }; reference: string }
+export const DEFAULT_STYLE: StyleId = '${tokens.defaultStyle}';
+export const STYLES: StyleInfo[] = ${JSON.stringify(tokens.styles.map(({ id, name, idea, reference }) => ({ id, name, idea, reference })), null, 2)};
+
+export type Hour = ${Object.keys(tokens.light).map((h) => `'${h}'`).join(' | ')};
+/** The light of the day. \`from\` is the hour at which it begins; key, fill and rim are lamps of the live scenes. */
+export const LIGHT: Record<Hour, { from: number; name: { ar: string; en: string }; sun: string; x: number; y: number; glow: number; key: number; fill: number; rim: number; angle: [number, number, number] }> = ${JSON.stringify(tokens.light)};
+export const LAYOUT = ${JSON.stringify(tokens.layout)} as const;
 `;
 };
 
@@ -272,9 +441,10 @@ const figma = (tokens) => ({
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const tokens = build();
-  write(resolve(here, 'tokens.json'), `${JSON.stringify(tokens, null, 2)}\n`);
+  write(resolve(here, 'tokens.json'), `${JSON.stringify(tokens, null, 1)}\n`);
   write(resolve(here, 'figma-variables.json'), `${JSON.stringify(figma(tokens), null, 1)}\n`);
   write(resolve(root, 'apps/web/src/ade/tokens.css'), css(tokens));
+  write(resolve(root, 'apps/web/src/ade/styles.css'), css8(tokens));
   write(resolve(root, 'apps/web/src/ade/tokens.ts'), ts(tokens));
-  console.log(`ADE ${tokens.version}: ${tokens.themes.length} identities x 2 modes, ${Object.keys(tokens.themes[0].modes.light.color).length} colours each`);
+  console.log(`ADE ${tokens.version}: ${tokens.themes.length} identities x 2 modes, ${Object.keys(tokens.themes[0].modes.light.color).length} colours each, ${tokens.styles.length} styles`);
 }

@@ -6,9 +6,10 @@
  * Anything not listed here is derived in build.mjs and checked for contrast.
  */
 export const source = {
-  version: '1.0.0',
+  version: '2.0.0',
   authority: { tokens: 'ADE', layout: 'Figma' },
   defaultTheme: 'sage-whiskers',
+  defaultStyle: 'botanical',
 
   type: {
     display: "'El Messiri', 'Vazirmatn', 'Segoe UI', Tahoma, sans-serif",
@@ -16,6 +17,8 @@ export const source = {
     code: "'IBM Plex Mono', 'Cascadia Mono', Consolas, monospace",
     // min/max in rem, fluid between a 360px and a 1280px viewport.
     scale: {
+      display: { min: 2.375, max: 4.5, line: 1.16 },
+      figure: { min: 2.125, max: 3.5, line: 1.05 },
       hero: { min: 1.875, max: 3, line: 1.28 },
       title: { min: 1.5, max: 2.125, line: 1.35 },
       heading: { min: 1.1875, max: 1.4375, line: 1.45 },
@@ -37,9 +40,26 @@ export const source = {
       exit: [0.5, 0, 0.8, 0.4],
       move: [0.4, 0.05, 0.2, 1],
     },
+    // Springs answer a hand. `teaches` marks the one that moves a whole object or a scene, which may take longer.
+    spring: {
+      press: { stiffness: 900, damping: 50, mass: 1 },
+      glide: { stiffness: 760, damping: 48, mass: 1 },
+      settle: { stiffness: 640, damping: 46, mass: 1 },
+      object: { stiffness: 130, damping: 19, mass: 1, teaches: true },
+    },
     stagger: 28,
     reducedMotion: 'required',
   },
+
+  // Pages follow the width they are given, not the width of the window, so a page can also live in a frame.
+  layout: {
+    columns: { phone: 2, tablet: 6, desktop: 12 },
+    from: { tablet: 40, desktop: 60, wide: 80 }, // rem
+    page: 84, // rem
+    gutter: { min: 1, max: 2.75 }, // rem
+  },
+
+  access: { target: 44, focus: 3, focusGap: 3, text: 4.5, body: 7, mark: 3 },
 
   themes: [
     {

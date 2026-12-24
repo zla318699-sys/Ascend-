@@ -1,0 +1,79 @@
+/*
+ * How each of the eight styles composes a page. ADE owns what things are made of (ade/styles.css); this file only
+ * moves, joins and turns them. It is loaded together with the first style that is not the base.
+ *
+ * Every rule is about the shared parts (.stage, .tile, .home-bento), never about one page's content.
+ */
+
+/* I1 Glassmorphism: the page is one pane after another, and bright spheres pass behind them. */
+[data-style='glass'] .stage { background: var(--tile-fill); backdrop-filter: var(--tile-blur); }
+[data-style='glass'] .stage-set { background: none; }
+[data-style='glass'] .leaf-shadow { display: none; }
+[data-style='glass'] .backdrop::before, [data-style='glass'] .backdrop::after, [data-style='glass'] .stage-set::before, [data-style='glass'] .stage-set::after {
+  content: ''; position: absolute; border-radius: 50%; opacity: 1;
+  background: radial-gradient(circle at 34% 28%, rgb(255 255 255 / 0.75) 0, transparent 22%), radial-gradient(circle at 38% 34%, color-mix(in oklab, var(--orb), white 34%), var(--orb) 46%, color-mix(in oklab, var(--orb), black 46%) 96%);
+  box-shadow: 0 2.5rem 4rem -1.5rem rgb(0 0 0 / 0.5);
+}
+[data-style='glass'] .backdrop::before { --orb: var(--glow-1); inset-inline-start: 3%; bottom: 4%; width: 21rem; height: 21rem; }
+[data-style='glass'] .backdrop::after { --orb: var(--glow-2); inset-inline-end: -5rem; top: 47%; width: 15rem; height: 15rem; }
+[data-style='glass'] .stage-set::before { --orb: var(--feature-action); inset: auto; inset-inline-end: 5%; top: 9%; width: 9.5rem; height: 9.5rem; }
+[data-style='glass'] .stage-set::after { --orb: var(--chart-4); inset: auto; inset-inline-end: 35%; bottom: 12%; width: 5rem; height: 5rem; }
+
+/* I2 Spatial: a cockpit. The work stands in front, the panels beside it turn towards the reader. */
+[data-style='spatial'] .stage { background: var(--tile-fill); backdrop-filter: var(--tile-blur); }
+:is([data-style='spatial'], [data-style='liquid']) .stage-set, :is([data-style='spatial'], [data-style='liquid']) .stage-set::before, :is([data-style='spatial'], [data-style='liquid']) .stage-set::after { background: none; }
+[data-style='spatial'] .leaf-shadow, [data-style='liquid'] .leaf-shadow { display: none; }
+[data-style='spatial'] .backdrop { transform: scale(1.06); }
+@container page (min-width: 64rem) {
+  [data-style='spatial'] .home-bento { perspective: 95rem; --gap: 1.375rem; }
+  [data-style='spatial'] :is(.t-reviews, .t-exam) { --turn: 9deg; transform: rotateY(var(--turn)) translateZ(-1.5rem); transform-origin: 100% 50%; }
+  [data-style='spatial']:dir(ltr) :is(.t-reviews, .t-exam) { --turn: -9deg; transform-origin: 0 50%; }
+  [data-style='spatial'] :is(.t-journey, .t-steps) { transform: translateZ(2.2rem); z-index: 1; }
+}
+
+/* I3 Liquid Glass: round, thick and clear. What is behind stays visible. */
+[data-style='liquid'] .stage { background: var(--tile-fill); backdrop-filter: var(--tile-blur); }
+
+/* I4 Bento: the stage comes apart into two blocks of the same grid, one for the words and one for the object. */
+[data-style='bento'] .leaf-shadow, [data-style='bento'] .stage-set, [data-style='bento'] .stage-word { display: none; }
+[data-style='bento'] .stage { border-radius: 0; box-shadow: none; overflow: visible; }
+[data-style='bento'] .stage-grid { gap: var(--gap); align-items: stretch; }
+[data-style='bento'] .stage-text { border-radius: var(--r-tile); background: var(--feature); color: var(--on-feature); align-content: center; padding-top: 1.75rem;
+  --text: var(--on-feature); --text-muted: var(--on-feature-muted); --primary: var(--feature-action); --primary-hover: color-mix(in oklab, var(--feature-action), var(--on-feature) 14%); --on-primary: var(--on-feature-action); --focus: var(--on-feature); }
+[data-style='bento'] .stage-thing { width: 100%; max-width: none; align-self: stretch; display: grid; place-items: center; border-radius: var(--r-tile); background: var(--accent); }
+[data-style='bento'] .stage-thing > div { width: min(24rem, 78%); }
+
+/* I5 Claymorphism: the stage is pressed from the same dough as the cards on it. */
+[data-style='clay'] .leaf-shadow, [data-style='clay'] .stage-set::before, [data-style='clay'] .stage-word { display: none; }
+[data-style='clay'] .stage { border-radius: calc(var(--r-panel) * 1.25); }
+[data-style='clay'] .stage-set { background: linear-gradient(178deg, color-mix(in oklab, var(--primary-soft), var(--surface-raised) 45%), var(--primary-soft)); }
+[data-style='clay'] .stage-set::after { background: radial-gradient(60% 120% at 50% 130%, color-mix(in oklab, var(--primary) 26%, transparent), transparent); }
+[data-style='clay'] .tile[data-tone='velvet'] { box-shadow: inset 0 4px 8px rgb(255 255 255 / 0.22), inset 0 -12px 22px rgb(0 0 0 / 0.26), 0 26px 38px -18px color-mix(in oklab, var(--feature) 70%, transparent); }
+
+/* I6 Maximalism: nothing lies straight, and the objects come along as stickers. */
+[data-style='maximal'] .leaf-shadow, [data-style='maximal'] .stage-set::before { display: none; }
+[data-style='maximal'] .backdrop { background-size: 16rem, auto; }
+[data-style='maximal'] .stage { box-shadow: 6px 8px 0 -2px var(--primary), 6px 8px 0 0 var(--text), 13px 16px 0 -2px var(--surface), 13px 16px 0 0 var(--text); margin: 0 0.75rem 1.25rem; }
+[data-style='maximal'] .stage-set { background: var(--doodle), radial-gradient(70% 90% at 22% 40%, color-mix(in oklab, var(--surface), transparent 20%), transparent), linear-gradient(var(--accent-soft), var(--accent-soft)); }
+[data-style='maximal'] .stage-set::after { background: linear-gradient(var(--secondary-soft), var(--secondary-soft)); border-top: 2px solid var(--text); }
+[data-style='maximal'] .stage-word { opacity: 1; color: transparent; -webkit-text-stroke: 2px color-mix(in oklab, var(--text) 30%, transparent); transform: rotate(-3deg); }
+[data-style='maximal'] .home-bento { --gap: 1.5rem; padding: 0.25rem 0.75rem; }
+[data-style='maximal'] .home-bento > :nth-child(odd) { rotate: calc(var(--tilt) * -1); }
+[data-style='maximal'] .home-bento > :nth-child(even) { rotate: calc(var(--tilt) * 1.5); }
+
+/* I7 Neo Brutalism: flat colour, one hard shadow, and a line where each thing ends. */
+[data-style='brutal'] .leaf-shadow, [data-style='brutal'] .stage-set::before { display: none; }
+[data-style='brutal'] .stage { box-shadow: 8px 8px 0 var(--text); margin-bottom: 0.5rem; }
+[data-style='brutal'] .stage-set { background: var(--accent-soft); }
+[data-style='brutal'] .stage-set::after { background: var(--secondary-soft); border-top: 3px solid var(--text); }
+[data-style='brutal'] .stage-word { opacity: 1; color: var(--surface); -webkit-text-stroke: 3px var(--text); paint-order: stroke fill; }
+[data-style='brutal'] .t-week { --tile-fill: linear-gradient(var(--secondary-soft), var(--secondary-soft)); --text: var(--on-secondary-soft); --text-muted: var(--on-secondary-soft); }
+
+/* I8 3D Soft Realism: the word is the size of the page, the object stands in front of it, the rest is small print. */
+[data-style='realism'] .leaf-shadow, [data-style='realism'] .stage-set::before { display: none; }
+[data-style='realism'] .stage-set { background: radial-gradient(60% 80% at 24% 34%, color-mix(in oklab, var(--page), white 60%), transparent 72%), linear-gradient(var(--page), var(--page)); }
+[data-style='realism'][data-mode='dark'] .stage-set { background: radial-gradient(60% 80% at 24% 34%, color-mix(in oklab, var(--page), white 14%), transparent 72%), linear-gradient(var(--page), var(--page)); }
+[data-style='realism'] .stage-set::after { background: linear-gradient(180deg, color-mix(in oklab, var(--text) 10%, transparent), transparent 40%); }
+[data-style='realism'] .stage-word { opacity: 0.92; letter-spacing: -0.03em; top: 6%; font-size: min(34cqi, calc(176cqi / var(--len))); text-transform: uppercase; }
+[data-style='realism'] .stage-text { align-self: end; }
+[data-style='realism'] .stage-text h2 { font-size: var(--type-title); line-height: var(--line-title); }

@@ -331,3 +331,124 @@ export const MOTION = {
   "stagger": 28,
   "reducedMotion": "required"
 } as const;
+/** Springs for Motion. The same ones are in the style sheet as --spring-*. */
+export const SPRING = {"press":{"type":"spring","stiffness":900,"damping":50,"mass":1},"glide":{"type":"spring","stiffness":760,"damping":48,"mass":1},"settle":{"type":"spring","stiffness":640,"damping":46,"mass":1},"object":{"type":"spring","stiffness":130,"damping":19,"mass":1}} as const;
+
+export type StyleId = 'botanical' | 'glass' | 'spatial' | 'liquid' | 'bento' | 'clay' | 'maximal' | 'brutal' | 'realism';
+export interface StyleInfo { id: StyleId; name: { ar: string; en: string }; idea: { ar: string; en: string }; reference: string }
+export const DEFAULT_STYLE: StyleId = 'botanical';
+export const STYLES: StyleInfo[] = [
+  {
+    "id": "botanical",
+    "name": {
+      "ar": "بوتانيكال",
+      "en": "Botanical"
+    },
+    "idea": {
+      "ar": "ورق هادي، وقطيفة، ولوح زجاج واحد، ومجسم حقيقي في نور النهار",
+      "en": "Quiet paper, velvet, one pane of glass, and one real object in daylight"
+    },
+    "reference": "base"
+  },
+  {
+    "id": "glass",
+    "name": {
+      "ar": "زجاج",
+      "en": "Glassmorphism"
+    },
+    "idea": {
+      "ar": "ألواح شفافة بحافة مضيئة، والضوء ماشي وراها",
+      "en": "Clear panes with a bright rim, and light that passes behind them"
+    },
+    "reference": "I1"
+  },
+  {
+    "id": "spatial",
+    "name": {
+      "ar": "مساحات",
+      "en": "Spatial UI"
+    },
+    "idea": {
+      "ar": "لوحات على مسافات مختلفة قدام أوضة، والأدوات حوالين الشغل",
+      "en": "Panels at different distances in front of a room, with tools around the work"
+    },
+    "reference": "I2"
+  },
+  {
+    "id": "liquid",
+    "name": {
+      "ar": "زجاج سائل",
+      "en": "Liquid Glass"
+    },
+    "idea": {
+      "ar": "زجاج تخين مدوّر، والحافة بتكسر الضوء",
+      "en": "Thick round glass whose edge bends the light"
+    },
+    "reference": "I3"
+  },
+  {
+    "id": "bento",
+    "name": {
+      "ar": "بنتو",
+      "en": "Bento Grid"
+    },
+    "idea": {
+      "ar": "مربعات مقفولة على بعض، وكل مربع بيقول حاجة واحدة بخط كبير",
+      "en": "Blocks locked together, each saying one thing in large type"
+    },
+    "reference": "I4"
+  },
+  {
+    "id": "clay",
+    "name": {
+      "ar": "صلصال",
+      "en": "Claymorphism"
+    },
+    "idea": {
+      "ar": "حاجات طرية منفوخة، بتتضغط لما تلمسها",
+      "en": "Soft, puffed things that give when they are touched"
+    },
+    "reference": "I5"
+  },
+  {
+    "id": "maximal",
+    "name": {
+      "ar": "ماكسيماليزم",
+      "en": "Maximalism"
+    },
+    "idea": {
+      "ar": "طاقة: كروت مايلة فوق بعض، ونقوش، وخط عالي",
+      "en": "Energy: turned cards on top of each other, pattern, loud type"
+    },
+    "reference": "I6"
+  },
+  {
+    "id": "brutal",
+    "name": {
+      "ar": "نيو بروتاليزم",
+      "en": "Neo Brutalism"
+    },
+    "idea": {
+      "ar": "حدود سودا عريضة وألوان مسطحة، وكل حاجة واضحة فين بتخلص",
+      "en": "Thick black edges and flat colour: it is always clear where a thing ends"
+    },
+    "reference": "I7"
+  },
+  {
+    "id": "realism",
+    "name": {
+      "ar": "واقعية ناعمة",
+      "en": "3D Soft Realism"
+    },
+    "idea": {
+      "ar": "استوديو تصوير: مجسم واحد قدام كلمة ضخمة، وشبكة رفيعة",
+      "en": "A photo studio: one object before one enormous word, on a fine grid"
+    },
+    "reference": "I8"
+  }
+];
+
+export type Hour = 'dawn' | 'day' | 'dusk' | 'night';
+/** The light of the day. `from` is the hour at which it begins; key, fill and rim are lamps of the live scenes. */
+export const LIGHT: Record<Hour, { from: number; name: { ar: string; en: string }; sun: string; x: number; y: number; glow: number; key: number; fill: number; rim: number; angle: [number, number, number] }> = {"dawn":{"from":5,"name":{"ar":"الفجر","en":"Dawn"},"sun":"#FFD3A6","x":10,"y":34,"glow":0.62,"key":1.9,"fill":0.7,"rim":0.7,"angle":[-5,2.6,4]},"day":{"from":8,"name":{"ar":"النهار","en":"Day"},"sun":"#FFF3DC","x":20,"y":-6,"glow":0.85,"key":2.5,"fill":1,"rim":0.55,"angle":[-3.2,6.5,5]},"dusk":{"from":16,"name":{"ar":"المغرب","en":"Dusk"},"sun":"#FFB88A","x":88,"y":30,"glow":0.58,"key":2.1,"fill":0.62,"rim":0.9,"angle":[5,2.8,4]},"night":{"from":19,"name":{"ar":"الليل","en":"Night"},"sun":"#FFDCA8","x":74,"y":8,"glow":0.42,"key":1.6,"fill":0.45,"rim":1.1,"angle":[3,4.6,4.5]}};
+export const LAYOUT = {"columns":{"phone":2,"tablet":6,"desktop":12},"from":{"tablet":40,"desktop":60,"wide":80},"page":84,"gutter":{"min":1,"max":2.75}} as const;

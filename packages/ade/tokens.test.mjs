@@ -132,3 +132,84 @@ test('interface motion stays within 110-240 ms and teaching motion is named sepa
   for (const [name, ms] of Object.entries(motion.ui)) assert.ok(ms >= 110 && ms <= 240, `${name}=${ms}`);
   for (const [name, ms] of Object.entries(motion.teach)) assert.ok(ms > 240, `${name}=${ms}`);
 });
+
+// ADE 2: materials, light and nine styles -----------------------------------------------------------------------------
+
+const STYLE_IDS = ['botanical', 'glass', 'spatial', 'liquid', 'bento', 'clay', 'maximal', 'brutal', 'realism'];
+const looks = (visit) => {
+  const { themes, styles } = load();
+  for (const style of styles) for (const theme of themes) for (const mode of ['light', 'dark']) visit(style, theme, mode, theme.modes[mode].looks[style.id]);
+};
+
+test('there are nine styles: the base and one for each of the eight references', () => {
+  const { styles, defaultStyle } = load();
+  assert.deepEqual(styles.map((s) => s.id), STYLE_IDS);
+  assert.equal(defaultStyle, 'botanical');
+  assert.deepEqual(styles.slice(1).map((s) => s.reference), ['I1', 'I2', 'I3', 'I4', 'I5', 'I6', 'I7', 'I8']);
+  for (const s of styles) for (const text of [s.name, s.idea]) assert.ok(text.ar && text.en, `${s.id} needs both languages`);
+});
+
+test('a style and a room are independent: a style never changes which room it is, nor what red, amber and green mean', () => {
+  looks((style, theme, mode, look) => {
+    for (const name of ['success', 'warning', 'error']) {
+      const hue = look.color?.[`${name}-text`] ?? theme.modes[mode].color[`${name}-text`];
+      assert.match(hue, /^#[0-9A-F]{6}$/, `${style.id} ${theme.id} ${mode} ${name}`);
+    }
+    assert.ok(look.reads.length > 0, `${style.id} says nothing about what its text lies on`);
+  });
+});
+
+test('text is readable on every material of every style, in every room, by day and by night, as it is composited', () => {
+  let count = 0;
+  looks((style, theme, mode, look) => {
+    const c = { ...theme.modes[mode].color, ...look.color };
+    for (const [where, hex] of look.reads) {
+      const at = `${style.id}/${theme.id}/${mode} on ${where}`;
+      atLeast(`${at}: text`, c.text, hex, 4.5);
+      atLeast(`${at}: muted`, c['text-muted'], hex, 4.5);
+      atLeast(`${at}: subtle`, c['text-subtle'], hex, 4.5);
+      for (const role of ['primary-text', 'accent-text', 'success-text', 'warning-text', 'error-text']) atLeast(`${at}: ${role}`, c[role], hex, 4.5);
+      count += 1;
+    }
+    for (const [tone, { bg, text, muted }] of Object.entries(look.tones)) {
+      atLeast(`${style.id}/${theme.id}/${mode} tone ${tone}`, text, bg, 4.5);
+      atLeast(`${style.id}/${theme.id}/${mode} tone ${tone} muted`, muted, bg, 4.5);
+    }
+  });
+  assert.ok(count >= 108, `only ${count} surfaces were checked`);
+});
+
+test('the base style keeps body text at 7:1 on paper, on the wall and on the table of the stage', () => {
+  each((theme, mode, c) => {
+    for (const place of ['wall', 'wall-low', 'surface', 'surface-raised']) atLeast(`${theme.id}/${mode} text on ${place}`, c.text, c[place], 7);
+    for (const place of ['wall', 'wall-low']) atLeast(`${theme.id}/${mode} muted on ${place}`, c['text-muted'], c[place], 4.5);
+    atLeast(`${theme.id}/${mode} text on table`, c.text, c.table, 4.5);
+  });
+});
+
+test('the day has four hours of light, for the page and for the scenes alike', () => {
+  const { light } = load();
+  assert.deepEqual(Object.keys(light), ['dawn', 'day', 'dusk', 'night']);
+  for (const [hour, l] of Object.entries(light)) {
+    assert.match(l.sun, /^#[0-9A-F]{6}$/, hour);
+    for (const n of ['x', 'y', 'glow', 'key', 'fill', 'rim']) assert.equal(typeof l[n], 'number', `${hour}.${n}`);
+    assert.ok(l.from >= 0 && l.from < 24, `${hour} starts at ${l.from}`);
+  }
+});
+
+test('responsive and accessibility values are tokens too', () => {
+  const { layout, access, motion, type } = load();
+  assert.deepEqual(Object.keys(layout.columns), ['phone', 'tablet', 'desktop']);
+  assert.ok(access.target >= 44 && access.focus >= 3);
+  for (const [name, s] of Object.entries(motion.spring)) assert.ok(s.settles <= 240 || s.teaches, `the spring ${name} takes ${s.settles} ms`);
+  assert.ok(type.scale.display.max > type.scale.hero.max && type.scale.figure);
+});
+
+test('the first visit carries the base style only', () => {
+  const base = readFileSync(new URL('../../apps/web/src/ade/tokens.css', import.meta.url), 'utf8');
+  const extra = readFileSync(new URL('../../apps/web/src/ade/styles.css', import.meta.url), 'utf8');
+  for (const id of STYLE_IDS.slice(1)) {
+    assert.ok(!base.includes(`data-style='${id}'`), `${id} is in the first file`);
+    assert.ok(extra.includes(`data-style='${id}'`), `${id} is missing from styles.css`);
+  }
+});
