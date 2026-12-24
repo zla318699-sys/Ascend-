@@ -51,6 +51,11 @@ The defects below passed the type checker and the unit tests. A browser, a slow 
 | Sending thousands of odd requests to every address | An enormous page number, and a character that text copied from a PDF may carry and nobody can see, ended in a server error; a note or an exam answer with it was not saved | Everything a request carries has a limit, with a test over the whole API description. The character is left out where text enters the database |
 | Sending odd answers to the marking on purpose | A number of more than 308 digits, a key held down, stopped the marking with an error, and with it a whole exam | It is a wrong answer. A test sends odd answers to every kind of question |
 | Looking closely at a picture of Home | The plan said seven cards and the list below it six. Behind it was something worse: a card learned at eight in the evening opened at eight the next evening, while the plan asked for it at half past five, and the daily reminder did not count it | A review belongs to a day where the learner lives, the plan counts down as cards are done, and tests at five hours of the day and across a clock change |
+| Running the server's tests through Supabase's own pooler, before changing anything | 56 of 210 failed or stopped: prepared statements vanish between transactions, and the search functions were out of the role's sight | Fixed, and a workflow runs the suite there |
+| Asking who can read the tables after creating them at Supabase | Its public key read 48 tables, password hashes among them, because Supabase gives new tables away by itself | The set-up takes every table back, and a test asks for each of the three keys |
+| Deleting a file from Supabase's store with a wrong key | It answered that all was well and deleted nothing | The server does not start with a wrong key, and counts what was deleted |
+| Making the reading of a file fail three times | The file stayed "being read" for ever, and "read it again" was refused. This was so on a computer too | It says that reading stopped, and can be tried again |
+| Running the set-up twice | The pooler remembers the old password and refuses the first connection | The same password gives the same stored value, and a refused connection is tried once more |
 | Reading the directive again, line by line | Moving between pages, shared elements and moving rows were asked for and missing | Built, with a still version |
 | Writing the guide for Google Drive | Folders inside folders could not be opened, and there was no way to disconnect | Both work, and an ended consent is said |
 | Looking at the 3D computer's console | A ready-made label removed itself twice and threw an error | One label, placed by hand |
@@ -61,5 +66,6 @@ The first run of odd requests found nothing, and that was wrong: the tool had de
 
 - **Astryx** as the component library: twice the weight of the app's own script and three times its styles ([decision 4](docs/adr/0004-astryx-as-a-reference.md)).
 - **A model for everything.** Rules teach, mark and plan. A model may help and is never needed ([decision 3](docs/adr/0003-rules-first-models-optional.md)).
-- **A proxy for models** (LiteLLM), **a queue** (Redis) and **a hosted database** (Supabase): more memory, or student data on someone else's computer.
+- **A proxy for models** (LiteLLM) and **a queue** (Redis): more memory for nothing that was missing.
+- **A hosted database** (Supabase) was turned down at first, because it puts student data on someone else's computer. The owner then asked to try it, for a trial that opens on a phone ([decision 12](docs/adr/0012-asleep-between-requests.md)).
 - **A splash screen drawn in HTML** to make the first paint look faster: it would improve the number and not the wait.

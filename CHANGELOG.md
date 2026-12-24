@@ -6,6 +6,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 The first working version. Before it, the repository held a brief and no code.
 
+### On the internet, for a trial
+
+- ASCEND can run on Supabase and Vercel's free plans, so a phone opens it with nothing to install ([guide](docs/guides/cloud.ar.md), [decision 12](docs/adr/0012-asleep-between-requests.md)). The computer at home stays the main way.
+- Signing up there needs a code.
+- A file over 4 MB is sent in parts, with how much has arrived, and goes on after the network cut. At home too.
+
 ### For learners
 
 - Accounts with recovery codes, a list of signed-in devices, and an app that installs on a phone or a computer.

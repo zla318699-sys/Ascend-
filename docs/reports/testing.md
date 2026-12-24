@@ -1,25 +1,46 @@
 # Testing
 
-What is tested, how to run it, and what is not. All of it runs in CI on every push.
+What is tested, how to run it, and what is not. All of it runs in CI on every push to a pull request.
 
-## Results on 2026-12-23
+## Results on 2026-12-24
 
 | Suite | Result | Command |
 |---|---|---|
-| API and engines, Pytest with PostgreSQL 17 | 464 passed, 1 skipped | `cd apps/api && uv run pytest` |
-| Web units, Vitest | 78 passed | `cd apps/web && npm test` |
-| Journeys on a phone (Pixel 7) and a desktop, Playwright | 65 passed on the phone, 59 on the desktop | `npm run e2e` |
+| API and engines, Pytest with PostgreSQL 17 | 534 passed, 9 skipped | `cd apps/api && uv run pytest` |
+| Web units, Vitest | 84 passed | `cd apps/web && npm test` |
+| Journeys on a phone (Pixel 7) and a desktop, Playwright | 68 passed on the phone, 62 on the desktop | `npm run e2e` |
+| The API as on Vercel, through Supabase's own pooler and file store | 267 passed, 6 skipped | `infra/supabase/lab/test.sh` |
+| The journeys as on Vercel, on two containers that are frozen between requests | 67 passed on the phone, 61 on the desktop, 1 skipped on each | `infra/supabase/lab/serve.sh` |
 | Design tokens, Node | 9 passed | `cd packages/ade && node --test` |
 | Types | no error | `uv run mypy ascend`, `npm run typecheck` |
 | Style | no finding | `uv run ruff check .`, `npm run lint` |
 
-The one skipped test asks the real model of the optional search by meaning. It needs a package and a 130 MB model, so it runs only when asked. On 2026-12-23 the first hit was right for 6 of 6 questions in Modern Standard Arabic, 5 of 6 in English and 4 of 6 in Egyptian Arabic. The way from an uploaded file to such a hit is in the suite, with a stand-in for the model.
+Eight of the skipped tests need the lab in the next section. The ninth asks the real model of the optional search by meaning. It needs a package and a 130 MB model, so it runs only when asked. On 2026-12-23 the first hit was right for 6 of 6 questions in Modern Standard Arabic, 5 of 6 in English and 4 of 6 in Egyptian Arabic. The way from an uploaded file to such a hit is in the suite, with a stand-in for the model.
 
 ```bash
 cd apps/api && uv sync --extra semantic && ASCEND_TEST_SEMANTIC=1 uv run pytest tests/unit/test_semantic.py
 ```
 
 Environment: Ubuntu 24.04, 4 processors, 16 GB, Python 3.13, Node 22, PostgreSQL 17.12 with pgvector 1.0.0, Chromium 143. Every person in a test is made up.
+
+## As on Supabase and Vercel
+
+`infra/supabase/lab` runs Supabase's own database 17.12, pooler 2.10.6 and file store 1.112 in containers. In front of ASCEND's container stands a small server that does what Vercel's documentation says Vercel does: it refuses a body over 4.5 MB, freezes a container as soon as none of its requests is open, ends a request after five minutes, and gives each of two containers its turn. Each has 2 GB, one processor, a disk that cannot be written to but for 500 MB, and no rights.
+
+| What | Result |
+|---|---|
+| The server's tests before any change | 56 of 210 failed or stopped |
+| The same now | 267 passed, 6 skipped: five about backups and one about the permanent worker, which are for a computer |
+| Every journey, on two containers | All passed. 10,091 requests, none failed, frozen 484 times, 53% of the time |
+| From nothing to the first answer | 2.2 s |
+| From frozen to an answer | 41 ms |
+| 24 MB in six parts, read back byte for byte | 0.6 s and 0.1 s, on this computer's own network |
+| A scan of 30 pages on one processor | 24 s, also when it was cut into turns of a few seconds |
+| Files left after deleting the account | None |
+
+The scan was made from clean pages, slightly turned and blurred. Real scans will take longer.
+
+What a lab cannot show is the real network, Vercel's processor, and its way of ending long answers.
 
 ## The rules that matter most, and where they are proven
 

@@ -1,8 +1,8 @@
 # ASCEND STUDY
 
-An Arabic-first study companion for students, teachers and institutes. It teaches a small part, hides it, asks, marks the answer, repairs what is missing, and brings the idea back just before it would be forgotten. It runs on your own computer, installs like an app, and needs no subscription.
+An Arabic-first study companion for students, teachers and institutes. It teaches a small part, hides it, asks, marks the answer, repairs what is missing, and brings the idea back just before it would be forgotten. It runs on your own computer, or on free plans on the internet, installs like an app, and needs no subscription.
 
-**بالعربي:** [التثبيت على ويندوز](docs/guides/install-windows.ar.md) · [دليل الاستخدام](docs/guides/user-guide.ar.md) · [النسخ الاحتياطي](docs/guides/backup.ar.md) · [Google Drive](docs/guides/google-drive.ar.md) · [الذكاء الاصطناعي المجاني](docs/guides/ai-providers.ar.md) · [الأتمتة بـ n8n](docs/guides/automation.ar.md)
+**بالعربي:** [التثبيت على ويندوز](docs/guides/install-windows.ar.md) · [على الإنترنت من غير تثبيت](docs/guides/cloud.ar.md) · [دليل الاستخدام](docs/guides/user-guide.ar.md) · [النسخ الاحتياطي](docs/guides/backup.ar.md) · [Google Drive](docs/guides/google-drive.ar.md) · [الذكاء الاصطناعي المجاني](docs/guides/ai-providers.ar.md) · [الأتمتة بـ n8n](docs/guides/automation.ar.md)
 
 ## Start
 
