@@ -3,7 +3,7 @@ import type { CSSProperties, ReactNode } from 'react';
 import type { Schemas } from '@/api/types';
 import { useI18n } from '@/i18n';
 import { cx } from '@/ui/cx';
-import { blockReason, blockTitle, type Block } from '@/features/plan/timeline';
+import { blockReason, blockTitle, type Block } from '@/features/plan/blocks';
 
 const PETAL = 'M0 0C-9-10-10-30 0-44C10-30 9-10 0 0Z';
 

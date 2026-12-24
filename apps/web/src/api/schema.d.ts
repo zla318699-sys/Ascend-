@@ -1193,6 +1193,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/mistakes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read Mistakes
+         * @description What went wrong, by idea, with its cause. An idea is put right by two right answers to different questions.
+         */
+        get: operations["read_mistakes"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/notes": {
         parameters: {
             query?: never;
@@ -1416,6 +1436,26 @@ export interface paths {
         get?: never;
         /** Set Question Status */
         put: operations["set_question_status"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/readiness": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read Readiness
+         * @description How ready the learner is in each subject, as a range with its evidence. Without enough answers it says how many are missing.
+         */
+        get: operations["read_readiness"];
+        put?: never;
         post?: never;
         delete?: never;
         options?: never;
@@ -2289,6 +2329,16 @@ export interface components {
             /** Title */
             title?: string | null;
         };
+        /** CalendarDay */
+        CalendarDay: {
+            /**
+             * Day
+             * Format: date
+             */
+            day: string;
+            /** Minutes */
+            minutes: number;
+        };
         /** CardIn */
         CardIn: {
             /** Back */
@@ -2352,6 +2402,13 @@ export interface components {
             hint?: string | null;
             /** Suspended */
             suspended?: boolean | null;
+        };
+        /** CauseCount */
+        CauseCount: {
+            /** Count */
+            count: number;
+            /** Kind */
+            kind: string;
         };
         /**
          * CauseOut
@@ -2700,6 +2757,18 @@ export interface components {
             free_minutes: number;
             /** Planned Minutes */
             planned_minutes: number;
+        };
+        /** DayPart */
+        DayPart: {
+            /** Answers */
+            answers: number;
+            /** Correct */
+            correct: number;
+            /**
+             * Part
+             * @enum {string}
+             */
+            part: "morning" | "noon" | "evening" | "night";
         };
         /** DayPoint */
         DayPoint: {
@@ -3192,6 +3261,16 @@ export interface components {
             /** Subject Id */
             subject_id: string | null;
         };
+        /**
+         * ForgettingPoint
+         * @description The mean chance of remembering what was studied, if nothing is reviewed until then.
+         */
+        ForgettingPoint: {
+            /** In Days */
+            in_days: number;
+            /** Recall */
+            recall: number;
+        };
         /** GradeIn */
         GradeIn: {
             /**
@@ -3284,6 +3363,8 @@ export interface components {
         InsightsOut: {
             /** Answers Needed */
             answers_needed: number;
+            /** Calendar */
+            calendar: components["schemas"]["CalendarDay"][];
             /** Confusions */
             confusions: components["schemas"]["ConfusionOut"][];
             /** Days */
@@ -3293,6 +3374,10 @@ export interface components {
             estimate: components["schemas"]["EstimateOut"] | null;
             /** Exams */
             exams: components["schemas"]["ExamPoint"][];
+            /** Forgetting */
+            forgetting: components["schemas"]["ForgettingPoint"][];
+            /** Hours */
+            hours: components["schemas"]["DayPart"][];
             /** Leaves */
             leaves: components["schemas"]["LeafOut"][];
             retention: components["schemas"]["Retention"] | null;
@@ -3673,6 +3758,47 @@ export interface components {
             weight: number;
         };
         /**
+         * MistakeOut
+         * @description One idea that went wrong, with the last question that showed it. Closed while an exam is running.
+         */
+        MistakeOut: {
+            /** Cause */
+            cause: string | null;
+            concept: components["schemas"]["ConceptBrief"];
+            /** Confidence */
+            confidence: number | null;
+            feedback: components["schemas"]["FeedbackOut"] | null;
+            /**
+             * Last At
+             * Format: date-time
+             */
+            last_at: string;
+            question: components["schemas"]["QuestionOut"] | null;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "open" | "healing" | "fixed";
+            subject: components["schemas"]["SubjectName"];
+            /** Times */
+            times: number;
+        };
+        /** MistakesOut */
+        MistakesOut: {
+            /** Causes */
+            causes: components["schemas"]["CauseCount"][];
+            /** Fixed */
+            fixed: number;
+            /** Healing */
+            healing: number;
+            /** Items */
+            items: components["schemas"]["MistakeOut"][];
+            /** Locked */
+            locked: boolean;
+            /** Open */
+            open: number;
+        };
+        /**
          * NextDays
          * @description When the card returns for each answer, in days.
          */
@@ -3903,6 +4029,8 @@ export interface components {
         };
         /** PlanOut */
         PlanOut: {
+            /** Behind */
+            behind: components["schemas"]["BlockOut"][];
             /** Days */
             days: components["schemas"]["DayOut"][];
             /** Is Default Hours */
@@ -3955,6 +4083,12 @@ export interface components {
         PracticeIn: {
             /** Concept Ids */
             concept_ids?: string[];
+            /**
+             * Focus
+             * @default mixed
+             * @enum {string}
+             */
+            focus: "mixed" | "mistakes";
             /** Recent */
             recent?: string[];
             /** Subject Id */
@@ -3967,6 +4101,12 @@ export interface components {
         PracticeOut: {
             /** Left */
             left: number;
+            /**
+             * Level
+             * @default steady
+             * @enum {string}
+             */
+            level: "easier" | "steady" | "harder";
             question: components["schemas"]["QuestionOut"] | null;
         };
         /** PracticeResult */
@@ -4226,6 +4366,50 @@ export interface components {
             due: number;
             /** Next Due At */
             next_due_at: string | null;
+        };
+        /**
+         * ReadinessOut
+         * @description How ready a learner is for an exam in one subject: a range and its evidence, or how much is missing for one.
+         */
+        ReadinessOut: {
+            /** Answers Needed */
+            answers_needed: number;
+            /**
+             * Basis
+             * @enum {string}
+             */
+            basis: "past_exams" | "importance";
+            /** Concepts */
+            concepts: number;
+            /** Covered */
+            covered: number;
+            estimate: components["schemas"]["EstimateOut"] | null;
+            exam: components["schemas"]["MilestoneOut"] | null;
+            /** Last Ratio */
+            last_ratio: number | null;
+            /** Papers */
+            papers: number;
+            subject: components["schemas"]["SubjectBrief"];
+            /** Topics */
+            topics: components["schemas"]["ReadinessTopic"][];
+        };
+        /** ReadinessTopic */
+        ReadinessTopic: {
+            /**
+             * Concept Id
+             * Format: uuid
+             */
+            concept_id: string;
+            /** Mastery */
+            mastery: number;
+            /** Risk */
+            risk: number;
+            /** Seen */
+            seen: boolean;
+            /** Title */
+            title: string;
+            /** Weight */
+            weight: number;
         };
         /** RecommendationOut */
         RecommendationOut: {
@@ -4713,6 +4897,16 @@ export interface components {
              * @default
              */
             description: string;
+            /** Title */
+            title: string;
+        };
+        /** SubjectName */
+        SubjectName: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
             /** Title */
             title: string;
         };
@@ -7622,6 +7816,38 @@ export interface operations {
             };
         };
     };
+    read_mistakes: {
+        parameters: {
+            query?: {
+                subject_id?: string | null;
+                state?: ("open" | "healing" | "fixed") | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MistakesOut"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
     list_notes: {
         parameters: {
             query?: {
@@ -8123,6 +8349,35 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["BankQuestion"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    read_readiness: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReadinessOut"][];
                 };
             };
             /** @description Client Error */

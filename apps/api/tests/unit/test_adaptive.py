@@ -71,3 +71,16 @@ def test_an_exam_covers_weighted_concepts_without_neighbours():
 
 def test_a_small_bank_gives_a_short_exam_rather_than_repeats():
     assert len(build_exam(make(4, [uuid.uuid4()]), 10, {}, seed=1)) == 4
+
+
+def test_a_sitting_gets_easier_after_two_misses_and_harder_after_three_clean_answers():
+    from ascend.assessment.adaptive import TARGET, sitting
+
+    assert sitting([]) == ("steady", TARGET)
+    assert sitting([1, 0.2])[0] == "steady"
+    level, target = sitting([1, 1, 0, 0.3])
+    assert level == "easier" and target > TARGET
+    level, target = sitting([0, 1, 0.9, 1])
+    assert level == "harder" and target < TARGET
+    # One slip ends the climb, and one good answer ends the slope.
+    assert sitting([1, 1, 1, 0])[0] == "steady" and sitting([0, 0, 1])[0] == "steady"

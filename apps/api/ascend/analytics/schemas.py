@@ -78,6 +78,10 @@ class InsightsOut(BaseModel):
     confusions: list[ConfusionOut]
     errors: list[ErrorCount]
     days: list[DayPoint]
+    # Twelve weeks of study, for the calendar. Then where memory goes from here, and when answers come out right.
+    calendar: list[CalendarDay]
+    forgetting: list[ForgettingPoint]
+    hours: list[DayPart]
     retention: Retention | None
     exams: list[ExamPoint]
 
@@ -103,6 +107,49 @@ class RecommendationOut(BaseModel):
     concepts: list[ConceptBrief]
     # The facts behind it, shown to the learner.
     evidence: dict[str, Any]
+
+
+class CalendarDay(BaseModel):
+    day: date
+    minutes: int
+
+
+class ForgettingPoint(BaseModel):
+    """The mean chance of remembering what was studied, if nothing is reviewed until then."""
+
+    in_days: int
+    recall: float
+
+
+class DayPart(BaseModel):
+    part: Literal["morning", "noon", "evening", "night"]
+    answers: int
+    correct: int
+
+
+class ReadinessTopic(BaseModel):
+    concept_id: uuid.UUID
+    title: str
+    # Its share of the subject: from past exams where there are enough of them, from its importance otherwise.
+    weight: float
+    mastery: float
+    seen: bool
+    risk: float
+
+
+class ReadinessOut(BaseModel):
+    """How ready a learner is for an exam in one subject: a range and its evidence, or how much is missing for one."""
+
+    subject: SubjectBrief
+    exam: MilestoneOut | None
+    estimate: EstimateOut | None
+    answers_needed: int
+    covered: float
+    basis: Literal["past_exams", "importance"]
+    topics: list[ReadinessTopic]
+    concepts: int
+    papers: int
+    last_ratio: float | None
 
 
 class DismissIn(BaseModel):

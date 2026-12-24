@@ -85,4 +85,4 @@ function Remove() {
   );
 }
 
-export const DataPage = () => <div className="rule"><Export /><Models /><Automation /><Remove /></div>;
+export const DataPage = () => <div className="bento items-start @4xl/page:grid-cols-2"><Export /><Models /><Automation /><Remove /></div>;

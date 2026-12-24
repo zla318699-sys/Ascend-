@@ -1,5 +1,5 @@
 import { CircleAlert, CircleCheck, Info, TriangleAlert, X } from 'lucide-react';
-import { createContext, useCallback, useContext, useMemo, useRef, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useMemo, useRef, useState, type ReactNode, type CSSProperties } from 'react';
 import { ApiError, OfflineError } from '@/api/client';
 import { useI18n } from '@/i18n';
 import { Button, IconButton, LinkButton } from './button';
@@ -30,7 +30,7 @@ export function Notice({ tone = 'info', children, action, live }: { tone?: Tone;
   );
 }
 
-export const Skeleton = ({ className }: { className?: string }) => <span aria-hidden className={cx('breathe block rounded-control bg-line', className)} />;
+export const Skeleton = ({ className, style }: { className?: string; style?: CSSProperties }) => <span aria-hidden className={cx('breathe block rounded-control bg-line', className)} style={style} />;
 
 export function LoadingBlock({ lines = 3 }: { lines?: number }) {
   const { t } = useI18n();
@@ -64,11 +64,11 @@ export function ErrorState({ error, onRetry, back }: { error: unknown; onRetry?:
 export function EmptyState({ title, hint, action, thing, level = 2, className }: { title: string; hint?: ReactNode; action?: ReactNode; thing?: ThingName; level?: 1 | 2 | 3; className?: string }) {
   const Heading = `h${level}` as 'h1';
   return (
-    <div className={cx('grid items-center gap-x-6 gap-y-1 px-5 py-6 text-center', thing && '@xl:grid-cols-[auto_minmax(0,1fr)] @xl:text-start', className)}>
+    <div className={cx('grid items-center gap-x-6 gap-y-1 px-5 py-6', thing ? 'text-center @xl:grid-cols-[auto_minmax(0,1fr)] @xl:text-start' : 'justify-items-start', className)}>
       {thing ? <Thing name={thing} sizes="11rem" className="mx-auto w-36 @xl:row-span-3 @xl:w-44" /> : null}
       <Heading className="self-end text-heading">{title}</Heading>
-      {hint ? <p className="measure text-muted max-@xl:mx-auto">{hint}</p> : null}
-      {action ? <div className="mt-3 flex flex-wrap gap-2 self-start max-@xl:justify-center">{action}</div> : null}
+      {hint ? <p className={cx('measure text-muted', thing && 'max-@xl:mx-auto')}>{hint}</p> : null}
+      {action ? <div className={cx('mt-3 flex flex-wrap gap-2 self-start', thing && 'max-@xl:justify-center')}>{action}</div> : null}
     </div>
   );
 }

@@ -4,7 +4,7 @@ import { useLook } from '@/ade/theme';
 import { useStartLesson } from '@/api/queries';
 import type { Schemas } from '@/api/types';
 import { AdviceAction, adviceText, practiceLink } from '@/features/advice/advice';
-import type { Block } from '@/features/plan/timeline';
+import type { Block } from '@/features/plan/blocks';
 import { useI18n } from '@/i18n';
 import { Button, LinkButton } from '@/ui/button';
 import { cx } from '@/ui/cx';

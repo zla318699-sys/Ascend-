@@ -38,7 +38,7 @@ export function StudySettings() {
   const set = (patch: Partial<Preferences>) => { change(patch); void client.invalidateQueries({ queryKey: ['home'] }); void client.invalidateQueries({ queryKey: ['plan'] }); };
   const r = p.reminders!;
   return (
-    <div className="rule">
+    <>
       <Group title={t('prefs.study')}>
         {save.isError ? <ErrorState error={save.error} /> : null}
         <div className="grid gap-5 sm:grid-cols-2">
@@ -57,6 +57,6 @@ export function StudySettings() {
           {([['reviews', 'remindReviews'], ['exams', 'remindExams'], ['missed', 'remindMissed']] as const).map(([k, label]) => <Switch key={k} label={t(`prefs.${label}`)} disabled={!r.enabled} checked={r[k]!} onChange={(on) => set({ reminders: { ...r, [k]: on } })} />)}
         </div>
       </Group>
-    </div>
+    </>
   );
 }

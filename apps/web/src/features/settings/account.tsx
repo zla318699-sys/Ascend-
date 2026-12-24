@@ -93,4 +93,4 @@ function Devices() {
   );
 }
 
-export const AccountPage = () => <div className="rule"><Profile /><Password /><Recovery /><Devices /></div>;
+export const AccountPage = () => <div className="bento items-start @4xl/page:grid-cols-2"><Profile /><Password /><Recovery /><Devices /></div>;

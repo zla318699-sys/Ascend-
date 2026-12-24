@@ -31,12 +31,15 @@ export const practiceLink = (subjectId?: string | null, conceptIds: string[] = [
   return `/practice${text ? `?${text}` : ''}`;
 };
 
+/** A sitting made only of ideas that went wrong and are not put right yet. */
+export const recoveryLink = (subjectId?: string | null) => `/practice?focus=mistakes${subjectId ? `&subject=${subjectId}` : ''}`;
+
 const target = (r: Advice): string | null => {
   switch (r.kind) {
     case 'reviews_due': return '/review';
     case 'add_material': return '/library';
     case 'exam_gap': return `/library/${r.subject_id}/lessons`;
-    case 'try_exam': return `/exams?subject=${r.subject_id}`;
+    case 'try_exam': return `/exams?new&subject=${r.subject_id}`;
     case 'start_lesson':
     case 'continue_lesson': return null;
     default: return practiceLink(r.subject_id, r.concepts.map((c) => c.id));

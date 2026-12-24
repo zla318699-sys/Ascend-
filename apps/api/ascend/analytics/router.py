@@ -33,6 +33,12 @@ def read_insights(subject_id: uuid.UUID, me: Learner, db: Db) -> s.InsightsOut:
     return insights.insights(db, me.user_id, me.preferences, subject_or_404(db, subject_id))
 
 
+@router.get("/readiness")
+def read_readiness(me: Learner, db: Db) -> list[s.ReadinessOut]:
+    """How ready the learner is in each subject, as a range with its evidence. Without enough answers it says how many are missing."""
+    return insights.readiness(db, me)
+
+
 @router.get("/recommendations")
 def list_recommendations(me: Learner, db: Db) -> list[s.RecommendationOut]:
     return insights.recommend(db, me, 8)

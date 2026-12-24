@@ -115,6 +115,19 @@ def test_a_missed_block_moves_forward(student, subject, owner):
         assert db.scalar(text("select status from plan_blocks where id = :i"), {"i": first["id"]}) == "missed"
 
 
+def test_the_plan_says_what_was_missed_until_it_is_moved(student, subject, owner):
+    first = next(b for b in blocks(student.post("/plan/rebuild").json()) if b["kind"] == "learn")
+    assert student.get("/plan").json()["behind"] == []
+    with owner.begin() as db:
+        db.execute(text("update plan_blocks set day = day - 2 where id = :i"), {"i": first["id"]})
+    behind = student.get("/plan").json()["behind"]
+    assert [b["id"] for b in behind] == [first["id"]] and behind[0]["title"] == first["title"]
+    # Looking changes nothing. Moving it does, and then nothing is behind.
+    assert student.get("/plan").json()["behind"] != []
+    student.post("/plan/rebuild")
+    assert student.get("/plan").json()["behind"] == []
+
+
 def test_two_blocks_cannot_share_a_time(student, subject):
     body = {"kind": "practice", "subject_id": subject["id"], "day": day(student, 1), "start_minute": 600, "minutes": 30}
     assert student.post("/plan/blocks", body).status_code == 201

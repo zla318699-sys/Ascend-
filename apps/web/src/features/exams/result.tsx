@@ -5,7 +5,9 @@ import { AnswerForm, Stem, type Answer } from '@/features/study/question';
 import { useI18n } from '@/i18n';
 import { LinkButton } from '@/ui/button';
 import { Chip, Meter, Notice } from '@/ui/feedback';
+import { Count } from '@/ui/motion';
 import { Section } from '@/ui/text';
+import { Tile } from '@/ui/tile';
 
 /** The result: the score, where it was lost, and every answer with its page. */
 export function Result({ paper }: { paper: Schemas['ExamAttemptOut'] }) {
@@ -14,23 +16,23 @@ export function Result({ paper }: { paper: Schemas['ExamAttemptOut'] }) {
   const missed = r.by_concept.filter((c) => c.score < c.max_score).map((c) => c.concept_id);
   const errors = Object.entries(r.by_error);
   return (
-    <div className="grid gap-9 pb-14">
-      <header data-tone="velvet" className="grid gap-2 tile ink-velvet px-7 py-8">
+    <div className="grid gap-(--gap) pb-14">
+      <header data-tone="velvet" data-petal="" className="tile ink-velvet grid gap-2 px-7 py-8">
         <p><bdi>{paper.title || t('exam.title')}</bdi></p>
-        <h1 className="font-title text-hero">{percent(r.ratio)}</h1>
-        <p className="text-on-feature-muted">{t('exam.score', { score: number(r.score), total: number(r.max_score) })}، {t('exam.used', { time: minutes(r.minutes_used) })}{r.unanswered > 0 ? `، ${t('exam.unansweredCount', { count: r.unanswered })}` : ''}</p>
+        <h1 className="font-title text-display leading-none"><Count to={r.ratio} format={percent} /></h1>
+        <p className="text-muted">{t('exam.score', { score: number(r.score), total: number(r.max_score) })}، {t('exam.used', { time: minutes(r.minutes_used) })}{r.unanswered > 0 ? `، ${t('exam.unansweredCount', { count: r.unanswered })}` : ''}</p>
       </header>
       {paper.status === 'expired' ? <Notice tone="info">{t('exam.closed')}</Notice> : null}
-      <Section title={t('exam.byConcept')} action={missed.length > 0 ? <LinkButton to={practiceLink(paper.subject_id, missed)}>{t('exam.practiceWeak')}</LinkButton> : null}>
+      <Tile className="p-5 sm:p-6"><Section title={t('exam.byConcept')} action={missed.length > 0 ? <LinkButton to={practiceLink(paper.subject_id, missed)}>{t('exam.practiceWeak')}</LinkButton> : null}>
         <ul className="rule">
           {r.by_concept.map((c) => {
             const share = c.max_score > 0 ? c.score / c.max_score : 0;
             return <li key={c.concept_id} className="grid gap-2 py-3"><div className="flex justify-between gap-4"><bdi>{c.title}</bdi><span className="text-small text-muted">{t('exam.score', { score: number(c.score), total: number(c.max_score) })}</span></div><Meter value={share} label={`${c.title}: ${percent(share)}`} tone={share < 0.5 ? 'error' : share < 0.8 ? 'accent' : 'primary'} /></li>;
           })}
         </ul>
-      </Section>
-      {errors.length > 0 ? <Section title={t('exam.mistakes')}><ul className="flex flex-wrap gap-2">{errors.map(([kind, count]) => <li key={kind}><Chip>{tx('mistake', kind)}: {number(count)}</Chip></li>)}</ul></Section> : null}
-      <Section title={t('exam.reviewAnswers')}>
+      </Section></Tile>
+      {errors.length > 0 ? <Tile className="p-5 sm:p-6"><Section title={t('exam.mistakes')} action={<LinkButton look="quiet" to={`/mistakes?subject=${paper.subject_id}`}>{t('mistakes.title')}</LinkButton>}><ul className="flex flex-wrap gap-2">{errors.map(([kind, count]) => <li key={kind}><Chip>{tx('mistake', kind)}: {number(count)}</Chip></li>)}</ul></Section></Tile> : null}
+      <Tile className="p-5 sm:p-6"><Section title={t('exam.reviewAnswers')}>
         <ol className="rule">
           {r.items.map((item, i) => (
             <li key={item.question.id}>
@@ -46,7 +48,7 @@ export function Result({ paper }: { paper: Schemas['ExamAttemptOut'] }) {
             </li>
           ))}
         </ol>
-      </Section>
+      </Section></Tile>
     </div>
   );
 }

@@ -88,6 +88,8 @@ class PracticeIn(BaseModel):
     concept_ids: list[uuid.UUID] = Field(default_factory=list, max_length=60)
     # Questions already asked in this sitting, oldest first.
     recent: list[uuid.UUID] = Field(default_factory=list, max_length=200)
+    # "mistakes": only ideas that went wrong and are not put right yet.
+    focus: Literal["mixed", "mistakes"] = "mixed"
 
 
 class PracticeOut(BaseModel):
@@ -95,6 +97,46 @@ class PracticeOut(BaseModel):
 
     question: QuestionOut | None
     left: int
+    # From the last answers of this sitting: whether the next question is meant to be easier or harder.
+    level: Literal["easier", "steady", "harder"] = "steady"
+
+
+# --- mistakes ----------------------------------------------------------------------
+
+MistakeState = Literal["open", "healing", "fixed"]
+
+
+class SubjectName(BaseModel):
+    id: uuid.UUID
+    title: str
+
+
+class CauseCount(BaseModel):
+    kind: str
+    count: int
+
+
+class MistakeOut(BaseModel):
+    """One idea that went wrong, with the last question that showed it. Closed while an exam is running."""
+
+    concept: ConceptBrief
+    subject: SubjectName
+    state: MistakeState
+    times: int
+    last_at: datetime
+    cause: str | None
+    confidence: int | None
+    question: QuestionOut | None
+    feedback: FeedbackOut | None
+
+
+class MistakesOut(BaseModel):
+    open: int
+    healing: int
+    fixed: int
+    causes: list[CauseCount]
+    items: list[MistakeOut]
+    locked: bool
 
 
 class PracticeAnswerIn(BaseModel):

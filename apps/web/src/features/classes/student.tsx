@@ -7,7 +7,9 @@ import { InsightsView } from '@/features/insights/view';
 import { useI18n } from '@/i18n';
 import { LinkButton } from '@/ui/button';
 import { Chip, EmptyState, ErrorState, LoadingBlock } from '@/ui/feedback';
-import { PageTitle, Section } from '@/ui/text';
+import { PageHead } from '@/ui/stage';
+import { Section } from '@/ui/text';
+import { Tile } from '@/ui/tile';
 import { DueText } from './work';
 
 /** What a teacher may see of one student: study progress in the class's subject. Opening it is recorded. */
@@ -19,13 +21,13 @@ export function StudentPage() {
   if (report.isError) return <ErrorState error={report.error} onRetry={() => void report.refetch()} back="/classes" />;
   const { student, insights, assignments } = report.data;
   return (
-    <div className="grid gap-9">
-      <PageTitle title={<bdi>{student.name}</bdi>} hint={t('classes.reportHint')} action={<LinkButton look="quiet" to={`/classes/${classId}`}>{t('classes.backToClass')}</LinkButton>} />
-      {insights ? <InsightsView data={insights} own={false} /> : <EmptyState title={t('classes.noSubject')} />}
+    <div className="grid gap-(--gap)">
+      <PageHead thing="rings" word="Growth" title={<bdi>{student.name}</bdi>} hint={t('classes.reportHint')} action={<LinkButton look="quiet" to={`/classes/${classId}`}>{t('classes.backToClass')}</LinkButton>} />
+      {insights ? <InsightsView data={insights} own={false} /> : <Tile><EmptyState title={t('classes.noSubject')} /></Tile>}
       {assignments.length > 0 ? (
-        <Section title={t('classes.work')}>
+        <Tile className="p-5 @3xl/page:p-6"><Section title={t('classes.work')}>
           <ul className="rule">{assignments.map((w) => <li key={w.id} className="flex flex-wrap items-center justify-between gap-3 py-3"><div><bdi className="font-semibold">{w.title}</bdi><p className="text-small text-muted"><DueText at={w.due_at} /></p></div>{w.mine ? <Chip tone={w.mine.late ? 'warning' : 'success'}>{w.mine.score === null ? t('classes.submitted') : percent(w.mine.score)}</Chip> : <Chip tone="error">{t('classes.missing')}</Chip>}</li>)}</ul>
-        </Section>
+        </Section></Tile>
       ) : null}
     </div>
   );

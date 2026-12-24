@@ -1,21 +1,31 @@
 import type { ReactNode } from 'react';
-import { OfflineBanner } from '@/app/shell';
+import { Backdrop, OfflineBanner } from '@/app/shell';
 import { UpdatePrompt } from '@/app/update';
-import { Plant, type PlantConcept } from '@/plant/plant';
+import { Mark } from '@/ui/mark';
+import { Lean } from '@/ui/motion';
+import { Thing } from '@/ui/thing';
+import type { ThingName } from '@/ui/things';
 
-/** An illustration, not data: nobody is signed in yet. */
-const SKETCH: PlantConcept[] = [1, 0.95, 0.9, 0.7, 0.88, 0.5, 1, 0.6, 0.35, 0.92, 0.75, 0.3].map((mastery, i) => ({ id: `s${i}`, title: '', mastery, risk: i === 3 ? 0.5 : 0 }));
+/** The table by the window that everything else in the app is seen in. The words are beside it, never on it. */
+export function Scenery({ thing, word, className }: { thing: ThingName; word: string; className?: string }) {
+  return (
+    <section aria-hidden className={`stage ink-room @container/stage ${className ?? ''}`}>
+      <div className="stage-set daylight [--table-h:31%]" />
+      <span className="word-in stage-word absolute end-[-0.03em] top-[3%] -z-1 text-[min(26cqi,10rem)]"><bdi dir="ltr">{word}</bdi></span>
+      <Lean className="absolute inset-x-0 bottom-[13%] mx-auto lg:bottom-[5%] w-[min(56cqi,15rem)] lg:w-[min(86cqi,30rem)]"><div key={thing} className="set-down"><Thing name={thing} first sizes="(min-width: 64rem) 30rem, 15rem" className="w-full" /></div></Lean>
+    </section>
+  );
+}
 
 export function AuthLayout({ title, hint, children }: { title: string; hint: string; children: ReactNode }) {
   return (
-    <div className="flex min-h-dvh flex-col">
+    <div className="relative flex min-h-dvh flex-col">
+      <Backdrop />
       <OfflineBanner />
-      <main className="mx-auto grid w-full max-w-6xl flex-1 content-start gap-7 px-5 py-6 lg:grid-cols-2 lg:content-center lg:gap-16 lg:px-10">
-        <div aria-hidden className="flex max-h-[34dvh] items-end justify-center overflow-hidden rounded-panel bg-linear-160 from-feature to-feature-deep pt-6 lg:order-2 lg:max-h-none lg:self-stretch lg:pt-16">
-          <div className="arch w-52 self-end bg-window lg:w-80"><Plant concepts={SKETCH} label="" unfurl className="block h-auto w-full" /></div>
-        </div>
-        <div className="mx-auto grid w-full max-w-md content-center gap-6">
-          <header className="grid gap-1"><h1 className="text-title">{title}</h1><p className="text-muted">{hint}</p></header>
+      <main className="mx-auto grid w-full max-w-6xl flex-1 content-start px-3 pt-3 pb-8 lg:grid-cols-[minmax(0,26.5rem)_minmax(0,1fr)] lg:content-center lg:gap-8 lg:px-8">
+        <Scenery thing="seed" word="ASCEND" className="h-[15.5rem] lg:order-2 lg:h-auto lg:min-h-[min(42rem,86dvh)]" />
+        <div className="tile ink-room z-1 -mt-8 grid w-full max-w-md content-center gap-6 justify-self-center p-5 sm:p-8 lg:mt-0 lg:self-center">
+          <header className="grid gap-1"><Mark className="mb-3 w-12 max-lg:hidden" /><h1 className="text-title">{title}</h1><p className="text-muted">{hint}</p></header>
           {children}
         </div>
       </main>

@@ -971,6 +971,25 @@
     "title": "Body_upload_document",
     "type": "object"
    },
+   "CalendarDay": {
+    "properties": {
+     "day": {
+      "format": "date",
+      "title": "Day",
+      "type": "string"
+     },
+     "minutes": {
+      "title": "Minutes",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "day",
+     "minutes"
+    ],
+    "title": "CalendarDay",
+    "type": "object"
+   },
    "CardIn": {
     "properties": {
      "back": {
@@ -1144,6 +1163,24 @@
      }
     },
     "title": "CardPatch",
+    "type": "object"
+   },
+   "CauseCount": {
+    "properties": {
+     "count": {
+      "title": "Count",
+      "type": "integer"
+     },
+     "kind": {
+      "title": "Kind",
+      "type": "string"
+     }
+    },
+    "required": [
+     "kind",
+     "count"
+    ],
+    "title": "CauseCount",
     "type": "object"
    },
    "CauseOut": {
@@ -1998,6 +2035,35 @@
      "blocks"
     ],
     "title": "DayOut",
+    "type": "object"
+   },
+   "DayPart": {
+    "properties": {
+     "answers": {
+      "title": "Answers",
+      "type": "integer"
+     },
+     "correct": {
+      "title": "Correct",
+      "type": "integer"
+     },
+     "part": {
+      "enum": [
+       "morning",
+       "noon",
+       "evening",
+       "night"
+      ],
+      "title": "Part",
+      "type": "string"
+     }
+    },
+    "required": [
+     "part",
+     "answers",
+     "correct"
+    ],
+    "title": "DayPart",
     "type": "object"
    },
    "DayPoint": {
@@ -3167,6 +3233,25 @@
     "title": "FocusOut",
     "type": "object"
    },
+   "ForgettingPoint": {
+    "description": "The mean chance of remembering what was studied, if nothing is reviewed until then.",
+    "properties": {
+     "in_days": {
+      "title": "In Days",
+      "type": "integer"
+     },
+     "recall": {
+      "title": "Recall",
+      "type": "number"
+     }
+    },
+    "required": [
+     "in_days",
+     "recall"
+    ],
+    "title": "ForgettingPoint",
+    "type": "object"
+   },
    "GradeIn": {
     "properties": {
      "comment": {
@@ -3431,6 +3516,13 @@
       "title": "Answers Needed",
       "type": "integer"
      },
+     "calendar": {
+      "items": {
+       "$ref": "#/components/schemas/CalendarDay"
+      },
+      "title": "Calendar",
+      "type": "array"
+     },
      "confusions": {
       "items": {
        "$ref": "#/components/schemas/ConfusionOut"
@@ -3469,6 +3561,20 @@
       "title": "Exams",
       "type": "array"
      },
+     "forgetting": {
+      "items": {
+       "$ref": "#/components/schemas/ForgettingPoint"
+      },
+      "title": "Forgetting",
+      "type": "array"
+     },
+     "hours": {
+      "items": {
+       "$ref": "#/components/schemas/DayPart"
+      },
+      "title": "Hours",
+      "type": "array"
+     },
      "leaves": {
       "items": {
        "$ref": "#/components/schemas/LeafOut"
@@ -3498,6 +3604,9 @@
      "confusions",
      "errors",
      "days",
+     "calendar",
+     "forgetting",
+     "hours",
      "retention",
      "exams"
     ],
@@ -4309,6 +4418,134 @@
     "title": "MilestoneOut",
     "type": "object"
    },
+   "MistakeOut": {
+    "description": "One idea that went wrong, with the last question that showed it. Closed while an exam is running.",
+    "properties": {
+     "cause": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Cause"
+     },
+     "concept": {
+      "$ref": "#/components/schemas/ConceptBrief"
+     },
+     "confidence": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Confidence"
+     },
+     "feedback": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/FeedbackOut"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "last_at": {
+      "format": "date-time",
+      "title": "Last At",
+      "type": "string"
+     },
+     "question": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/QuestionOut"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "state": {
+      "enum": [
+       "open",
+       "healing",
+       "fixed"
+      ],
+      "title": "State",
+      "type": "string"
+     },
+     "subject": {
+      "$ref": "#/components/schemas/SubjectName"
+     },
+     "times": {
+      "title": "Times",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "concept",
+     "subject",
+     "state",
+     "times",
+     "last_at",
+     "cause",
+     "confidence",
+     "question",
+     "feedback"
+    ],
+    "title": "MistakeOut",
+    "type": "object"
+   },
+   "MistakesOut": {
+    "properties": {
+     "causes": {
+      "items": {
+       "$ref": "#/components/schemas/CauseCount"
+      },
+      "title": "Causes",
+      "type": "array"
+     },
+     "fixed": {
+      "title": "Fixed",
+      "type": "integer"
+     },
+     "healing": {
+      "title": "Healing",
+      "type": "integer"
+     },
+     "items": {
+      "items": {
+       "$ref": "#/components/schemas/MistakeOut"
+      },
+      "title": "Items",
+      "type": "array"
+     },
+     "locked": {
+      "title": "Locked",
+      "type": "boolean"
+     },
+     "open": {
+      "title": "Open",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "open",
+     "healing",
+     "fixed",
+     "causes",
+     "items",
+     "locked"
+    ],
+    "title": "MistakesOut",
+    "type": "object"
+   },
    "NextDays": {
     "description": "When the card returns for each answer, in days.",
     "properties": {
@@ -4933,6 +5170,13 @@
    },
    "PlanOut": {
     "properties": {
+     "behind": {
+      "items": {
+       "$ref": "#/components/schemas/BlockOut"
+      },
+      "title": "Behind",
+      "type": "array"
+     },
      "days": {
       "items": {
        "$ref": "#/components/schemas/DayOut"
@@ -4973,7 +5217,8 @@
      "unscheduled",
      "milestones",
      "week",
-     "is_default_hours"
+     "is_default_hours",
+     "behind"
     ],
     "title": "PlanOut",
     "type": "object"
@@ -5084,6 +5329,15 @@
       "title": "Concept Ids",
       "type": "array"
      },
+     "focus": {
+      "default": "mixed",
+      "enum": [
+       "mixed",
+       "mistakes"
+      ],
+      "title": "Focus",
+      "type": "string"
+     },
      "recent": {
       "items": {
        "format": "uuid",
@@ -5115,6 +5369,16 @@
      "left": {
       "title": "Left",
       "type": "integer"
+     },
+     "level": {
+      "default": "steady",
+      "enum": [
+       "easier",
+       "steady",
+       "harder"
+      ],
+      "title": "Level",
+      "type": "string"
      },
      "question": {
       "anyOf": [
@@ -5673,6 +5937,129 @@
      "next_due_at"
     ],
     "title": "QueueOut",
+    "type": "object"
+   },
+   "ReadinessOut": {
+    "description": "How ready a learner is for an exam in one subject: a range and its evidence, or how much is missing for one.",
+    "properties": {
+     "answers_needed": {
+      "title": "Answers Needed",
+      "type": "integer"
+     },
+     "basis": {
+      "enum": [
+       "past_exams",
+       "importance"
+      ],
+      "title": "Basis",
+      "type": "string"
+     },
+     "concepts": {
+      "title": "Concepts",
+      "type": "integer"
+     },
+     "covered": {
+      "title": "Covered",
+      "type": "number"
+     },
+     "estimate": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/EstimateOut"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "exam": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/MilestoneOut"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "last_ratio": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Last Ratio"
+     },
+     "papers": {
+      "title": "Papers",
+      "type": "integer"
+     },
+     "subject": {
+      "$ref": "#/components/schemas/SubjectBrief"
+     },
+     "topics": {
+      "items": {
+       "$ref": "#/components/schemas/ReadinessTopic"
+      },
+      "title": "Topics",
+      "type": "array"
+     }
+    },
+    "required": [
+     "subject",
+     "exam",
+     "estimate",
+     "answers_needed",
+     "covered",
+     "basis",
+     "topics",
+     "concepts",
+     "papers",
+     "last_ratio"
+    ],
+    "title": "ReadinessOut",
+    "type": "object"
+   },
+   "ReadinessTopic": {
+    "properties": {
+     "concept_id": {
+      "format": "uuid",
+      "title": "Concept Id",
+      "type": "string"
+     },
+     "mastery": {
+      "title": "Mastery",
+      "type": "number"
+     },
+     "risk": {
+      "title": "Risk",
+      "type": "number"
+     },
+     "seen": {
+      "title": "Seen",
+      "type": "boolean"
+     },
+     "title": {
+      "title": "Title",
+      "type": "string"
+     },
+     "weight": {
+      "title": "Weight",
+      "type": "number"
+     }
+    },
+    "required": [
+     "concept_id",
+     "title",
+     "weight",
+     "mastery",
+     "seen",
+     "risk"
+    ],
+    "title": "ReadinessTopic",
     "type": "object"
    },
    "RecommendationOut": {
@@ -6932,6 +7319,25 @@
      "title"
     ],
     "title": "SubjectIn",
+    "type": "object"
+   },
+   "SubjectName": {
+    "properties": {
+     "id": {
+      "format": "uuid",
+      "title": "Id",
+      "type": "string"
+     },
+     "title": {
+      "title": "Title",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "title"
+    ],
+    "title": "SubjectName",
     "type": "object"
    },
    "SubjectOut": {
@@ -11043,6 +11449,78 @@
     ]
    }
   },
+  "/api/v1/mistakes": {
+   "get": {
+    "description": "What went wrong, by idea, with its cause. An idea is put right by two right answers to different questions.",
+    "operationId": "read_mistakes",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "subject_id",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "format": "uuid",
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Subject Id"
+      }
+     },
+     {
+      "in": "query",
+      "name": "state",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "enum": [
+          "open",
+          "healing",
+          "fixed"
+         ],
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "State"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MistakesOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Client Error"
+     }
+    },
+    "summary": "Read Mistakes",
+    "tags": [
+     "assessment"
+    ]
+   }
+  },
   "/api/v1/notes": {
    "get": {
     "operationId": "list_notes",
@@ -11756,6 +12234,42 @@
     "summary": "Set Question Status",
     "tags": [
      "assessment"
+    ]
+   }
+  },
+  "/api/v1/readiness": {
+   "get": {
+    "description": "How ready the learner is in each subject, as a range with its evidence. Without enough answers it says how many are missing.",
+    "operationId": "read_readiness",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/ReadinessOut"
+         },
+         "title": "Response Read Readiness",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Client Error"
+     }
+    },
+    "summary": "Read Readiness",
+    "tags": [
+     "insights"
     ]
    }
   },

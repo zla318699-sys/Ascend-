@@ -41,6 +41,20 @@ def rate(ability: float, rating: float, score: float, answers: int, seen: int) -
     return round(max(-4.0, min(4.0, ability)), 4), round(max(-4.0, min(4.0, rating)), 4)
 
 
+def sitting(scores: Sequence[float]) -> tuple[str, float]:
+    """How hard the next question may be, from the last answers of this sitting alone, oldest first.
+
+    Ability follows a learner over weeks. This follows them over minutes: two misses in a row ask for something they
+    can do, three clean answers in a row for something that costs them more.
+    """
+    clean = [x >= 0.85 for x in scores]
+    if len(clean) >= 2 and not any(clean[-2:]):
+        return "easier", 0.88
+    if len(clean) >= 3 and all(clean[-3:]):
+        return "harder", 0.62
+    return "steady", TARGET
+
+
 def choose_next(
     pool: Sequence[Candidate], abilities: Mapping[uuid.UUID, float], recent: Sequence[Candidate], target: float = TARGET
 ) -> Candidate | None:

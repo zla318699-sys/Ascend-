@@ -89,6 +89,7 @@ const paint = (look: Look, mode: ColourMode, hour: Hour, lean: boolean) => {
   root.dataset.mode = mode;
   root.dataset.hour = hour;
   root.dataset.power = lean ? 'light' : 'full';
+  root.toggleAttribute('data-quiet', look.quiet);
   root.lang = look.locale;
   root.dir = look.locale === 'ar' ? 'rtl' : 'ltr';
   if (look.motion === 'none') root.dataset.motion = 'none';

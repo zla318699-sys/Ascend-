@@ -3,6 +3,11 @@ export interface Device { webgl: boolean; software: boolean; memory: number | un
 /** The drawing says the same thing, so 3D is only for devices that will not feel it. */
 export const canRender3D = (d: Device): boolean => d.scene === 'auto' && d.webgl && !d.software && !d.saveData && (d.memory ?? 4) >= 4 && d.cores >= 4;
 
+export type Why = 'on' | 'chosen' | 'lean' | 'saver' | 'weak' | 'webgl' | 'software';
+/** The one reason that decides, in the order a person could do something about it. */
+export const reason3D = (d: Device, lean = false): Why =>
+  d.scene === 'flat' ? 'chosen' : lean ? 'lean' : d.saveData ? 'saver' : (d.memory ?? 4) < 4 || d.cores < 4 ? 'weak' : !d.webgl ? 'webgl' : d.software ? 'software' : 'on';
+
 let known: { webgl: boolean; software: boolean } | undefined;
 function readWebgl() {
   if (known) return known;
@@ -20,3 +25,5 @@ export function readDeviceFor3D(scene: 'auto' | 'flat'): Device {
   // Opening a WebGL context costs time, so the cheap questions come first.
   return canRender3D({ ...base, webgl: true, software: false }) ? { ...base, ...readWebgl() } : { ...base, webgl: false, software: false };
 }
+
+export const why3D = (scene: 'auto' | 'flat', lean: boolean): Why => reason3D(readDeviceFor3D(scene), lean);

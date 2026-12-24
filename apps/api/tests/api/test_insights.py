@@ -159,7 +159,9 @@ def test_home_says_when_the_next_review_is(student, subject, studied, owner):
     dates = [x["due_at"] for x in plant(student, subject)["leaves"] if x["due_at"]]
     assert home["due"] == 0 and home["next_review_at"] == min(dates)
     with owner.begin() as db:
-        db.execute(text("update cards set due_at = now() - interval '1 day' where user_id = :u"), {"u": student.user_id})
+        db.execute(
+            text("update cards set due_at = now() - interval '1 day' where user_id = :u"), {"u": student.user_id}
+        )
     home = student.get("/home").json()
     assert home["due"] == len(dates) and home["next_review_at"] is None
 
@@ -172,7 +174,9 @@ def test_the_first_steps_are_ticked_by_doing_them(student, owner):
     Study(student, student.post(f"/lessons/{lesson['id']}/sessions", {}).json()).finish(owner)
     assert student.get("/home").json()["steps"] == {"subject": True, "lesson": True, "review": False}
     with owner.begin() as db:
-        db.execute(text("update cards set due_at = now() - interval '1 day' where user_id = :u"), {"u": student.user_id})
+        db.execute(
+            text("update cards set due_at = now() - interval '1 day' where user_id = :u"), {"u": student.user_id}
+        )
     card = student.get("/reviews/queue").json()["cards"][0]
     now = datetime.now(UTC).isoformat()
     review = {"card_id": card["id"], "client_id": "first-review", "grade": 3, "reviewed_at": now}

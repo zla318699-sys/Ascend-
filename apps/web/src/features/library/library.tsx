@@ -72,7 +72,7 @@ export function Starters() {
 }
 
 /** One subject as its object. The first one, which was studied last, is larger. */
-function SubjectCard({ subject: s, growth, lead }: { subject: Subject; growth: Schemas['SubjectGrowth'] | undefined; lead: boolean }) {
+export function SubjectCard({ subject: s, growth, lead }: { subject: Subject; growth: Schemas['SubjectGrowth'] | undefined; lead: boolean }) {
   const { t, percent } = useI18n();
   const { still } = useLook();
   const to = `/library/${s.id}${s.origin === 'starter' ? '/lessons' : ''}`;

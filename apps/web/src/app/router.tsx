@@ -22,6 +22,7 @@ export const router = createBrowserRouter([
           { path: 'study/session/:sessionId', lazy: async () => ({ Component: (await import('@/features/study/session')).SessionPage }) },
           { path: 'read/:documentId', lazy: async () => ({ Component: (await import('@/features/library/reader')).Reader }) },
           { path: 'exams/attempt/:attemptId', lazy: async () => ({ Component: (await import('@/features/exams/paper')).PaperPage }) },
+          { path: 'focus', lazy: async () => ({ Component: (await import('@/features/plan/focus-page')).FocusPage }) },
           { path: 'practice', lazy: async () => ({ Component: (await import('@/features/practice/practice')).Practice }) },
           { path: 'welcome', lazy: async () => ({ Component: (await import('@/features/onboarding/welcome')).Welcome }) },
           {
@@ -33,6 +34,7 @@ export const router = createBrowserRouter([
               { path: 'plan', lazy: async () => ({ Component: (await import('@/features/plan/plan')).PlanPage }) },
               { path: 'review', lazy: async () => ({ Component: (await import('@/features/review/review')).Review }) },
               { path: 'review/palace', lazy: async () => ({ Component: (await import('@/features/review/palace')).Palace }) },
+              { path: 'mistakes', lazy: async () => ({ Component: (await import('@/features/mistakes/mistakes')).Mistakes }) },
               { path: 'library', lazy: async () => ({ Component: (await import('@/features/library/library')).Library }) },
               {
                 path: 'library/:subjectId', lazy: async () => ({ Component: (await import('@/features/library/subject')).SubjectPage }),
@@ -50,6 +52,7 @@ export const router = createBrowserRouter([
               { path: 'classes/:classId', lazy: async () => ({ Component: (await import('@/features/classes/class-page')).ClassPage }) },
               { path: 'classes/:classId/students/:studentId', lazy: async () => ({ Component: (await import('@/features/classes/student')).StudentPage }) },
               { path: 'institute', lazy: async () => ({ Component: (await import('@/features/institute/institute')).Institute }) },
+              { path: 'lab', lazy: async () => ({ Component: (await import('@/features/lab/lab')).StyleLab }) },
               {
                 path: 'settings', lazy: async () => ({ Component: (await import('@/features/settings/settings')).SettingsPage }),
                 children: [

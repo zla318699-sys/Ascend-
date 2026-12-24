@@ -16,17 +16,21 @@ export const keys = {
   reviews: ['reviews'] as const,
   exams: ['exams'] as const,
   insights: ['insights'] as const,
+  readiness: ['readiness'] as const,
+  mistakes: ['mistakes'] as const,
   classes: ['classes'] as const,
   notices: ['notices'] as const,
 };
 
 /** Today as it was last seen here. Yesterday's plan would mislead, so it is kept for its own day only. */
-interface SeenToday { day: string; home: Schemas['HomeOut'] }
+interface SeenToday { day: string; shape: number; home: Schemas['HomeOut'] }
+/** Raised when Home's answer gains something the page needs, so a page kept by an older version is not opened. */
+const SHAPE = 2;
 const day = () => new Date().toDateString();
-const lastSeen = () => readDevice<SeenToday>('home').then((seen) => (seen?.day === day() ? seen.home : undefined));
+const lastSeen = () => readDevice<SeenToday>('home').then((seen) => (seen?.day === day() && seen.shape === SHAPE ? seen.home : undefined));
 const askForToday = async () => {
   const home = await api.get<Schemas['HomeOut']>('/home');
-  void writeDevice('home', { day: day(), home } satisfies SeenToday);
+  void writeDevice('home', { day: day(), shape: SHAPE, home } satisfies SeenToday);
   return home;
 };
 export const homeQuery = queryOptions({ queryKey: keys.home, queryFn: ({ client }) => patiently(client, keys.home, askForToday(), lastSeen) });
@@ -37,7 +41,7 @@ export const usePlant = (subjectId: string | undefined) => useQuery({ queryKey: 
 
 /** Studying changes almost every number the learner sees. */
 export function refreshProgress(client: QueryClient) {
-  for (const key of [keys.home, keys.plan, keys.reviews, keys.insights, keys.exams, keys.notices, keys.subjects]) void client.invalidateQueries({ queryKey: key });
+  for (const key of [keys.home, keys.plan, keys.reviews, keys.insights, keys.readiness, keys.mistakes, keys.exams, keys.notices, keys.subjects]) void client.invalidateQueries({ queryKey: key });
 }
 
 /** Opens a lesson, or returns to where it was left on any device. */

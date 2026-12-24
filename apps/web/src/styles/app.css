@@ -261,6 +261,11 @@
 @keyframes deal { from { opacity: 0; transform: translateY(1.2rem) rotate(-1.2deg) scale(0.985); } }
 .card-face { animation: deal var(--time-settle) var(--spring-settle) backwards; }
 .card-face.turned { animation: turn-over var(--time-object) var(--spring-object) backwards; }
+@keyframes grow-in { from { transform: scaleX(0); } }
+.grow-in { transform-origin: 0 50%; animation: grow-in var(--motion-trace) var(--ease-enter) calc(var(--i, 0) * 45ms) backwards; }
+@keyframes rise-in { from { transform: scaleY(0); } }
+.rise-in { transform-origin: 50% 100%; animation: rise-in var(--time-object) var(--spring-object) backwards; }
+[dir='rtl'] .grow-in { transform-origin: 100% 50%; }
 @keyframes petal { from { transform: scale(0.2); opacity: 0; } }
 @keyframes ring-in { from { stroke-dashoffset: var(--round); } }
 .petal { animation: petal var(--time-object) var(--spring-object) calc(var(--i, 0) * 45ms) backwards; }
@@ -294,5 +299,9 @@
 /* A small or tired device: no glass, no wide shadows, no pictures behind the page. Everything else is the same. */
 [data-power='light'] [data-theme], [data-power='light'][data-theme] { --tile-blur: none; --pane-blur: none; --pane-fill: var(--surface); --leaf-shadow: 0; }
 [data-power='light'] .leaf-shadow, [data-power='light'] .stage-set::before { display: none; }
+
+/* Quiet mode: no giant word, no moving shadow, and nothing that makes an entrance. What answers a press still does. */
+[data-quiet] :is(.stage-word, .leaf-shadow) { display: none; }
+[data-quiet] :is(.set-down, .petal, .grow-in, .rise-in, .ring-in, .card-face) { animation: none; }
 @media (forced-colors: active) { .arch, [data-leaf] { forced-color-adjust: none; } }
 @media print { nav, [data-chrome] { display: none !important; } }
