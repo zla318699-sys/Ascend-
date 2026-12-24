@@ -31,12 +31,15 @@
  "question_incomplete",
  "session_expired",
  "signed_out",
+ "signup_code",
  "slow_down",
  "time_taken",
  "too_large",
  "too_many_attempts",
+ "upload_incomplete",
  "validation",
  "weak_password",
+ "wrong_part",
  "wrong_password",
  "wrong_step"
 ]

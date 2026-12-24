@@ -2,8 +2,10 @@ import uuid
 from datetime import timedelta
 
 import pytest
+from pydantic import SecretStr
 from sqlalchemy import text
 
+from ascend.core.config import Settings, get_settings
 from tests.conftest import PASSWORD
 
 
@@ -171,3 +173,47 @@ def test_long_answers_are_compressed_except_those_with_a_token(student):
     assert "Accept-Encoding" in graph.headers["vary"]
     for path in ("/auth/me", "/me/export"):
         assert "content-encoding" not in student.get(path).headers
+
+
+# --- a public address ---------------------------------------------------------
+
+
+@pytest.fixture
+def closed(monkeypatch):
+    monkeypatch.setattr(get_settings(), "signup_code", SecretStr("K7QM-2XRT-9PWA"))
+
+
+def _newcomer(**more):
+    return {"email": f"{uuid.uuid4().hex[:12]}@example.com", "password": PASSWORD, "display_name": "زين", **more}
+
+
+def test_whoever_has_the_address_alone_cannot_sign_up(browser, closed):
+    visitor = browser()
+    assert visitor.get("/auth/options").json() == {"signup": "code"}
+    for body in (_newcomer(), _newcomer(code=""), _newcomer(code="K7QM-2XRT-9PWB")):
+        refused = visitor.post("/auth/register", body)
+        assert (refused.status_code, refused.json()["code"]) == (403, "signup_code")
+        assert browser().post("/auth/login", {"email": body["email"], "password": PASSWORD}).status_code == 401
+
+
+@pytest.mark.parametrize("typed", ["K7QM-2XRT-9PWA", " k7qm 2xrt 9pwa ", "k7qm2xrt9pwa"])
+def test_the_code_may_be_typed_as_people_type(browser, closed, typed):
+    assert browser().post("/auth/register", _newcomer(code=typed)).status_code == 201
+
+
+def test_a_computer_of_ones_own_asks_for_no_code(browser):
+    assert browser().get("/auth/options").json() == {"signup": "open"}
+
+
+def _public(**more):
+    return Settings(
+        _env_file=None, env="prod", database_url="postgresql+psycopg://a:b@db/x", public_url="https://ascend.example",
+        secret_key="x" * 40, run_worker=False, **more,
+    )  # fmt: skip
+
+
+def test_a_public_server_is_never_open_by_an_oversight():
+    with pytest.raises(ValueError, match="signup_code"):
+        _public()
+    assert _public(signup_code="K7QM-2XRT-9PWA").signup_code
+    assert _public(open_signup=True).open_signup

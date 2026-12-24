@@ -12,6 +12,7 @@ import uuid
 from starlette.datastructures import Headers, MutableHeaders
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
+from . import storage
 from .config import get_settings
 from .errors import Problem, respond
 
@@ -76,6 +77,8 @@ class Guard:
         limit = 2 * 1024 * 1024
         if path.endswith("/documents"):
             limit = settings.max_upload_mb * 1024 * 1024
+        elif path.startswith("/api/v1/uploads/"):
+            limit = storage.BLOCK
         elif path == f"{SIGNED}intake":
             limit = settings.max_upload_mb * 1024 * 1024 * 4 // 3  # base64
         declared = headers.get("content-length")

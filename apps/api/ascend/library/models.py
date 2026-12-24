@@ -9,7 +9,7 @@ from sqlalchemy import Computed, ForeignKey, Index, String, Text, UniqueConstrai
 from sqlalchemy.dialects.postgresql import TSVECTOR
 from sqlalchemy.orm import Mapped, mapped_column
 
-from ..core.db import Base, Identified, Tenanted, Timestamped, one_of, utcnow
+from ..core.db import PRIVATE, Base, Identified, Owned, Tenanted, Timestamped, one_of, utcnow
 
 EMBEDDING_SIZE = 384
 
@@ -49,6 +49,22 @@ class Document(Identified, Tenanted, Timestamped, Base):
     fingerprint: Mapped[str | None] = mapped_column(String(16))
     details: Mapped[dict[str, Any]] = mapped_column(default=dict)
     created_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
+
+
+class Upload(Identified, Owned, Base):
+    """A large file that arrives in parts. The row stays for a day after the last one, so that asking twice to finish
+    gives the same document."""
+
+    __tablename__ = "uploads"
+    __table_args__ = {"info": PRIVATE}  # noqa: RUF012
+    subject_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("subjects.id", ondelete="CASCADE"), index=True)
+    document_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("documents.id", ondelete="SET NULL"))
+    kind: Mapped[str] = mapped_column(String(16))
+    filename: Mapped[str] = mapped_column(String(200))
+    title: Mapped[str | None] = mapped_column(String(200))
+    size: Mapped[int]
+    storage_key: Mapped[str] = mapped_column(String(120))
+    created_at: Mapped[datetime] = mapped_column(default=utcnow)
 
 
 class DocumentPage(Identified, Tenanted, Base):

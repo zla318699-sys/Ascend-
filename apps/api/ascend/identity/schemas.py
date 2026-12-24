@@ -61,12 +61,18 @@ class PreferencesPatch(BaseModel):
     model_config = ConfigDict(extra="allow")
 
 
+class AuthOptions(BaseModel):
+    signup: Literal["open", "code"]
+
+
 class Register(BaseModel):
     email: EmailStr
     password: Password
     display_name: Name
     account_type: Literal["student", "teacher", "institute"] = "student"
     organization_name: Name | None = None
+    # Only where the server asks for one: GET /auth/options.
+    code: Annotated[str, StringConstraints(max_length=60)] = ""
 
     @model_validator(mode="after")
     def _strength(self) -> Register:

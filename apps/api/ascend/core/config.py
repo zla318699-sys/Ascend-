@@ -27,6 +27,18 @@ class Settings(BaseSettings):
     data_dir: Path = REPO_ROOT / ".data"
     web_dist: Path = REPO_ROOT / "apps" / "web" / "dist"
 
+    # For a host whose disk does not last: files are kept in a private bucket at Supabase Storage. Its address, for
+    # example https://<project>.supabase.co/storage/v1, the project's public key, and the key the bucket opens for.
+    bucket_url: str = ""
+    bucket_public_key: str = ""
+    bucket_key: SecretStr = SecretStr("")
+    bucket_name: str = "ascend"
+
+    # When set, signing up needs it. A server that is on the internet does not start without one, unless it says
+    # that everybody may sign up.
+    signup_code: SecretStr = SecretStr("")
+    open_signup: bool = False
+
     session_idle_days: int = 7
     session_absolute_days: int = 30
     argon2_memory_kib: int = 47_104
@@ -39,7 +51,10 @@ class Settings(BaseSettings):
     min_free_ram_gb: float = 1.5
     ocr_enabled: bool = True
     embeddings: Literal["off", "local"] = "off"
+    # Off on a host that puts the API to sleep between requests. The work is then done in turns (core/jobs.py),
+    # each shorter than a request may last there.
     run_worker: bool = True
+    turn_seconds: float = 230.0
 
     # AI is optional. A provider is used only when its key is present and the
     # owner has accepted its free-tier terms by naming it here.
@@ -66,6 +81,8 @@ class Settings(BaseSettings):
                 missing.append("secret_key (32+ characters)")
             if not self.public_url.startswith("https://"):
                 missing.append("public_url (https)")
+            if not self.signup_code.get_secret_value() and not self.open_signup:
+                missing.append("signup_code (or open_signup=true)")
             if missing:
                 raise ValueError("Missing production settings: " + ", ".join(missing))
         elif not self.secret_key.get_secret_value():

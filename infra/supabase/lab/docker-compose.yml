@@ -1,0 +1,58 @@
+# Supabase's own database, connection pooler and file store on this computer, to try the hosted
+# set-up before it touches a real account. For tests only: every password here is public.
+#   docker compose -f infra/supabase/lab/docker-compose.yml up -d --wait
+name: ascend-lab
+services:
+  db:
+    image: supabase/postgres:17.12.0.013
+    environment:
+      POSTGRES_HOST: /var/run/postgresql
+      POSTGRES_PASSWORD: lab
+      POSTGRES_DB: postgres
+      JWT_SECRET: lab-only-secret-lab-only-secret-lab-only
+      JWT_EXP: "3600"
+    command: ["postgres", "-c", "config_file=/etc/postgresql/postgresql.conf", "-c", "log_min_messages=fatal"]
+    volumes: ["./after-init.sql:/docker-entrypoint-initdb.d/migrations/99-lab.sql:ro"]
+    ports: ["127.0.0.1:55432:5432"]
+    healthcheck: { test: ["CMD", "pg_isready", "-U", "postgres", "-h", "localhost"], interval: 2s, retries: 60 }
+
+  pooler:
+    image: supabase/supavisor:2.10.6
+    depends_on: { db: { condition: service_healthy } }
+    environment:
+      # The image asks for 100000 open files, which a small machine may refuse.
+      RLIMIT_NOFILE: "4096"
+      PORT: "4000"
+      DATABASE_URL: ecto://supabase_admin:lab@db:5432/_supabase
+      CLUSTER_POSTGRES: "true"
+      SECRET_KEY_BASE: lab-only-lab-only-lab-only-lab-only-lab-only-lab-only-lab-only-lab-only
+      VAULT_ENC_KEY: lab-only-lab-only-lab-only-32chr
+      API_JWT_SECRET: lab-only-secret-lab-only-secret-lab-only
+      METRICS_JWT_SECRET: lab-only-secret-lab-only-secret-lab-only
+      REGION: local
+      ERL_AFLAGS: -proto_dist inet_tcp
+    command: ["/bin/sh", "-c", "/app/bin/migrate && /app/bin/supavisor eval \"$$(cat /etc/pooler/tenant.exs)\" && /app/bin/server"]
+    volumes: ["./tenant.exs:/etc/pooler/tenant.exs:ro"]
+    # Transaction mode, on the port that Supabase's shared pooler has for it.
+    ports: ["127.0.0.1:6543:6543"]
+    healthcheck: { test: ["CMD", "curl", "-sSfL", "-o", "/dev/null", "http://127.0.0.1:4000/api/health"], interval: 3s, retries: 40 }
+
+  storage:
+    image: supabase/storage-api:v1.112.43
+    depends_on: { db: { condition: service_healthy } }
+    environment:
+      DATABASE_URL: postgres://supabase_storage_admin:lab@db:5432/postgres
+      AUTH_JWT_SECRET: lab-only-secret-lab-only-secret-lab-only
+      # Both signed with the secret above. The first is the public key of this lab.
+      ANON_KEY: ${LAB_ANON_KEY:-unset}
+      SERVICE_KEY: ${LAB_SERVICE_KEY:-unset}
+      POSTGREST_URL: http://unused
+      FILE_SIZE_LIMIT: "52428800"
+      STORAGE_BACKEND: file
+      FILE_STORAGE_BACKEND_PATH: /var/lib/storage
+      TENANT_ID: lab
+      REGION: local
+      GLOBAL_S3_BUCKET: lab
+      ENABLE_IMAGE_TRANSFORMATION: "false"
+    ports: ["127.0.0.1:55000:5000"]
+    healthcheck: { test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:5000/status"], interval: 2s, retries: 40 }

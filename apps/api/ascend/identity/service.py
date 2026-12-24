@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import re
 import secrets
 import uuid
 from datetime import timedelta
@@ -88,7 +89,15 @@ def revoke_sessions(db: Session, user_id: uuid.UUID, keep: uuid.UUID | None = No
 # --- accounts ---------------------------------------------------------------
 
 
+def _plain(code: str) -> str:
+    """People type a code in small letters, and with spaces or without."""
+    return re.sub(r"[^A-Z0-9]", "", code.upper())
+
+
 def register(db: Session, data: s.Register, ip: str, device: str) -> tuple[AuthSession, str]:
+    wanted = get_settings().signup_code.get_secret_value()
+    if wanted and not same(_plain(data.code), _plain(wanted)):
+        raise AppError(403, "signup_code", "Signing up here needs the code of whoever runs this address")
     if db.scalar(select(User.id).where(User.email == str(data.email))):
         raise conflict("email_taken", "An account with this email already exists")
     user = User(
