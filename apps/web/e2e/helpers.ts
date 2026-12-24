@@ -58,7 +58,7 @@ export class Person {
   private constructor(readonly page: Page, readonly email: string, public me: Json) {}
 
   static async create(browser: Browser, baseURL: string, options: { kind?: 'student' | 'teacher' | 'institute'; name?: string; welcomed?: boolean; still?: boolean } = {}) {
-    const context = await browser.newContext({ baseURL, ignoreHTTPSErrors: Boolean(CODE), ...(options.still ? { reducedMotion: 'reduce' as const } : {}) });
+    const context = await browser.newContext({ baseURL, ignoreHTTPSErrors: baseURL.startsWith('https://localhost'), ...(options.still ? { reducedMotion: 'reduce' as const } : {}) });
     const email = newEmail();
     const r = await context.request.post('/api/v1/auth/register', {
       headers: { Origin: baseURL },
