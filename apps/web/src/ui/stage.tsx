@@ -18,8 +18,8 @@ interface SetProps {
   className?: string;
 }
 interface StageProps extends SetProps {
-  /** A live scene that lies over the photograph once it is ready. */
-  live?: ReactNode;
+  /** Puts something alive in the photograph's place, once it is ready. It is given the photograph to show until then. */
+  live?: (picture: ReactNode) => ReactNode;
   /** The page's own name, above the line that matters now. */
   name?: ReactNode;
 }
@@ -35,6 +35,7 @@ const Word = ({ children, className }: { children: string; className: string }) 
  */
 export function Stage({ thing, live, word, name, title, hint, action, corner, children, moving, className }: StageProps) {
   const Title = name ? 'h2' : 'h1';
+  const picture = <Thing name={thing} first sizes="(min-width: 48rem) 27rem, 17rem" className="w-full" />;
   return (
     <section className={cx('stage ink-room @container/stage', className)}>
       <div aria-hidden className="stage-set daylight [--table-h:56%] @2xl/stage:[--table-h:27%]" />
@@ -48,7 +49,7 @@ export function Stage({ thing, live, word, name, title, hint, action, corner, ch
           {children}
         </div>
         <Lean className="stage-thing order-1 mx-auto w-[min(17rem,70%)] pt-5 @2xl/stage:order-2 @2xl/stage:w-[min(27rem,100%)] @2xl/stage:self-end @2xl/stage:pt-0">
-          <div className={cx('set-down relative', moving && 'names-thing')}><Thing name={thing} first sizes="(min-width: 48rem) 27rem, 17rem" className="w-full" />{live}</div>
+          <div className={cx('set-down relative', moving && 'names-thing')}>{live ? live(picture) : picture}</div>
         </Lean>
       </div>
       {corner ? <div className="absolute end-3 top-3 z-10 @2xl/stage:end-5 @2xl/stage:top-5">{corner}</div> : null}

@@ -1,6 +1,6 @@
 import * as m from 'motion/react-m';
 import { Check, Cpu, Fan, HardDrive, MemoryStick, MonitorPlay, Plug, Power, Search, Server, Cable, type LucideIcon } from 'lucide-react';
-import { useState } from 'react';
+import { Suspense, useState } from 'react';
 import { SPRING } from '@/ade/tokens';
 import { useI18n } from '@/i18n';
 import { Button } from '@/ui/button';
@@ -10,6 +10,7 @@ import { SelectField } from '@/ui/field';
 import { Player } from '../player';
 import { boot, missing, PIECES, TROUBLES, type Boot, type Clue, type Piece } from './build';
 import { useSay } from './parts';
+import { ComputerScene, SCENE, useShape } from './shape';
 
 const PIECE: Record<Piece, { icon: LucideIcon; ar: string; en: string; how: [string, string]; at: [number, number, number, number] }> = {
   cpu: { icon: Cpu, ar: 'المعالج CPU', en: 'Processor (CPU)', how: ['المثلث الدهبي على ركن المعالج بييجي على المثلث اللي في السوكت. من غير ضغط.', 'The gold triangle on its corner goes to the triangle on the socket. No force is needed.'], at: [118, 62, 46, 46] },
@@ -30,6 +31,7 @@ export function Assembly() {
   const [step, setStep] = useState(0);
   const [refused, setRefused] = useState<Piece | null>(null);
   const [tried, setTried] = useState<Boot | null>(null);
+  const { live, lost, toggle } = useShape();
   const at = Math.min(step, done.length);
   const word = (p: Piece) => say(PIECE[p].ar, PIECE[p].en);
   const place = (p: Piece) => { setTried(null); if (missing(done, p).length > 0) { setRefused(p); return; } setRefused(null); setDone([...done, p]); setStep(done.length + 1); };
@@ -44,8 +46,10 @@ export function Assembly() {
       why={() => say('المعالج والرامات أسهل وهما بره العلبة. ومفيش قطعة تتركّب والفيشة في الكهربا: افصلها، والمس العلبة تفرّغ الكهربا الساكنة.', 'The processor and memory are easier outside the case. And nothing goes in while it is plugged in: unplug it and touch the case to lose any static.')}
       view={(i, still) => {
         const placed = new Set(done.slice(0, i));
-        return (
-          <svg viewBox="0 0 360 300" role="img" aria-label={say(`جوه العلبة: ${[...placed].map(word).join('، ') || 'فاضية'}`, `In the case: ${[...placed].map(word).join(', ') || 'nothing'}`)} className="mx-auto block w-full max-w-md" style={{ direction: 'ltr' }}>
+        const last = i > 0 ? done[i - 1]! : null;
+        const seen = say(`جوه العلبة: ${[...placed].map(word).join('، ') || 'فاضية'}`, `In the case: ${[...placed].map(word).join(', ') || 'nothing'}`);
+        const picture = (
+          <svg viewBox="0 0 360 300" role="img" aria-label={seen} className="mx-auto block w-full max-w-md" style={{ direction: 'ltr' }}>
             <rect x={14} y={14} width={332} height={280} rx={16} fill="var(--bg-sunken)" stroke="var(--border-strong)" strokeWidth={3} /><path d="M14 216H346" stroke="var(--border-strong)" strokeWidth={2} />
             {(['board', 'psu', 'storage', 'ram', 'cpu', 'cooler', 'gpu'] as const).map((p) => {
               const [x, y, w, h] = PIECE[p].at;
@@ -64,9 +68,11 @@ export function Assembly() {
             {placed.has('cables') ? <g fill="none" stroke="var(--accent)" strokeWidth={4} strokeLinecap="round" className="appear"><path d="M120 240C150 226 236 236 238 190" /><path d="M96 226C80 180 90 90 116 60" /><path d="M268 254C230 262 180 262 134 258" /></g> : null}
           </svg>
         );
+        return live && !still ? <Suspense fallback={picture}><ComputerScene label={seen} placed={[...placed]} marks={last ? { [last]: 'accent' } : {}} names={last ? { [last]: word(last) } : {}} running={tried === 'good' && i === done.length} onLost={lost} className={SCENE} /></Suspense> : picture;
       }}
       extra={(
         <div className="grid gap-3">
+          {toggle}
           <ul aria-label={say('القطع', 'The parts')} className="grid grid-cols-2 gap-2 sm:grid-cols-4">
             {PIECES.map((p) => { const { icon: Icon } = PIECE[p]; const on = done.includes(p); return <li key={p}><button type="button" disabled={on} onClick={() => place(p)} className={cx('clay flex h-full w-full items-center gap-2 rounded-control px-3 py-2.5 text-start text-small disabled:opacity-55', refused === p && 'outline-2 outline-error')}><Icon size={20} aria-hidden className="shrink-0" /><span>{word(p)}</span>{on ? <Check size={16} aria-label={say('اتركّبت', 'In place')} className="ms-auto shrink-0 text-success-text" /> : null}</button></li>; })}
           </ul>

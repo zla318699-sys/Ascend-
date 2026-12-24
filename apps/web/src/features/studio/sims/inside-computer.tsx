@@ -1,13 +1,14 @@
-import { lazy, Suspense, useState } from 'react';
-import { useLook } from '@/ade/theme';
+import { Suspense, useMemo, useState } from 'react';
 import { useI18n } from '@/i18n';
-import { canRender3D, readDeviceFor3D } from '@/plant/can-render';
+import type { ComputerPart } from '@/three/computer-parts';
 import { cx } from '@/ui/cx';
 import { Segmented } from '@/ui/choice';
 import { ASKED, flatRect, partOf, PARTS, VIEW, type Part, type PartId } from './inside';
 import { Player } from '../player';
+import { ComputerScene, SCENE, useShape } from './shape';
 
-const Model = lazy(() => import('./inside-model'));
+/** The part of the model that stands for each of the six. */
+const MODEL: Record<PartId, ComputerPart> = { board: 'board', cpu: 'cooler', ram: 'ram', gpu: 'gpu', power: 'psu', disk: 'storage' };
 type Verdict = 'chosen' | 'right' | 'wrong' | null;
 
 const fill: Record<Exclude<Verdict, null>, string> = { chosen: 'var(--accent)', right: 'var(--success)', wrong: 'var(--error)' };
@@ -42,14 +43,13 @@ function Drawing({ mark, onPick, name, label }: { mark: (id: PartId) => Verdict;
  */
 export function InsideComputer() {
   const { locale } = useI18n();
-  const { scene, still } = useLook();
   const say = (ar: string, en: string) => (locale === 'ar' ? ar : en);
   const word = (pair: [string, string]) => pair[locale === 'ar' ? 0 : 1];
   const [task, setTask] = useState<'learn' | 'find'>('learn');
   const [step, setStep] = useState(0);
   const [picked, setPicked] = useState<PartId | null>(null);
-  const [can3D] = useState(() => canRender3D(readDeviceFor3D(scene)));
-  const [shape, setShape] = useState<'drawing' | 'model'>('drawing');
+  const { live, lost, toggle } = useShape();
+  const [spread, setSpread] = useState(0.35);
 
   const now = task === 'learn' ? PARTS[step]! : partOf(ASKED[step]!);
   const found = picked === now.id;
@@ -57,6 +57,8 @@ export function InsideComputer() {
   const go = (next: number) => { setStep(next); setPicked(null); };
   const pick = (id: PartId) => { if (task === 'learn') go(PARTS.findIndex((p) => p.id === id)); else if (!found) setPicked(id); };
 
+  const seen = task === 'learn' ? now : picked ? partOf(picked) : null;
+  const named = useMemo(() => (seen ? { [MODEL[seen.id]]: word(seen.name) } : {}), [seen, locale]); // eslint-disable-line react-hooks/exhaustive-deps -- a name changes with the language only
   const caption = (i: number) => { const now = task === 'learn' ? PARTS[i]! : partOf(ASKED[i]!); return task === 'learn' ? <><strong>{word(now.name)}</strong>: {word(now.job)} {say('لو عطل:', 'If it fails:')} {word(now.sign)}</>
     : <><strong>{word(now.sign)}</strong> {picked === null ? say('أنهي قطعة؟ دوس عليها.', 'Which part? Press it.') : found ? say(`صح، ${word(now.name)}: ${word(now.job)}`, `Right, the ${word(now.name).toLowerCase()}: ${word(now.job)}`) : say(`مش ${word(partOf(picked).name)}. ${word(partOf(picked).name)}: ${word(partOf(picked).job)} جرّب تاني.`, `Not the ${word(partOf(picked).name).toLowerCase()}: it ${word(partOf(picked).job)} Try again.`)}</>; };
   const label = say(`الكمبيوتر من فوق: ${PARTS.map((p) => p.name[0]).join('، ')}`, `The computer from above: ${PARTS.map((p) => p.name[1]).join(', ')}`);
@@ -69,10 +71,11 @@ export function InsideComputer() {
           </div>
           <div className="flex flex-wrap gap-3">
             <Segmented label={say('المهمة', 'Task')} hideLabel value={task} onChange={(v) => { setTask(v); go(0); }} options={[{ value: 'learn', label: say('اتعرّف', 'Meet them') }, { value: 'find', label: say('شخّص', 'Diagnose') }]} />
-            {can3D ? <Segmented label={say('الشكل', 'View')} hideLabel value={shape} onChange={setShape} options={[{ value: 'drawing', label: say('رسم', 'Drawing') }, { value: 'model', label: say('مجسّم', '3D') }]} /> : null}
+            {toggle}
+            {live ? <label className="flex min-w-56 flex-1 items-center gap-3 text-small">{say('المسافة بين القطع', 'Space between the parts')}<input type="range" min={0} max={1} step={0.05} value={spread} onChange={(e) => setSpread(Number(e.target.value))} className="h-11 flex-1 accent-(--primary)" /></label> : null}
           </div>
         </div>
       )}
-      view={(i, flat) => { const at = task === 'learn' ? PARTS[i]!.id : null; const show = (id: PartId): Verdict => (flat && task === 'learn' ? (id === at ? 'chosen' : null) : mark(id)); const picture = <Drawing mark={show} onPick={pick} name={(p) => word(p.name)} label={label} />; return shape === 'model' && !flat ? <Suspense fallback={picture}><Model mark={mark} onPick={pick} name={(p) => word(p.name)} still={still} onLost={() => setShape('drawing')} label={label} /></Suspense> : picture; }} />
+      view={(i, flat) => { const at = task === 'learn' ? PARTS[i]!.id : null; const show = (id: PartId): Verdict => (flat && task === 'learn' ? (id === at ? 'chosen' : null) : mark(id)); const picture = <Drawing mark={show} onPick={pick} name={(p) => word(p.name)} label={label} />; return live && !flat ? <Suspense fallback={picture}><ComputerScene label={label} spread={spread} marks={Object.fromEntries(PARTS.flatMap((p) => { const m = mark(p.id); return m ? [[MODEL[p.id], m === 'chosen' ? 'accent' : m === 'right' ? 'success' : 'error']] : []; }))} names={named} onPick={(part) => { const own = PARTS.find((p) => MODEL[p.id] === part || (p.id === 'cpu' && part === 'cpu')); if (own) pick(own.id); }} onLost={lost} className={SCENE} /></Suspense> : picture; }} />
   );
 }

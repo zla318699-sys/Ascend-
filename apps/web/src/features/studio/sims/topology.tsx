@@ -1,7 +1,7 @@
 import { Background, BaseEdge, Handle, Position, ReactFlow, useInternalNode, useNodesState, type Connection, type Edge, type EdgeProps, type Node, type NodeProps } from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
 import { Monitor, Network } from 'lucide-react';
-import { memo, useMemo, useState } from 'react';
+import { memo, Suspense, useMemo, useState } from 'react';
 import { useI18n } from '@/i18n';
 import { Button } from '@/ui/button';
 import { Switch as Toggle } from '@/ui/choice';
@@ -10,6 +10,7 @@ import { Notice } from '@/ui/feedback';
 import { SelectField } from '@/ui/field';
 import { Player, type Guess } from '../player';
 import { DataTable, term, useSay } from './parts';
+import { NetworkScene, SCENE, useShape } from './shape';
 import { travel, treeOfNet, type Net, type Tables } from './models';
 
 interface Data extends Record<string, unknown> { name: string; role: 'switch' | 'host'; state: 'from' | 'to' | 'here' | null }
@@ -37,6 +38,8 @@ Cable.displayName = 'Cable';
 const types = { box: BoxNode };
 const cables = { cable: Cable };
 const PLACE: Record<string, [number, number]> = { A: [40, 0], D: [300, 0], SW1: [165, 90], SW2: [20, 215], SW3: [310, 215], C: [30, 330], B: [325, 330] };
+/** The same places on the table of the 3D view, in metres. */
+const TABLE_AT: Record<string, [number, number, number]> = { A: [-1.9, 0, -2.5], D: [1.9, 0, -2.5], SW1: [0, 0, -1.2], SW2: [-2, 0, 0.75], SW3: [2, 0, 0.75], C: [-2.9, 0, 2.6], B: [2.9, 0, 2.6] };
 const HOSTS = { A: 'SW1', B: 'SW3', C: 'SW2', D: 'SW1' };
 const WAYS: [string, string][] = [['SW1', 'SW2'], ['SW2', 'SW3'], ['SW1', 'SW3']];
 const nameOf = ([a, b]: readonly [string, string]) => [a, b].sort().join('-');
@@ -58,6 +61,7 @@ export function Topology() {
   const at = Math.min(step, rounds);
   const change = (next: [string, string][]) => { setLinks(next); setTables({}); setStep(0); };
   const toggle = (way: readonly [string, string]) => change(links.some((l) => nameOf(l) === nameOf(way)) ? links.filter((l) => nameOf(l) !== nameOf(way)) : [...links, [way[0], way[1]]]);
+  const { live, lost, toggle: views } = useShape();
   const [nodes, , onNodesChange] = useNodesState<Box>(Object.entries(PLACE).map(([id, [x, y]]) => ({ id, type: 'box', position: { x, y }, data: { name: id, role: id.startsWith('SW') ? 'switch' : 'host', state: null }, ariaLabel: id })));
   const moment = (i: number) => {
     const now = trip.hops.filter((h) => h.round === i - 1);
@@ -68,7 +72,13 @@ export function Topology() {
       const on = lit.has(nameOf(l));
       return { id: nameOf(l), source: l[0], target: l[1], type: 'cable', animated: on, focusable: false, style: { stroke: on ? 'var(--accent)' : spare ? 'var(--error)' : 'var(--text-muted)', strokeWidth: on ? 4 : 2, strokeDasharray: spare ? '3 8' : undefined } };
     });
-    return { shown, edges };
+    const mark = { here: 'accent', to: 'success', from: 'primary' } as const;
+    return {
+      shown, edges,
+      stations: shown.map((n) => ({ id: n.id, kind: n.data.role, at: TABLE_AT[n.id]!, mark: n.data.state ? mark[n.data.state] : null })),
+      wires: [...links, ...Object.entries(HOSTS).map(([h, s]) => [s, h] as [string, string])].map(([a, b]) => ({ a, b, state: lit.has(nameOf([a, b])) ? 'busy' as const : tree && a.startsWith('SW') && b.startsWith('SW') && !open.has(nameOf([a, b])) ? 'closed' as const : null })),
+      packets: now.map((h) => ({ from: h.from, to: h.to })),
+    };
   };
   const caption = (i: number) => {
     if (i === 0) return say(`${term(from)} عايز يبعت لـ ${term(to)}. ${tree ? 'STP شغّال.' : 'STP مقفول.'}`, `${from} wants to send to ${to}. Spanning tree is ${tree ? 'on' : 'off'}.`);
@@ -84,19 +94,22 @@ export function Topology() {
     <Player id="topology" title={say('شبكة توصّلها بنفسك', 'A network to wire yourself')} step={at} total={rounds + 1} onStep={setStep} caption={caption} guess={guess} mark={(i) => (i === 0 ? say('قبل الإرسال', 'Before') : say(`قفزة ${number(i)}`, `Hop ${i}`))}
       why={() => say('كل سويتش عنده جدول لوحده، وبيقرر من غير ما يعرف شكل الشبكة. علشان كده الحلقة خطر: محدش فيهم شايفها.', 'Each switch has a table of its own and decides without knowing the shape of the network. That is why a ring is dangerous: none of them can see it.')}
       view={(i, still) => {
-        const { shown, edges } = moment(i);
+        const { shown, edges, stations, wires, packets } = moment(i);
         const known = trip.storm && i === rounds ? tables : i === 0 ? tables : trip.tables;
         return (
           <div className="grid gap-4">
+            {live && !still ? <Suspense fallback={<div className={SCENE} />}><NetworkScene label={say('الشبكة على الترابيزة', 'The network on a table')} stations={stations} wires={wires} packets={packets} moment={`${from}${to}${i}`} onLost={lost} className={SCENE} /></Suspense> : (
             <div className="well h-96 overflow-hidden" dir="ltr" inert={still}>
               <ReactFlow nodes={shown} edges={edges} nodeTypes={types} edgeTypes={cables} {...(still ? {} : { onNodesChange })} onConnect={(c: Connection) => { if (c.source.startsWith('SW') && c.target.startsWith('SW') && c.source !== c.target) toggle([c.source, c.target]); }} fitView fitViewOptions={{ padding: 0.12 }} minZoom={0.4} maxZoom={1.6} zoomOnScroll={false} preventScrolling={false} nodesConnectable={!still} proOptions={{ hideAttribution: false }}><Background color="var(--border)" gap={22} /></ReactFlow>
             </div>
+            )}
             <div className="grid gap-3 sm:grid-cols-3">{net.switches.map((s) => <DataTable key={s} caption={<bdi>{s}</bdi>} columns={[{ key: 'mac', label: say('العنوان', 'Address') }, { key: 'port', label: say('ناحية', 'Towards') }]} rows={Object.entries(known[s] ?? {})} hot={(r) => Object.keys(known[s] ?? {})[r] === from && i > 0} empty={say('فاضي', 'Empty')} />)}</div>
           </div>
         );
       }}
       extra={(
         <div className="grid gap-4">
+          {views}
           <div className="grid items-end gap-3 sm:grid-cols-[1fr_1fr_auto]">
             <SelectField label={say('من', 'From')} value={from} onChange={(e) => { setFrom(e.target.value); if (e.target.value === to) setTo(Object.keys(HOSTS).find((h) => h !== e.target.value)!); setStep(0); }}>{Object.keys(HOSTS).map((h) => <option key={h}>{h}</option>)}</SelectField>
             <SelectField label={say('لـ', 'To')} value={to} onChange={(e) => { setTo(e.target.value); setStep(0); }}>{Object.keys(HOSTS).filter((h) => h !== from).map((h) => <option key={h}>{h}</option>)}</SelectField>

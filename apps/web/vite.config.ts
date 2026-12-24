@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { createReadStream, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -37,6 +38,13 @@ const inlineBoot = (): Plugin => ({
   },
 });
 
+/** A short mark of what the pictures and models hold. It goes into their addresses, so a browser may keep them for good. */
+const markOf = (...folders: string[]): string => {
+  const hash = createHash('sha256');
+  for (const folder of folders) for (const name of readdirSync(new URL(`./public/${folder}/`, import.meta.url), { recursive: true, encoding: 'utf8' }).sort()) if (/\.\w+$/.test(name)) hash.update(name).update(readFileSync(new URL(`./public/${folder}/${name}`, import.meta.url)));
+  return hash.digest('hex').slice(0, 8);
+};
+
 /** Writes a small copy beside each text file once, so the server never spends time compressing. */
 const precompress = (): Plugin => {
   let out = '';
@@ -50,7 +58,7 @@ const precompress = (): Plugin => {
       handler() {
         for (const name of readdirSync(out, { recursive: true, encoding: 'utf8' })) {
           const file = join(out, name);
-          if (!/\.(js|mjs|css|html|svg|json|webmanifest|wasm)$/.test(name) || statSync(file).size < 1024) continue;
+          if (!/\.(js|mjs|css|html|svg|json|webmanifest|wasm|glb)$/.test(name) || statSync(file).size < 1024) continue;
           const bytes = readFileSync(file);
           writeFileSync(`${file}.br`, brotliCompressSync(bytes, { params: { [constants.BROTLI_PARAM_QUALITY]: bytes.length > 400_000 ? 9 : 11, [constants.BROTLI_PARAM_SIZE_HINT]: bytes.length } }));
           writeFileSync(`${file}.gz`, gzipSync(bytes, { level: 9 }));
@@ -81,6 +89,7 @@ const pdfAssets = (): Plugin => {
 };
 
 export default defineConfig({
+  define: { __MEDIA__: JSON.stringify(markOf('objects', 'models')) },
   resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
   plugins: [
     react(),
@@ -97,7 +106,7 @@ export default defineConfig({
       injectManifest: {
         // 3D, PDF and chart code is fetched when first used, then kept.
         globPatterns: ['**/*.{html,css,js,svg,woff2}', 'icons/icon-192.png'],
-        globIgnores: ['pdfjs/**', '**/{scene,inside-model,pdf,charts,graph}-*.js', '**/*latin-ext*', '**/*vietnamese*', '**/*cyrillic*'],
+        globIgnores: ['pdfjs/**', '**/{scene,world,*-scene,pdf,charts,graph,topology}-*.js', '**/*latin-ext*', '**/*vietnamese*', '**/*cyrillic*'],
         maximumFileSizeToCacheInBytes: 700_000,
       },
       manifest: {

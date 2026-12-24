@@ -1,6 +1,7 @@
 import type { CSSProperties } from 'react';
 import { useLook } from '@/ade/theme';
 import { cx } from './cx';
+import { media } from './media';
 import type { ThingName } from './things';
 
 interface ThingProps { name: ThingName; /** CSS width that it is shown at, for the browser's choice of file. */ sizes?: string; /** Seen at once, so asked for at once. */ first?: boolean; className?: string; style?: CSSProperties }
@@ -11,7 +12,7 @@ export function Thing({ name, sizes = '12rem', first, className, style }: ThingP
   const base = `/objects/${theme}/${name}`;
   const wide = name === 'palace' ? 1080 : 720;
   return (
-    <img alt="" src={`${base}-s.webp`} srcSet={`${base}-s.webp ${wide / 2}w, ${base}.webp ${wide}w`} sizes={sizes} width={wide} height={name === 'palace' ? 900 : 720}
+    <img alt="" src={media(`${base}-s.webp`)} srcSet={`${media(`${base}-s.webp`)} ${wide / 2}w, ${media(`${base}.webp`)} ${wide}w`} sizes={sizes} width={wide} height={name === 'palace' ? 900 : 720}
       loading={first ? 'eager' : 'lazy'} fetchPriority={first ? 'high' : 'auto'} decoding="async" draggable={false} className={cx('block h-auto select-none', className)} style={style} />
   );
 }

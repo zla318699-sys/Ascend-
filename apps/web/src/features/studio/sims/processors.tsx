@@ -1,6 +1,6 @@
 import * as m from 'motion/react-m';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { Suspense, useMemo, useState } from 'react';
 import { MOTION } from '@/ade/tokens';
 import { Button } from '@/ui/button';
 import { cx } from '@/ui/cx';
@@ -10,6 +10,12 @@ import { Player, type Guess } from '../player';
 import { readProgram, runCpu, SAMPLES, type Moment, type Phase, type Problem } from './cpu';
 import { PROGRAM, startCpu, stepCpu, type Cpu } from './models';
 import { box, Register, term, useSay } from './parts';
+import { ProcessorScene, SCENE, useShape } from './shape';
+
+/** The blocks of the die that work in each phase. */
+const WORKS: Record<Phase, ('control' | 'alu' | 'registers' | 'bus')[]> = {
+  start: ['registers'], ask: ['control', 'bus'], fetch: ['bus', 'registers'], decode: ['control'], reach: ['registers', 'bus'], read: ['bus', 'registers'], compute: ['alu', 'registers'], write: ['registers', 'bus'], jump: ['control', 'registers'], stay: ['control'], out: ['registers', 'bus'], halt: ['control'], endless: ['control'],
+};
 
 export function CpuCycle() {
   const say = useSay();
@@ -99,6 +105,7 @@ export function CpuLab() {
   const written = readProgram(draft);
   const load = (id: keyof typeof SAMPLES) => { setWhich(id); setDraft(SAMPLES[id].source); setSource(SAMPLES[id].source); setCells({ ...SAMPLES[id].data }); setStep(0); };
   const last = Math.min(step, run.length - 1);
+  const { live, lost, toggle } = useShape();
   const data = [...new Set([...Object.keys(cells).map(Number), ...run.flatMap((x) => Object.keys(x.memory).map(Number))])].sort((a, b) => a - b);
   const names: Record<Phase, [string, string]> = {
     start: ['البداية', 'Start'], ask: ['الجلب: العنوان', 'Fetch: address'], fetch: ['الجلب: التعليمة', 'Fetch: instruction'], decode: ['فك الشفرة', 'Decode'], reach: ['عنوان القيمة', 'Operand address'], read: ['قراءة القيمة', 'Operand read'], compute: ['التنفيذ', 'Execute'], write: ['الكتابة', 'Write'], jump: ['قفز', 'Jump'], stay: ['من غير قفز', 'No jump'], out: ['خرج', 'Output'], halt: ['النهاية', 'End'], endless: ['مش بيخلص', 'Never ends'],
@@ -159,9 +166,15 @@ export function CpuLab() {
   return (
     <Player id="cpu-lab" title={say('معالج تبرمجه بنفسك', 'A processor to program')} step={last} total={run.length} onStep={setStep} caption={caption} guess={guess} mark={(i) => say(...names[run[i]!.phase])}
       why={(i) => ({ ask: say('ناقل العناوين في اتجاه واحد: من المعالج للذاكرة. المسجل MAR هو اللي بيشيل العنوان.', 'The address bus runs one way, from the processor to memory. The MAR holds the address.'), fetch: say('العدّاد بيزيد وقت الجلب، قبل ما المعالج يعرف التعليمة أصلًا.', 'The counter goes up during the fetch, before the processor even knows the instruction.'), read: say('ناقل البيانات في الاتجاهين، والمسجل MDR هو البوابة بينه وبين المعالج.', 'The data bus runs both ways, and the MDR is the gate between it and the processor.'), write: say('في الكتابة المعالج بيبعت العنوان والبيانات، وناقل التحكم بيفرّق بين القراءة والكتابة.', 'For a write the processor sends both address and data. The control bus tells a read from a write.'), decode: say('وحدة التحكم ما بتحسبش. بتقرر مين يشتغل: الذاكرة ولا ALU ولا العدّاد.', 'The control unit does not calculate. It decides who works: memory, the ALU or the counter.') } as Partial<Record<Phase, string>>)[run[i]!.phase] ?? null}
-      view={(i, still) => <div className="@container">{Picture({ now: run[i]!, still, i })}</div>}
+      view={(i, still) => (
+        <div className="@container grid gap-3">
+          {live && !still ? <Suspense fallback={<div className={SCENE} />}><ProcessorScene label={say('المعالج من غير غطا، والوحدة الشغّالة منوّرة', 'The processor without its lid, with the unit at work lit')} apart={0.25} lid={false} marks={Object.fromEntries(WORKS[run[i]!.phase].map((b) => [b, 'accent']))} names={Object.fromEntries(WORKS[run[i]!.phase].map((b) => [b, { control: 'CU', alu: 'ALU', registers: say('المسجلات', 'Registers'), bus: 'Bus' }[b]]))} onLost={lost} className="h-64 w-full rounded-control bg-sunken sm:h-80" /></Suspense> : null}
+          {Picture({ now: run[i]!, still, i })}
+        </div>
+      )}
       extra={(
         <form className="grid gap-3" onSubmit={(e) => { e.preventDefault(); if (!written.problem) { setSource(draft); setStep(0); } }}>
+          {toggle}
           <SelectField label={say('برنامج جاهز', 'A ready program')} value={which} onChange={(e) => load(e.target.value as keyof typeof SAMPLES)}><option value="sum">{say('جمع رقمين', 'Add two numbers')}</option><option value="countdown">{say('عدّ تنازلي بحلقة', 'Count down with a loop')}</option><option value="difference">{say('هل الرقمين متساويين؟', 'Are two numbers equal?')}</option></SelectField>
           <div className="grid gap-3 sm:grid-cols-[1.6fr_1fr]">
             <TextArea label={say('البرنامج', 'The program')} hint={say('التعليمات: LOAD STORE ADD SUB JMP JZ OUT HALT', 'Instructions: LOAD STORE ADD SUB JMP JZ OUT HALT')} dir="ltr" rows={8} spellCheck={false} className="font-mono text-small" value={draft} onChange={(e) => setDraft(e.target.value)} />

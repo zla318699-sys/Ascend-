@@ -168,7 +168,7 @@ export const ar = {
   mistakes: { title: 'دفتر الأخطاء', hint: 'اللي غلطت فيه وليه، وتدريب يصلّحه.' },
   home: {
     minutesToday: 'عندك {time} النهارده', freeToday: 'مفيش حاجة عليك النهارده', continueLesson: 'كمّل {title}', continueHint: 'الجزء {part} من {total} في {subject}', fading: 'أقرب حاجات للنسيان', overview: '{mastered} متقن، {growing} بيتحسّن، {new} لسه', planLink: 'الخطة كلها',
-    journey: 'رحلة النهارده', noPlan: 'اليوم فاضي. اعمل خطة ونوزّع الدروس والمراجعة على وقتك.', first: 'أول طريقك', go: 'يلا', why: 'التفاصيل',
+    plantAlive: 'نبتتك تحت الزجاج: ورقة لكل مفهوم، {count} ورقة', journey: 'رحلة النهارده', noPlan: 'اليوم فاضي. اعمل خطة ونوزّع الدروس والمراجعة على وقتك.', first: 'أول طريقك', go: 'يلا', why: 'التفاصيل',
     stepSubject: 'ضيف مادة', stepSubjectHint: 'من ملفك، أو ابدأ بمقدمة جاهزة.', stepLesson: 'ذاكر أول درس', stepLessonHint: 'أجزاء قصيرة، وسؤال بعد كل جزء.', stepReview: 'راجع أول بطاقة', stepReviewHint: 'بتيجي لوحدها قبل ما تنسى.',
     method: 'المراجعة بتيجي في وقتها', methodHint: 'دي طريقة المراجعة بالأيام، مش مواعيد متسجّلة. مواعيدك هتبان بعد أول درس.', afterDays: 'بعد كام يوم:',
     cardsDue: { one: 'بطاقة مستنياك', two: 'بطاقتين مستنيينك', few: 'بطاقات مستنياك', many: 'بطاقة مستنياك', other: 'بطاقة مستنياك' }, nextReview: 'مفيش حاجة مستنية. الجاية {when}.', reviewNow: 'راجع دلوقتي', reviewOpen: 'افتح المراجعة',

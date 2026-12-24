@@ -104,7 +104,8 @@ function Vessel({ kind, palette, material }: { kind: PlantKind; palette: Palette
   );
 }
 
-function Growth({ kind, units, theme }: { kind: PlantKind; units: PlantUnit[]; theme: ThemeInfo }) {
+/** The plant itself. Without its own vessel it can stand in another one. */
+export function Growth({ kind, units, theme, vessel = true, lush = 1 }: { kind: PlantKind; units: PlantUnit[]; theme: ThemeInfo; vessel?: boolean; /** Larger leaves, for a plant that has few of them. */ lush?: number }) {
   // The palette follows the attributes on <html>, which change with the room and the light.
   const [palette, setPalette] = useState(readPalette);
   const invalidate = useThree((s) => s.invalidate);
@@ -113,11 +114,15 @@ function Growth({ kind, units, theme }: { kind: PlantKind; units: PlantUnit[]; t
     watch.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-mode'] });
     return () => watch.disconnect();
   }, [invalidate]);
-  const plant = useMemo(() => layoutPlant(kind, units), [kind, units]);
+  const plant = useMemo(() => {
+    const own = layoutPlant(kind, units);
+    const fuller = (l: Leaf): Leaf => ({ ...l, length: l.length * lush, width: l.width * lush });
+    return lush === 1 ? own : { ...own, leaves: own.leaves.map(fuller), blades: own.blades.map(fuller) };
+  }, [kind, units, lush]);
   const stems = useMemo(() => plant.stems.map((s, i) => {
     const points = s.points.filter((_, k) => k % 3 === 0).map((p, k, all) => { const [x, y] = flat(p); return new Vector3(x, y, stemDepth(i, k / (all.length - 1))); });
-    return new TubeGeometry(new CatmullRomCurve3(points), 24, (s.width / 2) * S * 1.15, 7);
-  }), [plant]);
+    return new TubeGeometry(new CatmullRomCurve3(points), 24, (s.width / 2) * S * 1.15 * Math.sqrt(lush), 7);
+  }), [plant, lush]);
   useEffect(() => () => stems.forEach((g) => g.dispose()), [stems]);
   return (
     <>
@@ -125,8 +130,8 @@ function Growth({ kind, units, theme }: { kind: PlantKind; units: PlantUnit[]; t
       {plant.blades.map((l) => <LeafMesh key={l.id} leaf={l} kind="blade" palette={palette} rough={0.75} />)}
       {plant.leaves.map((l) => <LeafMesh key={l.id} leaf={l} kind={kind} palette={palette} rough={0.62} />)}
       {plant.leaves.filter((l) => l.bloom).map((l) => <Bloom key={l.id} leaf={l} kind={kind} palette={palette} />)}
-      <Vessel kind={kind} palette={palette} material={theme.material} />
-      <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow><planeGeometry args={[9, 9]} /><shadowMaterial transparent opacity={0.2} /></mesh>
+      {vessel ? <Vessel kind={kind} palette={palette} material={theme.material} /> : null}
+      {vessel ? <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow><planeGeometry args={[9, 9]} /><shadowMaterial transparent opacity={0.2} /></mesh> : null}
     </>
   );
 }

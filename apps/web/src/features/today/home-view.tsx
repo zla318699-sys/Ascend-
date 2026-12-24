@@ -28,7 +28,7 @@ export interface HomeProps {
   ladder: number[];
   morning: boolean;
   corner?: ReactNode;
-  live?: ReactNode;
+  live?: (picture: ReactNode) => ReactNode;
 }
 
 function BlockAction({ block, next }: { block: Block; next: boolean }) {
@@ -214,7 +214,7 @@ export function HomeView({ home, name, starters, onAdd, adding, ladder, morning,
   const subject = open?.subject ?? home.plant?.subject.title;
   return (
     <div className="grid gap-(--gap)">
-      <Stage thing="seed" live={live} corner={corner} word={subject && /^[\x20-\x7e]+$/.test(subject) ? subject.split(' ')[0]! : 'ASCEND'}
+      <Stage thing="seed" {...(live ? { live } : {})} corner={corner} word={subject && /^[\x20-\x7e]+$/.test(subject) ? subject.split(' ')[0]! : 'ASCEND'}
         name={t(morning ? 'today.morning' : 'today.evening', { name })}
         title={open ? <bdi>{open.title}</bdi> : text?.title ?? t('today.emptyTitle')} hint={hint}
         action={open ? <Button size="large" busy={start.isPending} onClick={() => start.mutate({ lessonId: open.lesson_id })}>{t('study.continue')}</Button>

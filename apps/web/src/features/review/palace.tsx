@@ -1,12 +1,14 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ChevronLeft, ChevronRight, DoorOpen, Eye, Footprints, X } from 'lucide-react';
-import { useId, useMemo, useState, type CSSProperties } from 'react';
+import { lazy, Suspense, useId, useMemo, useState, type CSSProperties } from 'react';
 import { useSearchParams } from 'react-router';
 import { useLook } from '@/ade/theme';
 import { api } from '@/api/client';
 import { keys, useSubjects } from '@/api/queries';
 import type { Schemas } from '@/api/types';
 import { useI18n } from '@/i18n';
+import { Alive } from '@/three/gate';
+import { media } from '@/ui/media';
 import { Button, IconButton, LinkButton } from '@/ui/button';
 import { cx } from '@/ui/cx';
 import { ErrorState, LoadingBlock, Notice, useToast } from '@/ui/feedback';
@@ -17,6 +19,7 @@ import { Tile } from '@/ui/tile';
 import { anchors } from '@/three/palace-anchors';
 import { dirOf } from '@/ui/direction';
 
+const PalaceScene = lazy(() => import('@/three/palace-scene'));
 type Card = Schemas['CardOut'];
 const STATIONS = ['door', 'living', 'kitchen', 'desk', 'bed'] as const;
 interface Pair { card: Card; place: string }
@@ -30,21 +33,27 @@ function Room({ pairs, at, onChoose, hideNames }: { pairs: Pair[]; at: number | 
   const { theme } = useLook();
   const spot = at !== null && at < STATIONS.length ? anchors[STATIONS[at]!] : null;
   const near = { transform: spot ? `scale(1.75) translate(${(50 - spot[0]) * 0.72}%, ${(50 - spot[1]) * 0.72}%)` : 'none' } as CSSProperties;
-  return (
-    <div className="tile ink-room relative overflow-hidden [direction:ltr]" data-look="well">
-      <div className="relative transition-transform duration-(--motion-trace) ease-shift" style={near}>
-        <img src={`/objects/${theme}/palace.webp`} srcSet={`/objects/${theme}/palace-s.webp 540w, /objects/${theme}/palace.webp 1080w`} sizes="(min-width: 64rem) 42rem, 94vw" width={1080} height={900} alt={t('review.palaceRoom')} className="block h-auto w-full" />
-        {pairs.slice(0, STATIONS.length).map(({ place, card }, i) => {
-          const [x, y] = anchors[STATIONS[i]!];
-          const here = i === at;
-          return (
-            <button key={card.id} type="button" onClick={() => onChoose(i)} aria-pressed={here} aria-label={`${number(i + 1)}. ${place}${hideNames ? '' : `: ${card.front}`}`} style={{ left: `${x}%`, top: `${y}%` }}
-              className="tap group absolute grid -translate-1/2 place-items-center rounded-full">
+  const pins = (alive: boolean) => pairs.slice(0, STATIONS.length).map(({ place, card }, i) => {
+    const here = i === at;
+    // Over the picture a pin has its place in per cent. Over the live scene the scene moves it.
+    const where = (station: (typeof STATIONS)[number]) => (alive ? { 'data-pin': station } : { style: { left: `${anchors[station][0]}%`, top: `${anchors[station][1]}%` } });
+    return (
+            <button key={card.id} type="button" onClick={() => onChoose(i)} aria-pressed={here} aria-label={`${number(i + 1)}. ${place}${hideNames ? '' : `: ${card.front}`}`} {...where(STATIONS[i]!)}
+              className={cx('tap group absolute grid place-items-center rounded-full', alive ? 'invisible start-0 top-0' : '-translate-1/2')}>
               <span className={cx('grid size-9 place-items-center rounded-full border-2 border-raised font-semibold shadow-high transition-transform duration-(--time-press) ease-press group-hover:scale-110', here ? 'scale-115 bg-accent text-on-accent' : 'bg-primary text-on-primary')}>{number(i + 1)}</span>
             </button>
-          );
-        })}
-      </div>
+    );
+  });
+  const places = useMemo(() => STATIONS.slice(0, pairs.length), [pairs.length]);
+  const picture = (
+    <div className="relative transition-transform duration-(--motion-trace) ease-shift" style={near}>
+      <img src={media(`/objects/${theme}/palace.webp`)} srcSet={`${media(`/objects/${theme}/palace-s.webp`)} 540w, ${media(`/objects/${theme}/palace.webp`)} 1080w`} sizes="(min-width: 64rem) 42rem, 94vw" width={1080} height={900} alt={t('review.palaceRoom')} className="block h-auto w-full" />
+      {pins(false)}
+    </div>
+  );
+  return (
+    <div className="tile ink-room relative overflow-hidden [direction:ltr]" data-look="well">
+      <Alive picture={picture}>{(tell) => <Suspense fallback={null}><PalaceScene label={t('review.palaceRoom')} place={at !== null && at < STATIONS.length ? STATIONS[at]! : null} places={places} overlay={pins(true)} {...tell} /></Suspense>}</Alive>
     </div>
   );
 }
