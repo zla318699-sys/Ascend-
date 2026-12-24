@@ -20,6 +20,7 @@ import { Prose, Section } from '@/ui/text';
 import { Tile, TileHead } from '@/ui/tile';
 import { CardDialog } from './card-dialog';
 import { dueNow, outbox } from './outbox';
+import { dirOf } from '@/ui/direction';
 
 type Queue = Schemas['QueueOut'];
 type Card = Schemas['QueueCard'];
@@ -77,10 +78,10 @@ function CardView({ card, onGrade }: { card: Card; onGrade: (grade: Grade, ms: n
       <div key={turned ? 'back' : 'front'} className={cx('card-face tile ink-room grid gap-5 px-6 py-7 @2xl/page:px-9 @2xl/page:py-9', turned && 'turned')}>
         <div className="flex flex-wrap items-center justify-between gap-2 text-small text-muted"><bdi>{card.subject}</bdi>{card.kind === 'own' ? <Chip>{t('review.own')}</Chip> : <span>{t('review.recallNow', { value: percent(card.recall) })}</span>}</div>
         <h2 className="text-title">{card.kind === 'own' ? card.front : t('review.explainPrompt', { title: card.front })}</h2>
-        {card.hint ? (hint || turned ? <p dir="auto" className="well px-4 py-3 text-small">{card.hint}</p> : <Button look="plain" className="w-fit" onClick={() => setHint(true)}>{t('review.hint')}</Button>) : null}
+        {card.hint ? (hint || turned ? <p dir={dirOf(card.hint)} className="well px-4 py-3 text-small">{card.hint}</p> : <Button look="plain" className="w-fit" onClick={() => setHint(true)}>{t('review.hint')}</Button>) : null}
         {turned ? (
           <div className="appear grid gap-4 border-t border-line pt-4">
-            {text.trim() ? <div><h3 className="text-small text-muted">{t('study.yourAnswer')}</h3><p dir="auto" className="measure whitespace-pre-line">{text}</p></div> : null}
+            {text.trim() ? <div><h3 className="text-small text-muted">{t('study.yourAnswer')}</h3><p dir={dirOf(text)} className="measure whitespace-pre-line">{text}</p></div> : null}
             <div><h3 className="sr-only">{t('study.solution')}</h3><Prose text={card.back} className="text-lead" /></div>
             {check.data?.missing.length ? <Notice tone="due">{t('study.missing')}: <span dir="auto">{check.data.missing.map((m) => m.text).join('، ')}</span></Notice> : null}
             {card.kind === 'concept' ? <SourceLine source={card.sources[0]} /> : null}

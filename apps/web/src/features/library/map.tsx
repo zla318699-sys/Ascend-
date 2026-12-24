@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { X } from 'lucide-react';
+import { useSearchParams } from 'react-router';
 import { lazy, Suspense, useMemo, useState } from 'react';
 import { api } from '@/api/client';
 import { usePlant } from '@/api/queries';
@@ -11,6 +12,7 @@ import { Button, IconButton, LinkButton } from '@/ui/button';
 import { Chip, EmptyState, ErrorState, LoadingBlock, Skeleton } from '@/ui/feedback';
 import { practiceLink } from '../advice/advice';
 import { useSubject } from './subject';
+import { dirOf } from '@/ui/direction';
 
 const Graph = lazy(() => import('./graph'));
 type Relation = Schemas['LinkOut']['relation'];
@@ -20,7 +22,9 @@ const roleOf = (l: Schemas['LinkOut'], chosen: string | null): Relation | 'needs
 export function ConceptMap() {
   const { t } = useI18n();
   const { subject } = useSubject();
-  const [chosen, setChosen] = useState<string | null>(null);
+  // Search opens the map at the concept it found.
+  const [params] = useSearchParams();
+  const [chosen, setChosen] = useState<string | null>(params.get('concept'));
   const graph = useQuery({ queryKey: ['subjects', subject.id, 'graph'], queryFn: () => api.get<Schemas['GraphOut']>(`/subjects/${subject.id}/graph`) });
   const plant = usePlant(subject.id);
   const levels = useMemo(() => new Map((plant.data?.leaves ?? []).map((l) => [l.concept_id, l.level])), [plant.data]);
@@ -45,7 +49,7 @@ export function ConceptMap() {
           {concept ? (
             <article className="set-down pane ink-room grid gap-3 rounded-tile p-5">
               <header className="flex items-start justify-between gap-3"><h2 className="text-heading"><bdi>{concept.title}</bdi></h2><span className="flex items-center gap-1"><Chip tone={levelTone[levels.get(concept.id) ?? 'new']}>{t(`insights.level.${levels.get(concept.id) ?? 'new'}`)}</Chip><IconButton label={t('common.close')} onClick={() => setChosen(null)}><X size={18} aria-hidden /></IconButton></span></header>
-              <p dir="auto">{concept.summary}</p>
+              <p dir={dirOf(concept.summary)}>{concept.summary}</p>
               {near.length > 0 ? <ul className="grid gap-1 text-small">{near.map((n) => <li key={n.id}><span className="text-muted">{roleText(n.role)}:</span> <bdi>{n.title}</bdi></li>)}</ul> : null}
               <SourceLine source={concept.sources[0]} />
               <LinkButton to={practiceLink(subject.id, [concept.id])}>{t('library.studyConcept')}</LinkButton>

@@ -189,14 +189,73 @@ class NotePatch(BaseModel):
     body: Annotated[str, StringConstraints(max_length=20_000)]
 
 
+NoteKind = Literal["note", "report"]
+
+
+class NoteAbout(BaseModel):
+    """What a note was written beside, so it can lead back there."""
+
+    kind: Literal["sim", "page", "concept"]
+    id: Annotated[str, StringConstraints(max_length=60)]
+    step: int | None = Field(None, ge=0, le=999)
+    page: int | None = Field(None, ge=1, le=99_999)
+
+
 class NoteOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
     id: uuid.UUID
+    kind: NoteKind
+    title: str
     subject_id: uuid.UUID | None
     lesson_id: uuid.UUID | None
     segment_id: uuid.UUID | None
+    about: NoteAbout | None
     body: str
+    rev: int
     updated_at: datetime
+
+
+class NoteDetail(NoteOut):
+    """With the structure the editor works on. Empty for a note that was only typed."""
+
+    doc: dict[str, Any] | None
+
+
+class NoteWrite(BaseModel):
+    """A whole note. `base_rev` is the version it was written on: 0 for one that the server has not seen."""
+
+    kind: NoteKind = "note"
+    title: Annotated[str, StringConstraints(max_length=200)] = ""
+    doc: dict[str, Any]
+    subject_id: uuid.UUID | None = None
+    lesson_id: uuid.UUID | None = None
+    about: NoteAbout | None = None
+    base_rev: int = Field(ge=0)
+
+
+class NoteChanges(BaseModel):
+    """Ask again with `at` as `since`, and nothing is missed."""
+
+    at: datetime
+    notes: list[NoteDetail]
+    gone: list[uuid.UUID]
+
+
+class CatalogueItem(BaseModel):
+    """One thing that can be opened, by its names."""
+
+    kind: Literal["subject", "lesson", "concept", "document"]
+    id: uuid.UUID
+    subject_id: uuid.UUID
+    title: str
+    text: str = ""
+    words: list[str] = Field(default_factory=list)
+    # The lesson that teaches a concept.
+    lesson_id: uuid.UUID | None = None
+
+
+class CatalogueOut(BaseModel):
+    items: list[CatalogueItem]
 
 
 class StarterOut(BaseModel):

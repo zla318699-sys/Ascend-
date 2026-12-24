@@ -28,6 +28,7 @@ import { AnswerForm, ConfidencePicker, isFilled, nothing, Stem, type Answer, typ
 import { SourceLine } from './source';
 import { useElapsed } from './use-elapsed';
 import { Visual } from './visual/visual';
+import { dirOf } from '@/ui/direction';
 
 type Session = Schemas['SessionOut'];
 type Action = Schemas['ActionIn'];
@@ -68,7 +69,7 @@ interface StepProps { session: Session; send: Send; busy: boolean }
 function Example({ text, open }: { text: string; open: boolean }) {
   const { t } = useI18n();
   if (!text) return null;
-  const body = <p dir="auto" className="measure">{text}</p>;
+  const body = <p dir={dirOf(text)} className="measure">{text}</p>;
   return open ? <section className="well px-5 py-4"><h2 className="mb-1 text-small font-semibold text-muted">{t('study.example')}</h2>{body}</section>
     : <details className="well px-5"><summary className="tap flex items-center font-semibold">{t('study.example')}</summary><div className="pb-4">{body}</div></details>;
 }
@@ -139,7 +140,7 @@ function Phase({ at }: { at: (typeof PHASES)[number] }) {
 
 const Mnemonic = ({ text }: { text: string }) => {
   const { t } = useI18n();
-  return <p className="tile ink-tone measure px-5 py-4" data-tone="accent"><span className="block text-small">{t('study.mnemonic')}</span><strong dir="auto" className="font-title text-lead">{text}</strong></p>;
+  return <p className="tile ink-tone measure px-5 py-4" data-tone="accent"><span className="block text-small">{t('study.mnemonic')}</span><strong dir={dirOf(text)} className="font-title text-lead">{text}</strong></p>;
 };
 
 const draftKey = (id: string) => `ascend.draft.${id}`;
@@ -247,7 +248,7 @@ function Repair({ session, send, busy }: StepProps) {
         {part.cause ? <Notice tone="info">{tx('study.cause', part.cause.kind).replace('{title}', part.cause.concept?.title ?? '')}</Notice> : null}
         <Prose text={part.text} className="text-lead" />
         {again.shown}
-        {part.confused_with ? <section className="well px-5 py-4"><h2 className="text-small text-muted">{t('study.notThis')}</h2><p className="font-semibold"><bdi>{part.confused_with.title}</bdi></p><p dir="auto" className="measure">{part.confused_with.summary}</p></section> : null}
+        {part.confused_with ? <section className="well px-5 py-4"><h2 className="text-small text-muted">{t('study.notThis')}</h2><p className="font-semibold"><bdi>{part.confused_with.title}</bdi></p><p dir={dirOf(part.confused_with.summary)} className="measure">{part.confused_with.summary}</p></section> : null}
         <Visual spec={part.visual ?? null} />
         {part.mnemonic ? <Mnemonic text={part.mnemonic} /> : null}
         <SourceLine source={part.sources[0]} />
@@ -276,7 +277,7 @@ function LinkStep({ session, send, busy }: StepProps) {
         <TextArea label={t('study.linkWrite')} hint={t('study.linkFree')} rows={3} maxLength={2000} value={text} onChange={(e) => setText(e.target.value)} />
         {compare && link ? (
           <dl className="appear grid gap-3 sm:grid-cols-2">
-            {[link.other, link.concept].map((c) => <div key={c.id} className="well px-5 py-4"><dt className="font-semibold"><bdi>{c.title}</bdi></dt><dd dir="auto">{c.summary}</dd></div>)}
+            {[link.other, link.concept].map((c) => <div key={c.id} className="well px-5 py-4"><dt className="font-semibold"><bdi>{c.title}</bdi></dt><dd dir={dirOf(c.summary)}>{c.summary}</dd></div>)}
           </dl>
         ) : <Button look="quiet" className="w-fit" onClick={() => setCompare(true)}>{t('study.linkCompare')}</Button>}
       </Tile>

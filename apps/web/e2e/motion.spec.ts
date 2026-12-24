@@ -10,23 +10,23 @@ const count = (page: Page) => page.addInitScript(() => {
   document.startViewTransition = ((...given: Parameters<typeof start>) => { window.__morphs += 1; const t = start(...given); void t.ready.then(() => { window.__parts = document.getAnimations().map((a) => (a.effect as KeyframeEffect | null)?.pseudoElement ?? ''); }, () => undefined); return t; }) as typeof start;
 });
 
-test('a subject carries its name into its page, and a new section arrives', async ({ browser, baseURL }) => {
+test('a subject carries its name and its object into its page, and sections hand over to each other', async ({ browser, baseURL }) => {
   const learner = await Person.create(browser, baseURL!);
   await learner.post('/starters/switching');
   const { page } = learner;
   await count(page);
   await page.goto('/library');
-  // The first page of a visit is simply there.
-  await expect(page.locator('main .arrive')).toHaveCount(0);
   await page.getByRole('link', { name: /^Switching/ }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Switching' })).toBeVisible();
   expect(await page.evaluate(() => window.__morphs)).toBe(1);
-  // The name left the card and reached the title: both ends took part.
+  // The name and the object left the card and reached the top of the page: both ends of both took part.
   const parts = await page.evaluate(() => window.__parts);
-  expect(parts).toEqual(expect.arrayContaining(['::view-transition-old(subject)', '::view-transition-new(subject)']));
+  for (const what of ['subject', 'thing']) expect(parts).toEqual(expect.arrayContaining([`::view-transition-old(${what})`, `::view-transition-new(${what})`]));
   await page.getByRole('link', { name: 'ذاكر' }).first().click();
   await expect(page).toHaveURL(/\/study$/);
-  await expect(page.locator('main .arrive')).toHaveCount(1);
+  await expect.poll(() => page.evaluate(() => window.__morphs)).toBe(2);
+  // One movement for one change of page. A second entrance on top of it would be noise.
+  await expect(page.locator('main .arrive')).toHaveCount(0);
 });
 
 test('with movement turned off, pages and names change at once', async ({ browser, baseURL }) => {

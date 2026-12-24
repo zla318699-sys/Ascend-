@@ -11,7 +11,7 @@ export const en: Shape<typeof ar> = {
     times: { one: 'once', other: '{count} times' },
     showPassword: 'Show password', hidePassword: 'Hide password',
   },
-  nav: {
+  nav: { search: 'Search', notes: 'Notes',
     main: 'Main navigation', today: 'Today', study: 'Study', library: 'Library', review: 'Review', exams: 'Exams', plan: 'Plan',
     ask: 'Ask', insights: 'Progress', teach: 'Classes', institute: 'Institute', settings: 'Settings', more: 'More', notifications: 'Notifications',
   },
@@ -26,6 +26,7 @@ export const en: Shape<typeof ar> = {
     email_taken: 'This email already has an account. Sign in with it.', wrong_password: 'The current password is not right.', weak_password: 'This password is easy to guess. Choose a harder one.',
     invalid_recovery: 'The email or recovery code is not right.',
     already_reading: 'This file is being read now. Wait until it finishes.', automation_off: 'The connection is not set up on this server.', bad_folder: 'Choose a folder from the list.', bad_signature: 'The request was not signed correctly.',
+    note_changed: 'Another device changed this note first. We kept both.', note_gone: 'This note was deleted on another device.', note_not_valid: 'This note holds something that cannot be kept. Remove what was pasted and try again.', note_too_long: 'This note is too long. Split it into two.',
     bank_too_small: 'This subject needs more questions first.', cannot_claim: 'This answer cannot be corrected.', client_id_reused: 'This answer was already sent. Reload the page.', code_not_valid: 'The code is wrong or has expired. Ask for a new one.',
     drive_expired: 'Permission for Google Drive has ended. Connect it again.', drive_not_configured: 'Google Drive is not set up on this server.', drive_not_connected: 'Connect Google Drive first.', exam_closed: 'The exam is closed. The answers you saved were counted.',
     hours_overlap: 'Two times on the same day overlap.', in_the_past: 'That day has passed. Choose a coming one.', key_reused: 'This request was sent before with other data.', last_owner: 'A space needs at least one owner. Name another owner first.',
@@ -56,7 +57,7 @@ export const en: Shape<typeof ar> = {
     morning: 'Good morning, {name}', evening: 'Good evening, {name}', emptyTitle: 'Shall we grow the first leaf?', emptyHint: 'Add a subject or a file. Every concept in it becomes a leaf on your plant.', emptyAction: 'Open the library',
   },
   study: {
-    allDone: 'All your lessons are done', phase: { explain: 'The explanation', recall: 'Remember without looking', feedback: 'How it went', repair: 'Another way to say it', link: 'Tie it to what you know' },
+    allDone: 'All your lessons are done', phase: { explain: 'The explanation', recall: 'Remember without looking', feedback: 'How it went', repair: 'Another way to see it', link: 'Tie it to what you know' },
     title: 'Study', hint: 'A short lesson, and a question after each part.', continue: 'Continue the lesson', start: 'Start the lesson', again: 'Study it again', onlyParked: 'Study only what you left',
     nextUp: 'Ready to study', practice: 'Mixed questions', practiceHint: 'Questions from everything you studied, at your level.', practiceStart: 'Start the questions',
     empty: 'No lessons yet', emptyHint: 'Upload a study file and it becomes short lessons in the author’s own words.', completed: 'Finished', part: 'Part {current} of {total}', about: 'about {time}',
@@ -145,6 +146,7 @@ export const en: Shape<typeof ar> = {
   },
   mistake: { recall: 'Not remembered', confusion: 'Two ideas mixed', misconception: 'An idea to correct', incomplete: 'Incomplete answer', slip: 'A slip', sequence: 'Order', blank: 'No answer' },
   ask: {
+    noFiles: 'There is nothing to search yet', noFilesHint: 'Answers come only from your own files and lessons. Add a subject or upload a file, then ask about it.',
     title: 'Ask', hint: 'Answers come only from your files and lessons, with the page.', placeholder: 'Ask anything about your subjects', send: 'Ask', thinking: 'Looking in your files', newTalk: 'New conversation', talks: 'Your conversations', deleteTalk: 'Delete the conversation', all: 'All subjects', about: 'In subject',
     sources: 'This is what your files say:', model: 'A language model wrote this from these sources', hintLead: 'You have an open question about this. Try first, and here is where to start:', examOpen: 'You have an exam running. I’ll answer once you hand it in.', none: 'I can’t find an answer in your files. Try other words, or upload the file that has it.', noModel: 'No language model is on, so answers quote your files as they are.', private: 'Your conversations are only yours.', starters: 'Try asking', starter: 'What does {title} mean?', you: 'You', tutor: 'ASCEND',
   },
@@ -196,6 +198,7 @@ export const en: Shape<typeof ar> = {
     automation: 'Connection to n8n', automationHint: 'Lets n8n add files and read your plan and a summary of your level. You can stop it at any time.', automationOff: 'Not set up on this server.', automationConnect: 'Allow the connection', automationStop: 'Stop the connection', automationRef: 'Your reference in n8n', automationRefHint: 'Put it in the workflow. It is shown once; if it is lost, stop the connection and allow it again.', automationConnected: 'Connected since {when}.', eventStatus: { pending: 'Waiting', sent: 'Delivered', dead: 'Not delivered' }, timezone: 'Time zone', timezoneHint: 'Used for the start of the day and the times in your plan.', name: 'Your name', tabLook: 'Appearance', tabStudy: 'Studying', tabAccount: 'Account', tabData: 'Your data', minutesOf: 'minutes', automationEvents: 'Latest messages', aiTitle: 'Language models', aiOff: 'Off. Everything works by clear rules without them.', aiOn: 'On: {names}. We send only the piece of text that is needed.', saved: 'Saved',
   },
   settings: {
+    unsentTitle: 'Some notes are only on this device', unsentHint: { one: 'One note has not reached the server. If you sign out now, it is lost.', other: '{count} notes have not reached the server. If you sign out now, they are lost.' }, unsentGo: 'Sign out and delete them',
     hint: 'How the app looks, how you study, your account and your data.', studio: 'Look studio', studioHint: 'Try any style in any room on your own page. Nothing changes until you press “Use it”.', shown: '{style} in {room}', preview: 'Preview of your Today page: {look}', onlyShown: 'Only a preview so far.', isMine: 'This is how your app looks now.', useIt: 'Use it',
     style: 'Style', styleHint: 'What things are made of and how they are put together.', roomHint: 'The colours and the plant.', previewLight: 'See it in', previewHour: 'At this hour', hour: { dawn: 'Dawn', day: 'Day', dusk: 'Dusk', night: 'Night' }, lab: 'Style Lab: one screen in every style',
     behaviour: 'Light, motion and language', power: 'Performance', powerAuto: 'Follow the device', powerLight: 'Light', powerFull: 'Full', powerIsLight: 'Running light: no glass, no shadows, no live scenes.', powerIsFull: 'Running with every detail.',

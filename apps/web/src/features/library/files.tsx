@@ -16,6 +16,7 @@ import { Thing } from '@/ui/thing';
 import { Tile } from '@/ui/tile';
 import { DrivePicker } from './drive';
 import { useSubject } from './subject';
+import { dirOf } from '@/ui/direction';
 
 type Doc = Schemas['DocumentOut'];
 const busy = (d: Doc) => d.status === 'queued' || d.status === 'reading' || d.status === 'ocr';
@@ -41,7 +42,7 @@ function SearchBox({ subjectId }: { subjectId: string }) {
             <li key={h.chunk_id}>
               <Link to={`/read/${h.document_id}?page=${h.page}`} className="grid gap-1 py-4 no-underline">
                 <span className="flex flex-wrap justify-between gap-x-4 text-small text-muted"><bdi>{h.document_title}</bdi><span>{t('library.page', { page: number(h.page) })}، {t('library.foundBy')} {h.found_by.map((f) => by[f]).join(' و')}</span></span>
-                {h.heading ? <strong><bdi>{h.heading}</bdi></strong> : null}<span dir="auto" className="text-small">{h.snippet}</span>
+                {h.heading ? <strong><bdi>{h.heading}</bdi></strong> : null}<span dir={dirOf(h.snippet)} className="text-small">{h.snippet}</span>
               </Link>
             </li>
           ))}

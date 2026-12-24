@@ -13,16 +13,41 @@ test('a room chosen on one device shows on another that is already signed in', a
   // The first answer is slow, so the second choice is made before it comes back. The second one must stay.
   let slow = true;
   await learner.page.route('**/me/preferences', async (route) => { if (slow) { slow = false; await new Promise((done) => setTimeout(done, 1200)); } await route.continue(); });
+  const use = learner.page.getByRole('button', { name: 'استخدمه', exact: true });
   await learner.page.getByRole('radio', { name: /أبيض ثلجي/ }).click({ force: true });
+  await use.click();
   await expect(learner.page.locator('html')).toHaveAttribute('data-theme', 'snow-white');
   await learner.page.waitForTimeout(350);
   await learner.page.getByRole('radio', { name: /جرانيت/ }).click({ force: true });
+  await use.click();
   await expect(learner.page.locator('html')).toHaveAttribute('data-theme', 'ocean-granite');
   for (let i = 0; i < 12; i += 1) { expect(await learner.page.locator('html').getAttribute('data-theme')).toBe('ocean-granite'); await learner.page.waitForTimeout(120); }
   await expect.poll(async () => ((await learner.get<{ user: { preferences: { theme: string } } }>('/auth/me')).user.preferences.theme)).toBe('ocean-granite');
   await expect(learner.page.locator('html')).toHaveAttribute('data-theme', 'ocean-granite');
   await second.reload();
   await expect(second.locator('html')).toHaveAttribute('data-theme', 'ocean-granite');
+});
+
+test('looking at a room or a style changes nothing until it is used', async ({ browser, baseURL }) => {
+  const learner = await Person.create(browser, baseURL!);
+  const { page } = learner;
+  await page.goto('/settings');
+  const html = page.locator('html');
+  const before = await html.evaluate((el) => ({ ...el.dataset }));
+  const preview = page.getByRole('img', { name: /معاينة صفحة اليوم/ });
+  await page.getByRole('radio', { name: /بن محمّص/ }).click({ force: true });
+  await page.getByRole('radio', { name: /صلصال/ }).click({ force: true });
+  await expect(preview).toHaveAccessibleName(/صلصال في بن محمّص/);
+  await expect(preview.locator('[data-style]').first()).toHaveAttribute('data-style', 'clay');
+  await expect(page.getByText('معاينة بس، لسه ما اتطبّقش.')).toBeVisible();
+  expect(await html.evaluate((el) => ({ ...el.dataset }))).toEqual(before);
+  expect((await learner.get<{ user: { preferences: { theme: string; style: string } } }>('/auth/me')).user.preferences).toMatchObject({ theme: 'sage-whiskers', style: 'botanical' });
+  await page.getByRole('button', { name: 'استخدمه', exact: true }).click();
+  await expect(html).toHaveAttribute('data-style', 'clay');
+  await expect(html).toHaveAttribute('data-theme', 'coffee-brown');
+  await expect.poll(async () => (await learner.get<{ user: { preferences: { style: string } } }>('/auth/me')).user.preferences.style).toBe('clay');
+  await page.reload();
+  await expect(html).toHaveAttribute('data-style', 'clay');
 });
 
 test('quick choices of room all land, even on a slow computer', async ({ browser, baseURL }) => {
@@ -35,6 +60,7 @@ test('quick choices of room all land, even on a slow computer', async ({ browser
   // No waiting between them: the colours are still moving when the next one is chosen.
   for (const [name, id] of rooms) {
     await page.getByRole('radio', { name }).click({ force: true });
+    await page.getByRole('button', { name: 'استخدمه', exact: true }).click();
     await expect(page.locator('html')).toHaveAttribute('data-theme', id, { timeout: 2000 });
   }
   await expect.poll(async () => ((await learner.get<{ user: { preferences: { theme: string } } }>('/auth/me')).user.preferences.theme)).toBe('snow-white');

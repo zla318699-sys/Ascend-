@@ -449,6 +449,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/catalogue": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read Catalogue
+         * @description The names of everything that can be opened, for search on the device. Send the last `ETag` to hear only of news.
+         */
+        get: operations["read_catalogue"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/classes": {
         parameters: {
             query?: never;
@@ -1231,6 +1251,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/notes/changes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read Note Changes
+         * @description Everything written or deleted since a moment, for a device that keeps its own copy.
+         */
+        get: operations["read_note_changes"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/notes/{note_id}": {
         parameters: {
             query?: never;
@@ -1238,8 +1278,13 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
-        put?: never;
+        /** Read Note */
+        get: operations["read_note"];
+        /**
+         * Write Note
+         * @description Keeps a note under the id its device gave it. 409 when another device changed it first; nothing is overwritten.
+         */
+        put: operations["write_note"];
         post?: never;
         /** Delete Note */
         delete: operations["delete_note"];
@@ -2402,6 +2447,43 @@ export interface components {
             hint?: string | null;
             /** Suspended */
             suspended?: boolean | null;
+        };
+        /**
+         * CatalogueItem
+         * @description One thing that can be opened, by its names.
+         */
+        CatalogueItem: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "subject" | "lesson" | "concept" | "document";
+            /** Lesson Id */
+            lesson_id?: string | null;
+            /**
+             * Subject Id
+             * Format: uuid
+             */
+            subject_id: string;
+            /**
+             * Text
+             * @default
+             */
+            text: string;
+            /** Title */
+            title: string;
+            /** Words */
+            words?: string[];
+        };
+        /** CatalogueOut */
+        CatalogueOut: {
+            /** Items */
+            items: components["schemas"]["CatalogueItem"][];
         };
         /** CauseCount */
         CauseCount: {
@@ -3812,6 +3894,76 @@ export interface components {
             /** Hard */
             hard: number;
         };
+        /**
+         * NoteAbout
+         * @description What a note was written beside, so it can lead back there.
+         */
+        NoteAbout: {
+            /** Id */
+            id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "sim" | "page" | "concept";
+            /** Page */
+            page?: number | null;
+            /** Step */
+            step?: number | null;
+        };
+        /**
+         * NoteChanges
+         * @description Ask again with `at` as `since`, and nothing is missed.
+         */
+        NoteChanges: {
+            /**
+             * At
+             * Format: date-time
+             */
+            at: string;
+            /** Gone */
+            gone: string[];
+            /** Notes */
+            notes: components["schemas"]["NoteDetail"][];
+        };
+        /**
+         * NoteDetail
+         * @description With the structure the editor works on. Empty for a note that was only typed.
+         */
+        NoteDetail: {
+            about: components["schemas"]["NoteAbout"] | null;
+            /** Body */
+            body: string;
+            /** Doc */
+            doc: {
+                [key: string]: unknown;
+            } | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "note" | "report";
+            /** Lesson Id */
+            lesson_id: string | null;
+            /** Rev */
+            rev: number;
+            /** Segment Id */
+            segment_id: string | null;
+            /** Subject Id */
+            subject_id: string | null;
+            /** Title */
+            title: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
         /** NoteIn */
         NoteIn: {
             /** Body */
@@ -3825,6 +3977,7 @@ export interface components {
         };
         /** NoteOut */
         NoteOut: {
+            about: components["schemas"]["NoteAbout"] | null;
             /** Body */
             body: string;
             /**
@@ -3832,12 +3985,21 @@ export interface components {
              * Format: uuid
              */
             id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "note" | "report";
             /** Lesson Id */
             lesson_id: string | null;
+            /** Rev */
+            rev: number;
             /** Segment Id */
             segment_id: string | null;
             /** Subject Id */
             subject_id: string | null;
+            /** Title */
+            title: string;
             /**
              * Updated At
              * Format: date-time
@@ -3848,6 +4010,34 @@ export interface components {
         NotePatch: {
             /** Body */
             body: string;
+        };
+        /**
+         * NoteWrite
+         * @description A whole note. `base_rev` is the version it was written on: 0 for one that the server has not seen.
+         */
+        NoteWrite: {
+            about?: components["schemas"]["NoteAbout"] | null;
+            /** Base Rev */
+            base_rev: number;
+            /** Doc */
+            doc: {
+                [key: string]: unknown;
+            };
+            /**
+             * Kind
+             * @default note
+             * @enum {string}
+             */
+            kind: "note" | "report";
+            /** Lesson Id */
+            lesson_id?: string | null;
+            /** Subject Id */
+            subject_id?: string | null;
+            /**
+             * Title
+             * @default
+             */
+            title: string;
         };
         /** NotificationOut */
         NotificationOut: {
@@ -6123,6 +6313,44 @@ export interface operations {
             };
         };
     };
+    read_catalogue: {
+        parameters: {
+            query?: never;
+            header?: {
+                "if-none-match"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CatalogueOut"];
+                };
+            };
+            /** @description Nothing has changed */
+            304: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
     list_classes: {
         parameters: {
             query?: never;
@@ -7900,6 +8128,103 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["NoteOut"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    read_note_changes: {
+        parameters: {
+            query?: {
+                since?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NoteChanges"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    read_note: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                note_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NoteDetail"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    write_note: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                note_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NoteWrite"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NoteDetail"];
                 };
             };
             /** @description Client Error */

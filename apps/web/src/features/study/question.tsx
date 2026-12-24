@@ -7,6 +7,7 @@ import { Segmented } from '@/ui/choice';
 import { cx } from '@/ui/cx';
 import { TextArea, TextField } from '@/ui/field';
 import { useSlide } from '@/ui/use-slide';
+import { dirOf } from '@/ui/direction';
 
 export type Question = Schemas['QuestionOut'];
 export type Answer = Schemas['AnswerIn'];
@@ -30,8 +31,8 @@ export function Stem({ text, level = 1 }: { text: string; level?: 1 | 2 | 3 }) {
   const Heading = `h${level}` as 'h1';
   return (
     <div className="grid gap-3">
-      <Heading dir="auto" className={level === 1 ? 'text-title' : 'text-heading'}>{first}</Heading>
-      {rest.length > 0 ? <p dir="auto" className="well measure px-4 py-3 text-lead">{rest.join('\n').replace(/^«|»$/g, '')}</p> : null}
+      <Heading dir={dirOf(first)} className={level === 1 ? 'text-title' : 'text-heading'}>{first}</Heading>
+      {rest.length > 0 ? <p dir={dirOf(rest.join(' '))} className="well measure px-4 py-3 text-lead">{rest.join('\n').replace(/^«|»$/g, '')}</p> : null}
     </div>
   );
 }

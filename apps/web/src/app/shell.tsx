@@ -1,7 +1,8 @@
-import { BookOpen, CalendarDays, ChartNoAxesColumn, ClipboardCheck, Ellipsis, Landmark, LibraryBig, MessageCircleQuestionMark, RotateCcw, Settings, Sun, Users, WifiOff, type LucideIcon } from 'lucide-react';
+import { BookOpen, CalendarDays, ChartNoAxesColumn, ClipboardCheck, Ellipsis, Landmark, LibraryBig, MessageCircleQuestionMark, NotebookPen, RotateCcw, Settings, Sun, Users, WifiOff, type LucideIcon } from 'lucide-react';
 import { Suspense, useState, type ReactNode } from 'react';
 import { NavLink, Outlet, ScrollRestoration, useLocation } from 'react-router';
 import { useLook } from '@/ade/theme';
+import { PaletteHost, SearchButton } from '@/features/search/host';
 import { useI18n, type Key } from '@/i18n';
 import { cx } from '@/ui/cx';
 import { Dialog } from '@/ui/dialog';
@@ -22,6 +23,7 @@ export const PLACES: Place[] = [
   { to: '/exams', key: 'nav.exams', icon: ClipboardCheck, needs: 'learn' },
   { to: '/plan', key: 'nav.plan', icon: CalendarDays, needs: 'learn' },
   { to: '/ask', key: 'nav.ask', icon: MessageCircleQuestionMark, needs: 'learn' },
+  { to: '/notes', key: 'nav.notes', icon: NotebookPen, needs: 'learn' },
   { to: '/insights', key: 'nav.insights', icon: ChartNoAxesColumn, needs: 'learn' },
   { to: '/classes', key: 'nav.teach', icon: Users, needs: 'learn' },
   { to: '/institute', key: 'nav.institute', icon: Landmark, needs: 'members.manage' },
@@ -42,8 +44,8 @@ function PlaceLink({ place: p, group, className }: { place: Place; group: string
   const here = inside(pathname, p.to);
   return (
     <NavLink to={p.to} end={p.to === '/'} viewTransition={!still}
-      className={cx('tap group relative isolate grid justify-items-center gap-1 rounded-control text-micro no-underline transition-colors duration-(--motion-quick)', here ? 'font-semibold text-ink' : 'text-muted hover:text-ink', className)}>
-      <span className="relative isolate grid h-8 w-13 place-items-center rounded-full">
+      className={cx('tap group relative isolate grid justify-items-center gap-1 rounded-control text-micro [@media(max-height:60rem)]:lg:min-h-0 [@media(max-height:60rem)]:lg:gap-0 no-underline transition-colors duration-(--motion-quick)', here ? 'font-semibold text-ink' : 'text-muted hover:text-ink', className)}>
+      <span className="relative isolate grid h-8 w-13 place-items-center rounded-full [@media(max-height:60rem)]:lg:h-7">
         {here ? <Glide group={group} className="rounded-full bg-primary shadow-[var(--control-shadow)]" /> : <span aria-hidden className="absolute inset-0 -z-10 rounded-full bg-primary-soft opacity-0 transition-opacity duration-(--motion-quick) group-hover:opacity-100" />}
         <p.icon size={20} strokeWidth={1.8} aria-hidden className={cx('transition-colors duration-(--motion-base)', here && 'text-on-primary')} />
       </span>
@@ -58,7 +60,8 @@ function Rail({ places }: { places: Place[] }) {
   return (
     <nav aria-label={t('nav.main')} data-chrome className="pane ink-room sticky top-4 z-30 my-4 ms-4 hidden h-[calc(100dvh-2rem)] w-24 shrink-0 flex-col items-stretch gap-1 overflow-y-auto rounded-panel px-1.5 py-4 [scrollbar-width:none] [view-transition-name:rail] lg:flex">
       <NavLink to="/" className="mb-2 grid justify-items-center gap-0.5 no-underline" aria-label={`ASCEND، ${t('nav.today')}`}><Mark className="w-9" /><span className="font-title text-micro tracking-wide text-muted">ASCEND</span></NavLink>
-      {places.map((p) => <PlaceLink key={p.to} place={p} group="rail" className="py-1" />)}
+      <SearchButton className="mx-auto mb-1 h-10 w-13 rounded-full text-muted hover:bg-sunken hover:text-ink" />
+      {places.map((p) => <PlaceLink key={p.to} place={p} group="rail" className="py-1 [@media(max-height:60rem)]:py-0.5" />)}
       <PlaceLink place={SETTINGS} group="rail" className="mt-auto py-1" />
     </nav>
   );
@@ -82,6 +85,7 @@ function Dock({ places }: { places: Place[] }) {
         </button>
       </nav>
       <Dialog open={open} onClose={() => setOpen(false)} title={t('nav.more')}>
+        <span onClickCapture={() => setOpen(false)} role="presentation"><SearchButton wide /></span>
         <ul className="grid grid-cols-3 gap-2">
           {rest.map((p) => (
             <li key={p.to}><NavLink to={p.to} onClick={() => setOpen(false)} className={({ isActive }) => cx('clay ink-room grid h-full justify-items-center gap-2 rounded-control px-2 py-4 text-center text-small no-underline', isActive && 'font-semibold')}><p.icon size={24} strokeWidth={1.7} aria-hidden className="text-icon-accent" />{t(p.key)}</NavLink></li>
@@ -128,6 +132,7 @@ export function Shell() {
         </main>
       </div>
       <Dock places={places} />
+      <PaletteHost />
       <UpdatePrompt />
       <ScrollRestoration />
     </div>

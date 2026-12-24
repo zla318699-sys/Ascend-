@@ -15,6 +15,7 @@ import { Glide, Swap } from '@/ui/motion';
 import { PageHead } from '@/ui/stage';
 import { Tile } from '@/ui/tile';
 import { anchors } from '@/three/palace-anchors';
+import { dirOf } from '@/ui/direction';
 
 type Card = Schemas['CardOut'];
 const STATIONS = ['door', 'living', 'kitchen', 'desk', 'bed'] as const;
@@ -64,7 +65,7 @@ function Walk({ pairs, at, onGo, onLeave }: { pairs: Pair[]; at: number; onGo: (
         <h2 className="text-title"><bdi>{place}</bdi></h2>
         <p className="text-lead">{t('review.palaceAsk')}</p>
         <div aria-live="polite" className="min-h-28">
-          {open ? <div className="set-down grid gap-1"><strong dir="auto" className="font-title text-heading">{card.front}</strong>{picture ? <p dir="auto">{picture}</p> : null}<p dir="auto" className="text-small text-muted">{card.back.split('\n')[0]}</p></div>
+          {open ? <div className="set-down grid gap-1"><strong dir={dirOf(card.front)} className="font-title text-heading">{card.front}</strong>{picture ? <p dir={dirOf(picture)}>{picture}</p> : null}<p dir={dirOf(card.back.split('\n')[0])} className="text-small text-muted">{card.back.split('\n')[0]}</p></div>
             : <Button icon={<Eye size={18} aria-hidden />} onClick={() => setShown((x) => new Set([...x, card.id]))}>{t('review.palaceShow')}</Button>}
         </div>
       </Swap>
@@ -125,7 +126,7 @@ export function Palace() {
                       {i === at ? <Glide group={group} className="well" /> : null}
                       <button type="button" aria-expanded={i === at} onClick={() => setAt(at === i ? null : i)} className="tap grid w-full grid-cols-[auto_1fr] items-center gap-x-3 rounded-control px-2.5 py-2 text-start">
                         <span aria-hidden className={cx('grid size-7 place-items-center rounded-full text-small font-semibold', i === at ? 'bg-accent text-on-accent' : 'bg-primary text-on-primary')}>{number(i + 1)}</span>
-                        <span className="min-w-0"><span className="block text-small text-muted"><bdi>{p.place}</bdi></span><strong dir="auto" className="block truncate font-title">{p.card.front}</strong></span>
+                        <span className="min-w-0"><span className="block text-small text-muted"><bdi>{p.place}</bdi></span><strong dir={dirOf(p.card.front)} className="block truncate font-title">{p.card.front}</strong></span>
                       </button>
                       {i === at && chosen ? <div className="appear px-3 pb-3"><TextField label={t('review.palaceImage', { place: p.place })} optional dir="auto" maxLength={200} value={imageOf(p)} onChange={(e) => setImages((x) => ({ ...x, [p.card.id]: e.target.value }))} /></div> : null}
                     </li>

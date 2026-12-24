@@ -6,6 +6,7 @@ import type { Schemas } from '@/api/types';
 import { useI18n } from '@/i18n';
 import { Button } from '@/ui/button';
 import { Chip, ErrorState } from '@/ui/feedback';
+import { dirOf } from '@/ui/direction';
 
 type Work = Schemas['AssignmentOut'];
 
@@ -34,7 +35,7 @@ export function WorkList({ items, showClass }: { items: Work[]; showClass?: bool
               <div className="grid min-w-0 gap-1">
                 <h3 className="flex flex-wrap items-center gap-2 font-body font-semibold"><bdi>{w.title}</bdi><Chip>{t(`classes.${w.kind}`)}</Chip>{w.mine ? <Chip tone={w.mine.status === 'graded' ? 'success' : 'info'}>{t(w.mine.status === 'graded' ? 'classes.graded' : 'classes.submitted')}</Chip> : late ? <Chip tone="error">{t('classes.late')}</Chip> : null}</h3>
                 <p className="text-small text-muted">{showClass ? <><bdi>{w.class_name}</bdi>، </> : null}<DueText at={w.due_at} /></p>
-                {w.instructions ? <p dir="auto" className="measure text-small whitespace-pre-line">{w.instructions}</p> : null}
+                {w.instructions ? <p dir={dirOf(w.instructions)} className="measure text-small whitespace-pre-line">{w.instructions}</p> : null}
                 {w.mine?.score != null ? <p className="text-small"><strong>{percent(w.mine.score)}</strong>{w.mine.comment ? <>، <bdi>{w.mine.comment}</bdi></> : null}</p> : null}
               </div>
               <Button look={w.mine ? 'plain' : 'quiet'} busy={busy(w)} aria-label={`${t('classes.open')}: ${w.title}`} onClick={() => open(w)}>{t('classes.open')}</Button>

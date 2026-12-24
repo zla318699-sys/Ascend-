@@ -3,6 +3,7 @@ import { useI18n } from '@/i18n';
 import { cx } from '@/ui/cx';
 import { Skeleton } from '@/ui/feedback';
 import { Stage } from './stage';
+import { dirOf } from '@/ui/direction';
 
 const Simulations = {
   'mac-learning': lazy(() => import('./simulations').then((m) => ({ default: m.MacLearning }))),
@@ -32,7 +33,7 @@ function Steps({ items }: { items: string[] }) {
           <li key={item} aria-current={i === step ? 'step' : undefined} className="relative flex gap-3 pb-4 last:pb-0">
             {i < items.length - 1 ? <span aria-hidden className={cx('absolute start-[0.95rem] top-8 bottom-0 w-0.5', i < step ? 'bg-primary' : 'bg-line-strong')} /> : null}
             <span aria-hidden className={cx('grid size-8 shrink-0 place-items-center rounded-full border text-small font-semibold transition-colors duration-(--motion-calm)', i === step ? 'border-accent bg-accent text-on-accent' : i < step ? 'border-primary bg-primary text-on-primary' : 'border-line-strong text-muted')}>{number(i + 1)}</span>
-            <span dir="auto" className={cx('pt-1 transition-colors duration-(--motion-calm)', i > step && 'text-muted')}>{item}</span>
+            <span dir={dirOf(item)} className={cx('pt-1 transition-colors duration-(--motion-calm)', i > step && 'text-muted')}>{item}</span>
           </li>
         ))}
       </ol>
@@ -48,7 +49,7 @@ function Compare({ left, right }: { left: Side; right: Side }) {
       <table className="w-full table-fixed">
         <caption className="sr-only">{t('visual.compare')}</caption>
         <thead><tr>{[left, right].map((s, i) => <th key={s.title} scope="col" className={cx('px-4 py-3 text-start', i === 0 ? 'bg-primary-soft text-on-primary-soft' : 'bg-accent-soft text-on-accent-soft')}><bdi>{s.title}</bdi></th>)}</tr></thead>
-        <tbody>{Array.from({ length: rows }, (_, i) => <tr key={i}>{[left, right].map((s) => <td key={s.title} dir="auto" className="border-t border-line px-4 py-3 align-top text-small">{s.points[i] ?? ''}</td>)}</tr>)}</tbody>
+        <tbody>{Array.from({ length: rows }, (_, i) => <tr key={i}>{[left, right].map((s) => <td key={s.title} dir={dirOf(s.points[i])} className="border-t border-line px-4 py-3 align-top text-small">{s.points[i] ?? ''}</td>)}</tr>)}</tbody>
       </table>
     </figure>
   );
@@ -61,7 +62,7 @@ function Layers({ layers }: { layers: { title: string; text: string }[] }) {
       <ol className="grid gap-1.5">
         {layers.map((l, i) => (
           <li key={l.title} className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5 rounded-control border border-line px-4 py-3" style={{ background: `color-mix(in oklab, var(--primary-soft) ${100 - (i * 80) / layers.length}%, var(--surface))` }}>
-            <strong dir="auto">{l.title}</strong><span dir="auto" className="text-small">{l.text}</span>
+            <strong dir={dirOf(l.title)}>{l.title}</strong><span dir={dirOf(l.text)} className="text-small">{l.text}</span>
           </li>
         ))}
       </ol>

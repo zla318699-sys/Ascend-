@@ -9,6 +9,7 @@ import { Section } from '@/ui/text';
 import { Tile } from '@/ui/tile';
 import { practiceLink } from '../advice/advice';
 import { useSubject } from './subject';
+import { dirOf } from '@/ui/direction';
 
 type Topic = Schemas['TopicOut'];
 
@@ -24,7 +25,7 @@ function TopicRow({ topic, top }: { topic: Topic; top: number }) {
         <ul className="grid gap-2 pb-4">
           {topic.evidence.map((e) => (
             <li key={`${e.document_id}-${e.number}`} className="well px-4 py-3 text-small">
-              <p dir="auto">{e.text}</p>
+              <p dir={dirOf(e.text)}>{e.text}</p>
               <Link className="tap inline-flex items-center text-muted underline underline-offset-4" to={`/read/${e.document_id}?page=${e.page}`}><bdi>{e.document_title}</bdi>، {t('library.page', { page: number(e.page) })}</Link>
             </li>
           ))}

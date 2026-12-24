@@ -77,7 +77,7 @@ export function Exams() {
         <ul className="bento @3xl/page:grid-cols-2">
           {exams.data.map((e) => (
             <li key={e.id} className="tile ink-room grid grid-cols-[auto_1fr] items-center gap-x-4 gap-y-3 p-4 @3xl/page:p-5">
-              {e.ratio === null ? <span aria-hidden className={cx('well grid size-14 place-items-center rounded-full', e.status === 'running' && 'breathe text-icon-accent')}><Timer size={22} /></span> : <Ring size={56} value={e.ratio!} label={percent(e.ratio!)}>{percent(e.ratio!)}</Ring>}
+              {e.ratio === null ? <span aria-hidden className={cx('well grid size-14 place-items-center rounded-full', e.status === 'running' && 'text-icon-accent')}><Timer size={22} /></span> : <Ring size={56} value={e.ratio!} label={percent(e.ratio!)}>{percent(e.ratio!)}</Ring>}
               <div className="grid min-w-0 gap-0.5">
                 <h3 className="flex flex-wrap items-center gap-2 font-title text-lead"><bdi>{name(e)}</bdi>{e.mine ? null : <Chip tone="info">{t('exam.shared')}</Chip>}</h3>
                 <p className="text-small text-muted"><bdi>{subject(e.subject_id)}</bdi>، {t('exam.questions', { count: e.questions })}، {minutes(e.minutes)}، {relativeDay(e.created_at)}</p>

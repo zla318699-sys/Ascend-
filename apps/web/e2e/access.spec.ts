@@ -14,6 +14,8 @@ const axe = (page: Page) => new AxeBuilder({ page: page as never }).exclude('.re
 async function open(page: Page, path: string) {
   await page.goto(path);
   await page.waitForLoadState('networkidle');
+  // Charts come when they are about to be seen, so the whole page is walked through before anything is judged.
+  await page.evaluate(async () => { for (let y = 0; y < document.documentElement.scrollHeight; y += innerHeight * 0.8) { scrollTo(0, y); await new Promise((done) => setTimeout(done, 60)); } scrollTo(0, 0); });
   await expect(page.locator('.breathe')).toHaveCount(0);
   await page.addStyleTag({ content: '*, ::before, ::after { transition: none !important; animation: none !important; }' });
 }

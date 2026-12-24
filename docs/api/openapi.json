@@ -1165,6 +1165,83 @@
     "title": "CardPatch",
     "type": "object"
    },
+   "CatalogueItem": {
+    "description": "One thing that can be opened, by its names.",
+    "properties": {
+     "id": {
+      "format": "uuid",
+      "title": "Id",
+      "type": "string"
+     },
+     "kind": {
+      "enum": [
+       "subject",
+       "lesson",
+       "concept",
+       "document"
+      ],
+      "title": "Kind",
+      "type": "string"
+     },
+     "lesson_id": {
+      "anyOf": [
+       {
+        "format": "uuid",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Lesson Id"
+     },
+     "subject_id": {
+      "format": "uuid",
+      "title": "Subject Id",
+      "type": "string"
+     },
+     "text": {
+      "default": "",
+      "title": "Text",
+      "type": "string"
+     },
+     "title": {
+      "title": "Title",
+      "type": "string"
+     },
+     "words": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Words",
+      "type": "array"
+     }
+    },
+    "required": [
+     "kind",
+     "id",
+     "subject_id",
+     "title"
+    ],
+    "title": "CatalogueItem",
+    "type": "object"
+   },
+   "CatalogueOut": {
+    "properties": {
+     "items": {
+      "items": {
+       "$ref": "#/components/schemas/CatalogueItem"
+      },
+      "title": "Items",
+      "type": "array"
+     }
+    },
+    "required": [
+     "items"
+    ],
+    "title": "CatalogueOut",
+    "type": "object"
+   },
    "CauseCount": {
     "properties": {
      "count": {
@@ -4575,6 +4652,197 @@
     "title": "NextDays",
     "type": "object"
    },
+   "NoteAbout": {
+    "description": "What a note was written beside, so it can lead back there.",
+    "properties": {
+     "id": {
+      "maxLength": 60,
+      "title": "Id",
+      "type": "string"
+     },
+     "kind": {
+      "enum": [
+       "sim",
+       "page",
+       "concept"
+      ],
+      "title": "Kind",
+      "type": "string"
+     },
+     "page": {
+      "anyOf": [
+       {
+        "maximum": 99999.0,
+        "minimum": 1.0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Page"
+     },
+     "step": {
+      "anyOf": [
+       {
+        "maximum": 999.0,
+        "minimum": 0.0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Step"
+     }
+    },
+    "required": [
+     "kind",
+     "id"
+    ],
+    "title": "NoteAbout",
+    "type": "object"
+   },
+   "NoteChanges": {
+    "description": "Ask again with `at` as `since`, and nothing is missed.",
+    "properties": {
+     "at": {
+      "format": "date-time",
+      "title": "At",
+      "type": "string"
+     },
+     "gone": {
+      "items": {
+       "format": "uuid",
+       "type": "string"
+      },
+      "title": "Gone",
+      "type": "array"
+     },
+     "notes": {
+      "items": {
+       "$ref": "#/components/schemas/NoteDetail"
+      },
+      "title": "Notes",
+      "type": "array"
+     }
+    },
+    "required": [
+     "at",
+     "notes",
+     "gone"
+    ],
+    "title": "NoteChanges",
+    "type": "object"
+   },
+   "NoteDetail": {
+    "description": "With the structure the editor works on. Empty for a note that was only typed.",
+    "properties": {
+     "about": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/NoteAbout"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "body": {
+      "title": "Body",
+      "type": "string"
+     },
+     "doc": {
+      "anyOf": [
+       {
+        "additionalProperties": true,
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Doc"
+     },
+     "id": {
+      "format": "uuid",
+      "title": "Id",
+      "type": "string"
+     },
+     "kind": {
+      "enum": [
+       "note",
+       "report"
+      ],
+      "title": "Kind",
+      "type": "string"
+     },
+     "lesson_id": {
+      "anyOf": [
+       {
+        "format": "uuid",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Lesson Id"
+     },
+     "rev": {
+      "title": "Rev",
+      "type": "integer"
+     },
+     "segment_id": {
+      "anyOf": [
+       {
+        "format": "uuid",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Segment Id"
+     },
+     "subject_id": {
+      "anyOf": [
+       {
+        "format": "uuid",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Subject Id"
+     },
+     "title": {
+      "title": "Title",
+      "type": "string"
+     },
+     "updated_at": {
+      "format": "date-time",
+      "title": "Updated At",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "kind",
+     "title",
+     "subject_id",
+     "lesson_id",
+     "segment_id",
+     "about",
+     "body",
+     "rev",
+     "updated_at",
+     "doc"
+    ],
+    "title": "NoteDetail",
+    "type": "object"
+   },
    "NoteIn": {
     "properties": {
      "body": {
@@ -4627,6 +4895,16 @@
    },
    "NoteOut": {
     "properties": {
+     "about": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/NoteAbout"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
      "body": {
       "title": "Body",
       "type": "string"
@@ -4634,6 +4912,14 @@
      "id": {
       "format": "uuid",
       "title": "Id",
+      "type": "string"
+     },
+     "kind": {
+      "enum": [
+       "note",
+       "report"
+      ],
+      "title": "Kind",
       "type": "string"
      },
      "lesson_id": {
@@ -4647,6 +4933,10 @@
        }
       ],
       "title": "Lesson Id"
+     },
+     "rev": {
+      "title": "Rev",
+      "type": "integer"
      },
      "segment_id": {
       "anyOf": [
@@ -4672,6 +4962,10 @@
       ],
       "title": "Subject Id"
      },
+     "title": {
+      "title": "Title",
+      "type": "string"
+     },
      "updated_at": {
       "format": "date-time",
       "title": "Updated At",
@@ -4680,10 +4974,14 @@
     },
     "required": [
      "id",
+     "kind",
+     "title",
      "subject_id",
      "lesson_id",
      "segment_id",
+     "about",
      "body",
+     "rev",
      "updated_at"
     ],
     "title": "NoteOut",
@@ -4701,6 +4999,76 @@
      "body"
     ],
     "title": "NotePatch",
+    "type": "object"
+   },
+   "NoteWrite": {
+    "description": "A whole note. `base_rev` is the version it was written on: 0 for one that the server has not seen.",
+    "properties": {
+     "about": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/NoteAbout"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "base_rev": {
+      "minimum": 0.0,
+      "title": "Base Rev",
+      "type": "integer"
+     },
+     "doc": {
+      "additionalProperties": true,
+      "title": "Doc",
+      "type": "object"
+     },
+     "kind": {
+      "default": "note",
+      "enum": [
+       "note",
+       "report"
+      ],
+      "title": "Kind",
+      "type": "string"
+     },
+     "lesson_id": {
+      "anyOf": [
+       {
+        "format": "uuid",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Lesson Id"
+     },
+     "subject_id": {
+      "anyOf": [
+       {
+        "format": "uuid",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Subject Id"
+     },
+     "title": {
+      "default": "",
+      "maxLength": 200,
+      "title": "Title",
+      "type": "string"
+     }
+    },
+    "required": [
+     "doc",
+     "base_rev"
+    ],
+    "title": "NoteWrite",
     "type": "object"
    },
    "NotificationOut": {
@@ -9190,6 +9558,59 @@
     ]
    }
   },
+  "/api/v1/catalogue": {
+   "get": {
+    "description": "The names of everything that can be opened, for search on the device. Send the last `ETag` to hear only of news.",
+    "operationId": "read_catalogue",
+    "parameters": [
+     {
+      "in": "header",
+      "name": "if-none-match",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "If-None-Match"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/CatalogueOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "304": {
+      "description": "Nothing has changed"
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Client Error"
+     }
+    },
+    "summary": "Read Catalogue",
+    "tags": [
+     "learning"
+    ]
+   }
+  },
   "/api/v1/classes": {
    "get": {
     "operationId": "list_classes",
@@ -11631,6 +12052,57 @@
     ]
    }
   },
+  "/api/v1/notes/changes": {
+   "get": {
+    "description": "Everything written or deleted since a moment, for a device that keeps its own copy.",
+    "operationId": "read_note_changes",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "since",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "format": "date-time",
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Since"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/NoteChanges"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Client Error"
+     }
+    },
+    "summary": "Read Note Changes",
+    "tags": [
+     "learning"
+    ]
+   }
+  },
   "/api/v1/notes/{note_id}": {
    "delete": {
     "operationId": "delete_note",
@@ -11662,6 +12134,47 @@
      }
     },
     "summary": "Delete Note",
+    "tags": [
+     "learning"
+    ]
+   },
+   "get": {
+    "operationId": "read_note",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "note_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Note Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/NoteDetail"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Client Error"
+     }
+    },
+    "summary": "Read Note",
     "tags": [
      "learning"
     ]
@@ -11713,6 +12226,58 @@
      }
     },
     "summary": "Update Note",
+    "tags": [
+     "learning"
+    ]
+   },
+   "put": {
+    "description": "Keeps a note under the id its device gave it. 409 when another device changed it first; nothing is overwritten.",
+    "operationId": "write_note",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "note_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Note Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/NoteWrite"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/NoteDetail"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Client Error"
+     }
+    },
+    "summary": "Write Note",
     "tags": [
      "learning"
     ]

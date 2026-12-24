@@ -5,9 +5,11 @@ import type { Schemas } from '@/api/types';
 import { useI18n } from '@/i18n';
 import { Button } from '@/ui/button';
 import { Chip, ErrorState, LoadingBlock } from '@/ui/feedback';
+import { Tile } from '@/ui/tile';
 import { SourceLine } from '@/features/study/source';
 import { QuestionDialog } from './question-dialog';
 import { useSubject } from './subject';
+import { dirOf } from '@/ui/direction';
 
 type Row = Schemas['BankQuestion'];
 const SIZE = 20;
@@ -37,12 +39,12 @@ export function QuestionBank() {
     <div className="grid gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3"><p className="measure flex-1 basis-60 text-small text-muted">{t('exam.questions', { count: bank.data.total })}. {t('library.questionsHint')}</p><Button look="quiet" onClick={() => setWriting(true)}>{t('library.questionWrite')}</Button></div>
       {writing ? <QuestionDialog subjectId={subject.id} onClose={() => setWriting(false)} /> : null}
-      <ul className="rule">
+      <Tile className="px-5 py-2 @3xl/page:px-6"><ul className="rule">
         {bank.data.items.map((q) => (
           <li key={q.id} className="grid gap-2 py-4 sm:grid-cols-[1fr_auto]">
             <div className="grid min-w-0 gap-1">
-              <p dir="auto" className="whitespace-pre-line font-semibold">{q.stem}</p>
-              {q.kind === 'boolean' ? <p className="text-small">{t(keyOf(q) === 'true' ? 'study.yes' : 'study.no')}</p> : <p dir="auto" className="text-small">{keyOf(q)}</p>}
+              <p dir={dirOf(q.stem)} className="whitespace-pre-line font-semibold">{q.stem}</p>
+              {q.kind === 'boolean' ? <p className="text-small">{t(keyOf(q) === 'true' ? 'study.yes' : 'study.no')}</p> : <p dir={dirOf(keyOf(q))} className="text-small">{keyOf(q)}</p>}
               <SourceLine source={q.sources[0]} />
               {q.review_note ? <p className="text-small text-warning-text"><bdi>{q.review_note}</bdi></p> : null}
             </div>
@@ -52,7 +54,7 @@ export function QuestionBank() {
             </div>
           </li>
         ))}
-      </ul>
+      </ul></Tile>
       {bank.data.total > shown && shown < 100 ? <Button look="quiet" className="w-fit" busy={bank.isFetching} onClick={() => setShown((n) => n + SIZE)}>{t('common.more')}</Button> : null}
     </div>
   );

@@ -1,0 +1,126 @@
+import { ApiError } from '@/api/client';
+import type { Schemas } from '@/api/types';
+import type { KeptNote, NoteTree, Shelf } from '@/store/shelf';
+
+type Theirs = Schemas['NoteDetail'];
+export interface Remote {
+  changes: (since: string | undefined) => Promise<Schemas['NoteChanges']>;
+  read: (id: string) => Promise<Theirs>;
+  write: (id: string, note: Schemas['NoteWrite']) => Promise<Theirs>;
+  remove: (id: string) => Promise<void>;
+}
+
+const AT = 'notes.at';
+const status = (error: unknown) => (error instanceof ApiError ? error.status : 0);
+
+/** Words without a structure, as the editor's own tree. A lesson's quick note was only ever typed. */
+export const treeOf = (body: string): NoteTree => ({ type: 'doc', content: body.split('\n').map((line) => ({ type: 'paragraph', ...(line ? { content: [{ type: 'text', text: line }] } : {}) })) });
+const kept = (n: Theirs): KeptNote => ({
+  id: n.id, kind: n.kind, title: n.title, doc: (n.doc as NoteTree | null) ?? treeOf(n.body), body: n.body,
+  subject_id: n.subject_id, lesson_id: n.lesson_id, about: n.about, rev: n.rev, origin: n.rev, edit: 0, updated_at: n.updated_at, state: 'sent',
+});
+
+/**
+ * Carries notes between this device and the server.
+ *
+ * What was written here goes first, then what is new there comes. When both changed one note, both stay: the server's
+ * under the note's own id, and this device's beside it as a copy with a name that says so. Nothing is merged by
+ * guessing and nothing is dropped.
+ */
+export function createSync(shelf: Shelf, remote: Remote, copyName: (title: string) => string, newId: () => string) {
+  const now = () => new Date().toISOString();
+
+  /** This device's words under a new id, waiting to be sent. */
+  const asNew = (mine: KeptNote): KeptNote => ({ ...mine, id: newId(), rev: 0, origin: 0, edit: mine.edit + 1, state: 'waiting', copy: true, title: copyName(mine.title), updated_at: now() });
+
+  async function keepBoth(id: string, theirs: Theirs | null) {
+    await shelf.transaction('rw', shelf.notes, async () => {
+      const mine = await shelf.notes.get(id);
+      if (mine && mine.state !== 'removed') await shelf.notes.add(asNew(mine));
+      if (theirs) await shelf.notes.put(kept(theirs));
+      else await shelf.notes.delete(id);
+    });
+  }
+
+  async function send(note: KeptNote): Promise<void> {
+    const { kind, title, doc, subject_id, lesson_id, about, rev } = note;
+    try {
+      const saved = await remote.write(note.id, { kind, title, doc, subject_id, lesson_id, about, base_rev: rev });
+      await shelf.transaction('rw', shelf.notes, async () => {
+        const latest = await shelf.notes.get(note.id);
+        if (!latest) return;
+        // Someone kept typing while this was on its way: the newer words still wait, on top of the version just saved.
+        await shelf.notes.update(note.id, latest.edit === note.edit ? { rev: saved.rev, state: 'sent', updated_at: saved.updated_at } : { rev: saved.rev });
+      });
+    } catch (error) {
+      const code = error instanceof ApiError ? error.code : '';
+      if (code === 'note_changed') return keepBoth(note.id, await remote.read(note.id));
+      if (code === 'note_gone') return keepBoth(note.id, null);
+      if (status(error) === 404) {
+        // The lesson is gone, not the note. Without the lesson it can still be kept.
+        if (subject_id || lesson_id) { await shelf.notes.update(note.id, { subject_id: null, lesson_id: null }); return send({ ...note, subject_id: null, lesson_id: null }); }
+        return keepBoth(note.id, null);
+      }
+      if (status(error) === 422 || status(error) === 413) { await shelf.notes.update(note.id, { state: 'refused' }); return; }
+      throw error;
+    }
+  }
+
+  async function push() {
+    for (const note of await shelf.notes.where('state').equals('removed').toArray()) {
+      if (note.rev > 0) await remote.remove(note.id).catch((error: unknown) => { if (status(error) !== 404 && status(error) !== 410) throw error; });
+      await shelf.notes.delete(note.id);
+    }
+    // Copies made on the way are sent in the same go, so a disagreement ends with everything saved.
+    for (let round = 0; round < 3; round += 1) {
+      const waiting = await shelf.notes.where('state').equals('waiting').toArray();
+      if (waiting.length === 0) return;
+      for (const note of waiting) await send(note);
+    }
+  }
+
+  async function pull() {
+    const since = (await shelf.facts.get(AT))?.value as string | undefined;
+    const news = await remote.changes(since);
+    await shelf.transaction('rw', shelf.notes, shelf.facts, async () => {
+      for (const theirs of news.notes) {
+        const mine = await shelf.notes.get(theirs.id);
+        // What this device just sent comes back with the news. It is here already.
+        if (mine?.state === 'sent' && mine.rev === theirs.rev) continue;
+        if (!mine || mine.state === 'sent') await shelf.notes.put(kept(theirs));
+        else if (mine.state === 'removed') { if (theirs.rev > mine.rev) await shelf.notes.put(kept(theirs)); }
+        else if (theirs.rev > mine.rev) { await shelf.notes.add(asNew(mine)); await shelf.notes.put(kept(theirs)); }
+      }
+      for (const id of news.gone) {
+        const mine = await shelf.notes.get(id);
+        if (!mine) continue;
+        if (mine.state === 'waiting' || mine.state === 'refused') await shelf.notes.add(asNew(mine));
+        await shelf.notes.delete(id);
+      }
+      await shelf.facts.put({ key: AT, value: news.at });
+    });
+  }
+
+  let line: Promise<unknown> = Promise.resolve();
+  return {
+    /** One at a time, whoever asks. */
+    run: (): Promise<void> => {
+      const next = line.then(async () => { await push(); await pull(); });
+      line = next.catch(() => undefined);
+      return next;
+    },
+    /** How many notes the server has not confirmed. */
+    unsent: () => shelf.notes.where('state').anyOf('waiting', 'removed', 'refused').count(),
+  };
+}
+
+/** Everything a change here does to the note it changes. */
+export async function change(shelf: Shelf, id: string, patch: Partial<Pick<KeptNote, 'title' | 'doc' | 'body' | 'subject_id' | 'kind'>>) {
+  await shelf.notes.where('id').equals(id).modify((note) => { Object.assign(note, patch, { edit: note.edit + 1, state: 'waiting', updated_at: new Date().toISOString() }); });
+}
+export async function removeNote(shelf: Shelf, id: string) {
+  const note = await shelf.notes.get(id);
+  // One that the server never saw simply goes.
+  if (note && note.rev === 0) await shelf.notes.delete(id);
+  else await shelf.notes.where('id').equals(id).modify((n) => { n.state = 'removed'; n.title = ''; n.body = ''; n.doc = treeOf(''); n.edit += 1; });
+}
