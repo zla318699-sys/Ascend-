@@ -106,7 +106,7 @@ export function StyleLab() {
     const s = STYLES[index]!;
     return (
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="min-w-0"><h2 className="flex items-baseline gap-2 font-title text-heading">{s.name[locale]}<span className="font-body text-micro font-normal text-muted" dir="ltr">{s.reference === 'base' ? say('base') : s.reference}</span></h2><p className="measure text-small text-muted">{s.idea[locale]}</p></div>
+        <div className="min-w-0"><h2 className="flex items-baseline gap-2 font-title text-heading">{s.name[locale]}{s.reference === 'base' ? <span className="font-body text-micro font-normal text-muted">{say('base')}</span> : null}</h2><p className="measure text-small text-muted">{s.idea[locale]}</p></div>
         {look.style === s.id ? <Chip tone="success">{say('mine')}</Chip> : <Button look="quiet" onClick={() => use(s.id, s.name[locale])}>{say('use')}</Button>}
       </div>
     );

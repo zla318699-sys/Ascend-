@@ -121,6 +121,8 @@
 }
 
 @layer base {
+  /* A name in the other script keeps its own order, and stands on the side of the page it is in. */
+  bdi { text-align: -webkit-match-parent; text-align: match-parent; }
   html {
     background: var(--bg);
     color: var(--text);

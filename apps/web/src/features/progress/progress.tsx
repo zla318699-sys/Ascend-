@@ -9,7 +9,7 @@ export function LeafRow({ leaf }: { leaf: Leaf }) {
   const { t, percent } = useI18n();
   return (
     <li className="grid gap-2 py-3">
-      <div className="flex items-center justify-between gap-3"><bdi className="font-semibold">{leaf.title}</bdi><Chip tone={levelTone[leaf.level]}>{t(`insights.level.${leaf.level}`)}</Chip></div>
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1"><bdi className="min-w-0 font-semibold">{leaf.title}</bdi><Chip tone={levelTone[leaf.level]}>{t(`insights.level.${leaf.level}`)}</Chip></div>
       <Meter value={leaf.mastery} label={`${leaf.title}: ${percent(leaf.mastery)}`} tone={leaf.level === 'weak' ? 'error' : leaf.level === 'growing' ? 'accent' : 'primary'} />
     </li>
   );

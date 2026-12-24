@@ -56,8 +56,8 @@ export function Starters() {
     <ul className="bento @2xl/page:grid-cols-2 @5xl/page:grid-cols-3">
       {starters.data.map((s) => (
         <li key={s.slug} className="flex">
-          <Tile className="grid w-full grid-cols-[auto_1fr] items-center gap-x-3 py-3 ps-2 pe-4">
-            <Thing name={thingFor(s.title)} sizes="7rem" className="w-24" />
+          <Tile className="grid w-full grid-cols-[minmax(0,6rem)_minmax(min-content,1fr)] items-center gap-x-3 py-3 ps-2 pe-4">
+            <Thing name={thingFor(s.title)} sizes="7rem" className="w-full" />
             <div className="grid min-w-0 justify-items-start gap-0.5">
               <p className="font-semibold"><bdi>{s.title}</bdi></p>
               <p className="text-small text-muted">{s.description}{comma}{t('study.concepts', { count: s.concepts })}</p>
@@ -80,7 +80,7 @@ export function SubjectCard({ subject: s, growth, lead }: { subject: Subject; gr
   const moving = useViewTransitionState(to);
   const started = growth !== undefined && growth.seen > 0;
   return (
-    <LinkTile to={to} viewTransition={!still} {...(lead ? { tone: 'velvet' as const, petal: true } : {})} className={cx('relative grid h-full overflow-hidden', lead ? '@2xl/page:grid-cols-[1fr_auto]' : 'grid-cols-[7rem_minmax(0,1fr)] items-center @2xl/page:grid-cols-1 @2xl/page:content-between')}>
+    <LinkTile to={to} viewTransition={!still} {...(lead ? { tone: 'velvet' as const, petal: true } : {})} className={cx('relative grid h-full overflow-hidden', lead ? '@2xl/page:grid-cols-[1fr_auto]' : 'grid-cols-[minmax(0,7rem)_minmax(min-content,1fr)] items-center @2xl/page:grid-cols-1 @2xl/page:content-between')}>
       {/* The name comes first for whoever listens; the object stands above it on the card. */}
       <div className={cx('grid content-between gap-3', lead ? 'p-5 @2xl/page:p-7' : 'order-2 py-4 pe-5 @2xl/page:px-5 @2xl/page:pt-0 @2xl/page:pb-5')}>
         <div className="grid gap-1">
@@ -92,7 +92,7 @@ export function SubjectCard({ subject: s, growth, lead }: { subject: Subject; gr
           <span aria-hidden className="text-small text-muted">{started ? t('library.mastery', { value: percent(growth.mastery) }) : t('home.notStarted')}{started && growth.fading > 0 ? <><br />{t('library.fading', { count: growth.fading })}</> : null}</span>
         </div>
       </div>
-      <Thing name={thingFor(s.title)} first={lead} sizes={lead ? '18rem' : '12rem'} className={cx(lead ? 'mx-auto w-52 self-end @2xl/page:w-72' : 'order-1 ms-2 w-26 @2xl/page:mx-auto @2xl/page:w-44', moving && 'names-thing')} />
+      <Thing name={thingFor(s.title)} first={lead} sizes={lead ? '18rem' : '12rem'} className={cx(lead ? 'mx-auto w-52 self-end @2xl/page:w-72' : 'order-1 ms-2 w-26 max-w-full @2xl/page:mx-auto @2xl/page:w-44', moving && 'names-thing')} />
     </LinkTile>
   );
 }

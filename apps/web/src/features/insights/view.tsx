@@ -94,6 +94,9 @@ export function InsightsView({ data, own }: { data: Insights; own: boolean }) {
   const answered = weeks.filter((w) => w.ratio !== null);
   const total = data.days.reduce((sum, d) => sum + d.minutes, 0);
   const pad = 'grid content-start gap-4 p-5 @3xl/page:p-6';
+  // Whoever has just begun has little to show in the first column, so the hours stand there and not under the longer one.
+  const brief = [work, data.confusions, fading, strong, mistakes, answered.slice(1)].filter((x) => x.length > 0).length < 4;
+  const hours = <Tile className={pad}><TileHead title={say('parts')} /><DayParts hours={data.hours} /></Tile>;
   const chart = (node: ReactNode) => <WhenSeen placeholder={<Skeleton className="h-52" />}><Suspense fallback={<Skeleton className="h-52" />}>{node}</Suspense></WhenSeen>;
   return (
     <div className="grid grid-cols-1 gap-(--gap)">
@@ -110,7 +113,7 @@ export function InsightsView({ data, own }: { data: Insights; own: boolean }) {
           {mistakes.length > 0 ? (
             <Tile className={pad}><Section title={t(own ? 'insights.errors' : 'insights.errorsOther')} action={own ? <LinkButton look="quiet" to={`/mistakes?subject=${data.subject.id}`}>{t('mistakes.title')}</LinkButton> : null}>
               <ul className="grid gap-3">
-                {mistakes.map((e) => <li key={e.kind} className="grid grid-cols-[8.5rem_1fr_2.5rem] items-center gap-3 text-small"><span>{tx('mistake', e.kind)}</span><span aria-hidden className="h-3"><span className="grow-in block h-full rounded-e-[4px] bg-chart-1" style={{ width: `${(e.count / most) * 100}%` }} /></span><strong className="text-end">{number(e.count)}</strong></li>)}
+                {mistakes.map((e) => <li key={e.kind} className="grid grid-cols-[minmax(0,8.5rem)_minmax(1rem,1fr)_minmax(auto,2.5rem)] items-center gap-3 text-small"><span>{tx('mistake', e.kind)}</span><span aria-hidden className="h-3"><span className="grow-in block h-full rounded-e-[4px] bg-chart-1" style={{ width: `${(e.count / most) * 100}%` }} /></span><strong className="text-end">{number(e.count)}</strong></li>)}
               </ul>
             </Section></Tile>
           ) : null}
@@ -124,6 +127,7 @@ export function InsightsView({ data, own }: { data: Insights; own: boolean }) {
               <AsTable head={[t('insights.week'), t('insights.accuracy'), t('insights.answers')]} rows={[...weeks].reverse().map((w) => [date(noon(w.from), { day: 'numeric', month: 'long' }), w.ratio === null ? '' : percent(w.ratio), number(w.answers)])} />
             </Section></Tile>
           ) : null}
+          {brief ? hours : null}
         </div>
         <div className="grid grid-cols-1 gap-(--gap)">
           <Tile className={pad}><TileHead title={say('calendar')} /><StudyCalendar days={data.calendar} /></Tile>
@@ -131,7 +135,7 @@ export function InsightsView({ data, own }: { data: Insights; own: boolean }) {
             {chart(<ForgettingChart points={data.forgetting} title={say('forgettingHint')} />)}
             <AsTable head={[say('inDays'), say('recall')]} rows={data.forgetting.map((p) => [number(p.in_days), percent(p.recall)])} />
           </Section></Tile>
-          <Tile className={pad}><TileHead title={say('parts')} /><DayParts hours={data.hours} /></Tile>
+          {brief ? null : hours}
           {data.retention ? <Tile className={pad}><Section title={t('insights.retention')} hint={t('insights.retentionBasis', { count: data.retention.reviews })}><p>{t('insights.retentionValue', { value: percent(data.retention.rate) })}</p><Meter value={data.retention.rate} label={t('insights.retention')} /></Section></Tile> : null}
           {data.exams.length > 0 ? (
             <Tile className={pad}><Section title={t('insights.exams')}>

@@ -71,9 +71,9 @@ export function ErrorState({ error, onRetry, back }: { error: unknown; onRetry?:
  */
 export function EmptyState({ title, hint, action, thing, drawing, level = 2, className }: { title: string; hint?: ReactNode; action?: ReactNode; thing?: ThingName; drawing?: ReactNode; level?: 1 | 2 | 3; className?: string }) {
   const Heading = `h${level}` as 'h1';
-  const picture = drawing ? <div className="mx-auto w-40 @xl:row-span-3 @xl:w-44">{drawing}</div> : thing ? <Thing name={thing} sizes="11rem" className="mx-auto w-36 @xl:row-span-3 @xl:w-44" /> : null;
+  const picture = drawing ? <div className="mx-auto w-40 max-w-full @xl:row-span-3 @xl:w-44">{drawing}</div> : thing ? <Thing name={thing} sizes="11rem" className="mx-auto w-36 max-w-full @xl:row-span-3 @xl:w-44" /> : null;
   return (
-    <div className={cx('grid items-center gap-x-6 gap-y-1 px-5 py-6', picture ? 'text-center @xl:grid-cols-[auto_minmax(0,1fr)] @xl:text-start' : 'justify-items-start', className)}>
+    <div className={cx('grid grid-cols-1 items-center gap-x-6 gap-y-1 px-5 py-6', picture ? 'text-center @xl:grid-cols-[auto_minmax(0,1fr)] @xl:text-start' : 'justify-items-start', className)}>
       {picture}
       <Heading className="self-end text-heading">{title}</Heading>
       {hint ? <p className={cx('measure text-muted', picture && '@max-xl:mx-auto')}>{hint}</p> : null}

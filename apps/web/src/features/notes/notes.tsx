@@ -93,7 +93,7 @@ function Open({ note, carrying, write, onChanged, onRemoved, onMoved }: { note: 
   return (
     <div className={cx('grid items-start gap-(--gap)', report && '@5xl/page:grid-cols-[minmax(0,1fr)_18rem]')}>
       <Tile className="grid min-w-0 content-start gap-4 p-4 @2xl/page:p-7">
-        <div data-chrome className="flex min-h-12 items-center justify-between gap-3">
+        <div data-chrome className="flex min-h-12 flex-wrap items-center justify-between gap-3">
           <Kept note={note} carrying={carrying} writing={writing} />
           <span className="flex shrink-0 items-center gap-1"><Button look="plain" className="text-small" onClick={() => { put({ kind: report ? 'note' : 'report' }); flush.current(); }}>{say(report ? 'asNote' : 'asReport')}</Button><IconButton label={say('remove')} onClick={() => setAsking(true)}><Trash2 size={19} aria-hidden /></IconButton></span>
         </div>

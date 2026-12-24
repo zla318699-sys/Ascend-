@@ -79,8 +79,8 @@ export function SelectField({ label, hint, error, optional, className, children,
 /** A select inside a row. The row names it, so the label is only for assistive technology. */
 export function InlineSelect({ label, className, children, ...rest }: { label: string } & SelectHTMLAttributes<HTMLSelectElement>) {
   return (
-    <span className="relative inline-block">
-      <select {...rest} aria-label={label} className={cx('field min-h-11 appearance-none rounded-control ps-3 pe-9 text-small disabled:opacity-60', className)}>{children}</select>
+    <span className="relative inline-block min-w-0 max-w-full">
+      <select {...rest} aria-label={label} className={cx('field min-h-11 max-w-full appearance-none rounded-control ps-3 pe-9 text-small disabled:opacity-60', className)}>{children}</select>
       <ChevronDown size={16} aria-hidden className="pointer-events-none absolute end-2.5 top-1/2 -translate-y-1/2 text-icon-muted" />
     </span>
   );

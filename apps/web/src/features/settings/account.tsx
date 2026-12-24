@@ -112,7 +112,7 @@ function Devices() {
         <>
         <ul className="rule">{(all ? list : list.slice(0, FIRST)).map((d) => (
           <li key={d.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
-            <div><p><bdi>{name(d.device)}</bdi></p><p className="text-small text-muted">{t('settings.lastSeen', { when: relativeDay(d.last_seen_at) })}</p></div>
+            <div><p>{name(d.device)}</p><p className="text-small text-muted">{t('settings.lastSeen', { when: relativeDay(d.last_seen_at) })}</p></div>
             {d.current ? <Chip tone="info">{t('settings.thisDevice')}</Chip> : <Button look="quiet" busy={revoke.isPending && revoke.variables === d.id} onClick={() => revoke.mutate(d.id)}>{t('settings.signOutDevice')}</Button>}
           </li>
         ))}</ul>

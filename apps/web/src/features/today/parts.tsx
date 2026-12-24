@@ -56,7 +56,7 @@ export function Journey({ blocks, action, most = 5 }: { blocks: Block[]; action:
           <li key={b.id} className="relative grid grid-cols-[auto_1fr] gap-x-4 pb-5 last:pb-0">
             {n < all.length - 1 ? <span aria-hidden className={cx('absolute start-[0.8rem] top-7 bottom-0 w-0.5 rounded-full', b.status === 'done' ? 'bg-primary' : 'bg-line-strong')} /> : null}
             <span aria-hidden className={cx('leaf-bud relative mt-1 grid size-7 place-items-center border-2', now ? 'border-accent bg-accent text-on-accent' : mark[b.status], b.status === 'done' && 'text-on-primary')}>{b.status === 'done' ? <Check size={14} strokeWidth={3} className="-rotate-45" /> : null}</span>
-            <div className={cx('flex min-w-0 flex-wrap items-center justify-between gap-x-4 gap-y-2', now && 'well -mt-2 -mb-1 px-4 py-3')}>
+            <div className={cx('flex min-w-0 items-center justify-between gap-x-4 gap-y-2', now && 'well -mt-2 -mb-1 flex-wrap px-4 py-3')}>
               <div className="min-w-0">
                 <p className={cx(now && 'text-lead font-semibold', b.status !== 'planned' && 'text-muted')}><bdi>{blockTitle(b, i18n)}</bdi></p>
                 <p className="text-small text-muted"><time className="tabular-nums">{i18n.time(b.start_minute)}</time>{i18n.comma}{blockReason(b, i18n)}{b.status === 'planned' ? `${i18n.comma}${i18n.minutes(b.minutes)}` : ''}</p>

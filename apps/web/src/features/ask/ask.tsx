@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ArrowUp, BookOpenText, ChevronDown, FileSearch, MessagesSquare, Plus, Quote, Sparkles, Trash2 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { NavLink, useNavigate, useParams, useSearchParams } from 'react-router';
+import { useLook } from '@/ade/theme';
 import { api } from '@/api/client';
 import { usePlant, useSubjects } from '@/api/queries';
 import type { Schemas } from '@/api/types';
@@ -39,13 +40,16 @@ const own = words({
  */
 function How({ message, where }: { message: Message; where: string }) {
   const say = useWords(own);
+  const { still } = useLook();
+  // It may open behind the box that floats above the page, so it is brought into view, once it is as tall as it will be.
+  const shown = async (it: HTMLElement) => { await Promise.allSettled(it.getAnimations({ subtree: true }).map((a) => a.finished)); it.scrollIntoView({ block: 'nearest', behavior: still ? 'auto' : 'smooth' }); };
   const steps = [
     { icon: FileSearch, text: say('looked', { where }) },
     { icon: BookOpenText, text: say('kept', { count: message.sources.length }) },
     message.method === 'model' ? { icon: Sparkles, text: say('phrased') } : { icon: Quote, text: say('quoted') },
   ];
   return (
-    <details className="group/how text-small text-muted">
+    <details className="group/how scroll-mb-48 text-small text-muted lg:scroll-mb-28" onToggle={(e) => { if (e.currentTarget.open) void shown(e.currentTarget); }}>
       <summary className="tap inline-flex list-none items-center gap-1.5 [&::-webkit-details-marker]:hidden">{say('how')}<ChevronDown size={16} aria-hidden className="transition-transform duration-(--motion-calm) group-open/how:rotate-180" /></summary>
       <ol className="grid gap-0 pb-1">{steps.map(({ icon: Icon, text }, i) => (
         <li key={i} className="relative flex items-start gap-3 pb-3 not-last:before:absolute not-last:before:start-[0.84375rem] not-last:before:top-8 not-last:before:bottom-1 not-last:before:w-px not-last:before:bg-line-strong">
@@ -172,7 +176,7 @@ export function Ask() {
         <form className="sticky bottom-24 z-10 mt-auto pt-4 lg:bottom-3" onSubmit={(e) => { e.preventDefault(); ask(text); }}>
           <div className="pane ink-room relative grid gap-1 rounded-tile p-2 focus-within:outline-3 focus-within:outline-offset-1 focus-within:outline-focus">
             <Riding on={send.isPending} />
-            {fresh && subjects.data && subjects.data.length > 1 ? <label className="flex items-center gap-2 px-3 pt-1 text-small text-muted"><span aria-hidden>{t('ask.about')}</span><InlineSelect label={t('ask.about')} value={subject} onChange={(e) => setSubject(e.target.value)}><option value="">{t('ask.all')}</option>{subjects.data.map((x) => <option key={x.id} value={x.id}>{x.title}</option>)}</InlineSelect></label> : null}
+            {fresh && subjects.data && subjects.data.length > 1 ? <label className="flex min-w-0 flex-wrap items-center gap-2 px-3 pt-1 text-small text-muted"><span aria-hidden>{t('ask.about')}</span><InlineSelect label={t('ask.about')} value={subject} onChange={(e) => setSubject(e.target.value)}><option value="">{t('ask.all')}</option>{subjects.data.map((x) => <option key={x.id} value={x.id}>{x.title}</option>)}</InlineSelect></label> : null}
             <div className="flex items-end gap-2">
             <textarea ref={box} rows={1} dir={text ? 'auto' : undefined} value={text} maxLength={2000} aria-label={t('ask.placeholder')} placeholder={t('ask.placeholder')} onChange={(e) => setText(e.target.value)}
               onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); ask(text); } }}

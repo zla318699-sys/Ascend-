@@ -11,7 +11,7 @@ What can be measured. Each line is scored from 0 to 4.
 | 1 | Accessibility | 2 | 3 | The names on the floating bar fell to 3.3:1 over a dark tile, on every page. Now 4.5:1 or more over every colour of every room, held by a test. No screen reader user has tried it yet, so it is not a 4 |
 | 2 | Performance | 3 | 3 | First files of 161, 174 and 178 KB of 180, largest paint in the lab under 2.5 s. Nothing is known from real phones in the field |
 | 3 | Theming | 4 | 4 | Every colour, radius, shadow and time comes from ADE; six rooms, nine styles, two modes, all measured |
-| 4 | Responsive | 3 | 4 | At 390 px, at 320 px, and with letters twice as large, no page is wider than its window and nothing is cut. Before, file names broke, a title was cut in its button, and dates were cut |
+| 4 | Responsive | 3 | 4 | At 390 px, at 320 px, and with letters twice as large, no page is wider than its window and no name is cut: a test of every page. Before, 15 pages could be pushed sideways with large letters, file names broke, a title was cut in its button, and dates were cut |
 | 5 | Implementation integrity | 3 | 4 | A system of its own, used everywhere. What is left of the detector's list is meant, or is a false alarm; both are explained below |
 | | **Total** | **15 / 20, good** | **18 / 20, excellent** | |
 
@@ -49,6 +49,16 @@ What can be measured. Each line is scored from 0 to 4.
 | **P2** | Empty pages | A sentence in a box | A drawing of what will be there | `e2e/drawings.spec.ts` |
 | **P2** | The ladder of reviews, `settings/study.tsx` | "٢٨ ديس…" | Day and month under each other | The same test |
 | **P2** | Library, notebook of mistakes on a phone | One subject filled a third of the screen; a card for every mistake | Rows; one sheet | By eye |
+| **P2** | Every page, on a phone with letters twice as large | 15 of 36 pages could be pushed sideways. Measured by hand first, in a window that was not a phone's, and missed; the test found it | Nine places give way: a control with four choices takes a second row, a file's buttons go under its name | `e2e/access.spec.ts`, every page at 320 px and with letters twice as large |
+| **P2** | Exams, question bank, Style Lab | An English name in an Arabic page stood at the far side, away from its own line | One rule for all names: the order is the name's, the side is the page's | `e2e/order.spec.ts` |
+| **P2** | Studio, "From a drawing to tables" | 1:N was read as N:1, which is another relation | Every ratio keeps its order | The same test |
+| **P2** | Week plan on a phone | The menu of a session fell on a line of its own, in the middle of nowhere | At the end of its row, in one column | The same test |
+| **P2** | "A network you wire yourself" | Four of seven devices touched the frame, since version 2: a bare number means pixels in this version of React Flow, not a share | Room on every side | The same test |
+| **P3** | VB lab | The number of the running line had 3.8 to 4.3:1 in six of twelve looks. axe passes over a word of one letter | The ink of its line. The test no longer passes over anything | `e2e/access.spec.ts` |
+| **P3** | Practice, Today | An Arabic zero alone is a dot, and looked like dust | Words, or nothing | By eye |
+| **P3** | A learner's page, for a teacher | One column half a page longer than the other when there is little to show | The hours stand where there is room | Detector, by eye |
+| **P3** | Exams | "and 4 more" ended a paragraph about something else | A line of its own, that says of what | By eye |
+| **P3** | Style Lab | Names of our own for the reference pictures: I1 to I8 | Gone from the page | By eye |
 | **P3** | Study, a lesson | A label over the title | The title alone; the step of the lesson is a stamp in the corner | By eye |
 | **P3** | The great word on a phone | Half a word behind a bell | Whole, behind the object; not at all on low heads | By eye |
 | **P3** | Institute | Four boxes for four small numbers | A sentence | By eye |

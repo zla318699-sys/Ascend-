@@ -48,7 +48,7 @@ const own = words({
 
 export function Practice() {
   const say = useWords(own);
-  const { t, percent, number } = useI18n();
+  const { t, percent } = useI18n();
   const navigate = useNavigate();
   const client = useQueryClient();
   const [params] = useSearchParams();
@@ -84,7 +84,7 @@ export function Practice() {
   return (
     <FocusFrame onLeave={() => { refreshProgress(client); void navigate(-1); }} leaveLabel={t('practice.finish')}
       progress={<Pieces pieces={[...results.map((r) => (r.feedback.verdict === 'correct' ? 'done' as const : 'parked' as const)), ...(ended ? [] : ['now' as const]), ...Array.from({ length: Math.max(0, 7 - results.length) }, () => 'left' as const)].slice(-10)} label={t('practice.score', { right, total: results.length })} />}
-      end={<span className="text-small text-muted">{mending ? say('recovery') : number(results.length)}</span>}>
+      end={mending ? <span className="text-small text-muted">{say('recovery')}</span> : results.length > 0 ? <span aria-hidden className="text-small text-muted">{t('practice.score', { right, total: results.length })}</span> : null}>
       <div key={stage} ref={top} tabIndex={-1} className="appear flex flex-1 flex-col outline-none">
         {ended ? (
           <div className="grid gap-7 pb-12">

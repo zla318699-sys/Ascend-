@@ -115,7 +115,7 @@ function Week() {
   return (
     <Tile className="p-5 @3xl/page:p-6"><Section title={t('review.week')} hint={retention ? `${t('review.retention', { value: percent(retention.rate) })}.${factor !== 1 ? ` ${t('review.factor', { value: number(factor, { maximumFractionDigits: 2 }) })}.` : ''}` : undefined}>
       <ul className="grid grid-cols-7 gap-1.5 text-center">
-        {week.map((d) => <li key={d.day} className={cx('grid gap-0.5 rounded-control px-1 py-2.5', d.count > 0 ? 'bg-primary-soft text-on-primary-soft' : 'well text-muted')}><span className="text-micro">{date(`${d.day}T12:00`, { weekday: 'short' })}</span><strong>{number(d.count)}</strong></li>)}
+        {week.map((d) => <li key={d.day} className={cx('grid gap-0.5 rounded-control px-1 py-2.5', d.count > 0 ? 'bg-primary-soft text-on-primary-soft' : 'well text-muted')}><span className="text-micro"><span aria-hidden className="@2xl/page:hidden">{date(`${d.day}T12:00`, { weekday: 'narrow' })}</span><span className="@max-2xl/page:sr-only">{date(`${d.day}T12:00`, { weekday: 'short' })}</span></span><strong>{number(d.count)}</strong></li>)}
       </ul>
     </Section></Tile>
   );

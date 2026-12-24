@@ -43,8 +43,8 @@ export function QuestionBank() {
         {bank.data.items.map((q) => (
           <li key={q.id} className="grid gap-2 py-4 sm:grid-cols-[1fr_auto]">
             <div className="grid min-w-0 gap-1">
-              <p dir={dirOf(q.stem)} className="whitespace-pre-line font-semibold">{q.stem}</p>
-              {q.kind === 'boolean' ? <p className="text-small">{t(keyOf(q, comma) === 'true' ? 'study.yes' : 'study.no')}</p> : <p dir={dirOf(keyOf(q, comma))} className="text-small">{keyOf(q, comma)}</p>}
+              <p className="whitespace-pre-line font-semibold"><bdi dir={dirOf(q.stem)}>{q.stem}</bdi></p>
+              {q.kind === 'boolean' ? <p className="text-small">{t(keyOf(q, comma) === 'true' ? 'study.yes' : 'study.no')}</p> : <p className="text-small"><bdi dir={dirOf(keyOf(q, comma))}>{keyOf(q, comma)}</bdi></p>}
               <SourceLine source={q.sources[0]} />
               {q.review_note ? <p className="text-small text-warning-text"><bdi>{q.review_note}</bdi></p> : null}
             </div>

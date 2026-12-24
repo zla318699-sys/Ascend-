@@ -92,7 +92,7 @@ export function VbLab() {
             <ol dir="ltr" aria-label={say('الكود', 'The code')} className="well overflow-x-auto py-2 font-mono text-small">
               {lines.map((text, n) => { const line = n + 1; const on = line === here; const stop = stops.has(line); return (
                 <li key={line} aria-current={on ? 'step' : undefined} className={cx('grid grid-cols-[2.75rem_1fr] items-center transition-colors duration-(--motion-base)', on && (isLast(i) ? 'bg-error-soft text-error-text' : 'bg-accent-soft text-on-accent-soft'))}>
-                  <button type="button" aria-pressed={stop} aria-label={say(`نقطة توقف عند السطر ${line}`, `Breakpoint at line ${line}`)} onClick={() => toggle(line)} className="flex h-7 items-center justify-end gap-1.5 pe-2 text-micro text-muted"><span aria-hidden className={cx('size-2.5 rounded-full', stop ? 'bg-error' : 'border border-transparent hover:border-line-strong')} />{line}</button>
+                  <button type="button" aria-pressed={stop} aria-label={say(`نقطة توقف عند السطر ${line}`, `Breakpoint at line ${line}`)} onClick={() => toggle(line)} className={cx('flex h-7 items-center justify-end gap-1.5 pe-2 text-micro', !on && 'text-muted')}><span aria-hidden className={cx('size-2.5 rounded-full', stop ? 'bg-error' : 'border border-transparent hover:border-line-strong')} />{line}</button>
                   <code className="pe-3 whitespace-pre">{text || ' '}</code>
                 </li>
               ); })}

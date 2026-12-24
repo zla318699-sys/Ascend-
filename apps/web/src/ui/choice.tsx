@@ -11,9 +11,9 @@ export function Segmented<T extends string>({ label, value, options, onChange, h
   return (
     <fieldset className="grid gap-2">
       <legend className={cx('mb-1 text-small font-semibold', hideLabel && 'sr-only')}>{label}</legend>
-      <div className="well flex gap-1 p-1">
+      <div className="well flex flex-wrap gap-1 p-1">
         {options.map((o) => (
-          <label key={o.value} className="relative isolate min-w-0 flex-1">
+          <label key={o.value} className="relative isolate min-w-fit flex-1">
             <input type="radio" name={name} value={o.value} checked={o.value === value} onChange={() => onChange(o.value)} className="peer absolute inset-0 opacity-0" />
             {o.value === value ? <Glide group={name} className="clay rounded-[calc(var(--r-control)-3px)]" /> : null}
             <span className="tap grid place-items-center rounded-[calc(var(--r-control)-3px)] px-2 py-1.5 text-center text-small text-muted transition-colors duration-(--motion-quick) peer-checked:font-semibold peer-checked:text-ink peer-focus-visible:outline-3 peer-focus-visible:outline-focus peer-focus-visible:outline-offset-2">{o.label}</span>

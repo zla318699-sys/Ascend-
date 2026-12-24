@@ -24,14 +24,14 @@ const own = words({
   need: { one: 'جاوب سؤال كمان ونقول لك المدى المتوقع.', two: 'جاوب سؤالين كمان ونقول لك المدى المتوقع.', few: 'جاوب {count} أسئلة كمان ونقول لك المدى المتوقع.', many: 'جاوب {count} سؤال كمان ونقول لك المدى المتوقع.', other: 'جاوب {count} سؤال كمان ونقول لك المدى المتوقع.' },
   estimate: { one: 'تقدير من إجابة واحدة، ومش درجة مضمونة.', two: 'تقدير من إجابتين، ومش درجة مضمونة.', few: 'تقدير من {count} إجابات، ومش درجة مضمونة.', many: 'تقدير من {count} إجابة، ومش درجة مضمونة.', other: 'تقدير من {count} إجابة، ومش درجة مضمونة.' },
   covered: 'مرّيت على {value} من المقرر', weights: 'المقرر بالأوزان', weightsHint: 'كل صف ارتفاعه وزن الموضوع، واللي اتلوّن منه هو إتقانك.', fromExams: 'الوزن من الامتحانات اللي عندك.', fromImportance: 'الوزن من مكان الموضوع في الدروس، لحد ما تضيف امتحانات سابقة.',
-  topic: '{title}: وزنه {weight}، وإتقانك {mastery}', unseen: '{title}: وزنه {weight}، ولسه ما ذاكرتوش', first: 'ابدأ بالأتقل', noDate: 'من غير ميعاد', addDate: 'ضيف ميعاد الامتحان', other: 'باقي موادك', more: 'وكمان {count}',
+  topic: '{title}: وزنه {weight}، وإتقانك {mastery}', unseen: '{title}: وزنه {weight}، ولسه ما ذاكرتوش', first: 'ابدأ بالأتقل', noDate: 'من غير ميعاد', addDate: 'ضيف ميعاد الامتحان', other: 'باقي موادك', more: { one: 'وكمان مفهوم واحد وزنه أقل', two: 'وكمان مفهومين وزنهم أقل', few: 'وكمان {count} مفاهيم وزنها أقل', many: 'وكمان {count} مفهوم وزنهم أقل', other: 'وكمان {count} مفهوم وزنهم أقل' },
   papers: { zero: 'ما جرّبتش امتحان لسه', one: 'جرّبت امتحان واحد', two: 'جرّبت امتحانين', few: 'جرّبت {count} امتحانات', many: 'جرّبت {count} امتحان', other: 'جرّبت {count} امتحان' }, last: 'آخر نتيجة {value}', try: 'جرّب امتحان', gaps: 'لسه ما ذاكرتوش', see: 'شوف استعدادك',
 }, {
   title: 'Ready for the exam?', now: 'If you sat it today', none: 'Too early for an estimate',
   need: { one: 'Answer one more question and we can tell you the likely range.', other: 'Answer {count} more questions and we can tell you the likely range.' },
   estimate: { one: 'An estimate from one answer, not a promised mark.', other: 'An estimate from {count} answers, not a promised mark.' },
   covered: 'You have covered {value} of the course', weights: 'The course by weight', weightsHint: 'The height of a row is the weight of its topic. The coloured part is your mastery.', fromExams: 'The weights come from the exams you added.', fromImportance: 'The weights come from the place of each topic in the lessons, until you add past exams.',
-  topic: '{title}: weight {weight}, your mastery {mastery}', unseen: '{title}: weight {weight}, not studied yet', first: 'Start with the heaviest', noDate: 'No date yet', addDate: 'Add the exam date', other: 'Your other subjects', more: 'And {count} more',
+  topic: '{title}: weight {weight}, your mastery {mastery}', unseen: '{title}: weight {weight}, not studied yet', first: 'Start with the heaviest', noDate: 'No date yet', addDate: 'Add the exam date', other: 'Your other subjects', more: { one: 'And one topic that weighs less', other: 'And {count} topics that weigh less' },
   papers: { zero: 'No practice exam yet', one: 'One practice exam taken', other: '{count} practice exams taken' }, last: 'Last result {value}', try: 'Try an exam', gaps: 'Not studied yet', see: 'See how ready you are',
 });
 
@@ -85,7 +85,8 @@ function Main({ r, onDate, onTry }: { r: Readiness; onDate: (subject: string) =>
       <Tile className="grid content-start gap-3 p-5 @3xl/page:p-6">
         <TileHead title={t('weights')} action={<span className="text-small text-muted">{t('covered', { value: percent(r.covered) })}</span>} />
         <Weights topics={r.topics} />
-        <p className="text-small text-muted">{t('weightsHint')} {t(r.basis === 'past_exams' ? 'fromExams' : 'fromImportance')} {r.concepts > r.topics.length ? t('more', { count: r.concepts - r.topics.length }) : ''}</p>
+        {r.concepts > r.topics.length ? <p className="text-small font-semibold">{t('more', { count: r.concepts - r.topics.length })}</p> : null}
+        <p className="text-small text-muted">{t('weightsHint')} {t(r.basis === 'past_exams' ? 'fromExams' : 'fromImportance')}</p>
         <p className="text-small text-muted">{t('papers', { count: r.papers })}{r.last_ratio === null ? '' : `${comma}${t('last', { value: percent(r.last_ratio!) })}`}</p>
       </Tile>
     </div>

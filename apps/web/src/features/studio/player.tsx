@@ -134,13 +134,13 @@ export function Player({ id, title, total, step, onStep, caption, view, mark, wh
               <span className="shrink-0 text-end text-small whitespace-nowrap text-muted tabular-nums">{t('visual.step', { current: number(step + 1), total: number(total) })}</span>
             </div>
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="flex items-center gap-1">
+              <span className="flex flex-wrap items-center gap-1">
                 <IconButton label={t('visual.replay')} disabled={step === 0} onClick={() => to(0)}><RotateCcw size={18} aria-hidden /></IconButton>
                 <IconButton label={t('visual.back')} disabled={step === 0} onClick={() => { setPlaying(false); to(step - 1); }}><Back size={22} aria-hidden /></IconButton>
                 <button type="button" aria-label={say(playing && !last ? 'pause' : 'play')} title={say(playing && !last ? 'pause' : 'play')} onClick={press} className="control grid size-12 place-items-center rounded-full bg-primary text-on-primary">{playing && !last ? <Pause size={20} aria-hidden fill="currentColor" /> : <Play size={20} aria-hidden fill="currentColor" className="rtl:-scale-x-100" />}</button>
                 <IconButton label={t('visual.next')} disabled={last} onClick={() => { setPlaying(false); to(step + 1); }}><Next size={22} aria-hidden /></IconButton>
               </span>
-              <span className="flex items-center gap-1">
+              <span className="flex flex-wrap items-center gap-1">
                 <label className="text-small"><span className="sr-only">{say('speed')}</span><select value={pace} onChange={(e) => setPace(e.target.value as Pace)} className="field min-h-11 rounded-control px-2.5 text-small">{(['slow', 'normal', 'fast'] as const).map((p) => <option key={p} value={p}>{say(p)}</option>)}</select></label>
                 {id ? <IconButton label={say('remark')} aria-expanded={remarks} onClick={() => setRemarks(!remarks)}><MessageSquarePlus size={20} aria-hidden /></IconButton> : null}
               </span>

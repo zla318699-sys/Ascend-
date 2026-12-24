@@ -27,7 +27,7 @@ export function LessonRow({ lesson, level = 3 }: { lesson: Lesson; level?: 2 | 3
         </p>
         {active || finished ? <Pieces pieces={pieces} label={t('study.progress', { done: number(lesson.done), total: number(total) })} className="max-w-56 pt-1" /> : null}
       </div>
-      <div className="flex items-center gap-3 sm:justify-self-end">
+      <div className="flex flex-wrap items-center gap-3 sm:justify-self-end">
         {finished && lesson.parked === 0 ? <Chip tone="success">{t('study.completed')}</Chip> : null}
         <Button look={active ? 'primary' : 'quiet'} className="max-sm:flex-1" busy={start.isPending} aria-label={`${label}: ${lesson.title}`}
           onClick={() => start.mutate({ lessonId: lesson.id, onlyParked: finished && lesson.parked > 0 })}>{label}</Button>

@@ -53,9 +53,9 @@ function FirstSteps({ steps, className }: { steps: Home['steps']; className?: st
       <TileHead title={t('home.first')} />
       <ol className="grid gap-2">
         {rows.map((r, i) => (
-          <li key={r.title} className={cx('grid grid-cols-[auto_1fr_auto] items-center gap-4 rounded-control px-3 py-3', i === now && 'well')}>
+          <li key={r.title} className={cx('flex flex-wrap items-center gap-4 rounded-control px-3 py-3', i === now && 'well')}>
             <span aria-hidden className={cx('leaf-bud grid size-8 place-items-center border-2', r.done ? 'border-primary bg-primary text-on-primary' : i === now ? 'border-accent bg-accent text-on-accent' : 'border-line-strong text-muted')}>{r.done ? <Check size={16} strokeWidth={3} className="-rotate-45" /> : null}</span>
-            <div><p className={cx('font-semibold', r.done && 'text-muted')}>{r.title}{r.done ? <span className="sr-only"> ({t('common.done')})</span> : null}</p><p className="text-small text-muted">{r.hint}</p></div>
+            <div className="min-w-0 flex-[1_1_6rem]"><p className={cx('font-semibold', r.done && 'text-muted')}>{r.title}{r.done ? <span className="sr-only"> ({t('common.done')})</span> : null}</p><p className="text-small text-muted">{r.hint}</p></div>
             {i === now ? <LinkButton to={r.to} look="quiet">{t('home.go')}</LinkButton> : null}
           </li>
         ))}
@@ -134,7 +134,7 @@ function Week({ home, className }: { home: Home; className?: string }) {
 }
 
 function Fading({ home, className }: { home: Home; className?: string }) {
-  const { t, percent } = useI18n();
+  const { comma, t, percent } = useI18n();
   const fading = (home.plant?.leaves ?? []).filter((l) => l.risk > 0.25).sort((a, b) => b.risk - a.risk).slice(0, 3);
   const { overview: o } = home;
   return (
@@ -146,7 +146,7 @@ function Fading({ home, className }: { home: Home; className?: string }) {
             <li key={l.concept_id} className="flex items-center gap-3"><Droop risk={l.risk} /><span className="min-w-0 flex-1"><bdi className="block truncate font-semibold">{l.title}</bdi><span className="text-small text-muted">{t('home.forgetRisk', { value: percent(l.risk) })}</span></span></li>
           ))}
         </ul>
-      ) : home.plant && home.steps.lesson ? <p className="text-muted">{t('home.overview', { mastered: o.mastered, growing: o.growing, new: o.new + o.weak })}</p> : <p className="flex items-center gap-3 text-small text-muted"><Droop risk={0} />{t('home.leavesHint')}</p>}
+      ) : home.plant && home.steps.lesson ? <p className="text-muted">{([['mastered', o.mastered], ['growing', o.growing], ['new', o.new + o.weak]] as const).filter(([, count]) => count > 0).map(([level, count]) => t(`home.overview.${level}`, { count })).join(comma)}</p> : <p className="flex items-center gap-3 text-small text-muted"><Droop risk={0} />{t('home.leavesHint')}</p>}
     </Tile>
   );
 }
@@ -159,8 +159,8 @@ function Shelf({ home, starters, onAdd, adding, className }: Pick<HomeProps, 'ho
   const card = 'relative grid w-40 shrink-0 snap-start content-end gap-1 px-4 pt-2 pb-4 @3xl:w-full @3xl:shrink';
   return (
     <section className={cx('grid gap-3', className)}>
-      <header className="flex items-end justify-between gap-4 px-1">
-        <div><h2 className="text-heading">{t(own.length > 0 ? 'home.shelf' : 'home.shelfStart')}</h2>{own.length > 0 ? null : <p className="measure text-small text-muted">{t('library.startersHint')}</p>}</div>
+      <header className="flex flex-wrap items-end justify-between gap-x-4 gap-y-1 px-1">
+        <div className="min-w-0 flex-[1_1_12rem]"><h2 className="text-heading">{t(own.length > 0 ? 'home.shelf' : 'home.shelfStart')}</h2>{own.length > 0 ? null : <p className="measure text-small text-muted">{t('library.startersHint')}</p>}</div>
         <LinkButton to="/library" look="plain">{t(own.length > 0 ? 'nav.library' : 'home.ownFile')}</LinkButton>
       </header>
       <ul className="-mx-(--pad) flex snap-x gap-(--gap) overflow-x-auto px-(--pad) pt-1 pb-5 [scroll-padding-inline:var(--pad)] @3xl:mx-0 @3xl:grid @3xl:overflow-visible @3xl:px-0 @3xl:pb-0" style={{ gridTemplateColumns: `repeat(${Math.min(7, Math.max(4, own.length || offered.length))}, minmax(0, 1fr))` }}>
@@ -194,7 +194,7 @@ function Advice({ home, className }: { home: Home; className?: string }) {
   return (
     <Tile tone="primary" className={cx('grid content-between gap-4 p-5 @3xl:p-6', className)}>
       <div><TileHead title={i18n.t('advice.title')} /><p className="mt-1 text-lead font-semibold"><bdi>{text.title}</bdi></p><p className="text-small"><bdi>{text.why}</bdi></p></div>
-      <div className="flex items-center gap-2"><AdviceAction advice={advice} label={text.action} look="quiet" /><LinkButton to="/insights" look="plain" icon={<ArrowUpRight size={18} aria-hidden className="rtl:-scale-x-100" />}>{i18n.t('home.why')}</LinkButton></div>
+      <div className="flex flex-wrap items-center gap-2"><AdviceAction advice={advice} label={text.action} look="quiet" /><LinkButton to="/insights" look="plain" icon={<ArrowUpRight size={18} aria-hidden className="rtl:-scale-x-100" />}>{i18n.t('home.why')}</LinkButton></div>
     </Tile>
   );
 }

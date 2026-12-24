@@ -120,9 +120,9 @@ function FileRow({ doc, manage }: { doc: Doc; manage: boolean }) {
   const problem = doc.problem ? tx('library.problem', doc.problem).replace('{pages}', pages(d.unreadable, i18n)) : '';
   return (
     <li className={cx('grid gap-2 py-4', leaves(doc.id))}>
-      <div className="flex items-start gap-3">
+      <div className="flex flex-wrap items-start gap-3">
         {doc.has_cover ? <Sheet doc={doc} /> : <Icon size={22} strokeWidth={1.75} aria-hidden className="mt-1 shrink-0 text-icon" />}
-        <div className="min-w-0 flex-1">
+        <div className="min-w-0 flex-[1_1_7rem]">
           {doc.page_count > 0 ? <Link to={`/read/${doc.id}`} className="font-semibold no-underline hover:underline"><bdi>{doc.title}</bdi></Link> : <bdi className="font-semibold">{doc.title}</bdi>}
           {busy(doc) ? <p className="flex items-center gap-2 text-small text-muted"><Working doing="weaving" />{doc.page_count > 0 ? <span className="sheen">{t('library.progress', { done: number(doc.pages_done), total: number(doc.page_count) })}</span> : null}</p> : <p className="text-small text-muted">{facts}</p>}
         </div>

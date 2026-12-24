@@ -29,7 +29,8 @@ async function problems(page: Page, path: string, rooms = ROOMS) {
   for (const room of rooms) for (const mode of ['light', 'dark']) {
     // Colours are attributes on <html>, so a new look needs no reload.
     await page.evaluate(([r, m]) => { document.documentElement.dataset.theme = r!; document.documentElement.dataset.mode = m!; }, [room, mode]);
-    const contrast = await axe(page).withRules(['color-contrast']).analyze();
+    // axe passes over words of one letter, which is what the numbers of lines, steps and days are.
+    const contrast = await axe(page).options({ checks: { 'color-contrast': { options: { ignoreLength: true } } } } as never).withRules(['color-contrast']).analyze();
     for (const v of contrast.violations) for (const n of v.nodes.slice(0, 4)) found.push(`${room} ${mode}: ${n.target.join(' ')} ${n.any[0]?.message.slice(0, 150) ?? ''}`);
   }
   const extra = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
