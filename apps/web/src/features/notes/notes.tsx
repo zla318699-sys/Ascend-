@@ -30,7 +30,7 @@ function Kept({ note, carrying, writing }: { note: KeptNote; carrying: Carrying;
   const say = useWords(noteWords);
   const online = useOnline();
   const [key, Icon] = writing ? ['writing', PenLine] as const : note.state === 'refused' ? ['refused', CircleAlert] as const : note.state === 'sent' ? ['sent', Check] as const : !online || carrying === 'offline' ? ['offline', CloudOff] as const : carrying === 'failed' ? ['failed', CloudOff] as const : ['waiting', Check] as const;
-  return <p role="status" className={cx('flex items-center gap-1.5 text-small', key === 'refused' ? 'text-error-text' : 'text-muted')}><Icon size={16} aria-hidden />{say(key)}</p>;
+  return <p role="status" className={cx('flex min-w-0 items-center gap-1.5 text-small leading-snug', key === 'refused' ? 'text-error-text' : 'text-muted')}><Icon size={16} aria-hidden className="shrink-0" /><span>{say(key)}</span></p>;
 }
 
 /** What the reviewer sees: the shape of the report, and what it still lacks. */
@@ -92,12 +92,12 @@ function Open({ note, carrying, write, onChanged, onRemoved, onMoved }: { note: 
   return (
     <div className={cx('grid items-start gap-(--gap)', report && '@5xl/page:grid-cols-[minmax(0,1fr)_18rem]')}>
       <Tile className="grid min-w-0 content-start gap-4 p-4 @2xl/page:p-7">
-        <div data-chrome className="flex flex-wrap items-center justify-between gap-3">
+        <div data-chrome className="flex min-h-12 items-center justify-between gap-3">
           <Kept note={note} carrying={carrying} writing={writing} />
-          <span className="flex items-center gap-1"><Button look="plain" className="text-small" onClick={() => { put({ kind: report ? 'note' : 'report' }); flush.current(); }}>{say(report ? 'asNote' : 'asReport')}</Button><IconButton label={say('remove')} onClick={() => setAsking(true)}><Trash2 size={19} aria-hidden /></IconButton></span>
+          <span className="flex shrink-0 items-center gap-1"><Button look="plain" className="text-small" onClick={() => { put({ kind: report ? 'note' : 'report' }); flush.current(); }}>{say(report ? 'asNote' : 'asReport')}</Button><IconButton label={say('remove')} onClick={() => setAsking(true)}><Trash2 size={19} aria-hidden /></IconButton></span>
         </div>
         {note.copy ? <Notice tone="due">{say('isCopy')}</Notice> : null}
-        <Suspense fallback={<Skeleton className="h-96" />}>
+        <Suspense fallback={<Skeleton className="h-[max(24rem,92dvh)]" />}>
           <NoteEditor doc={first} focused={moved} label={title || say('untitled')} onChange={put}
             onSelection={{ onCard: setCard, onAsk: (q) => void navigate(`/ask?q=${encodeURIComponent(q.slice(0, 400))}`), onSearch: openPalette }}>
             <input value={title} dir="auto" maxLength={200} aria-label={say('name')} placeholder={say('untitled')} onChange={(e) => { setTitle(e.target.value); put({ title: e.target.value }); }} className="w-full bg-transparent font-title text-title outline-none placeholder:text-subtle" />

@@ -10,7 +10,7 @@ import { useI18n } from '@/i18n';
 import { useWords, words } from '@/i18n/words';
 import { Button, LinkButton } from '@/ui/button';
 import { cx } from '@/ui/cx';
-import { EmptyState, Skeleton } from '@/ui/feedback';
+import { EmptyState, LoadingBlock, Skeleton } from '@/ui/feedback';
 import { PageHead } from '@/ui/stage';
 import { Thing } from '@/ui/thing';
 import { LinkTile, Tile, TileHead } from '@/ui/tile';
@@ -45,12 +45,16 @@ function Shelf() {
     const weak = (home.data?.plant?.leaves ?? []).filter((l) => l.level === 'weak' || l.level === 'growing').sort((a, b) => a.mastery - b.mastery);
     const found = new Map<string, { sim: Sim; title: string }>();
     for (const leaf of weak) for (const sim of simsFor(leaf.title)) if (!found.has(sim.id)) found.set(sim.id, { sim, title: leaf.title });
+    // Someone without weak ideas yet starts with one simulation of three subjects.
+    for (const f of FIELDS) { const first = SIMS.find((s) => s.field === f.id); if (found.size < 3 && first && !found.has(first.id)) found.set(first.id, { sim: first, title: '' }); }
     return [...found.values()].slice(0, 3);
   }, [home.data]);
   return (
     <div className="grid grid-cols-1 gap-(--gap)">
       <PageHead thing="processor" word="Studio" title={say('title')} hint={say('hint')}><p className="text-small text-muted">{say('ours')}</p></PageHead>
-      {wanted.length > 0 ? <section className="grid gap-3"><h2 className="px-1 text-heading">{say('forYou')}</h2><ul className="bento @2xl/page:grid-cols-3">{wanted.map((w) => <li key={w.sim.id}><Card sim={w.sim} note={say('because', { title: w.title })} /></li>)}</ul></section> : null}
+      <section className="grid gap-3"><h2 className="px-1 text-heading">{say('forYou')}</h2>
+        <ul className="bento @2xl/page:grid-cols-3">{home.isPending ? [0, 1, 2].map((i) => <li key={i}><Skeleton className="h-full min-h-44 rounded-tile" /></li>) : wanted.map((w) => <li key={w.sim.id}><Card sim={w.sim} {...(w.title ? { note: say('because', { title: w.title }) } : {})} /></li>)}</ul>
+      </section>
       {FIELDS.map((f) => {
         const sims = SIMS.filter((s) => s.field === f.id);
         return (
@@ -79,11 +83,11 @@ function Bench({ sim }: { sim: Sim }) {
     <div className="grid grid-cols-1 gap-(--gap)">
       <PageHead thing={field.thing} word="Studio" title={sim.title[at(locale)]} hint={sim.about[at(locale)]} action={<LinkButton look="quiet" to="/studio" icon={<Back size={18} aria-hidden />}>{say('back')}</LinkButton>} />
       <div className="grid items-start gap-(--gap) @5xl/page:grid-cols-[minmax(0,1fr)_19rem]">
-        <div className="min-w-0"><Suspense fallback={<Skeleton className="h-[28rem] rounded-tile" />}><Scene key={sim.id} /></Suspense></div>
+        <div className="min-w-0"><Suspense fallback={<Skeleton className="h-[max(28rem,92dvh)] rounded-tile" />}><Scene key={sim.id} /></Suspense></div>
         <div className="grid grid-cols-1 gap-(--gap)">
           <Tile className="grid content-start gap-3 p-5">
             <TileHead title={say('inYours')} />
-            {mine.length === 0 ? <p className="text-small text-muted">{say('inYoursNone')}</p> : <ul className="rule">{mine.map((c) => <li key={c.id} className="grid gap-2 py-3"><span><bdi className="font-semibold">{c.title}</bdi><span className="block text-small text-muted"><bdi>{subject(c.subject_id)}</bdi></span></span><span className="flex flex-wrap gap-2">{c.lesson_id ? <Button look="quiet" className="text-small" busy={start.isPending && start.variables.lessonId === c.lesson_id} onClick={() => start.mutate({ lessonId: c.lesson_id! })}>{say('study')}</Button> : null}<LinkButton look="plain" className="text-small" to={practiceLink(c.subject_id, [c.id])}>{say('practise')}</LinkButton></span></li>)}</ul>}
+            {!names ? <LoadingBlock lines={2} /> : mine.length === 0 ? <p className="text-small text-muted">{say('inYoursNone')}</p> : <ul className="rule">{mine.map((c) => <li key={c.id} className="grid gap-2 py-3"><span><bdi className="font-semibold">{c.title}</bdi><span className="block text-small text-muted"><bdi>{subject(c.subject_id)}</bdi></span></span><span className="flex flex-wrap gap-2">{c.lesson_id ? <Button look="quiet" className="text-small" busy={start.isPending && start.variables.lessonId === c.lesson_id} onClick={() => start.mutate({ lessonId: c.lesson_id! })}>{say('study')}</Button> : null}<LinkButton look="plain" className="text-small" to={practiceLink(c.subject_id, [c.id])}>{say('practise')}</LinkButton></span></li>)}</ul>}
           </Tile>
           <Tile className="grid content-start gap-2 p-5"><TileHead title={say('more')} /><ul className="grid">{SIMS.filter((s) => s.field === sim.field && s.id !== sim.id).map((s) => <li key={s.id}><LinkButton look="plain" className="w-full justify-start text-start" to={`/studio/${s.id}`}>{s.title[at(locale)]}</LinkButton></li>)}</ul></Tile>
           <p className="px-2 text-small text-muted">{say('ours')}</p>

@@ -10,7 +10,9 @@ What is not finished, not proven, or needs the owner. Updated 2026-12-24.
 | 2 | **A Google OAuth client** (`ASCEND_GOOGLE_CLIENT_ID`, `ASCEND_GOOGLE_CLIENT_SECRET`) for the app's own Drive connection. The connector is tested against a stand-in server, not against Google. | Uploading by hand. |
 | 3 | **A key for a free AI service**, or a computer with about 4 GB of memory to spare for Ollama. One live local model has been tried ([what it did](reports/live-model.md)). Groq and OpenRouter have not: there was no key. | Everything: explanations, questions, marking and planning come from rules, and the tutor quotes. |
 | 4 | **Telegram, WhatsApp or mail credentials** for the last step of the n8n workflows. | The workflows run to the end and stop at a named empty step. |
-| 5 | **A try on a real phone and a real Windows computer.** Installation was proven in an empty Ubuntu 24.04, which is what WSL runs. The two `.cmd` launchers and HTTPS through Tailscale were not run. | `scripts/ascend` inside Ubuntu. |
+| 5 | **A try on a real phone, a real graphics card and a real Windows computer.** Installation was proven in an empty Ubuntu 24.04, which is what WSL runs. The two `.cmd` launchers and HTTPS through Tailscale were not run. | `scripts/ascend` inside Ubuntu. Every live scene has its photograph. |
+| 6 | **The seventh reference video.** The owner's notes speak of V5, and six videos arrived. | The other fifteen references ([matrix](VISUAL_REFERENCE_MATRIX.md)). |
+| 7 | **The word to merge and to publish version 2.** It is a draft pull request. The published trial still runs the version before. | Everything on the branch, on any computer. |
 
 ## Limits of what exists
 
@@ -26,9 +28,15 @@ What is not finished, not proven, or needs the owner. Updated 2026-12-24.
 
 **The exam estimate** is a range from a model of the learner's own answers. It has not been compared with real exam results, because there are none yet.
 
-**Speed.** The very first visit, on a line held to slow 4G and a processor four times slower, paints its largest element at 2.38 to 2.55 s, 2.41 s in the middle of the last round. The limit in the brief is 2.5 s: met on most visits, without room to spare. Later visits, and any visit from a computer, are well under it. No physical phone was measured. Numbers in [performance](reports/performance.md).
+**Speed.** The very first visit, on a line held to slow 4G and a processor four times slower, paints its largest element at 1.97 to 2.00 s, under the limit of 2.5 s. The sign-in form can be used at 2.7 s. No physical phone was measured. Numbers in [performance](reports/performance.md).
 
-**3D.** Seen and photographed with software drawing only, because this computer has no graphics card. Its frame rate on a real one is unknown. The drawing underneath always works.
+**Room for more code.** Today needs 173 KB of the 180 KB that the directive allows, and a lesson 194 of its 200. The next thing on those pages has to be fetched later, or take something out.
+
+**3D.** Five live scenes, seen and recorded with software drawing only, because this computer has no graphics card. Their frame rate on a real one is unknown. The photograph underneath always works, and the app says in a sentence why it shows one.
+
+**Simulations** show generally known rules, written by ASCEND. No teacher has checked them yet. Visual Basic and SQL are small parts of the languages: what is not understood is said, with its line.
+
+**Pictures are AVIF.** Browsers from before 2023 (Safari before 16.4) and Edge before 121 show the pages without them. Nothing is said by a picture alone.
 
 **One process** serves an institute's class of thirty opening the app in the same second with a 95th percentile of 1.5 s. Two processes bring it to 1.0 s (`ASCEND_WORKERS=2`, about 160 MB more).
 
@@ -44,4 +52,4 @@ What is not finished, not proven, or needs the owner. Updated 2026-12-24.
 
 ## Design file
 
-The Figma file has the variables, the components, twelve phone screens, five desktop screens and the flows. Other pages exist in the app only ([list](design/figma.md)). Code Connect is not set up: it needs a published library, which is part of Figma's paid plans.
+The Figma file has the variables, the components, the flows, and for version 2 twenty screens on a phone and on a desktop and one in nine styles. Other pages exist in the app only ([list](design/figma.md)). Code Connect is not set up: it needs a published library, which is part of Figma's paid plans.

@@ -21,7 +21,7 @@ _NO_CACHE = {"index.html", "sw.js", "manifest.webmanifest"}
 _INLINE = re.compile(r"<script>(.*?)</script>", re.S)
 _TYPES = {
     ".webmanifest": "application/manifest+json", ".js": "text/javascript", ".mjs": "text/javascript", ".wasm": "application/wasm",
-    ".glb": "model/gltf-binary",
+    ".glb": "model/gltf-binary", ".avif": "image/avif",
 }  # fmt: skip
 # Best first.
 _COPIES = (("br", ".br"), ("gzip", ".gz"))

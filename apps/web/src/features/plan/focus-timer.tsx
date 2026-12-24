@@ -78,7 +78,7 @@ export function FocusTimer({ big = false }: { big?: boolean }) {
       <header className="flex items-center justify-between gap-3">{big ? <h1 className="text-title">{t('plan.focus')}</h1> : <><h2 className="text-lead font-semibold">{t('plan.focus')}</h2><LinkButton look="plain" to="/focus">{say('focusOpen')}</LinkButton></>}</header>
       {start.isError || move.isError ? <ErrorState error={start.error ?? move.error} /> : null}
       {/* Until the server says whether a timer is running, there is nothing to press: a tap would be lost. */}
-      {focus.isPending ? <Skeleton className="h-28" /> : now ? <Running key={`${now.id}-${now.status}`} focus={now} at={focus.data!.at} busy={move.isPending} big={big} onMove={(s) => move.mutate(s)} /> : (
+      {focus.isPending ? (big ? <><Dial share={0}><Skeleton className="h-14 w-28" /></Dial><Skeleton className="h-11 w-full max-w-xs" /><Skeleton className="h-14 w-40" /></> : <Skeleton className="h-28" />) : now ? <Running key={`${now.id}-${now.status}`} focus={now} at={focus.data!.at} busy={move.isPending} big={big} onMove={(s) => move.mutate(s)} /> : (
         <>
           {big ? <Dial share={0}><p className="font-title text-[clamp(3rem,15vw,4.6rem)] leading-none tabular-nums">{number(Number(length))}</p></Dial> : null}
           <div className="w-full max-w-xs"><Segmented label={t('plan.focusLength')} hideLabel value={length} onChange={setLength} options={(['25', '40', '50'] as const).map((v) => ({ value: v, label: `${number(Number(v))}` }))} /></div>

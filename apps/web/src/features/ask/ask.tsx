@@ -10,7 +10,7 @@ import { useI18n } from '@/i18n';
 import { Button, IconButton, LinkButton } from '@/ui/button';
 import { cx } from '@/ui/cx';
 import { Confirm, Dialog } from '@/ui/dialog';
-import { ErrorState, LoadingBlock } from '@/ui/feedback';
+import { ErrorState, Held, LoadingBlock } from '@/ui/feedback';
 import { SelectField } from '@/ui/field';
 import { PageHead } from '@/ui/stage';
 import { Prose } from '@/ui/text';
@@ -114,7 +114,7 @@ export function Ask() {
   return (
     <div className="grid items-start gap-(--gap) lg:grid-cols-[minmax(0,1fr)_17rem]">
       <div className="-mb-8 flex min-h-[calc(100dvh-9rem)] flex-col gap-6 lg:mb-0 lg:min-h-[calc(100dvh-4rem)]">
-        <PageHead thing="lens" word="Ask" title={t('ask.title')} hint={about ? <>{t('ask.about')} <bdi>{about}</bdi></> : t('ask.hint')} action={wide && !talkId ? null : <div className="flex gap-1">{wide ? null : <IconButton label={t('ask.talks')} onClick={() => setList(true)}><MessagesSquare size={22} aria-hidden /></IconButton>}{talkId ? <IconButton label={t('ask.newTalk')} onClick={() => { void navigate('/ask'); box.current?.focus(); }}><Plus size={22} aria-hidden /></IconButton> : null}</div>}><p className="well px-3.5 py-2 text-small text-muted">{ai.data ? (ai.data.available ? t('prefs.aiOn', { names: ai.data.providers.map((p) => p.name).join('، ') }) : t('ask.noModel')) : '…'}</p></PageHead>
+        <PageHead thing="lens" word="Ask" title={t('ask.title')} hint={<Held known={!talk.isLoading && !(talkId && subjects.isLoading)} lines={[1, 1]}>{about ? <>{t('ask.about')} <bdi>{about}</bdi></> : t('ask.hint')}</Held>} action={wide && !talkId ? null : <div className="flex gap-1">{wide ? null : <IconButton label={t('ask.talks')} onClick={() => setList(true)}><MessagesSquare size={22} aria-hidden /></IconButton>}{talkId ? <IconButton label={t('ask.newTalk')} onClick={() => { void navigate('/ask'); box.current?.focus(); }}><Plus size={22} aria-hidden /></IconButton> : null}</div>}><p className="well px-3.5 py-2 text-small text-muted">{ai.data ? (ai.data.available ? t('prefs.aiOn', { names: ai.data.providers.map((p) => p.name).join('، ') }) : t('ask.noModel')) : '…'}</p></PageHead>
         {fresh ? (
           <div className="grid grid-cols-1 gap-(--gap)">
             {subjects.data?.length === 0 ? <Tile className="grid justify-items-start gap-3 p-6"><h2 className="text-heading">{t('ask.noFiles')}</h2><p className="measure text-muted">{t('ask.noFilesHint')}</p><LinkButton to="/library">{t('today.emptyAction')}</LinkButton></Tile> : null}

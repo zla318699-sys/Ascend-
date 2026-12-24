@@ -1,11 +1,13 @@
-// What a first visit downloads, counted from the build. Fails when it grows past the budget or pulls in a heavy part.
+// What a page needs before it can draw anything, counted from the build. Fails when its script grows past the budget or
+// pulls in a heavy part. The budget is for JavaScript in gzip, as the owner's directive writes it. What is really sent is
+// smaller, because the server prefers Brotli: that is counted too, with the style and the page itself.
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 
 const DIST = new URL('../dist/', import.meta.url).pathname;
 const ASSETS = join(DIST, 'assets');
 const files = readdirSync(ASSETS).filter((f) => f.endsWith('.js'));
-const size = (path) => { try { return statSync(`${path}.br`).size; } catch { return statSync(path).size; } };
+const size = (path, copy) => { try { return statSync(`${path}.${copy}`).size; } catch { return statSync(path).size; } };
 const find = (stem) => files.find((f) => new RegExp(`^${stem}-[\\w-]{8}\\.js$`).test(f));
 const imports = (file) => [...readFileSync(join(ASSETS, file), 'utf8').matchAll(/(?:from|import)\s*"\.\/([^"]+\.js)"/g)].map((m) => m[1]);
 
@@ -23,18 +25,20 @@ const html = readFileSync(join(DIST, 'index.html'), 'utf8');
 const entry = [...html.matchAll(/(?:src|href)="\/assets\/([^"]+\.js)"/g)].map((m) => m[1]);
 const css = [...html.matchAll(/href="\/assets\/([^"]+\.css)"/g)].map((m) => m[1]);
 // Which file carries the page. Signing in is part of the core, so it adds nothing.
-const PAGES = { 'sign-in': { limit: 180, file: null }, today: { limit: 180, file: 'home' }, session: { limit: 200, file: 'session' } };
-const HEAVY = /^(scene|inside|charts|graph|pdf|simulations)-/;
+const LIMIT = 180;
+const PAGES = { 'sign-in': null, today: 'home', session: 'session' };
+const HEAVY = /^(scene|world|charts|graph|pdf|editor|topology|motion-features)-/;
 let failed = false;
-for (const [page, { limit, file }] of Object.entries(PAGES)) {
+for (const [page, file] of Object.entries(PAGES)) {
   const own = file ? find(file) : null;
   if (file && !own) { console.log(`LOST ${page}: no file is called ${file}-*.js. Name the right one in this script.`); failed = true; continue; }
   const all = closure([...entry, own]);
-  const total = ([...all, ...css].reduce((sum, f) => sum + size(join(ASSETS, f)), 0) + size(join(DIST, 'index.html'))) / 1024;
+  const script = [...all].reduce((sum, f) => sum + size(join(ASSETS, f), 'gz'), 0) / 1024;
+  const sent = ([...all, ...css].reduce((sum, f) => sum + size(join(ASSETS, f), 'br'), 0) + size(join(DIST, 'index.html'), 'br')) / 1024;
   const heavy = [...all].filter((f) => HEAVY.test(f));
-  const ok = total <= limit && heavy.length === 0;
+  const ok = script <= LIMIT && heavy.length === 0;
   failed ||= !ok;
-  console.log(`${ok ? 'ok  ' : 'OVER'} ${page.padEnd(8)} ${total.toFixed(0)} KB of ${limit} KB compressed, ${all.size} scripts${heavy.length ? `, and it must not load ${heavy.join(', ')}` : ''}`);
+  console.log(`${ok ? 'ok  ' : 'OVER'} ${page.padEnd(8)} ${script.toFixed(0)} KB of ${LIMIT} KB script in gzip, ${all.size} files. Sent, with style and page: ${sent.toFixed(0)} KB${heavy.length ? `, and it must not load ${heavy.join(', ')}` : ''}`);
 }
 
 // Two files that import each other can run before what they need exists. That page then fails, and only that page.

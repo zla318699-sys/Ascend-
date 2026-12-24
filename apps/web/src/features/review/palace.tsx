@@ -47,7 +47,7 @@ function Room({ pairs, at, onChoose, hideNames }: { pairs: Pair[]; at: number | 
   const places = useMemo(() => STATIONS.slice(0, pairs.length), [pairs.length]);
   const picture = (
     <div className="relative transition-transform duration-(--motion-trace) ease-shift" style={near}>
-      <img src={media(`/objects/${theme}/palace.webp`)} srcSet={`${media(`/objects/${theme}/palace-s.webp`)} 540w, ${media(`/objects/${theme}/palace.webp`)} 1080w`} sizes="(min-width: 64rem) 42rem, 94vw" width={1080} height={900} alt={t('review.palaceRoom')} className="block h-auto w-full" />
+      <img src={media(`/objects/${theme}/palace.avif`)} srcSet={`${media(`/objects/${theme}/palace-s.avif`)} 540w, ${media(`/objects/${theme}/palace.avif`)} 1080w`} sizes="(min-width: 64rem) 42rem, 94vw" width={1080} height={900} alt={t('review.palaceRoom')} className="block h-auto w-full" />
       {pins(false)}
     </div>
   );
@@ -120,8 +120,8 @@ export function Palace() {
   return (
     <div className="grid grid-cols-1 gap-(--gap)">
       <PageHead thing="key" word="Palace" title={t('review.palace')} hint={t('review.palaceHint')}
-        action={<>{ready ? <Button icon={walking ? <DoorOpen size={18} aria-hidden /> : <Footprints size={18} aria-hidden />} onClick={() => { setWalking(!walking); setAt(walking ? null : 0); }}>{t(walking ? 'review.palaceLeave' : 'review.palaceWalk')}</Button> : null}<LinkButton to="/review" look="quiet">{t('nav.review')}</LinkButton></>} />
-      {!subject ? <Tile className="grid justify-items-start gap-3 p-6"><p className="text-muted">{t('review.palaceNeed')}</p><LinkButton to="/library">{t('today.emptyAction')}</LinkButton></Tile> : null}
+        action={<>{ready ? <Button icon={walking ? <DoorOpen size={18} aria-hidden /> : <Footprints size={18} aria-hidden />} onClick={() => { setWalking(!walking); setAt(walking ? null : 0); }}>{t(walking ? 'review.palaceLeave' : 'review.palaceWalk')}</Button> : subjects.isLoading || cards.isLoading ? <Button className="invisible" icon={<Footprints size={18} aria-hidden />}>{t('review.palaceWalk')}</Button> : null}<LinkButton to="/review" look="quiet">{t('nav.review')}</LinkButton></>} />
+      {subjects.data?.length === 0 ? <Tile className="grid justify-items-start gap-3 p-6"><p className="text-muted">{t('review.palaceNeed')}</p><LinkButton to="/library">{t('today.emptyAction')}</LinkButton></Tile> : null}
       <div className="bento items-start @4xl/page:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
         <div className="@4xl/page:sticky @4xl/page:top-4"><Room pairs={ready ? pairs : []} at={at} onChoose={(i) => setAt(!walking && at === i ? null : i)} hideNames={walking} /></div>
         {walking && ready ? <Walk pairs={pairs} at={at ?? 0} onGo={setAt} onLeave={() => { setWalking(false); setAt(null); }} /> : (

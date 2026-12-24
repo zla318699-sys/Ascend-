@@ -10,7 +10,7 @@ For a teacher, or anyone who wants to know why a lesson behaves as it does. Ever
 | 2 | Find the concepts and what they need first | Sentences that define, compare or list; links between concepts | `library/knowledge.py` |
 | 3 | Cut the lesson into small parts | At most five concepts, in the order they depend on each other | `learning/builder.py` |
 | 4 | Explain one part | The author's own words, or a teacher's edit, in simple Arabic | the study page |
-| 5 | Draw or simulate | Steps, comparisons, layers, a map, one of five simulations, or the computer in 3D | `features/study/visual` |
+| 5 | Draw or simulate | Steps, comparisons, layers, a map, one of 22 simulations, or the computer in 3D. Seeing first or reading first is the learner's choice | `features/study/visual`, `features/studio` |
 | 6 | Stop | The explanation leaves the screen | `learning/engine.py` |
 | 7 | Ask, without showing the answer | The key stays on the server | `learning/service.py` |
 | 8 | Wait | There is no way around the question | `learning/engine.py` |
@@ -41,6 +41,16 @@ For a teacher, or anyone who wants to know why a lesson behaves as it does. Ever
 | Pareto, 80/20 | The few concepts that most past exam questions are about, with the count behind each |
 | Managing the load | One part at a time, nothing else on the screen, a break after a long stretch, a daily limit |
 | Mastery learning | The next part waits for this one. Mastery needs repeated success, not one lucky answer |
+
+## Between lessons
+
+| | |
+|---|---|
+| The notebook of mistakes | What was answered wrongly in the last 120 days, which kind of mistake it was, and practice made of exactly those ideas. An idea counts as put right after two right answers, each to another question. While an exam runs, the solutions stay closed |
+| Catching up | What the last seven days asked for and nobody did is listed, oldest first. One press rebuilds the plan with it, into the free time that is left |
+| Am I ready? | The course as a wall: the height of a row is the weight of its topic, the filled part is what is known. The range beside it says how many answers it stands on, and says "too early" when there are too few |
+| The Learning Studio | Things to try by hand. Each simulation says that it shows a generally known rule and not the learner's file. Nothing in it is marked |
+| Notes and reports | The learner's own words. A sentence can become a review card, or a question to the tutor |
 
 ## What the numbers mean
 

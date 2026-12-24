@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { FlaskConical } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { memo, useDeferredValue, useMemo, useState } from 'react';
 import { useLook } from '@/ade/theme';
 import { LIGHT, STYLES, THEMES, type Hour } from '@/ade/tokens';
 import { homeQuery } from '@/api/queries';
@@ -14,6 +14,7 @@ import { useI18n } from '@/i18n';
 import { why3D } from '@/plant/can-render';
 import { Button, LinkButton } from '@/ui/button';
 import { Segmented, Switch } from '@/ui/choice';
+import { cx } from '@/ui/cx';
 import { Notice, Skeleton } from '@/ui/feedback';
 import { useWide } from '@/ui/use-wide';
 import { Group } from './group';
@@ -21,27 +22,37 @@ import { RoomPicker } from './rooms';
 
 const HOURS = Object.keys(LIGHT) as Hour[];
 
+/** The learner's own first page in a look that is only being tried. */
+const Preview = memo(function Preview({ name, ...look }: Shown & { name: string }) {
+  const { t } = useI18n();
+  const me = useAccount();
+  const wide = useWide();
+  const home = useQuery(homeQuery);
+  if (!home.data) return <Skeleton className={cx('rounded-tile', wide ? 'aspect-1180/740' : 'aspect-400/520')} />;
+  return <Frame look={look} label={t('settings.preview', { look: name })} {...(wide ? {} : { width: 400, height: 520 })}><HomeView home={home.data} name={me.user.display_name.split(' ')[0] ?? ''} ladder={me.user.preferences.ladder ?? []} morning /></Frame>;
+});
+
 /** What is chosen here is only looked at, until the one button that says otherwise is pressed. */
 function Studio() {
   const { t, locale } = useI18n();
   const look = useLook();
-  const me = useAccount();
-  const wide = useWide();
   const { change } = usePreferences();
-  const home = useQuery(homeQuery);
   const [draft, setDraft] = useState<Partial<Shown>>({});
+  // A whole page is drawn again for every choice, so it follows the choice instead of holding it up.
+  const later = useDeferredValue(draft);
   const mine: Shown = { theme: look.theme, style: look.style, mode: look.resolvedMode, hour: look.hour };
   const shown = { ...mine, ...draft };
   const differs = shown.theme !== mine.theme || shown.style !== mine.style || shown.mode !== mine.mode;
   const room = THEMES.find((x) => x.id === shown.theme)!.name[locale];
   const style = STYLES.find((x) => x.id === shown.style)!.name[locale];
   const name = t('settings.shown', { style, room });
+  const seen = { ...mine, ...later };
   const use = () => { change({ theme: shown.theme, style: shown.style, ...(shown.mode === mine.mode ? {} : { mode: shown.mode }) }); setDraft({}); };
   return (
     <Group title={t('settings.studio')} hint={t('settings.studioHint')}>
       <div className="grid items-start gap-x-(--gap) gap-y-6 @5xl/page:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
         <div className="z-10 grid gap-3 max-@5xl/page:-mx-2 @5xl/page:sticky @5xl/page:top-4 @5xl/page:order-2">
-          {home.data ? <Frame look={shown} label={t('settings.preview', { look: name })} {...(wide ? {} : { width: 400, height: 520 })}><HomeView home={home.data} name={me.user.display_name.split(' ')[0] ?? ''} ladder={me.user.preferences.ladder ?? []} morning /></Frame> : <Skeleton className="aspect-8/5 rounded-tile" />}
+          <Preview theme={seen.theme} style={seen.style} mode={seen.mode} hour={seen.hour} name={name} />
           <div className="pane ink-room flex flex-wrap items-center justify-between gap-3 rounded-tile px-4 py-3 max-@5xl/page:sticky max-@5xl/page:bottom-24" aria-live="polite">
             <p className="min-w-0 text-small"><strong className="block text-body">{name}</strong><span className="text-muted">{t(differs ? 'settings.onlyShown' : 'settings.isMine')}</span></p>
             {differs ? <span className="flex gap-2"><Button onClick={use}>{t('settings.useIt')}</Button><Button look="plain" onClick={() => setDraft({})}>{t('common.cancel')}</Button></span> : null}

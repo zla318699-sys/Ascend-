@@ -1117,22 +1117,22 @@
   --pane-line: rgb(255 255 255 / 0.18);
   --pane-shadow: inset 0 1px 0 rgb(255 255 255 / 0.22), 0 40px 80px -30px rgb(0 0 0 / 0.8);
 }
-[data-style='spatial'][data-theme='snow-white'] { --picture: url('/objects/snow-white/spatial.webp'); }
+[data-style='spatial'][data-theme='snow-white'] { --picture: url('/objects/snow-white/spatial.avif'); }
 [data-style='spatial'][data-theme='snow-white'][data-mode='light'] { --film: 255 255 255; --film-a: 0.46; --tint: #969FA6; --blend: screen; }
 [data-style='spatial'][data-theme='snow-white'][data-mode='dark'] { --film: 37 52 67; --film-a: 0.46; --tint: #646B73; --blend: multiply; }
-[data-style='spatial'][data-theme='sage-whiskers'] { --picture: url('/objects/sage-whiskers/spatial.webp'); }
+[data-style='spatial'][data-theme='sage-whiskers'] { --picture: url('/objects/sage-whiskers/spatial.avif'); }
 [data-style='spatial'][data-theme='sage-whiskers'][data-mode='light'] { --film: 40 66 53; --film-a: 0.46; --tint: #65726B; --blend: multiply; }
 [data-style='spatial'][data-theme='sage-whiskers'][data-mode='dark'] { --film: 32 54 44; --film-a: 0.46; --tint: #626C67; --blend: multiply; }
-[data-style='spatial'][data-theme='cream-fur'] { --picture: url('/objects/cream-fur/spatial.webp'); }
+[data-style='spatial'][data-theme='cream-fur'] { --picture: url('/objects/cream-fur/spatial.avif'); }
 [data-style='spatial'][data-theme='cream-fur'][data-mode='light'] { --film: 255 255 255; --film-a: 0.46; --tint: #AD9D86; --blend: screen; }
 [data-style='spatial'][data-theme='cream-fur'][data-mode='dark'] { --film: 62 46 39; --film-a: 0.46; --tint: #706764; --blend: multiply; }
-[data-style='spatial'][data-theme='kitten-caramel'] { --picture: url('/objects/kitten-caramel/spatial.webp'); }
+[data-style='spatial'][data-theme='kitten-caramel'] { --picture: url('/objects/kitten-caramel/spatial.avif'); }
 [data-style='spatial'][data-theme='kitten-caramel'][data-mode='light'] { --film: 255 255 255; --film-a: 0.46; --tint: #B79B75; --blend: screen; }
 [data-style='spatial'][data-theme='kitten-caramel'][data-mode='dark'] { --film: 77 55 29; --film-a: 0.46; --tint: #796C61; --blend: multiply; }
-[data-style='spatial'][data-theme='coffee-brown'] { --picture: url('/objects/coffee-brown/spatial.webp'); }
+[data-style='spatial'][data-theme='coffee-brown'] { --picture: url('/objects/coffee-brown/spatial.avif'); }
 [data-style='spatial'][data-theme='coffee-brown'][data-mode='light'] { --film: 114 69 46; --film-a: 0.46; --tint: #886150; --blend: multiply; }
 [data-style='spatial'][data-theme='coffee-brown'][data-mode='dark'] { --film: 77 41 27; --film-a: 0.46; --tint: #796660; --blend: multiply; }
-[data-style='spatial'][data-theme='ocean-granite'] { --picture: url('/objects/ocean-granite/spatial.webp'); }
+[data-style='spatial'][data-theme='ocean-granite'] { --picture: url('/objects/ocean-granite/spatial.avif'); }
 [data-style='spatial'][data-theme='ocean-granite'][data-mode='light'] { --film: 55 79 89; --film-a: 0.46; --tint: #5E6F77; --blend: multiply; }
 [data-style='spatial'][data-theme='ocean-granite'][data-mode='dark'] { --film: 39 59 67; --film-a: 0.46; --tint: #656E73; --blend: multiply; }
 [data-style='liquid'][data-theme] {
@@ -1157,22 +1157,22 @@
   --pane-shadow: inset 1.5px 1.5px 1px rgb(255 255 255 / 0.6), inset -1px -1px 1px rgb(255 255 255 / 0.3), 0 24px 50px -24px rgb(0 0 0 / 0.7);
   --pane-blur: blur(10px) saturate(1.7);
 }
-[data-style='liquid'][data-theme='snow-white'] { --picture: url('/objects/snow-white/liquid.webp'); }
+[data-style='liquid'][data-theme='snow-white'] { --picture: url('/objects/snow-white/liquid.avif'); }
 [data-style='liquid'][data-theme='snow-white'][data-mode='light'] { --film: 255 255 255; --film-a: 0.3; --tint: #969FA6; --blend: screen; }
 [data-style='liquid'][data-theme='snow-white'][data-mode='dark'] { --film: 37 52 67; --film-a: 0.3; --tint: #646B73; --blend: multiply; }
-[data-style='liquid'][data-theme='sage-whiskers'] { --picture: url('/objects/sage-whiskers/liquid.webp'); }
+[data-style='liquid'][data-theme='sage-whiskers'] { --picture: url('/objects/sage-whiskers/liquid.avif'); }
 [data-style='liquid'][data-theme='sage-whiskers'][data-mode='light'] { --film: 40 66 53; --film-a: 0.3; --tint: #65726B; --blend: multiply; }
 [data-style='liquid'][data-theme='sage-whiskers'][data-mode='dark'] { --film: 32 54 44; --film-a: 0.3; --tint: #626C67; --blend: multiply; }
-[data-style='liquid'][data-theme='cream-fur'] { --picture: url('/objects/cream-fur/liquid.webp'); }
+[data-style='liquid'][data-theme='cream-fur'] { --picture: url('/objects/cream-fur/liquid.avif'); }
 [data-style='liquid'][data-theme='cream-fur'][data-mode='light'] { --film: 255 255 255; --film-a: 0.3; --tint: #AD9D86; --blend: screen; }
 [data-style='liquid'][data-theme='cream-fur'][data-mode='dark'] { --film: 62 46 39; --film-a: 0.3; --tint: #706764; --blend: multiply; }
-[data-style='liquid'][data-theme='kitten-caramel'] { --picture: url('/objects/kitten-caramel/liquid.webp'); }
+[data-style='liquid'][data-theme='kitten-caramel'] { --picture: url('/objects/kitten-caramel/liquid.avif'); }
 [data-style='liquid'][data-theme='kitten-caramel'][data-mode='light'] { --film: 255 255 255; --film-a: 0.3; --tint: #B79B75; --blend: screen; }
 [data-style='liquid'][data-theme='kitten-caramel'][data-mode='dark'] { --film: 77 55 29; --film-a: 0.3; --tint: #796C61; --blend: multiply; }
-[data-style='liquid'][data-theme='coffee-brown'] { --picture: url('/objects/coffee-brown/liquid.webp'); }
+[data-style='liquid'][data-theme='coffee-brown'] { --picture: url('/objects/coffee-brown/liquid.avif'); }
 [data-style='liquid'][data-theme='coffee-brown'][data-mode='light'] { --film: 114 69 46; --film-a: 0.3; --tint: #886150; --blend: multiply; }
 [data-style='liquid'][data-theme='coffee-brown'][data-mode='dark'] { --film: 77 41 27; --film-a: 0.3; --tint: #796660; --blend: multiply; }
-[data-style='liquid'][data-theme='ocean-granite'] { --picture: url('/objects/ocean-granite/liquid.webp'); }
+[data-style='liquid'][data-theme='ocean-granite'] { --picture: url('/objects/ocean-granite/liquid.avif'); }
 [data-style='liquid'][data-theme='ocean-granite'][data-mode='light'] { --film: 55 79 89; --film-a: 0.3; --tint: #5E6F77; --blend: multiply; }
 [data-style='liquid'][data-theme='ocean-granite'][data-mode='dark'] { --film: 39 59 67; --film-a: 0.3; --tint: #656E73; --blend: multiply; }
 [data-style='bento'][data-theme] {

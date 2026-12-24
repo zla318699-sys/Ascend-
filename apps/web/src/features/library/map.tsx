@@ -16,7 +16,9 @@ import { useSubject } from './subject';
 import { dirOf } from '@/ui/direction';
 
 const Graph = lazy(() => import('./graph'));
-const SeeIt = lazy(() => import('@/features/studio/see-it'));
+// Asked for with this page, so its button is there with the others and pushes none of them away later.
+const seeIt = import('@/features/studio/see-it');
+const SeeIt = lazy(() => seeIt);
 type Relation = Schemas['LinkOut']['relation'];
 
 const roleOf = (l: Schemas['LinkOut'], chosen: string | null): Relation | 'needs' | 'opens' => (l.relation !== 'prerequisite' ? l.relation : l.to_id === chosen ? 'needs' : 'opens');

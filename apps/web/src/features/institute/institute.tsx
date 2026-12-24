@@ -7,7 +7,7 @@ import { CodeDialog, newCode } from '@/features/classes/code';
 import { useI18n } from '@/i18n';
 import { Button } from '@/ui/button';
 import { Confirm } from '@/ui/dialog';
-import { Chip, ErrorState, LoadingBlock, useToast } from '@/ui/feedback';
+import { Chip, ErrorState, LoadingBlock, Skeleton, useToast } from '@/ui/feedback';
 import { InlineSelect } from '@/ui/field';
 import { Count } from '@/ui/motion';
 import { PageHead } from '@/ui/stage';
@@ -19,11 +19,11 @@ type Member = Schemas['MemberOut'];
 function Numbers() {
   const { t, number } = useI18n();
   const facts = useQuery({ queryKey: ['institute'], queryFn: () => api.get<Schemas['InstituteOut']>('/institute') });
-  if (!facts.data) return facts.isError ? <ErrorState error={facts.error} /> : <LoadingBlock lines={1} />;
+  if (facts.isError) return <ErrorState error={facts.error} />;
   const f = facts.data;
   return (
     <dl className="bento grid-cols-2 @3xl/page:grid-cols-4">
-      {([['students', f.students], ['teachers', f.teachers], ['classes', f.classes], ['active', f.active_week]] as const).map(([k, v]) => <div key={k} className="tile ink-room flex flex-col-reverse justify-end px-5 py-4"><dt className="text-small text-muted">{t(`institute.${k}`)}</dt><dd className="font-title text-hero leading-none"><Count to={v} format={(n) => number(Math.round(n))} /></dd></div>)}
+      {([['students', f?.students], ['teachers', f?.teachers], ['classes', f?.classes], ['active', f?.active_week]] as const).map(([k, v]) => <div key={k} className="tile ink-room flex flex-col-reverse justify-end px-5 py-4"><dt className="text-small text-muted">{t(`institute.${k}`)}</dt><dd className="font-title text-hero leading-none">{v === undefined ? <Skeleton className="h-[1em] w-16" /> : <Count to={v} format={(n) => number(Math.round(n))} />}</dd></div>)}
     </dl>
   );
 }

@@ -43,11 +43,11 @@ Of the added libraries, nothing is part of the first visit. Each is fetched when
 
 | Page | On `main` | Now | Limit |
 |---|---|---|---|
-| Sign-in | 144 KB | 160 KB | 180 |
-| Today | 148 KB | 172 KB | 180 |
-| A lesson | 159 KB | 193 KB | 200 |
+| Sign-in | 144 KB | 162 KB | 180 |
+| Today | 148 KB | 173 KB | 180 |
+| A lesson | 159 KB | 194 KB | 200 |
 
-The limit of 180 KB is the directive's. A lesson has its own, set in version 1: it is opened after Today and brings the answer forms. 8 KB are left on Today, so the next thing on that page has to take something out first.
+The limit of 180 KB is the directive's. A lesson has its own, set in version 1: it is opened after Today and brings the answer forms. 7 KB are left on Today, so the next thing on that page has to take something out first.
 
 ## Looking after them
 

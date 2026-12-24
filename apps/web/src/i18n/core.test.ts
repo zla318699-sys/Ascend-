@@ -26,6 +26,15 @@ describe('translations', () => {
     expect(codes.filter((code) => !(code in ar.errors))).toEqual([]);
   });
 
+  it('makes each kind of formatter once, however many values a page has', () => {
+    const made = vi.spyOn(Intl, 'NumberFormat');
+    const f = makeFormatter('ar', 'arab');
+    const seen = Array.from({ length: 40 }, (_, i) => [f.number(i), f.percent(i / 40), f.minutes(i + 1)]);
+    expect(seen[3]).toEqual(['٣', '٨٪؜', '٤ دقايق']);
+    expect(made.mock.calls.length).toBeLessThanOrEqual(4);
+    made.mockRestore();
+  });
+
   it('follows Arabic plural rules', () => {
     const tree: Tree = { cards: { zero: 'مفيش بطاقات', one: 'بطاقة واحدة', two: 'بطاقتين', few: '{count} بطاقات', many: '{count} بطاقة', other: '{count} بطاقة' } };
     const say = (count: number) => translate(tree, 'cards', { count }, arabic);

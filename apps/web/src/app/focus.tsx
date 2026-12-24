@@ -34,7 +34,8 @@ export function FocusFrame({ onLeave, leaveLabel, progress, end, side, wide, chi
             {progress}
             <div className="flex items-center gap-1">{end}<FullScreen /></div>
           </header>
-          <main id="main" tabIndex={-1} className={cx('mx-auto flex w-full flex-1 flex-col px-3 pt-4 outline-none sm:px-6 sm:pt-7', wide ? 'max-w-6xl' : 'max-w-4xl')}><PageBox className="flex flex-1 flex-col">{children}</PageBox></main>
+          {/* The narrow page and the wide one are two pages: the wide one takes the place of the other, nothing slides. */}
+          <main key={wide ? 'wide' : 'narrow'} id="main" tabIndex={-1} className={cx('mx-auto flex w-full flex-1 flex-col px-3 pt-4 outline-none sm:px-6 sm:pt-7', wide ? 'max-w-6xl' : 'max-w-4xl')}><PageBox className="flex flex-1 flex-col">{children}</PageBox></main>
         </div>
         {side}
       </div>

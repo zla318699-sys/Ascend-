@@ -324,7 +324,7 @@ const css8 = (tokens) => {
   for (const style of tokens.styles.slice(1)) {
     lines.push(`[data-style='${style.id}'][data-theme] {`, ...Object.entries(style.css).map(([name, value]) => `  ${name}: ${value};`), '}');
     for (const theme of tokens.themes) {
-      if (style.picture) lines.push(`[data-style='${style.id}'][data-theme='${theme.id}'] { --picture: url('/objects/${theme.id}/${style.id}.webp'); }`);
+      if (style.picture) lines.push(`[data-style='${style.id}'][data-theme='${theme.id}'] { --picture: url('/objects/${theme.id}/${style.id}.avif'); }`);
       for (const [mode, set] of Object.entries(theme.modes)) {
         const vars = Object.entries(set.looks[style.id].vars ?? {}).map(([name, value]) => `--${name}: ${value};`);
         if (style.id === 'maximal') vars.push(`--doodle: ${doodle(set.color.text, set.color.primary)};`);

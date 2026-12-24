@@ -7,7 +7,7 @@ import type { Schemas } from '@/api/types';
 import { useI18n } from '@/i18n';
 import { Button } from '@/ui/button';
 import { Dialog } from '@/ui/dialog';
-import { Chip, ErrorState, LoadingBlock, Notice } from '@/ui/feedback';
+import { Chip, ErrorState, Held, LoadingBlock, Notice } from '@/ui/feedback';
 import { PasswordField } from '@/ui/field';
 import { Group } from './group';
 
@@ -20,11 +20,10 @@ function Export() {
   const s = state.data;
   return (
     <Group title={t('prefs.export')} hint={t('prefs.exportHint')}>
-      {state.isPending ? <LoadingBlock lines={1} /> : null}
       {s?.status === 'preparing' ? <Notice tone="info" live>{t('prefs.exportWait')}</Notice> : null}
       {s?.status === 'failed' ? <Notice tone="error" live>{t('prefs.exportFailed')}</Notice> : null}
       {s?.status === 'ready' ? <Notice tone="success" live action={<a href={url('/me/export/file')} download className="tap inline-flex items-center px-3 font-semibold underline underline-offset-4">{t('prefs.exportGet')}</a>}>{t('prefs.exportReady', { size: number(Math.max(0.1, (s.size ?? 0) / 1_048_576), { maximumFractionDigits: 1 }), when: date(s.expires_at!) })}</Notice> : null}
-      {s && s.status !== 'preparing' ? (
+      {s?.status !== 'preparing' ? (
         <form className="grid max-w-md gap-4" onSubmit={(e) => { e.preventDefault(); if (password) ask.mutate(); }}>
           {ask.isError ? <ErrorState error={ask.error} /> : null}
           <PasswordField label={t('settings.currentPassword')} autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />
@@ -61,7 +60,7 @@ function Automation() {
 function Models() {
   const { t } = useI18n();
   const ai = useQuery({ queryKey: ['ai'], queryFn: () => api.get<Schemas['AiStatus']>('/ai/status'), staleTime: Infinity });
-  return <Group title={t('prefs.aiTitle')}><p className="measure text-small text-muted">{ai.data ? (ai.data.available ? t('prefs.aiOn', { names: ai.data.providers.map((p) => p.name).join('، ') }) : t('prefs.aiOff')) : ''}</p></Group>;
+  return <Group title={t('prefs.aiTitle')}><p className="measure text-small text-muted"><Held known={!ai.isPending} lines={[3, 2]}>{ai.data ? (ai.data.available ? t('prefs.aiOn', { names: ai.data.providers.map((p) => p.name).join('، ') }) : t('prefs.aiOff')) : ''}</Held></p></Group>;
 }
 
 function Remove() {

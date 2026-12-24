@@ -13,8 +13,12 @@ It owns layout and flows. Colours, shapes, type and motion come from `packages/a
 | Six identities | A phone and a desktop screen in the six rooms, light and dark |
 | User flows | First visit, the learning cycle, an exam, a teacher's assignment, reviewing offline |
 | Motion and accessibility | Durations, what may move, contrast, keyboard and still versions |
+| **V2 Phone screens** | Twenty screens at 390 px: the fourteen of the directive (S01 to S12, a class, sign-in), the concept map, a subject, a lesson, the notebook of mistakes, the Learning Studio and a simulation |
+| **V2 Desktop screens** | The same twenty at 1280 px |
+| **V2 Nine styles** | Today in the nine styles, in one room |
 
-Switch a room with the variable modes: `identity` has six, `appearance` has light and dark.
+The first seven pages are version 1 and stay as a record. Where they differ from the V2 pages, the V2 pages hold.
+Switch a room with the variable modes: `ADE Identity` has six, `ADE Appearance` has light and dark, and `ADE Style` has nine, with radius, line, gap, blur and weight. On the V2 phone and desktop screens 94% of the solid colours are these variables, so choosing a mode on a screen changes its room. Pictures of objects and gradients are pictures there: they do not follow the mode.
 
 ## Components and code
 
@@ -32,6 +36,10 @@ Code Connect keeps its links in a published library, and Figma refused the reque
 | Concept row | `apps/web/src/features/progress/progress.tsx` |
 | Grade button | `apps/web/src/features/review/review.tsx` |
 
+## How the V2 screens were made
+
+From the running app, on 2026-12-24, as layers that can be edited: text is text, boxes are frames. So the file shows what is there, not a wish. The app was changed first where a layout was wrong, and the screen made again. A layout decided in the file goes the other way: the app follows it.
+
 ## Not drawn
 
-The institute's pages, the reader, the memory palace, "Ask" and most desktop pages exist in the app only. They use the same components.
+The institute's page, the report on one learner, the reader, an exam in progress, notes, the focus clock, the first steps and the Style Lab exist in the app only. The nine styles are drawn for Today alone. Pictures of all of them are in the [evidence](../evidence/v2/README.md).

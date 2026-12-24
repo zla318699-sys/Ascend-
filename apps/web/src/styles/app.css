@@ -207,8 +207,14 @@
   /* What is behind every page: the room's paper, light from the window, and the shadow of a branch. */
   .backdrop { background: var(--page-fill); background-blend-mode: var(--page-blend); }
   /* The window is on the left in both languages, where the light on every object comes from. */
-  .leaf-shadow { position: absolute; top: 0; left: 0; background: url('/objects/leaves.webp') no-repeat 0 0 / 100% auto; opacity: var(--leaf-shadow, 0.13); pointer-events: none; }
+  .leaf-shadow { position: absolute; top: 0; left: 0; background: url('/objects/leaves.avif') no-repeat 0 0 / 100% auto; opacity: var(--leaf-shadow, 0.13); pointer-events: none; }
   [data-mode='dark'] .leaf-shadow { opacity: 0.34; }
+  /* The great word waits for its letters. src/boot.js says that they are missing, and src/main.tsx that they are here. */
+  [data-bare] .stage-word { animation-play-state: paused; }
+  /* The welcome that is in the page itself, for a first visitor. */
+  .first { display: none; }
+  [data-first] .first { display: contents; }
+  .first-thing { background: var(--first) center / contain no-repeat; }
 
   /*
    * The stage: a wall, a table and the sun. The object on it is a photograph that carries its own shadow, so all it
@@ -219,7 +225,7 @@
     radial-gradient(56% 74% at var(--sun-x) var(--sun-y), color-mix(in oklab, var(--sun) calc(var(--sun-glow) * var(--sun-k, 100%)), transparent), transparent 72%),
     linear-gradient(180deg, var(--wall) 0%, var(--wall-low) 100%); }
   [data-mode='dark'] .stage-set { --sun-k: 24%; }
-  .stage-set::before { content: ''; position: absolute; inset: 0; background: url('/objects/leaves.webp') no-repeat 0 0 / min(46rem, 90%) auto; opacity: 0.17; }
+  .stage-set::before { content: ''; position: absolute; inset: 0; background: url('/objects/leaves.avif') no-repeat 0 0 / min(46rem, 90%) auto; opacity: 0.17; }
   [data-mode='dark'] .stage-set::before { opacity: 0.4; }
   .stage-set::after { content: ''; position: absolute; inset-inline: 0; bottom: 0; height: var(--table-h, 27%);
     background: linear-gradient(180deg, color-mix(in oklab, var(--text) 9%, transparent), transparent 1.1rem), linear-gradient(180deg, var(--table), var(--table-low)); }

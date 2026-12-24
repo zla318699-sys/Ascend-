@@ -7,6 +7,8 @@ import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import { defineConfig, minify, type Plugin } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
+import { firstScreen } from './src/features/auth/frame';
+import { ar } from './src/i18n/ar';
 
 /** Asks early for the title's font. The text font follows by itself, after the code. */
 const preloadFonts = (names: string[]): Plugin => ({
@@ -32,8 +34,11 @@ const inlineBoot = (): Plugin => ({
     async handler(html, { bundle }) {
       const file = fileURLToPath(new URL('./src/boot.js', import.meta.url));
       const home = Object.keys(bundle ?? {}).find((name) => /\/home-[\w-]{8}\.js$/.test(name));
-      const { code } = await minify(file, readFileSync(file, 'utf8').replace('__HOME__', home ? `/${home}` : ''), { mangle: true, compress: true });
-      return html.replace('<!-- boot -->', () => `<script>${code.trim()}</script>`);
+      const fonts = Object.keys(bundle ?? {}).filter((name) => /\/(vazirmatn-(arabic|latin)-(400|600)|el-messiri-latin-600)-normal-[\w-]{8}\.woff2$/.test(name)).map((name) => `/${name}`);
+      const source = readFileSync(file, 'utf8').replace('__HOME__', home ? `/${home}` : '').replace('__FONTS__', fonts.join(' ')).replaceAll('__MARK__', MARK);
+      const { code } = await minify(file, source, { mangle: true, compress: true });
+      return html.replace('<!-- boot -->', () => `<script>${code.trim()}</script>`)
+        .replace('<!-- first -->', () => firstScreen({ title: ar.auth.signInTitle, hint: ar.auth.signInHint, waiting: ar.common.loading }));
     },
   },
 });
@@ -43,6 +48,22 @@ const markOf = (...folders: string[]): string => {
   const hash = createHash('sha256');
   for (const folder of folders) for (const name of readdirSync(new URL(`./public/${folder}/`, import.meta.url), { recursive: true, encoding: 'utf8' }).sort()) if (/\.\w+$/.test(name)) hash.update(name).update(readFileSync(new URL(`./public/${folder}/${name}`, import.meta.url)));
   return hash.digest('hex').slice(0, 8);
+};
+
+const MARK = markOf('objects', 'models');
+
+/**
+ * The icons that Today draws. They go with the core: inside the file of Today they would make every page that shares one
+ * of them, a lesson for example, fetch all of Today.
+ */
+const todayIcons = (): RegExp => {
+  const names = new Set<string>();
+  for (const folder of ['plant', 'features/today', 'features/advice', 'features/progress']) for (const file of readdirSync(new URL(`./src/${folder}/`, import.meta.url), { recursive: true, encoding: 'utf8' })) {
+    if (!file.endsWith('.tsx')) continue;
+    const from = /import \{([^}]*)\} from 'lucide-react'/.exec(readFileSync(new URL(`./src/${folder}/${file}`, import.meta.url), 'utf8'));
+    for (const name of from?.[1]?.split(',') ?? []) { const own = name.replace('type ', '').split(' as ')[0]!.trim(); if (own) names.add(own.replace(/([a-z])([A-Z0-9])|([0-9])([A-Z])/g, '$1$3-$2$4').toLowerCase()); }
+  }
+  return new RegExp(`lucide-react[\\\\/].*icons[\\\\/](${[...names].join('|')})\\.m?js$`);
 };
 
 /** Writes a small copy beside each text file once, so the server never spends time compressing. */
@@ -89,7 +110,7 @@ const pdfAssets = (): Plugin => {
 };
 
 export default defineConfig({
-  define: { __MEDIA__: JSON.stringify(markOf('objects', 'models')) },
+  define: { __MEDIA__: JSON.stringify(MARK) },
   resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
   plugins: [
     react(),
@@ -156,6 +177,7 @@ export default defineConfig({
           groups: [
             { name: 'react', test: /node_modules[\\/](react|react-dom|scheduler|react-router|@tanstack|use-sync-external-store)[\\/]/, priority: 10 },
             { name: 'core', test: /src[\\/](ade|api|app|i18n|ui|features[\\/]auth)[\\/](?!en\.ts|motion-features|styles\.css)/, priority: 5 },
+            { name: 'core', test: todayIcons(), priority: 5 },
             { name: 'home', test: /src[\\/](plant[\\/](?!scene\.tsx)|features[\\/](today|advice|progress)[\\/])/, priority: 4 },
             // The icons that only other pages use: one small file instead of a file for each.
             { name: 'icons', test: /lucide-react/, priority: 1 },

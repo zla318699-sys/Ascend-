@@ -92,11 +92,13 @@ function Main({ r, onDate, onTry }: { r: Readiness; onDate: (subject: string) =>
   );
 }
 
+export const useReadiness = () => useQuery({ queryKey: keys.readiness, queryFn: () => api.get<Readiness[]>('/readiness') });
+
 /** How ready someone is, subject by subject. The one that comes first is open, the others are one press away. */
 export function ReadinessCentre({ first, onDate, onTry }: { first: string | null; onDate: (subject: string) => void; onTry: (subject: string) => void }) {
   const t = useWords(own);
   const { t: say, percent, number } = useI18n();
-  const all = useQuery({ queryKey: keys.readiness, queryFn: () => api.get<Readiness[]>('/readiness') });
+  const all = useReadiness();
   const [open, setOpen] = useState(first);
   if (all.isPending) return <Skeleton className="h-80 rounded-tile" />;
   if (all.isError) return <ErrorState error={all.error} onRetry={() => void all.refetch()} />;

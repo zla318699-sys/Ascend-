@@ -1,6 +1,6 @@
 # Toolchain usage log
 
-Which tools were really called while ASCEND was built, for what, and with what result. Written from the session's own record of calls on 2026-12-23 (times are UTC). The state of all 72 tools in the owner's toolkit is in that repository, in `docs/TOOLCHAIN_AUDIT.md`.
+Which tools were really called while ASCEND was built, for what, and with what result. Written from the session's own record of calls on 2026-12-23 and 24 (times are UTC). [Version 2](#version-2-2026-12-24) comes after the first. The state of all 72 tools in the owner's toolkit is in that repository, in `docs/TOOLCHAIN_AUDIT.md`.
 
 **Agent.** One Claude Code session did the work and took the roles in the toolkit's `agents/engineering` in turn. The column names the role. No separate worker was started, except one that read web pages in T07.
 
@@ -185,7 +185,116 @@ Which tools were really called while ASCEND was built, for what, and with what r
 | Result | VERIFIED in the lab and on the real services |
 | Failure | The first trial on the real services showed a late job, a free month that would have lasted eight days, and Arabic letters drawn apart. All three are corrected |
 
+# Version 2, 2026-12-24
+
+The second directive arrived at 10:33. One session did the work again and took the roles in turn; no separate agent was started. The owner's four skills `ascend-motion-review`, `ascend-learning-engine`, `ascend-design-system` and `ascend-toolkit-governance` are in the toolkit's pull request 3, which is a draft. They were read there as files and followed as text. They are **not installed**, and that pull request was only read.
+
+Every library that the directive names has its own line, with its state and the reason, in [the dependency audit](docs/reports/dependencies-v2.md).
+
+## V2-01 Audit
+
+| | |
+|---|---|
+| Agent | Product Architect, UI/UX Designer |
+| Tools | Playwright 1.63 for the published app's public pages and for every page of the same commit here; ffmpeg 6.1 and Pillow for still frames of the owner's six videos, kept outside every repository; `gh api` for the toolkit's pull request 3 |
+| In and out | Nine pictures, six videos and two texts of the owner in; [the gaps](docs/VISUAL_GAP_ANALYSIS.md), [the references](docs/VISUAL_REFERENCE_MATRIX.md) and 30 pictures of the state before out |
+| Result | VERIFIED: the causes named in the audit were found in the code by line |
+| Limit | A seventh video that the owner's notes mention, V5, was not received. Nothing here claims to have seen it |
+
+## V2-02 Plan and libraries
+
+| | |
+|---|---|
+| Agent | Software Architect |
+| Skill | `superpowers:writing-plans`, `frontend-design:frontend-design` INVOKED 10:37 |
+| MCP server | Context7: Motion 11:10; TipTap, Dexie, MiniSearch 11:55; Storybook 12:55 and 13:02 |
+| Command | `npm view`, `npm audit`, and a test build of each candidate to weigh it before it was taken |
+| In and out | The fifteen libraries that the directive names in; [the plan](docs/superpowers/plans/2026-12-24-ascend-v2.md) and [a state for each name](docs/reports/dependencies-v2.md) out |
+| Result | VERIFIED: four libraries added at run time, two for development, each at an exact version. No `--force`, no `--legacy-peer-deps`, no known vulnerability |
+
+## V2-03 The object studio
+
+| | |
+|---|---|
+| Agent | 3D and Animation Engineer |
+| Tools | Blender 5.3.1 as the Python module `bpy` (GPL), Pillow 13.0.0, NumPy, on this computer. Not part of the app |
+| Invocation | `python art/render.py <room> <folder>`, `art/develop.py`, `art/export.py`, `art/leaves.py`, `art/anchors.py` |
+| In and out | ADE's colours in; 21 objects in six rooms at two sizes, and five models for live 3D, out |
+| Evidence | [How it works](art/README.md); `ui/things.test.ts` finds every file and fails on a heavy one |
+| Result | VERIFIED: every picture looked at, in every room |
+
+## V2-04 to V2-06 ADE 2, shell, home, styles, the component laboratory
+
+| | |
+|---|---|
+| Agent | UI/UX Designer, Frontend and Animation Engineer |
+| Repository reference | Motion 15.0.3 (`LazyMotion`, `layoutId`), Tailwind CSS 4, Storybook 11.1.0 with its accessibility addon, in a folder and a lock file of its own |
+| Invocation | `node packages/ade/build.mjs`, `node --test`, `npm run build` and `node check.mjs` in `apps/storybook` |
+| In and out | Six palettes in; nine styles, four hours, materials, springs, 160 and 78 Figma variables, 25 stories out |
+| Evidence | `packages/ade/tokens.test.mjs`; `e2e/access.spec.ts`; the Storybook job in CI: 219 looks at the stories, no error |
+| Result | VERIFIED |
+| Failure | Words on raised buttons were white on white on some tiles of three styles, and the test of the styles had never loaded their file. Both are corrected, and the test now measures such words itself |
+
+## V2-07 and V2-10 Screens and new functions
+
+| | |
+|---|---|
+| Agent | Frontend, Backend and Security Engineer |
+| Repository reference | TipTap 3.35.3, Dexie 4.4.7, MiniSearch 7.3.0, workbox-expiration 7.4.1, TanStack Query 5, FastAPI, Alembic |
+| Invocation | `pytest`, `vitest run`, `playwright test`, `alembic upgrade head` and back |
+| In and out | Fourteen screens and sixteen other pages redrawn; notes and reports, search and commands, the notebook of mistakes, catching up in the plan, readiness, one clock, quiet and light modes |
+| Evidence | [Testing](docs/reports/testing.md); [before and after](docs/evidence/v2/README.md) |
+| Result | VERIFIED |
+| Failure | Notes with lists would have been refused by the server, and an open note vanished when another device was faster. Found by the tests written for them, before anyone met them |
+
+## V2-08 Live 3D
+
+| | |
+|---|---|
+| Agent | 3D Engineer, Performance Engineer |
+| Repository reference | three 0.188, React Three Fiber 9.8.2, Drei 10.7.9 |
+| Invocation | Chromium with software drawing, forced for the pictures only |
+| In and out | The plant under its glass, the computer that comes apart, the processor in layers, the network, the memory palace |
+| Evidence | [Recordings](docs/evidence/v2/README.md#what-moves); `npm run budget` keeps Three.js off every page without a scene |
+| Result | VERIFIED as pictures and as behaviour. BLOCKED: the frame rate on a real graphics card, because this computer has none |
+
+## V2-09 The learning studio
+
+| | |
+|---|---|
+| Agent | Product Architect, Frontend and Animation Engineer |
+| Repository reference | React Flow 13.1 for the network that is built by hand; everything else is SVG and HTML |
+| Invocation | `vitest run src/features/studio`, `playwright test studio` |
+| In and out | 22 simulations in seven fields, with an interpreter for a part of Visual Basic and one for a part of SQL |
+| Evidence | Tests of every model without a browser; `e2e/studio.spec.ts` opens each one and walks to its last step |
+| Result | VERIFIED |
+
+## V2-11 Figma
+
+| | |
+|---|---|
+| Agent | Figma Specialist |
+| Skill | `figma:figma-generate-design` INVOKED 14:42, with `figma:figma-use` |
+| MCP server | Figma: `create_session`, `use_figma` 13 times, `html_to_figma` 5 times, `get_screenshot` 4 times, `save_file_version` |
+| In and out | ADE's variables and the running app in; a collection with nine styles, twenty phone and twenty desktop screens and nine style screens out |
+| Evidence | [The file](https://www.figma.com/design/psPCqa0x8PyhvFvDJDfbpw), version "Version 2: nine styles, new screens, ADE 2 colours"; [what is on each page](docs/design/figma.md) |
+| Result | VERIFIED: compared by eye with the running app. 94% of the solid colours on the new screens are ADE's variables |
+| Failure | The first concept map came out empty, because a rule about window heights had also changed class names. Made again |
+
+## V2-12 Quality
+
+| | |
+|---|---|
+| Agent | QA, Performance, Accessibility and Security Engineer |
+| Repository reference | Playwright 1.63, axe-core 4.14, Lighthouse 13.9.1, Chromium's own protocol for a slow processor and line, Gitleaks, Semgrep, Bandit, pip-audit, npm audit |
+| Invocation | The commands in [testing](docs/reports/testing.md), [performance](docs/reports/performance.md) and [security](docs/reports/security.md) |
+| In and out | The whole app in; two new suites out: `e2e/steady.spec.ts` (nothing jumps while a page fills) and `e2e/first.spec.ts` (the first visit) |
+| Result | VERIFIED |
+| Failure | The first measurement of this version found the largest paint of a first visit at 3.6 s, fourteen pages that jumped while filling, and two answers over 200 ms. All are corrected: [what was done](docs/reports/performance.md) |
+
 ## Not used, on purpose
+
+In both versions. The libraries that were weighed and left out of version 2 are in [their own list](docs/reports/dependencies-v2.md#what-was-looked-at-and-left-out).
 
 | Tool | Status | Why |
 |---|---|---|

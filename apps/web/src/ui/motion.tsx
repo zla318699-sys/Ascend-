@@ -11,7 +11,12 @@ import { cx } from './cx';
  * measure the page (a mark that glides, a part that opens, rows that change places) is Motion, fetched after the
  * first paint. Someone who asked for stillness gets the end state of everything, at once.
  */
-const features = () => import('./motion-features').then((x) => x.default);
+const quiet = () => new Promise<void>((done) => {
+  const soon = () => { if ('requestIdleCallback' in window) requestIdleCallback(() => done(), { timeout: 1500 }); else setTimeout(done, 200); };
+  if (document.readyState === 'complete') soon(); else window.addEventListener('load', soon, { once: true });
+});
+/** After the pictures and the letters of the first page, which are what someone is waiting for. */
+const features = () => quiet().then(() => import('./motion-features')).then((x) => x.default);
 export function MotionRoot({ children }: { children: ReactNode }) {
   const { still } = useLook();
   return <LazyMotion features={features} strict><MotionConfig reducedMotion={still ? 'always' : 'never'} transition={still ? { duration: 0 } : SPRING.glide}>{children}</MotionConfig></LazyMotion>;
@@ -33,8 +38,11 @@ export function Fold({ open, children, className, id }: { open: boolean; childre
 /** One thing takes the place of another: the old one leaves towards the past, the new one comes from what is next. */
 export function Swap({ id, back, children, className }: { id: string; back?: boolean; children: ReactNode; className?: string }) {
   const { dir } = useI18n();
+  // What is there when a page opens is simply there. Only what takes its place comes in.
+  const [first, setFirst] = useState<string | null>(id);
+  if (first !== null && first !== id) setFirst(null);
   const from = (dir === 'rtl' ? -1 : 1) * (back ? -1 : 1) * 28;
-  return <m.div key={id} initial={{ opacity: 0, x: from }} animate={{ opacity: 1, x: 0 }} className={className}>{children}</m.div>;
+  return <m.div key={id} initial={first === id ? false : { opacity: 0, x: from }} animate={{ opacity: 1, x: 0 }} className={className}>{children}</m.div>;
 }
 
 /** An object that leans a few degrees towards the pointer, as if it stood there. A finger scrolls instead. */

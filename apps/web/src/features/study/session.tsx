@@ -5,16 +5,13 @@ import { useNavigate, useParams } from 'react-router';
 import { api, ApiError, OfflineError } from '@/api/client';
 import { keepNewest } from '@/api/newest';
 import { newId } from '@/api/id';
-import { keys, refreshProgress, usePlant, useStartLesson } from '@/api/queries';
+import { keys, refreshProgress } from '@/api/queries';
 import type { Schemas } from '@/api/types';
 import { Actions, FocusFrame } from '@/app/focus';
 import { useAccount } from '@/app/guard';
 import { useI18n } from '@/i18n';
-import { toConcepts } from '@/plant/from-api';
-import { LeafGrowth } from '@/plant/growth';
-import { PlantWindow } from '@/plant/plant';
-import { Button, IconButton, LinkButton } from '@/ui/button';
-import { Chip, ErrorState, LoadingBlock, Notice, useErrorText, useToast } from '@/ui/feedback';
+import { Button, IconButton } from '@/ui/button';
+import { ErrorState, LoadingBlock, Notice, Skeleton, useErrorText, useToast } from '@/ui/feedback';
 import { Dialog } from '@/ui/dialog';
 import { TextArea } from '@/ui/field';
 import { Pieces, type Piece } from '@/ui/progress';
@@ -27,14 +24,25 @@ import { Notes } from './notes';
 import { AnswerForm, ConfidencePicker, isFilled, nothing, Stem, type Answer, type Confidence } from './question';
 import { SourceLine } from './source';
 import { useElapsed } from './use-elapsed';
-import { Visual } from './visual/visual';
 
-const SeeIt = lazy(() => import('@/features/studio/see-it'));
 import { dirOf } from '@/ui/direction';
+
+// The words of a lesson do not wait for its drawings. Both are asked for with this page, so they are there when the
+// lesson arrives, and nothing is pushed away later.
+const visual = import('./visual/visual');
+const Visual = lazy(() => visual.then((x) => ({ default: x.Visual })));
+const seeIt = import('@/features/studio/see-it');
+const SeeIt = lazy(() => seeIt);
+// What comes after an answer is fetched while the first part is being read.
+const after = () => import('./after');
+const LeafGrowth = lazy(() => after().then((x) => ({ default: x.LeafGrowth })));
+const Summary = lazy(() => after().then((x) => ({ default: x.Summary })));
 
 type Session = Schemas['SessionOut'];
 type Action = Schemas['ActionIn'];
 type Send = (kind: Action['kind'], more?: Partial<Action>) => void;
+
+const Drawing = ({ spec }: { spec: Record<string, unknown> }) => <Suspense fallback={<Skeleton className="h-96 rounded-tile" />}><Visual spec={spec} /></Suspense>;
 
 function useSession(id: string) {
   const client = useQueryClient();
@@ -106,7 +114,7 @@ function Explain({ session, send, busy }: StepProps) {
   const { t } = useI18n();
   const { explain: order, visual_first: visualFirst } = useAccount().user.preferences;
   const part = session.explain!;
-  const picture = part.visual ? <Visual spec={part.visual} /> : null;
+  const picture = part.visual ? <Drawing spec={part.visual} /> : null;
   const again = Rephrase({ sessionId: session.id });
   const first = order === 'example_first' && part.example;
   return (
@@ -190,7 +198,7 @@ function Verdict({ title, children, before, after }: { title: string; children?:
   return (
     <header data-tone="velvet" className="tile ink-velvet grid grid-cols-[1fr_auto] items-end gap-4 overflow-hidden ps-6 @2xl/page:ps-9">
       <div className="grid gap-1 self-center py-6"><h1 className="text-title">{title}</h1>{children}</div>
-      <div className="arch me-5 mt-5 w-24 overflow-hidden bg-window @2xl/page:me-9 @2xl/page:w-32"><LeafGrowth before={before} after={after} className="block w-full" /></div>
+      <div className="arch me-5 mt-5 w-24 overflow-hidden bg-window @2xl/page:me-9 @2xl/page:w-32"><span className="block aspect-6/7"><Suspense fallback={null}><LeafGrowth before={before} after={after} className="block w-full" /></Suspense></span></div>
     </header>
   );
 }
@@ -253,7 +261,7 @@ function Repair({ session, send, busy }: StepProps) {
         <Prose text={part.text} className="text-lead" />
         {again.shown}
         {part.confused_with ? <section className="well px-5 py-4"><h2 className="text-small text-muted">{t('study.notThis')}</h2><p className="font-semibold"><bdi>{part.confused_with.title}</bdi></p><p dir={dirOf(part.confused_with.summary)} className="measure">{part.confused_with.summary}</p></section> : null}
-        <Visual spec={part.visual ?? null} />
+        {part.visual ? <Drawing spec={part.visual} /> : null}
         {part.mnemonic ? <Mnemonic text={part.mnemonic} /> : null}
         <SourceLine source={part.sources[0]} />
       </Tile>
@@ -290,34 +298,6 @@ function LinkStep({ session, send, busy }: StepProps) {
   );
 }
 
-function Summary({ session }: { session: Session }) {
-  const { t, relativeDay, minutes } = useI18n();
-  const s = session.summary!;
-  const plant = usePlant(session.subject_id);
-  const start = useStartLesson();
-  const parked = s.reviews.filter((r) => r.parked);
-  return (
-    <div className="grid gap-(--gap) pb-12">
-      <header data-tone="velvet" data-petal="" className="tile ink-velvet grid items-end gap-6 overflow-hidden px-6 pt-6 @2xl/page:grid-cols-[1fr_auto] @2xl/page:px-10">
-        <div className="grid gap-1 self-center @2xl/page:pb-8">
-          <h1 className="text-display">{t('study.doneTitle')}</h1>
-          <p className="text-lead"><bdi>{session.lesson_title}</bdi></p>
-          <p className="text-on-feature-muted">{t('study.doneFirst', { right: s.right_first_time, total: session.track.length })} {s.seconds >= 60 ? t('study.doneTime', { time: minutes(Math.round(s.seconds / 60)) }) : ''}</p>
-        </div>
-        <PlantWindow subject={plant.data?.subject.title ?? ''} concepts={toConcepts(plant.data?.leaves ?? [])} className="mx-auto w-52" />
-      </header>
-      {parked.length > 0 ? <Tile className="px-6 py-5"><h2 className="mb-2 text-heading">{t('study.parkedTitle')}</h2><ul className="flex flex-wrap gap-2">{parked.map((r) => <li key={r.title}><Chip tone="due"><bdi>{r.title}</bdi></Chip></li>)}</ul></Tile> : null}
-      <Tile className="px-6 py-5">
-        <h2 className="text-heading">{t('study.reviewsTitle')}</h2>
-        <ul className="rule">{s.reviews.map((r) => <li key={r.title} className="flex justify-between gap-4 py-3"><bdi>{r.title}</bdi><span className="text-muted">{relativeDay(r.due_at)}</span></li>)}</ul>
-      </Tile>
-      <div className="flex flex-wrap gap-2">
-        {s.next_lesson && s.next_lesson.status !== 'completed' ? <Button busy={start.isPending} onClick={() => start.mutate({ lessonId: s.next_lesson!.id })}>{t('study.nextLesson')}</Button> : null}
-        <LinkButton to="/" look={s.next_lesson ? 'quiet' : 'primary'}>{t('study.toToday')}</LinkButton>
-      </div>
-    </div>
-  );
-}
 
 const steps = { explain: Explain, recall: Recall, feedback: Feedback, repair: Repair, link: LinkStep } as const;
 
@@ -333,6 +313,7 @@ export function SessionPage() {
   const top = useRef<HTMLDivElement>(null);
   const data = session.data;
   const version = data?.version;
+  useEffect(() => { const soon = setTimeout(() => void after().catch(() => undefined), 2500); return () => clearTimeout(soon); }, []);
   // Each step is a new page to a screen reader and to the scroll position.
   useEffect(() => {
     if (version === undefined) return;
@@ -354,7 +335,7 @@ export function SessionPage() {
       side={notes && data && wide ? <aside aria-label={t('study.notes')} className="pane ink-room sticky top-3 my-3 me-3 h-[calc(100dvh-1.5rem)] w-96 shrink-0 overflow-y-auto rounded-panel p-5"><Notes lessonId={data.lesson_id} onClose={() => setNotes(false)} /></aside> : null}>
       {session.isPending ? <LoadingBlock lines={5} /> : session.isError ? <ErrorState error={session.error} onRetry={() => void session.refetch()} back="/study" /> : (
         <div key={data!.version} ref={top} tabIndex={-1} className="appear flex flex-1 flex-col outline-none">
-          {Step ? <Step session={data!} send={send} busy={act.isPending} /> : <Summary session={data!} />}
+          {Step ? <Step session={data!} send={send} busy={act.isPending} /> : <Suspense fallback={<LoadingBlock lines={4} />}><Summary session={data!} /></Suspense>}
         </div>
       )}
       {data && !wide ? <Dialog open={notes} onClose={() => setNotes(false)} title={t('study.notes')}><Notes lessonId={data.lesson_id} /></Dialog> : null}

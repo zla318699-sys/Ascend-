@@ -12,7 +12,7 @@ import { Ladder } from '@/features/today/parts';
 import { useI18n } from '@/i18n';
 import { Button, LinkButton } from '@/ui/button';
 import { cx } from '@/ui/cx';
-import { Chip, EmptyState, ErrorState, LoadingBlock, Notice, useErrorText, useToast } from '@/ui/feedback';
+import { Chip, EmptyState, ErrorState, Held, LoadingBlock, Notice, Skeleton, useErrorText, useToast } from '@/ui/feedback';
 import { TextArea } from '@/ui/field';
 import { Pieces, type Piece } from '@/ui/progress';
 import { PageHead } from '@/ui/stage';
@@ -107,6 +107,7 @@ function CardView({ card, onGrade }: { card: Card; onGrade: (grade: Grade, ms: n
 function Week() {
   const { t, date, percent, number } = useI18n();
   const summary = useQuery({ queryKey: [...keys.reviews, 'summary'], queryFn: () => api.get<Schemas['ReviewSummary']>('/reviews/summary') });
+  if (summary.isLoading) return <Skeleton className="h-56 rounded-tile @3xl/page:h-52" />;
   if (!summary.data || summary.data.cards === 0) return null;
   const { week, retention, factor } = summary.data;
   return (
@@ -163,7 +164,7 @@ export function Review() {
   const pieces: Piece[] = [...Array<Piece>(done.size).fill('done'), ...due.map((_, i): Piece => (i === 0 ? 'now' : 'left'))];
   return (
     <div className="grid grid-cols-1 gap-(--gap)">
-      <PageHead thing="cards" word="Recall" title={t('review.title')} hint={card ? `${t('review.left', { count: due.length })}، ${t('review.about', { time: minutes(Math.max(1, Math.round(due.length * 0.75))) })}` : undefined} action={actions}>{card && pieces.length < 40 ? <Pieces pieces={pieces} label={t('review.left', { count: due.length })} className="mt-1 w-full max-w-md" /> : null}</PageHead>
+      <PageHead thing="cards" word="Recall" title={t('review.title')} hint={<Held known={!queue.isPending} lines={[1, 1]}>{card ? `${t('review.left', { count: due.length })}، ${t('review.about', { time: minutes(Math.max(1, Math.round(due.length * 0.75))) })}` : queue.data?.next_due_at ? t('review.nextAt', { when: relativeDay(queue.data.next_due_at) }) : t('review.methodHint')}</Held>} action={actions}>{card && pieces.length < 40 ? <Pieces pieces={pieces} label={t('review.left', { count: due.length })} className="mt-1 w-full max-w-md" /> : null}</PageHead>
       {!online ? <Notice tone="warning" live>{t('review.offline')}</Notice> : null}
       {waiting > 0 ? <Notice tone="info" live>{t('review.waiting', { count: waiting })}</Notice> : null}
       {queue.isPending ? <LoadingBlock lines={4} /> : queue.isError ? <ErrorState error={queue.error} onRetry={() => void queue.refetch()} />

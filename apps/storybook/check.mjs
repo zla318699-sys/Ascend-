@@ -16,7 +16,7 @@ const at = process.argv.indexOf('--pictures');
 const pictures = at > 0 ? process.argv[at + 1] : null;
 if (pictures) mkdirSync(pictures, { recursive: true });
 
-const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.woff2': 'font/woff2', '.glb': 'model/gltf-binary', '.png': 'image/png' };
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.avif': 'image/avif', '.webp': 'image/webp', '.woff2': 'font/woff2', '.glb': 'model/gltf-binary', '.png': 'image/png' };
 const server = createServer((req, res) => {
   const file = join(dist, decodeURIComponent(new URL(req.url, 'http://x').pathname));
   if (!file.startsWith(dist) || !existsSync(file) || !statSync(file).isFile()) { res.writeHead(404).end(); return; }

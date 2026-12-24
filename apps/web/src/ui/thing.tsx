@@ -12,7 +12,7 @@ export function Thing({ name, sizes = '12rem', first, className, style }: ThingP
   const base = `/objects/${theme}/${name}`;
   const wide = name === 'palace' ? 1080 : 720;
   return (
-    <img alt="" src={media(`${base}-s.webp`)} srcSet={`${media(`${base}-s.webp`)} ${wide / 2}w, ${media(`${base}.webp`)} ${wide}w`} sizes={sizes} width={wide} height={name === 'palace' ? 900 : 720}
-      loading={first ? 'eager' : 'lazy'} fetchPriority={first ? 'high' : 'auto'} decoding="async" draggable={false} className={cx('block h-auto select-none', className)} style={style} />
+    <img alt="" src={media(`${base}-s.avif`)} srcSet={`${media(`${base}-s.avif`)} ${wide / 2}w, ${media(`${base}.avif`)} ${wide}w`} sizes={sizes} width={wide} height={name === 'palace' ? 900 : 720}
+      loading={first ? 'eager' : 'lazy'} fetchPriority={first ? 'high' : 'auto'} decoding={first ? 'sync' : 'async'} draggable={false} className={cx('block h-auto select-none', className)} style={style} />
   );
 }

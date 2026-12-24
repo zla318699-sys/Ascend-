@@ -9,7 +9,7 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFilter
 
-OUT = Path(__file__).resolve().parents[1] / "apps/web/public/objects/leaves.webp"
+OUT = Path(__file__).resolve().parents[1] / "apps/web/public/objects/leaves.avif"
 W, H, SEED = 1200, 900, 11
 
 
@@ -51,5 +51,5 @@ if __name__ == "__main__":
     picture = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     picture.putalpha(alpha)
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    picture.resize((480, 360), Image.LANCZOS).save(OUT, "WEBP", quality=30, alpha_quality=92, method=6)
+    picture.resize((480, 360), Image.LANCZOS).save(OUT, "AVIF", quality=60, speed=4)
     print(OUT.stat().st_size, "bytes")

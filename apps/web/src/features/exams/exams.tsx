@@ -16,7 +16,7 @@ import { Chip, EmptyState, ErrorState, LoadingBlock, Notice, useToast } from '@/
 import { SelectField, TextField } from '@/ui/field';
 import { PageHead } from '@/ui/stage';
 import { Tile } from '@/ui/tile';
-import { ReadinessCentre } from './readiness';
+import { ReadinessCentre, useReadiness } from './readiness';
 
 type Exam = Schemas['ExamOut'];
 type Focus = Exam['focus'];
@@ -63,6 +63,8 @@ export function Exams() {
   // A suggestion that says "try an exam" opens the form. A subject alone only shows how ready its learner is.
   const [creating, setCreating] = useState<string | null>(params.has('new') ? params.get('subject') ?? '' : null);
   const [starting, setStarting] = useState<Exam | null>(null);
+  // The papers stand below the readiness, so they come with it and are not pushed down by it.
+  const above = useReadiness().isPending;
   const exams = useQuery({ queryKey: keys.exams, queryFn: () => api.get<Exam[]>('/exams') });
   const begin = useMutation({ mutationFn: (id: string) => api.post<Schemas['ExamAttemptOut']>(`/exams/${id}/attempts`), onSuccess: (paper) => { client.setQueryData(['paper', paper.id], paper); void navigate(`/exams/attempt/${paper.id}`); } });
   const remove = useMutation({ mutationFn: (id: string) => api.delete<void>(`/exams/${id}`), onSuccess: () => client.invalidateQueries({ queryKey: keys.exams }) });
@@ -72,7 +74,7 @@ export function Exams() {
     <div className="grid grid-cols-1 gap-(--gap)">
       <PageHead thing="hourglass" word="Exam" title={t('exam.title')} hint={t('exam.hint')} action={<Button onClick={() => setCreating('')}>{t('exam.create')}</Button>} />
       {subjects.data?.length === 0 ? null : <ReadinessCentre first={params.get('subject')} onDate={(id) => void navigate(`/plan?add=exam&subject=${id}`)} onTry={setCreating} />}
-      {exams.isPending ? <LoadingBlock lines={3} /> : exams.isError ? <ErrorState error={exams.error} onRetry={() => void exams.refetch()} /> : exams.data.length === 0 ? <Tile className="p-2"><EmptyState title={t('exam.none')} hint={t('exam.noneHint')} /></Tile> : (
+      {above ? null : exams.isPending ? <LoadingBlock lines={3} /> : exams.isError ? <ErrorState error={exams.error} onRetry={() => void exams.refetch()} /> : exams.data.length === 0 ? <Tile className="p-2"><EmptyState title={t('exam.none')} hint={t('exam.noneHint')} /></Tile> : (
         <section className="grid gap-3"><h2 className="px-1 text-heading">{say('papers')}</h2>
         <ul className="bento @3xl/page:grid-cols-2">
           {exams.data.map((e) => (
