@@ -1,6 +1,6 @@
 # Known issues and blockers
 
-What is not finished, not proven, or needs the owner. Updated 2026-12-23.
+What is not finished, not proven, or needs the owner. Updated 2026-12-24.
 
 ## Needs the owner
 
@@ -8,7 +8,7 @@ What is not finished, not proven, or needs the owner. Updated 2026-12-23.
 |---|---|---|
 | 1 | **The approved library in Google Drive.** The seven subjects with their `StudyGuide`, `Exams` and `ExamsSolutions` folders were searched for in the connected Drive and not found. Nothing was downloaded, and no other file was used in their place. | Uploading PDFs by hand. Seven introductory subjects written for ASCEND, marked as such. |
 | 2 | **A Google OAuth client** (`ASCEND_GOOGLE_CLIENT_ID`, `ASCEND_GOOGLE_CLIENT_SECRET`) for the app's own Drive connection. The connector is tested against a stand-in server, not against Google. | Uploading by hand. |
-| 3 | **An API key for a free AI service**, or Ollama on the computer. The gateway is tested against a local server that speaks the same protocol. **No live model has answered inside ASCEND yet**, so the quality of model-written text is unknown. | Everything: explanations, questions, marking and planning come from rules, and the tutor quotes. |
+| 3 | **A key for a free AI service**, or a computer with about 4 GB of memory to spare for Ollama. One live local model has been tried ([what it did](reports/live-model.md)). Groq and OpenRouter have not: there was no key. | Everything: explanations, questions, marking and planning come from rules, and the tutor quotes. |
 | 4 | **Telegram, WhatsApp or mail credentials** for the last step of the n8n workflows. | The workflows run to the end and stop at a named empty step. |
 | 5 | **A try on a real phone and a real Windows computer.** Installation was proven in an empty Ubuntu 24.04, which is what WSL runs. The two `.cmd` launchers and HTTPS through Tailscale were not run. | `scripts/ascend` inside Ubuntu. |
 

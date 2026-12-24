@@ -20,7 +20,7 @@ Tests are named by file: `api/` is `apps/api/tests/api`, `unit/` is `apps/api/te
 | 6 Memory | Spaced repetition, flashcards, queue, risk of forgetting, mastery, weak points | Done | `api/test_memory`, `unit/test_scheduler`, `e2e/review` |
 | 7 Planner | Days and weeks, work hours, priorities, rescheduling, countdown, time for each subject | Done | `api/test_planner`, `unit/test_solver`, `e2e/plan` |
 | | Smart reminders | Partly | As above: inside the app |
-| 8 Tutor and agents | Tutor, orchestration, twelve agents, verification, arbitration | Done without a model | `unit/test_agents`, `api/test_tutor`. With a live model: never tried |
+| 8 Tutor and agents | Tutor, orchestration, twelve agents, verification, arbitration | Done | `unit/test_agents`, `api/test_tutor`. Tried with [one live local model](live-model.md), not with Groq or OpenRouter |
 | 9 Analytics | Mastery, strengths, mistakes, confusion, progress, suggestions, estimate with uncertainty | Done | `api/test_insights`, `unit/test_mastery`, `unit/test_activity` |
 | 10 Teacher and institute | Dashboards, students, classes, curriculum, assignments, reports, roles, isolation | Done | `api/test_institute`, `api/test_isolation`, `e2e/institute` |
 
@@ -43,7 +43,7 @@ The fifteen steps and the fifteen techniques are in [how ASCEND teaches](../lear
 
 | Asked for | State | Proof |
 |---|---|---|
-| Gateway: free services, local models, routing, fallback, limits, retry, structured output, checking, two-model arbitration, usage, cost protection | Done against a local server | `unit/test_gateway`. No key was available, so no live service has answered |
+| Gateway: free services, local models, routing, fallback, limits, retry, structured output, checking, two-model arbitration, usage, cost protection | Done | `unit/test_gateway`, and [one live local model](live-model.md). No key was available, so no online service has answered |
 | Twelve educational agents with their eight parts | Done | [Specifications](../agents/educational/README.md), written by the code |
 | Engineering agents with their eight parts | Done as roles | In the toolkit repository. One session followed them in turn |
 | Seven first subjects | Partly | Introductory content written for ASCEND and marked so. The owner's own files were not found in Drive |

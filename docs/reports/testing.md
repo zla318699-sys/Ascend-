@@ -6,7 +6,7 @@ What is tested, how to run it, and what is not. All of it runs in CI on every pu
 
 | Suite | Result | Command |
 |---|---|---|
-| API and engines, Pytest with PostgreSQL 17 | 450 passed, 1 skipped | `cd apps/api && uv run pytest` |
+| API and engines, Pytest with PostgreSQL 17 | 464 passed, 1 skipped | `cd apps/api && uv run pytest` |
 | Web units, Vitest | 78 passed | `cd apps/web && npm test` |
 | Journeys on a phone (Pixel 7) and a desktop, Playwright | 65 passed on the phone, 59 on the desktop | `npm run e2e` |
 | Design tokens, Node | 9 passed | `cd packages/ade && node --test` |
@@ -64,6 +64,6 @@ The sample is small and was written by the author of the rules. Real answers fro
 ## Not tested
 
 - A real phone, a real Windows computer, Safari and Firefox.
-- Google Drive with a real account, and any live AI model.
+- Google Drive with a real account, and the online AI services. One local model was tried: [what it did](live-model.md).
 - A screen reader used by a person who needs one.
 - Real students. No learning result is claimed.

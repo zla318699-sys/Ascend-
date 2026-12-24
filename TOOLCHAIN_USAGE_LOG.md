@@ -105,13 +105,14 @@ Which tools were really called while ASCEND was built, for what, and with what r
 | | |
 |---|---|
 | Agent | Backend Engineer, Product Architect |
-| Tools | WebSearch 5 times and one web-page reader at 19:57, for the free-tier terms of Groq, Gemini, OpenRouter, Cerebras and Mistral |
+| Tools | WebSearch 5 times and one web-page reader at 19:57, for the free-tier terms of Groq, Gemini, OpenRouter, Cerebras and Mistral. Ollama 0.40.22 (MIT, from conda-forge) with `qwen3:4b` and `qwen3:1.7b` (Apache 2.0), from 23:50, on this computer |
+| MCP server | Context7: Ollama, Groq |
 | Repository reference | LiteLLM considered and not used: one small client does the job |
 | Invocation | `pytest tests/unit/test_gateway.py tests/unit/test_agents.py` |
 | In and out | Terms and limits in; five services with their quotas, routing, fallback, repair, checking and two-model arbitration out |
 | Evidence | [ai-providers](docs/guides/ai-providers.ar.md) names each page and its date |
-| Result | VERIFIED against a local server that speaks the same protocol |
-| Failure | BLOCKED for live models: no key was available, so none has answered inside ASCEND |
+| Result | VERIFIED against a local server that speaks the same protocol, and with one live local model: [what it did](docs/reports/live-model.md) |
+| Failure | At first nothing came back from the live model, and it gave full marks to wrong answers. Both are corrected. BLOCKED for the online services: no key was available |
 
 ## T08 to T13 Learning, exams, memory, plan, insights, institutes
 

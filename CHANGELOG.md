@@ -35,7 +35,7 @@ The first working version. Before it, the repository held a brief and no code.
 - `scripts/ascend meaning on` for search by meaning, with a free model on the same computer. Off by default, because of its memory.
 - A backup that is proven by restoring it, and a restore that keeps the previous database.
 - Three n8n workflows with signed, repeatable hooks. Optional.
-- An AI gateway that uses only free services the owner has named, with limits, checking and fallback. Optional, and never tried with a live model yet.
+- An AI gateway that uses only free services the owner has named, with limits, checking and fallback. Optional. Tried with one live local model; the online services have not been, for want of a key.
 
 ### Security
 
