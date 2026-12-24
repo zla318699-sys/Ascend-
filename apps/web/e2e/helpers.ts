@@ -2,7 +2,7 @@ import { execFile } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
-import { expect, type APIResponse, type Browser, type Page } from '@playwright/test';
+import { expect, type APIResponse, type Browser, type Locator, type Page } from '@playwright/test';
 
 export const PASSWORD = 'olive-branch-27';
 export const newEmail = () => `e2e-${randomUUID().slice(0, 12)}@example.com`;
@@ -91,6 +91,30 @@ export type Key = { option?: string; options?: string[]; value?: boolean; text?:
 export async function answerKey(...ids: string[]): Promise<Record<string, Key>> {
   const { stdout } = await promisify(execFile)(`${API_DIR}.venv/bin/python`, ['tests/support/answer_key.py', ...ids], { cwd: API_DIR });
   return JSON.parse(stdout) as Record<string, Key>;
+}
+
+/** Where another program finds ink on a page: a darkness for each cell of 200 by 283. */
+export async function inkOf(name: string, page: number): Promise<number[]> {
+  const { stdout } = await promisify(execFile)(`${API_DIR}.venv/bin/python`, ['tests/support/ink.py', fixture(name), String(page)], { cwd: API_DIR });
+  return JSON.parse(stdout) as number[];
+}
+
+/** The same cells of what the app has drawn. */
+export const inkOn = (canvas: Locator) => canvas.evaluate((c: HTMLCanvasElement) => {
+  const small = new OffscreenCanvas(200, 283), pen = small.getContext('2d', { willReadFrequently: true })!;
+  pen.imageSmoothingQuality = 'high';
+  pen.drawImage(c, 0, 0, 200, 283);
+  const { data } = pen.getImageData(0, 0, 200, 283);
+  return Array.from({ length: 200 * 283 }, (_, i) => data[i * 4 + 3] ? 255 - data[i * 4 + 1]! : 0);
+});
+
+/** 1 when two drawings are the same, near 0 when they have nothing to do with each other. */
+export function likeness(a: number[], b: number[]) {
+  const mean = (x: number[]) => x.reduce((s, v) => s + v, 0) / x.length;
+  const [ma, mb] = [mean(a), mean(b)];
+  let both = 0, aa = 0, bb = 0;
+  a.forEach((v, i) => { both += (v - ma) * (b[i]! - mb); aa += (v - ma) ** 2; bb += (b[i]! - mb) ** 2; });
+  return both / Math.sqrt(aa * bb || 1);
 }
 
 /** Answers with the real controls, the way a learner does. */

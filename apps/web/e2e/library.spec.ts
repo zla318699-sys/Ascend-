@@ -2,7 +2,7 @@
 import { randomBytes } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
-import { fixture, Person } from './helpers';
+import { fixture, inkOf, inkOn, likeness, Person } from './helpers';
 
 test('a PDF becomes searchable, cites its page and opens there', async ({ browser, baseURL }) => {
   const { page } = await Person.create(browser, baseURL!);
@@ -37,6 +37,20 @@ test('a PDF becomes searchable, cites its page and opens there', async ({ browse
   }), { message: 'the page is drawn, not blank' }).toBeGreaterThan(100);
   await page.getByRole('radio', { name: 'اقراها كنص' }).check({ force: true });
   await expect(page.locator('article')).toContainText('السويتش');
+});
+
+test('an Arabic page is drawn as another program draws it', async ({ browser, baseURL }) => {
+  const learner = await Person.create(browser, baseURL!);
+  const subject = await learner.post<{ id: string }>('/subjects', { title: 'شكل الصفحة' });
+  const { page } = learner;
+  await page.goto(`/library/${subject.id}`);
+  await page.getByRole('button', { name: 'ارفع ملف' }).first().click();
+  await page.locator('input[type=file]').setInputFiles(fixture('guide.pdf'));
+  await expect(page.getByText('جاهز', { exact: true })).toBeVisible({ timeout: 25_000 });
+  const [doc] = await learner.get<{ id: string }[]>(`/subjects/${subject.id}/documents`);
+  const wanted = await inkOf('guide.pdf', 1);
+  await page.goto(`/read/${doc!.id}?page=1`);
+  await expect.poll(async () => likeness(await inkOn(page.locator('canvas')), wanted), { message: 'letters in their places' }).toBeGreaterThan(0.9);
 });
 
 test('a large file arrives in parts, though the network cuts once', async ({ browser, baseURL }) => {
