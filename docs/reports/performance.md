@@ -61,15 +61,15 @@ The new look had made the app slower than the limits in three ways, and none of 
 
 The middle of three runs on a phone and one on a desktop. On a phone Lighthouse calculates a slow line instead of using one.
 
-| Page | Phone: score, before | Now | Largest paint | Blocking | Desktop: score | Largest paint |
+| Page | Phone: score, version 2 | Now | Largest paint | Blocking | Desktop: score | Largest paint |
 |---|---|---|---|---|---|---|
-| Sign-in | 96 | 99 | 2.1 s | 60 ms | 100 | 0.52 s |
-| Today | 92 | 99 | 1.8 s | 119 ms | 100 | 0.62 s |
-| Study | 90 | 99 | 1.7 s | 93 ms | 100 | 0.69 s |
-| Review | 92 | 99 | 1.7 s | 117 ms | 100 | 0.50 s |
-| A subject | 90 | 98 | 1.7 s | 149 ms | 100 | 0.47 s |
-| Your level | 87 | 97 | 1.7 s | 177 ms | 100 | 0.41 s |
-| Plan | 89 | 96 | 1.7 s | 204 ms | 100 | 0.40 s |
+| Sign-in | 99 | 99 | 2.1 s | 31 ms | 100 | 0.55 s |
+| Today | 99 | 99 | 1.1 s | 95 ms | 100 | 0.50 s |
+| Study | 99 | 100 | 1.1 s | 66 ms | 100 | 0.65 s |
+| Review | 99 | 99 | 1.1 s | 94 ms | 100 | 0.47 s |
+| A subject | 98 | 99 | 1.1 s | 116 ms | 100 | 0.26 s |
+| Your level | 97 | 99 | 1.1 s | 131 ms | 100 | 0.47 s |
+| Plan | 96 | 99 | 1.1 s | 105 ms | 100 | 0.28 s |
 
 Accessibility is 100 on every page. Best practices is 100, and 96 on the sign-in page, because a visitor who is not signed in gets a 401 and the browser writes it in its console. The score is a calculation: it does not replace the table above, and neither replaces a real phone.
 
