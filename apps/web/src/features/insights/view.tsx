@@ -9,6 +9,7 @@ import { toConcepts } from '@/plant/from-api';
 import { PlantWindow } from '@/plant/plant';
 import { LinkButton } from '@/ui/button';
 import { Chip, EmptyState, Meter, Skeleton } from '@/ui/feedback';
+import { Sketch } from '@/ui/sketch';
 import { WhenSeen } from '@/ui/when-seen';
 import { Section } from '@/ui/text';
 import { Tile, TileHead } from '@/ui/tile';
@@ -82,7 +83,7 @@ export function InsightsView({ data, own }: { data: Insights; own: boolean }) {
   const { comma, t, tx, number, percent, date, minutes } = useI18n();
   const say = useWords(own2);
   const seen = data.leaves.filter((l) => l.answers > 0);
-  if (seen.length === 0) return <Tile><EmptyState thing="seed" title={t('insights.none')} hint={own ? t('insights.noneHint') : undefined} action={own ? <LinkButton to={`/library/${data.subject.id}/lessons`}>{t('advice.exam_gap.action')}</LinkButton> : null} /></Tile>;
+  if (seen.length === 0) return <Tile><EmptyState drawing={<Sketch name="plot" show />} title={t('insights.none')} hint={own ? t('insights.noneHint') : undefined} action={own ? <LinkButton to={`/library/${data.subject.id}/lessons`}>{t('advice.exam_gap.action')}</LinkButton> : null} /></Tile>;
   const rising = (a: Leaf, b: Leaf) => a.mastery - b.mastery;
   const work = seen.filter((l) => l.level === 'weak' || l.level === 'growing').sort(rising).slice(0, 5);
   const strong = seen.filter((l) => l.level === 'mastered').sort((a, b) => b.mastery - a.mastery);

@@ -13,6 +13,7 @@ import { OptionCards } from '@/ui/choice';
 import { cx } from '@/ui/cx';
 import { Dialog } from '@/ui/dialog';
 import { Chip, EmptyState, ErrorState, LoadingBlock, Notice, useToast } from '@/ui/feedback';
+import { Sketch } from '@/ui/sketch';
 import { SelectField, TextField } from '@/ui/field';
 import { PageHead } from '@/ui/stage';
 import { Tile } from '@/ui/tile';
@@ -74,7 +75,7 @@ export function Exams() {
     <div className="grid grid-cols-1 gap-(--gap)">
       <PageHead thing="hourglass" word="Exam" title={t('exam.title')} hint={t('exam.hint')} action={<Button onClick={() => setCreating('')}>{t('exam.create')}</Button>} />
       {subjects.data?.length === 0 ? null : <ReadinessCentre first={params.get('subject')} onDate={(id) => void navigate(`/plan?add=exam&subject=${id}`)} onTry={setCreating} />}
-      {above ? null : exams.isPending ? <LoadingBlock lines={3} /> : exams.isError ? <ErrorState error={exams.error} onRetry={() => void exams.refetch()} /> : exams.data.length === 0 ? <Tile className="p-2"><EmptyState title={t('exam.none')} hint={t('exam.noneHint')} /></Tile> : (
+      {above ? null : exams.isPending ? <LoadingBlock lines={3} /> : exams.isError ? <ErrorState error={exams.error} onRetry={() => void exams.refetch()} /> : exams.data.length === 0 ? <Tile className="p-2"><EmptyState drawing={<Sketch name="plot" show />} title={t('exam.none')} hint={t('exam.noneHint')} /></Tile> : (
         <section className="grid gap-3"><h2 className="px-1 text-heading">{say('papers')}</h2>
         <ul className="bento @3xl/page:grid-cols-2">
           {exams.data.map((e) => (

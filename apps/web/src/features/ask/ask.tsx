@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { ArrowUp, MessagesSquare, Plus, Trash2 } from 'lucide-react';
+import { ArrowUp, BookOpenText, ChevronDown, FileSearch, MessagesSquare, Plus, Quote, Sparkles, Trash2 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { NavLink, useNavigate, useParams, useSearchParams } from 'react-router';
 import { api } from '@/api/client';
@@ -7,19 +7,53 @@ import { usePlant, useSubjects } from '@/api/queries';
 import type { Schemas } from '@/api/types';
 import { SourceLine } from '@/features/study/source';
 import { useI18n } from '@/i18n';
+import { useWords, words } from '@/i18n/words';
 import { Button, IconButton, LinkButton } from '@/ui/button';
 import { cx } from '@/ui/cx';
 import { Confirm, Dialog } from '@/ui/dialog';
 import { ErrorState, Held, LoadingBlock } from '@/ui/feedback';
-import { SelectField } from '@/ui/field';
+import { InlineSelect } from '@/ui/field';
+import { Sketch } from '@/ui/sketch';
 import { PageHead } from '@/ui/stage';
 import { Prose } from '@/ui/text';
 import { Tile } from '@/ui/tile';
 import { useWide } from '@/ui/use-wide';
+import { Riding, Working } from '@/ui/working';
 import { dirOf } from '@/ui/direction';
 
 type Talk = Schemas['ConversationDetail'];
 type Message = Schemas['MessageOut'];
+
+const own = words({
+  how: 'إزاي وصلت لها', looked: 'دوّرت في {where}', kept: { one: 'لقيت مقطع واحد قريب من سؤالك', two: 'لقيت مقطعين قريبين من سؤالك', few: 'لقيت {count} مقاطع قريبة من سؤالك', many: 'لقيت {count} مقطع قريب من سؤالك', other: 'لقيت {count} مقطع قريب من سؤالك' },
+  quoted: 'نقلت الكلام زي ما هو مكتوب، من غير ما أزوّد عليه', phrased: 'نموذج لغوي صاغها من المقاطع دي بس',
+}, {
+  how: 'How I got there', looked: 'Looked in {where}', kept: { one: 'Found one passage close to your question', other: 'Found {count} passages close to your question' },
+  quoted: 'Copied the words as they are written, and added none', phrased: 'A language model phrased it from these passages only',
+});
+
+/**
+ * How an answer was found, one line that opens. Each step is something that did happen and is in the answer itself.
+ * The form follows the Tool Call Card of affectUI (MIT, (c) 2026 Florian Höller), in the parts and inks of ASCEND.
+ */
+function How({ message, where }: { message: Message; where: string }) {
+  const say = useWords(own);
+  const steps = [
+    { icon: FileSearch, text: say('looked', { where }) },
+    { icon: BookOpenText, text: say('kept', { count: message.sources.length }) },
+    message.method === 'model' ? { icon: Sparkles, text: say('phrased') } : { icon: Quote, text: say('quoted') },
+  ];
+  return (
+    <details className="group/how text-small text-muted">
+      <summary className="tap inline-flex list-none items-center gap-1.5 [&::-webkit-details-marker]:hidden">{say('how')}<ChevronDown size={16} aria-hidden className="transition-transform duration-(--motion-calm) group-open/how:rotate-180" /></summary>
+      <ol className="grid gap-0 pb-1">{steps.map(({ icon: Icon, text }, i) => (
+        <li key={i} className="relative flex items-start gap-3 pb-3 not-last:before:absolute not-last:before:start-[0.84375rem] not-last:before:top-8 not-last:before:bottom-1 not-last:before:w-px not-last:before:bg-line-strong">
+          <span className="grid size-7 shrink-0 place-items-center rounded-full bg-sunken text-icon"><Icon size={15} aria-hidden /></span><bdi className="pt-0.5">{text}</bdi>
+        </li>
+      ))}</ol>
+    </details>
+  );
+}
 
 /** The pages an answer rests on, laid down one after another like sheets on a desk. Each opens at its own place. */
 const Pages = ({ sources, body }: { sources: Message['sources']; body: string }) => (
@@ -32,15 +66,15 @@ const Pages = ({ sources, body }: { sources: Message['sources']; body: string })
   </ol>
 );
 
-function Answer({ message }: { message: Message }) {
+function Answer({ message, where }: { message: Message; where: string }) {
   const { t } = useI18n();
   const { method, sources, body } = message;
   if (method === 'exam_open' || method === 'none') return <p className="text-muted">{t(method === 'none' ? 'ask.none' : 'ask.examOpen')}</p>;
   if (method === 'hint') return <div className="grid gap-1"><p className="text-muted">{t('ask.hintLead')}</p><p dir={dirOf(body)} className="text-lead">{body}</p><SourceLine source={sources[0]} /></div>;
   if (method === 'model') return (
-    <div className="grid gap-3"><Prose text={body} /><div className="grid gap-2"><p className="text-small text-muted">{t('ask.model')}</p><Pages sources={sources} body="" /></div></div>
+    <div className="grid gap-3"><Prose text={body} /><div className="grid gap-2"><p className="text-small text-muted">{t('ask.model')}</p><Pages sources={sources} body="" /></div><How message={message} where={where} /></div>
   );
-  return <div className="grid gap-3"><p className="text-small text-muted">{t('ask.sources')}</p><Pages sources={sources} body={body} /></div>;
+  return <div className="grid gap-3"><p className="text-small text-muted">{t('ask.sources')}</p><Pages sources={sources} body={body} /><How message={message} where={where} /></div>;
 }
 
 function Bubble({ who, children, quiet }: { who: string; children: React.ReactNode; quiet?: boolean }) {
@@ -114,29 +148,35 @@ export function Ask() {
   return (
     <div className="grid items-start gap-(--gap) lg:grid-cols-[minmax(0,1fr)_17rem]">
       <div className="-mb-8 flex min-h-[calc(100dvh-9rem)] flex-col gap-6 lg:mb-0 lg:min-h-[calc(100dvh-4rem)]">
-        <PageHead thing="lens" word="Ask" title={t('ask.title')} hint={<Held known={!talk.isLoading && !(talkId && subjects.isLoading)} lines={[1, 1]}>{about ? <>{t('ask.about')} <bdi>{about}</bdi></> : t('ask.hint')}</Held>} action={wide && !talkId ? null : <div className="flex gap-1">{wide ? null : <IconButton label={t('ask.talks')} onClick={() => setList(true)}><MessagesSquare size={22} aria-hidden /></IconButton>}{talkId ? <IconButton label={t('ask.newTalk')} onClick={() => { void navigate('/ask'); box.current?.focus(); }}><Plus size={22} aria-hidden /></IconButton> : null}</div>}><p className="well px-3.5 py-2 text-small text-muted">{ai.data ? (ai.data.available ? t('prefs.aiOn', { names: ai.data.providers.map((p) => p.name).join(comma) }) : t('ask.noModel')) : '…'}</p></PageHead>
+        <PageHead thing="lens" word="Ask" title={t('ask.title')} hint={<Held known={!talk.isLoading && !(talkId && subjects.isLoading)} lines={[1, 1]}>{about ? <>{t('ask.about')} <bdi>{about}</bdi></> : t('ask.hint')}</Held>}
+          corner={wide && !talkId ? undefined : <div className="flex gap-2">{talkId ? <IconButton label={t('ask.newTalk')} onClick={() => { void navigate('/ask'); box.current?.focus(); }}><Plus size={22} aria-hidden /></IconButton> : null}{wide ? null : <IconButton label={t('ask.talks')} onClick={() => setList(true)}><MessagesSquare size={22} aria-hidden /></IconButton>}</div>}>
+          <p className="measure text-small text-muted">{ai.data ? (ai.data.available ? t('prefs.aiOn', { names: ai.data.providers.map((p) => p.name).join(comma) }) : t('ask.noModel')) : '…'}</p>
+        </PageHead>
         {fresh ? (
-          <div className="grid grid-cols-1 gap-(--gap)">
+          <div className="my-auto grid grid-cols-1 gap-(--gap)">
             {subjects.data?.length === 0 ? <Tile className="grid justify-items-start gap-3 p-6"><h2 className="text-heading">{t('ask.noFiles')}</h2><p className="measure text-muted">{t('ask.noFilesHint')}</p><LinkButton to="/library">{t('today.emptyAction')}</LinkButton></Tile> : null}
-            {subjects.data && subjects.data.length > 1 ? <SelectField label={t('ask.about')} value={subject} onChange={(e) => setSubject(e.target.value)}><option value="">{t('ask.all')}</option>{subjects.data.map((s) => <option key={s.id} value={s.id}>{s.title}</option>)}</SelectField> : null}
             {plant.data && plant.data.leaves.length > 0 ? (
-              <div className="grid gap-2.5"><h2 className="text-small font-semibold">{t('ask.starters')}</h2><ul className="flex flex-wrap gap-2.5">{plant.data.leaves.slice(0, 3).map((l) => { const q = t('ask.starter', { title: l.title }); return <li key={l.concept_id}><Button look="quiet" className="font-normal" onClick={() => ask(q)}><bdi>{q}</bdi></Button></li>; })}</ul></div>
+              <div className="grid justify-items-center gap-3 text-center"><Sketch name="query" show className="w-44" /><h2 className="text-lead font-semibold">{t('ask.starters')}</h2><ul className="flex flex-wrap justify-center gap-2.5">{plant.data.leaves.slice(0, 3).map((l) => { const q = t('ask.starter', { title: l.title }); return <li key={l.concept_id}><Button look="quiet" className="font-normal" onClick={() => ask(q)}><bdi>{q}</bdi></Button></li>; })}</ul></div>
             ) : null}
           </div>
         ) : null}
         {talkId && talk.isPending ? <LoadingBlock lines={4} /> : talkId && talk.isError ? <ErrorState error={talk.error} onRetry={() => void talk.refetch()} /> : null}
         <div role="log" aria-label={t('ask.title')} className="grid gap-6">
-          {messages.map((m) => (m.role === 'learner' ? <Bubble key={m.id} who={t('ask.you')}>{m.body}</Bubble> : <article key={m.id} className="appear"><span className="sr-only">{t('ask.tutor')}: </span><Answer message={m} /></article>))}
-          {send.isPending ? <><Bubble who={t('ask.you')} quiet>{send.variables}</Bubble><p className="breathe text-muted">{t('ask.thinking')}</p></> : null}
+          {messages.map((m) => (m.role === 'learner' ? <Bubble key={m.id} who={t('ask.you')}>{m.body}</Bubble> : <article key={m.id} className="appear"><span className="sr-only">{t('ask.tutor')}: </span><Answer message={m} where={about ?? t('ask.all')} /></article>))}
+          {send.isPending ? <><Bubble who={t('ask.you')} quiet>{send.variables}</Bubble><p role="status" className="flex items-center gap-3 text-muted"><Working doing="searching" /><span className="sheen">{t('ask.thinking')}</span></p></> : null}
         </div>
         {send.isError ? <ErrorState error={send.error} onRetry={() => ask(text)} /> : null}
         <div ref={end} className="scroll-mb-44" />
         <form className="sticky bottom-24 z-10 mt-auto pt-4 lg:bottom-3" onSubmit={(e) => { e.preventDefault(); ask(text); }}>
-          <div className="pane ink-room flex items-end gap-2 rounded-tile p-2 focus-within:outline-3 focus-within:outline-offset-1 focus-within:outline-focus">
+          <div className="pane ink-room relative grid gap-1 rounded-tile p-2 focus-within:outline-3 focus-within:outline-offset-1 focus-within:outline-focus">
+            <Riding on={send.isPending} />
+            {fresh && subjects.data && subjects.data.length > 1 ? <label className="flex items-center gap-2 px-3 pt-1 text-small text-muted"><span aria-hidden>{t('ask.about')}</span><InlineSelect label={t('ask.about')} value={subject} onChange={(e) => setSubject(e.target.value)}><option value="">{t('ask.all')}</option>{subjects.data.map((x) => <option key={x.id} value={x.id}>{x.title}</option>)}</InlineSelect></label> : null}
+            <div className="flex items-end gap-2">
             <textarea ref={box} rows={1} dir={text ? 'auto' : undefined} value={text} maxLength={2000} aria-label={t('ask.placeholder')} placeholder={t('ask.placeholder')} onChange={(e) => setText(e.target.value)}
               onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); ask(text); } }}
               className="field-sizing-content max-h-40 min-h-11 flex-1 resize-none bg-transparent px-3 py-2.5 outline-none placeholder:text-subtle" />
             <Button type="submit" aria-label={t('ask.send')} disabled={!text.trim()} busy={send.isPending} className="px-3.5"><ArrowUp size={20} aria-hidden /></Button>
+            </div>
           </div>
         </form>
       </div>

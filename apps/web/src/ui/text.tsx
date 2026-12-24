@@ -19,9 +19,10 @@ export function blocksOf(text: string): Block[] {
   return blocks;
 }
 
+/** Words to be read through, not looked at: a lesson, an answer, the back of a card. They are set like a page of a book. */
 export function Prose({ text, className }: { text: string; className?: string }) {
   return (
-    <div className={cx('measure grid gap-3', className)}>
+    <div className={cx('reading measure grid gap-3', className)}>
       {blocksOf(text).map((b, i) => (b.list ? (
         <ul key={i} className="grid gap-2">
           {b.items.map((item, n) => <li key={n} dir={dirOf(item)} className="relative ps-5 before:absolute before:start-0 before:top-[0.85em] before:size-1.5 before:-translate-y-1/2 before:rounded-full before:bg-icon-accent">{item}</li>)}

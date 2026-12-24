@@ -13,6 +13,7 @@ import { useI18n } from '@/i18n';
 import { Button, LinkButton } from '@/ui/button';
 import { cx } from '@/ui/cx';
 import { Chip, EmptyState, ErrorState, Held, LoadingBlock, Notice, Skeleton, useErrorText, useToast } from '@/ui/feedback';
+import { Sketch } from '@/ui/sketch';
 import { TextArea } from '@/ui/field';
 import { Pieces, type Piece } from '@/ui/progress';
 import { PageHead } from '@/ui/stage';
@@ -82,7 +83,7 @@ function CardView({ card, onGrade }: { card: Card; onGrade: (grade: Grade, ms: n
         {turned ? (
           <div className="appear grid gap-4 border-t border-line pt-4">
             {text.trim() ? <div><h3 className="text-small text-muted">{t('study.yourAnswer')}</h3><p dir={dirOf(text)} className="measure whitespace-pre-line">{text}</p></div> : null}
-            <div><h3 className="sr-only">{t('study.solution')}</h3><Prose text={card.back} className="text-lead" /></div>
+            <div><h3 className="sr-only">{t('study.solution')}</h3><Prose text={card.back} className="text-reading" /></div>
             {check.data?.missing.length ? <Notice tone="due">{t('study.missing')}: <span dir="auto">{check.data.missing.map((m) => m.text).join(comma)}</span></Notice> : null}
             {card.kind === 'concept' ? <SourceLine source={card.sources[0]} /> : null}
           </div>
@@ -170,7 +171,7 @@ export function Review() {
       {queue.isPending ? <LoadingBlock lines={4} /> : queue.isError ? <ErrorState error={queue.error} onRetry={() => void queue.refetch()} />
         : card ? <div className="mx-auto w-full max-w-3xl"><CardView key={card.id} card={card} onGrade={grade} /></div>
           : <div className="bento items-start @4xl/page:grid-cols-2">
-            <Tile className="@container grid content-center p-2"><EmptyState thing="seed" title={t(done.size > 0 ? 'review.doneTitle' : 'review.emptyTitle')} hint={<>{t(done.size > 0 ? 'review.doneHint' : 'review.emptyHint')} {queue.data.next_due_at ? t('review.nextAt', { when: relativeDay(queue.data.next_due_at) }) : ''}</>}
+            <Tile className="@container grid content-center p-2"><EmptyState {...(done.size > 0 ? { thing: 'seed' as const } : { drawing: <Sketch name="basket" show /> })} title={t(done.size > 0 ? 'review.doneTitle' : 'review.emptyTitle')} hint={<>{t(done.size > 0 ? 'review.doneHint' : 'review.emptyHint')} {queue.data.next_due_at ? t('review.nextAt', { when: relativeDay(queue.data.next_due_at) }) : ''}</>}
               action={later > 0 ? <Button look="quiet" onClick={() => setAhead(true)}>{t('review.extra')}</Button> : done.size > 0 ? <LinkButton to="/">{t('study.toToday')}</LinkButton> : <LinkButton to="/study">{t('nav.study')}</LinkButton>} /></Tile>
             <div className="grid grid-cols-1 gap-(--gap)">
               <Week />

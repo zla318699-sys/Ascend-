@@ -1,13 +1,25 @@
 import { X } from 'lucide-react';
-import { useEffect, useId, useRef, type ReactNode } from 'react';
+import { memo, useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { useI18n } from '@/i18n';
 import { Button, IconButton } from './button';
+
+/** While a sheet leaves, what it holds stays as it was: the page behind it has already moved on. */
+const Kept = memo(function Kept({ children }: { leaving: boolean; children: ReactNode }) { return children; }, (_, next) => next.leaving);
+/** A little longer than --motion-base, which is what the way back takes: src/styles/moves.css. */
+const GONE = 200;
 
 /** Native dialog: focus trap, Escape and inert background come from the browser. */
 export function Dialog({ open, onClose, title, children, footer }: { open: boolean; onClose: () => void; title: string; children: ReactNode; footer?: ReactNode }) {
   const ref = useRef<HTMLDialogElement>(null);
   const id = useId();
   const { t } = useI18n();
+  const [here, setHere] = useState(open);
+  if (open && !here) setHere(true);
+  useEffect(() => {
+    if (open || !here) return;
+    const gone = setTimeout(() => setHere(false), GONE);
+    return () => clearTimeout(gone);
+  }, [open, here]);
   useEffect(() => {
     const node = ref.current;
     if (!node) return;
@@ -20,15 +32,15 @@ export function Dialog({ open, onClose, title, children, footer }: { open: boole
     // eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions, jsx-a11y/click-events-have-key-events
     <dialog ref={ref} aria-labelledby={id} onClose={(e) => { if (e.target === ref.current) onClose(); }} onClick={(e) => { if (e.target === ref.current) onClose(); }}
       className="sheet ink-room m-auto max-h-[88dvh] w-[min(34rem,calc(100vw-1.5rem))] overflow-hidden rounded-panel border border-line bg-overlay p-0 shadow-high max-sm:mb-3">
-      {open ? (
-        <div className="flex max-h-[88dvh] flex-col">
+      {here ? (
+        <Kept leaving={!open}><div className="flex max-h-[88dvh] flex-col">
           <header className="flex items-start justify-between gap-3 px-5 pt-4 pb-1">
             <h2 id={id} className="pt-1.5 text-heading">{title}</h2>
             <IconButton label={t('common.close')} onClick={onClose}><X size={22} aria-hidden /></IconButton>
           </header>
           <div className="grid gap-4 overflow-y-auto px-5 pt-1 pb-5">{children}</div>
           {footer ? <footer className="flex flex-wrap justify-start gap-2 border-t border-line px-5 py-4">{footer}</footer> : null}
-        </div>
+        </div></Kept>
       ) : null}
     </dialog>
   );

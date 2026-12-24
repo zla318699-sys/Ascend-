@@ -1,6 +1,7 @@
 import { ChevronDown, Eye, EyeOff } from 'lucide-react';
 import { useId, useState, type InputHTMLAttributes, type ReactNode, type Ref, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react';
 import { useI18n } from '@/i18n';
+import { SignSwap } from './button';
 import { cx } from './cx';
 
 const control =
@@ -47,7 +48,7 @@ export function PasswordField({ label, hint, error, optional, ...rest }: InputPr
           aria-describedby={describedBy(id, { label, hint, error })} className={cx(control, 'pe-13 text-start')} />
         <button type="button" onClick={() => setVisible((v) => !v)} aria-label={text} title={text} aria-pressed={visible}
           className="tap absolute inset-y-0.5 end-0.5 grid place-items-center rounded-control text-icon-muted hover:text-icon">
-          {visible ? <EyeOff size={20} aria-hidden /> : <Eye size={20} aria-hidden />}
+          <SignSwap on={visible}><Eye size={20} /><EyeOff size={20} /></SignSwap>
         </button>
       </div>
     </Frame>

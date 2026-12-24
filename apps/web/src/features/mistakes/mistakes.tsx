@@ -14,6 +14,7 @@ import { LinkButton } from '@/ui/button';
 import { Segmented } from '@/ui/choice';
 import { cx } from '@/ui/cx';
 import { Chip, EmptyState, ErrorState, LoadingBlock, Notice, type Tone } from '@/ui/feedback';
+import { Sketch } from '@/ui/sketch';
 import { SelectField } from '@/ui/field';
 import { Fold } from '@/ui/motion';
 import { PageHead } from '@/ui/stage';
@@ -108,7 +109,7 @@ export function Mistakes() {
       <PageHead thing="notebook" word="Mend" title={t('mistakes.title')} hint={say('hint')}
         action={<>{waiting > 0 && !all?.locked ? <LinkButton to={recoveryLink(subject)}>{say('start')}</LinkButton> : null}<LinkButton look="quiet" to="/study">{t('nav.study')}</LinkButton></>} />
       {book.isPending ? <LoadingBlock lines={5} /> : book.isError ? <ErrorState error={book.error} onRetry={() => void book.refetch()} /> : total === 0 ? (
-        <Tile className="p-2"><EmptyState title={say('none')} hint={say('noneHint')} action={<LinkButton to="/study">{t('nav.study')}</LinkButton>} /></Tile>
+        <Tile className="p-2"><EmptyState drawing={<Sketch name="sieve" show />} title={say('none')} hint={say('noneHint')} action={<LinkButton to="/study">{t('nav.study')}</LinkButton>} /></Tile>
       ) : (
         <div className="bento items-start @4xl/page:grid-cols-[minmax(0,1fr)_minmax(0,1.9fr)]">
           <div className="grid gap-(--gap) @4xl/page:sticky @4xl/page:top-4">

@@ -12,9 +12,13 @@ export const source = {
   defaultStyle: 'botanical',
 
   type: {
-    display: "'El Messiri', 'Vazirmatn', 'Segoe UI', Tahoma, sans-serif",
-    body: "'Vazirmatn', 'Segoe UI', Tahoma, 'Noto Sans Arabic', sans-serif",
-    code: "'IBM Plex Mono', 'Cascadia Mono', Consolas, monospace",
+    // Titles, the great word, and the text of a lesson: Alyamama, one hand for both scripts, cut like the letters of a book.
+    display: "'Alyamama', 'Vazirmatn', 'Segoe UI', Tahoma, serif",
+    reading: "'Alyamama', 'Vazirmatn', 'Segoe UI', Tahoma, serif",
+    // The interface: Vazirmatn brings the Arabic only. Everything Latin, digits and addresses with it, is Atkinson
+    // Hyperlegible, where 0 and O, 1 and l and I cannot be taken for one another.
+    body: "'Vazirmatn', 'Atkinson Hyperlegible Next', 'Segoe UI', Tahoma, 'Noto Sans Arabic', sans-serif",
+    code: "'Atkinson Hyperlegible Mono', 'Cascadia Mono', Consolas, monospace",
     // min/max in rem, fluid between a 360px and a 1280px viewport.
     scale: {
       display: { min: 2.375, max: 4.5, line: 1.16 },
@@ -22,6 +26,8 @@ export const source = {
       hero: { min: 1.875, max: 3, line: 1.28 },
       title: { min: 1.5, max: 2.125, line: 1.35 },
       heading: { min: 1.1875, max: 1.4375, line: 1.45 },
+      // The letters of Alyamama are smaller in their box than the interface's, so a lesson is set a step larger.
+      reading: { min: 1.1875, max: 1.3125, line: 1.9 },
       lead: { min: 1.0625, max: 1.1875, line: 1.8 },
       body: { min: 1, max: 1, line: 1.8 },
       small: { min: 0.875, max: 0.875, line: 1.65 },

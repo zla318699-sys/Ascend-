@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { contrast } from './color.mjs';
+import { contrast, over } from './color.mjs';
+import { base } from './styles.mjs';
 
 const file = new URL('./tokens.json', import.meta.url);
 const load = () => {
@@ -177,6 +178,15 @@ test('text is readable on every material of every style, in every room, by day a
     }
   });
   assert.ok(count >= 108, `only ${count} surfaces were checked`);
+});
+
+test('the names on a floating pane stay readable whatever passes under it', () => {
+  const share = Number(/surface\) (\d+)%/.exec(base['--pane-fill'])?.[1]) / 100;
+  assert.ok(share > 0 && share < 1, 'the pane is still glass');
+  each((theme, mode, c) => {
+    // A blur mixes what is under the pane. The worst that can be there is one wide tile in one full colour.
+    for (const under of ['feature', 'feature-deep', 'primary', 'accent', 'accent-soft', 'bg']) for (const ink of ['text', 'text-muted']) atLeast(`${theme.id}/${mode} ${ink} on a pane over ${under}`, c[ink], over(c.surface, share, c[under]), 4.5);
+  });
 });
 
 test('the base style keeps body text at 7:1 on paper, on the wall and on the table of the stage', () => {

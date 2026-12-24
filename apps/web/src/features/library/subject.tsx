@@ -20,8 +20,8 @@ export interface SubjectContext { subject: Schemas['SubjectOut']; manage: boolea
 export const useSubject = () => useOutletContext<SubjectContext>();
 const own = words({ practise: 'اتدرّب على المادة' }, { practise: 'Practise this subject' });
 
-/** What to do, and with what: under each other where the page is narrow, so the button is as tall for a short title as for a long one. */
-const Onward = ({ what, children }: { what: string; children: ReactNode }) => <span className="grid justify-items-center gap-x-1.5 @2xl/stage:flex"><span>{what}:</span><bdi className="max-w-[18ch] truncate">{children}</bdi></span>;
+/** The lesson that comes next, in full, and the button under it. A title inside a button would have to be cut. */
+const Onward = ({ title, children }: { title: string; children: ReactNode }) => <div className="grid justify-items-start gap-2"><p className="font-semibold"><bdi>{title}</bdi></p>{children}</div>;
 
 export function SubjectPage() {
   const { subjectId = '' } = useParams();
@@ -51,9 +51,9 @@ export function SubjectPage() {
   const root = `/library/${subjectId}`;
   return (
     <div className="grid gap-6">
-      <PageHead thing={thingFor(subject.data.title)} moving {...(/^[\x20-\x7e]+$/.test(subject.data.title) ? { word: subject.data.title.split(' ')[0]! } : {})} title={<bdi className="names-subject">{subject.data.title}</bdi>} hint={<Held known={!plant.isLoading && !milestones.isLoading} lines={[2, 1]}>{hint || subject.data.description}</Held>}
-        action={next ? <Button busy={start.isPending} onClick={() => start.mutate({ lessonId: next.id })}><Onward what={t(next.status === 'active' ? 'study.continue' : 'study.start')}>{next.title}</Onward></Button>
-          : learns && lessons.isLoading && subject.data.concepts > 0 ? <Button className="invisible"><Onward what={t('study.start')}>{subject.data.title}</Onward></Button>
+      <PageHead thing={thingFor(subject.data.title)} moving {...(/^[\x20-\x7e]+$/.test(subject.data.title) ? { word: subject.data.title.split(' ')[0]! } : {})} title={<bdi className="names-subject">{subject.data.title}</bdi>} hint={<Held known={!plant.isLoading && !milestones.isLoading} lines={[1, 1]}>{hint || subject.data.description || [subject.data.documents > 0 ? t('library.files', { count: subject.data.documents }) : null, subject.data.concepts > 0 ? t('study.concepts', { count: subject.data.concepts }) : null].filter(Boolean).join(comma)}</Held>}
+        action={next ? <Onward title={next.title}><Button busy={start.isPending} aria-label={`${t(next.status === 'active' ? 'study.continue' : 'study.start')}: ${next.title}`} onClick={() => start.mutate({ lessonId: next.id })}>{t(next.status === 'active' ? 'study.continue' : 'study.start')}</Button></Onward>
+          : learns && lessons.isLoading && subject.data.concepts > 0 ? <div className="invisible"><Onward title={subject.data.title}><Button>{t('study.start')}</Button></Onward></div>
             : learns && lessons.data?.length ? <LinkButton look="quiet" to={practiceLink(subjectId, [])}>{say('practise')}</LinkButton> : null}
         corner={manage ? <IconButton label={t('library.removeSubject')} onClick={() => setRemoving(true)}><Trash2 size={20} aria-hidden /></IconButton> : null} />
       <Tabs label={subject.data.title} items={[

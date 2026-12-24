@@ -20,7 +20,7 @@ export function FocusPage() {
   const plan = useQuery({ queryKey: keys.plan, queryFn: () => api.get<Schemas['PlanOut']>('/plan') });
   const next = plan.data?.days.find((d) => d.day === plan.data.today)?.blocks.find((b) => b.status === 'planned');
   return (
-    <FocusFrame onLeave={() => void navigate('/plan')} leaveLabel={i18n.t('common.close')} progress={<span className="flex-1" />}>
+    <FocusFrame onLeave={() => void navigate('/plan')} leaveLabel={i18n.t('common.close')}>
       <div className="flex flex-1 flex-col items-center justify-center gap-8 pb-10">
         <FocusTimer big />
         <section className="grid max-w-md justify-items-center gap-1 text-center">

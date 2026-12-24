@@ -228,7 +228,7 @@ export function HomeView({ home, name, starters, onAdd, adding, ladder, morning,
   return (
     <div className="grid grid-cols-1 gap-(--gap)">
       <Stage thing="seed" {...(live ? { live } : {})} corner={corner} word={subject && /^[\x20-\x7e]+$/.test(subject) ? subject.split(' ')[0]! : 'ASCEND'}
-        name={t(morning ? 'today.morning' : 'today.evening', { name })}
+        greeting={t(morning ? 'today.morning' : 'today.evening', { name })}
         title={open ? <bdi>{open.title}</bdi> : text?.title ?? t('today.emptyTitle')} hint={hint}
         action={open ? <Button size="large" busy={start.isPending} onClick={() => start.mutate({ lessonId: open.lesson_id })}>{t('study.continue')}</Button>
           : first ? <AdviceAction advice={first} look="primary" size="large" label={text!.action} /> : <LinkButton size="large" to="/library">{t('today.emptyAction')}</LinkButton>}>

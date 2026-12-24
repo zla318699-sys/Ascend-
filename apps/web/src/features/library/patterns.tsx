@@ -5,6 +5,7 @@ import type { Schemas } from '@/api/types';
 import { useI18n } from '@/i18n';
 import { LinkButton } from '@/ui/button';
 import { EmptyState, ErrorState, LoadingBlock, Meter } from '@/ui/feedback';
+import { Sketch } from '@/ui/sketch';
 import { Section } from '@/ui/text';
 import { Tile } from '@/ui/tile';
 import { practiceLink } from '../advice/advice';
@@ -43,7 +44,7 @@ export function ExamPatterns() {
   if (patterns.isPending) return <LoadingBlock lines={4} />;
   if (patterns.isError) return <ErrorState error={patterns.error} onRetry={() => void patterns.refetch()} />;
   const p = patterns.data;
-  if (p.exams === 0) return <EmptyState thing="hourglass" title={t('library.examsNone')} hint={t('library.examsNoneHint')} />;
+  if (p.exams === 0) return <EmptyState drawing={<Sketch name="plot" show />} title={t('library.examsNone')} hint={t('library.examsNoneHint')} />;
   const top = Math.max(1, ...p.topics.map((x) => x.questions));
   const focus = p.topics.filter((x) => p.focus.includes(x.concept_id));
   const rest = p.topics.filter((x) => !p.focus.includes(x.concept_id));

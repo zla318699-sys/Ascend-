@@ -22,14 +22,14 @@ function FullScreen() {
 }
 
 /** A page with nothing but the work: no navigation, one way out. */
-export function FocusFrame({ onLeave, leaveLabel, progress, end, side, wide, children }: { onLeave: () => void; leaveLabel: string; progress: ReactNode; end?: ReactNode; side?: ReactNode; /** Two things stand side by side on this page. */ wide?: boolean; children: ReactNode }) {
+export function FocusFrame({ onLeave, leaveLabel, progress, end, side, wide, children }: { onLeave: () => void; leaveLabel: string; /** What the bar is for. Without it there is no bar, only the way out. */ progress?: ReactNode; end?: ReactNode; side?: ReactNode; /** Two things stand side by side on this page. */ wide?: boolean; children: ReactNode }) {
   return (
     <div className="flex min-h-dvh flex-col">
       <Backdrop />
       <OfflineBanner />
       <div className="flex flex-1">
         <div className="flex min-w-0 flex-1 flex-col">
-          <header data-chrome className="pane ink-room sticky top-2 z-20 mx-2 mt-2 flex items-center gap-3 rounded-full px-2 py-1 sm:top-3 sm:mx-4 sm:mt-3">
+          <header data-chrome className={cx(progress ? 'pane' : 'on-glass justify-between', 'ink-room sticky top-2 z-20 mx-2 mt-2 flex items-center gap-3 rounded-full px-2 py-1 sm:top-3 sm:mx-4 sm:mt-3')}>
             <IconButton label={leaveLabel} onClick={onLeave}><X size={24} aria-hidden /></IconButton>
             {progress}
             <div className="flex items-center gap-1">{end}<FullScreen /></div>

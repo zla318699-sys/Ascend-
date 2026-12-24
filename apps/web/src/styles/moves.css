@@ -1,0 +1,72 @@
+/*
+ * How things leave, refuse, confirm and wait. Entrances live in app.css; this is their other half.
+ * The movements follow the recipes of Transitions.dev (c) 2026 Jakub Antalik, used under its free licence, set in ADE's
+ * own times and curves. Whoever asked for stillness gets the end state at once: the rule is at the end of app.css.
+ */
+:root { interpolate-size: allow-keywords; }
+
+/* A sheet goes back towards the thumb, faster and quieter than it rose. The browser keeps it in the page until it is gone. */
+.sheet { transition: opacity var(--motion-base) var(--ease-exit), translate var(--motion-base) var(--ease-exit), scale var(--motion-base) var(--ease-exit), overlay var(--motion-base) allow-discrete, display var(--motion-base) allow-discrete; }
+.sheet:not([open]) { opacity: 0; translate: 0 0.75rem; scale: 0.985; pointer-events: none; animation: none; }
+.sheet::backdrop { transition: opacity var(--motion-base) var(--ease-exit), overlay var(--motion-base) allow-discrete, display var(--motion-base) allow-discrete; }
+.sheet:not([open])::backdrop { opacity: 0; animation: none; }
+
+/* A message comes up from the edge and goes back to it. */
+@keyframes note-in { from { opacity: 0; transform: translateY(1rem) scale(0.97); filter: blur(2px); } }
+.note { animation: note-in var(--motion-calm) var(--ease-enter) backwards; transition: opacity var(--motion-base) var(--ease-exit), transform var(--motion-base) var(--ease-exit); }
+.note[data-leaving] { opacity: 0; transform: translateY(0.75rem) scale(0.97); pointer-events: none; }
+
+/* A field that is not right says no, once. Its words say why. */
+@keyframes refuse { 28% { transform: translateX(6px); } 57% { transform: translateX(-6px); } 79% { transform: translateX(4px); } }
+.field[aria-invalid='true'] { animation: refuse 280ms var(--ease-enter); }
+
+/* One sign becomes another in the same place. */
+.sign-swap { display: inline-grid; place-items: center; }
+.sign-swap > * { grid-area: 1 / 1; display: grid; transition: opacity var(--motion-calm) ease-in-out, scale var(--motion-calm) ease-in-out, filter var(--motion-calm) ease-in-out; }
+.sign-swap[data-on] > :first-child, .sign-swap:not([data-on]) > :last-child { opacity: 0; scale: 0.3; filter: blur(2px); }
+
+/* A right answer: the mark turns in and is then drawn. */
+@keyframes check-in { from { opacity: 0; rotate: -60deg; scale: 0.7; filter: blur(6px); } }
+@keyframes check-draw { from { stroke-dashoffset: 24; } }
+.check-in { display: inline-grid; animation: check-in var(--motion-reveal) var(--ease-enter) backwards; }
+.check-in path { stroke-dasharray: 24; animation: check-draw var(--motion-reveal) var(--ease-enter) 80ms backwards; }
+
+/* Words over work that is going on: a light passes along them, in the direction they are read. */
+@keyframes sheen { from { mask-position: 100% 0; } to { mask-position: 0% 0; } }
+.sheen { mask: linear-gradient(100deg, #000 38%, rgb(0 0 0 / 0.38) 50%, #000 62%) 0 0 / 300% 100%; animation: sheen 1.8s linear infinite; }
+[dir='ltr'] .sheen { animation-direction: reverse; }
+
+/* A place to let a file go. */
+.drop { transition: border-color var(--motion-base), background-color var(--motion-base), scale var(--motion-base) var(--ease-enter); }
+.drop > svg { transition: translate var(--motion-base) var(--ease-enter); }
+.drop[data-over] { border-color: var(--primary); background-color: var(--primary-soft); color: var(--on-primary-soft); scale: 1.012; }
+.drop[data-over] > svg { translate: 0 -5px; }
+
+/* What folds. A browser that cannot measure a height that is not there yet opens it at once. */
+details::details-content { block-size: 0; opacity: 0; overflow-y: clip; transition: block-size var(--motion-calm) var(--ease-enter), opacity var(--motion-calm) var(--ease-enter), content-visibility var(--motion-calm) allow-discrete; }
+details[open]::details-content { block-size: auto; opacity: 1; }
+
+/* A row that was taken away closes, and what was under it comes up. */
+@keyframes row-out { 45% { opacity: 0; block-size: auto; } to { opacity: 0; block-size: 0; padding-block: 0; margin-block: 0; } }
+.row-out { overflow: clip; pointer-events: none; animation: row-out var(--motion-calm) var(--ease-move) forwards; }
+
+/* A number that changed in its place: the old one leaves upwards, the new one follows it. */
+@keyframes turn-in { from { opacity: 0; translate: 0 0.45em; filter: blur(2px); } }
+@keyframes turn-out { to { opacity: 0; translate: 0 -0.45em; filter: blur(2px); } }
+.turning { position: relative; display: inline-grid; }
+.turning > * { grid-area: 1 / 1; }
+.turning > :last-child:not(:first-child) { animation: turn-in var(--motion-calm) var(--ease-enter) backwards; }
+.turning > [aria-hidden] { animation: turn-out var(--motion-calm) var(--ease-enter) forwards; }
+
+/* A row that runs past its edge fades there, on the side that has more. A row that fits has no timeline, and no fade. */
+@property --near { syntax: '<number>'; inherits: false; initial-value: 0; }
+@property --far { syntax: '<number>'; inherits: false; initial-value: 0; }
+@keyframes runs { 0% { --near: 0; --far: 1; } 12%, 88% { --near: 1; --far: 1; } 100% { --near: 1; --far: 0; } }
+@supports (animation-timeline: scroll()) {
+  .runs { --to: to right; mask-image: linear-gradient(var(--to), rgb(0 0 0 / calc(1 - var(--near))), #000 calc(var(--near) * 2.25rem), #000 calc(100% - var(--far) * 2.25rem), rgb(0 0 0 / calc(1 - var(--far)))); animation: runs linear both; animation-timeline: scroll(self inline); }
+  [dir='rtl'] .runs { --to: to left; }
+}
+
+/* Stillness, for the parts that the general rule cannot name: a browser that does not know the name drops the whole rule. */
+@media (prefers-reduced-motion: reduce) { details::details-content { transition: none; } }
+[data-motion='none'] details::details-content { transition: none; }

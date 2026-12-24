@@ -13,6 +13,7 @@ import { useWords, words } from '@/i18n/words';
 import { LeafGrowth } from '@/plant/growth';
 import { Button, LinkButton } from '@/ui/button';
 import { EmptyState, ErrorState, LoadingBlock } from '@/ui/feedback';
+import { Sketch } from '@/ui/sketch';
 import { Pieces } from '@/ui/progress';
 
 type Result = Schemas['PracticeResult'];
@@ -91,7 +92,7 @@ export function Practice() {
             <div className="flex flex-wrap gap-2"><Button onClick={() => { setResults([]); setEnded(false); onward(); }}>{t('practice.again')}</Button>{mending ? <LinkButton to="/mistakes" look="quiet">{say('mended')}</LinkButton> : null}<LinkButton to="/" look="quiet">{t('study.toToday')}</LinkButton></div>
           </div>
         ) : next.isPending ? <LoadingBlock lines={5} /> : next.isError ? <ErrorState error={next.error} onRetry={() => void next.refetch()} />
-          : !question ? <EmptyState thing={mending ? 'notebook' : 'seed'} title={mending ? say('recoveryNone') : t('practice.none')} hint={mending ? say('recoveryNoneHint') : t('practice.noneHint')} action={results.length > 0 ? <Button onClick={finish}>{t('practice.finish')}</Button> : <LinkButton to="/study">{t('nav.study')}</LinkButton>} />
+          : !question ? <EmptyState drawing={<Sketch name={mending ? 'sieve' : 'basket'} show />} title={mending ? say('recoveryNone') : t('practice.none')} hint={mending ? say('recoveryNoneHint') : t('practice.noneHint')} action={results.length > 0 ? <Button onClick={finish}>{t('practice.finish')}</Button> : <LinkButton to="/study">{t('nav.study')}</LinkButton>} />
             : shown ? (
               <>
                 <div className="grid gap-6">

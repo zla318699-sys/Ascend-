@@ -19,7 +19,7 @@ function Export() {
   const ask = useMutation({ mutationFn: () => api.post<Schemas['ExportOut']>('/me/export', { password }), onSuccess: (now) => { setPassword(''); return keepNewest(client, ['export'], now); } });
   const s = state.data;
   return (
-    <Group title={t('prefs.export')} hint={t('prefs.exportHint')}>
+    <Group sketch="cabinet" title={t('prefs.export')} hint={t('prefs.exportHint')}>
       {s?.status === 'preparing' ? <Notice tone="info" live>{t('prefs.exportWait')}</Notice> : null}
       {s?.status === 'failed' ? <Notice tone="error" live>{t('prefs.exportFailed')}</Notice> : null}
       {s?.status === 'ready' ? <Notice tone="success" live action={<a href={url('/me/export/file')} download className="tap inline-flex items-center px-3 font-semibold underline underline-offset-4">{t('prefs.exportGet')}</a>}>{t('prefs.exportReady', { size: number(Math.max(0.1, (s.size ?? 0) / 1_048_576), { maximumFractionDigits: 1 }), when: date(s.expires_at!) })}</Notice> : null}
@@ -43,7 +43,7 @@ function Automation() {
   const stop = useMutation({ mutationFn: () => api.delete<void>('/automation/connect'), onSuccess: () => { connect.reset(); void refresh(); } });
   const a = state.data;
   return (
-    <Group title={t('prefs.automation')} hint={t('prefs.automationHint')}>
+    <Group sketch="relay" title={t('prefs.automation')} hint={t('prefs.automationHint')}>
       {connect.isError || stop.isError ? <ErrorState error={connect.error ?? stop.error} /> : null}
       {!a ? <LoadingBlock lines={1} /> : !a.configured ? <p className="text-small text-muted">{t('prefs.automationOff')}</p> : a.connected ? (
         <>

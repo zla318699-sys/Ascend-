@@ -11,6 +11,7 @@ import { Button, IconButton } from '@/ui/button';
 import { Segmented } from '@/ui/choice';
 import { Confirm, Dialog } from '@/ui/dialog';
 import { Chip, EmptyState, ErrorState, LoadingBlock, Meter, Notice, useErrorText, useToast, type Tone } from '@/ui/feedback';
+import { Sketch } from '@/ui/sketch';
 import { cx } from '@/ui/cx';
 import { Thing } from '@/ui/thing';
 import { Tile } from '@/ui/tile';
@@ -109,7 +110,8 @@ function FileRow({ doc, manage }: { doc: Doc; manage: boolean }) {
   const remove = useMutation({ mutationFn: () => api.delete<void>(`/documents/${doc.id}`), onSuccess: () => { setAsking(false); refresh(); } });
   const Icon = doc.kind === 'study_guide' ? FileText : ClipboardCheck;
   const d = doc.details as { concepts?: number; questions?: unknown[]; unreadable?: number[]; doubtful?: number[]; similar_to?: string | null };
-  const facts = [doc.page_count > 0 ? t('library.pages', { count: doc.page_count }) : null, d.concepts ? t('study.concepts', { count: d.concepts }) : null, d.questions?.length ? t('exam.questions', { count: d.questions.length }) : null].filter(Boolean).join(i18n.comma);
+  // A file that is ready says so in its line. A mark beside the name is for one that is not.
+  const facts = [doc.status === 'ready' ? t('library.status.ready') : null, doc.page_count > 0 ? t('library.pages', { count: doc.page_count }) : null, d.concepts ? t('study.concepts', { count: d.concepts }) : null, d.questions?.length ? t('exam.questions', { count: d.questions.length }) : null].filter(Boolean).join(i18n.comma);
   const problem = doc.problem ? tx('library.problem', doc.problem).replace('{pages}', pages(d.unreadable, i18n)) : '';
   return (
     <li className="grid gap-2 py-4">
@@ -119,7 +121,7 @@ function FileRow({ doc, manage }: { doc: Doc; manage: boolean }) {
           {doc.page_count > 0 ? <Link to={`/read/${doc.id}`} className="font-semibold no-underline hover:underline"><bdi>{doc.title}</bdi></Link> : <bdi className="font-semibold">{doc.title}</bdi>}
           <p className="text-small text-muted">{busy(doc) && doc.page_count > 0 ? t('library.progress', { done: number(doc.pages_done), total: number(doc.page_count) }) : facts}</p>
         </div>
-        <Chip tone={tone[doc.status]}>{t(`library.status.${doc.status}`)}</Chip>
+        {doc.status === 'ready' ? null : <Chip tone={tone[doc.status]}>{t(`library.status.${doc.status}`)}</Chip>}
         {manage && !busy(doc) ? <div className="-my-2 flex"><IconButton label={`${t('library.readAgain')}: ${doc.title}`} disabled={again.isPending} onClick={() => again.mutate()}><RotateCw size={18} aria-hidden /></IconButton><IconButton label={`${t('library.removeFile')}: ${doc.title}`} onClick={() => setAsking(true)}><Trash2 size={18} aria-hidden /></IconButton></div> : null}
       </div>
       {busy(doc) && doc.page_count > 0 ? <Meter value={doc.pages_done / doc.page_count} label={t('library.progress', { done: number(doc.pages_done), total: number(doc.page_count) })} tone="accent" /> : null}
@@ -167,7 +169,7 @@ export function Files() {
   return (
     <div className="grid gap-6">
       {docs.data?.some((d) => d.status === 'ready' || d.status === 'needs_attention') ? <SearchBox subjectId={subject.id} /> : null}
-      {docs.isPending ? <LoadingBlock /> : docs.isError ? <ErrorState error={docs.error} onRetry={() => void docs.refetch()} /> : docs.data.length === 0 ? <EmptyState thing="cabinet" title={t('library.noFiles')} hint={t('library.noFilesHint')} action={manage ? add : null} /> : (
+      {docs.isPending ? <LoadingBlock /> : docs.isError ? <ErrorState error={docs.error} onRetry={() => void docs.refetch()} /> : docs.data.length === 0 ? <EmptyState drawing={<Sketch name="drawer" show />} title={t('library.noFiles')} hint={t('library.noFilesHint')} action={manage ? add : null} /> : (
         <>
           <div className="bento @4xl/page:grid-cols-2">
             {GROUPS.map(({ kind, title, thing }) => {

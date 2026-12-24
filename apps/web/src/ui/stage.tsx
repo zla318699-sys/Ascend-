@@ -20,8 +20,10 @@ interface SetProps {
 interface StageProps extends SetProps {
   /** Puts something alive in the photograph's place, once it is ready. It is given the photograph to show until then. */
   live?: (picture: ReactNode) => ReactNode;
-  /** The page's own name, above the line that matters now. */
-  name?: ReactNode;
+  /** A word to the person, before the line that matters now. */
+  greeting?: ReactNode;
+  /** The page's own name, for whoever listens to the page instead of looking at it: the navigation shows it already. */
+  name?: string;
 }
 
 /** The word keeps to the object's side of the page, whichever way the word itself is written. */
@@ -35,17 +37,17 @@ const long = (word: string | undefined) => ({ '--len': word?.length ?? 1 }) as C
  * The top of a page: a wall in daylight, a table, one object on it, and one thing to do. The object is a picture, so
  * it is there on every device; a live scene may replace it where the device carries one.
  */
-export function Stage({ thing, live, word, name, title, hint, action, corner, children, moving, className }: StageProps) {
-  const Title = name ? 'h2' : 'h1';
+export function Stage({ thing, live, word, greeting, name, title, hint, action, corner, children, moving, className }: StageProps) {
+  const Title = greeting ? 'h2' : 'h1';
   const picture = <Thing name={thing} first sizes="(min-width: 48rem) 27rem, 17rem" className="w-full" />;
   return (
     <section className={cx('stage ink-room @container/stage', className)} style={long(word)}>
       <div aria-hidden className="stage-set daylight [--table-h:56%] @2xl/stage:[--table-h:27%]" />
-      {word ? <Word className="top-[4%] text-[min(24cqi,calc(122cqi/var(--len)))] @2xl/stage:top-[12%]">{word}</Word> : null}
+      {word ? <Word className="top-14 text-[min(24cqi,calc(196cqi/var(--len)))] @2xl/stage:top-[12%] @2xl/stage:text-[min(24cqi,calc(88cqi/var(--len)))]">{word}</Word> : null}
       <div className="stage-grid grid @2xl/stage:min-h-[clamp(23rem,54dvh,29rem)] @2xl/stage:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] @2xl/stage:items-center">
         <div className="stage-text order-2 grid justify-items-start gap-3 px-5 pt-2 pb-6 @2xl/stage:order-1 @2xl/stage:px-10 @2xl/stage:py-9">
-          {name ? <h1 className="text-lead text-muted">{name}</h1> : null}
-          <Title className="max-w-[18ch] text-display text-balance [font-weight:var(--display-weight)]">{title}</Title>
+          {greeting ? <h1 className="text-lead text-muted">{greeting}</h1> : null}
+          <Title className="max-w-[18ch] text-display text-balance [font-weight:var(--display-weight)]">{name ? <span className="sr-only">{name}: </span> : null}{title}</Title>
           {hint ? <p className="measure text-muted">{hint}</p> : null}
           {action ? <div className="mt-2 flex w-full flex-wrap items-center gap-3 @2xl/stage:w-auto">{action}</div> : null}
           {children}

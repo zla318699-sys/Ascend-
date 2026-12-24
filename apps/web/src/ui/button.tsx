@@ -26,7 +26,7 @@ export function Button({ look = 'primary', size = 'normal', icon, wide, busy, cl
     <button {...rest} type={type} disabled={disabled} aria-busy={busy || undefined} onClick={busy ? undefined : rest.onClick}
       className={cx(shape(look, size), wide && 'w-full', className)}>
       {icon}
-      <span className={busy ? 'breathe' : undefined}>{children}</span>
+      <span className={busy ? 'sheen' : undefined}>{children}</span>
       {busy ? <span className="sr-only" role="status">{t('common.loading')}</span> : null}
     </button>
   );
@@ -35,6 +35,9 @@ export function Button({ look = 'primary', size = 'normal', icon, wide, busy, cl
 export function LinkButton({ look = 'primary', size = 'normal', icon, wide, className, children, ...rest }: LinkProps & Extra) {
   return <Link {...rest} className={cx(shape(look, size), wide && 'w-full', className as string)}>{icon}{children}</Link>;
 }
+
+/** One sign turns into another in the same place, so a press is seen where it was made. */
+export const SignSwap = ({ on, children: [off, to] }: { on: boolean; children: [ReactNode, ReactNode] }) => <span aria-hidden className="sign-swap" data-on={on || undefined}><span>{off}</span><span>{to}</span></span>;
 
 export function IconButton({ label, children, className, ...rest }: ButtonHTMLAttributes<HTMLButtonElement> & { label: string; ref?: Ref<HTMLButtonElement> }) {
   return (

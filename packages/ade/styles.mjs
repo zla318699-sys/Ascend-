@@ -27,7 +27,8 @@ export const base = {
   '--tile-shadow-up': `inset 0 1px 0 var(--rim), 0 2px 5px ${shade(0.07)}, 0 36px 60px -30px ${shade(0.44)}`,
   '--tile-blur': 'none',
 
-  '--pane-fill': 'color-mix(in oklab, var(--surface) 72%, transparent)',
+  // Mostly paper: a pane floats over whatever is scrolled under it, dark tiles too, and its small names must stay readable.
+  '--pane-fill': 'color-mix(in oklab, var(--surface) 90%, transparent)',
   '--pane-line': 'var(--rim-soft)',
   '--pane-shadow': `inset 0 1px 0 var(--rim), 0 1px 2px ${shade(0.06)}, 0 20px 48px -24px ${shade(0.42)}`,
   '--pane-blur': 'blur(22px) saturate(1.35)',
@@ -46,8 +47,10 @@ export const base = {
   '--control-line': 'transparent',
   '--press': 'translateY(1px) scale(0.985)',
 
-  '--display-weight': '600',
-  '--title-weight': '600',
+  // Alyamama comes in three weights: 500 for reading, 700 for titles, 900 for the styles that speak loudly.
+  '--display-weight': '700',
+  '--title-weight': '700',
+  '--reading-weight': '500',
   '--display-k': '1',
   '--figure-k': '1',
 
@@ -145,7 +148,7 @@ export const styles = [
       '--tile-line': 'transparent', '--tile-shadow': 'none', '--tile-shadow-up': `0 0 0 2px var(--primary)`,
       '--velvet-fill': 'linear-gradient(var(--feature), var(--feature))',
       '--clay-fill': 'linear-gradient(var(--surface), var(--surface))', '--clay-shadow': 'none', '--clay-pressed': `inset 0 0 0 2px var(--primary)`,
-      '--control-shadow': 'none', '--display-weight': '700', '--title-weight': '700', '--figure-k': '1.35',
+      '--control-shadow': 'none', '--display-weight': '900', '--title-weight': '900', '--figure-k': '1.35',
     },
   },
   {
@@ -181,7 +184,7 @@ export const styles = [
       '--velvet-fill': 'linear-gradient(var(--feature), var(--feature))', '--velvet-line': 'var(--text)',
       '--control-shadow': '2px 3px 0 var(--text)', '--control-line': 'var(--text)',
       '--clay-shadow': '3px 4px 0 var(--text)', '--clay-pressed': '0 0 0 var(--text)', '--press': 'translate(2px, 3px)',
-      '--display-weight': '700', '--title-weight': '700', '--display-k': '1.12', '--figure-k': '1.2',
+      '--display-weight': '900', '--title-weight': '900', '--display-k': '1.12', '--figure-k': '1.2',
     },
   },
   {
@@ -200,7 +203,7 @@ export const styles = [
       '--clay-fill': 'linear-gradient(var(--surface), var(--surface))', '--clay-shadow': '4px 4px 0 var(--text)', '--clay-pressed': '0 0 0 var(--text)',
       '--well-shadow': 'inset 0 0 0 2px var(--text)',
       '--control-shadow': '4px 4px 0 var(--text)', '--control-line': 'var(--text)', '--press': 'translate(4px, 4px)',
-      '--display-weight': '700', '--title-weight': '700', '--figure-k': '1.15',
+      '--display-weight': '900', '--title-weight': '900', '--figure-k': '1.15',
     },
   },
   {
@@ -215,7 +218,7 @@ export const styles = [
       '--tile-shadow': 'none', '--tile-shadow-up': `0 30px 40px -30px ${shade(0.5)}`,
       '--pane-fill': 'var(--page)', '--pane-line': 'color-mix(in oklab, var(--text) 22%, transparent)', '--pane-shadow': 'none', '--pane-blur': 'none',
       '--velvet-fill': 'linear-gradient(170deg, var(--velvet-hi), var(--feature) 60%)',
-      '--control-shadow': 'none', '--display-k': '1.3', '--display-weight': '700',
+      '--control-shadow': 'none', '--display-k': '1.3',
     },
   },
 ];

@@ -77,7 +77,7 @@ export function StudySettings() {
         <Ladder key={p.ladder!.join()} value={p.ladder!} onSave={(ladder) => { set({ ladder }); toast(t('prefs.saved')); }} />
         <Switch label={t('prefs.personalise')} hint={t('prefs.personaliseHint')} checked={p.personalise!} onChange={(personalise) => set({ personalise })} />
       </Group>
-      <Group title={t('prefs.reminders')} hint={t('prefs.remindersHint')}>
+      <Group sketch="dish" title={t('prefs.reminders')} hint={t('prefs.remindersHint')}>
         <div>
           <Switch label={t('prefs.remindersOn')} checked={r.enabled!} onChange={(enabled) => set({ reminders: { ...r, enabled } })} />
           {([['reviews', 'remindReviews'], ['exams', 'remindExams'], ['missed', 'remindMissed']] as const).map(([k, label]) => <Switch key={k} label={t(`prefs.${label}`)} disabled={!r.enabled} checked={r[k]!} onChange={(on) => set({ reminders: { ...r, [k]: on } })} />)}

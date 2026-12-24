@@ -9,11 +9,21 @@ import { useForm } from '@/features/auth/use-form';
 import { checkFilled, checkNewPassword } from '@/features/auth/validate';
 import { Spaces } from '@/features/classes/join';
 import { useI18n } from '@/i18n';
+import { useWords, words } from '@/i18n/words';
 import { Button } from '@/ui/button';
 import { Confirm } from '@/ui/dialog';
 import { Chip, ErrorState, LoadingBlock, Notice, useToast } from '@/ui/feedback';
 import { PasswordField, TextField } from '@/ui/field';
+import { deviceOf } from './device';
 import { Group } from './group';
+
+const own = words({
+  on: '{browser} على {system}', unknown: 'جهاز مش معروف', rest: 'وريني الباقي ({count})', system: { iphone: 'آيفون', ipad: 'آيباد', android: 'أندرويد', chromebook: 'كروم بوك', windows: 'ويندوز', mac: 'ماك', linux: 'لينكس' },
+}, {
+  on: '{browser} on {system}', unknown: 'Unknown device', rest: 'Show the rest ({count})', system: { iphone: 'iPhone', ipad: 'iPad', android: 'Android', chromebook: 'Chromebook', windows: 'Windows', mac: 'Mac', linux: 'Linux' },
+});
+/** How many devices are shown before somebody asks for all of them. */
+const FIRST = 5;
 
 function Profile() {
   const { t } = useI18n();
@@ -58,7 +68,7 @@ function Recovery() {
   const [password, setPassword] = useState('');
   const create = useMutation({ mutationFn: () => api.post<Schemas['RecoveryCodes']>('/auth/recovery-codes', { password }), onSuccess: () => setPassword('') });
   return (
-    <Group title={t('settings.recovery')} hint={t('settings.recoveryHint')}>
+    <Group sketch="padlock" title={t('settings.recovery')} hint={t('settings.recoveryHint')}>
       {create.data ? (
         <div className="grid gap-3"><Notice tone="warning" live>{t('settings.recoverySave')}</Notice><ul dir="ltr" className="grid grid-cols-2 gap-2 rounded-tile bg-sunken p-4 font-mono sm:grid-cols-4">{create.data.codes.map((c) => <li key={c}>{c}</li>)}</ul></div>
       ) : (
@@ -73,7 +83,9 @@ function Recovery() {
 }
 
 function Devices() {
-  const { comma, t, relativeDay } = useI18n();
+  const { t, number, relativeDay } = useI18n();
+  const say = useWords(own);
+  const [all, setAll] = useState(false);
   const client = useQueryClient();
   const signOut = useSignOut();
   const devices = useQuery({ queryKey: ['devices'], queryFn: () => api.get<Schemas['DeviceOut'][]>('/auth/sessions') });
@@ -88,16 +100,21 @@ function Devices() {
     setAsking(false);
     if (left > 0) setUnsent(left); else signOut.mutate();
   };
-  const name = (ua: string) => /\(([^)]+)\)/.exec(ua)?.[1]?.split(';').slice(0, 2).join(comma) ?? ua.slice(0, 60);
+  const name = (ua: string) => { const { browser, system } = deviceOf(ua); return browser && system ? say('on', { browser, system: say(`system.${system}`) }) : browser ?? (system ? say(`system.${system}`) : say('unknown')); };
+  // The device in the hand comes first, then the others from the last one used.
+  const list = [...(devices.data ?? [])].sort((a, b) => Number(b.current) - Number(a.current) || b.last_seen_at.localeCompare(a.last_seen_at));
   return (
-    <Group title={t('settings.devices')}>
+    <Group sketch="laptop" title={t('settings.devices')}>
       {devices.isPending ? <LoadingBlock lines={2} /> : devices.isError ? <ErrorState error={devices.error} /> : (
-        <ul className="rule">{devices.data.map((d) => (
+        <>
+        <ul className="rule">{(all ? list : list.slice(0, FIRST)).map((d) => (
           <li key={d.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
             <div><p><bdi>{name(d.device)}</bdi></p><p className="text-small text-muted">{t('settings.lastSeen', { when: relativeDay(d.last_seen_at) })}</p></div>
             {d.current ? <Chip tone="info">{t('settings.thisDevice')}</Chip> : <Button look="quiet" busy={revoke.isPending && revoke.variables === d.id} onClick={() => revoke.mutate(d.id)}>{t('settings.signOutDevice')}</Button>}
           </li>
         ))}</ul>
+        {!all && list.length > FIRST ? <Button look="plain" className="-ms-3 w-fit" onClick={() => setAll(true)}>{say('rest', { count: number(list.length - FIRST) })}</Button> : null}
+        </>
       )}
       <Button look="quiet" className="w-fit" busy={signOut.isPending || asking} onClick={() => void leave()}>{t('auth.signOut')}</Button>
       <Confirm open={unsent > 0} onClose={() => setUnsent(0)} onConfirm={() => signOut.mutate()} busy={signOut.isPending} title={t('settings.unsentTitle')} body={t('settings.unsentHint', { count: unsent })} action={t('settings.unsentGo')} />
