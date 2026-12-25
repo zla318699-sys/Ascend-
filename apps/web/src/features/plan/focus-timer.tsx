@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { api } from '@/api/client';
+import { useAccount } from '@/app/guard';
 import { keepNewest } from '@/api/newest';
 import { keys } from '@/api/queries';
 import type { Schemas } from '@/api/types';
@@ -11,7 +12,7 @@ import { Segmented } from '@/ui/choice';
 import { cx } from '@/ui/cx';
 import { ErrorState, Meter, Skeleton, useToast } from '@/ui/feedback';
 import { Dial } from './dial';
-import { planWords } from './week-board';
+import { planWords } from './plan-words';
 
 const Rest = lazy(() => import('./rest').then((m) => ({ default: m.Rest })));
 
@@ -51,7 +52,10 @@ export function FocusTimer({ big = false }: { big?: boolean }) {
   const say = useWords(planWords);
   const client = useQueryClient();
   const toast = useToast();
-  const [length, setLength] = useState<'25' | '40' | '50'>('25');
+  // The three usual lengths, and the one from the settings, which is where it begins.
+  const own = useAccount().user.preferences.block_minutes;
+  const lengths = [...new Set([25, 40, 50, own])].sort((a, b) => a - b);
+  const [length, setLength] = useState(String(own));
   // Minutes that were just finished. On its own page the clock then offers a break; nothing about it is kept.
   const [rested, setRested] = useState<number | null>(null);
   const focus = useQuery({ queryKey: ['focus'], queryFn: async () => ({ now: await api.get<Focus | null>('/focus/current'), at: performance.now() }), staleTime: 0 });
@@ -77,7 +81,7 @@ export function FocusTimer({ big = false }: { big?: boolean }) {
       {focus.isPending ? (big ? <><Dial share={0}><Skeleton className="h-14 w-28" /></Dial><Skeleton className="h-11 w-full max-w-xs" /><Skeleton className="h-14 w-40" /></> : <Skeleton className="h-28" />) : now ? <Running key={`${now.id}-${now.status}`} focus={now} at={focus.data!.at} busy={move.isPending} big={big} onMove={(s) => move.mutate(s)} /> : (
         <>
           {big ? <Dial share={0}><p className="font-title text-[clamp(3rem,15vw,4.6rem)] leading-none tabular-nums">{number(Number(length))}</p></Dial> : null}
-          <div className="w-full max-w-xs"><Segmented label={t('plan.focusLength')} hideLabel value={length} onChange={setLength} options={(['25', '40', '50'] as const).map((v) => ({ value: v, label: `${number(Number(v))}` }))} /></div>
+          <div className="w-full max-w-xs"><Segmented label={t('plan.focusLength')} hideLabel value={length} onChange={setLength} options={lengths.map((v) => ({ value: String(v), label: number(v) }))} /></div>
           <Button look={big ? 'primary' : 'quiet'} size={big ? 'large' : 'normal'} className="w-fit" busy={start.isPending} onClick={() => start.mutate()}>{t('plan.focusStart')}</Button>
         </>
       )}

@@ -10,8 +10,8 @@ from sqlalchemy import select
 from ..core.deps import Db, Learner
 from ..core.errors import invalid, not_found
 from ..library.router import subject_or_404
+from . import recovery, service
 from . import schemas as s
-from . import service
 from .models import Milestone
 
 router = APIRouter(tags=["planner"])
@@ -64,6 +64,23 @@ def read_plan(
 @router.post("/plan/rebuild")
 def rebuild_plan(me: Learner, db: Db) -> s.PlanOut:
     service.rebuild(db, me)
+    return service.view(db, me, None, 7)
+
+
+@router.get("/plan/recovery")
+def offer_recovery(me: Learner, db: Db) -> s.RecoveryOut:
+    """Where the missed blocks would go. Nothing changes until the learner says so."""
+    return recovery.offer(db, me)
+
+
+@router.post("/plan/recovery")
+def accept_recovery(data: s.RecoveryIn, me: Learner, db: Db) -> s.RecoveredOut:
+    return recovery.accept(db, me, data.moves)
+
+
+@router.post("/plan/recovery/undo")
+def undo_recovery(data: s.RecoveredOut, me: Learner, db: Db) -> s.PlanOut:
+    recovery.undo(db, me, data)
     return service.view(db, me, None, 7)
 
 

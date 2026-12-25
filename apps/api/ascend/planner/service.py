@@ -144,6 +144,10 @@ class Desk:
             if day not in taken
         ]  # fmt: skip
 
+    def review_now(self) -> Task | None:
+        """One review of everything that is due by now, if anything is."""
+        return next((t for t in self._reviews([]) if t.day == self.today), None)
+
     def _lessons(self, kept: list[PlanBlock]) -> list[Task]:
         done = {b.lesson_id for b in kept if b.lesson_id}
         lessons = [
@@ -263,12 +267,23 @@ def view(db: Session, me: Actor, start: date | None, days: int) -> s.PlanOut:
     desk = Desk(db, me)
     first = start or desk.today
     blocks = desk.blocks(first, days)
-    behind = _behind(db, desk)
-    names = _titles(db, desk, [*blocks, *behind])
+    late_blocks = behind(db, desk)
+    names = titles(db, desk, [*blocks, *late_blocks])
     problem = desk.problem([b for b in desk.blocks(desk.today, HORIZON) if b.status in ("planned", "done")])
     open_hours = Problem(
         today=desk.today, days=HORIZON, windows=problem.windows, busy=problem.busy, tasks=[], now_minute=desk.minute
     )
+    around = Problem(
+        today=desk.today, days=HORIZON, windows=problem.windows, busy=problem.busy, tasks=[], now_minute=desk.minute,
+        fixed=[Fixed(b.day, b.start_minute, b.minutes) for b in blocks if b.status in ("planned", "done")],
+    )  # fmt: skip
+    whole_days = Problem(today=desk.today, days=HORIZON, windows=problem.windows, busy=problem.busy, tasks=[])
+
+    def outside(b: PlanBlock) -> int:
+        end = b.start_minute + b.minutes
+        within = sum(max(0, min(end, y) - max(b.start_minute, x)) for x, y in free_slots(whole_days, b.day))
+        return b.minutes - within
+
     late = [u for u in solve(problem).unscheduled if u.reason != "later"]
     lessons = _lesson_titles(db, [u.task.ref for u in late if u.task.ref])
     return s.PlanOut(
@@ -278,6 +293,8 @@ def view(db: Session, me: Actor, start: date | None, days: int) -> s.PlanOut:
                 day=(d := first + timedelta(days=i)),
                 free_minutes=sum(b - a for a, b in free_slots(open_hours, d)) if d >= desk.today else 0,
                 planned_minutes=sum(b.minutes for b in blocks if b.day == d and b.status in ("planned", "done")),
+                outside_minutes=sum(outside(b) for b in blocks if b.day == d and b.status == "planned" and d >= desk.today),
+                gaps=[s.Gap(start_minute=a, end_minute=b) for a, b in free_slots(around, d)] if d >= desk.today else [],
                 blocks=[s.BlockOut.model_validate(b).model_copy(update={"title": names[b.id]}) for b in blocks if b.day == d],
             )
             for i in range(days)
@@ -291,11 +308,11 @@ def view(db: Session, me: Actor, start: date | None, days: int) -> s.PlanOut:
         ],
         milestones=[describe_milestone(desk, m) for m in desk.milestones], week=week_progress(db, me),
         is_default_hours=desk.hours.is_default,
-        behind=[s.BlockOut.model_validate(b).model_copy(update={"title": names[b.id]}) for b in behind],
+        behind=[s.BlockOut.model_validate(b).model_copy(update={"title": names[b.id]}) for b in late_blocks],
     )  # fmt: skip
 
 
-def _behind(db: Session, desk: Desk) -> list[PlanBlock]:
+def behind(db: Session, desk: Desk) -> list[PlanBlock]:
     """What this week's plan asked for and nobody did, oldest first."""
     planned = select(PlanBlock).where(
         PlanBlock.user_id == desk.me.user_id, PlanBlock.status == "planned", PlanBlock.day <= desk.today,
@@ -312,7 +329,7 @@ def _lesson_titles(db: Session, ids: list[uuid.UUID]) -> dict[uuid.UUID, str]:
     return {row[0]: row[1] for row in db.execute(select(Lesson.id, Lesson.title).where(Lesson.id.in_(ids)))}
 
 
-def _titles(db: Session, desk: Desk, blocks: list[PlanBlock]) -> dict[uuid.UUID, str]:
+def titles(db: Session, desk: Desk, blocks: list[PlanBlock]) -> dict[uuid.UUID, str]:
     lessons = _lesson_titles(db, [b.lesson_id for b in blocks if b.lesson_id])
     subjects = {i: x.title for i, x in desk.subjects.items()}
     return {
@@ -351,7 +368,7 @@ def block_or_404(db: Session, me: Actor, block_id: uuid.UUID) -> PlanBlock:
     return block
 
 
-def _check_free(db: Session, me: Actor, day: date, start: int, minutes: int, own: uuid.UUID | None = None) -> None:
+def check_free(db: Session, me: Actor, day: date, start: int, minutes: int, own: uuid.UUID | None = None) -> None:
     if start + minutes > 1440:
         raise invalid("past_midnight", "A block must end on the same day")
     for other in db.scalars(
@@ -364,7 +381,7 @@ def _check_free(db: Session, me: Actor, day: date, start: int, minutes: int, own
 
 
 def show_block(db: Session, me: Actor, block: PlanBlock) -> s.BlockOut:
-    return s.BlockOut.model_validate(block).model_copy(update={"title": _titles(db, Desk(db, me), [block])[block.id]})
+    return s.BlockOut.model_validate(block).model_copy(update={"title": titles(db, Desk(db, me), [block])[block.id]})
 
 
 def add_block(db: Session, me: Actor, data: s.BlockIn) -> PlanBlock:
@@ -375,7 +392,7 @@ def add_block(db: Session, me: Actor, data: s.BlockIn) -> PlanBlock:
         data = data.model_copy(update={"subject_id": lesson.subject_id})
     elif data.subject_id and not db.scalar(select(Subject.id).where(Subject.id == data.subject_id)):
         raise not_found("subject")
-    _check_free(db, me, data.day, data.start_minute, data.minutes)
+    check_free(db, me, data.day, data.start_minute, data.minutes)
     block = PlanBlock(tenant_id=me.tenant_id, user_id=me.user_id, locked=True, reason="yours", **data.model_dump())
     db.add(block)
     db.flush()
@@ -386,7 +403,7 @@ def change_block(db: Session, me: Actor, block: PlanBlock, data: s.BlockPatch) -
     changes = data.model_dump(exclude_none=True)
     if {"day", "start_minute", "minutes"} & set(changes):
         day, start = changes.get("day", block.day), changes.get("start_minute", block.start_minute)
-        _check_free(db, me, day, start, changes.get("minutes", block.minutes), block.id)
+        check_free(db, me, day, start, changes.get("minutes", block.minutes), block.id)
         # A block placed by hand stays where it was put.
         changes.setdefault("locked", True)
         changes.setdefault("status", "planned")

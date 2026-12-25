@@ -129,7 +129,7 @@ export const ar = {
     exam: 'ضيف امتحان', examTitle: 'اسم الامتحان', examDay: 'يوم الامتحان', examSubject: 'المادة', examSaved: 'الخطة هتبدأ تحسب له من دلوقتي.', removeExam: 'امسح الامتحان', upcoming: 'الامتحانات الجاية', daysLeft: '{title} {when}',
     kind: { learn: 'درس', review: 'مراجعة', practice: 'تدريب', exam: 'امتحان' }, status: { planned: 'لسه', done: 'خلص', missed: 'فات', skipped: 'اتعدّى' },
     reason: {
-      reviews_due: 'قرّبت تتنسي', continue_lesson: 'وقفت في نصه', next_lesson: 'الدرس اللي عليه الدور', before_exam: 'قبل {exam}', often_in_exams: 'بيتسأل كتير في الامتحانات', exam_practice: 'تدريب قبل {exam}', mixed_practice: 'تبديل المواد بيثبّت أكتر', yours: 'انت اللي حطيته',
+      reviews_due: 'قرّبت تتنسي', continue_lesson: 'وقفت في نصه', next_lesson: 'الدرس اللي عليه الدور', before_exam: 'قبل {exam}', often_in_exams: 'بيتسأل كتير في الامتحانات', exam_practice: 'تدريب قبل {exam}', mixed_practice: 'تبديل المواد بيثبّت أكتر', recovered: 'كانت فايتة واتنقلت', yours: 'انت اللي حطيته',
     },
     move: 'انقلها', skip: 'عدّيها', markDone: 'خلصتها', removeBlock: 'شيلها من الخطة', openBlock: 'ابدأها', newDay: 'اليوم', newTime: 'الساعة', moved: 'اتنقلت، ومش هنحركها من مكانها.', busyLoad: '{planned} من {free} متاحة',
     overload: 'الوقت مش مكفّي', overloadHint: 'الحاجات دي مش هتلحق قبل ميعادها. زوّد وقت، أو سيب اللي يتساب.', noTime: 'مفيش وقت فاضي متسجّل', dayFull: 'اليوم مليان',

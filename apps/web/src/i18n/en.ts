@@ -131,7 +131,7 @@ export const en: Shape<typeof ar> = {
     exam: 'Add an exam', examTitle: 'Exam name', examDay: 'Exam day', examSubject: 'Subject', examSaved: 'The plan starts working towards it now.', removeExam: 'Delete the exam', upcoming: 'Coming exams', daysLeft: '{title} {when}',
     kind: { learn: 'Lesson', review: 'Review', practice: 'Practice', exam: 'Exam' }, status: { planned: 'Planned', done: 'Done', missed: 'Missed', skipped: 'Skipped' },
     reason: {
-      reviews_due: 'about to be forgotten', continue_lesson: 'you stopped halfway', next_lesson: 'next in order', before_exam: 'before {exam}', often_in_exams: 'asked often in exams', exam_practice: 'practice before {exam}', mixed_practice: 'changing subject helps memory', yours: 'you placed it',
+      reviews_due: 'about to be forgotten', continue_lesson: 'you stopped halfway', next_lesson: 'next in order', before_exam: 'before {exam}', often_in_exams: 'asked often in exams', exam_practice: 'practice before {exam}', mixed_practice: 'changing subject helps memory', recovered: 'It was missed, and moved here', yours: 'you placed it',
     },
     move: 'Move', skip: 'Skip', markDone: 'I did it', removeBlock: 'Remove from the plan', openBlock: 'Start', newDay: 'Day', newTime: 'Time', moved: 'Moved. We won’t touch it.', busyLoad: '{planned} of {free} free',
     overload: 'There isn’t enough time', overloadHint: 'These won’t make it before their date. Add time, or let go of what can go.', noTime: 'No free time is set', dayFull: 'The day is full',

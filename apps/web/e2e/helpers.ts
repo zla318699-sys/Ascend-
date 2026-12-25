@@ -112,16 +112,22 @@ export async function withDueCards(learner: Person, starter = 'technical-reports
     const answer = kind === 'answer' ? { answer: (await answerKey(s.question!.id))[s.question!.id], confidence: 3, response_ms: 9000 } : {};
     s = await learner.post<Sitting>(`/study-sessions/${s.id}/actions`, { client_id: `step-${s.id}-${i}`.slice(-60), version: s.version, kind, ...answer });
   }
-  const script = `
-import os, sys
+  await passTime(learner, "update cards set due_at = now() - interval '1 hour', last_reviewed_at = last_reviewed_at - interval '2 days' where user_id = :u");
+}
+
+const SQL = `
+import json, os, sys
 from sqlalchemy import create_engine, text
 url = os.environ.get("ASCEND_E2E_OWNER_URL", "postgresql+psycopg://ascend_owner:ascend_owner_dev@localhost:5433/ascend_e2e")
 # A test database only. The second is the one of infra/supabase/lab.
 assert "e2e" in url or "@localhost:55432/" in url
 with create_engine(url).begin() as db:
-    db.execute(text("update cards set due_at = now() - interval '1 hour', last_reviewed_at = last_reviewed_at - interval '2 days' where user_id = :u"), {"u": sys.argv[1]})
+    db.execute(text(sys.argv[1]), json.loads(sys.argv[2]))
 `;
-  await promisify(execFile)(`${API_DIR}.venv/bin/python`, ['-c', script, String((learner.me.user as { id: string }).id)], { cwd: API_DIR });
+/** Days go by for one person: what no route can do, done to their own rows of the test database. `:u` is that person. */
+export async function passTime(learner: Person, statement: string, values: Json = {}) {
+  expect(statement, 'only this person').toContain('user_id = :u');
+  await promisify(execFile)(`${API_DIR}.venv/bin/python`, ['-c', SQL, statement, JSON.stringify({ u: (learner.me.user as { id: string }).id, ...values })], { cwd: API_DIR });
 }
 
 /** Where another program finds ink on a page: a darkness for each cell of 200 by 283. */

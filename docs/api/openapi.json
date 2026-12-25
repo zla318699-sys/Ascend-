@@ -2101,6 +2101,17 @@
       "title": "Free Minutes",
       "type": "integer"
      },
+     "gaps": {
+      "items": {
+       "$ref": "#/components/schemas/Gap"
+      },
+      "title": "Gaps",
+      "type": "array"
+     },
+     "outside_minutes": {
+      "title": "Outside Minutes",
+      "type": "integer"
+     },
      "planned_minutes": {
       "title": "Planned Minutes",
       "type": "integer"
@@ -2110,6 +2121,8 @@
      "day",
      "free_minutes",
      "planned_minutes",
+     "outside_minutes",
+     "gaps",
      "blocks"
     ],
     "title": "DayOut",
@@ -3380,6 +3393,24 @@
      "recall"
     ],
     "title": "ForgettingPoint",
+    "type": "object"
+   },
+   "Gap": {
+    "properties": {
+     "end_minute": {
+      "title": "End Minute",
+      "type": "integer"
+     },
+     "start_minute": {
+      "title": "Start Minute",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "start_minute",
+     "end_minute"
+    ],
+    "title": "Gap",
     "type": "object"
    },
    "GradeIn": {
@@ -6857,6 +6888,35 @@
     "title": "Recover",
     "type": "object"
    },
+   "RecoveredOut": {
+    "description": "What was changed, which is also what takes it back.",
+    "properties": {
+     "made": {
+      "items": {
+       "format": "uuid",
+       "type": "string"
+      },
+      "maxItems": 60,
+      "title": "Made",
+      "type": "array"
+     },
+     "missed": {
+      "items": {
+       "format": "uuid",
+       "type": "string"
+      },
+      "maxItems": 120,
+      "title": "Missed",
+      "type": "array"
+     }
+    },
+    "required": [
+     "made",
+     "missed"
+    ],
+    "title": "RecoveredOut",
+    "type": "object"
+   },
    "RecoveryCodes": {
     "properties": {
      "codes": {
@@ -6871,6 +6931,163 @@
      "codes"
     ],
     "title": "RecoveryCodes",
+    "type": "object"
+   },
+   "RecoveryIn": {
+    "properties": {
+     "moves": {
+      "items": {
+       "$ref": "#/components/schemas/RecoveryStep"
+      },
+      "maxItems": 60,
+      "title": "Moves",
+      "type": "array"
+     }
+    },
+    "required": [
+     "moves"
+    ],
+    "title": "RecoveryIn",
+    "type": "object"
+   },
+   "RecoveryLeft": {
+    "properties": {
+     "block": {
+      "$ref": "#/components/schemas/BlockOut"
+     },
+     "reason": {
+      "enum": [
+       "no_time_before_due",
+       "no_free_time"
+      ],
+      "title": "Reason",
+      "type": "string"
+     }
+    },
+    "required": [
+     "block",
+     "reason"
+    ],
+    "title": "RecoveryLeft",
+    "type": "object"
+   },
+   "RecoveryMove": {
+    "description": "One missed block and the place it would get, with what that does to the day.",
+    "properties": {
+     "block": {
+      "$ref": "#/components/schemas/BlockOut"
+     },
+     "day": {
+      "format": "date",
+      "title": "Day",
+      "type": "string"
+     },
+     "exam": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Exam"
+     },
+     "free_minutes": {
+      "title": "Free Minutes",
+      "type": "integer"
+     },
+     "planned_after": {
+      "title": "Planned After",
+      "type": "integer"
+     },
+     "planned_before": {
+      "title": "Planned Before",
+      "type": "integer"
+     },
+     "start_minute": {
+      "title": "Start Minute",
+      "type": "integer"
+     },
+     "why": {
+      "enum": [
+       "first_free",
+       "before_exam"
+      ],
+      "title": "Why",
+      "type": "string"
+     }
+    },
+    "required": [
+     "block",
+     "day",
+     "start_minute",
+     "why",
+     "exam",
+     "planned_before",
+     "planned_after",
+     "free_minutes"
+    ],
+    "title": "RecoveryMove",
+    "type": "object"
+   },
+   "RecoveryOut": {
+    "properties": {
+     "covered": {
+      "items": {
+       "$ref": "#/components/schemas/BlockOut"
+      },
+      "title": "Covered",
+      "type": "array"
+     },
+     "left": {
+      "items": {
+       "$ref": "#/components/schemas/RecoveryLeft"
+      },
+      "title": "Left",
+      "type": "array"
+     },
+     "moves": {
+      "items": {
+       "$ref": "#/components/schemas/RecoveryMove"
+      },
+      "title": "Moves",
+      "type": "array"
+     }
+    },
+    "required": [
+     "moves",
+     "covered",
+     "left"
+    ],
+    "title": "RecoveryOut",
+    "type": "object"
+   },
+   "RecoveryStep": {
+    "properties": {
+     "block_id": {
+      "format": "uuid",
+      "title": "Block Id",
+      "type": "string"
+     },
+     "day": {
+      "format": "date",
+      "title": "Day",
+      "type": "string"
+     },
+     "start_minute": {
+      "maximum": 1440.0,
+      "minimum": 0.0,
+      "title": "Start Minute",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "block_id",
+     "day",
+     "start_minute"
+    ],
+    "title": "RecoveryStep",
     "type": "object"
    },
    "Register": {
@@ -13129,6 +13346,118 @@
      }
     },
     "summary": "Rebuild Plan",
+    "tags": [
+     "planner"
+    ]
+   }
+  },
+  "/api/v1/plan/recovery": {
+   "get": {
+    "description": "Where the missed blocks would go. Nothing changes until the learner says so.",
+    "operationId": "offer_recovery",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/RecoveryOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Client Error"
+     }
+    },
+    "summary": "Offer Recovery",
+    "tags": [
+     "planner"
+    ]
+   },
+   "post": {
+    "operationId": "accept_recovery",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/RecoveryIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/RecoveredOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Client Error"
+     }
+    },
+    "summary": "Accept Recovery",
+    "tags": [
+     "planner"
+    ]
+   }
+  },
+  "/api/v1/plan/recovery/undo": {
+   "post": {
+    "operationId": "undo_recovery",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/RecoveredOut"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PlanOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Client Error"
+     }
+    },
+    "summary": "Undo Recovery",
     "tags": [
      "planner"
     ]

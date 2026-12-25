@@ -110,3 +110,46 @@ def test_finished_and_locked_blocks_are_worked_around():
 def test_the_same_problem_gives_the_same_plan():
     tasks = [lesson(i, s) for i in range(4) for s in (A, B)]
     assert spans(plan(tasks)) == spans(plan(tasks))
+
+
+def _my_week(days=14):
+    """Six working days with different room, and Friday off. Tuesday has only a quarter of an hour."""
+    room = {5: 120, 6: 45, 0: 90, 1: 15, 2: 180, 3: 60, 4: 0}
+    first = TODAY
+    return [
+        Window(d, 17 * 60, 17 * 60 + room[d.weekday()])
+        for d in (first + timedelta(days=i) for i in range(days))
+        if room[d.weekday()]
+    ], room
+
+
+def test_a_week_with_a_day_off_and_uneven_days_is_never_overfilled():
+    windows, room = _my_week()
+    result = solve(
+        Problem(today=TODAY, days=14, windows=windows, tasks=[lesson(i, s, 25) for i in range(30) for s in (A, B)])
+    )
+    assert result.blocks and all(b.day.weekday() != 4 for b in result.blocks)
+    for day, load in result.load.items():
+        assert load <= min(240, room[day.weekday()]), day
+    # A quarter of an hour holds none of these, and nothing is squeezed into it.
+    assert not any(b.day.weekday() == 1 for b in result.blocks)
+
+
+def test_no_task_is_planned_twice_and_none_is_lost():
+    windows, _ = _my_week()
+    tasks = [lesson(i, s, 25, due=TODAY + timedelta(days=9) if s is B else None) for i in range(30) for s in (A, B)]
+    result = solve(Problem(today=TODAY, days=14, windows=windows, tasks=tasks))
+    seen = [b.task.id for b in result.blocks] + [u.task.id for u in result.unscheduled]
+    assert sorted(seen) == sorted(t.id for t in tasks)
+
+
+def test_under_the_pressure_of_an_exam_nothing_comes_after_it():
+    windows, _ = _my_week()
+    exam = TODAY + timedelta(days=5)
+    tasks = [lesson(i, A, 25, due=exam - timedelta(days=1)) for i in range(20)] + [lesson(i, B, 25) for i in range(5)]
+    result = solve(Problem(today=TODAY, days=14, windows=windows, tasks=tasks))
+    assert all(b.day < exam for b in result.blocks if b.task.subject == A)
+    late = [u for u in result.unscheduled if u.task.subject == A]
+    assert late and {u.reason for u in late} == {"no_time_before_due"}
+    # The other subject waits until the exam is over, and is not given up.
+    assert {b.task.id for b in result.blocks if b.task.subject == B} == {t.id for t in tasks if t.subject == B}

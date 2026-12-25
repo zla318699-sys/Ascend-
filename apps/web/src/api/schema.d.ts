@@ -1458,6 +1458,44 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/plan/recovery": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Offer Recovery
+         * @description Where the missed blocks would go. Nothing changes until the learner says so.
+         */
+        get: operations["offer_recovery"];
+        put?: never;
+        /** Accept Recovery */
+        post: operations["accept_recovery"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/plan/recovery/undo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Undo Recovery */
+        post: operations["undo_recovery"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/practice/answers": {
         parameters: {
             query?: never;
@@ -2938,6 +2976,10 @@ export interface components {
             day: string;
             /** Free Minutes */
             free_minutes: number;
+            /** Gaps */
+            gaps: components["schemas"]["Gap"][];
+            /** Outside Minutes */
+            outside_minutes: number;
             /** Planned Minutes */
             planned_minutes: number;
         };
@@ -3458,6 +3500,13 @@ export interface components {
             in_days: number;
             /** Recall */
             recall: number;
+        };
+        /** Gap */
+        Gap: {
+            /** End Minute */
+            end_minute: number;
+            /** Start Minute */
+            start_minute: number;
         };
         /** GradeIn */
         GradeIn: {
@@ -4860,10 +4909,85 @@ export interface components {
             /** New Password */
             new_password: string;
         };
+        /**
+         * RecoveredOut
+         * @description What was changed, which is also what takes it back.
+         */
+        RecoveredOut: {
+            /** Made */
+            made: string[];
+            /** Missed */
+            missed: string[];
+        };
         /** RecoveryCodes */
         RecoveryCodes: {
             /** Codes */
             codes: string[];
+        };
+        /** RecoveryIn */
+        RecoveryIn: {
+            /** Moves */
+            moves: components["schemas"]["RecoveryStep"][];
+        };
+        /** RecoveryLeft */
+        RecoveryLeft: {
+            block: components["schemas"]["BlockOut"];
+            /**
+             * Reason
+             * @enum {string}
+             */
+            reason: "no_time_before_due" | "no_free_time";
+        };
+        /**
+         * RecoveryMove
+         * @description One missed block and the place it would get, with what that does to the day.
+         */
+        RecoveryMove: {
+            block: components["schemas"]["BlockOut"];
+            /**
+             * Day
+             * Format: date
+             */
+            day: string;
+            /** Exam */
+            exam: string | null;
+            /** Free Minutes */
+            free_minutes: number;
+            /** Planned After */
+            planned_after: number;
+            /** Planned Before */
+            planned_before: number;
+            /** Start Minute */
+            start_minute: number;
+            /**
+             * Why
+             * @enum {string}
+             */
+            why: "first_free" | "before_exam";
+        };
+        /** RecoveryOut */
+        RecoveryOut: {
+            /** Covered */
+            covered: components["schemas"]["BlockOut"][];
+            /** Left */
+            left: components["schemas"]["RecoveryLeft"][];
+            /** Moves */
+            moves: components["schemas"]["RecoveryMove"][];
+        };
+        /** RecoveryStep */
+        RecoveryStep: {
+            /**
+             * Block Id
+             * Format: uuid
+             */
+            block_id: string;
+            /**
+             * Day
+             * Format: date
+             */
+            day: string;
+            /** Start Minute */
+            start_minute: number;
         };
         /** Register */
         Register: {
@@ -8883,6 +9007,101 @@ export interface operations {
             cookie?: never;
         };
         requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanOut"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    offer_recovery: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecoveryOut"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    accept_recovery: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RecoveryIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecoveredOut"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    undo_recovery: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RecoveredOut"];
+            };
+        };
         responses: {
             /** @description Successful Response */
             200: {

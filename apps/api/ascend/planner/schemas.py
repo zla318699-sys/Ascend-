@@ -86,10 +86,20 @@ class BlockPatch(BaseModel):
     locked: bool | None = None
 
 
+class Gap(BaseModel):
+    start_minute: int
+    end_minute: int
+
+
 class DayOut(BaseModel):
     day: date
+    # Time for studying: the learner's hours without what they are busy with. Today counts from now.
     free_minutes: int
     planned_minutes: int
+    # How much of what is planned stands outside the hours: only the learner puts something there.
+    outside_minutes: int
+    # What is left of it between the blocks.
+    gaps: list[Gap]
     blocks: list[BlockOut]
 
 
@@ -123,6 +133,49 @@ class PlanOut(BaseModel):
     is_default_hours: bool
     # Planned, not done, and its time has passed. Making the plan again moves these forward.
     behind: list[BlockOut]
+
+
+class RecoveryMove(BaseModel):
+    """One missed block and the place it would get, with what that does to the day."""
+
+    block: BlockOut
+    day: date
+    start_minute: int
+    why: Literal["first_free", "before_exam"]
+    exam: str | None
+    planned_before: int
+    planned_after: int
+    free_minutes: int
+
+
+class RecoveryLeft(BaseModel):
+    block: BlockOut
+    # No free time that is long enough: before the exam, or in the coming two weeks at all.
+    reason: Literal["no_time_before_due", "no_free_time"]
+
+
+class RecoveryOut(BaseModel):
+    moves: list[RecoveryMove]
+    # Already part of something that is planned: the cards of a missed review are in the next one.
+    covered: list[BlockOut]
+    left: list[RecoveryLeft]
+
+
+class RecoveryStep(BaseModel):
+    block_id: uuid.UUID
+    day: date
+    start_minute: Minute
+
+
+class RecoveryIn(BaseModel):
+    moves: list[RecoveryStep] = Field(max_length=60)
+
+
+class RecoveredOut(BaseModel):
+    """What was changed, which is also what takes it back."""
+
+    made: list[uuid.UUID] = Field(max_length=60)
+    missed: list[uuid.UUID] = Field(max_length=120)
 
 
 class FocusIn(BaseModel):
