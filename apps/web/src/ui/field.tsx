@@ -5,7 +5,7 @@ import { SignSwap } from './button';
 import { cx } from './cx';
 
 const control =
-  'field w-full rounded-control px-4 py-2.5 text-body text-ink placeholder:text-subtle min-h-12 aria-invalid:border-error aria-invalid:border-2 disabled:opacity-60';
+  'field w-full rounded-control px-4 py-2.5 text-body text-ink min-h-12 aria-invalid:border-error aria-invalid:border-2 disabled:opacity-60';
 
 interface Shell { label: string; hint?: ReactNode; error?: string | null; optional?: boolean }
 

@@ -38,7 +38,7 @@ function SearchBox({ subjectId }: { subjectId: string }) {
     <search className="grid gap-3">
       <label className="relative block"><span className="sr-only">{t('library.search')}</span>
         <Search size={20} aria-hidden className="pointer-events-none absolute start-4 top-1/2 -translate-y-1/2 text-icon-muted" />
-        <input type="search" value={text} onChange={(e) => setText(e.target.value)} placeholder={t('library.search')} maxLength={200} className="field min-h-13 w-full rounded-full ps-12 pe-4 placeholder:text-subtle" /></label>
+        <input type="search" value={text} onChange={(e) => setText(e.target.value)} placeholder={t('library.search')} maxLength={200} className="field min-h-13 w-full rounded-full ps-12 pe-4" /></label>
       {query.length < 2 ? null : found.isError ? <ErrorState error={found.error} /> : found.data && found.data.hits.length === 0 ? <p role="status" className="text-muted">{t('library.searchNone', { query })}</p> : (
         <ol aria-live="polite" className="rule tile ink-room px-5">
           {found.data?.hits.map((h) => (

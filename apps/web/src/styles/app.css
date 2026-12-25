@@ -123,6 +123,8 @@
 @layer base {
   /* A name in the other script keeps its own order, and stands on the side of the page it is in. */
   bdi { text-align: -webkit-match-parent; text-align: match-parent; }
+  /* The hint in an empty field is there to be read. Left alone, it is half as strong as the words. */
+  ::placeholder { color: var(--text-subtle); opacity: 1; }
   html {
     background: var(--bg);
     color: var(--text);

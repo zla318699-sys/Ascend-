@@ -32,6 +32,8 @@ async function problems(page: Page, path: string, rooms = ROOMS) {
     // axe passes over words of one letter, which is what the numbers of lines, steps and days are.
     const contrast = await axe(page).options({ checks: { 'color-contrast': { options: { ignoreLength: true } } } } as never).withRules(['color-contrast']).analyze();
     for (const v of contrast.violations) for (const n of v.nodes.slice(0, 4)) found.push(`${room} ${mode}: ${n.target.join(' ')} ${n.any[0]?.message.slice(0, 150) ?? ''}`);
+    // Nor does it read the words that wait in an empty field.
+    for (const words of await tooPale(page, '[placeholder]', true)) found.push(`${room} ${mode}: the hint "${words}"`);
   }
   const extra = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   if (extra > 0) found.push(`scrolls sideways by ${extra}px`);
@@ -74,9 +76,9 @@ test('the same pages in English, left to right', async ({ people }) => {
 
 /**
  * Words on controls whose own fill is a gradient. axe leaves those for a person to look at, so they are measured here:
- * the words against every colour of the fill, over whatever solid colour lies under it.
+ * the words against every colour of the fill, over whatever solid colour lies under it. The same for the hint in an empty field.
  */
-const onControls = (page: Page) => page.evaluate(() => {
+const tooPale = (page: Page, which: string, hint = false) => page.evaluate(([which, hint]) => {
   const pen = new OffscreenCanvas(1, 1).getContext('2d', { willReadFrequently: true })!;
   const read = (c: string): number[] => { pen.clearRect(0, 0, 1, 1); pen.fillStyle = '#000'; pen.fillStyle = c; pen.fillRect(0, 0, 1, 1); const d = pen.getImageData(0, 0, 1, 1).data; return [d[0]!, d[1]!, d[2]!, d[3]! / 255]; };
   const over = (top: number[], under: number[]) => [0, 1, 2].map((i) => top[i]! * top[3]! + under[i]! * (1 - top[3]!));
@@ -84,14 +86,15 @@ const onControls = (page: Page) => page.evaluate(() => {
   const stops = (e: Element): number[][] => { const s = getComputedStyle(e); const own = s.backgroundImage.match(/(?:rgba?|oklab|oklch|color|hsla?)\([^()]*\)|#[0-9a-f]{3,8}/gi) ?? []; const flat = read(s.backgroundColor); return own.length > 0 ? own.map(read) : flat[3]! > 0 ? [flat] : []; };
   const under = (e: Element | null): number[] => { for (let at = e; at; at = at.parentElement) { const own = stops(at).filter((c) => c[3]! > 0.96); if (own.length > 0) return own[0]!; } return [255, 255, 255, 1]; };
   const bad: string[] = [];
-  for (const e of document.querySelectorAll('main :is(.clay, .field, .control)')) {
-    const box = e.getBoundingClientRect(); const s = getComputedStyle(e); const words = (e.textContent ?? '').trim() || (e as HTMLInputElement).value;
+  for (const e of document.querySelectorAll(which)) {
+    const box = e.getBoundingClientRect(); const s = getComputedStyle(e, hint ? '::placeholder' : null); const words = hint ? (e as HTMLInputElement).placeholder : (e.textContent ?? '').trim() || (e as HTMLInputElement).value;
     if (box.width < 4 || !words || s.visibility === 'hidden' || Number(s.opacity) < 0.9 || (e as HTMLButtonElement).disabled || e.closest('[inert]')) continue;
     const ink = read(s.color); const base = under(e.parentElement);
-    for (const fill of stops(e)) { const on = over(fill, base); const [a, b] = [light(over(ink, on)), light(on)].sort((x, y) => y - x); const ratio = (a! + 0.05) / (b! + 0.05); if (ratio < 4.5) { bad.push(`${words.slice(0, 24)} ${ratio.toFixed(2)}`); break; } }
+    const fills = stops(e);
+    for (const fill of fills.length > 0 ? fills : [base]) { const on = over(fill, base); const [a, b] = [light(over(ink, on)), light(on)].sort((x, y) => y - x); const ratio = (a! + 0.05) / (b! + 0.05); if (ratio < 4.5) { bad.push(`${words.slice(0, 24)} ${ratio.toFixed(2)}`); break; } }
   }
   return [...new Set(bad)];
-});
+}, [which, hint] as const);
 
 const STYLES = ['glass', 'spatial', 'liquid', 'bento', 'clay', 'maximal', 'brutal', 'realism'];
 test('the eight other styles keep every word readable, by day and by night', async ({ people }) => {
@@ -108,7 +111,8 @@ test('the eight other styles keep every word readable, by day and by night', asy
       made.add(await page.evaluate(() => { const s = getComputedStyle(document.querySelector('.tile') ?? document.body); return `${s.borderRadius} ${s.boxShadow} ${s.backgroundImage}`; }));
       const { violations } = await axe(page).withRules(['color-contrast']).analyze();
       for (const v of violations) for (const n of v.nodes.slice(0, 3)) found.push(`${path} ${style} ${mode}: ${n.target.join(' ')} ${n.any[0]?.message.slice(0, 150) ?? ''}`);
-      for (const word of await onControls(page)) found.push(`${path} ${style} ${mode}: on a control: ${word}`);
+      for (const word of await tooPale(page, 'main :is(.clay, .field, .control)')) found.push(`${path} ${style} ${mode}: on a control: ${word}`);
+      for (const word of await tooPale(page, '[placeholder]', true)) found.push(`${path} ${style} ${mode}: the hint: ${word}`);
     }
     // Sixteen looks that are really sixteen, or nothing was tested.
     expect(made.size, path).toBeGreaterThan(12);
@@ -188,7 +192,7 @@ test('search, open and with results', async ({ people }) => {
   await open(page, '/');
   await page.keyboard.press('ControlOrMeta+k');
   await expect(page.getByRole('combobox')).toBeFocused();
-  const inside = async () => { const { violations } = await axe(page).include('dialog[open]').withTags(TAGS).analyze(); return violations.map((v) => `${v.id}: ${v.nodes.slice(0, 3).map((n) => `${n.target.join(' ')} ${n.any[0]?.message ?? ''}`).join(' | ')}`); };
+  const inside = async () => { const { violations } = await axe(page).include('dialog[open]').withTags(TAGS).analyze(); return [...violations.map((v) => `${v.id}: ${v.nodes.slice(0, 3).map((n) => `${n.target.join(' ')} ${n.any[0]?.message ?? ''}`).join(' | ')}`), ...(await tooPale(page, 'dialog[open] [placeholder]', true))]; };
   expect(await inside()).toEqual([]);
   await page.getByRole('combobox').fill('STP');
   await expect(page.getByRole('option').nth(2)).toBeVisible();
@@ -199,7 +203,7 @@ test('search, open and with results', async ({ people }) => {
 test('writing a question and choosing a Drive folder, inside their dialogs', async ({ people }) => {
   const { page } = people.learner;
   await page.route('**/api/v1/integrations/google-drive**', (route) => route.fulfill({ json: route.request().url().includes('/folders') ? [{ id: 'a', name: 'ASCEND' }, { id: 'b', name: 'صور' }] : { configured: true, connected: true, expired: false, reading: false, folder: null } }));
-  const inDialog = async () => { const { violations } = await axe(page).include('dialog[open]').withTags(TAGS).analyze(); return violations.map((v) => `${v.id}: ${v.nodes.slice(0, 3).map((n) => n.target.join(' ')).join(' | ')}`); };
+  const inDialog = async () => { const { violations } = await axe(page).include('dialog[open]').withTags(TAGS).analyze(); return [...violations.map((v) => `${v.id}: ${v.nodes.slice(0, 3).map((n) => n.target.join(' ')).join(' | ')}`), ...(await tooPale(page, 'dialog[open] [placeholder]', true))]; };
   await open(page, people.learnerPages.bank!);
   await page.getByRole('button', { name: 'اكتب سؤال' }).click();
   for (const kind of ['choice', 'multi', 'boolean', 'cloze', 'numeric', 'short', 'order']) {
