@@ -136,7 +136,7 @@ export const ar = {
     },
     move: 'انقلها', skip: 'عدّيها', markDone: 'خلصتها', removeBlock: 'شيلها من الخطة', openBlock: 'ابدأها', newDay: 'اليوم', newTime: 'الساعة', 
     overload: 'الوقت مش مكفّي', overloadHint: 'الحاجات دي مش هتلحق قبل ميعادها. زوّد وقت، أو سيب اللي يتساب.', noTime: 'مفيش وقت فاضي متسجّل', dayFull: 'اليوم مليان',
-    week: 'هدف الأسبوع', weekDone: '{done} من {goal}', focus: 'مؤقّت التركيز', focusStart: 'ابدأ التركيز', focusLength: 'المدة', focusPause: 'وقّف شوية', focusResume: 'كمّل', focusFinish: 'خلصت', focusCancel: 'الغيه', focusDone: 'اتسجّل {time} تركيز.', focusRunning: 'مؤقّت التركيز شغّال', focusOver: 'الوقت خلص. خد راحة.',
+    week: 'هدف الأسبوع', weekDone: '{done} من {goal}', weekNone: 'هدفك {goal}. لسه ما بدأتش الأسبوع ده.', focus: 'مؤقّت التركيز', focusStart: 'ابدأ التركيز', focusLength: 'المدة', focusPause: 'وقّف شوية', focusResume: 'كمّل', focusFinish: 'خلصت', focusCancel: 'الغيه', focusDone: 'اتسجّل {time} تركيز.', focusRunning: 'مؤقّت التركيز شغّال', focusOver: 'الوقت خلص. خد راحة.',
   },
   exam: {
     title: 'الامتحانات', hint: 'امتحان زي الحقيقي: وقت بيعد على السيرفر، والنتيجة بعد التسليم.', create: 'اعمل امتحان', subject: 'المادة', minutes: 'المدة', count: 'عدد الأسئلة', focus: 'الأسئلة من إيه؟', balanced: 'المادة كلها', pastExams: 'زي الامتحانات اللي فاتت', weak: 'نقط ضعفي',

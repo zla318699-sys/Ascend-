@@ -59,6 +59,21 @@ test('the first day says where to begin, and invents no number', async ({ browse
   await expect(page.locator('main')).not.toContainText(/٪|%/);
 });
 
+test('a week in which nothing was studied yet says so in words, with its goal', async ({ browser, baseURL }) => {
+  const learner = await Person.create(browser, baseURL!);
+  const { page } = learner;
+  const subject = await learner.post<{ id: string }>('/starters/switching');
+  const [lesson] = await learner.get<{ id: string }[]>(`/subjects/${subject.id}/lessons`);
+  await learner.post(`/lessons/${lesson!.id}/sessions`);
+  for (const path of ['/', '/plan']) {
+    await page.goto(path);
+    const goal = page.locator('.tile').filter({ has: page.getByRole('heading', { name: 'هدف الأسبوع' }) });
+    await expect(goal, path).toContainText('لسه ما بدأتش الأسبوع ده');
+    // An Arabic nought alone is a dot, and a share of nothing says nothing.
+    expect((await goal.locator('p').allInnerTexts()).join(' '), path).not.toMatch(/(^| )٠( |٪)/);
+  }
+});
+
 test('without a network Today is as it was last seen, and says that there is none', async ({ people }) => {
   const { page } = people.learner;
   await page.goto('/');

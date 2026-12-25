@@ -109,10 +109,12 @@ function Week({ home, className }: { home: Home; className?: string }) {
       <TileHead title={t('plan.week')} />
       <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4">
         <WeekFlower days={week.days} today={home.today} goal={week.goal_minutes} className="mx-auto w-full max-w-44" />
-        <div className="text-end">
-          <p className="font-title text-title tabular-nums"><Count to={Math.round((week.done_minutes / Math.max(1, week.goal_minutes)) * 100)} format={(n) => percent(n / 100)} /></p>
-          <p className="max-w-28 text-small text-muted">{t('plan.weekDone', { done: minutes(week.done_minutes), goal: minutes(week.goal_minutes) })}</p>
-        </div>
+        {week.done_minutes > 0 ? (
+          <div className="text-end">
+            <p className="font-title text-title tabular-nums"><Count to={Math.round((week.done_minutes / Math.max(1, week.goal_minutes)) * 100)} format={(n) => percent(n / 100)} /></p>
+            <p className="max-w-28 text-small text-muted">{t('plan.weekDone', { done: minutes(week.done_minutes), goal: minutes(week.goal_minutes) })}</p>
+          </div>
+        ) : <p className="max-w-32 text-small text-muted">{t('plan.weekNone', { goal: minutes(week.goal_minutes) })}</p>}
       </div>
     </Tile>
   );

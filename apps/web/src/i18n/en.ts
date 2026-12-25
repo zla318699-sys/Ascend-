@@ -138,7 +138,7 @@ export const en: Shape<typeof ar> = {
     },
     move: 'Move', skip: 'Skip', markDone: 'I did it', removeBlock: 'Remove from the plan', openBlock: 'Start', newDay: 'Day', newTime: 'Time', 
     overload: 'There isn’t enough time', overloadHint: 'These won’t make it before their date. Add time, or let go of what can go.', noTime: 'No free time is set', dayFull: 'The day is full',
-    week: 'Weekly goal', weekDone: '{done} of {goal}', focus: 'Focus timer', focusStart: 'Start focusing', focusLength: 'Length', focusPause: 'Pause', focusResume: 'Continue', focusFinish: 'Finish', focusCancel: 'Cancel it', focusDone: '{time} of focus saved.', focusRunning: 'The focus timer is running', focusOver: 'Time is up. Take a break.',
+    week: 'Weekly goal', weekDone: '{done} of {goal}', weekNone: 'Your goal is {goal}. Nothing yet this week.', focus: 'Focus timer', focusStart: 'Start focusing', focusLength: 'Length', focusPause: 'Pause', focusResume: 'Continue', focusFinish: 'Finish', focusCancel: 'Cancel it', focusDone: '{time} of focus saved.', focusRunning: 'The focus timer is running', focusOver: 'Time is up. Take a break.',
   },
   exam: {
     title: 'Exams', hint: 'Like the real one: the server keeps the time, and results come after you hand it in.', create: 'Make an exam', subject: 'Subject', minutes: 'Length', count: 'Questions', focus: 'What should it cover?', balanced: 'The whole subject', pastExams: 'Like past exams', weak: 'My weak points',
