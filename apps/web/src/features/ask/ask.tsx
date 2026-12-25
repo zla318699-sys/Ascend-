@@ -125,7 +125,7 @@ export function Ask() {
         <Thread messages={messages} where={about ?? t('ask.all')} waiting={waiting} />
         {send.isError ? <ErrorState error={send.error} onRetry={() => ask(text)} /> : null}
         <div ref={end} />
-        <form ref={staysBelow} data-composer className="sticky bottom-24 z-10 mt-auto pt-4 lg:bottom-3" onSubmit={(e) => { e.preventDefault(); ask(text); }}>
+        <form ref={staysBelow} data-composer className="sticky bottom-[calc(var(--floor,0px)+0.75rem)] z-10 mt-auto pt-4 lg:bottom-3" onSubmit={(e) => { e.preventDefault(); ask(text); }}>
           <div className="pane ink-room relative grid gap-1 rounded-tile p-2 focus-within:outline-3 focus-within:outline-offset-1 focus-within:outline-focus">
             <Riding on={send.isPending} />
             {fresh && subjects.data && subjects.data.length > 1 ? <label className="flex min-w-0 flex-wrap items-center gap-2 px-3 pt-1 text-small text-muted"><span aria-hidden>{t('ask.about')}</span><InlineSelect label={t('ask.about')} value={subject} onChange={(e) => setSubject(e.target.value)}><option value="">{t('ask.all')}</option>{subjects.data.map((x) => <option key={x.id} value={x.id}>{x.title}</option>)}</InlineSelect></label> : null}

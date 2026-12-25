@@ -108,6 +108,33 @@ test('with letters twice as large, nothing that has the focus is under a bar', a
 });
 
 const STYLES = ['glass', 'spatial', 'liquid', 'bento', 'clay', 'maximal', 'brutal', 'realism'];
+test('what stands in a bar that stays is reached without the page moving under it', async ({ people }) => {
+  test.skip(test.info().project.name !== 'phone', 'on a wide page these bars stand in the page');
+  const { page } = people.learner;
+  const moved: string[] = []; const reached: Record<string, number> = {};
+  for (const path of ['/studio/stp', people.learnerPages.session!, people.learnerPages.talk!, '/settings/look']) {
+    await page.goto(path);
+    await expect(page.locator('main :is(button, a, input, textarea):visible').last()).toBeVisible();
+    await page.waitForLoadState('networkidle');
+    const found = await page.evaluate(async () => {
+      const wrong: string[] = []; let count = 0;
+      const bars = [...document.querySelectorAll<HTMLElement>('main *')].filter((e) => { const s = getComputedStyle(e); return s.position === 'sticky' && s.bottom !== 'auto' && e.offsetHeight > 0; });
+      for (const it of bars.flatMap((bar) => [...bar.querySelectorAll<HTMLElement>('button:enabled, a[href], input, textarea, select')]).filter((e) => e.checkVisibility() && !e.closest('[inert]'))) {
+        scrollTo(0, 0); await new Promise((done) => requestAnimationFrame(done));
+        const b = it.getBoundingClientRect(); if (b.top < 0 || b.bottom > innerHeight) continue;
+        it.focus(); await new Promise((done) => requestAnimationFrame(done)); count += 1;
+        if (scrollY !== 0) wrong.push(`${it.getAttribute('aria-label') ?? it.textContent.trim().slice(0, 30)}: ${Math.round(scrollY)}`);
+      }
+      return { wrong, count };
+    });
+    moved.push(...found.wrong.map((w) => `${path} ${w}`)); reached[path] = found.count;
+  }
+  expect(moved).toEqual([]);
+  // The steps of a simulation, and the way on in a lesson: each bar was really there and reached.
+  expect(reached['/studio/stp']).toBeGreaterThanOrEqual(4);
+  expect(reached[people.learnerPages.session!]).toBeGreaterThanOrEqual(1);
+});
+
 test('the eight other styles keep every word readable, by day and by night', async ({ people }) => {
   test.setTimeout(150_000);
   const { page } = people.learner;

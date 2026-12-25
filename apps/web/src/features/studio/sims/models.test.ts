@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { join, PROGRAM, receivers, sendFrame, spanningTree, startCpu, stepCpu, type Bridge, frameOf, portLife, travel, treeOfNet, type Net } from './models';
+import { join, PORT, PROGRAM, receivers, sendFrame, spanningTree, startCpu, stepCpu, type Bridge, frameOf, portLife, travel, treeOfNet, type Net } from './models';
 
 describe('MAC learning', () => {
   it('floods an unknown address and learns where the sender is', () => {
@@ -10,6 +10,16 @@ describe('MAC learning', () => {
     const learned = sendFrame(sendFrame({}, 'A', 'B').table, 'B', 'A');
     expect(learned.out).toEqual([1]);
     expect(sendFrame(learned.table, 'A', 'B')).toMatchObject({ out: [2], flooded: false, learned: false });
+  });
+  it('keeps an unknown frame inside the VLAN it came in on, and hands nothing over to another one', () => {
+    const vlans = { A: 10, B: 10, C: 20, D: 20 };
+    const first = sendFrame({}, 'A', 'B', vlans);
+    expect([first.flooded, first.out]).toEqual([true, [PORT.B]]);
+    // C is in the table, and still out of reach: from one VLAN to another there is only a router.
+    const table = { A: PORT.A, C: PORT.C };
+    expect(sendFrame(table, 'A', 'C', vlans).out).toEqual([PORT.B]);
+    expect(sendFrame(table, 'D', 'C', vlans).out).toEqual([PORT.C]);
+    expect(sendFrame({}, 'A', '*', { A: 10, B: 20, C: 30, D: 40 }).out).toEqual([]);
   });
   it('sends a broadcast everywhere even when every address is known', () => {
     const table = { A: 1, B: 2, C: 3, D: 4 };

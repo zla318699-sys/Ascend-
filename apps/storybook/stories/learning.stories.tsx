@@ -2,7 +2,7 @@ import { HOME, QUESTION } from '@/features/lab/sample';
 import { StudyCalendar } from '@/features/insights/calendar';
 import { AccuracyChart, ForgettingChart, MinutesChart } from '@/features/insights/charts';
 import { RangeBar } from '@/features/insights/range';
-import { SCENES } from '@/features/studio/scenes';
+import { Scene } from '@/features/studio/scenes';
 import { useState, Suspense } from 'react';
 import { AnswerForm, ConfidencePicker, Stem } from '@/features/study/question';
 import { HomeView } from '@/features/today/home-view';
@@ -12,7 +12,7 @@ import preview from '../.storybook/preview';
 
 const meta = preview.meta({ title: 'Learning' });
 const day = (back: number) => new Date(Date.UTC(2026, 11, 24 - back)).toISOString().slice(0, 10);
-const Sim = ({ id }: { id: string }) => { const Scene = SCENES[id]!; return <Suspense fallback={null}><div className="mx-auto max-w-3xl"><Scene /></div></Suspense>; };
+const Sim = ({ id }: { id: string }) => <div className="mx-auto max-w-3xl"><Scene id={id} /></div>;
 
 export const Charts = meta.story({
   render: () => (

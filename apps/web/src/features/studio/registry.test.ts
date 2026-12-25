@@ -16,4 +16,10 @@ describe('the simulations', () => {
     expect(simsFor('بروتوكول شجرة الامتداد').map((s) => s.id)).toEqual(['stp']);
     expect(simsFor('LAN')).toEqual([]);
   });
+  it('say what comes before them, within their own subject and never in a circle', () => {
+    for (const s of SIMS) {
+      const seen = [s.id];
+      for (let at = s; at.after; at = simOf(at.after)!) { expect(simOf(at.after)?.field, `${at.id} after ${at.after}`).toBe(s.field); expect(seen).not.toContain(at.after); seen.push(at.after); }
+    }
+  });
 });

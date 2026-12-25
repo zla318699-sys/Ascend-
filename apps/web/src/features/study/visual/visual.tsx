@@ -1,9 +1,8 @@
-import { Suspense, useState } from 'react';
+import { useState } from 'react';
 import { Player } from '@/features/studio/player';
-import { SCENES } from '@/features/studio/scenes';
+import { Scene } from '@/features/studio/scenes';
 import { useI18n } from '@/i18n';
 import { cx } from '@/ui/cx';
-import { Skeleton } from '@/ui/feedback';
 import { dirOf } from '@/ui/direction';
 
 interface Side { title: string; points: string[] }
@@ -90,10 +89,7 @@ export function Visual({ spec }: { spec: Record<string, unknown> | null }) {
     case 'compare': return <Compare left={v.left} right={v.right} />;
     case 'layers': return <Layers layers={v.layers} />;
     case 'map': return <ConceptMap center={v.center} around={v.around} />;
-    case 'simulation': {
-      const Simulation = SCENES[v.name];
-      return Simulation ? <Suspense fallback={<Skeleton className="h-72 rounded-tile" />}><Simulation /></Suspense> : null;
-    }
+    case 'simulation': return <Scene id={v.name} />;
     default: return null;
   }
 }

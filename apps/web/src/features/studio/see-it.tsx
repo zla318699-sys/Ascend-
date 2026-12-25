@@ -1,11 +1,9 @@
 import { FlaskConical } from 'lucide-react';
-import { Suspense } from 'react';
 import { useI18n } from '@/i18n';
 import { useWords, words } from '@/i18n/words';
 import { LinkButton } from '@/ui/button';
-import { Skeleton } from '@/ui/feedback';
 import { simsFor } from './registry';
-import { SCENES } from './scenes';
+import { Scene } from './scenes';
 
 const own = words({ see: 'شوفها شغّالة: {title}' }, { see: 'See it at work: {title}' });
 
@@ -21,6 +19,5 @@ export default function SeeIt({ title }: { title: string }) {
 /** The simulation itself, for a lesson that has it beside its text. Nothing where no simulation shows the idea. */
 export function sceneFor(title: string) {
   const sim = simsFor(title)[0];
-  const Scene = sim && SCENES[sim.id];
-  return Scene ? <Suspense fallback={<Skeleton className="h-96 rounded-tile" />}><Scene /></Suspense> : null;
+  return sim ? <Scene id={sim.id} /> : null;
 }

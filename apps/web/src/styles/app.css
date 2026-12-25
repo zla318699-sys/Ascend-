@@ -137,6 +137,9 @@
     /* What gets the focus stops short of the edge, with the ring around it. Bars that stay add to this: ui/stays.ts. */
     scroll-padding-block: 1rem;
   }
+  /* The bar itself is always in view, so reaching something in it takes back the room that was kept for it. */
+  [data-stays='Bottom'] * { scroll-margin-block-end: calc(-1 * var(--stays)); }
+  [data-stays='Top'] * { scroll-margin-block-start: calc(-1 * var(--stays)); }
   body {
     min-height: 100dvh;
     margin: 0;
@@ -416,5 +419,5 @@
  * belongs to the field and its button: the five ways step aside while someone writes, and come back with the last word.
  */
 @media (max-width: 63.99rem) and (max-height: 36rem) {
-  :root:has(main :is(textarea, input:not([type='radio'], [type='checkbox'], [type='range'])):focus) { [data-dock] { display: none; } [data-composer] { bottom: 0.5rem; } }
+  :root:has(main :is(textarea, input:not([type='radio'], [type='checkbox'], [type='range'])):focus) { [data-dock] { display: none; } }
 }

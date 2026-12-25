@@ -6,6 +6,7 @@ const ROOM = 16;
 /**
  * For a bar that stays at the top or the bottom of the window while the page goes on under it. The page is told how much
  * the bars take, whatever the size of their letters, so that what gets the focus stops beside them and not behind them.
+ * What stands in the bar itself is in view already: `[data-stays]` in app.css keeps the page from moving when it is reached.
  */
 const staysAt = (side: 'Top' | 'Bottom'): RefCallback<HTMLElement> => {
   const taken = new Map<HTMLElement, number>();
@@ -14,11 +15,16 @@ const staysAt = (side: 'Top' | 'Bottom'): RefCallback<HTMLElement> => {
     if (!bar) return;
     const watch = new ResizeObserver(() => {
       const s = getComputedStyle(bar);
-      taken.set(bar, bar.offsetHeight > 0 && /fixed|sticky/.test(s.position) ? bar.offsetHeight + parseFloat(side === 'Top' ? s.top : s.bottom) : 0);
+      const own = bar.offsetHeight > 0 && /fixed|sticky/.test(s.position) ? bar.offsetHeight + parseFloat(side === 'Top' ? s.top : s.bottom) : 0;
+      taken.set(bar, own);
+      bar.dataset.stays = side;
+      bar.style.setProperty('--stays', `${own + ROOM}px`);
+      // What floats right above the lowest bar asks where that one ends: `bottom: calc(var(--floor) + …)`.
+      if (bar.dataset.floor !== undefined) document.documentElement.style.setProperty('--floor', `${own}px`);
       tell();
     });
     watch.observe(bar);
-    return () => { watch.disconnect(); taken.delete(bar); tell(); };
+    return () => { watch.disconnect(); taken.delete(bar); if (bar.dataset.floor !== undefined) document.documentElement.style.removeProperty('--floor'); tell(); };
   };
 };
 export const staysOnTop = staysAt('Top');

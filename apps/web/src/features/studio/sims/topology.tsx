@@ -91,7 +91,7 @@ export function Topology() {
   const guess = (i: number): Guess | null => (i === 0 && Object.keys(tables).length > 0 ? { ask: say('الإطار ده هيتبعت إزاي؟', 'How will this frame travel?'), options: [say('هيروح لوجهته على طول', 'Straight to its destination'), say('هيتبعت لكل المنافذ في الطريق', 'Flooded on the way')], right: trip.hops.some((h) => h.why === 'flood') ? 1 : 0 } : null);
   const send = () => { setTables(trip.storm ? {} : trip.tables); const next = from; setFrom(to); setTo(next); setStep(0); };
   return (
-    <Player id="topology" title={say('شبكة توصّلها بنفسك', 'A network to wire yourself')} step={at} total={rounds + 1} onStep={setStep} caption={caption} guess={guess} mark={(i) => (i === 0 ? say('قبل الإرسال', 'Before') : say(`قفزة ${number(i)}`, `Hop ${i}`))}
+    <Player work id="topology" title={say('شبكة توصّلها بنفسك', 'A network to wire yourself')} step={at} total={rounds + 1} onStep={setStep} caption={caption} guess={guess} mark={(i) => (i === 0 ? say('قبل الإرسال', 'Before') : say(`قفزة ${number(i)}`, `Hop ${i}`))}
       why={() => say('كل سويتش عنده جدول لوحده، وبيقرر من غير ما يعرف شكل الشبكة. علشان كده الحلقة خطر: محدش فيهم شايفها.', 'Each switch has a table of its own and decides without knowing the shape of the network. That is why a ring is dangerous: none of them can see it.')}
       view={(i, still) => {
         const { shown, edges, stations, wires, packets } = moment(i);

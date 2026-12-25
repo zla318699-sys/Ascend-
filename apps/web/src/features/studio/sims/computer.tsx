@@ -42,7 +42,7 @@ export function Assembly() {
   };
   const caption = (i: number) => (i === 0 ? say('العلبة فاضية. اختار أول قطعة تركّبها.', 'The case is empty. Choose the first part to put in.') : `${word(done[i - 1]!)}: ${say(...PIECE[done[i - 1]!].how)}`);
   return (
-    <Player id="assembly" title={say('ركّب كمبيوتر بنفسك', 'Put a computer together')} step={at} total={done.length + 1} onStep={setStep} caption={caption} mark={(i) => (i === 0 ? say('فاضية', 'Empty') : word(done[i - 1]!))}
+    <Player work id="assembly" title={say('ركّب كمبيوتر بنفسك', 'Put a computer together')} step={at} total={done.length + 1} onStep={setStep} caption={caption} mark={(i) => (i === 0 ? say('فاضية', 'Empty') : word(done[i - 1]!))}
       why={() => say('المعالج والرامات أسهل وهما بره العلبة. ومفيش قطعة تتركّب والفيشة في الكهربا: افصلها، والمس العلبة تفرّغ الكهربا الساكنة.', 'The processor and memory are easier outside the case. And nothing goes in while it is plugged in: unplug it and touch the case to lose any static.')}
       view={(i, still) => {
         const placed = new Set(done.slice(0, i));
@@ -101,7 +101,7 @@ export function FaultFinder() {
   const open = (next: string) => { setId(next); setLooked([]); setStep(0); setBlamed(null); };
   const clue: Record<Clue, [string, string]> = { far: ['بيستبعد احتمال', 'Rules something out'], near: ['بيقرّبك', 'Points the way'], found: ['لقيتها', 'Found it'] };
   return (
-    <Player id="faults" title={say('الجهاز فيه إيه؟', 'What is wrong with it?')} step={at} total={looked.length + 1} onStep={setStep} mark={(i) => (i === 0 ? say('العَرَض', 'The sign') : say(look(i - 1).ar, look(i - 1).en))}
+    <Player work id="faults" title={say('الجهاز فيه إيه؟', 'What is wrong with it?')} step={at} total={looked.length + 1} onStep={setStep} mark={(i) => (i === 0 ? say('العَرَض', 'The sign') : say(look(i - 1).ar, look(i - 1).en))}
       caption={(i) => (i === 0 ? say(t.sign.ar, t.sign.en) : <><strong>{say(look(i - 1).ar, look(i - 1).en)}.</strong> {say(look(i - 1).finds.ar, look(i - 1).finds.en)}</>)}
       why={() => say('ابدأ باللي سهل وآمن ومجاني، وغيّر حاجة واحدة كل مرة. لو غيّرت حاجتين واشتغل، مش هتعرف مين فيهم كان السبب.', 'Start with what is easy, safe and free, and change one thing at a time. Change two and it works, and you will not know which one it was.')}
       view={(i) => (

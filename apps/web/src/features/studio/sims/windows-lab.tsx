@@ -8,7 +8,7 @@ import { cx } from '@/ui/cx';
 import { SelectField, TextField } from '@/ui/field';
 import { Player, type Guess } from '../player';
 import { box, DataTable, term, useSay, PICK } from './parts';
-import { DISK, effective, overNetwork, relative, RIGHTS, roundRobin, textOf, walk, type Folder, type Job, type Right, type Rule } from './windows';
+import { DISK, effective, overNetwork, relative, RIGHTS, roundRobin, textOf, walk, type Folder, type Job, type Right, type Rule, type Slice } from './windows';
 
 const HOME = ['C:', 'Users', 'Sara', 'Documents'];
 const key = (path: string[]) => path.join('\\').toLowerCase();
@@ -72,21 +72,24 @@ export function Processes() {
   const [jobs, setJobs] = useState<Job[]>([{ id: 'Word', needs: 5, arrives: 0 }, { id: 'Chrome', needs: 3, arrives: 0 }, { id: 'Zoom', needs: 4, arrives: 1 }]);
   const [step, setStep] = useState(0);
   const slices = useMemo(() => roundRobin(jobs, Number(turn)), [jobs, turn]);
-  const at = Math.min(step, slices.length - 1);
+  const at = Math.min(step, slices.length);
   const total = slices.at(-1)!.at;
+  // Before anything runs there is only the line, so whoever guesses is asked about the first turn as well.
+  const moment = (i: number): Slice => (i === 0 ? { at: 0, run: null, ready: jobs.filter((j) => j.arrives === 0).map((j) => j.id), left: Object.fromEntries(jobs.map((j) => [j.id, j.needs])), done: [] } : slices[i - 1]!);
   const caption = (i: number) => {
-    const s = slices[i]!;
-    if (i === slices.length - 1) return say(`كله خلص عند الثانية ${number(s.at)}. ترتيب الانتهاء: ${term(s.done.join(' , '))}.`, `All done at second ${s.at}. They finished in this order: ${s.done.join(', ')}.`);
+    const s = moment(i);
+    if (i === 0) return say(`${term(s.ready.join(' , '))} جاهزين ومستنيين، والمعالج لسه فاضي. اللي جه الأول بياخد أول دور.`, `${s.ready.join(', ')} are ready and wait, and the processor is still idle. Who came first has the first turn.`);
+    if (i === slices.length) return say(`كله خلص عند الثانية ${number(s.at)}. ترتيب الانتهاء: ${term(s.done.join(' , '))}.`, `All done at second ${s.at}. They finished in this order: ${s.done.join(', ')}.`);
     if (!s.run) return say('مفيش حاجة جاهزة، فالمعالج فاضي.', 'Nothing is ready, so the processor is idle.');
     const time = Math.min(Number(turn), s.left[s.run]!);
     return say(`${term(s.run)} شغّال ${number(time)} ثانية، ${s.left[s.run]! > time ? `وبعدها يرجع آخر الطابور، وباقي له ${number(s.left[s.run]! - time)}` : 'وبعدها يخلص'}. ${s.ready.length ? `مستني: ${term(s.ready.join(' , '))}.` : ''}`, `${s.run} runs for ${time} s, ${s.left[s.run]! > time ? `then goes to the back of the line with ${s.left[s.run]! - time} left` : 'then it is done'}. ${s.ready.length ? `Waiting: ${s.ready.join(', ')}.` : ''}`);
   };
   return (
-    <Player id="processes" title={say('كذا برنامج ومعالج واحد', 'Several programs, one processor')} step={at} total={slices.length} onStep={setStep} caption={caption} mark={(i) => slices[i]!.run ?? '—'}
-      guess={(i) => { const next = slices[i + 1]; if (!next?.run) return null; return { ask: say('مين عليه الدور؟', 'Whose turn is next?'), options: jobs.map((j) => j.id), right: jobs.findIndex((j) => j.id === next.run) }; }}
+    <Player id="processes" title={say('كذا برنامج ومعالج واحد', 'Several programs, one processor')} step={at} total={slices.length + 1} onStep={setStep} caption={caption} mark={(i) => (i === 0 ? say('قبل البداية', 'Before') : moment(i).run ?? '—')}
+      guess={(i) => { const next = slices[i]; if (!next?.run) return null; return { ask: say('مين عليه الدور؟', 'Whose turn is next?'), options: jobs.map((j) => j.id), right: jobs.findIndex((j) => j.id === next.run) }; }}
       why={() => say('الحالات تلاتة: Running على المعالج، وReady مستني دوره، وWaiting مستني حاجة زي القرص. الدور القصير بيخلّي كل البرامج تستجيب، بس التبديل نفسه بياخد وقت.', 'There are three states: running on the processor, ready for a turn, and waiting for something such as the disk. A short turn keeps every program answering, but switching costs time as well.')}
       view={(i) => {
-        const s = slices[i]!;
+        const s = moment(i);
         return (
           <div className="grid gap-4">
             <div className="grid grid-cols-[auto_1fr] items-center gap-3">
@@ -95,7 +98,7 @@ export function Processes() {
             </div>
             <div className="grid gap-1.5">{jobs.map((j, n) => (
               <div key={j.id} className="grid grid-cols-[4.5rem_1fr_3rem] items-center gap-3 text-small"><bdi className="font-semibold">{j.id}</bdi>
-                <span className="well relative block h-7 overflow-hidden rounded-[0.5rem]">{slices.slice(0, i).map((x, k) => (x.run === j.id ? <span key={k} className="grow-in absolute inset-y-1 rounded-[0.3rem]" style={{ insetInlineStart: `${(x.at / total) * 100}%`, width: `calc(${((slices[k + 1]!.at - x.at) / total) * 100}% - 2px)`, background: TINT[n] }} /> : null))}</span>
+                <span className="well relative block h-7 overflow-hidden rounded-[0.5rem]">{slices.slice(0, Math.max(0, i - 1)).map((x, k) => (x.run === j.id ? <span key={k} className="grow-in absolute inset-y-1 rounded-[0.3rem]" style={{ insetInlineStart: `${(x.at / total) * 100}%`, width: `calc(${((slices[k + 1]!.at - x.at) / total) * 100}% - 2px)`, background: TINT[n] }} /> : null))}</span>
                 <span className="text-end tabular-nums">{s.left[j.id] === 0 ? <Check size={18} aria-label={say('خلص', 'Done')} className="ms-auto text-success-text" /> : number(s.left[j.id]!)}</span></div>
             ))}</div>
             <p className="text-center text-small text-muted">{say(`الثانية ${number(s.at)}`, `Second ${s.at}`)}</p>

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { atomic, bank, closure, partial, repeats, split, toTables, transitive, type Depends, type Entity, type Sheet } from './design';
+import { atomic, bank, closure, partial, repeats, split, toTables, transitive, type Depends, type Entity, type Sheet, askBank } from './design';
 
 const dept: Entity = { name: 'departments', key: 'dept_id', others: ['title'] };
 const student: Entity = { name: 'students', key: 'student_id', others: ['name'] };
@@ -51,6 +51,22 @@ describe('transactions', () => {
     expect(end('dirty', false).read[2]).toBe(60);
     expect(end('dirty', true).read[2]).toBe(100);
     expect(end('dirty', false).disk.A).toBe(100);
+  });
+  it('asks about the next moment what that moment then shows, with something else to choose', () => {
+    const asked: string[] = [];
+    for (const story of ['commit', 'crash', 'dirty', 'lost'] as const) for (const safe of [true, false]) {
+      const beats = bank(story, safe);
+      beats.forEach((_, i) => {
+        const q = askBank(beats, i); if (!q) return;
+        const next = beats[i + 1]!;
+        expect(new Set(q.options).size).toBe(q.options.length); expect(q.options.length).toBeGreaterThan(1);
+        expect(q.options[q.right]).toBe(q.about === 'read' ? next.read[next.who] : next.disk[q.account]);
+        asked.push(`${story} ${safe} ${next.line}`);
+      });
+      expect(askBank(beats, beats.length - 1)).toBeNull();
+    }
+    // That a change is not on the disk before the commit, and that isolation hides it from the other session.
+    expect(asked).toEqual(expect.arrayContaining(['commit true A = 60', 'commit true COMMIT', 'crash true CRASH', 'dirty true READ A', 'dirty false READ A']));
   });
   it('loses the first change only when the second writer does not wait', () => {
     expect(end('lost', false).disk.A).toBe(120);
