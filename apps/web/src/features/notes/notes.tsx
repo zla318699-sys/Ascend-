@@ -31,7 +31,8 @@ function Kept({ note, carrying, writing }: { note: KeptNote; carrying: Carrying;
   const say = useWords(noteWords);
   const online = useOnline();
   const [key, Icon] = writing ? ['writing', PenLine] as const : note.state === 'refused' ? ['refused', CircleAlert] as const : note.state === 'sent' ? ['sent', Check] as const : !online || carrying === 'offline' ? ['offline', CloudOff] as const : carrying === 'failed' ? ['failed', CloudOff] as const : ['waiting', Check] as const;
-  return <p role="status" className={cx('flex min-w-0 items-center gap-1.5 text-small leading-snug', key === 'refused' ? 'text-error-text' : 'text-muted')}><Icon size={16} aria-hidden className="shrink-0" /><span>{say(key)}</span></p>;
+  // Its room does not depend on its words, or every pause in writing would move the page.
+  return <p role="status" className={cx('flex min-w-0 flex-1 basis-32 items-center gap-1.5 text-small leading-snug', key === 'refused' ? 'text-error-text' : 'text-muted')}><Icon size={16} aria-hidden className="shrink-0" /><span>{say(key)}</span></p>;
 }
 
 /** What the reviewer sees: the shape of the report, and what it still lacks. */
@@ -101,7 +102,7 @@ function Open({ note, carrying, write, onChanged, onRemoved, onMoved }: { note: 
         <Suspense fallback={<Skeleton className="h-[max(24rem,92dvh)]" />}>
           <NoteEditor doc={first} focused={moved} label={title || say('untitled')} onChange={put}
             onSelection={{ onCard: setCard, onAsk: (q) => void navigate(`/ask?q=${encodeURIComponent(q.slice(0, 400))}`), onSearch: openPalette }}>
-            <input value={title} dir="auto" maxLength={200} aria-label={say('name')} placeholder={say('untitled')} onChange={(e) => { setTitle(e.target.value); put({ title: e.target.value }); }} className="w-full bg-transparent font-title text-title outline-none placeholder:text-subtle" />
+            <input value={title} dir="auto" maxLength={200} aria-label={say('name')} placeholder={say('untitled')} onChange={(e) => { setTitle(e.target.value); put({ title: e.target.value }); }} className="w-full bg-transparent font-title text-title outline-none" />
           </NoteEditor>
         </Suspense>
         <div data-chrome className="max-w-xs"><SelectField label={say('subject')} value={note.subject_id ?? ''} onChange={(e) => { put({ subject_id: e.target.value || null }); flush.current(); }}><option value="">{say('noSubject')}</option>{subjects.data?.map((s) => <option key={s.id} value={s.id}>{s.title}</option>)}</SelectField></div>

@@ -1,6 +1,10 @@
 /** Notes: they are written anywhere, sent when they can be, and never lost without a word. */
+import { randomUUID } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
-import { Person, serviceWorkerReady, signIn } from './helpers';
+import { fixture, Person, serviceWorkerReady, signIn } from './helpers';
+
+declare global { interface Window { __tops: Set<number> } }
 
 interface Changes { notes: { id: string; title: string | null; body: string; rev: number; deleted?: boolean }[] }
 const title = (page: Page) => page.getByLabel('العنوان', { exact: true });
@@ -50,6 +54,47 @@ test('lists, tables and tasks reach the account as they were written', async ({ 
   const body = async () => (await learner.get<Changes>('/notes/changes')).notes[0]?.body ?? '';
   await expect.poll(body, { timeout: 15_000 }).toContain('خلية');
   for (const word of ['مهمة', 'نقطة', 'SELECT 1', 'خلية']) expect(await body()).toContain(word);
+});
+
+test('opening a note changes nothing in it', async ({ browser, baseURL }) => {
+  const learner = await Person.create(browser, baseURL!);
+  const { page } = learner;
+  // It ends in a table, and the editor keeps an empty line under a table, to go on from.
+  const doc = JSON.parse(readFileSync(fixture('written-note.json'), 'utf8')) as Record<string, unknown>;
+  const { id, rev } = await learner.put<{ id: string; rev: number }>(`/notes/${randomUUID()}`, { kind: 'report', title: 'تقرير', doc, base_rev: 0 });
+  await page.goto(`/notes/${id}`);
+  await expect(writing(page)).toContainText('عنوان');
+  await writing(page).getByText('عنوان', { exact: true }).click();
+  await page.waitForTimeout(2500);
+  await expect(kept(page)).toBeVisible();
+  const now = async () => (await learner.get<Changes>('/notes/changes')).notes[0];
+  expect(await now()).toMatchObject({ rev });
+  // What the learner writes is kept as ever.
+  await page.keyboard.press('End');
+  await page.keyboard.type(' جديد');
+  await expect.poll(async () => (await now())?.body, { timeout: 15_000 }).toContain('عنوان جديد');
+  expect(await now()).toMatchObject({ rev: rev + 1 });
+});
+
+test('the words stay where they are while they are being kept', async ({ browser, baseURL }) => {
+  const learner = await Person.create(browser, baseURL!);
+  const { page } = learner;
+  await begin(page, 'ثابتة');
+  for (const width of [360, 390, 412]) {
+    await page.setViewportSize({ width, height: 840 });
+    await writing(page).click();
+    await page.evaluate(() => {
+      const tops = new Set<number>();
+      window.__tops = tops;
+      const e = document.querySelector('.written')!;
+      const look = () => { if (window.__tops !== tops) return; tops.add(Math.round(e.getBoundingClientRect().top + scrollY)); requestAnimationFrame(look); };
+      look();
+    });
+    await page.keyboard.type('كلام ');
+    await expect(page.getByText('محفوظة على الجهاز، وبتتبعت').or(page.getByText('بتتحفظ على الجهاز')).first()).toBeVisible();
+    await expect(kept(page)).toBeVisible({ timeout: 15_000 });
+    expect(await page.evaluate(() => window.__tops.size), `places at ${width} px`).toBe(1);
+  }
 });
 
 test('two devices that change one note both keep their words', async ({ browser, baseURL }) => {
