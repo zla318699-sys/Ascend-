@@ -2,7 +2,7 @@
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follow [Semantic Versioning](https://semver.org/).
 
-## [Unreleased] 0.3.0
+## 0.3.0, 2026-12-25
 
 New letters, drawings, and a hand for what was left rough. [Before and after](docs/evidence/v3/README.md), and [what the critique found](docs/reports/impeccable.md).
 
