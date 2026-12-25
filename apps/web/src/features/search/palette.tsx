@@ -106,7 +106,7 @@ export default function Palette({ query: first, onClose }: { query: string; onCl
     { name: say('go'), rows: index.find(trimmed, { kinds: ['page'], most: 4 }).map(row) },
     { name: say('subjects'), rows: index.find(trimmed, { kinds: ['subject', 'lesson', 'concept', 'document'], most: 7 }).map(row) },
     { name: say('notes'), rows: index.find(trimmed, { kinds: ['note'], most: 4 }).map(row) },
-    { name: say('files'), rows: (resting === trimmed ? inside.data?.hits ?? [] : []).slice(0, 4).map((h) => ({ key: `hit:${h.chunk_id}`, icon: Quote, title: <span dir={dirOf(h.snippet)} className="line-clamp-2 font-normal">{h.snippet}</span>, hint: <><bdi>{h.document_title}</bdi>{comma}{say('page', { page: number(h.page) })}</>, run: () => go(`/read/${h.document_id}?page=${h.page}`) })) },
+    { name: say('files'), rows: (resting === trimmed ? inside.data?.hits ?? [] : []).slice(0, 4).map((h) => ({ key: `hit:${h.chunk_id}`, icon: Quote, title: <span dir={dirOf(h.snippet)} className="line-clamp-2 font-normal whitespace-normal">{h.snippet}</span>, hint: <><bdi>{h.document_title}</bdi>{comma}{say('page', { page: number(h.page) })}</>, run: () => go(`/read/${h.document_id}?page=${h.page}`) })) },
     ...(learns ? [{ name: say('ask'), rows: [{ key: 'ask', icon: MessageCircleQuestionMark, title: say('askThis', { q: trimmed }), run: () => ask(trimmed) }] }] : []),
   ];
   // A question goes to the tutor first; a name goes to what has it.

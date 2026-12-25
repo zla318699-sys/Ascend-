@@ -64,6 +64,9 @@ It adds three steps to the tables (0005 to 0007). They only add or loosen, and [
 - A code that is typed while the page still loads is kept.
 - The plan no longer jumps when what was missed comes in above it, and the last ways of the rail are inside the window of a small laptop.
 - The notebook of mistakes reads eight answers for each idea it shows, however long the record is.
+- With letters twice as large on a phone, the object of a page lay on its words or its buttons on two pages of three. Pictures make room there now, and no word is cut in the middle.
+- "What is the answer to this question?" was answered with "not in your files" while the question was open. It gets the hint. And while an exam is open, the tutor says so before anybody asks.
+- A passage of a file takes two lines in the search and is no longer cut.
 
 ## 0.3.1, 2026-12-25
 
