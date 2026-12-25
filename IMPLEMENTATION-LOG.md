@@ -132,6 +132,8 @@ Times are UTC. The whole of it is on the branch `claude/pensive-turing-r6ascv`.
 | Asking for stillness and closing a sheet | The browser kept it two frames longer, because something about it was still changing, for a hundredth of a millisecond | No change, no wait |
 | Opening every page at 320 px, and with letters twice as large | Two dates of the review ladder were cut | Day over month, and both sizes are tested on every page |
 | Setting the same title in sixteen pairs of letters | The Latin of El Messiri was half as heavy as its Arabic, and nobody had said so for two versions | One hand for both |
+| Looking at a picture of the rehearsal for publishing 0.3.0 | The ring around a time line went in under the bar of the phone. The Tab key was then pressed on every page: something that had the focus was covered on 16 of 36, and had been since version 2 | Every bar that stays says how much room it takes, and CI presses the Tab key on every page |
+| Doing the same with letters twice as large, and with an exam of thirty questions | The marks of the progress ran under the time, and the page could be pushed 206 px sideways. The longest exam in a test had five questions | They share the room there is, and thirty are tested |
 
 ## Choices that were turned down in version 3
 

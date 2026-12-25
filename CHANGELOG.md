@@ -2,6 +2,17 @@
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follow [Semantic Versioning](https://semver.org/).
 
+## 0.3.1, 2026-12-25
+
+For whoever goes through the app with a keyboard, reads with large letters, or takes a long exam on a phone.
+
+### Put right
+
+- What gets the focus is no longer left under a bar that stays in its place. On a phone, or in a window as narrow, that could happen on 16 of 36 pages. Each bar now says how much room it takes, and the page stops short of it.
+- In an exam of thirty questions on a phone, the marks of the progress ran under the time that is left. With letters twice as large the page could even be pushed sideways. However many there are, they share the room there is.
+- At the end of a long lesson on a phone, the buttons at the bottom no longer lie on what stands above them.
+- What stays beside a text and is higher than the window stays by its lower edge, so that its end can be seen. One button beside a lesson could stop 16 pixels short of it.
+
 ## 0.3.0, 2026-12-25
 
 New letters, drawings, and a hand for what was left rough. [Before and after](docs/evidence/v3/README.md), and [what the critique found](docs/reports/impeccable.md).

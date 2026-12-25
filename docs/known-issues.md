@@ -12,7 +12,7 @@ What is not finished, not proven, or needs the owner. Updated 2026-12-24.
 | 4 | **Telegram, WhatsApp or mail credentials** for the last step of the n8n workflows. | The workflows run to the end and stop at a named empty step. |
 | 5 | **A try on a real phone, a real graphics card and a real Windows computer.** Installation was proven in an empty Ubuntu 24.04, which is what WSL runs. The two `.cmd` launchers and HTTPS through Tailscale were not run. | `scripts/ascend` inside Ubuntu. Every live scene has its photograph. |
 | 6 | **The seventh reference video.** The owner's notes speak of V5, and six videos arrived. | The other fifteen references ([matrix](VISUAL_REFERENCE_MATRIX.md)). |
-| 7 | **GitHub linked to the Vercel project** (Settings, Git), so that `main` publishes itself. | A sign-in to Vercel that the owner approves, once for every new version. |
+| 7 | **GitHub linked to the Vercel project** (Settings, Git), so that `main` publishes itself. | A sign-in to Vercel that the owner approves, once for every new version. The link for it lives ten minutes. |
 
 ## Limits of what exists
 
@@ -30,7 +30,7 @@ What is not finished, not proven, or needs the owner. Updated 2026-12-24.
 
 **Speed.** The very first visit, on a line held to slow 4G and a processor four times slower, paints its largest element at 1.96 to 1.99 s, under the limit of 2.5 s. The sign-in form can be used at 2.6 s. No physical phone was measured. Numbers in [performance](reports/performance.md).
 
-**Room for more code.** Today needs 174 KB of the 180 KB that the directive allows, and a lesson 178. The next thing on those pages has to be fetched later, or take something out.
+**Room for more code.** Today needs 175 KB of the 180 KB that the directive allows, and a lesson 178. The next thing on those pages has to be fetched later, or take something out.
 
 **3D.** Five live scenes and the glass of the break, seen and recorded with software drawing only, because this computer has no graphics card. Their frame rate on a real one is unknown. The photograph underneath always works, and the app says in a sentence why it shows one.
 

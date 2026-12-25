@@ -1,14 +1,15 @@
 # Accessibility
 
-The target is WCAG 2.2 AA, in Arabic first. Checked on 2026-12-24, on version 3.
+The target is WCAG 2.2 AA, in Arabic first. Checked on 2026-12-24, on version 3, and on 2026-12-25 with the Tab key on every page.
 
 ## Measured on every page
 
-`e2e/access.spec.ts` opens 41 pages as a learner, a teacher and a guest, on a phone, a tablet and a desktop:
+`e2e/access.spec.ts` opens 42 pages as a learner, a teacher and a guest, on a phone, a tablet and a desktop:
 
 - the full axe-core 4.14 rule set for WCAG 2.0, 2.1 and 2.2 A and AA, plus its best practices, once for each page;
 - contrast again in each of the twelve looks, six rooms by day and by night, also of words of one letter, which axe passes over by itself;
 - no sideways scrolling, and on the phone none in a window of 320 px (1.4.10) nor with letters twice as large (1.4.4), no name that is cut, and nothing to press or to write in that is off the screen;
+- every stop of the Tab key: what has the focus is on the screen, and no bar that stays in its place lies over any part of it (2.4.11), on the desktop also in the window of a small laptop, 1366 by 650, and on seven pages with letters twice as large. At the end of a page no bar lies over its last words;
 - seven main pages again in English, left to right.
 
 Result: no violation. The first run found six kinds, all fixed: a plain button on a tinted notice, a skipped heading level, a page without a main heading, and labels that did not match what is seen.
@@ -24,6 +25,17 @@ Before any page is drawn, `packages/ade` refuses to build when text has less tha
 | The concept map as a list, the plant as a list, each chart as a table | `the concept map can be read as a list`, and axe |
 | Without movement | The plant is finished, the simulations show each state with its text, and a room changes at once |
 | Touch targets | 44 by 44 pixels at least (`.tap`) |
+
+## What was found after version 0.3.0
+
+It was seen on a picture of the rehearsal for publishing, and not by a rule of axe, which does not press the Tab key.
+
+| Found | Now |
+|---|---|
+| On 16 of 36 pages on a phone, something that had the focus lay under the bar at the bottom, or part of it did (2.4.11) | Each bar says how much of the window it takes, whatever the size of its letters, and the browser stops short of it: `ui/stays.ts` |
+| With thirty questions on a phone, the marks of the progress ran under the time that is left, and with letters twice as large the page could be pushed sideways | They share the room there is |
+| The buttons under a lesson on a phone lay on the last 12 pixels of it | They follow it |
+| On a desktop, one button of the picture beside a lesson could have the focus with 16 pixels of it below the window | What stays beside a text and is higher than the window stays by its lower edge |
 
 ## What version 3 found and put right
 

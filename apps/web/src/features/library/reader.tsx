@@ -9,6 +9,7 @@ import { useI18n } from '@/i18n';
 import { IconButton } from '@/ui/button';
 import { Segmented } from '@/ui/choice';
 import { ErrorState, LoadingBlock, Notice, Skeleton } from '@/ui/feedback';
+import { staysBelow, staysOnTop } from '@/ui/stays';
 import { blocksOf } from '@/ui/text';
 import { dirOf } from '@/ui/direction';
 
@@ -61,7 +62,7 @@ export function Reader() {
     <div className="relative flex min-h-dvh flex-col">
       <Backdrop />
       <OfflineBanner />
-      <header data-chrome className="pane ink-room sticky top-2 z-20 mx-2 grid grid-cols-[auto_1fr_auto] items-center gap-2 rounded-tile px-2 py-1.5 sm:mx-auto sm:w-[min(60rem,calc(100%-2rem))] sm:px-3">
+      <header ref={staysOnTop} data-chrome className="pane ink-room sticky top-2 z-20 mx-2 grid grid-cols-[auto_1fr_auto] items-center gap-2 rounded-tile px-2 py-1.5 sm:mx-auto sm:w-[min(60rem,calc(100%-2rem))] sm:px-3">
         <IconButton label={t('library.back')} onClick={() => void navigate(doc.data ? `/library/${doc.data.subject_id}` : '/library')}><X size={24} aria-hidden /></IconButton>
         <h1 className="truncate font-title text-lead"><bdi>{doc.data?.title}</bdi></h1>
         <div className="w-44 sm:w-52"><Segmented label={t('library.readerText')} hideLabel value={view} onChange={setView} options={[{ value: 'page', label: t('library.page', { page: number(page) }) }, { value: 'text', label: t('visual.asText') }]} /></div>
@@ -71,7 +72,7 @@ export function Reader() {
           <Suspense fallback={<Skeleton className="mx-auto h-[70dvh] max-w-3xl" />}><div className="leaf-over" data-leaf={page % 2}><PdfPage url={url(`/documents/${documentId}/file`)} page={page} zoom={zoom} label={t('library.readerImage', { page: number(page), title: doc.data.title })} onError={fail} /></div></Suspense>
         )}
       </main>
-      <nav aria-label={t('library.readerPage', { page: number(page), total: number(total) })} data-chrome className="pane ink-room fixed inset-x-0 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-20 mx-auto flex w-fit items-center justify-center gap-1 rounded-full px-2 py-1">
+      <nav aria-label={t('library.readerPage', { page: number(page), total: number(total) })} data-chrome ref={staysBelow} className="pane ink-room fixed inset-x-0 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-20 mx-auto flex w-fit items-center justify-center gap-1 rounded-full px-2 py-1">
         <IconButton label={t('library.readerPrev')} disabled={page <= 1} onClick={() => go(page - 1)}><Back size={24} aria-hidden /></IconButton>
         <span className="min-w-32 text-center text-small" aria-live="polite">{t('library.readerPage', { page: number(page), total: number(total) })}</span>
         <IconButton label={t('library.readerNext')} disabled={page >= total} onClick={() => go(page + 1)}><Next size={24} aria-hidden /></IconButton>

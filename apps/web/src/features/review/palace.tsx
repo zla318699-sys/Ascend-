@@ -15,6 +15,7 @@ import { ErrorState, LoadingBlock, Notice, useToast } from '@/ui/feedback';
 import { SelectField, TextArea, TextField } from '@/ui/field';
 import { Glide, Swap } from '@/ui/motion';
 import { PageHead } from '@/ui/stage';
+import { staysBeside } from '@/ui/stays';
 import { Tile } from '@/ui/tile';
 import { anchors } from '@/three/palace-anchors';
 import { dirOf } from '@/ui/direction';
@@ -123,7 +124,7 @@ export function Palace() {
         action={<>{ready ? <Button icon={walking ? <DoorOpen size={18} aria-hidden /> : <Footprints size={18} aria-hidden />} onClick={() => { setWalking(!walking); setAt(walking ? null : 0); }}>{t(walking ? 'review.palaceLeave' : 'review.palaceWalk')}</Button> : subjects.isLoading || cards.isLoading ? <Button className="invisible" icon={<Footprints size={18} aria-hidden />}>{t('review.palaceWalk')}</Button> : null}<LinkButton to="/review" look="quiet">{t('nav.review')}</LinkButton></>} />
       {subjects.data?.length === 0 ? <Tile className="grid justify-items-start gap-3 p-6"><p className="text-muted">{t('review.palaceNeed')}</p><LinkButton to="/library">{t('today.emptyAction')}</LinkButton></Tile> : null}
       <div className="bento items-start @4xl/page:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
-        <div className="@4xl/page:sticky @4xl/page:top-4"><Room pairs={ready ? pairs : []} at={at} onChoose={(i) => setAt(!walking && at === i ? null : i)} hideNames={walking} /></div>
+        <div ref={staysBeside} className="@4xl/page:beside-4"><Room pairs={ready ? pairs : []} at={at} onChoose={(i) => setAt(!walking && at === i ? null : i)} hideNames={walking} /></div>
         {walking && ready ? <Walk pairs={pairs} at={at ?? 0} onGo={setAt} onLeave={() => { setWalking(false); setAt(null); }} /> : (
           <Tile className="grid gap-5 p-5 @3xl/page:p-6">
             <SelectField label={t('classes.subject')} value={subject} onChange={(e) => { setAt(null); setParams({ subject: e.target.value }, { replace: true }); }}>{subjects.data?.map((s) => <option key={s.id} value={s.id}>{s.title}</option>)}</SelectField>

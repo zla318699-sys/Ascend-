@@ -10,6 +10,7 @@ import { Dialog } from '@/ui/dialog';
 import { LoadingBlock } from '@/ui/feedback';
 import { Mark } from '@/ui/mark';
 import { Glide } from '@/ui/motion';
+import { staysBelow } from '@/ui/stays';
 import { useAccount } from './guard';
 import { useOnline } from './online';
 import { UpdatePrompt } from './update';
@@ -81,7 +82,7 @@ function Dock({ places }: { places: Place[] }) {
   const more = rest.some((p) => inside(pathname, p.to));
   return (
     <>
-      <nav aria-label={t('nav.main')} data-chrome className="pane ink-room fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-30 flex rounded-[1.75rem] px-1.5 pt-2 pb-1.5 [view-transition-name:dock] lg:hidden">
+      <nav ref={staysBelow} aria-label={t('nav.main')} data-chrome className="pane ink-room fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-30 flex rounded-[1.75rem] px-1.5 pt-2 pb-1.5 [view-transition-name:dock] lg:hidden">
         {tabs.map((p) => <PlaceLink key={p.to} place={p} group="dock" className={DOCKED} />)}
         <button type="button" aria-haspopup="dialog" aria-expanded={open} onClick={() => setOpen(true)} className={cx('tap relative isolate grid grid-cols-1 justify-items-center gap-1', DOCKED, more ? 'font-semibold text-ink' : 'text-muted')}>
           <span className="relative isolate grid h-8 w-13 max-w-full place-items-center rounded-full">{more ? <Glide group="dock" className="rounded-full bg-primary shadow-[var(--control-shadow)]" /> : null}<Ellipsis size={20} strokeWidth={1.8} aria-hidden className={cx(more && 'text-on-primary')} /></span>
