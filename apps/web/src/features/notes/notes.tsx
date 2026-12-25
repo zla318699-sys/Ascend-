@@ -29,7 +29,7 @@ import { fileName, saveText, toJson, toMarkdown } from './export';
 import { Kept } from './kept';
 import { startNote, useCarry, useShelf, type Carrying } from './live';
 import { partsOf, review, template } from './report';
-import { removeNote, restoreNote, type Patch } from './sync';
+import { AT, removeNote, restoreNote, type Patch } from './sync';
 import { noteWords } from './words';
 import { useWriting } from './writing';
 
@@ -95,7 +95,7 @@ function Open({ note, carrying, write, onChanged, onRemoved, onMoved }: { note: 
       <Tile className="grid min-w-0 content-start gap-3 p-4 @2xl/page:p-7">
         <div data-chrome className="flex min-h-12 flex-wrap items-center justify-between gap-x-3">
           <Kept note={note} carrying={carrying} writing={writing} />
-          <span className="flex shrink-0 items-center"><Button look="plain" className="text-small" onClick={() => put({ kind: report ? 'note' : 'report' }, true)}>{say(report ? 'asNote' : 'asReport')}</Button><IconButton label={say('save')} onClick={() => void settle().then(() => shelf.notes.get(note.id)).then((now) => setTaking(now ?? note))}><Download size={19} aria-hidden /></IconButton><IconButton label={say('remove')} onClick={() => void remove()}><Trash2 size={19} aria-hidden /></IconButton></span>
+          <span className="flex flex-wrap items-center"><Button look="plain" className="text-small" onClick={() => put({ kind: report ? 'note' : 'report' }, true)}>{say(report ? 'asNote' : 'asReport')}</Button><IconButton label={say('save')} onClick={() => void settle().then(() => shelf.notes.get(note.id)).then((now) => setTaking(now ?? note))}><Download size={19} aria-hidden /></IconButton><IconButton label={say('remove')} onClick={() => void remove()}><Trash2 size={19} aria-hidden /></IconButton></span>
         </div>
         {note.copy ? <Notice tone="due">{say('isCopy')}</Notice> : null}
         <Suspense fallback={<Skeleton className="h-[max(24rem,92dvh)]" />}>
@@ -153,7 +153,7 @@ function List({ notes, here, onBack }: { notes: KeptNote[]; here: string | undef
 export function Notes() {
   const { noteId } = useParams();
   const say = useWords(noteWords);
-  const { locale, dir } = useI18n();
+  const { locale, dir, t } = useI18n();
   const wide = useWide();
   const shelf = useShelf();
   const navigate = useNavigate();
@@ -163,6 +163,8 @@ export function Notes() {
   const mine = split && split.from === noteId ? split.to : null;
   useEffect(() => { if (mine) void navigate(`/notes/${mine}`, { replace: true, state: { moved: true } }); }, [mine, navigate]);
   const all = useLive(async () => (await shelf.notes.orderBy('updated_at').reverse().toArray()).filter((n) => n.state !== 'removed'), [shelf]);
+  const heard = useLive(async () => Boolean(await shelf.facts.get(AT)), [shelf]);
+  const bare = all?.length === 0 && !noteId;
   const open = all?.find((n) => n.id === noteId);
   const begin = async (kind: 'note' | 'report') => {
     const id = await startNote(shelf, kind === 'report' ? { kind, doc: template(locale), title: '' } : {});
@@ -179,7 +181,7 @@ export function Notes() {
   return (
     <div className="grid grid-cols-1 gap-(--gap)">
       {noteId ? null : head}
-      {!all ? <LoadingBlock lines={5} /> : all.length === 0 && !noteId ? <Tile className="grid gap-2 p-3"><EmptyState drawing={<Sketch name="format" show />} title={say('nothing')} hint={say('nothingHint')} /><Bin onBack={(id) => { soon(); void navigate(`/notes/${id}`); }} /></Tile> : (
+      {!all || (bare && !heard && state !== 'offline' && state !== 'failed') ? <LoadingBlock lines={5} /> : bare ? <Tile className="grid gap-2 p-3"><EmptyState drawing={<Sketch name="format" show />} title={say(heard ? 'nothing' : 'notYet')} hint={say(heard ? 'nothingHint' : 'notYetHint')} action={heard ? undefined : <Button look="quiet" onClick={soon}>{t('common.retry')}</Button>} /><Bin onBack={(id) => { soon(); void navigate(`/notes/${id}`); }} /></Tile> : (
         <div className="grid items-start gap-(--gap) lg:grid-cols-[18rem_minmax(0,1fr)]">
           <div ref={staysBeside} className="grid gap-(--gap) lg:beside-4">{noteId ? <Button icon={<Plus size={18} aria-hidden />} onClick={() => void begin('note')}>{say('new')}</Button> : null}<List notes={all} here={noteId} onBack={(id) => { soon(); void navigate(`/notes/${id}`); }} /></div>
           {desk}

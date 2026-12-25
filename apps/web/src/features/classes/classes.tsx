@@ -113,7 +113,7 @@ export function Classes() {
           {later.length > 0 ? <Tile className="p-5 @3xl/page:p-6"><Section title={c('after')}><WorkList items={later} showClass /></Section></Tile> : null}
           {done.length > 0 ? <Tile className="p-5 @3xl/page:p-6"><Section title={c('done')}><WorkList items={done} showClass /></Section></Tile> : null}
         </div>
-        <Spaces join={!first} />
+        <Spaces join={!first && !rooms.isPending} />
       </div>
       <CreateClass open={creating} onClose={() => setCreating(false)} />
     </div>

@@ -10,7 +10,8 @@ export interface Remote {
   remove: (id: string) => Promise<void>;
 }
 
-const AT = 'notes.at';
+/** When this device last heard from the server. Until then it does not know whether there are notes. */
+export const AT = 'notes.at';
 /** The server answers with no more than this at once. */
 const MOST = 500;
 const status = (error: unknown) => (error instanceof ApiError ? error.status : 0);

@@ -25,6 +25,7 @@ function Export() {
   const s = state.data;
   return (
     <Group sketch="cabinet" title={pr('export')} hint={pr('exportHint')}>
+      {state.isError && !s ? <ErrorState error={state.error} onRetry={() => void state.refetch()} /> : null}
       {s?.status === 'preparing' ? <Notice tone="info" live>{pr('exportWait')}</Notice> : null}
       {s?.status === 'failed' ? <Notice tone="error" live>{pr('exportFailed')}</Notice> : null}
       {s?.status === 'ready' ? <Notice tone="success" live action={<a href={url('/me/export/file')} download className="tap inline-flex items-center px-3 font-semibold underline underline-offset-4">{pr('exportGet')}</a>}>{pr('exportReady', { size: number(Math.max(0.1, (s.size ?? 0) / 1_048_576), { maximumFractionDigits: 1 }), when: date(s.expires_at!) })}</Notice> : null}
@@ -51,7 +52,7 @@ function Automation() {
   return (
     <Group sketch="relay" title={pr('automation')} hint={pr('automationHint')}>
       {connect.isError || stop.isError ? <ErrorState error={connect.error ?? stop.error} /> : null}
-      {!a ? <LoadingBlock lines={1} /> : !a.configured ? <p className="text-small text-muted">{pr('automationOff')}</p> : a.connected ? (
+      {!a ? (state.isError ? <ErrorState error={state.error} onRetry={() => void state.refetch()} /> : <LoadingBlock lines={1} />) : !a.configured ? <p className="text-small text-muted">{pr('automationOff')}</p> : a.connected ? (
         <>
           <p>{pr('automationConnected', { when: relativeDay(a.consented_at!) })}</p>
           {connect.data ? <div className="grid gap-1"><p className="text-small font-semibold">{pr('automationRef')}</p><p dir="ltr" className="rounded-control bg-sunken px-4 py-3 text-start font-mono text-small break-all select-all">{connect.data.ref}</p><p className="text-small text-muted">{pr('automationRefHint')}</p></div> : null}
@@ -67,6 +68,7 @@ function Models() {
   const { comma } = useI18n();
   const pr = useWords(prefWords);
   const ai = useQuery({ queryKey: ['ai'], queryFn: () => api.get<Schemas['AiStatus']>('/ai/status'), staleTime: Infinity });
+  if (ai.isError) return <Group title={pr('aiTitle')}><ErrorState error={ai.error} onRetry={() => void ai.refetch()} /></Group>;
   return <Group title={pr('aiTitle')}><p className="measure text-small text-muted"><Held known={!ai.isPending} lines={[3, 2]}>{ai.data ? (ai.data.available ? pr('aiOn', { names: ai.data.providers.map((p) => p.name).join(comma) }) : pr('aiOff')) : ''}</Held></p></Group>;
 }
 

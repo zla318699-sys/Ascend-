@@ -10,21 +10,29 @@ const ROOM = 16;
  */
 const staysAt = (side: 'Top' | 'Bottom'): RefCallback<HTMLElement> => {
   const taken = new Map<HTMLElement, number>();
+  const measures = new Map<HTMLElement, () => void>();
   const tell = () => { const most = Math.max(0, ...taken.values()); document.documentElement.style[`scrollPadding${side}`] = most > 0 ? `${most + ROOM}px` : ''; };
   return (bar) => {
     if (!bar) return;
-    const watch = new ResizeObserver(() => {
+    const measure = () => {
       const s = getComputedStyle(bar);
       const own = bar.offsetHeight > 0 && /fixed|sticky/.test(s.position) ? bar.offsetHeight + parseFloat(side === 'Top' ? s.top : s.bottom) : 0;
+      if (taken.get(bar) === own) return;
       taken.set(bar, own);
       bar.dataset.stays = side;
       bar.style.setProperty('--stays', `${own + ROOM}px`);
-      // What floats right above the lowest bar asks where that one ends: `bottom: calc(var(--floor) + …)`.
-      if (bar.dataset.floor !== undefined) document.documentElement.style.setProperty('--floor', `${own}px`);
+      // What floats right above the lowest bar asks where that one ends: `bottom: calc(var(--floor) + …)`. It has just been moved, without a change of its size.
+      if (bar.dataset.floor !== undefined) { document.documentElement.style.setProperty('--floor', `${own}px`); for (const [other, again] of measures) if (other !== bar) again(); }
       tell();
-    });
+    };
+    const watch = new ResizeObserver(measure);
+    measures.set(bar, measure);
     watch.observe(bar);
-    return () => { watch.disconnect(); taken.delete(bar); if (bar.dataset.floor !== undefined) document.documentElement.style.removeProperty('--floor'); tell(); };
+    return () => {
+      watch.disconnect(); taken.delete(bar); measures.delete(bar);
+      if (bar.dataset.floor !== undefined) { document.documentElement.style.removeProperty('--floor'); for (const again of measures.values()) again(); }
+      tell();
+    };
   };
 };
 export const staysOnTop = staysAt('Top');

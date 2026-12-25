@@ -118,7 +118,7 @@ function Devices() {
   const list = [...(devices.data ?? [])].sort((a, b) => Number(b.current) - Number(a.current) || b.last_seen_at.localeCompare(a.last_seen_at));
   return (
     <Group sketch="laptop" title={st('devices')}>
-      {devices.isPending ? <LoadingBlock lines={2} /> : devices.isError ? <ErrorState error={devices.error} /> : (
+      {devices.isPending ? <LoadingBlock lines={2} /> : devices.isError ? <ErrorState error={devices.error} onRetry={() => void devices.refetch()} /> : (
         <>
         <ul className="rule">{(all ? list : list.slice(0, FIRST)).map((d) => (
           <li key={d.id} className="flex flex-wrap items-center justify-between gap-3 py-3">

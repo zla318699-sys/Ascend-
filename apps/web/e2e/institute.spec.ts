@@ -48,7 +48,9 @@ test('a teacher gives work, a student joins with a code and hands it in by study
   // A note the student wrote is theirs alone.
   await student.post('/notes', { body: 'ملاحظة خاصة جدا' });
   await t.reload();
-  await t.getByRole('link', { name: 'مريم تجربة' }).click();
+  // On a phone a line opens first, with the numbers behind it.
+  if (test.info().project.name === 'phone') { await t.getByRole('button', { name: /^مريم تجربة/ }).click(); await t.getByRole('link', { name: 'التقرير كامل' }).click(); }
+  else await t.getByRole('link', { name: 'مريم تجربة' }).click();
   await expect(t.getByRole('heading', { level: 1, name: 'مريم تجربة' })).toBeVisible();
   await expect(t.getByRole('heading', { name: 'التقدير لو الامتحان النهارده' })).toBeVisible();
   await expect(t.getByText('ملاحظة خاصة جدا')).toHaveCount(0);

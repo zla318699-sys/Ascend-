@@ -1,9 +1,10 @@
 import { HOME, QUESTION } from '@/features/lab/sample';
+import type { Schemas } from '@/api/types';
 import { StudyCalendar } from '@/features/insights/calendar';
 import { AccuracyChart, ForgettingChart, MinutesChart } from '@/features/insights/charts';
 import { RangeBar } from '@/features/insights/range';
 import { Scene } from '@/features/studio/scenes';
-import { useState, Suspense } from 'react';
+import { useState } from 'react';
 import { AnswerForm, ConfidencePicker, Stem } from '@/features/study/question';
 import { HomeView } from '@/features/today/home-view';
 import { PageBox } from '@/ui/page-box';
@@ -12,6 +13,11 @@ import preview from '../.storybook/preview';
 
 const meta = preview.meta({ title: 'Learning' });
 const day = (back: number) => new Date(Date.UTC(2026, 11, 24 - back)).toISOString().slice(0, 10);
+/** Somebody who has just come: nothing is known, so no number is shown. */
+const FIRST_DAY: Schemas['HomeOut'] = {
+  ...HOME, due: 0, free_minutes: 0, continue_lesson: null, next_exam: null, plant: null, focus: null, subjects: [], blocks: [], recommendations: [],
+  steps: { subject: false, lesson: false, review: false }, week: { ...HOME.week, done_minutes: 0, days: HOME.week.days.map((d) => ({ ...d, minutes: 0 })) },
+};
 const Sim = ({ id }: { id: string }) => <div className="mx-auto max-w-3xl"><Scene id={id} /></div>;
 
 export const Charts = meta.story({
@@ -20,7 +26,7 @@ export const Charts = meta.story({
       <Tile className="p-5"><MinutesChart title="دقايق المذاكرة" days={Array.from({ length: 14 }, (_, i) => ({ day: day(13 - i), minutes: [0, 25, 40, 10, 0, 55, 30][i % 7]!, answers: 10 + i, correct: 6 + (i % 5) }))} /></Tile>
       <Tile className="p-5"><ForgettingChart title="منحنى النسيان" points={Array.from({ length: 15 }, (_, i) => ({ in_days: i, recall: Math.exp(-i / 11) }))} /></Tile>
       <Tile className="grid gap-3 p-5"><h2 className="text-heading">مدى متوقع، مش رقم واحد</h2><RangeBar low={0.52} high={0.78} mean={0.66} /></Tile>
-      <Tile className="p-5"><StudyCalendar days={Array.from({ length: 84 }, (_, i) => ({ day: day(83 - i), minutes: (i * 7) % 60 }))} /></Tile>
+      <Tile className="p-5"><StudyCalendar label="أيام المذاكرة" days={Array.from({ length: 84 }, (_, i) => ({ day: day(83 - i), minutes: (i * 7) % 60 }))} /></Tile>
     </div>
   ),
 });
@@ -32,6 +38,7 @@ function Answering() {
 }
 export const Question = meta.story({ render: () => <Answering /> });
 export const Today = meta.story({ name: 'Page: today', render: () => <PageBox><HomeView home={HOME} name="زين" ladder={[1, 4, 7, 14, 30, 60]} morning /></PageBox> });
+export const FirstDay = meta.story({ name: 'Page: the first day', render: () => <PageBox><HomeView home={FIRST_DAY} name="زين" ladder={[1, 4, 7, 14, 30, 60]} morning /></PageBox> });
 export const Mac = meta.story({ name: 'Simulation: mac-learning', render: () => <Sim id="mac-learning" /> });
 export const Chip = meta.story({ name: 'Simulation: chip-layers', render: () => <Sim id="chip-layers" /> });
 export const Sql = meta.story({ name: 'Simulation: sql-lab', render: () => <Sim id="sql-lab" /> });

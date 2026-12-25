@@ -1,4 +1,4 @@
-import { BookOpen, Plus, Trash2 } from 'lucide-react';
+import { BookOpen, Plus, RotateCcw, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { ApiError, OfflineError } from '@/api/client';
 import { Button, IconButton, LinkButton } from '@/ui/button';
@@ -6,9 +6,13 @@ import { OptionCards, Segmented, Switch, Tabs } from '@/ui/choice';
 import { Confirm, Dialog } from '@/ui/dialog';
 import { Chip, EmptyState, ErrorState, LoadingBlock, Meter, Notice, Skeleton, useToast } from '@/ui/feedback';
 import { InlineSelect, PasswordField, SelectField, TextArea, TextField } from '@/ui/field';
+import { Panes } from '@/ui/panes';
 import { Pieces } from '@/ui/progress';
+import { SearchField } from '@/ui/search-field';
 import { Prose, Section } from '@/ui/text';
 import { LinkTile, Tile, TileHead } from '@/ui/tile';
+import { Way } from '@/ui/way';
+import Missing from '@/app/missing';
 import preview from '../.storybook/preview';
 
 const meta = preview.meta({ title: 'Parts' });
@@ -95,3 +99,22 @@ function Asking() {
   );
 }
 export const Dialogs = meta.story({ render: () => <Asking /> });
+
+function Finding() {
+  const [value, setValue] = useState('سوي');
+  return (
+    <div className="grid max-w-xl gap-5">
+      <SearchField label="دوّر في دروسك" value={value} onChange={setValue} />
+      <Tile className="p-2"><Way to="/review" icon={RotateCcw} title="راجع ٧ بطاقات" why="قرّبت تتنسي، ١٠ دقايق" urgent /><Way to="/study" icon={BookOpen} title="كمّل الدرس" why="وقفت عند الجزء ٣ من ٤" /></Tile>
+    </div>
+  );
+}
+export const Ways = meta.story({ name: 'Search field and ways on', render: () => <Finding /> });
+export const TwoPanes = meta.story({
+  name: 'A text and what belongs to it',
+  render: () => (
+    <Panes label="الدرس" first="الشرح" words={{ close: 'اقفل العمود', open: (what) => `افتح ${what}` }} main={<Tile className="p-6"><Prose text="السويتش بيتعلّم عنوان كل جهاز من الإطار اللي بييجي منه." /></Tile>}
+      beside={[{ id: 'try', label: 'التجربة', body: <Tile className="min-h-48 p-6">التجربة هنا</Tile> }, { id: 'terms', label: 'المصطلحات', body: <Tile className="min-h-48 p-6"><bdi>MAC table</bdi></Tile> }]} />
+  ),
+});
+export const Nowhere = meta.story({ name: 'An address that leads nowhere', render: () => <Missing /> });

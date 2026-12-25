@@ -48,7 +48,8 @@ test('a page whose code is gone opens at the next try, with the new version', as
   await expect(page.getByText(/^جاهز/)).toBeVisible({ timeout: 25_000 });
   await serviceWorkerReady(page);
   door.publish(/^\/assets\/pdf-page-.*\.js$/);
-  await page.locator('main a[href^="/read/"]:not([aria-hidden])').first().click();
+  // A file opens beside the list, and its printed page is drawn by code of its own.
+  await page.getByRole('main').getByRole('button', { name: /guide/ }).or(page.getByRole('main').getByRole('link', { name: /guide/ })).first().click();
   await expect(page.getByRole('heading', { name: FELL })).toBeVisible();
   await expect(page.getByRole('link', { name: 'روح لليوم' })).toBeVisible();
   await page.getByRole('button', { name: 'جرّب تاني' }).click();
@@ -62,12 +63,15 @@ test('a page that falls leaves the bars and the notice of the new version in the
   await page.goto(`/library/${subject.id}`);
   await serviceWorkerReady(page);
   door.publish(/^\/assets\/graph-.*\.js$/);
-  await page.getByRole('link', { name: 'الخريطة' }).click();
+  const map = page.getByRole('main').getByRole('link', { name: 'الخريطة' });
+  await map.click();
+  // A phone begins with the list, and draws when it is asked to.
+  if (test.info().project.name === 'phone') await page.getByRole('radio', { name: 'رسم' }).check({ force: true });
   await expect(page.getByRole('heading', { name: FELL })).toBeVisible();
   await expect(page.getByRole('navigation', { name: 'التنقل الأساسي' }).filter({ visible: true })).toBeVisible();
   // The browser looks by itself after a page was opened, and every hour. Not to wait for it here.
   await page.evaluate(async () => { await (await navigator.serviceWorker.getRegistration())!.update(); });
   await page.getByRole('button', { name: 'حدّث دلوقتي' }).click();
-  await expect(page.getByRole('link', { name: 'الخريطة' })).toHaveAttribute('aria-current', 'page');
+  await expect(map).toHaveAttribute('aria-current', 'page');
   await expect(page.locator('.react-flow')).toBeVisible({ timeout: 20_000 });
 });

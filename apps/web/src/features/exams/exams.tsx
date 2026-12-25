@@ -58,7 +58,8 @@ function CreateExam({ open, onClose, subject }: { open: boolean; onClose: () => 
   return (
     <Dialog open={open} onClose={onClose} title={t('exam.create')} footer={<Button busy={make.isPending} disabled={!chosen} onClick={() => make.mutate()}>{t('exam.create')}</Button>}>
       {small ? <Notice tone="warning" live>{t('exam.bankSmall')}</Notice> : make.isError ? <ErrorState error={make.error} /> : null}
-      <SelectField label={t('exam.subject')} value={chosen} onChange={(e) => setSubjectId(e.target.value)}>{subjects.data?.map((s) => <option key={s.id} value={s.id}>{s.title}</option>)}</SelectField>
+      {subjects.isError ? <ErrorState error={subjects.error} onRetry={() => void subjects.refetch()} /> : null}
+      <SelectField label={t('exam.subject')} disabled={!chosen} value={chosen} onChange={(e) => setSubjectId(e.target.value)}>{subjects.data?.map((s) => <option key={s.id} value={s.id}>{s.title}</option>)}</SelectField>
       <OptionCards label={t('exam.focus')} value={focus} onChange={setFocus} options={[{ value: 'balanced', label: t('exam.balanced') }, { value: 'past_exams', label: t('exam.pastExams') }, { value: 'weak', label: t('exam.weak') }]} />
       <SelectField label={t('exam.count')} value={count} onChange={(e) => setCount(Number(e.target.value))}>{[5, 10, 15, 20, 30, 40, 60].map((n) => <option key={n} value={n}>{number(n)}</option>)}</SelectField>
       <Segmented label={words('time')} value={clocked} onChange={setClocked} options={[{ value: 'timed', label: words('timed') }, { value: 'free', label: words('free') }]} />

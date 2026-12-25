@@ -43,7 +43,7 @@ function QuestionScreen() {
   const [answer, setAnswer] = useState<Answer>({ option: 'o0' });
   return (
     <div className="mx-auto grid max-w-3xl gap-(--gap)">
-      <div className="pane ink-room flex items-center gap-4 rounded-full px-5 py-3"><Pieces pieces={['done', 'done', 'now', 'left', 'left']} label="" /></div>
+      <div className="pane ink-room flex items-center gap-4 rounded-full px-5 py-3"><Pieces pieces={['done', 'done', 'now', 'left', 'left']} /></div>
       <Tile className="grid gap-6 p-5 @2xl/page:p-8"><Stem text={QUESTION.stem} level={2} /><AnswerForm question={QUESTION} value={answer} onChange={setAnswer} /><ConfidencePicker value={2} onChange={() => undefined} /></Tile>
       <div className="flex gap-3"><Button size="large">{t('study.submit')}</Button><Button size="large" look="plain">{t('study.dontKnow')}</Button></div>
     </div>

@@ -343,7 +343,7 @@ function Parts({ session, pieces }: { session: Session; pieces: Piece[] }) {
   const progress = t('study.progress', { done: number(pieces.filter((p) => p === 'done').length), total: number(pieces.length) });
   return (
     <>
-      <button type="button" popoverTarget={id} aria-label={`${say('parts')}${comma}${progress}`} title={say('parts')} className="flex min-h-11 min-w-0 flex-1 items-center rounded-control px-1"><Pieces pieces={pieces} label="" /></button>
+      <button type="button" popoverTarget={id} aria-label={`${say('parts')}${comma}${progress}`} title={say('parts')} className="flex min-h-11 min-w-0 flex-1 items-center rounded-control px-1"><Pieces pieces={pieces} /></button>
       <div ref={list} id={id} popover="auto" className="parts pane ink-room w-[min(24rem,calc(100vw-1.5rem))] rounded-tile p-3">
         <p className="px-2 pb-1 text-small font-semibold">{say('parts')}</p>
         <ol aria-label={say('parts')} className="grid">
@@ -405,7 +405,7 @@ export function SessionPage() {
   );
   return (
     <FocusFrame onLeave={leave} leaveLabel={t('study.leave')} wide={Boolean(part)}
-      progress={data ? <Parts session={data} pieces={pieces} /> : <Pieces pieces={pieces} label="" />}
+      progress={data ? <Parts session={data} pieces={pieces} /> : <Pieces pieces={pieces} />}
       end={<>
         <span role="timer" className="min-w-12 text-center text-small tabular-nums text-muted max-[26rem]:hidden">{clock(seconds)}</span>
         {data && !finished ? <><IconButton label={askName} aria-expanded={side === 'ask'} onClick={() => turn('ask')}><MessageCircleQuestionMark size={20} aria-hidden /></IconButton><IconButton label={t('study.notes')} aria-expanded={side === 'notes'} onClick={() => turn('notes')}><NotebookPen size={20} aria-hidden /></IconButton></> : null}

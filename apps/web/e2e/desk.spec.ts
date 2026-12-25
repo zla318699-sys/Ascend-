@@ -33,7 +33,12 @@ test('a learner without a class types the code where they are, and sees whose sp
   const { code } = await teacher.post<{ code: string }>('/institute/codes', { role: 'student' });
   const learner = await Person.create(browser, baseURL!);
   const { page } = learner;
+  // The list of classes comes late. The field may wait for it, but what was typed into it is not lost.
+  await page.route('**/api/v1/classes', async (route) => { await new Promise((done) => setTimeout(done, 900)); await route.continue(); }, { times: 1 });
   await page.goto('/classes');
+  await page.getByLabel('الكود').fill('ABCD');
+  await page.waitForLoadState('networkidle');
+  await expect(page.getByLabel('الكود')).toHaveValue('ABCD');
   const spaces = page.getByRole('region', { name: 'مساحاتك' });
   await expect(spaces.getByRole('listitem')).toHaveCount(1);
   await expect(spaces.getByRole('listitem').filter({ hasText: 'مساحتي الشخصية' })).toContainText('إنت هنا');

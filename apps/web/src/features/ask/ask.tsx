@@ -115,10 +115,11 @@ export function Ask() {
       <div className="-mb-8 flex min-h-[calc(100dvh-9rem)] flex-col gap-6 lg:mb-0 lg:min-h-[calc(100dvh-4rem)]">
         <PageHead thing="lens" title={t('ask.title')} hint={<Held known={!talk.isLoading && !(talkId && subjects.isLoading)} lines={[1, 1]}>{about ? <>{t('ask.about')} <bdi>{about}</bdi></> : t('ask.hint')}</Held>}
           action={wide && !talkId ? undefined : <div className="flex gap-1">{talkId ? <IconButton label={t('ask.newTalk')} onClick={() => { void navigate('/ask'); box.current?.focus(); }}><Plus size={22} aria-hidden /></IconButton> : null}{wide ? null : <IconButton label={t('ask.talks')} onClick={() => setList(true)}><MessagesSquare size={22} aria-hidden /></IconButton>}</div>}>
-          <p className="measure text-small text-muted">{ai.data ? (ai.data.available ? pr('aiOn', { names: ai.data.providers.map((p) => p.name).join(comma) }) : t('ask.noModel')) : '…'}</p>
+          <p className="measure text-small text-muted">{ai.data ? (ai.data.available ? pr('aiOn', { names: ai.data.providers.map((p) => p.name).join(comma) }) : t('ask.noModel')) : ai.isError ? null : '…'}</p>
         </PageHead>
         {fresh ? (
           <div className="my-auto grid grid-cols-1 gap-(--gap)">
+            {subjects.isError ? <ErrorState error={subjects.error} onRetry={() => void subjects.refetch()} /> : null}
             {subjects.data?.length === 0 ? <Tile className="grid justify-items-start gap-3 p-6"><h2 className="text-heading">{t('ask.noFiles')}</h2><p className="measure text-muted">{t('ask.noFilesHint')}</p><LinkButton to="/library">{t('today.emptyAction')}</LinkButton></Tile> : null}
             {plant.data && plant.data.leaves.length > 0 ? (
               <div className="grid justify-items-center gap-3 text-center"><Sketch name="query" show className="w-44" /><h2 className="text-lead font-semibold">{t('ask.starters')}</h2><ul className="flex flex-wrap justify-center gap-2.5">{plant.data.leaves.slice(0, 3).map((l) => { const q = t('ask.starter', { title: l.title }); return <li key={l.concept_id}><Button look="quiet" className="font-normal" onClick={() => ask(q)}><bdi>{q}</bdi></Button></li>; })}</ul></div>

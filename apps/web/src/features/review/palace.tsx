@@ -202,7 +202,7 @@ export function Palace() {
   const head = <PageHead thing="key" title={say('title')} hint={say('hint')} />;
   if (subjects.data?.length === 0) return <div className="grid gap-(--gap)">{head}<Tile className="grid justify-items-start gap-3 p-6"><p className="text-muted">{say('need')}</p><LinkButton to="/library">{say('library')}</LinkButton></Tile></div>;
   const error = subjects.error ?? cards.error ?? kept.error;
-  if (error) return <div className="grid gap-(--gap)">{head}<ErrorState error={error} onRetry={() => { void cards.refetch(); void kept.refetch(); }} /></div>;
+  if (error) return <div className="grid gap-(--gap)">{head}<ErrorState error={error} onRetry={() => { for (const q of [subjects, cards, kept]) if (q.isError) void q.refetch(); }} /></div>;
   if (!cards.data || !kept.data || draft?.subject !== subject) return <div className="grid gap-(--gap)">{head}<LoadingBlock lines={6} /></div>;
   if (cards.data.length < 3 && kept.data.places.length === 0) return <div className="grid gap-(--gap)">{head}<Tile className="grid gap-4 p-5 @3xl/page:p-6">{picker}<Notice tone="info">{say('need')}</Notice></Tile></div>;
   return <Desk key={subject} subject={subject} cards={cards.data} kept={kept.data} draft={draft.found && draft.found.base === (kept.data.saved_at ?? null) ? draft.found : null} picker={picker} />;

@@ -97,10 +97,11 @@ test('one person cannot open the files of another', async ({ browser, baseURL })
   const subject = await owner.post<{ id: string }>('/subjects', { title: 'خاص بيا' });
   expect(await stranger.refused(`/subjects/${subject.id}`)).toBe(404);
   await stranger.page.goto(`/library/${subject.id}`);
-  await expect(stranger.page.getByRole('alert')).toBeVisible();
-  await stranger.page.getByRole('link', { name: 'رجوع' }).click();
-  await expect(stranger.page).toHaveURL(/\/library$/);
+  // What is somebody else's looks like what was never there, and has a way on.
+  await expect(stranger.page.getByRole('heading', { name: 'الحاجة دي مش هنا' })).toBeVisible();
   await expect(stranger.page.getByText('خاص بيا')).toHaveCount(0);
+  await stranger.page.getByRole('link', { name: 'روح لليوم' }).click();
+  await expect(stranger.page).toHaveURL(/\/$/);
 });
 
 test('the concept map can be read as a list', async ({ browser, baseURL }) => {
