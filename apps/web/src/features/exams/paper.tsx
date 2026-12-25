@@ -136,7 +136,7 @@ function Running({ paper }: { paper: Paper }) {
           <button type="button" aria-pressed={flagged} onClick={flag} className="tap inline-flex w-fit items-center gap-2 rounded-control pe-3 text-small hover:underline"><Flag size={20} aria-hidden fill={flagged ? 'var(--accent)' : 'none'} className="text-icon-accent" />{t(flagged ? 'exam.flagged' : 'exam.flag')}</button>
         </div>
         <Actions note={<span role="status">{save.isError || save.failureCount > 0 ? t('exam.notSaved') : save.isPending ? t('exam.saving') : t('exam.saved')}</span>}>
-          <div className="flex gap-2.5">
+          <div className="flex gap-2.5 tiny:flex-wrap">
             {last ? <Button className="flex-1" onClick={() => setAsking(true)}>{t('exam.submit')}</Button> : <Button className="flex-1" onClick={() => go(at + 1)}>{t('exam.next')}</Button>}
             <Button look="quiet" disabled={at === 0} onClick={() => go(at - 1)}>{t('exam.prev')}</Button>
           </div>
