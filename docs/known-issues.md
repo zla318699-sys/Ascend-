@@ -30,7 +30,7 @@ What is not finished, not proven, or needs the owner. Updated 2026-12-24.
 
 **Speed.** The very first visit, on a line held to slow 4G and a processor four times slower, paints its largest element at 1.96 to 1.99 s, under the limit of 2.5 s. The sign-in form can be used at 2.6 s. No physical phone was measured. Numbers in [performance](reports/performance.md).
 
-**Room for more code.** Today needs 174 KB of the 180 KB that the directive allows, and a lesson 178. The next thing on those pages has to be fetched later, or take something out.
+**Room for more code.** Today needs 175 KB of the 180 KB that the directive allows, and a lesson 178. The next thing on those pages has to be fetched later, or take something out.
 
 **3D.** Five live scenes and the glass of the break, seen and recorded with software drawing only, because this computer has no graphics card. Their frame rate on a real one is unknown. The photograph underneath always works, and the app says in a sentence why it shows one.
 
