@@ -30,7 +30,10 @@ def next_question(db: Session, me: Actor, wanted: s.PracticeIn) -> s.PracticeOut
     missed = mistakes.to_mend(db, me.user_id, wanted.subject_id) if wanted.focus == "mistakes" else {}
     if wanted.focus == "mistakes":
         query = query.where(Question.concept_id.in_(missed))
-    rows = {q.id: q for q in db.scalars(query.limit(2000))}
+    held = service.held_questions(db, me.user_id)
+    found = list(db.scalars(query.limit(2000)))
+    rows = {q.id: q for q in found if q.id not in held}
+    waiting = len(found) - len(rows)
     pool = [Candidate(q.id, q.concept_id, q.rating, q.kind) for q in rows.values()]
     by_id = {c.id: c for c in pool}
     recent = [by_id[i] for i in wanted.recent if i in by_id]
@@ -41,8 +44,9 @@ def next_question(db: Session, me: Actor, wanted: s.PracticeIn) -> s.PracticeOut
     chosen = choose_next([c for c in pool if c.id not in wait], abilities, recent, target)
     left = len(pool) - len(recent)
     if chosen is None:
-        return s.PracticeOut(question=None, left=0, level=level)
-    return s.PracticeOut(question=service.show(rows[chosen.id], f"{me.user_id}:{len(recent)}"), left=left, level=level)
+        return s.PracticeOut(question=None, left=0, held=waiting, level=level)
+    question = service.show(rows[chosen.id], f"{me.user_id}:{len(recent)}")
+    return s.PracticeOut(question=question, left=left, held=waiting, level=level)
 
 
 def _scores(db: Session, user_id: uuid.UUID, asked: list[uuid.UUID]) -> list[float]:

@@ -7,6 +7,7 @@ from typing import Any, Literal
 from pydantic import BaseModel, Field
 
 from ..assessment.schemas import ConceptBrief
+from ..library.schemas import SourceRef
 from ..memory.schemas import Retention
 from ..planner.schemas import BlockOut, FocusOut, MilestoneOut, WeekOut
 
@@ -69,9 +70,20 @@ class DayPoint(BaseModel):
     correct: int
 
 
+class LessonLeaves(BaseModel):
+    """The way from a subject to its ideas: a lesson and what it teaches, in order."""
+
+    id: uuid.UUID
+    title: str
+    concepts: list[uuid.UUID]
+
+
 class InsightsOut(BaseModel):
     subject: SubjectBrief
     leaves: list[LeafOut]
+    lessons: list[LessonLeaves]
+    # The one thing to do next in this subject, with its reason. Only for the learner, never in a report about one.
+    next: RecommendationOut | None = None
     estimate: EstimateOut | None
     # Answers still needed before an estimate means anything.
     answers_needed: int
@@ -90,6 +102,9 @@ class ExamPoint(BaseModel):
     title: str
     at: datetime
     ratio: float
+    # A paper that was handed in empty is not one that was answered wrongly.
+    answered: int
+    questions: int
 
 
 RecommendationKind = Literal[
@@ -221,3 +236,43 @@ class HomeOut(BaseModel):
 
 
 InsightsOut.model_rebuild()
+
+
+class AnswerSeen(BaseModel):
+    """One answer as evidence. Its question is there; what would have been right is not."""
+
+    at: datetime
+    context: Literal["lesson", "practice", "exam", "review"]
+    score: float
+    verdict: Literal["correct", "partial", "incorrect", "blank"]
+    stem: str
+    guessed: bool
+    cause: str | None
+
+
+class TaughtIn(BaseModel):
+    id: uuid.UUID
+    title: str
+    # Counted from one, as the lesson page counts them.
+    part: int
+
+
+class LinkSeen(BaseModel):
+    concept: ConceptBrief
+    role: Literal["needs", "opens", "related", "contrasts", "part_of", "holds"]
+    level: Level
+
+
+class EvidenceOut(BaseModel):
+    leaf: LeafOut
+    summary: str
+    subject: SubjectBrief
+    # The last ones first, thirty at most. `leaf.answers` counts all of them.
+    answers: list[AnswerSeen]
+    correct: int
+    # Questions that can be practised, and how often past exams asked about it.
+    questions: int
+    asked: int
+    lessons: list[TaughtIn]
+    sources: list[SourceRef]
+    links: list[LinkSeen]

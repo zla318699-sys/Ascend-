@@ -138,10 +138,15 @@ class Study:
         ):
             self.questions[q.id] = q
             by_concept[q.concept_id].append(q)
+        # What an open paper asks comes last, and is not marked here before the paper is handed in.
+        held = assessment.held_questions(db, me.user_id)
         self.links = self._find_links()
         self.parts = [
             engine.Part(
-                tuple(str(q.id) for q in sorted(by_concept[x.concept_id], key=lambda q: (KIND_ORDER[q.kind], str(q.id)))),
+                tuple(
+                    str(q.id)
+                    for q in sorted(by_concept[x.concept_id], key=lambda q: (q.id in held, KIND_ORDER[q.kind], str(q.id)))
+                ),
                 (str(self.links[x.concept_id][0]),) if x.concept_id in self.links else (),
             )
             for x in self.segments

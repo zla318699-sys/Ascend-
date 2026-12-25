@@ -19,7 +19,8 @@ from sqlalchemy.orm import Session
 from ..agents.base import DATA_RULE, Context
 from ..agents.roster import SourceVerifier, VerifyIn, keep_supported
 from ..ai.gateway import Request
-from ..assessment.models import ExamAttempt, Question
+from ..assessment.models import Question
+from ..assessment.service import exam_open
 from ..assessment.writer import is_arabic
 from ..core.arabic import bridge_dialect, keywords, normalize, sentences
 from ..core.db import utcnow
@@ -108,11 +109,7 @@ def reply(db: Session, me: Actor, talk: Conversation, body: str) -> Message:
 def _answer(
     db: Session, me: Actor, talk: Conversation, body: str, history: list[Message]
 ) -> tuple[str, str, list[dict[str, object]]]:
-    if db.scalar(
-        select(ExamAttempt.id).where(
-            ExamAttempt.user_id == me.user_id, ExamAttempt.status == "running", ExamAttempt.due_at > utcnow()
-        )
-    ):
+    if exam_open(db, me.user_id):
         return "", "exam_open", []
     asked = _open_question(db, me)
     if asked and _is_about(asked, body):

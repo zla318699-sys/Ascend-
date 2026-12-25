@@ -80,7 +80,7 @@ export function Introductions({ subjects = [], growth, shape = 'grid', only, hol
           <li key={s.slug}><Frame className={frame(shape)}>
             <Thing name={thingFor(s.title)} sizes={shape === 'grid' ? '6rem' : '3rem'} className="w-full" />
             <span className="grid min-w-0 gap-0.5"><h3 className={shape === 'grid' ? 'font-title text-lead leading-snug' : 'font-semibold'}><bdi>{s.title}</bdi></h3><span className="text-small text-muted">{s.description}{comma}{t('study.concepts', { count: s.concepts })}</span></span>
-            <Button look="quiet" className="px-3 text-small" icon={<Plus size={16} aria-hidden />} aria-label={`${t('library.starterAdd')}: ${s.title}`} busy={add.isPending && add.variables === s.slug} onClick={() => add.mutate(s.slug)}><span className="max-@md/page:sr-only">{t('library.starterAdd')}</span></Button>
+            <Button look="quiet" className="px-3 text-small" icon={<Plus size={16} aria-hidden />} aria-label={`${t('library.starterAdd')}: ${s.title}`} busy={add.isPending && add.variables === s.slug} onClick={() => add.mutate(s.slug)}><span className="@max-md/page:sr-only">{t('library.starterAdd')}</span></Button>
           </Frame></li>
         );
       })}

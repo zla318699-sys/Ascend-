@@ -41,7 +41,7 @@ export function Stage({ thing, live, word, greeting, title, hint, action, corner
         <div className="stage-text grid content-center justify-items-start gap-2 self-stretch py-5 ps-5 @2xl/stage:min-h-72 @2xl/stage:gap-3 @2xl/stage:py-7 @2xl/stage:ps-9">
           {greeting ? <h1 className="text-small text-muted @2xl/stage:text-body">{greeting}</h1> : null}
           <Title className="max-w-[20ch] text-display text-balance [font-weight:var(--display-weight)]">{title}</Title>
-          {hint ? <p className="measure text-muted max-@2xl/stage:text-small">{hint}</p> : null}
+          {hint ? <p className="measure text-muted @max-2xl/stage:text-small">{hint}</p> : null}
           {action ? <div className="mt-1.5 flex flex-wrap items-center gap-3">{action}</div> : null}
           {children}
         </div>

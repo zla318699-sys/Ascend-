@@ -54,7 +54,7 @@ function Studio() {
       <div className="grid items-start gap-x-(--gap) gap-y-6 @5xl/page:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
         <div ref={staysBeside} className="z-10 grid gap-3 @max-5xl/page:-mx-2 @5xl/page:beside-4 @5xl/page:order-2">
           <Preview theme={seen.theme} style={seen.style} mode={seen.mode} hour={seen.hour} name={name} />
-          <div ref={staysBelow} className="pane ink-room flex flex-wrap items-center justify-between gap-3 rounded-tile px-4 py-3 max-@5xl/page:sticky max-@5xl/page:bottom-24" aria-live="polite">
+          <div ref={staysBelow} className="pane ink-room flex flex-wrap items-center justify-between gap-3 rounded-tile px-4 py-3 @max-5xl/page:sticky @max-5xl/page:bottom-24" aria-live="polite">
             <p className="min-w-0 text-small"><strong className="block text-body">{name}</strong><span className="text-muted">{t(differs ? 'settings.onlyShown' : 'settings.isMine')}</span></p>
             {differs ? <span className="flex gap-2"><Button onClick={use}>{t('settings.useIt')}</Button><Button look="plain" onClick={() => setDraft({})}>{t('common.cancel')}</Button></span> : null}
           </div>

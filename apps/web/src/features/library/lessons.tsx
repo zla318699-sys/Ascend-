@@ -120,7 +120,7 @@ function Stop({ lesson: l, at, lead, learns, onSource, onEdit }: { lesson: Lesso
         </div>
         {needs.length > 0 && l.status === 'new' ? <p className="ps-11 text-small text-muted">{say('needs')} {needs.slice(0, 3).map((n, i) => <span key={n.concept_id}>{i > 0 ? comma : ''}<bdi className="text-ink">{n.title}</bdi> ({say(`level.${n.level}`)})</span>)}</p> : null}
       </div>
-      {learns ? <div className="flex flex-wrap items-start gap-2 @3xl/page:justify-self-end"><Button look={lead ? 'primary' : 'quiet'} className="max-@3xl/page:flex-1" busy={start.isPending && start.variables.at === undefined} aria-label={`${t(label)}: ${l.title}`} onClick={() => start.mutate({ lessonId: l.id, onlyParked: label === 'study.onlyParked' })}>{t(label)}</Button></div> : null}
+      {learns ? <div className="flex flex-wrap items-start gap-2 @3xl/page:justify-self-end"><Button look={lead ? 'primary' : 'quiet'} className="@max-3xl/page:flex-1" busy={start.isPending && start.variables.at === undefined} aria-label={`${t(label)}: ${l.title}`} onClick={() => start.mutate({ lessonId: l.id, onlyParked: label === 'study.onlyParked' })}>{t(label)}</Button></div> : null}
       <div className="flex flex-wrap items-start justify-between gap-x-4 @3xl/page:col-span-2"><div className="min-w-0 flex-[1_1_9rem] has-[details[open]]:basis-full"><Parts lesson={l} begin={learns && !l.session_id ? (i) => start.mutate({ lessonId: l.id, at: i }) : undefined} /></div>
         {onEdit ? <Button look="plain" className="text-small font-normal" icon={<PenLine size={16} aria-hidden />} aria-label={`${t('library.editLesson')}: ${l.title}`} onClick={onEdit}>{t('library.editLesson')}</Button> : null}</div>
     </Tile>

@@ -6,7 +6,7 @@ import random
 import uuid
 from typing import Any, Literal
 
-from sqlalchemy import select
+from sqlalchemy import ColumnElement, and_, or_, select
 from sqlalchemy.orm import Session
 
 from ..agents.base import Context
@@ -20,9 +20,25 @@ from ..library.schemas import SourceRef
 from . import schemas as s
 from .adaptive import rate
 from .grading import verdict_for
-from .models import Attempt, Question
+from .models import Attempt, ExamAttempt, ExamItem, Question
 
 Where = Literal["lesson", "practice", "exam", "review"]
+
+
+def _still_open(user_id: uuid.UUID) -> ColumnElement[bool]:
+    """A paper of theirs that can still be answered: it has no clock, or its clock has not run out."""
+    in_time = or_(ExamAttempt.due_at.is_(None), ExamAttempt.due_at > utcnow())
+    return and_(ExamAttempt.user_id == user_id, ExamAttempt.status == "running", in_time)
+
+
+def exam_open(db: Session, user_id: uuid.UUID) -> bool:
+    return db.scalar(select(ExamAttempt.id).where(_still_open(user_id)).limit(1)) is not None
+
+
+def held_questions(db: Session, user_id: uuid.UUID) -> set[uuid.UUID]:
+    """Questions on a paper that is still open. Until it is handed in they are not asked, marked or explained elsewhere."""
+    paper = select(ExamItem.question_id).join(ExamAttempt, ExamAttempt.exam_id == ExamItem.exam_id)
+    return set(db.scalars(paper.where(_still_open(user_id))))
 
 
 def question_or_404(db: Session, question_id: uuid.UUID) -> Question:
@@ -55,6 +71,8 @@ def record_answer(
         if known.question_id != question.id:
             raise conflict("client_id_reused", "This request id belongs to another answer")
         return known
+    if context != "exam" and question.id in held_questions(db, user_id):
+        raise conflict("exam_open", "This question is on an exam that is still open")
     names = names if names is not None else concept_names(db, question.subject_id)
     asked = {"kind": question.kind, "options": question.options, "answer": question.answer}
     result = Assessor().run(

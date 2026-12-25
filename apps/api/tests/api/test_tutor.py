@@ -127,8 +127,9 @@ def test_another_idea_can_still_be_asked_about_while_a_question_is_open(student,
     assert say(student, talk, "إيه هو جدول MAC؟")["method"] in ("sources", "hint")
 
 
-def test_a_running_exam_silences_the_tutor(student, subject, talk):
-    exam = student.post("/exams", {"subject_id": subject["id"], "minutes": 20, "count": 5}).json()
+@pytest.mark.parametrize("minutes", [20, None])
+def test_a_running_exam_silences_the_tutor(student, subject, talk, minutes):
+    exam = student.post("/exams", {"subject_id": subject["id"], "minutes": minutes, "count": 5}).json()
     paper = student.post(f"/exams/{exam['id']}/attempts").json()
     assert say(student, talk, "إيه هو جدول MAC؟")["method"] == "exam_open"
     student.post(f"/exam-attempts/{paper['id']}/submit")

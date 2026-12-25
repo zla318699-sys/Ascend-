@@ -8,7 +8,7 @@ const ours = (page: Page) => page.getByRole('region', { name: 'مقدمات من
 const box = (page: Page) => page.getByRole('textbox', { name: 'دوّر في موادك وملفاتك' });
 const drawer = (page: Page) => page.getByRole('dialog');
 /** On a phone the order and the filters fold behind one button. */
-const narrow = async (page: Page) => { const button = page.getByRole('button', { name: /^رتّب وفلتر/ }); if (await button.isVisible() && await button.getAttribute('aria-expanded') !== 'true') await button.click(); };
+const narrow = async (page: Page) => { await expect(page.getByRole('textbox', { name: 'دوّر في موادك وملفاتك' })).toBeVisible(); const button = page.getByRole('button', { name: /^رتّب وفلتر/ }); if (await button.isVisible() && await button.getAttribute('aria-expanded') !== 'true') await button.click(); };
 const names = (page: Page) => page.locator('main li h3').allTextContents();
 
 test('own subjects stand apart from what ASCEND wrote, each once, and none is a poster', async ({ browser, baseURL }) => {

@@ -94,7 +94,7 @@ def test_a_recovery_session_asks_something_else_on_the_concept_first(student, su
 
 def test_a_recovery_session_without_mistakes_has_nothing_to_ask(student, subject):
     found = student.post("/practice/next", {"focus": "mistakes"}).json()
-    assert found == {"question": None, "left": 0, "level": "steady"}
+    assert found == {"question": None, "left": 0, "held": 0, "level": "steady"}
 
 
 def test_the_level_follows_the_last_answers_of_the_sitting(student, subject, owner):
@@ -110,10 +110,11 @@ def test_the_level_follows_the_last_answers_of_the_sitting(student, subject, own
     assert student.post("/practice/next", {"recent": ids}).json()["level"] == "easier"
 
 
-def test_the_notebook_keeps_its_answers_closed_while_an_exam_runs(student, subject, owner):
+@pytest.mark.parametrize("minutes", [10, None])
+def test_the_notebook_keeps_its_answers_closed_while_an_exam_runs(student, subject, owner, minutes):
     own = crowded(bank(owner, student))
     reply(student, own[0], {"text": ""}, 1)
-    exam = student.post("/exams", {"subject_id": subject["id"], "minutes": 10, "count": 5, "focus": "balanced"}).json()
+    exam = student.post("/exams", {"subject_id": subject["id"], "minutes": minutes, "count": 5, "focus": "balanced"}).json()  # fmt: skip
     assert student.post(f"/exams/{exam['id']}/attempts").status_code == 201
     found = student.get("/mistakes").json()
     assert found["locked"] is True and found["open"] == 1
@@ -165,3 +166,66 @@ def test_insights_look_back_and_ahead(student, subject, owner):
     assert sum(h["answers"] for h in found["hours"]) == 4 and [h["part"] for h in found["hours"]] == [
         "morning", "noon", "evening", "night"
     ]  # fmt: skip
+
+
+@pytest.mark.parametrize("minutes", [10, None])
+def test_a_question_on_an_open_paper_is_not_asked_or_marked_anywhere_else(student, subject, owner, minutes):
+    """Otherwise its solution is one page away from the paper."""
+    rows = {str(q.id): q for q in bank(owner, student)}
+    exam = student.post("/exams", {"subject_id": subject["id"], "minutes": minutes, "count": 5}).json()
+    paper = student.post(f"/exams/{exam['id']}/attempts").json()
+    held = {q["id"] for q in paper["questions"]}
+    asked = []
+    while (now := student.post("/practice/next", {"subject_id": subject["id"], "recent": asked}).json())["question"]:
+        asked.append(now["question"]["id"])
+    assert set(asked) == set(rows) - held and now["held"] == len(held)
+    one = rows[next(iter(held))]
+    body = {"question_id": str(one.id), "client_id": "peek-0001", "answer": right(one)}
+    refused = student.post("/practice/answers", body)
+    assert (refused.status_code, refused.json()["code"]) == (409, "exam_open")
+    # The same in a lesson: another question on the idea where there is one, and none of the paper is marked.
+    for lesson in student.get(f"/subjects/{subject['id']}/lessons").json():
+        now = student.post(f"/lessons/{lesson['id']}/sessions", {}).json()
+        for n in range(20):
+            if now["step"] in ("recall", "summary"):
+                break
+            kind = "ready" if now["step"] in ("explain", "repair") else "continue"
+            now = student.post(f"/study-sessions/{now['id']}/actions", {"client_id": f"walk-{lesson['id'][:20]}-{n:02d}", "version": now["version"], "kind": kind}).json()  # fmt: skip
+        if now["step"] != "recall":
+            continue
+        same = {str(q.id) for q in rows.values() if q.concept_id == rows[now["question"]["id"]].concept_id}
+        if now["question"]["id"] in held:
+            assert same <= held
+            answer = {
+                "client_id": f"peek-{lesson['id'][:20]}",
+                "version": now["version"],
+                "kind": "answer",
+                "answer": {"text": "x"},
+            }
+            assert student.post(f"/study-sessions/{now['id']}/actions", answer).json()["code"] == "exam_open"
+    # Handing it in opens them again.
+    student.post(f"/exam-attempts/{paper['id']}/submit")
+    assert student.post("/practice/answers", body).status_code == 200
+
+
+def test_writing_from_memory_is_not_compared_with_the_key_of_an_open_paper(student, subject, owner):
+    [short] = [q for q in bank(owner, student) if q.kind == "short"][:1]
+    with owner.begin() as db:
+        db.execute(
+            text(
+                "insert into cards (id, tenant_id, user_id, subject_id, concept_id, front, back, hint, stage, interval_days, "
+                "lapses, reviews, due_at, suspended, created_at, updated_at) select gen_random_uuid(), tenant_id, :u, subject_id, "
+                "concept_id, '', '', '', 0, 1, 0, 0, now(), false, now(), now() from questions where id = :q"
+            ),
+            {"u": student.user_id, "q": short.id},
+        )
+    card = student.get("/reviews/queue").json()["cards"][0]["id"]
+    wrote = {"how": "wrote", "text": "كلام مالوش علاقة"}
+    key = {p["text"] for p in short.answer["points"]}
+    said = student.post(f"/cards/{card}/turn", wrote).json()["check"]
+    assert {p["text"] for p in said["missing"]} == key
+    exam = student.post("/exams", {"subject_id": subject["id"], "minutes": None, "count": 60}).json()
+    paper = student.post(f"/exams/{exam['id']}/attempts").json()
+    assert str(short.id) in {q["id"] for q in paper["questions"]}
+    said = student.post(f"/cards/{card}/turn", wrote).json()["check"]
+    assert not {p["text"] for p in said["missing"]} & key

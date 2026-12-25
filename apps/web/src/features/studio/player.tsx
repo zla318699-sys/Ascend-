@@ -135,7 +135,7 @@ export function Player({ id, title, total, step, onStep, caption, view, mark, wh
           {/* The drawing and what is said about it: one above the other, or beside each other where there is room for both. */}
           <div className="grid grid-cols-1 @3xl/player:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)]">
             <div ref={drawing} className="grid min-w-0 grid-cols-1 content-start gap-3 p-4 sm:p-5">{view(step, false)}</div>
-            <figcaption className="grid min-w-0 grid-cols-1 content-start gap-2 border-line px-3 pt-2.5 pb-3 max-@3xl/player:border-t sm:px-4 @3xl/player:border-s @3xl/player:p-5">
+            <figcaption className="grid min-w-0 grid-cols-1 content-start gap-2 border-line px-3 pt-2.5 pb-3 @max-3xl/player:border-t sm:px-4 @3xl/player:border-s @3xl/player:p-5">
               <p aria-live={playing ? 'off' : 'polite'} className="min-h-[3.4em] px-1 wrap-anywhere">{now}</p>
               {question ? (
                 <fieldset className="well grid gap-2 px-4 py-3">

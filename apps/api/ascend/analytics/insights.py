@@ -15,13 +15,13 @@ from sqlalchemy.orm import Session
 
 from ..agents.base import Context
 from ..agents.roster import PersonaliseIn, Personaliser
-from ..assessment.models import Attempt, Exam, ExamAttempt, Question
+from ..assessment.models import Attempt, Exam, ExamAttempt, ExamItem, Question
 from ..assessment.schemas import ConceptBrief
 from ..core.clock import day_bounds, local_now, zone
 from ..core.db import utcnow, uuid7
 from ..core.deps import Actor
 from ..identity.schemas import Preferences
-from ..learning.models import Lesson
+from ..learning.models import Lesson, Segment
 from ..learning.service import describe_lessons
 from ..learning.standing import standings
 from ..library.models import Concept, ConceptLink, Subject
@@ -156,6 +156,21 @@ def forgetting(found: list[ConceptState]) -> list[s.ForgettingPoint]:
     ]
 
 
+def _lessons_of(db: Session, subject_id: uuid.UUID) -> list[s.LessonLeaves]:
+    found: dict[uuid.UUID, s.LessonLeaves] = {}
+    rows = db.execute(
+        select(Lesson.id, Lesson.title, Segment.concept_id)
+        .join(Segment, Segment.lesson_id == Lesson.id)
+        .where(Lesson.subject_id == subject_id)
+        .order_by(Lesson.position, Lesson.id, Segment.position)
+    )
+    for lesson_id, title, concept_id in rows:
+        lesson = found.setdefault(lesson_id, s.LessonLeaves(id=lesson_id, title=title, concepts=[]))
+        if concept_id not in lesson.concepts:
+            lesson.concepts.append(concept_id)
+    return list(found.values())
+
+
 def insights(db: Session, user_id: uuid.UUID, preferences: Preferences, subject: Subject) -> s.InsightsOut:
     found = states(db, user_id, subject.id)
     today = local_now(preferences.timezone).date()
@@ -181,7 +196,14 @@ def insights(db: Session, user_id: uuid.UUID, preferences: Preferences, subject:
         if attempt.error_type:
             errors[attempt.error_type] += 1
     exams = db.execute(
-        select(Exam.title, ExamAttempt.submitted_at, ExamAttempt.score, ExamAttempt.max_score)
+        select(
+            Exam.title,
+            ExamAttempt.submitted_at,
+            ExamAttempt.score,
+            ExamAttempt.max_score,
+            ExamAttempt.answers,
+            select(func.count()).where(ExamItem.exam_id == Exam.id).scalar_subquery(),
+        )
         .join(Exam, Exam.id == ExamAttempt.exam_id)
         .where(ExamAttempt.user_id == user_id, Exam.subject_id == subject.id, ExamAttempt.max_score > 0)
         .order_by(ExamAttempt.submitted_at)
@@ -202,7 +224,12 @@ def insights(db: Session, user_id: uuid.UUID, preferences: Preferences, subject:
         forgetting=forgetting(found),
         hours=[s.DayPart(part=name, answers=parts[name][0], correct=parts[name][1]) for name, _ in PARTS],
         retention=Retention(rate=round(remembered / reviews, 3), reviews=reviews) if reviews else None,
-        exams=[s.ExamPoint(title=t, at=at, ratio=round((score or 0) / (top or 1), 3)) for t, at, score, top in exams if at],
+        exams=[
+            s.ExamPoint(title=t, at=at, ratio=round((score or 0) / (top or 1), 3), answered=len(given), questions=count)
+            for t, at, score, top, given, count in exams
+            if at
+        ],
+        lessons=_lessons_of(db, subject.id),
     )  # fmt: skip
 
 
@@ -429,6 +456,14 @@ def recommend(db: Session, me: Actor, limit: int) -> list[s.RecommendationOut]:
     # Reading a page is not worth a record, so the agent gets no one to record it for.
     found = Personaliser().run(Context(db=db), PersonaliseIn(me=me, limit=limit)).output
     return [s.RecommendationOut.model_validate(r) for r in found.recommendations]
+
+
+def next_step(db: Session, me: Actor, subject_id: uuid.UUID) -> s.RecommendationOut | None:
+    """What to do next in one subject: what its own answers say, and otherwise the lesson whose turn it is."""
+    adviser = Adviser(db, me)
+    adviser.subjects = {i: x for i, x in adviser.subjects.items() if i == subject_id}
+    # Cards that are due are of every subject. They have their own page and their own number.
+    return next((r for r in adviser.advise(limit=20) if r.subject_id == subject_id), None)
 
 
 def dismiss(db: Session, me: Actor, key: str) -> None:

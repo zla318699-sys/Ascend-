@@ -88,6 +88,21 @@ test('an exam without a clock has none, waits through a visit elsewhere, and is 
   await expect(page.getByText('استخدمت')).toHaveCount(0);
 });
 
+test('while a paper is open its questions are nowhere else, and practice says why', async ({ browser, baseURL }) => {
+  const learner = await Person.create(browser, baseURL!, { still: true });
+  const subject = await learner.post<{ id: string }>('/starters/databases');
+  const exam = await learner.post<{ id: string }>('/exams', { subject_id: subject.id, minutes: null, count: 60 });
+  const paper = await learner.post<Paper>(`/exams/${exam.id}/attempts`);
+  const { page } = learner;
+  await page.goto(`/practice?subject=${subject.id}`);
+  await expect(page.getByRole('heading', { name: /في امتحان مفتوح/ })).toBeVisible();
+  await page.getByRole('link', { name: 'افتح الامتحانات' }).click();
+  await expect(page.getByRole('list', { name: 'امتحانات التدريب' })).toContainText('مفتوح، ومستنيك');
+  await learner.post(`/exam-attempts/${paper.id}/submit`);
+  await page.goto(`/practice?subject=${subject.id}`);
+  await expect(page.getByRole('button', { name: 'مش فاكر' })).toBeVisible();
+});
+
 test('the clock is the server’s: another time on the device changes nothing, and the end hands in what was saved', async ({ browser, baseURL }) => {
   test.setTimeout(90_000);
   const learner = await Person.create(browser, baseURL!, { still: true });

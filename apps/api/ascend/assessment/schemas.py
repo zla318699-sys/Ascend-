@@ -97,6 +97,8 @@ class PracticeOut(BaseModel):
 
     question: QuestionOut | None
     left: int
+    # Left out because a paper that is still open asks them.
+    held: int = 0
     # From the last answers of this sitting: whether the next question is meant to be easier or harder.
     level: Literal["easier", "steady", "harder"] = "steady"
 

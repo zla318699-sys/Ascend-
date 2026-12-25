@@ -18,7 +18,7 @@ from ..core.deps import Actor
 from ..library.models import Concept, Subject
 from . import schemas as s
 from . import service
-from .models import Attempt, ExamAttempt, Question
+from .models import Attempt, Question
 
 LOOK_BACK_DAYS = 120
 MENDED_BY = 2  # right answers, each to another question
@@ -64,16 +64,6 @@ def cases(db: Session, user_id: uuid.UUID, subject_id: uuid.UUID | None = None) 
     return sorted(found.values(), key=lambda c: (order[c.state], -c.times, -c.last_at.timestamp())), causes
 
 
-def exam_running(db: Session, user_id: uuid.UUID) -> bool:
-    return bool(
-        db.scalar(
-            select(ExamAttempt.id).where(
-                ExamAttempt.user_id == user_id, ExamAttempt.status == "running", ExamAttempt.due_at > utcnow()
-            )
-        )
-    )
-
-
 def notebook(db: Session, me: Actor, subject_id: uuid.UUID | None, state: s.MistakeState | None) -> s.MistakesOut:
     found, causes = cases(db, me.user_id, subject_id)
     count = Counter(c.state for c in found)
@@ -86,7 +76,7 @@ def notebook(db: Session, me: Actor, subject_id: uuid.UUID | None, state: s.Mist
     }
     questions = {q.id: q for q in db.scalars(select(Question).where(Question.id.in_({c.question_id for c in shown})))}
     # The solution of a question must not be one page away while an exam may be asking it.
-    locked = exam_running(db, me.user_id)
+    locked = service.exam_open(db, me.user_id)
     items = []
     for c in shown:
         concept, question, last = concepts.get(c.concept_id), questions.get(c.question_id), answers.get(c.last_id)

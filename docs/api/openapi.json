@@ -179,6 +179,70 @@
     "title": "AnswerIn",
     "type": "object"
    },
+   "AnswerSeen": {
+    "description": "One answer as evidence. Its question is there; what would have been right is not.",
+    "properties": {
+     "at": {
+      "format": "date-time",
+      "title": "At",
+      "type": "string"
+     },
+     "cause": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Cause"
+     },
+     "context": {
+      "enum": [
+       "lesson",
+       "practice",
+       "exam",
+       "review"
+      ],
+      "title": "Context",
+      "type": "string"
+     },
+     "guessed": {
+      "title": "Guessed",
+      "type": "boolean"
+     },
+     "score": {
+      "title": "Score",
+      "type": "number"
+     },
+     "stem": {
+      "title": "Stem",
+      "type": "string"
+     },
+     "verdict": {
+      "enum": [
+       "correct",
+       "partial",
+       "incorrect",
+       "blank"
+      ],
+      "title": "Verdict",
+      "type": "string"
+     }
+    },
+    "required": [
+     "at",
+     "context",
+     "score",
+     "verdict",
+     "stem",
+     "guessed",
+     "cause"
+    ],
+    "title": "AnswerSeen",
+    "type": "object"
+   },
    "AssignmentIn": {
     "properties": {
      "due_at": {
@@ -2576,6 +2640,74 @@
     "title": "EventOut",
     "type": "object"
    },
+   "EvidenceOut": {
+    "properties": {
+     "answers": {
+      "items": {
+       "$ref": "#/components/schemas/AnswerSeen"
+      },
+      "title": "Answers",
+      "type": "array"
+     },
+     "asked": {
+      "title": "Asked",
+      "type": "integer"
+     },
+     "correct": {
+      "title": "Correct",
+      "type": "integer"
+     },
+     "leaf": {
+      "$ref": "#/components/schemas/LeafOut"
+     },
+     "lessons": {
+      "items": {
+       "$ref": "#/components/schemas/TaughtIn"
+      },
+      "title": "Lessons",
+      "type": "array"
+     },
+     "links": {
+      "items": {
+       "$ref": "#/components/schemas/LinkSeen"
+      },
+      "title": "Links",
+      "type": "array"
+     },
+     "questions": {
+      "title": "Questions",
+      "type": "integer"
+     },
+     "sources": {
+      "items": {
+       "$ref": "#/components/schemas/SourceRef"
+      },
+      "title": "Sources",
+      "type": "array"
+     },
+     "subject": {
+      "$ref": "#/components/schemas/SubjectBrief"
+     },
+     "summary": {
+      "title": "Summary",
+      "type": "string"
+     }
+    },
+    "required": [
+     "leaf",
+     "summary",
+     "subject",
+     "answers",
+     "correct",
+     "questions",
+     "asked",
+     "lessons",
+     "sources",
+     "links"
+    ],
+    "title": "EvidenceOut",
+    "type": "object"
+   },
    "ExamAttemptOut": {
     "properties": {
      "answers": {
@@ -2933,10 +3065,18 @@
    },
    "ExamPoint": {
     "properties": {
+     "answered": {
+      "title": "Answered",
+      "type": "integer"
+     },
      "at": {
       "format": "date-time",
       "title": "At",
       "type": "string"
+     },
+     "questions": {
+      "title": "Questions",
+      "type": "integer"
      },
      "ratio": {
       "title": "Ratio",
@@ -2950,7 +3090,9 @@
     "required": [
      "title",
      "at",
-     "ratio"
+     "ratio",
+     "answered",
+     "questions"
     ],
     "title": "ExamPoint",
     "type": "object"
@@ -3758,6 +3900,23 @@
       "title": "Leaves",
       "type": "array"
      },
+     "lessons": {
+      "items": {
+       "$ref": "#/components/schemas/LessonLeaves"
+      },
+      "title": "Lessons",
+      "type": "array"
+     },
+     "next": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/RecommendationOut"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
      "retention": {
       "anyOf": [
        {
@@ -3775,6 +3934,7 @@
     "required": [
      "subject",
      "leaves",
+     "lessons",
      "estimate",
      "answers_needed",
      "confusions",
@@ -4100,6 +4260,35 @@
     "title": "LessonDetail",
     "type": "object"
    },
+   "LessonLeaves": {
+    "description": "The way from a subject to its ideas: a lesson and what it teaches, in order.",
+    "properties": {
+     "concepts": {
+      "items": {
+       "format": "uuid",
+       "type": "string"
+      },
+      "title": "Concepts",
+      "type": "array"
+     },
+     "id": {
+      "format": "uuid",
+      "title": "Id",
+      "type": "string"
+     },
+     "title": {
+      "title": "Title",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "title",
+     "concepts"
+    ],
+    "title": "LessonLeaves",
+    "type": "object"
+   },
    "LessonOut": {
     "properties": {
      "concepts": {
@@ -4382,6 +4571,42 @@
      "relation"
     ],
     "title": "LinkOut",
+    "type": "object"
+   },
+   "LinkSeen": {
+    "properties": {
+     "concept": {
+      "$ref": "#/components/schemas/ConceptBrief"
+     },
+     "level": {
+      "enum": [
+       "new",
+       "weak",
+       "growing",
+       "mastered"
+      ],
+      "title": "Level",
+      "type": "string"
+     },
+     "role": {
+      "enum": [
+       "needs",
+       "opens",
+       "related",
+       "contrasts",
+       "part_of",
+       "holds"
+      ],
+      "title": "Role",
+      "type": "string"
+     }
+    },
+    "required": [
+     "concept",
+     "role",
+     "level"
+    ],
+    "title": "LinkSeen",
     "type": "object"
    },
    "LinkStep": {
@@ -6068,6 +6293,11 @@
    "PracticeOut": {
     "description": "`question` is empty when every suitable question was asked.",
     "properties": {
+     "held": {
+      "default": 0,
+      "title": "Held",
+      "type": "integer"
+     },
      "left": {
       "title": "Left",
       "type": "integer"
@@ -8555,6 +8785,30 @@
     "title": "SwitchOrg",
     "type": "object"
    },
+   "TaughtIn": {
+    "properties": {
+     "id": {
+      "format": "uuid",
+      "title": "Id",
+      "type": "string"
+     },
+     "part": {
+      "title": "Part",
+      "type": "integer"
+     },
+     "title": {
+      "title": "Title",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "title",
+     "part"
+    ],
+    "title": "TaughtIn",
+    "type": "object"
+   },
    "TopicEvidence": {
     "properties": {
      "document_id": {
@@ -10857,6 +11111,50 @@
     "summary": "Update Concept",
     "tags": [
      "library"
+    ]
+   }
+  },
+  "/api/v1/concepts/{concept_id}/evidence": {
+   "get": {
+    "description": "What the level of one idea rests on, where it is taught and what it stands on.",
+    "operationId": "read_evidence",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "concept_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Concept Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/EvidenceOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Client Error"
+     }
+    },
+    "summary": "Read Evidence",
+    "tags": [
+     "insights"
     ]
    }
   },

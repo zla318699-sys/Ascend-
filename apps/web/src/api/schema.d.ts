@@ -633,6 +633,26 @@ export interface paths {
         patch: operations["update_concept"];
         trace?: never;
     };
+    "/api/v1/concepts/{concept_id}/evidence": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read Evidence
+         * @description What the level of one idea rests on, where it is taught and what it stands on.
+         */
+        get: operations["read_evidence"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/documents": {
         parameters: {
             query?: never;
@@ -2225,6 +2245,35 @@ export interface components {
             /** Value */
             value?: boolean | null;
         };
+        /**
+         * AnswerSeen
+         * @description One answer as evidence. Its question is there; what would have been right is not.
+         */
+        AnswerSeen: {
+            /**
+             * At
+             * Format: date-time
+             */
+            at: string;
+            /** Cause */
+            cause: string | null;
+            /**
+             * Context
+             * @enum {string}
+             */
+            context: "lesson" | "practice" | "exam" | "review";
+            /** Guessed */
+            guessed: boolean;
+            /** Score */
+            score: number;
+            /** Stem */
+            stem: string;
+            /**
+             * Verdict
+             * @enum {string}
+             */
+            verdict: "correct" | "partial" | "incorrect" | "blank";
+        };
         /** AssignmentIn */
         AssignmentIn: {
             /** Due At */
@@ -3180,6 +3229,27 @@ export interface components {
              */
             status: "pending" | "sent" | "dead";
         };
+        /** EvidenceOut */
+        EvidenceOut: {
+            /** Answers */
+            answers: components["schemas"]["AnswerSeen"][];
+            /** Asked */
+            asked: number;
+            /** Correct */
+            correct: number;
+            leaf: components["schemas"]["LeafOut"];
+            /** Lessons */
+            lessons: components["schemas"]["TaughtIn"][];
+            /** Links */
+            links: components["schemas"]["LinkSeen"][];
+            /** Questions */
+            questions: number;
+            /** Sources */
+            sources: components["schemas"]["SourceRef"][];
+            subject: components["schemas"]["SubjectBrief"];
+            /** Summary */
+            summary: string;
+        };
         /** ExamAttemptOut */
         ExamAttemptOut: {
             /** Answers */
@@ -3330,11 +3400,15 @@ export interface components {
         };
         /** ExamPoint */
         ExamPoint: {
+            /** Answered */
+            answered: number;
             /**
              * At
              * Format: date-time
              */
             at: string;
+            /** Questions */
+            questions: number;
             /** Ratio */
             ratio: number;
             /** Title */
@@ -3623,6 +3697,9 @@ export interface components {
             hours: components["schemas"]["DayPart"][];
             /** Leaves */
             leaves: components["schemas"]["LeafOut"][];
+            /** Lessons */
+            lessons: components["schemas"]["LessonLeaves"][];
+            next?: components["schemas"]["RecommendationOut"] | null;
             retention: components["schemas"]["Retention"] | null;
             subject: components["schemas"]["SubjectBrief"];
         };
@@ -3755,6 +3832,21 @@ export interface components {
             /** Title */
             title: string;
         };
+        /**
+         * LessonLeaves
+         * @description The way from a subject to its ideas: a lesson and what it teaches, in order.
+         */
+        LessonLeaves: {
+            /** Concepts */
+            concepts: string[];
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Title */
+            title: string;
+        };
         /** LessonOut */
         LessonOut: {
             /** Concepts */
@@ -3880,6 +3972,20 @@ export interface components {
              * Format: uuid
              */
             to_id: string;
+        };
+        /** LinkSeen */
+        LinkSeen: {
+            concept: components["schemas"]["ConceptBrief"];
+            /**
+             * Level
+             * @enum {string}
+             */
+            level: "new" | "weak" | "growing" | "mastered";
+            /**
+             * Role
+             * @enum {string}
+             */
+            role: "needs" | "opens" | "related" | "contrasts" | "part_of" | "holds";
         };
         /** LinkStep */
         LinkStep: {
@@ -4557,6 +4663,11 @@ export interface components {
          * @description `question` is empty when every suitable question was asked.
          */
         PracticeOut: {
+            /**
+             * Held
+             * @default 0
+             */
+            held: number;
             /** Left */
             left: number;
             /**
@@ -5571,6 +5682,18 @@ export interface components {
              * Format: uuid
              */
             org_id: string;
+        };
+        /** TaughtIn */
+        TaughtIn: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Part */
+            part: number;
+            /** Title */
+            title: string;
         };
         /** TopicEvidence */
         TopicEvidence: {
@@ -7177,6 +7300,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ConceptOut"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    read_evidence: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                concept_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EvidenceOut"];
                 };
             };
             /** @description Client Error */

@@ -16,6 +16,7 @@ from ..agents.roster import MemoryCoach, ReviewIn, ReviewOut
 from ..assessment.grading import grade
 from ..assessment.models import Question
 from ..assessment.schemas import PointOut
+from ..assessment.service import held_questions
 from ..core.clock import local_now, zone
 from ..core.db import utcnow, uuid7
 from ..core.deps import Actor
@@ -329,12 +330,14 @@ def pack(db: Session, me: Actor) -> s.PackOut:
 
 def check(db: Session, card: Card, text: str) -> s.CheckOut:
     """Compares typed recall with the key points. A suggestion only: the learner decides the grade."""
-    question = db.scalar(
+    asked = (
         select(Question)
         .where(Question.concept_id == card.concept_id, Question.kind == "short", Question.status == "verified")
         .order_by(Question.created_at, Question.id)
-        .limit(1)
-    ) if card.front == "" else None  # fmt: skip
+    )
+    # The key of a question that is on an open paper stays closed. Then the back of the card itself is what counts.
+    held = held_questions(db, card.user_id)
+    question = next((q for q in db.scalars(asked) if q.id not in held), None) if card.front == "" else None
     back = _backs(db, [card])[card.id].back
     answer = question.answer if question else {"points": [{"id": "1", "text": back, "weight": 1}]}
     result = grade({"kind": "short", "answer": answer}, {"text": text})

@@ -11,6 +11,16 @@ const own = words({ morning: 'الصبح', noon: 'الضهر', evening: 'الم�
 /** Under this many answers a percentage would say more than is known. */
 const ENOUGH = 5;
 
+/** The time of day with the highest share of right answers, by name, once there are answers enough at two times to compare. */
+export function useBestPart() {
+  const t = useWords(own);
+  return (hours: Part[], say: (part: string) => string): string | null => {
+    const known = hours.filter((h) => h.answers >= ENOUGH);
+    const best = known.sort((a, b) => b.correct / b.answers - a.correct / a.answers)[0];
+    return best && known.length > 1 ? say(t(best.part)) : null;
+  };
+}
+
 /** The four lights of a day, and how the answers went in each. It states facts and leaves the choice to the learner. */
 export function DayParts({ hours }: { hours: Part[] }) {
   const t = useWords(own);

@@ -13,6 +13,7 @@
  "drive_not_connected",
  "email_taken",
  "exam_closed",
+ "exam_open",
  "forbidden",
  "hours_overlap",
  "in_the_past",

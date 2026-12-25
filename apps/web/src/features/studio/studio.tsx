@@ -90,7 +90,7 @@ function Shelf() {
         <SelectField label={say('time')} value={time || ''} onChange={(e) => put('time', e.target.value)}><option value="">{say('any')}</option>{LENGTHS.map((m) => <option key={m} value={m}>{say('upTo', { time: say('minutes', { count: m }) })}</option>)}</SelectField>
         <SelectField label={say('want')} value={kind} onChange={(e) => put('kind', e.target.value)}><option value="">{say('all')}</option>{KINDS.map((k) => <option key={k} value={k}>{say(`kind.${k}`)}</option>)}</SelectField>
         <label className="tap flex min-h-12 items-center gap-2.5 px-1"><input type="checkbox" className="size-5 accent-(--primary)" checked={solid} onChange={(e) => put('solid', e.target.checked ? '1' : '')} />{say('solid')}</label>
-        {asked ? <Button look="plain" className="max-@3xl/page:col-span-2 max-@3xl/page:justify-self-start" onClick={() => setParams({}, { replace: true, preventScrollReset: true })}>{say('clear')}</Button> : null}
+        {asked ? <Button look="plain" className="@max-3xl/page:col-span-2 @max-3xl/page:justify-self-start" onClick={() => setParams({}, { replace: true, preventScrollReset: true })}>{say('clear')}</Button> : null}
       </Tile>
       {shown.length === 0 ? <Tile className="p-2"><EmptyState drawing={<Sketch name="loupe" show />} title={say('nothing')} /></Tile> : null}
       <div className="@4xl/page:columns-2 @4xl/page:gap-(--gap)">
@@ -128,7 +128,7 @@ function Bench({ sim }: { sim: Sim }) {
   const Back = dir === 'rtl' ? ArrowRight : ArrowLeft;
   return (
     <div className="grid grid-cols-1 gap-(--gap)">
-      <PageHead thing={field.thing} title={sim.title[at(locale)]} hint={sim.about[at(locale)]} action={<LinkButton look="quiet" to="/studio" icon={<Back size={18} aria-hidden />}><span className="max-@sm/page:sr-only">{say('back')}</span></LinkButton>} />
+      <PageHead thing={field.thing} title={sim.title[at(locale)]} hint={sim.about[at(locale)]} action={<LinkButton look="quiet" to="/studio" icon={<Back size={18} aria-hidden />}><span className="@max-sm/page:sr-only">{say('back')}</span></LinkButton>} />
       {/* The whole width is for the drawing and what is said about it. What leads elsewhere comes after. */}
       <Scene key={sim.id} id={sim.id} step={Math.max(0, Number(params.get('step') ?? 1) - 1) || 0} />
       <div className="bento items-start @3xl/page:grid-cols-2">

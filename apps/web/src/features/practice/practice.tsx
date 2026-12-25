@@ -39,9 +39,11 @@ function Ask({ question, busy, onAnswer }: { question: Question; busy: boolean; 
 }
 
 const own = words({
+  held: { one: 'السؤال الباقي في امتحان مفتوح', two: 'السؤالين الباقيين في امتحان مفتوح', few: '{count} أسئلة باقية في امتحان مفتوح', many: '{count} سؤال باقيين في امتحان مفتوح', other: '{count} سؤال باقيين في امتحان مفتوح' }, heldHint: 'مش هنسألهم هنا عشان ما نكشفش حلهم. سلّم الامتحان وهيرجعوا.', toExams: 'افتح الامتحانات',
   recovery: 'جلسة علاج', recoveryNone: 'مفيش أخطاء مستنية تتصلّح', recoveryNoneHint: 'كل فكرة غلطت فيها جاوبت عليها صح مرتين.', mended: 'شوف دفتر الأخطاء',
   easier: 'السؤال ده أسهل شوية، عشان تثبّت الأساس.', harder: 'ماشي كويس. السؤال ده أصعب شوية.', steady: '',
 }, {
+  held: { one: 'The question that is left is on an open exam', other: 'The {count} questions that are left are on an open exam' }, heldHint: 'Asking them here would give their solutions away. Hand the exam in and they come back.', toExams: 'Open the exams',
   recovery: 'Recovery session', recoveryNone: 'No mistakes left to put right', recoveryNoneHint: 'You answered every idea you had missed right, twice.', mended: 'Open your mistake notebook',
   easier: 'This one is a little easier, to steady the ground.', harder: 'Going well. This one is a little harder.', steady: '',
 });
@@ -93,7 +95,8 @@ export function Practice() {
             <div className="flex flex-wrap gap-2"><Button onClick={() => { setResults([]); setEnded(false); onward(); }}>{t('practice.again')}</Button>{mending ? <LinkButton to="/mistakes" look="quiet">{say('mended')}</LinkButton> : null}<LinkButton to="/" look="quiet">{t('study.toToday')}</LinkButton></div>
           </div>
         ) : next.isPending ? <LoadingBlock lines={5} /> : next.isError ? <ErrorState error={next.error} onRetry={() => void next.refetch()} />
-          : !question ? <EmptyState drawing={<Sketch name={mending ? 'sieve' : 'basket'} show />} title={mending ? say('recoveryNone') : t('practice.none')} hint={mending ? say('recoveryNoneHint') : t('practice.noneHint')} action={results.length > 0 ? <Button onClick={finish}>{t('practice.finish')}</Button> : <LinkButton to="/study">{t('nav.study')}</LinkButton>} />
+          : !question && next.data.held > 0 ? <EmptyState drawing={<Sketch name="basket" show />} title={say('held', { count: next.data.held })} hint={say('heldHint')} action={<><LinkButton to="/exams">{say('toExams')}</LinkButton>{results.length > 0 ? <Button look="quiet" onClick={finish}>{t('practice.finish')}</Button> : null}</>} />
+            : !question ? <EmptyState drawing={<Sketch name={mending ? 'sieve' : 'basket'} show />} title={mending ? say('recoveryNone') : t('practice.none')} hint={mending ? say('recoveryNoneHint') : t('practice.noneHint')} action={results.length > 0 ? <Button onClick={finish}>{t('practice.finish')}</Button> : <LinkButton to="/study">{t('nav.study')}</LinkButton>} />
             : shown ? (
               <>
                 <div className="grid gap-6">

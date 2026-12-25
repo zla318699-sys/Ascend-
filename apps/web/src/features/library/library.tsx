@@ -137,7 +137,7 @@ export function Library() {
     <SelectField label={say('subject')} value={subject} onChange={(e) => put({ subject: e.target.value })}><option value="">{say('everySubject')}</option>{ownAll.map((s) => <option key={s.id} value={s.id}>{s.title}</option>)}</SelectField>
     <SelectField label={say('kind')} value={kind} onChange={(e) => put({ kind: e.target.value })}><option value="">{say('everyKind')}</option>{KINDS.map((k) => <option key={k} value={k}>{t(kindKey[k])}</option>)}</SelectField>
     <SelectField label={say('state')} value={state ?? ''} onChange={(e) => put({ state: e.target.value })}><option value="">{say('everyState')}</option>{STATES.map((x) => <option key={x} value={x}>{say(`states.${x}`)}</option>)}</SelectField>
-    {chosen ? <Button look="plain" className="max-@3xl/page:justify-self-start" onClick={() => put({ subject: '', kind: '', state: '' })}>{say('clear')}</Button> : null}
+    {chosen ? <Button look="plain" className="@max-3xl/page:justify-self-start" onClick={() => put({ subject: '', kind: '', state: '' })}>{say('clear')}</Button> : null}
   </>;
   return (
     <div className="grid grid-cols-1 gap-6">

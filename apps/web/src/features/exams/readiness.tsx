@@ -73,9 +73,9 @@ function Topics({ r }: { r: Readiness }) {
             <li key={x.concept_id}>
               <button type="button" aria-expanded={here} aria-controls={`${id}-${x.concept_id}`} onClick={() => setOpen(here ? null : x.concept_id)} className="grid min-h-13 w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 px-4 py-2 text-start transition-colors duration-(--motion-quick) hover:bg-sunken focus-visible:-outline-offset-4 @3xl/page:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_minmax(0,1fr)_auto] @3xl/page:px-5">
                 <bdi className="font-semibold">{x.title}</bdi>
-                <span className="grid gap-1 text-small text-muted max-@3xl/page:hidden"><span>{say('weight', { value: percent(x.weight) })}</span><Bar value={x.weight / top} tone="bg-icon-muted" /></span>
-                <span className="grid gap-1 text-small max-@3xl/page:hidden"><span className={cx(!x.seen && 'text-muted')}>{x.seen ? say('mastery', { value: percent(x.mastery) }) : say('unseen')}</span>{x.seen ? <Bar value={x.mastery} tone={x.mastery < 0.5 ? 'bg-warning' : 'bg-primary'} /> : null}</span>
-                <ChevronDown size={18} aria-hidden className={cx('text-icon-muted transition-transform duration-(--motion-calm) max-@3xl/page:row-span-2', here && 'rotate-180')} />
+                <span className="grid gap-1 text-small text-muted @max-3xl/page:hidden"><span>{say('weight', { value: percent(x.weight) })}</span><Bar value={x.weight / top} tone="bg-icon-muted" /></span>
+                <span className="grid gap-1 text-small @max-3xl/page:hidden"><span className={cx(!x.seen && 'text-muted')}>{x.seen ? say('mastery', { value: percent(x.mastery) }) : say('unseen')}</span>{x.seen ? <Bar value={x.mastery} tone={x.mastery < 0.5 ? 'bg-warning' : 'bg-primary'} /> : null}</span>
+                <ChevronDown size={18} aria-hidden className={cx('text-icon-muted transition-transform duration-(--motion-calm) @max-3xl/page:row-span-2', here && 'rotate-180')} />
                 <span className="text-small text-muted @3xl/page:hidden">{say('weight', { value: percent(x.weight) })}{comma}{x.seen ? say('mastery', { value: percent(x.mastery) }) : say('unseen')}</span>
               </button>
               <Fold id={`${id}-${x.concept_id}`} open={here}><div role="group" aria-label={x.title}>{here ? <Evidence topic={x} subject={r.subject.id} fromExams={r.basis === 'past_exams'} /> : null}</div></Fold>
