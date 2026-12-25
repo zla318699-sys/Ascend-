@@ -1331,7 +1331,7 @@
 @property --shape-control { syntax: '<length>'; inherits: true; initial-value: 12px; }
 @property --shape-tile { syntax: '<length>'; inherits: true; initial-value: 20px; }
 @property --shape-panel { syntax: '<length>'; inherits: true; initial-value: 28px; }
-:root[data-changing] {
+:root[data-changing=''] {
   transition-property: --bg, --bg-sunken, --surface, --surface-raised, --overlay, --glass, --scrim, --wall, --wall-low, --table, --table-low, --text, --text-muted, --text-subtle, --primary, --primary-hover, --primary-active, --on-primary, --primary-soft, --on-primary-soft, --primary-text, --secondary, --secondary-hover, --on-secondary, --secondary-soft, --on-secondary-soft, --accent, --accent-hover, --on-accent, --accent-soft, --on-accent-soft, --accent-text, --feature, --feature-deep, --velvet-hi, --on-feature, --on-feature-muted, --feature-line, --feature-action, --on-feature-action, --border, --border-strong, --focus, --field, --field-border, --success, --on-success, --success-soft, --success-text, --warning, --on-warning, --warning-soft, --warning-text, --error, --on-error, --error-soft, --error-text, --icon, --icon-muted, --icon-accent, --nav-bg, --nav-text, --nav-active-bg, --nav-active-text, --nav-border, --chart-1, --chart-2, --chart-3, --chart-4, --chart-5, --chart-6, --chart-grid, --chart-axis, --window, --plant-stem, --plant-leaf, --plant-leaf-deep, --plant-bloom, --plant-core, --plant-dry, --plant-ground, --shape-control, --shape-tile, --shape-panel;
   transition-duration: var(--motion-calm); transition-timing-function: var(--ease-move);
 }

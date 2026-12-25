@@ -84,6 +84,12 @@ export const useMedia = (query: string) => {
 
 const paint = (look: Look, mode: ColourMode, hour: Hour, lean: boolean) => {
   const root = document.documentElement;
+  const { theme, style, mode: was, changing } = root.dataset;
+  // Without this every word follows its ground in a time of its own, and is dark on dark for a moment.
+  if (changing === undefined && (theme !== look.theme || style !== look.style || was !== mode)) {
+    root.dataset.changing = 'still';
+    requestAnimationFrame(() => requestAnimationFrame(() => { if (root.dataset.changing === 'still') delete root.dataset.changing; }));
+  }
   root.dataset.theme = look.theme;
   root.dataset.style = look.style;
   root.dataset.mode = mode;

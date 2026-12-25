@@ -388,7 +388,8 @@ const css = (tokens) => {
   ];
   for (const [name, syntax, value] of moving) lines.push(`@property ${name} { syntax: '${syntax}'; inherits: true; initial-value: ${value}; }`);
   lines.push(
-    ':root[data-changing] {',
+    // "still": the colours arrive at once, for somebody who asked for that and for a change that nobody made by hand.
+    ":root[data-changing=''] {",
     `  transition-property: ${moving.map(([name]) => name).join(', ')};`,
     '  transition-duration: var(--motion-calm); transition-timing-function: var(--ease-move);',
     '}',

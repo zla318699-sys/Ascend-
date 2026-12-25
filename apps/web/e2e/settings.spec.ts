@@ -256,3 +256,29 @@ test('a person downloads their data, then erases the account', async ({ browser,
   await signIn(page, learner.email);
   await expect(page.getByRole('alert')).toContainText('مش مظبوطين');
 });
+
+test('words and their ground change in one step, also for somebody who asked for stillness', async ({ browser, baseURL }) => {
+  const learner = await Person.create(browser, baseURL!, { still: true });
+  const { page } = learner;
+  await learner.post('/starters/switching');
+  await page.goto('/settings');
+  await decide(page, 'الستايل');
+  await page.getByRole('radio', { name: /^زجاج\. / }).check({ force: true });
+  // The ink of every word outside the previews, two frames after the page has its new look, against a second later.
+  const late = page.evaluate(() => new Promise<string[]>((done) => {
+    const words = [...document.querySelectorAll<HTMLElement>('body *')].filter((e) => !e.parentElement?.closest('[data-style]:not(html)') && e.checkVisibility() && [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent!.trim()));
+    const inks = () => words.map((e) => getComputedStyle(e).color);
+    const frame = () => new Promise((r) => requestAnimationFrame(r));
+    new MutationObserver(async (_, watch) => {
+      watch.disconnect();
+      await frame(); await frame();
+      const soon = inks();
+      await new Promise((r) => setTimeout(r, 1000));
+      const last = inks();
+      done(words.flatMap((e, i) => (e.isConnected && soon[i] !== last[i] ? [`${e.textContent!.trim().slice(0, 30)}: ${soon[i]}, then ${last[i]}`] : [])));
+    }).observe(document.documentElement, { attributeFilter: ['data-style'] });
+  }));
+  await page.getByRole('button', { name: 'استخدمه', exact: true }).click();
+  expect(await late).toEqual([]);
+  await expect(page.locator('html')).toHaveAttribute('data-style', 'glass');
+});
