@@ -35,7 +35,7 @@ export function Stage({ thing, live, greeting, title, hint, action, corner, chil
       <StageSet className="[--table-h:32%] @2xl/stage:[--table-h:27%]" />
       <div className="stage-grid grid grid-cols-[minmax(0,1fr)_8rem] items-end tiny:grid-cols-1 @2xl/stage:grid-cols-[minmax(0,1fr)_minmax(0,19rem)] @2xl/stage:gap-x-6">
         <div className="stage-text grid content-center justify-items-start gap-2 self-stretch py-5 ps-5 tiny:pe-5 @2xl/stage:min-h-72 @2xl/stage:gap-3 @2xl/stage:py-7 @2xl/stage:ps-9">
-          {greeting ? <h1 className="text-small text-muted tiny:pe-10 @2xl/stage:text-body">{greeting}</h1> : null}
+          {greeting ? <h1 className="text-small text-muted tiny:pe-11 @2xl/stage:text-body">{greeting}</h1> : null}
           <Title className="max-w-[20ch] text-display text-balance [font-weight:var(--display-weight)]">{title}</Title>
           {hint ? <p className="measure text-muted @max-2xl/stage:text-small">{hint}</p> : null}
           {action ? <div className="mt-1.5 flex flex-wrap items-center gap-3">{action}</div> : null}
@@ -43,7 +43,7 @@ export function Stage({ thing, live, greeting, title, hint, action, corner, chil
         </div>
         <Lean className="stage-thing pe-2 tiny:hidden @2xl/stage:pe-6"><div className={cx('relative', !welcomed && 'set-down')}>{live ? live(picture) : picture}</div></Lean>
       </div>
-      {corner ? <div className="stage-corner absolute end-3 top-3 z-10 @2xl/stage:end-5 @2xl/stage:top-5">{corner}</div> : null}
+      {corner ? <div className="stage-corner absolute end-3 top-3 z-10 tiny:end-1.5 tiny:top-1.5 tiny:[&_button]:size-8.5 tiny:[&_button]:min-h-0 tiny:[&_button]:min-w-0 @2xl/stage:end-5 @2xl/stage:top-5">{corner}</div> : null}
     </section>
   );
 }
