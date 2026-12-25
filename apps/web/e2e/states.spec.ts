@@ -11,8 +11,8 @@ const said = (page: Page) => page.locator('#main [role=alert]').first();
 const again = (page: Page, where = '#main') => page.locator(where).getByRole('button', { name: /جرّب تاني|حاول تاني/ }).filter({ visible: true }).first();
 /** The page of the app. Before its code is there, a first visitor is welcomed by the page of the server. */
 const words = (page: Page) => page.evaluate(() => (document.querySelector<HTMLElement>('#main')?.innerText ?? '').replace(/\s+/g, ' ').trim());
-/** Whether something on the page still says that it is waiting. */
-const waiting = (page: Page) => page.evaluate(() => [...document.querySelectorAll('#main .breathe, #main [aria-busy=true]')].some((e) => e.checkVisibility()));
+/** Whether something in the window still says that it is waiting. What is further down waits until it is about to be seen. */
+const waiting = (page: Page) => page.evaluate(() => [...document.querySelectorAll('#main .breathe, #main [aria-busy=true]')].some((e) => { const at = e.getBoundingClientRect(); return e.checkVisibility() && at.top < innerHeight && at.bottom > 0; }));
 
 async function without(browser: Browser, from: Page, baseURL: string) {
   const context = await browser.newContext({ baseURL, storageState: await from.context().storageState(), serviceWorkers: 'block', reducedMotion: 'reduce' });
@@ -38,6 +38,7 @@ for (const [i, names] of PARTS.entries()) test(`a refusal is said in words, and 
   for (const name of names) {
     down = true; refused = new Set(); at = name;
     await page.goto(people.learnerPages[name]!);
+    await page.waitForLoadState('networkidle');
     // The app asks three times by itself before it says that nothing came.
     await expect.poll(async () => await said(page).isVisible() || (refused.size === 0 && !(await waiting(page)) && (await words(page)).length > 20), { message: name, timeout: 15_000 }).toBe(true).catch(() => undefined);
     const shown = await words(page); const told = await said(page).isVisible();

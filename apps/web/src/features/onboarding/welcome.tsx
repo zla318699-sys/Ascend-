@@ -97,7 +97,7 @@ export function Welcome() {
           <fieldset className="grid gap-2">
             <legend className="mb-1 text-small font-semibold">{t('onboarding.starter')}</legend>
             <p className="measure text-small text-muted">{t('onboarding.starterHint')}</p>
-            {starters.isPending ? <LoadingBlock lines={2} /> : starters.isError ? <ErrorState error={starters.error} /> : (
+            {starters.isPending ? <LoadingBlock lines={2} /> : starters.isError ? <ErrorState error={starters.error} onRetry={() => void starters.refetch()} /> : (
               <div className="flex flex-wrap gap-2 pt-1">
                 {starters.data.map((s) => (
                   <label key={s.slug} className="relative">

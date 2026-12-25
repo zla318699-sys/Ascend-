@@ -1,6 +1,6 @@
 /** The exam centre: a real date and an estimate are two things, an estimate says what it rests on, and a paper may have no clock. */
 import { expect, test, type Page } from '@playwright/test';
-import { answerInPage, answerKey, Person } from './helpers';
+import { answerInPage, answerKey, dayIn, Person } from './helpers';
 
 test.use({ actionTimeout: 10_000 });
 interface Paper { id: string; questions: Parameters<typeof answerInPage>[1][]; status: string; remaining_seconds: number | null; answers: Record<string, unknown> }
@@ -20,7 +20,7 @@ test('the real exam and the estimate stand apart, and too few answers are not a 
   expect(await ready(page).innerText()).not.toMatch(/[%٪]/);
   // The sand is for a clock that runs, and none does here.
   await expect(page.locator('main img[src*="hourglass"]')).toHaveCount(0);
-  const day = new Date(Date.now() + 9 * 86_400_000).toISOString().slice(0, 10);
+  const day = dayIn(9);
   await learner.post('/milestones', { subject_id: subject.id, title: 'نهائي الشبكات', day });
   await page.reload();
   await expect(real(page)).toContainText('نهائي الشبكات');

@@ -90,7 +90,7 @@ function RailLink({ place: p, open, narrow }: { place: Place; open: boolean; nar
   const { name, on } = useName(narrow);
   return (
     <Link to={p.to} viewTransition={!still} aria-current={open ? 'page' : undefined} aria-label={narrow ? t(p.key) : undefined} {...on}
-      className={cx('group relative isolate flex min-h-11 items-center rounded-control no-underline transition-colors duration-(--motion-quick) [@media(max-height:60rem)_and_(pointer:fine)]:min-h-9 [@media(max-height:50rem)_and_(pointer:fine)]:min-h-8', narrow ? 'justify-center' : 'gap-3 px-3', open ? 'font-semibold text-on-primary-soft' : 'text-muted hover:text-ink')}>
+      className={cx('group relative isolate flex min-h-11 items-center rounded-control no-underline transition-colors duration-(--motion-quick) [@media(min-height:50.01rem)_and_(max-height:60rem)_and_(pointer:fine)]:min-h-9 [@media(max-height:50rem)_and_(pointer:fine)]:min-h-8', narrow ? 'justify-center' : 'gap-3 px-3', open ? 'font-semibold text-on-primary-soft' : 'text-muted hover:text-ink')}>
       {open ? <Glide group="rail" className="rounded-control bg-primary-soft" /> : <span aria-hidden className="absolute inset-0 -z-10 rounded-control bg-sunken opacity-0 transition-opacity duration-(--motion-quick) group-hover:opacity-100" />}
       <p.icon size={20} strokeWidth={open ? 2.1 : 1.8} aria-hidden className="shrink-0" />
       {narrow ? <span ref={name} popover="manual" className="rail-name">{t(p.key)}</span> : <span>{t(p.key)}</span>}

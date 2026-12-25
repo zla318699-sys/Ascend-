@@ -56,7 +56,7 @@ function Talks({ onPick }: { onPick?: () => void }) {
     onSuccess: (_, id) => { setRemoving(null); leave(id); if (id === talkId) void navigate('/ask', { replace: true }); },
   });
   if (talks.isPending) return <LoadingBlock lines={3} />;
-  if (talks.isError) return <ErrorState error={talks.error} />;
+  if (talks.isError) return <ErrorState error={talks.error} onRetry={() => void talks.refetch()} />;
   const all = talks.data.filter((x) => x.title);
   if (all.length === 0) return <p className="text-small text-muted">{say('empty')}</p>;
   const fit = fits(query);

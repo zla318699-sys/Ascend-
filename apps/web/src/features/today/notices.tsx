@@ -31,7 +31,7 @@ export function NoticeBell() {
         {unread > 0 ? <span aria-hidden className="absolute end-1 top-1 grid min-w-5 place-items-center rounded-full bg-accent px-1 text-micro font-semibold text-on-accent">{number(unread)}</span> : null}
       </button>
       <Dialog open={open} onClose={close} title={t('notices.title')}>
-        {inbox.isPending ? <LoadingBlock lines={2} /> : inbox.isError ? <ErrorState error={inbox.error} /> : inbox.data.items.length === 0 ? <EmptyState drawing={<Sketch name="dish" show />} title={t('notices.none')} hint={t('notices.noneHint')} /> : (
+        {inbox.isPending ? <LoadingBlock lines={2} /> : inbox.isError ? <ErrorState error={inbox.error} onRetry={() => void inbox.refetch()} /> : inbox.data.items.length === 0 ? <EmptyState drawing={<Sketch name="dish" show />} title={t('notices.none')} hint={t('notices.noneHint')} /> : (
           <ul className="rule">
             {inbox.data.items.filter((n) => known.has(n.kind)).map((n) => (
               <li key={n.id}>

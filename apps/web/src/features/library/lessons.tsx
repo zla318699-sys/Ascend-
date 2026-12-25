@@ -59,7 +59,7 @@ function EditLesson({ lessonId, onClose }: { lessonId: string; onClose: () => vo
   const lesson = useQuery({ queryKey: ['lesson', lessonId], queryFn: () => api.get<Schemas['LessonDetail']>(`/lessons/${lessonId}`) });
   return (
     <Dialog open onClose={onClose} title={t('library.editLesson')}>
-      {lesson.isPending ? <LoadingBlock /> : lesson.isError ? <ErrorState error={lesson.error} /> : lesson.data.parts.map((p) => <EditPart key={p.id} part={p} onSaved={() => void client.invalidateQueries({ queryKey: ['lesson', lessonId] })} />)}
+      {lesson.isPending ? <LoadingBlock /> : lesson.isError ? <ErrorState error={lesson.error} onRetry={() => void lesson.refetch()} /> : lesson.data.parts.map((p) => <EditPart key={p.id} part={p} onSaved={() => void client.invalidateQueries({ queryKey: ['lesson', lessonId] })} />)}
     </Dialog>
   );
 }

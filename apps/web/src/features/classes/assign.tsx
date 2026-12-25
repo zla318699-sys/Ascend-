@@ -140,7 +140,7 @@ export function SubmissionsDialog({ work, onClose }: { work: Schemas['Assignment
   return (
     <Dialog open onClose={onClose} title={c('submissions')}>
       <p><bdi className="font-semibold">{work.title}</bdi></p>
-      {rows.isError ? <ErrorState error={rows.error} /> : rows.data?.length === 0 ? <p className="text-muted">{c('nobodyYet')}</p> : (
+      {rows.isError ? <ErrorState error={rows.error} onRetry={() => void rows.refetch()} /> : rows.data?.length === 0 ? <p className="text-muted">{c('nobodyYet')}</p> : (
         <ul className="rule">
           {rows.data?.map((r) => (
             <li key={r.id}>

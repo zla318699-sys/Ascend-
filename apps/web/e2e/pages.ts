@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { expect, test as base, type Browser } from '@playwright/test';
-import { fixture, Person } from './helpers';
+import { dayIn, fixture, Person } from './helpers';
 
 const NOTE = { kind: 'note', title: 'من المحاضرة', base_rev: 0, doc: JSON.parse(readFileSync(fixture('written-note.json'), 'utf8')) as Record<string, unknown> };
 
@@ -21,7 +21,7 @@ export async function peopled(browser: Browser, baseURL: string) {
   const service = await learner.post<{ id: string }>('/starters/computer-services');
   const [parts] = await learner.get<{ id: string }[]>(`/subjects/${service.id}/lessons`);
   const computer = await learner.post<S>(`/lessons/${parts!.id}/sessions`);
-  const day = new Date(Date.now() + 9 * 86_400_000).toISOString().slice(0, 10);
+  const day = dayIn(9);
   await learner.post('/milestones', { subject_id: subject.id, title: 'امتحان الشبكات', day });
   await learner.post('/plan/rebuild');
   const exam = await learner.post<{ id: string }>('/exams', { subject_id: subject.id, title: 'تجريبي', minutes: 20, count: 5, focus: 'balanced' });

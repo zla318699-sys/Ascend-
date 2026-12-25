@@ -1,6 +1,6 @@
 /** The plan follows the learner's hours and exams, and says what does not fit. */
 import { expect, test } from '@playwright/test';
-import { Person } from './helpers';
+import { dayIn, Person } from './helpers';
 
 test('hours and an exam shape the week, and a block can be moved', async ({ browser, baseURL }) => {
   const learner = await Person.create(browser, baseURL!);
@@ -19,7 +19,7 @@ test('hours and an exam shape the week, and a block can be moved', async ({ brow
 
   await page.getByRole('button', { name: 'ضيف امتحان' }).click();
   await dialog.getByLabel('اسم الامتحان').fill('امتحان الشبكات');
-  const day = new Date(Date.now() + 6 * 86_400_000).toISOString().slice(0, 10);
+  const day = dayIn(6);
   await dialog.getByLabel('يوم الامتحان').fill(day);
   await dialog.getByRole('button', { name: 'ضيف' }).click();
   await expect(page.getByText('امتحان الشبكات').first()).toBeVisible();

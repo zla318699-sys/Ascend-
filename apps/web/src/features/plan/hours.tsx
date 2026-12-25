@@ -67,5 +67,5 @@ function Editor({ initial, onClose }: { initial: Slot[]; onClose: () => void }) 
 export function Hours({ onClose }: { onClose: () => void }) {
   const { t } = useI18n();
   const hours = useQuery({ queryKey: [...keys.plan, 'hours'], queryFn: () => api.get<Schemas['AvailabilityOut']>('/availability'), staleTime: 0, gcTime: 0 });
-  return <Dialog open onClose={onClose} title={t('plan.hours')}>{hours.isPending ? <LoadingBlock lines={4} /> : hours.isError ? <ErrorState error={hours.error} /> : <Editor initial={hours.data.windows} onClose={onClose} />}</Dialog>;
+  return <Dialog open onClose={onClose} title={t('plan.hours')}>{hours.isPending ? <LoadingBlock lines={4} /> : hours.isError ? <ErrorState error={hours.error} onRetry={() => void hours.refetch()} /> : <Editor initial={hours.data.windows} onClose={onClose} />}</Dialog>;
 }

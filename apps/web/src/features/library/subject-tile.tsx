@@ -67,7 +67,7 @@ export function Introductions({ subjects = [], growth, shape = 'grid', only, hol
     mutationFn: (slug: string) => api.post<Subject>(`/starters/${slug}`),
     onSuccess: () => { void client.invalidateQueries({ queryKey: ['starters'] }); void client.invalidateQueries({ queryKey: keys.subjects }); void client.invalidateQueries({ queryKey: keys.home }); },
   });
-  if (!starters.data) return starters.isError ? <ErrorState error={starters.error} /> : <LoadingBlock />;
+  if (!starters.data) return starters.isError ? <ErrorState error={starters.error} onRetry={() => void starters.refetch()} /> : <LoadingBlock />;
   const taken = new Map(subjects.map((s) => [s.id, s]));
   const rows = starters.data.filter((s) => !only || only(s.title, s.description, s.subject_id));
   return (

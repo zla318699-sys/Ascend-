@@ -33,7 +33,7 @@ function Size() {
   const { comma, number } = useI18n();
   const say = useWords(own);
   const facts = useQuery({ queryKey: ['institute'], queryFn: () => api.get<Schemas['InstituteOut']>('/institute') });
-  if (facts.isError) return <ErrorState error={facts.error} />;
+  if (facts.isError) return <ErrorState error={facts.error} onRetry={() => void facts.refetch()} />;
   const f = facts.data;
   return <Held known={Boolean(f)} lines={[2, 1]}>{f ? `${[say('students', { count: f.students }), say('teachers', { count: f.teachers }), say('classes', { count: f.classes })].join(comma)}. ${say('active', { count: number(f.active_week) })}` : null}</Held>;
 }
@@ -76,7 +76,7 @@ function Trail() {
   const p = useWords(placeWords);
   const trail = useQuery({ queryKey: ['institute', 'trail'], queryFn: () => api.get<Schemas['AuditOut'][]>('/institute/audit', { limit: 60 }) });
   if (trail.isPending) return <LoadingBlock lines={4} />;
-  if (trail.isError) return <ErrorState error={trail.error} />;
+  if (trail.isError) return <ErrorState error={trail.error} onRetry={() => void trail.refetch()} />;
   return (
     // A long list that scrolls must also scroll from the keyboard.
     // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex

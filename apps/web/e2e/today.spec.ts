@@ -1,6 +1,6 @@
 /** Today: one step with its reason, and what waits, before anyone scrolls. The same page for the first day, a full one and a day without a network. */
 import { expect, type Locator, type Page } from '@playwright/test';
-import { Person, serviceWorkerReady, withDueCards } from './helpers';
+import { dayIn, Person, serviceWorkerReady, withDueCards } from './helpers';
 import { test } from './pages';
 
 const SMALL = { width: 390, height: 844 };
@@ -27,7 +27,7 @@ test('a full day: the step, why, one button, the cards, the exam and the time ar
   const [subject] = await learner.get<{ id: string }[]>('/subjects');
   const lessons = await learner.get<{ id: string; status: string }[]>(`/subjects/${subject!.id}/lessons`);
   await learner.post(`/lessons/${lessons.find((l) => l.status === 'new')!.id}/sessions`);
-  await learner.post('/milestones', { subject_id: subject!.id, title: 'امتحان الشبكات', day: new Date(Date.now() + 8 * 86_400_000).toISOString().slice(0, 10) });
+  await learner.post('/milestones', { subject_id: subject!.id, title: 'امتحان الشبكات', day: dayIn(8) });
   await learner.post('/plan/rebuild');
   const home = await learner.get<{ due: number; continue_lesson: { title: string }; next_exam: { days_left: number }; free_minutes: number }>('/home');
   if (test.info().project.name === 'phone') await page.setViewportSize(SMALL);

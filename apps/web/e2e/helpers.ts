@@ -10,6 +10,9 @@ export const newEmail = () => `e2e-${randomUUID().slice(0, 12)}@example.com`;
 export const API_DIR = fileURLToPath(new URL('../../api/', import.meta.url));
 export const fixture = (name: string) => `${API_DIR}tests/fixtures/${name}`;
 
+/** The day so many days from now where the people of these tests live. Around midnight it is not the day of London. */
+export const dayIn = (days: number) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo' }).format(Date.now() + days * 86_400_000);
+
 /** Set where signing up needs a code. */
 export const CODE = process.env.ASCEND_E2E_CODE ?? '';
 
