@@ -19,6 +19,7 @@ import { staysBeside } from '@/ui/stays';
 import { Tile } from '@/ui/tile';
 import { anchors } from '@/three/palace-anchors';
 import { dirOf } from '@/ui/direction';
+import { turnCard } from './turn';
 
 const PalaceScene = lazy(() => import('@/three/palace-scene'));
 type Card = Schemas['CardOut'];
@@ -62,9 +63,11 @@ function Room({ pairs, at, onChoose, hideNames }: { pairs: Pair[]; at: number | 
 /** A walk through the rooms: what stands here is asked for first and shown after. Nothing is marked or kept. */
 function Walk({ pairs, at, onGo, onLeave }: { pairs: Pair[]; at: number; onGo: (i: number) => void; onLeave: () => void }) {
   const { t, dir, number } = useI18n();
-  const [shown, setShown] = useState<ReadonlySet<string>>(new Set());
+  const [shown, setShown] = useState<ReadonlyMap<string, string>>(new Map());
   const { card, place } = pairs[at]!;
-  const open = shown.has(card.id);
+  const back = shown.get(card.id);
+  const open = back !== undefined;
+  const turn = useMutation({ mutationFn: () => turnCard(card.id, 'said', ''), networkMode: 'always', onSuccess: (x) => setShown((all) => new Map(all).set(card.id, x.back.split('\n')[0] ?? '')) });
   const Next = dir === 'rtl' ? ChevronLeft : ChevronRight;
   const Back = dir === 'rtl' ? ChevronRight : ChevronLeft;
   const picture = card.hint.startsWith(`${place}:`) ? card.hint.slice(place.length + 1).trim() : '';
@@ -75,8 +78,9 @@ function Walk({ pairs, at, onGo, onLeave }: { pairs: Pair[]; at: number; onGo: (
         <h2 className="text-title"><bdi>{place}</bdi></h2>
         <p className="text-lead">{t('review.palaceAsk')}</p>
         <div aria-live="polite" className="min-h-28">
-          {open ? <div className="set-down grid gap-1"><strong dir={dirOf(card.front)} className="font-title text-heading">{card.front}</strong>{picture ? <p dir={dirOf(picture)}>{picture}</p> : null}<p dir={dirOf(card.back.split('\n')[0])} className="text-small text-muted">{card.back.split('\n')[0]}</p></div>
-            : <Button icon={<Eye size={18} aria-hidden />} onClick={() => setShown((x) => new Set([...x, card.id]))}>{t('review.palaceShow')}</Button>}
+          {open ? <div className="set-down grid gap-1"><strong dir={dirOf(card.front)} className="font-title text-heading">{card.front}</strong>{picture ? <p dir={dirOf(picture)}>{picture}</p> : null}<p dir={dirOf(back)} className="text-small text-muted">{back}</p></div>
+            : <Button icon={<Eye size={18} aria-hidden />} busy={turn.isPending} onClick={() => turn.mutate()}>{t('review.palaceShow')}</Button>}
+          {turn.isError ? <ErrorState error={turn.error} /> : null}
         </div>
       </Swap>
       <footer className="flex items-center gap-2">

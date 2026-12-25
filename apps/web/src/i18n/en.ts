@@ -117,8 +117,8 @@ export const en: Shape<typeof ar> = {
   },
   review: {
     palaceRoom: 'A home seen from above with five stations: door, living room, kitchen, desk, bed', palaceWalk: 'Walk through it', palaceLeave: 'Leave the palace', palaceAsk: 'Which idea did you leave here?', palaceShow: 'Show me', palaceNext: 'Next station', palaceKept: 'Kept in the hints of your cards.', palaceNotYet: 'Not saved yet.', methodHint: 'These are the days between one review and the next. They move with your memory, and you can change them in Settings.',
-    title: 'Today’s review', left: { one: '{count} card left', other: '{count} cards left' }, about: 'about {time}', explainPrompt: 'Explain “{title}” in your own words, then turn it over.', yourWords: 'Try writing it', yourWordsHint: 'Optional. Writing before you turn the card helps more.',
-    flip: 'Turn the card', check: 'Compare my answer', suggest: 'We suggest: {grade}', question: 'How well did you remember?', again: 'Forgot it', hard: 'Hard', good: 'Knew it', easy: 'Easy', tomorrow: 'tomorrow', hint: 'Hint', recallNow: 'Chance you remember it now: {value}',
+    title: 'Today’s review', left: { one: '{count} card left', other: '{count} cards left' }, about: 'about {time}', 
+    suggest: 'We suggest: {grade}', question: 'How well did you remember?', again: 'Forgot it', hard: 'Hard', good: 'Knew it', easy: 'Easy', tomorrow: 'tomorrow', hint: 'Hint', 
     doneTitle: 'Today’s review is done', doneHint: 'What you reviewed comes back before you forget it.', nextAt: 'Next review {when}.', emptyTitle: 'Nothing to review now', emptyHint: 'Every lesson you finish comes back here on its day.', extra: 'Review tomorrow’s cards now',
     offline: 'You are reviewing without a connection. Everything is saved and sent later.', waiting: { one: '{count} answer waiting for the connection', other: '{count} answers waiting for the connection' }, synced: 'All your reviews are saved.',
     week: 'The coming week', cards: { one: '{count} card', other: '{count} cards' }, retention: 'You remember {value} of what comes due', factor: 'Your intervals fit your memory: ×{value}',

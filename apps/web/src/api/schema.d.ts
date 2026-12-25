@@ -453,6 +453,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/cards/{card_id}/turn": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Turn Card
+         * @description The answer, after an attempt or an honest "I do not remember".
+         */
+        post: operations["turn_card"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/catalogue": {
         parameters: {
             query?: never;
@@ -1583,6 +1603,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/reviews/pack": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read Pack
+         * @description What a device keeps for two days without a connection.
+         */
+        get: operations["read_pack"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/reviews/queue": {
         parameters: {
             query?: never;
@@ -1592,7 +1632,7 @@ export interface paths {
         };
         /**
          * Read Queue
-         * @description Cards due now. A horizon adds the coming days, for studying without a connection.
+         * @description Cards due now, as questions. A horizon adds the coming days.
          */
         get: operations["read_queue"];
         put?: never;
@@ -4189,6 +4229,23 @@ export interface components {
             /** Weak */
             weak: number;
         };
+        /**
+         * PackOut
+         * @description Two days of cards for a device that may lose its connection. Each back is sealed against being read by chance: a
+         *     `BackOut` in JSON, each byte joined by exclusive or with the 16 bytes of the card's id in turn, in Base64.
+         */
+        PackOut: {
+            /** Cards */
+            cards: components["schemas"]["QueueCard"][];
+            /** Due */
+            due: number;
+            /** Next Due At */
+            next_due_at: string | null;
+            /** Sealed */
+            sealed: {
+                [key: string]: string;
+            };
+        };
         /** PageOut */
         PageOut: {
             /** Confidence */
@@ -4579,7 +4636,7 @@ export interface components {
         };
         /**
          * QueueCard
-         * @description Holds its back side, because turning a card must work without a connection.
+         * @description A question. Its back is empty and its sources name their page without quoting it: `/cards/{id}/turn` answers.
          */
         QueueCard: {
             /** Back */
@@ -4607,6 +4664,8 @@ export interface components {
             kind: "concept" | "own";
             /** Lapses */
             lapses: number;
+            /** Last Reviewed At */
+            last_reviewed_at: string | null;
             next_days: components["schemas"]["NextDays"];
             /** Recall */
             recall: number;
@@ -5330,6 +5389,35 @@ export interface components {
             result: "" | "passed" | "parked";
             /** Title */
             title: string;
+        };
+        /**
+         * TurnIn
+         * @description What the learner did before asking for the answer. A card is never turned without one of the three.
+         */
+        TurnIn: {
+            /**
+             * How
+             * @enum {string}
+             */
+            how: "wrote" | "said" | "forgot";
+            /**
+             * Text
+             * @default
+             */
+            text: string;
+        };
+        /** TurnOut */
+        TurnOut: {
+            /**
+             * Again
+             * @default
+             */
+            again: string;
+            /** Back */
+            back: string;
+            check: components["schemas"]["CheckOut"] | null;
+            /** Sources */
+            sources: components["schemas"]["SourceRef"][];
         };
         /** UnscheduledOut */
         UnscheduledOut: {
@@ -6405,6 +6493,41 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CheckOut"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    turn_card: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                card_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TurnIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TurnOut"];
                 };
             };
             /** @description Client Error */
@@ -8932,6 +9055,35 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ReviewsOut"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    read_pack: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PackOut"];
                 };
             };
             /** @description Client Error */

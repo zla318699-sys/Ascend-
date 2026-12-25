@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import base64
 import uuid
 from collections import defaultdict, deque
 from collections.abc import Callable
@@ -22,6 +23,7 @@ from ..core.errors import not_found
 from ..core.events import AnswerGraded, CardReviewed, ConceptStudied, on, publish
 from ..identity.models import User
 from ..identity.schemas import Preferences
+from ..learning.models import Segment
 from ..library.models import Concept, Subject
 from ..library.schemas import SourceRef
 from ..planner.models import Milestone
@@ -246,10 +248,9 @@ def _draw(
             s.QueueCard(
                 id=card.id, subject_id=card.subject_id, concept_id=card.concept_id, hint=card.hint, stage=card.stage,
                 front=card.front if own or concept is None else concept.title,
-                back=card.back if own or concept is None else concept.summary,
-                lapses=card.lapses, reviews=card.reviews, due_at=card.due_at, suspended=card.suspended,
+                back="", last_reviewed_at=card.last_reviewed_at, lapses=card.lapses, reviews=card.reviews, due_at=card.due_at, suspended=card.suspended,
                 subject=subjects.get(card.subject_id, ""), kind="own" if own else "concept",
-                sources=[SourceRef(**x) for x in concept.sources] if concept and not own else [],
+                sources=[SourceRef(**{**x, "quote": ""}) for x in concept.sources] if concept and not own else [],
                 next_days=s.NextDays(**days), recall=round(urgency(card), 3),
             )
         )  # fmt: skip
@@ -282,9 +283,48 @@ def card_or_404(db: Session, me: Actor, card_id: uuid.UUID) -> Card:
 def show(db: Session, card: Card) -> s.CardOut:
     out = s.CardOut.model_validate(card)
     if card.front == "" and card.concept_id:
-        concept = db.get_one(Concept, card.concept_id)
-        out.front, out.back = concept.title, concept.summary
+        out.front, out.back = db.get_one(Concept, card.concept_id).title, ""
     return out
+
+
+def _backs(db: Session, cards: list[Card]) -> dict[uuid.UUID, s.BackOut]:
+    ids = {c.concept_id for c in cards if c.concept_id and c.front == ""}
+    concepts = {x.id: x for x in db.scalars(select(Concept).where(Concept.id.in_(ids)))}
+    others: dict[uuid.UUID, str] = {}
+    for part in db.scalars(select(Segment).where(Segment.concept_id.in_(ids)).order_by(Segment.position, Segment.id)):
+        said = (part.alternative, part.example, part.mnemonic)
+        others.setdefault(part.concept_id, next((x for x in said if x and x != concepts[part.concept_id].summary), ""))
+    result = {}
+    for card in cards:
+        concept = concepts.get(card.concept_id) if card.concept_id else None
+        result[card.id] = (
+            s.BackOut(
+                back=concept.summary,
+                sources=[SourceRef(**x) for x in concept.sources],
+                again=others.get(concept.id, ""),
+            )
+            if concept
+            else s.BackOut(back=card.back, sources=[])
+        )
+    return result
+
+
+def turn(db: Session, card: Card, data: s.TurnIn) -> s.TurnOut:
+    back = _backs(db, [card])[card.id]
+    return s.TurnOut(
+        back=back.back, sources=back.sources, again=back.again if data.how == "forgot" else "",
+        check=check(db, card, data.text) if data.how == "wrote" else None,
+    )  # fmt: skip
+
+
+def pack(db: Session, me: Actor) -> s.PackOut:
+    coming = queue(db, me, None, 200, 2)
+    kept = list(db.scalars(select(Card).where(Card.id.in_({c.id for c in coming.cards}))))
+    sealed = {}
+    for card_id, back in _backs(db, kept).items():
+        inside = back.model_dump_json().encode()
+        sealed[card_id] = base64.b64encode(bytes(b ^ card_id.bytes[i % 16] for i, b in enumerate(inside))).decode()
+    return s.PackOut(due=coming.due, cards=coming.cards, next_due_at=coming.next_due_at, sealed=sealed)
 
 
 def check(db: Session, card: Card, text: str) -> s.CheckOut:
@@ -295,8 +335,8 @@ def check(db: Session, card: Card, text: str) -> s.CheckOut:
         .order_by(Question.created_at, Question.id)
         .limit(1)
     ) if card.front == "" else None  # fmt: skip
-    shown = show(db, card)
-    answer = question.answer if question else {"points": [{"id": "1", "text": shown.back, "weight": 1}]}
+    back = _backs(db, [card])[card.id].back
+    answer = question.answer if question else {"points": [{"id": "1", "text": back, "weight": 1}]}
     result = grade({"kind": "short", "answer": answer}, {"text": text})
     return s.CheckOut(
         score=result.score, matched=[PointOut(**p) for p in result.matched], missing=[PointOut(**p) for p in result.missing],

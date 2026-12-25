@@ -1304,6 +1304,7 @@
     "properties": {
      "text": {
       "maxLength": 6000,
+      "minLength": 1,
       "title": "Text",
       "type": "string"
      }
@@ -5401,6 +5402,52 @@
     "title": "Overview",
     "type": "object"
    },
+   "PackOut": {
+    "description": "Two days of cards for a device that may lose its connection. Each back is sealed against being read by chance: a\n`BackOut` in JSON, each byte joined by exclusive or with the 16 bytes of the card's id in turn, in Base64.",
+    "properties": {
+     "cards": {
+      "items": {
+       "$ref": "#/components/schemas/QueueCard"
+      },
+      "title": "Cards",
+      "type": "array"
+     },
+     "due": {
+      "title": "Due",
+      "type": "integer"
+     },
+     "next_due_at": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Next Due At"
+     },
+     "sealed": {
+      "additionalProperties": {
+       "type": "string"
+      },
+      "propertyNames": {
+       "format": "uuid"
+      },
+      "title": "Sealed",
+      "type": "object"
+     }
+    },
+    "required": [
+     "due",
+     "cards",
+     "next_due_at",
+     "sealed"
+    ],
+    "title": "PackOut",
+    "type": "object"
+   },
    "PageOut": {
     "properties": {
      "confidence": {
@@ -6317,7 +6364,7 @@
     "type": "object"
    },
    "QueueCard": {
-    "description": "Holds its back side, because turning a card must work without a connection.",
+    "description": "A question. Its back is empty and its sources name their page without quoting it: `/cards/{id}/turn` answers.",
     "properties": {
      "back": {
       "title": "Back",
@@ -6364,6 +6411,18 @@
      "lapses": {
       "title": "Lapses",
       "type": "integer"
+     },
+     "last_reviewed_at": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Last Reviewed At"
      },
      "next_days": {
       "$ref": "#/components/schemas/NextDays"
@@ -6417,7 +6476,8 @@
      "kind",
      "sources",
      "next_days",
-     "recall"
+     "recall",
+     "last_reviewed_at"
     ],
     "title": "QueueCard",
     "type": "object"
@@ -8221,6 +8281,68 @@
     "title": "Track",
     "type": "object"
    },
+   "TurnIn": {
+    "description": "What the learner did before asking for the answer. A card is never turned without one of the three.",
+    "properties": {
+     "how": {
+      "enum": [
+       "wrote",
+       "said",
+       "forgot"
+      ],
+      "title": "How",
+      "type": "string"
+     },
+     "text": {
+      "default": "",
+      "maxLength": 6000,
+      "title": "Text",
+      "type": "string"
+     }
+    },
+    "required": [
+     "how"
+    ],
+    "title": "TurnIn",
+    "type": "object"
+   },
+   "TurnOut": {
+    "properties": {
+     "again": {
+      "default": "",
+      "title": "Again",
+      "type": "string"
+     },
+     "back": {
+      "title": "Back",
+      "type": "string"
+     },
+     "check": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/CheckOut"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "sources": {
+      "items": {
+       "$ref": "#/components/schemas/SourceRef"
+      },
+      "title": "Sources",
+      "type": "array"
+     }
+    },
+    "required": [
+     "back",
+     "sources",
+     "check"
+    ],
+    "title": "TurnOut",
+    "type": "object"
+   },
    "UnscheduledOut": {
     "properties": {
      "due": {
@@ -9725,6 +9847,60 @@
      }
     },
     "summary": "Check Card",
+    "tags": [
+     "memory"
+    ]
+   }
+  },
+  "/api/v1/cards/{card_id}/turn": {
+   "post": {
+    "description": "The answer, after an attempt or an honest \"I do not remember\".",
+    "operationId": "turn_card",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "card_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Card Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/TurnIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/TurnOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Client Error"
+     }
+    },
+    "summary": "Turn Card",
     "tags": [
      "memory"
     ]
@@ -13161,9 +13337,41 @@
     ]
    }
   },
+  "/api/v1/reviews/pack": {
+   "get": {
+    "description": "What a device keeps for two days without a connection.",
+    "operationId": "read_pack",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PackOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Client Error"
+     }
+    },
+    "summary": "Read Pack",
+    "tags": [
+     "memory"
+    ]
+   }
+  },
   "/api/v1/reviews/queue": {
    "get": {
-    "description": "Cards due now. A horizon adds the coming days, for studying without a connection.",
+    "description": "Cards due now, as questions. A horizon adds the coming days.",
     "operationId": "read_queue",
     "parameters": [
      {
