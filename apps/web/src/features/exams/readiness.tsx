@@ -96,7 +96,7 @@ function Real({ r, onDate }: { r: Readiness; onDate: () => void }) {
     <Tile tone="velvet" petal aria-label={say('real')} role="region" className="grid grid-cols-[minmax(0,1fr)_auto] content-between gap-4 p-5 @3xl/page:p-6">
       <div className="grid content-start gap-1"><p className="text-small text-muted">{say('real')}</p>
         {r.exam ? <><h2 className="font-title text-heading"><bdi>{r.exam.title}</bdi></h2><p className="text-small text-muted">{date(`${r.exam.day}T12:00`)}</p></> : <><h2 className="font-title text-heading">{say('noDate')}</h2><p className="text-small text-muted">{say('noDateHint')}</p></>}</div>
-      <Thing name={thingFor(r.subject.title)} sizes="6rem" className="w-20 self-start @3xl/page:w-24" />
+      <Thing name={thingFor(r.subject.title)} sizes="6rem" className="w-20 self-start tiny:hidden @3xl/page:w-24" />
       <div className="col-span-2 flex flex-wrap items-end justify-between gap-3">
         {r.exam ? (r.exam.days_left === 0 ? <strong className="font-title text-title">{t('home.examToday')}</strong> : <span className="flex items-baseline gap-2"><strong className="font-title text-hero leading-none"><Count to={r.exam.days_left} format={(n) => number(Math.round(n))} /></strong><span>{t('home.days', { count: r.exam.days_left })}</span></span>) : null}
         {r.exam ? <LinkButton look="plain" to="/plan">{say('inPlan')}</LinkButton> : <Button icon={<CalendarPlus size={18} aria-hidden />} onClick={onDate}>{say('addDate')}</Button>}
@@ -153,10 +153,10 @@ export function ReadinessCentre({ first, onDate, onTry, children }: { first: str
         <section className="grid grid-cols-1 gap-3"><h2 className="px-1 text-heading">{say('other')}</h2>
           <ul aria-label={say('other')} className="rule tile ink-room overflow-clip">
             {rest.map((r) => (
-              <li key={r.subject.id}><button type="button" onClick={() => { setOpen(r.subject.id); window.scrollTo({ top: 0 }); }} className="grid w-full grid-cols-[2.75rem_minmax(0,1fr)] items-center gap-x-3.5 gap-y-1 px-4 py-2.5 text-start transition-colors duration-(--motion-quick) hover:bg-sunken focus-visible:-outline-offset-4 @3xl/page:grid-cols-[2.75rem_minmax(0,1fr)_minmax(0,16rem)] @3xl/page:px-5">
-                <Thing name={thingFor(r.subject.title)} sizes="3rem" className="w-full" />
+              <li key={r.subject.id}><button type="button" onClick={() => { setOpen(r.subject.id); window.scrollTo({ top: 0 }); }} className="grid w-full grid-cols-[2.75rem_minmax(0,1fr)] tiny:grid-cols-1 items-center gap-x-3.5 gap-y-1 px-4 py-2.5 text-start transition-colors duration-(--motion-quick) hover:bg-sunken focus-visible:-outline-offset-4 @3xl/page:grid-cols-[2.75rem_minmax(0,1fr)_minmax(0,16rem)] @3xl/page:px-5">
+                <Thing name={thingFor(r.subject.title)} sizes="3rem" className="w-full tiny:hidden" />
                 <span className="min-w-0"><bdi className="font-semibold">{r.subject.title}</bdi><span className="block text-small text-muted">{r.exam ? <><bdi>{r.exam.title}</bdi>{comma}{r.exam.days_left === 0 ? t('home.examToday') : `${number(r.exam.days_left)} ${t('home.days', { count: r.exam.days_left })}`}</> : say('noDate')}</span></span>
-                <span className="col-start-2 text-small @3xl/page:col-start-3">{r.estimate ? <><RangeBar thin low={r.estimate.low} high={r.estimate.high} mean={r.estimate.mean} /><span aria-hidden className="mt-1 block">{t('insights.range', { low: percent(r.estimate.low), high: percent(r.estimate.high) })}</span></> : <span className="text-muted">{say('none')}{comma}{say('soFar', { done: number(r.answers), all: number(r.answers + r.answers_needed) })}</span>}</span>
+                <span className="col-start-2 text-small tiny:col-start-1 @3xl/page:col-start-3">{r.estimate ? <><RangeBar thin low={r.estimate.low} high={r.estimate.high} mean={r.estimate.mean} /><span aria-hidden className="mt-1 block">{t('insights.range', { low: percent(r.estimate.low), high: percent(r.estimate.high) })}</span></> : <span className="text-muted">{say('none')}{comma}{say('soFar', { done: number(r.answers), all: number(r.answers + r.answers_needed) })}</span>}</span>
               </button></li>
             ))}
           </ul></section>

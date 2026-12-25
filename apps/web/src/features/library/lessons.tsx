@@ -110,12 +110,12 @@ function Stop({ lesson: l, at, lead, learns, onSource, onEdit }: { lesson: Lesso
   return (
     <Tile className="grid grid-cols-1 gap-x-4 gap-y-2 p-4 @3xl/page:grid-cols-[minmax(0,1fr)_auto] @3xl/page:p-5" {...(lead ? { 'aria-current': 'step' as const } : {})}>
       <div className="grid min-w-0 grid-cols-1 gap-1.5">
-        <div className="flex items-start gap-3">
+        <div className="flex items-start gap-3 tiny:flex-col tiny:gap-1.5">
           <span aria-hidden className={cx('mt-0.5 grid size-8 shrink-0 place-items-center rounded-full border-2 text-small tabular-nums', whole ? 'border-primary bg-primary text-on-primary' : lead ? 'border-accent bg-accent text-on-accent' : 'border-line-strong text-muted')}>{whole ? <Check size={18} /> : number(at + 1)}</span>
-          <div className="grid min-w-0 flex-1 gap-1">
+          <div className="grid min-w-0 flex-1 grid-cols-1 gap-1 tiny:w-full">
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1"><h2 className="min-w-0 font-title text-lead wrap-anywhere"><bdi>{l.title}</bdi></h2>{whole ? <Chip tone="success">{say('whole')}</Chip> : lead ? <Chip tone="due">{say('turn')}</Chip> : null}</div>
             <div className="flex flex-wrap items-center gap-x-4 gap-y-0.5"><p className="text-small text-muted">{t('study.about', { time: minutes(l.minutes) })}{comma}{t('study.concepts', { count: l.concepts.length })}{l.exam_hits > 0 ? `${comma}${t('study.inExams', { count: l.exam_hits })}` : ''}</p><Origin lesson={l} onOpen={onSource} /></div>
-            {l.status === 'new' ? null : <div className="flex flex-wrap items-center gap-x-4 gap-y-1"><Pieces pieces={l.states} label={t('study.progress', { done: number(l.done), total: number(l.concepts.length) })} className="max-w-56 min-w-32 flex-[1_1_8rem] py-1" />{l.status === 'active' && next !== null ? <p className="text-small">{say('from', { part: l.concepts[next]! })}</p> : null}</div>}
+            {l.status === 'new' ? null : <div className="flex flex-wrap items-center gap-x-4 gap-y-1"><Pieces pieces={l.states} label={t('study.progress', { done: number(l.done), total: number(l.concepts.length) })} className="max-w-56 min-w-32 flex-[1_1_8rem] py-1 tiny:min-w-0" />{l.status === 'active' && next !== null ? <p className="text-small">{say('from', { part: l.concepts[next]! })}</p> : null}</div>}
           </div>
         </div>
         {needs.length > 0 && l.status === 'new' ? <p className="ps-11 text-small text-muted">{say('needs')} {needs.slice(0, 3).map((n, i) => <span key={n.concept_id}>{i > 0 ? comma : ''}<bdi className="text-ink">{n.title}</bdi> ({say(`level.${n.level}`)})</span>)}</p> : null}

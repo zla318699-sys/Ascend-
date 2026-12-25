@@ -61,10 +61,10 @@ export function Panes({ label, first, main, beside, start, show, words }: Props)
     frame.current?.querySelector<HTMLElement>(`#${CSS.escape(`${id}-tab-${tabs[next]!.id}`)}`)?.focus();
   };
   const row = tabs.length > 1 ? (
-    <div role="tablist" aria-label={label} className="well flex w-fit max-w-full gap-1 p-1">
+    <div role="tablist" aria-label={label} className="well flex w-fit max-w-full gap-1 p-1 tiny:flex-wrap">
       {tabs.map((x) => (
         <button key={x.id} id={`${id}-tab-${x.id}`} type="button" role="tab" aria-selected={x.id === now} aria-controls={`${id}-${x.id}`} tabIndex={x.id === now ? 0 : -1} onKeyDown={walk} onClick={() => choose(x.id)}
-          className={cx('tap relative isolate rounded-[calc(var(--r-control)-3px)] px-5 text-small transition-colors duration-(--motion-quick)', x.id === now ? 'font-semibold text-ink' : 'text-muted hover:text-ink')}>
+          className={cx('tap relative isolate rounded-[calc(var(--r-control)-3px)] px-5 text-small tiny:px-3 transition-colors duration-(--motion-quick)', x.id === now ? 'font-semibold text-ink' : 'text-muted hover:text-ink')}>
           {x.id === now ? <Glide group={id} className="clay rounded-[calc(var(--r-control)-3px)]" /> : null}{x.label}
         </button>
       ))}
@@ -72,7 +72,7 @@ export function Panes({ label, first, main, beside, start, show, words }: Props)
   ) : null;
   const panel = (x: string, name?: string) => (tabs.length > 1 && (x !== 'main' || !two) ? { role: 'tabpanel' as const, id: `${id}-${x}`, 'aria-labelledby': `${id}-tab-${x}` } : name ? { 'aria-label': name, role: 'group' as const } : {});
   return (
-    <div ref={frame} className={cx('grid gap-x-(--gap) gap-y-3', two && !closed && 'grid-cols-[minmax(0,1fr)_minmax(0,1fr)] items-start')}>
+    <div ref={frame} className={cx('grid gap-x-(--gap) gap-y-3', two && !closed ? 'grid-cols-[minmax(0,1fr)_minmax(0,1fr)] items-start' : 'grid-cols-1')}>
       {two ? null : row}
       <div {...panel('main')} hidden={now === 'main' || two ? undefined : true} className="grid min-w-0 gap-3">
         {main}

@@ -50,7 +50,7 @@ export function Standing({ data, own: mine, only, onOnly, onIdea, className }: {
       </dl>
       <div className="col-span-2 grid gap-3">
         <LevelBar leaves={data.leaves} className="h-3" />
-        <ul className="grid grid-cols-2 gap-1.5 @2xl/page:grid-cols-4">
+        <ul className="grid grid-cols-2 gap-1.5 tiny:grid-cols-1 @2xl/page:grid-cols-4">
           {LEVELS.map((level) => {
             const Icon = levelIcon[level];
             return (

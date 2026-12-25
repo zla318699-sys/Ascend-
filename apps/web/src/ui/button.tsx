@@ -14,7 +14,7 @@ const looks: Record<Look, string> = {
   danger: 'control bg-error text-on-error hover:not-disabled:brightness-95',
   plain: 'plain text-primary-text transition-colors duration-(--motion-quick) hover:not-disabled:bg-primary-soft',
 };
-const sizes = { normal: 'px-5 py-2.5 text-body', large: 'px-8 py-3.5 text-lead' } as const;
+const sizes = { normal: 'px-5 py-2.5 text-body tiny:px-3', large: 'px-8 py-3.5 text-lead tiny:px-4' } as const;
 const shape = (look: Look, size: keyof typeof sizes) => cx(base, looks[look], look === 'plain' ? 'px-3 py-2.5 text-body' : sizes[size]);
 
 interface Extra { look?: Look; icon?: ReactNode; wide?: boolean; size?: keyof typeof sizes }

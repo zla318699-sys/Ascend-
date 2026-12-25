@@ -4,6 +4,8 @@
 
 @custom-variant dark (&:where([data-mode='dark'], [data-mode='dark'] *));
 @custom-variant coarse (@media (pointer: coarse));
+/* A phone whose owner asked for letters twice as large. Pictures make room, and what stood beside each other stands below. */
+@custom-variant tiny (@container page (width < 15rem));
 
 /* Only ADE colours exist. A stray palette class fails to compile into anything. */
 @theme inline {

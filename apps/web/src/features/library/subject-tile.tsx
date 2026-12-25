@@ -30,7 +30,7 @@ export type States = Partial<Record<FileState, number>>;
 
 const FRAME = 'grid h-full items-center gap-x-3.5';
 /** The same three things in both shapes: the object, the name with its facts, and how much of it is held. */
-const frame = (shape: Shape) => (shape === 'grid' ? cx(FRAME, 'grid-cols-[4.75rem_minmax(0,1fr)_auto] p-3.5 @3xl/page:grid-cols-[5.5rem_minmax(0,1fr)_auto]') : cx(FRAME, 'grid-cols-[2.75rem_minmax(0,1fr)_auto] px-4 py-2.5 @3xl/page:px-5'));
+const frame = (shape: Shape) => (shape === 'grid' ? cx(FRAME, 'grid-cols-[4.75rem_minmax(0,1fr)_auto] p-3.5 tiny:grid-cols-1 tiny:gap-y-2 @3xl/page:grid-cols-[5.5rem_minmax(0,1fr)_auto]') : cx(FRAME, 'grid-cols-[2.75rem_minmax(0,1fr)_auto] px-4 py-2.5 tiny:grid-cols-1 tiny:gap-y-2 @3xl/page:px-5'));
 
 /** One subject: a small object, its name, and how much of it is held, in words and as a ring. Every one is the same size. */
 export function SubjectTile({ subject: s, growth, shape = 'grid', holds, states }: { subject: Subject; growth: Growth | undefined; shape?: Shape; /** The ideas in it that a search was for. */ holds?: string[] | undefined; /** Its files that are not simply ready. */ states?: States | undefined }) {
@@ -44,14 +44,14 @@ export function SubjectTile({ subject: s, growth, shape = 'grid', holds, states 
   const facts = [s.origin === 'starter' ? null : t('library.files', { count: s.documents }), s.concepts > 0 ? t('study.concepts', { count: s.concepts }) : null, started ? t('library.mastery', { value: percent(growth.mastery) }) : t('home.notStarted'), started && growth.fading > 0 ? t('library.fading', { count: growth.fading }) : null].filter(Boolean).join(comma);
   const body = (
     <>
-      <Thing name={thingFor(s.title)} sizes={shape === 'grid' ? '6rem' : '3rem'} className={cx('w-full', moving && 'names-thing')} />
+      <Thing name={thingFor(s.title)} sizes={shape === 'grid' ? '6rem' : '3rem'} className={cx('w-full tiny:hidden', moving && 'names-thing')} />
       <span className="grid min-w-0 gap-0.5">
         <h3 className={shape === 'grid' ? 'font-title text-lead leading-snug' : 'font-semibold'}><bdi className={moving ? 'names-subject' : undefined}>{s.title}</bdi></h3>
         <span className="text-small text-muted">{facts}</span>
         {holds?.length ? <span className="text-small">{say('holds', { list: holds.join(comma) })}</span> : null}
         {states ? <span className="flex flex-wrap gap-1.5 empty:hidden">{states.reading ? <Chip tone="due">{say('reading', { count: states.reading })}</Chip> : null}{states.unclear ? <Chip tone="warning">{say('unclear', { count: states.unclear })}</Chip> : null}{states.failed ? <Chip tone="error">{say('failed', { count: states.failed })}</Chip> : null}</span> : null}
       </span>
-      {started ? <Ring value={growth.mastery} label={t('library.mastery', { value: percent(growth.mastery) })}>{percent(growth.mastery).replace(/[%٪]/, '')}</Ring> : <ChevronLeft size={18} aria-hidden className="text-icon-muted ltr:rotate-180" />}
+      {started ? <Ring value={growth.mastery} label={t('library.mastery', { value: percent(growth.mastery) })}>{percent(growth.mastery).replace(/[%٪]/, '')}</Ring> : <ChevronLeft size={18} aria-hidden className="text-icon-muted tiny:hidden ltr:rotate-180" />}
     </>
   );
   return shape === 'grid' ? <LinkTile to={to} viewTransition={!still} className={frame(shape)}>{body}</LinkTile>
@@ -78,7 +78,7 @@ export function Introductions({ subjects = [], growth, shape = 'grid', only, hol
         const Frame = shape === 'grid' ? Tile : 'div';
         return (
           <li key={s.slug}><Frame className={frame(shape)}>
-            <Thing name={thingFor(s.title)} sizes={shape === 'grid' ? '6rem' : '3rem'} className="w-full" />
+            <Thing name={thingFor(s.title)} sizes={shape === 'grid' ? '6rem' : '3rem'} className="w-full tiny:hidden" />
             <span className="grid min-w-0 gap-0.5"><h3 className={shape === 'grid' ? 'font-title text-lead leading-snug' : 'font-semibold'}><bdi>{s.title}</bdi></h3><span className="text-small text-muted">{s.description}{comma}{t('study.concepts', { count: s.concepts })}</span></span>
             <Button look="quiet" className="px-3 text-small" icon={<Plus size={16} aria-hidden />} aria-label={`${t('library.starterAdd')}: ${s.title}`} busy={add.isPending && add.variables === s.slug} onClick={() => add.mutate(s.slug)}><span className="@max-md/page:sr-only">{t('library.starterAdd')}</span></Button>
           </Frame></li>

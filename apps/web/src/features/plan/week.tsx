@@ -95,8 +95,8 @@ export function Agenda({ days, behind, exams, today, open, onToggle, children }:
         return (
           <li key={d.day}>
             <h2 className="text-base font-normal">
-              <button type="button" data-day={d.day} aria-expanded={here} aria-controls={`${id}-${d.day}`} onClick={() => onToggle(d.day)} className="grid min-h-15 w-full grid-cols-[1.75rem_minmax(0,1fr)_auto] items-center gap-x-3.5 px-4 py-2.5 text-start transition-colors duration-(--motion-quick) hover:bg-sunken focus-visible:-outline-offset-4">
-                <Glass load={loads[i]!} top={top} className="h-9 w-7" />
+              <button type="button" data-day={d.day} aria-expanded={here} aria-controls={`${id}-${d.day}`} onClick={() => onToggle(d.day)} className="grid min-h-15 w-full grid-cols-[1.75rem_minmax(0,1fr)_auto] items-center gap-x-3.5 px-4 py-2.5 text-start tiny:grid-cols-[minmax(0,1fr)_auto] transition-colors duration-(--motion-quick) hover:bg-sunken focus-visible:-outline-offset-4">
+                <Glass load={loads[i]!} top={top} className="h-9 w-7 tiny:hidden" />
                 <span className="min-w-0">
                   <span className="font-semibold">{date(noon(d.day))}</span>{d.day === today ? <span className="text-small text-muted">{comma}{relativeDay(noon(d.day))}</span> : null}
                   <span className="block text-small text-muted">{factsOf(loads[i]!, d.day === today, say, i18n).join(comma)}</span>

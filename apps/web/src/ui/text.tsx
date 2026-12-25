@@ -33,7 +33,7 @@ export function Prose({ text, className }: { text: string; className?: string })
 }
 
 export const Section = ({ title, hint, action, children, className }: { title: ReactNode; hint?: ReactNode; action?: ReactNode; children: ReactNode; className?: string }) => (
-  <section className={cx('grid content-start gap-4', className)}>
+  <section className={cx('grid grid-cols-1 content-start gap-4', className)}>
     <header className="flex flex-wrap items-center justify-between gap-3">
       <div><h2 className="text-heading">{title}</h2>{hint ? <p className="measure text-small text-muted">{hint}</p> : null}</div>
       {action}

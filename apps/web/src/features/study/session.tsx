@@ -118,8 +118,8 @@ function Example({ text, open }: { text: string; open: boolean }) {
   const { t } = useI18n();
   if (!text) return null;
   const body = <p dir={dirOf(text)} className="measure">{text}</p>;
-  return open ? <section className="well px-5 py-4"><h2 className="mb-1 text-small font-semibold text-muted">{t('study.example')}</h2>{body}</section>
-    : <details className="well px-5"><summary className="tap flex items-center font-semibold">{t('study.example')}</summary><div className="pb-4">{body}</div></details>;
+  return open ? <section className="well px-5 py-4 tiny:px-3"><h2 className="mb-1 text-small font-semibold text-muted">{t('study.example')}</h2>{body}</section>
+    : <details className="well px-5 tiny:px-3"><summary className="tap flex items-center font-semibold">{t('study.example')}</summary><div className="pb-4">{body}</div></details>;
 }
 
 const STYLES = ['simple', 'example', 'analogy', 'steps'] as const;
@@ -157,8 +157,8 @@ function Explain({ session, send, busy }: StepProps) {
   return (
     <>
       <Desk part={part} start={visualFirst ? 'lab' : undefined}>
-        <Tile className="grid gap-5 px-5 py-5 @2xl/page:px-8 @2xl/page:py-7">
-          <header className="flex items-start justify-between gap-4"><h1 className="text-title"><bdi>{part.title}</bdi></h1><Phase at="explain" /></header>
+        <Tile className="grid grid-cols-1 gap-5 px-5 py-5 tiny:px-4 @2xl/page:px-8 @2xl/page:py-7">
+          <header className="flex items-start justify-between gap-4 tiny:flex-wrap"><h1 className="text-title"><bdi>{part.title}</bdi></h1><Phase at="explain" /></header>
           {first ? <Example text={part.example} open /> : null}
           <Prose text={part.text} className="text-reading" />
           {again.shown}
@@ -214,7 +214,7 @@ function Recall({ session, send, busy }: StepProps) {
   return (
     <form className="flex flex-1 flex-col" onSubmit={(e) => { e.preventDefault(); if (isFilled(question.kind, value)) submit(value); }}>
       <Tile className="grid gap-6 px-5 py-6 @2xl/page:px-9 @2xl/page:py-8">
-        <div className="flex items-start justify-between gap-4"><Stem text={question.stem} /><Phase at="recall" /></div>
+        <div className="flex items-start justify-between gap-4 tiny:flex-wrap"><Stem text={question.stem} /><Phase at="recall" /></div>
         <AnswerForm question={question} value={answer} onChange={change} />
         <ConfidencePicker value={confidence} onChange={setConfidence} />
         <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1"><p className="measure flex-[1_1_16rem] text-small text-muted">{t('study.recallHint')}</p><Button look="plain" className="-mx-3 text-small" disabled={busy} onClick={() => send('reread')}>{t('study.reread')}</Button></div>
@@ -291,12 +291,12 @@ function Repair({ session, send, busy }: StepProps) {
   return (
     <>
       <Desk part={part}>
-        <Tile className="grid gap-5 px-5 py-5 @2xl/page:px-8 @2xl/page:py-7">
-          <header className="flex items-start justify-between gap-4"><h1 className="text-title"><bdi>{part.title}</bdi></h1><Phase at="repair" /></header>
+        <Tile className="grid grid-cols-1 gap-5 px-5 py-5 tiny:px-4 @2xl/page:px-8 @2xl/page:py-7">
+          <header className="flex items-start justify-between gap-4 tiny:flex-wrap"><h1 className="text-title"><bdi>{part.title}</bdi></h1><Phase at="repair" /></header>
           {part.cause ? <Notice tone="info">{tx('study.cause', part.cause.kind).replace('{title}', part.cause.concept?.title ?? '')}</Notice> : null}
           <Prose text={part.text} className="text-reading" />
           {again.shown}
-          {part.confused_with ? <section className="well px-5 py-4"><h2 className="text-small text-muted">{t('study.notThis')}</h2><p className="font-semibold"><bdi>{part.confused_with.title}</bdi></p><p dir={dirOf(part.confused_with.summary)} className="measure">{part.confused_with.summary}</p></section> : null}
+          {part.confused_with ? <section className="well px-5 py-4 tiny:px-3"><h2 className="text-small text-muted">{t('study.notThis')}</h2><p className="font-semibold"><bdi>{part.confused_with.title}</bdi></p><p dir={dirOf(part.confused_with.summary)} className="measure">{part.confused_with.summary}</p></section> : null}
           {part.mnemonic ? <Mnemonic text={part.mnemonic} /> : null}
           <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2"><SourceLine source={part.sources[0]} />{again.button}</div>
         </Tile>
@@ -321,7 +321,7 @@ function LinkStep({ session, send, busy }: StepProps) {
   return (
     <>
       <Tile className="grid gap-6 px-5 py-6 @2xl/page:px-9 @2xl/page:py-8">
-        <header className="flex items-start justify-between gap-4"><h1 className="text-title">{prompt}</h1><Phase at="link" /></header>
+        <header className="flex items-start justify-between gap-4 tiny:flex-wrap"><h1 className="text-title">{prompt}</h1><Phase at="link" /></header>
         <TextArea label={t('study.linkWrite')} hint={t('study.linkFree')} rows={3} maxLength={2000} value={text} onChange={(e) => setText(e.target.value)} />
         {compare && link ? (
           <dl className="appear grid gap-3 sm:grid-cols-2">

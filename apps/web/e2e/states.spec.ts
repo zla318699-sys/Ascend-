@@ -7,6 +7,7 @@ import { test } from './pages';
 /** The look studio draws Today as an example. Without the learner's own it takes a made-up one, and says so. */
 const SPARE: Record<string, RegExp> = { settings: /^\/home$/ };
 const FRAME = /\/(auth\/me|notices|health|notes\/changes|reviews\/(pack|waiting)|search\/names|plan\/focus|focus)(\?|$)/;
+const UNNAMED = ['session', 'result', 'talk', 'note', 'lessons', 'patterns', 'map', 'bank', 'class', 'student'];
 const said = (page: Page) => page.locator('#main [role=alert]').first();
 const again = (page: Page, where = '#main') => page.locator(where).getByRole('button', { name: /جرّب تاني|حاول تاني/ }).filter({ visible: true }).first();
 /** The page of the app. Before its code is there, a first visitor is welcomed by the page of the server. */
@@ -46,6 +47,8 @@ for (const [i, names] of PARTS.entries()) test(`a refusal is said in words, and 
     down = false;
     if (refused.size === 0) continue;
     if (!told) { wrong.push(`${name}: says nothing about ${[...refused].join(' ')}`); continue; }
+    // Whoever comes back to the tab must see which page this is, also when it has nothing to show. What is named after a thing that did not come has no name yet.
+    if (!UNNAMED.includes(name) && !(await page.locator('#main h1').filter({ visible: true }).count())) wrong.push(`${name}: lost its name`);
     if (!(await again(page).isVisible())) { wrong.push(`${name}: no way to ask again`); continue; }
     // What lies in front is asked first: a dialog that was opened by the page's own address.
     if (await page.locator('dialog[open]').count() > 0) {

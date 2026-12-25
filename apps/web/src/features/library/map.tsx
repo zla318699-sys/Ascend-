@@ -130,9 +130,9 @@ export function ConceptMap() {
   const behind: ReactNode = concept ? <Behind concept={concept} subject={subject.id} learns={learns} onGo={go} /> : null;
   return (
     <div className="grid grid-cols-1 gap-(--gap)">
-      <Tile className="grid gap-3 p-3 @3xl/page:p-4">
-        <form className="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-2 @3xl/page:flex @3xl/page:gap-3" onSubmit={(e) => { e.preventDefault(); if (wanted && found[0]) put({ concept: found[0].id }); }}>
-          <SearchField label={say('find')} value={text} onChange={setText} className="col-span-2 @3xl/page:min-w-0 @3xl/page:flex-1" />
+      <Tile className="grid grid-cols-1 gap-3 p-3 @3xl/page:p-4">
+        <form className="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-2 tiny:grid-cols-1 @3xl/page:flex @3xl/page:gap-3" onSubmit={(e) => { e.preventDefault(); if (wanted && found[0]) put({ concept: found[0].id }); }}>
+          <SearchField label={say('find')} value={text} onChange={setText} className="col-span-2 tiny:col-span-1 @3xl/page:min-w-0 @3xl/page:flex-1" />
           {others.length > 1 ? <div className="@3xl/page:w-52"><SelectField label={t('library.mapOf')} value={subject.id} onChange={(e) => void navigate(`/library/${e.target.value}/map`)}>{others.map((s) => <option key={s.id} value={s.id}>{s.title}</option>)}</SelectField></div> : null}
           <div className="w-36 max-w-full"><Segmented label={say('how')} hideLabel value={shape} onChange={(v) => { setPicked(v); put({ view: v }); }} options={[{ value: 'draw', label: say('draw') }, { value: 'list', label: say('list') }]} /></div>
         </form>

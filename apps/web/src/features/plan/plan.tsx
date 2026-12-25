@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Ellipsis } from 'lucide-react';
-import { useId, useState } from 'react';
+import { useId, useState, type ReactNode } from 'react';
 import { useSearchParams } from 'react-router';
 import { api } from '@/api/client';
 import { keys, useStartLesson, useSubjects } from '@/api/queries';
@@ -12,7 +12,7 @@ import { useWords } from '@/i18n/words';
 import { Button, IconButton, LinkButton } from '@/ui/button';
 import { cx } from '@/ui/cx';
 import { Dialog } from '@/ui/dialog';
-import { ErrorState, LoadingBlock, Notice, useToast } from '@/ui/feedback';
+import { ErrorState, Held, LoadingBlock, Notice, Skeleton, useToast } from '@/ui/feedback';
 import { SelectField, TextField } from '@/ui/field';
 import { Swap } from '@/ui/motion';
 import { PageHead } from '@/ui/stage';
@@ -79,12 +79,14 @@ export function PlanPage() {
   // Home and the exams page lead straight to the form. Closing it leaves a clean address.
   const exam = params.get('add') === 'exam';
   const setExam = (on: boolean) => setParams(on ? { add: 'exam' } : {}, { replace: true });
-  if (plan.isPending || (offer.isPending && (plan.data?.behind.length ?? 0) > 0)) return <LoadingBlock lines={5} />;
-  if (plan.isError) return <ErrorState error={plan.error} onRetry={() => void plan.refetch()} />;
+  const next = plan.data?.milestones[0];
+  // The name of the page is there at once, with the room that its line and its buttons will take.
+  const head = (more: ReactNode) => <PageHead thing="sundial" title={t('plan.title')} hint={plan.isError ? undefined : <Held known={plan.data !== undefined} lines={[1, 1]}>{next ? t('plan.daysLeft', { title: next.title, when: relativeDay(noon(next.day)) }) : say('noExam')}</Held>} more={more} />;
+  if (plan.isPending || (offer.isPending && (plan.data?.behind.length ?? 0) > 0)) return <div className="grid grid-cols-1 gap-(--gap)">{head(<Skeleton className="h-11 w-60 max-w-full" />)}<LoadingBlock lines={5} /></div>;
+  if (plan.isError) return <div className="grid grid-cols-1 gap-(--gap)">{head(null)}<ErrorState error={plan.error} onRetry={() => void plan.refetch()} /></div>;
   const p = plan.data;
   const day = p.days.find((d) => d.day === chosen) ?? p.days[0]!;
   const empty = p.days.every((d) => d.blocks.length === 0);
-  const next = p.milestones[0];
   const shown = unfolded ?? [p.today];
   const action = (b: Block, now: boolean) => (
     <span className={cx('flex items-center', now && 'flex-wrap')}>
@@ -120,7 +122,7 @@ export function PlanPage() {
   ) : null;
   return (
     <div className="grid grid-cols-1 gap-(--gap)">
-      <PageHead thing="sundial" title={t('plan.title')} hint={next ? t('plan.daysLeft', { title: next.title, when: relativeDay(noon(next.day)) }) : undefined} more={<><Button look="quiet" onClick={() => setExam(true)}>{t('plan.exam')}</Button><Button look="quiet" onClick={() => setHours(true)}>{t('plan.hours')}</Button></>} />
+      {head(<><Button look="quiet" onClick={() => setExam(true)}>{t('plan.exam')}</Button><Button look="quiet" onClick={() => setHours(true)}>{t('plan.hours')}</Button></>)}
       {p.is_default_hours ? <Notice tone="info" action={<Button look="plain" onClick={() => setHours(true)}>{t('plan.setHours')}</Button>}>{t('plan.defaultHours')}</Notice> : null}
       {p.behind.length > 0 ? <Recovery behind={p.behind} today={p.today} refresh={refresh} onHours={() => setHours(true)} onOther={(block, place) => setOpen({ block, place })} /> : null}
       {wide ? <Tile className="p-2.5"><Calendar {...week} chosen={day.day} panel={panel} onChoose={setChosen} /></Tile> : null}
@@ -134,10 +136,10 @@ export function PlanPage() {
           ) : <><Agenda {...week} open={shown} onToggle={(d) => setUnfolded(shown.includes(d) ? shown.filter((x) => x !== d) : [...shown, d])}>{inside}</Agenda>{again}</>}
           {late}
         </div>
-        <div className="grid content-start gap-(--gap)">
+        <div className="grid grid-cols-1 content-start gap-(--gap)">
           <FocusTimer />
           <Tile className="grid grid-cols-1 gap-1 p-5"><TileHead title={t('plan.week')} /><p className="text-small text-muted">{t('plan.weekDone', { done: minutes(p.week.done_minutes), goal: minutes(p.week.goal_minutes) })}</p><WeekFlower days={p.week.days} today={p.today} goal={p.week.goal_minutes} className="mx-auto w-56 max-w-full" /></Tile>
-          {p.milestones.length > 0 ? <Tile className="p-5"><Section title={t('plan.upcoming')} action={<LinkButton look="plain" to="/exams">{say('ready')}</LinkButton>}><ul className="rule">{p.milestones.map((m) => <li key={m.id} className="flex items-center justify-between gap-3 py-2.5"><div><bdi className="font-semibold">{m.title}</bdi><p className="text-small text-muted"><bdi>{m.subject}</bdi>{comma}{relativeDay(noon(m.day))}</p></div><Button look="plain" aria-label={`${t('plan.removeExam')}: ${m.title}`} busy={removeExam.isPending && removeExam.variables === m.id} onClick={() => removeExam.mutate(m.id)}>{t('common.delete')}</Button></li>)}</ul></Section></Tile> : null}
+          {p.milestones.length > 0 ? <Tile className="p-5"><Section title={t('plan.upcoming')} action={<LinkButton look="plain" to="/exams">{say('ready')}</LinkButton>}><ul className="rule">{p.milestones.map((m) => <li key={m.id} className="flex items-center justify-between gap-3 py-2.5 tiny:flex-wrap"><div className="min-w-0"><bdi className="font-semibold">{m.title}</bdi><p className="text-small text-muted"><bdi>{m.subject}</bdi>{comma}{relativeDay(noon(m.day))}</p></div><Button look="plain" aria-label={`${t('plan.removeExam')}: ${m.title}`} busy={removeExam.isPending && removeExam.variables === m.id} onClick={() => removeExam.mutate(m.id)}>{t('common.delete')}</Button></li>)}</ul></Section></Tile> : null}
         </div>
       </div>
       {open ? <BlockDialog key={open.block.id} {...open} days={p.days} refresh={refresh} onClose={() => setOpen(null)} /> : null}

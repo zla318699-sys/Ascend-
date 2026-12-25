@@ -111,15 +111,15 @@ function Shelf({ subjects, lessons, lead }: { subjects: Schemas['SubjectOut'][];
             const next = all.find((l) => l.status === 'active') ?? all.find((l) => l.status === 'new');
             const label = t(next?.status === 'active' ? 'study.continue' : 'study.start');
             return (
-              <li key={s.id} className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-4 gap-y-2 py-4 sm:grid-cols-[auto_minmax(0,1fr)_auto]">
-                <Thing name={thingFor(s.title)} sizes="4rem" className="w-13" />
+              <li key={s.id} className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-4 gap-y-2 py-4 tiny:grid-cols-1 sm:grid-cols-[auto_minmax(0,1fr)_auto]">
+                <Thing name={thingFor(s.title)} sizes="4rem" className="w-13 tiny:hidden" />
                 <div className="min-w-0">
                   <Link to={`/library/${s.id}/lessons`} className="font-title text-lead text-ink no-underline hover:underline"><bdi>{s.title}</bdi></Link>
                   <p className="text-small text-muted">{say('done', { done: number(all.filter((l) => l.status === 'completed').length), total: say('count', { count: all.length }) })}{comma}{next ? say('next', { title: next.title }) : say('over')}</p>
                 </div>
                 {/* The lesson above has its button already. One of a kind is enough. */}
-                {next && next.id !== lead?.id ? <Button look="quiet" className="max-sm:col-span-2" busy={start.isPending && start.variables.lessonId === next.id} aria-label={`${label}: ${next.title}`} onClick={() => start.mutate({ lessonId: next.id })}>{label}</Button>
-                  : <LinkButton look="quiet" className="max-sm:col-span-2" to={`/library/${s.id}/lessons`} aria-label={`${say('lessons')}: ${s.title}`}>{say('lessons')}</LinkButton>}
+                {next && next.id !== lead?.id ? <Button look="quiet" className="max-sm:col-span-2 tiny:col-span-1" busy={start.isPending && start.variables.lessonId === next.id} aria-label={`${label}: ${next.title}`} onClick={() => start.mutate({ lessonId: next.id })}>{label}</Button>
+                  : <LinkButton look="quiet" className="max-sm:col-span-2 tiny:col-span-1" to={`/library/${s.id}/lessons`} aria-label={`${say('lessons')}: ${s.title}`}>{say('lessons')}</LinkButton>}
               </li>
             );
           })}
@@ -139,7 +139,7 @@ export function Study() {
   const lessons = useQueries({ queries: (subjects.data ?? []).map((s) => ({ queryKey: keys.lessons(s.id), queryFn: () => api.get<Lesson[]>(`/subjects/${s.id}/lessons`) })) });
   const head = <PageHead thing="book" title={t('study.title')} hint={t('study.hint')} />;
   if (subjects.isPending || lessons.some((l) => l.isPending)) return <div role="status" className="grid grid-cols-1 gap-(--gap)">{head}<div className="bento @4xl/page:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]"><Skeleton className="h-80 rounded-tile" /><Skeleton className="h-80 rounded-tile" /></div></div>;
-  if (subjects.isError) return <ErrorState error={subjects.error} onRetry={() => void subjects.refetch()} />;
+  if (subjects.isError) return <div className="grid grid-cols-1 gap-(--gap)">{head}<ErrorState error={subjects.error} onRetry={() => void subjects.refetch()} /></div>;
   const all = lessons.flatMap((l) => l.data ?? []);
   if (all.length === 0) {
     return (

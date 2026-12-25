@@ -33,15 +33,15 @@ export function Stage({ thing, live, greeting, title, hint, action, corner, chil
   return (
     <section className={cx('stage ink-room @container/stage', className)}>
       <StageSet className="[--table-h:32%] @2xl/stage:[--table-h:27%]" />
-      <div className="stage-grid grid grid-cols-[minmax(0,1fr)_8rem] items-end @2xl/stage:grid-cols-[minmax(0,1fr)_minmax(0,19rem)] @2xl/stage:gap-x-6">
-        <div className="stage-text grid content-center justify-items-start gap-2 self-stretch py-5 ps-5 @2xl/stage:min-h-72 @2xl/stage:gap-3 @2xl/stage:py-7 @2xl/stage:ps-9">
-          {greeting ? <h1 className="text-small text-muted @2xl/stage:text-body">{greeting}</h1> : null}
+      <div className="stage-grid grid grid-cols-[minmax(0,1fr)_8rem] items-end tiny:grid-cols-1 @2xl/stage:grid-cols-[minmax(0,1fr)_minmax(0,19rem)] @2xl/stage:gap-x-6">
+        <div className="stage-text grid content-center justify-items-start gap-2 self-stretch py-5 ps-5 tiny:pe-5 @2xl/stage:min-h-72 @2xl/stage:gap-3 @2xl/stage:py-7 @2xl/stage:ps-9">
+          {greeting ? <h1 className="text-small text-muted tiny:pe-10 @2xl/stage:text-body">{greeting}</h1> : null}
           <Title className="max-w-[20ch] text-display text-balance [font-weight:var(--display-weight)]">{title}</Title>
           {hint ? <p className="measure text-muted @max-2xl/stage:text-small">{hint}</p> : null}
           {action ? <div className="mt-1.5 flex flex-wrap items-center gap-3">{action}</div> : null}
           {children}
         </div>
-        <Lean className="stage-thing pe-2 @2xl/stage:pe-6"><div className={cx('relative', !welcomed && 'set-down')}>{live ? live(picture) : picture}</div></Lean>
+        <Lean className="stage-thing pe-2 tiny:hidden @2xl/stage:pe-6"><div className={cx('relative', !welcomed && 'set-down')}>{live ? live(picture) : picture}</div></Lean>
       </div>
       {corner ? <div className="stage-corner absolute end-3 top-3 z-10 @2xl/stage:end-5 @2xl/stage:top-5">{corner}</div> : null}
     </section>
@@ -67,8 +67,8 @@ interface HeadProps {
 export function PageHead({ thing, title, hint, action, more, children, moving, className }: HeadProps) {
   return (
     <header className={cx('page-head @container/head', className)}>
-      <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 wrap-anywhere @2xl/head:gap-x-4 @2xl/head:gap-y-0.5">
-        <div className={cx('w-13 @2xl/head:row-span-2 @2xl/head:w-19', moving && 'names-thing')}><Thing name={thing} first sizes="5rem" className="w-full" /></div>
+      <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 wrap-anywhere tiny:flex tiny:flex-col tiny:items-start @2xl/head:gap-x-4 @2xl/head:gap-y-0.5">
+        <div className={cx('w-13 tiny:hidden @2xl/head:row-span-2 @2xl/head:w-19', moving && 'names-thing')}><Thing name={thing} first sizes="5rem" className="w-full" /></div>
         <h1 className={cx('text-title text-balance [font-weight:var(--display-weight)]', hint ? '@2xl/head:self-end' : '@2xl/head:row-span-2')}>{title}</h1>
         {action || more ? (
           <div className={cx('contents @2xl/head:col-start-3 @2xl/head:row-span-2 @2xl/head:row-start-1 @2xl/head:flex @2xl/head:flex-wrap @2xl/head:items-center @2xl/head:justify-end @2xl/head:gap-2.5')}>

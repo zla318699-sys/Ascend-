@@ -88,9 +88,9 @@ function Strip({ home }: { home: Home }) {
     { to: '/plan', icon: Timer, waits: false, lead: load > 0 ? short(load) : t('home.noLoad'), note: home.free_minutes > 0 ? t('home.freeOf', { time: short(home.free_minutes) }) : t('home.noFree') },
   ];
   return (
-    <ul aria-label={t('home.strip')} className="t-strip tile ink-room grid grid-cols-3 overflow-hidden">
+    <ul aria-label={t('home.strip')} className="t-strip tile ink-room grid grid-cols-3 overflow-hidden tiny:grid-cols-1">
       {cells.map(({ to, icon: Icon, waits, lead, note }, i) => (
-        <li key={to} data-waits={waits || undefined} className={cx('flex min-w-0', i > 0 && 'border-s border-line')}>
+        <li key={to} data-waits={waits || undefined} className={cx('flex min-w-0', i > 0 && 'border-s border-line tiny:border-s-0 tiny:border-t')}>
           <Link to={to} className="flex min-w-0 flex-1 flex-col gap-x-4 gap-y-0.5 px-3 py-3 no-underline transition-colors duration-(--motion-quick) hover:bg-sunken focus-visible:-outline-offset-4 @2xl/page:flex-row @2xl/page:items-center @2xl/page:px-6 @2xl/page:py-4">
             <span aria-hidden className={cx('grid size-7 shrink-0 place-items-center rounded-full @2xl/page:size-10', waits ? 'bg-accent text-on-accent' : 'bg-primary-soft text-on-primary-soft')}><Icon size={16} strokeWidth={2} /></span>
             <span className="min-w-0"><strong className="block font-title text-heading leading-snug">{lead}</strong><span className="block text-micro text-muted @2xl/page:text-small"><bdi>{note}</bdi></span></span>

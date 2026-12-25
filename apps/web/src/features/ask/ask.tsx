@@ -122,7 +122,7 @@ export function Ask() {
             {subjects.isError ? <ErrorState error={subjects.error} onRetry={() => void subjects.refetch()} /> : null}
             {subjects.data?.length === 0 ? <Tile className="grid justify-items-start gap-3 p-6"><h2 className="text-heading">{t('ask.noFiles')}</h2><p className="measure text-muted">{t('ask.noFilesHint')}</p><LinkButton to="/library">{t('today.emptyAction')}</LinkButton></Tile> : null}
             {plant.data && plant.data.leaves.length > 0 ? (
-              <div className="grid justify-items-center gap-3 text-center"><Sketch name="query" show className="w-44" /><h2 className="text-lead font-semibold">{t('ask.starters')}</h2><ul className="flex flex-wrap justify-center gap-2.5">{plant.data.leaves.slice(0, 3).map((l) => { const q = t('ask.starter', { title: l.title }); return <li key={l.concept_id}><Button look="quiet" className="font-normal" onClick={() => ask(q)}><bdi>{q}</bdi></Button></li>; })}</ul></div>
+              <div className="grid grid-cols-1 justify-items-center gap-3 text-center"><Sketch name="query" show className="w-44 max-w-full" /><h2 className="text-lead font-semibold">{t('ask.starters')}</h2><ul className="flex flex-wrap justify-center gap-2.5">{plant.data.leaves.slice(0, 3).map((l) => { const q = t('ask.starter', { title: l.title }); return <li key={l.concept_id}><Button look="quiet" className="font-normal" onClick={() => ask(q)}><bdi>{q}</bdi></Button></li>; })}</ul></div>
             ) : null}
           </div>
         ) : null}

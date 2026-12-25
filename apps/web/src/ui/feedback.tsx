@@ -21,9 +21,9 @@ export function Chip({ tone = 'neutral', children }: { tone?: Tone; children: Re
 export function Notice({ tone = 'info', children, action, live }: { tone?: Tone; children: ReactNode; action?: ReactNode; live?: boolean }) {
   const Icon = icons[tone];
   return (
-    <div role={live ? (tone === 'error' ? 'alert' : 'status') : undefined} className={cx('flex items-start gap-2.5 rounded-control px-4 py-3 text-small shadow-[var(--well-shadow)]', soft[tone])}>
+    <div role={live ? (tone === 'error' ? 'alert' : 'status') : undefined} className={cx('flex items-start gap-2.5 rounded-control px-4 py-3 text-small shadow-[var(--well-shadow)] tiny:flex-wrap', soft[tone])}>
       <Icon size={20} aria-hidden className="mt-0.5 shrink-0" />
-      <div className="min-w-0 flex-1">{children}</div>
+      <div className="min-w-0 flex-1 tiny:basis-2/3">{children}</div>
       {/* An action on a tinted notice takes the notice's own ink, which is tested on that tint. */}
       {action ? <span className="-my-1.5 shrink-0 [&_a]:text-current [&_button]:text-current">{action}</span> : null}
     </div>

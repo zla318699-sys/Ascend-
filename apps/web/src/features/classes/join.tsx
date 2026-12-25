@@ -9,6 +9,7 @@ import type { Me, Schemas } from '@/api/types';
 import { useAccount } from '@/app/guard';
 import { useWords } from '@/i18n/words';
 import { Button } from '@/ui/button';
+import { cx } from '@/ui/cx';
 import { Chip, ErrorState, Notice } from '@/ui/feedback';
 import { TextField } from '@/ui/field';
 import { classWords, placeWords } from './class-words';
@@ -63,8 +64,8 @@ export function SpaceList() {
           const here = o.id === me.organization.id;
           const Sign = o.kind === 'personal' ? House : Building2;
           return (
-            <li key={o.id} aria-current={here ? 'location' : undefined} className="grid min-h-14 grid-cols-[1.5rem_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 py-2">
-              <Sign size={20} aria-hidden className={here ? 'text-primary-text' : 'text-icon-muted'} />
+            <li key={o.id} aria-current={here ? 'location' : undefined} className="grid min-h-14 grid-cols-[1.5rem_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 py-2 tiny:grid-cols-1">
+              <Sign size={20} aria-hidden className={cx('tiny:hidden', here ? 'text-primary-text' : 'text-icon-muted')} />
               <div className="min-w-0"><p className={here ? 'font-semibold' : undefined}><bdi>{name(o)}</bdi></p><p className="text-small text-muted">{o.kind === 'personal' ? p('alone') : p(`roles.${o.role}`)}</p></div>
               {here ? <Chip tone="info">{p('here')}</Chip> : <Button look="quiet" className="text-small" busy={go.isPending && go.variables === o.id} aria-label={`${c('openSpace')}: ${name(o)}`} onClick={() => go.mutate(o.id)}>{c('openSpace')}</Button>}
             </li>

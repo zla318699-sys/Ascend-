@@ -75,7 +75,7 @@ function Shelf() {
     <div className="grid grid-cols-1 gap-(--gap)">
       <PageHead thing="processor" title={say('title')} hint={<>{say('hint')} {say('ours')}</>} />
       {asked ? null : home.isPending ? <Skeleton className="h-80 rounded-tile @3xl/page:h-67" /> : (
-        <section aria-label={say('now')} data-tone="velvet" data-petal="" className="tile ink-velvet grid grid-cols-[minmax(0,1fr)_7.5rem] items-center gap-x-4 p-5 @3xl/page:grid-cols-[minmax(0,1fr)_15rem] @3xl/page:p-7">
+        <section aria-label={say('now')} data-tone="velvet" data-petal="" className="tile ink-velvet grid grid-cols-[minmax(0,1fr)_7.5rem] items-center gap-x-4 p-5 tiny:grid-cols-1 @3xl/page:grid-cols-[minmax(0,1fr)_15rem] @3xl/page:p-7">
           <div className="grid justify-items-start gap-2">
             <p className="text-small text-muted">{say('now')}</p>
             <h2 className="text-title">{lead.sim.title[at(locale)]}</h2>
@@ -86,7 +86,7 @@ function Shelf() {
           <Sketch name={lead.sim.sketch} show className="w-full self-end" />
         </section>
       )}
-      <Tile className="grid grid-cols-2 items-end gap-x-3 gap-y-2 p-3 @3xl/page:grid-cols-[repeat(3,minmax(0,1fr))_auto_auto] @3xl/page:p-4">
+      <Tile className="grid grid-cols-2 items-end gap-x-3 gap-y-2 p-3 tiny:grid-cols-1 @3xl/page:grid-cols-[repeat(3,minmax(0,1fr))_auto_auto] @3xl/page:p-4">
         <SelectField label={say('field')} value={field} onChange={(e) => put('field', e.target.value)}><option value="">{say('every')}</option>{FIELDS.map((f) => <option key={f.id} value={f.id}>{f.title[at(locale)]}</option>)}</SelectField>
         <SelectField label={say('time')} value={time || ''} onChange={(e) => put('time', e.target.value)}><option value="">{say('any')}</option>{LENGTHS.map((m) => <option key={m} value={m}>{say('upTo', { time: say('minutes', { count: m }) })}</option>)}</SelectField>
         <SelectField label={say('want')} value={kind} onChange={(e) => put('kind', e.target.value)}><option value="">{say('all')}</option>{KINDS.map((k) => <option key={k} value={k}>{say(`kind.${k}`)}</option>)}</SelectField>
@@ -100,9 +100,9 @@ function Shelf() {
           if (sims.length === 0) return null;
           return (
             <details key={`${f.id}-${asked}-${wide}`} open={wide || asked} className="tile ink-room mb-(--gap) break-inside-avoid overflow-clip [&[open]_summary_svg:last-child]:rotate-180">
-              <summary className="flex min-h-16 cursor-pointer list-none items-center gap-3 px-4 py-2.5 focus-visible:-outline-offset-4 [&::-webkit-details-marker]:hidden">
-                <Thing name={f.thing} sizes="4rem" className="w-12 shrink-0" />
-                <span className="min-w-0 flex-1"><h2 className="font-title text-heading"><bdi>{f.title[at(locale)]}</bdi></h2></span>
+              <summary className="flex min-h-16 cursor-pointer list-none items-center gap-3 px-4 py-2.5 tiny:flex-wrap focus-visible:-outline-offset-4 [&::-webkit-details-marker]:hidden">
+                <Thing name={f.thing} sizes="4rem" className="w-12 shrink-0 tiny:hidden" />
+                <span className="min-w-0 flex-1 tiny:basis-full"><h2 className="font-title text-heading"><bdi>{f.title[at(locale)]}</bdi></h2></span>
                 <span className="text-small text-muted">{say('count', { count: sims.length })}</span>
                 <ChevronDown size={20} aria-hidden className="text-icon-muted transition-transform duration-(--motion-base)" />
               </summary>

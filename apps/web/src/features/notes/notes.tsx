@@ -92,7 +92,7 @@ function Open({ note, carrying, write, onChanged, onRemoved, onMoved }: { note: 
   const report = note.kind === 'report';
   return (
     <div className={cx('grid items-start gap-(--gap)', report && '@5xl/page:grid-cols-[minmax(0,1fr)_18rem]')}>
-      <Tile className="grid min-w-0 content-start gap-3 p-4 @2xl/page:p-7">
+      <Tile className="grid min-w-0 grid-cols-1 content-start gap-3 p-4 @2xl/page:p-7">
         <div data-chrome className="flex min-h-12 flex-wrap items-center justify-between gap-x-3">
           <Kept note={note} carrying={carrying} writing={writing} />
           <span className="flex flex-wrap items-center"><Button look="plain" className="text-small" onClick={() => put({ kind: report ? 'note' : 'report' }, true)}>{say(report ? 'asNote' : 'asReport')}</Button><IconButton label={say('save')} onClick={() => void settle().then(() => shelf.notes.get(note.id)).then((now) => setTaking(now ?? note))}><Download size={19} aria-hidden /></IconButton><IconButton label={say('remove')} onClick={() => void remove()}><Trash2 size={19} aria-hidden /></IconButton></span>

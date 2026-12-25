@@ -125,7 +125,7 @@ export default function NoteEditor({ doc, label, focused, small, onChange, onSel
   });
   const chosen = () => editor.state.doc.textBetween(editor.state.selection.from, editor.state.selection.to, ' ').trim();
   return (
-    <div className="grid content-start gap-4">
+    <div className="grid grid-cols-1 content-start gap-4">
       <Tools editor={editor} />
       <BubbleMenu editor={editor} shouldShow={({ editor: e, state }) => !state.selection.empty && !e.isActive('codeBlock') && chosen().length > 1} className="pane ink-room z-20 flex rounded-tile p-1">
         {onSelection.onCard ? <Act icon={Layers} press={() => onSelection.onCard!(chosen())}>{say('toCard')}</Act> : null}

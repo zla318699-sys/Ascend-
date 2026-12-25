@@ -27,8 +27,8 @@ export default function Missing({ item }: { item?: boolean }) {
   const [behind] = useState(somethingBehind);
   const [looking, setLooking] = useState(false);
   return (
-    <section className="mx-auto grid w-full max-w-md justify-items-center gap-1 py-[min(11dvh,6rem)] text-center">
-      <Sketch name="loupe" show className="mb-2 w-40" />
+    <section className="mx-auto grid w-full max-w-md grid-cols-1 justify-items-center gap-1 py-[min(11dvh,6rem)] text-center">
+      <Sketch name="loupe" show className="mb-2 w-40 max-w-full" />
       <h1 className="text-title">{say(item ? 'item' : 'page')}</h1>
       <p className="text-muted">{say(item ? 'itemHint' : 'pageHint')}</p>
       <div className="flex flex-wrap justify-center gap-2 pt-4">

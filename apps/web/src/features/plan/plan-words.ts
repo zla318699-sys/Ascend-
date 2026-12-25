@@ -1,7 +1,7 @@
 import { words } from '@/i18n/words';
 
 export const planWords = words({
-  days: 'أيام الأسبوع', free: 'متاح {time}', planned: 'متخطط {time}', left: 'فاضل {time}', full: 'مفيش وقت فاضل', off: 'مفيش وقت مذاكرة', nothing: 'مفيش حاجة متخططة', outside: '{time} منهم برّه مواعيدك', done: 'خلصت {time}',
+  days: 'أيام الأسبوع', noExam: 'مفيش امتحان متسجّل لسه.', free: 'متاح {time}', planned: 'متخطط {time}', left: 'فاضل {time}', full: 'مفيش وقت فاضل', off: 'مفيش وقت مذاكرة', nothing: 'مفيش حاجة متخططة', outside: '{time} منهم برّه مواعيدك', done: 'خلصت {time}',
   more: '+{count}', emptyDay: 'اليوم ده فاضي في الخطة.', offDay: 'اليوم ده من غير وقت مذاكرة، ومش هنحط فيه حاجة.', ready: 'مدى استعدادك', focusKept: 'الوقت بيتقاس على السيرفر، فلو قفلت الصفحة مش هيضيع.', focusOpen: 'افتح وضع التركيز',
   // What was missed.
   behind: { one: 'فاتتك جلسة واحدة', two: 'فاتتك جلستين', few: 'فاتتك {count} جلسات', many: 'فاتتك {count} جلسة', other: 'فاتتك {count} جلسة' },
@@ -14,7 +14,7 @@ export const planWords = words({
   // One block.
   fits: 'أوقات فاضية تكفيها', outsideHours: 'الوقت ده برّه مواعيد مذاكرتك. ينفع، بس اليوم هيزيد عن اللي حطيته.', movedTo: 'اتنقلت لـ {when}، ومش هنحركها من مكانها.', skipped: 'عدّيتها.', finished: 'اتعلّمت إنها خلصت.', removed: 'اتشالت من الخطة.',
 }, {
-  days: 'The days of the week', free: '{time} free', planned: '{time} planned', left: '{time} left', full: 'No time left', off: 'No study time', nothing: 'Nothing planned', outside: '{time} of it outside your hours', done: '{time} done',
+  days: 'The days of the week', noExam: 'No exam is written down yet.', free: '{time} free', planned: '{time} planned', left: '{time} left', full: 'No time left', off: 'No study time', nothing: 'Nothing planned', outside: '{time} of it outside your hours', done: '{time} done',
   more: '+{count}', emptyDay: 'Nothing is planned on this day.', offDay: 'This day has no study time, and nothing will be put into it.', ready: 'How ready you are', focusKept: 'The server keeps the time, so closing the page loses nothing.', focusOpen: 'Open focus mode',
   behind: { one: 'You missed one session', other: 'You missed {count} sessions' },
   offerHint: 'Nothing is lost. This is a suggestion, and nothing moves until you agree.', was: 'Was {when}', to: 'now {when}', onDay: { one: 'One session on {day}', other: '{count} sessions on {day}' },

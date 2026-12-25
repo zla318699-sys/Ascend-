@@ -8,7 +8,7 @@ import { useI18n } from '@/i18n';
 import { toConcepts } from '@/plant/from-api';
 import { Alive } from '@/three/gate';
 import { ErrorState, Skeleton } from '@/ui/feedback';
-import { StageSet } from '@/ui/stage';
+import { PageHead, StageSet } from '@/ui/stage';
 import { HomeView } from './home-view';
 import { NoticeBell } from './notices';
 
@@ -40,7 +40,7 @@ export function Today() {
   const { t } = useI18n();
   const leaves = useMemo(() => toConcepts(home.data?.plant?.leaves ?? []), [home.data]);
   if (home.isPending) return <Waiting />;
-  if (home.isError) return <ErrorState error={home.error} onRetry={() => void home.refetch()} />;
+  if (home.isError) return <div className="grid grid-cols-1 gap-(--gap)"><PageHead thing="seed" title={t('nav.today')} /><ErrorState error={home.error} onRetry={() => void home.refetch()} /></div>;
   return (
     <>
       {add.isError ? <div className="mb-4"><ErrorState error={add.error} /></div> : null}
