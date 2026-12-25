@@ -117,7 +117,7 @@ export function Topology() {
           </div>
           <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
             <fieldset className="flex flex-wrap gap-x-5 gap-y-1"><legend className="mb-1 text-small font-semibold">{say('الكابلات بين السويتشات', 'Cables between switches')}</legend>{WAYS.map((w) => <label key={nameOf(w)} className="tap inline-flex items-center gap-2 text-small"><input type="checkbox" className="size-5 accent-(--primary)" checked={links.some((l) => nameOf(l) === nameOf(w))} onChange={() => toggle(w)} /><bdi>{nameOf(w)}</bdi></label>)}</fieldset>
-            <div className="min-w-52"><Toggle label="STP" checked={tree} onChange={(v) => { setTree(v); setTables({}); setStep(0); }} /></div>
+            <div className="min-w-[min(13rem,100%)]"><Toggle label="STP" checked={tree} onChange={(v) => { setTree(v); setTables({}); setStep(0); }} /></div>
           </div>
           {links.length === 3 && !tree ? <Notice tone="warning">{say('عندك حلقة وSTP مقفول.', 'There is a ring, and spanning tree is off.')}</Notice> : null}
         </div>

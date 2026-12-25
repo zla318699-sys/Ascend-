@@ -2,6 +2,9 @@ import type { ReactNode } from 'react';
 import { useI18n } from '@/i18n';
 import { cx } from '@/ui/cx';
 
+/** One of several choices beside each other: as wide as its share, and on a row of its own when there is no room for a word. */
+export const PICK = 'min-w-[min(6rem,100%)] flex-1';
+
 /** Captions live next to the simulation they explain. */
 export const useSay = () => {
   const { locale } = useI18n();

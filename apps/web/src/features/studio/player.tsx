@@ -102,14 +102,14 @@ export function Player({ id, title, total, step, onStep, caption, view, mark, wh
         </span>
       </header>
       {all ? (
-        <ol className="grid gap-5 p-4 sm:p-5">
-          {Array.from({ length: total }, (_, i) => <li key={i} className="grid gap-3 border-t border-line pt-4 first:border-0 first:pt-0"><p><strong>{number(i + 1)}. </strong>{caption(i)}</p><div className="mx-auto w-full max-w-xl">{view(i, true)}</div>{why?.(i) ? <p className="text-small text-muted">{why(i)}</p> : null}</li>)}
+        <ol className="grid grid-cols-1 gap-5 p-4 sm:p-5">
+          {Array.from({ length: total }, (_, i) => <li key={i} className="grid grid-cols-1 gap-3 border-t border-line pt-4 first:border-0 first:pt-0"><p className="wrap-anywhere"><strong>{number(i + 1)}. </strong>{caption(i)}</p><div className="mx-auto w-full max-w-xl">{view(i, true)}</div>{why?.(i) ? <p className="text-small text-muted">{why(i)}</p> : null}</li>)}
         </ol>
       ) : (
         <>
-          <div className="grid gap-3 p-4 sm:p-5">{view(step, false)}</div>
-          <figcaption className="grid gap-2 border-t border-line px-3 pt-2.5 pb-3 sm:px-4">
-            <p aria-live={playing ? 'off' : 'polite'} className="min-h-[3.4em] px-1">{now}</p>
+          <div className="grid grid-cols-1 gap-3 p-4 sm:p-5">{view(step, false)}</div>
+          <figcaption className="grid grid-cols-1 gap-2 border-t border-line px-3 pt-2.5 pb-3 sm:px-4">
+            <p aria-live={playing ? 'off' : 'polite'} className="min-h-[3.4em] px-1 wrap-anywhere">{now}</p>
             {question ? (
               <fieldset className="well grid gap-2 px-4 py-3">
                 <legend className="float-start mb-1 font-semibold">{question.ask}</legend>

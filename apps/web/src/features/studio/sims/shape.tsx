@@ -14,7 +14,7 @@ export function useShape(): { live: boolean; lost: () => void; toggle: ReactNode
   const [shape, setShape] = useState<'drawing' | 'model'>('drawing');
   return {
     live: can && shape === 'model', lost: () => setShape('drawing'),
-    toggle: can ? <div className="w-full max-w-64 min-w-52"><Segmented label={say('الشكل', 'View')} hideLabel value={shape} onChange={setShape} options={[{ value: 'drawing', label: say('رسم', 'Drawing') }, { value: 'model', label: say('مجسّم 3D', '3D') }]} /></div> : null,
+    toggle: can ? <div className="w-full max-w-64 min-w-[min(13rem,100%)]"><Segmented label={say('الشكل', 'View')} hideLabel value={shape} onChange={setShape} options={[{ value: 'drawing', label: say('رسم', 'Drawing') }, { value: 'model', label: say('مجسّم 3D', '3D') }]} /></div> : null,
   };
 }
 export const SCENE = 'h-80 w-full rounded-control bg-sunken sm:h-[26rem]';

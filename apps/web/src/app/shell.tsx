@@ -37,6 +37,9 @@ const usePlaces = () => {
 };
 const inside = (pathname: string, to: string) => (to === '/' ? pathname === '/' : pathname.startsWith(to));
 
+/** The five ways of a phone share its width whatever the size of the letters: names grow as far as a fifth of the window lets them. */
+const DOCKED = 'min-w-0 flex-1 text-[length:min(var(--type-micro),4.1vw)] leading-(--line-micro)';
+
 /** One place in the navigation. The mark behind the open one glides to the next. */
 function PlaceLink({ place: p, group, className }: { place: Place; group: string; className?: string }) {
   const { t } = useI18n();
@@ -45,8 +48,8 @@ function PlaceLink({ place: p, group, className }: { place: Place; group: string
   const here = inside(pathname, p.to);
   return (
     <NavLink to={p.to} end={p.to === '/'} viewTransition={!still}
-      className={cx('tap group relative isolate grid justify-items-center gap-1 rounded-control text-micro [@media(max-height:60rem)]:lg:min-h-0 [@media(max-height:60rem)]:lg:gap-0 no-underline transition-colors duration-(--motion-quick)', here ? 'font-semibold text-ink' : 'text-muted hover:text-ink', className)}>
-      <span className="relative isolate grid h-8 w-13 place-items-center rounded-full [@media(max-height:60rem)]:lg:h-7">
+      className={cx('tap group relative isolate grid grid-cols-1 justify-items-center gap-1 rounded-control [@media(max-height:60rem)]:lg:min-h-0 [@media(max-height:60rem)]:lg:gap-0 no-underline transition-colors duration-(--motion-quick)', here ? 'font-semibold text-ink' : 'text-muted hover:text-ink', className)}>
+      <span className="relative isolate grid h-8 w-13 max-w-full place-items-center rounded-full [@media(max-height:60rem)]:lg:h-7">
         {here ? <Glide group={group} className="rounded-full bg-primary shadow-[var(--control-shadow)]" /> : <span aria-hidden className="absolute inset-0 -z-10 rounded-full bg-primary-soft opacity-0 transition-opacity duration-(--motion-quick) group-hover:opacity-100" />}
         <p.icon size={20} strokeWidth={1.8} aria-hidden className={cx('transition-colors duration-(--motion-base)', here && 'text-on-primary')} />
       </span>
@@ -62,7 +65,7 @@ function Rail({ places }: { places: Place[] }) {
     <nav aria-label={t('nav.main')} data-chrome className="pane ink-room sticky top-4 z-30 my-4 ms-4 hidden h-[calc(100dvh-2rem)] w-24 shrink-0 flex-col items-stretch gap-1 overflow-y-auto rounded-panel px-1.5 py-4 [scrollbar-width:none] [view-transition-name:rail] lg:flex">
       <NavLink to="/" className="mb-2 grid justify-items-center gap-0.5 no-underline" aria-label={`ASCEND${comma}${t('nav.today')}`}><Mark className="w-9" /><span className="font-title text-micro tracking-wide text-muted">ASCEND</span></NavLink>
       <SearchButton className="mx-auto mb-1 h-10 w-13 rounded-full text-muted hover:bg-sunken hover:text-ink" />
-      {places.map((p) => <PlaceLink key={p.to} place={p} group="rail" className="py-1 [@media(max-height:60rem)]:py-0.5" />)}
+      {places.map((p) => <PlaceLink key={p.to} place={p} group="rail" className="text-micro py-1 [@media(max-height:60rem)]:py-0.5" />)}
       <PlaceLink place={SETTINGS} group="rail" className="mt-auto py-1" />
     </nav>
   );
@@ -79,9 +82,9 @@ function Dock({ places }: { places: Place[] }) {
   return (
     <>
       <nav aria-label={t('nav.main')} data-chrome className="pane ink-room fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-30 flex rounded-[1.75rem] px-1.5 pt-2 pb-1.5 [view-transition-name:dock] lg:hidden">
-        {tabs.map((p) => <PlaceLink key={p.to} place={p} group="dock" className="flex-1" />)}
-        <button type="button" aria-haspopup="dialog" aria-expanded={open} onClick={() => setOpen(true)} className={cx('tap relative isolate grid flex-1 justify-items-center gap-1 text-micro', more ? 'font-semibold text-ink' : 'text-muted')}>
-          <span className="relative isolate grid h-8 w-13 place-items-center rounded-full">{more ? <Glide group="dock" className="rounded-full bg-primary shadow-[var(--control-shadow)]" /> : null}<Ellipsis size={20} strokeWidth={1.8} aria-hidden className={cx(more && 'text-on-primary')} /></span>
+        {tabs.map((p) => <PlaceLink key={p.to} place={p} group="dock" className={DOCKED} />)}
+        <button type="button" aria-haspopup="dialog" aria-expanded={open} onClick={() => setOpen(true)} className={cx('tap relative isolate grid grid-cols-1 justify-items-center gap-1', DOCKED, more ? 'font-semibold text-ink' : 'text-muted')}>
+          <span className="relative isolate grid h-8 w-13 max-w-full place-items-center rounded-full">{more ? <Glide group="dock" className="rounded-full bg-primary shadow-[var(--control-shadow)]" /> : null}<Ellipsis size={20} strokeWidth={1.8} aria-hidden className={cx(more && 'text-on-primary')} /></span>
           {t('nav.more')}
         </button>
       </nav>

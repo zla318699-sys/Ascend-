@@ -8,7 +8,7 @@ import { cx } from '@/ui/cx';
 import { SelectField } from '@/ui/field';
 import { Player, type Guess } from '../player';
 import { frameOf, HOSTS, LINKS, PORT, portLife, receivers, sendFrame, spanningTree, type Bridge, type Field, type Host, type PortState, type Sent, type Vlans } from './models';
-import { DataTable, Lamp, term, useSay } from './parts';
+import { DataTable, Lamp, PICK, term, useSay } from './parts';
 
 const PLACE: Record<Host, [number, number]> = { A: [62, 46], B: [298, 46], C: [62, 194], D: [298, 194] };
 
@@ -82,9 +82,9 @@ export function MacLearning() {
     <Player id="mac-learning" title={say('السويتش بيتعلّم', 'A switch learning')} step={step} total={frames.length} onStep={setStep} caption={caption} guess={guess}
       mark={(i) => `${frames[i]![0]} → ${frames[i]![1]}`} why={() => say('السويتش بيتعلّم من عنوان المصدر، وبيقرر بعنوان الوجهة. علشان كده الرد بيروح لمكانه على طول: أول إطار علّمه مكان المرسل.', 'A switch learns from the source address and decides by the destination. That is why the answer goes straight: the first frame taught it where the sender is.')}
       extra={(
-        <form className="grid grid-cols-[1fr_1fr_auto] items-end gap-2" onSubmit={(e) => { e.preventDefault(); setFrames((f) => [...f.slice(0, step + 1), [from, to]]); setStep(step + 1); }}>
-          <SelectField label={say('من', 'From')} value={from} onChange={(e) => { const next = e.target.value as Host; setFrom(next); if (next === to) setTo(HOSTS.find((h) => h !== next)!); }}>{HOSTS.map((h) => <option key={h}>{h}</option>)}</SelectField>
-          <SelectField label={say('لـ', 'To')} value={to} onChange={(e) => setTo(e.target.value as Host)}>{HOSTS.filter((h) => h !== from).map((h) => <option key={h}>{h}</option>)}</SelectField>
+        <form className="flex flex-wrap items-end gap-2" onSubmit={(e) => { e.preventDefault(); setFrames((f) => [...f.slice(0, step + 1), [from, to]]); setStep(step + 1); }}>
+          <div className={PICK}><SelectField label={say('من', 'From')} value={from} onChange={(e) => { const next = e.target.value as Host; setFrom(next); if (next === to) setTo(HOSTS.find((h) => h !== next)!); }}>{HOSTS.map((h) => <option key={h}>{h}</option>)}</SelectField></div>
+          <div className={PICK}><SelectField label={say('لـ', 'To')} value={to} onChange={(e) => setTo(e.target.value as Host)}>{HOSTS.filter((h) => h !== from).map((h) => <option key={h}>{h}</option>)}</SelectField></div>
           <Button type="submit" look="quiet">{say('ابعت', 'Send')}</Button>
         </form>
       )}
@@ -146,7 +146,7 @@ export function SpanningTree() {
       why={(i) => [say('الـ Bridge ID هو الأولوية وبعدها عنوان MAC. الأقل هو اللي يكسب.', 'The Bridge ID is the priority followed by the MAC address. The lowest wins.'), say('أقصر طريق يعني أقل تكلفة. لو اتساووا، الجار صاحب الـ Bridge ID الأقل.', 'Shortest means the lowest cost. On a tie, the neighbour with the lower Bridge ID.'), say('الحلقة بتخلّي البث يلف للأبد. وقف منفذ واحد بيكسرها من غير ما نشيل الكابل.', 'A loop makes a broadcast go round for ever. Blocking one port breaks it without removing the cable.')][i]}
       guess={(i) => (i === 0 ? { ask: say('كام Root Port هيبقى في الشبكة كلها؟', 'How many root ports will the whole network have?'), options: ['1', String(switches.length - 1), String(switches.length)], right: 1 } : null)}
       extra={(
-        <div className="grid gap-3">
+        <div className="grid grid-cols-1 gap-3">
           <div className="grid gap-3 sm:grid-cols-3">
             {switches.map((s) => <SelectField key={s.id} label={`${s.id} priority`} value={s.priority} onChange={(e) => setSwitches((list) => list.map((x) => (x.id === s.id ? { ...x, priority: Number(e.target.value) } : x)))}>{[24576, 28672, 32768].map((p) => <option key={p} value={p}>{p}</option>)}</SelectField>)}
           </div>
@@ -223,7 +223,7 @@ export function FrameAnatomy() {
         </div>
       )}
       view={(i) => (
-        <div className="grid gap-3">
+        <div className="grid grid-cols-1 gap-3">
           <ol dir="ltr" className="flex h-24 w-full gap-1">
             {fields.map((f, n) => (
               <li key={f.id} className={cx('relative grid min-w-0 place-items-end rounded-[0.6rem] border-2 p-1 transition-[flex-grow,background-color,border-color] duration-(--time-object) ease-object', n === i ? 'border-accent bg-accent text-on-accent' : f.id === 'data' ? 'border-primary bg-primary text-on-primary' : f.id === 'tag' ? 'border-secondary bg-secondary-soft' : 'border-line-strong bg-raised')} style={{ flexGrow: Math.sqrt(f.bytes), flexBasis: 0, minWidth: '1.15rem' }}>

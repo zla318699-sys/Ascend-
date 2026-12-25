@@ -99,7 +99,7 @@ export function SqlLab() {
       caption={(i) => <><code dir="ltr" className="rounded-[0.4rem] bg-sunken px-1.5 py-0.5">{stages[i]!.text}</code> {say(...names[stages[i]!.id])} {say(`باقي ${number(stages[i]!.count)} صف.`, `${stages[i]!.count} rows left.`)}</>}
       why={(i) => ({ where: say('المقارنة مع NULL نتيجتها «مش معروف»، فالصف بيخرج. علشان كده بنستخدم IS NULL.', 'A comparison with NULL is “unknown”, so the row goes. That is why there is IS NULL.'), select: say('SELECT مكتوبة في الأول، بس بتتنفّذ بعد WHERE وGROUP BY. علشان كده WHERE ما بتعرفش الأسماء اللي بعد AS.', 'SELECT is written first but works after WHERE and GROUP BY. That is why WHERE does not know the names after AS.'), having: say('WHERE بتشيل صفوف قبل التجميع، وHAVING بتشيل مجموعات بعده.', 'WHERE removes rows before the grouping, HAVING removes groups after it.') } as Partial<Record<StageId, string>>)[stages[i]!.id] ?? null}
       view={(i) => (
-        <div className="grid gap-3">
+        <div className="grid grid-cols-1 gap-3">
           <ol dir="ltr" className="flex flex-wrap gap-1.5">{stages.map((s, n) => <li key={n}><button type="button" onClick={() => setStep(n)} aria-current={n === i ? 'step' : undefined} className={cx('tap rounded-full px-3 font-mono text-micro transition-colors duration-(--motion-base)', n === i ? 'bg-primary text-on-primary' : n < i ? 'bg-primary-soft text-on-primary-soft' : 'well text-muted')}>{s.id === 'group' ? 'GROUP BY' : s.id === 'order' ? 'ORDER BY' : s.id.toUpperCase()}</button></li>)}</ol>
           <DataTable caption={say('الجدول بعد الخطوة دي', 'The table after this step')} columns={stages[i]!.columns.map((key) => ({ key }))} rows={stages[i]!.rows} dim={(r) => stages[i]!.gone.includes(r)} empty={say('مفيش صفوف', 'No rows')} />
         </div>
@@ -246,7 +246,7 @@ export function TwoSessions() {
         </div>
       )}
       view={(i) => { const beat = beats[i]!; return (
-        <div className="grid gap-3">
+        <div className="grid grid-cols-1 gap-3">
           <div className="grid grid-cols-2 gap-3">{Session({ who: 1, beat })}{Session({ who: 2, beat })}</div>
           <DataTable caption={say('على القرص', 'On the disk')} columns={[{ key: 'account' }, { key: 'balance' }]} rows={[['A', beat.disk.A], ['B', beat.disk.B]]} hot={(r) => i > 0 && beats[i - 1]!.disk[r === 0 ? 'A' : 'B'] !== beat.disk[r === 0 ? 'A' : 'B']} />
         </div>

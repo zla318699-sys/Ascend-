@@ -65,14 +65,14 @@ export function InsideComputer() {
   return (
     <Player id="inside-computer" title={say('جوه الكمبيوتر', 'Inside the computer')} step={step} total={PARTS.length} onStep={go} caption={caption} mark={(i) => (task === 'learn' ? word(PARTS[i]!.name) : say('عَرَض', 'Sign'))}
       extra={(
-        <div className="grid gap-3">
+        <div className="grid grid-cols-1 gap-3">
           <div role="group" aria-label={say('القطع', 'The parts')} className="flex flex-wrap gap-2">
             {PARTS.map((p) => { const at = mark(p.id); return <button key={p.id} type="button" aria-pressed={at !== null} onClick={() => pick(p.id)} className={cx('tap rounded-full border px-4 text-small', at === 'right' ? 'border-success bg-success text-on-success' : at === 'wrong' ? 'border-error bg-error text-on-error' : at ? 'border-accent bg-accent text-on-accent' : 'border-line-strong bg-surface')}>{word(p.name)}</button>; })}
           </div>
           <div className="flex flex-wrap gap-3">
             <Segmented label={say('المهمة', 'Task')} hideLabel value={task} onChange={(v) => { setTask(v); go(0); }} options={[{ value: 'learn', label: say('اتعرّف', 'Meet them') }, { value: 'find', label: say('شخّص', 'Diagnose') }]} />
             {toggle}
-            {live ? <label className="flex min-w-56 flex-1 items-center gap-3 text-small">{say('المسافة بين القطع', 'Space between the parts')}<input type="range" min={0} max={1} step={0.05} value={spread} onChange={(e) => setSpread(Number(e.target.value))} className="h-11 flex-1 accent-(--primary)" /></label> : null}
+            {live ? <label className="flex min-w-[min(14rem,100%)] flex-1 items-center gap-3 text-small">{say('المسافة بين القطع', 'Space between the parts')}<input type="range" min={0} max={1} step={0.05} value={spread} onChange={(e) => setSpread(Number(e.target.value))} className="h-11 flex-1 accent-(--primary)" /></label> : null}
           </div>
         </div>
       )}
