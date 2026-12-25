@@ -143,6 +143,8 @@ def test_home_brings_the_day_together(student, subject, studied):
     assert home["blocks"][0]["kind"] == "practice" and home["blocks"][0]["title"] == subject["title"]
     assert home["plant"]["subject"]["id"] == subject["id"]
     assert home["week"]["goal_minutes"] == 360
+    # The time that is free today, which is what the plan is held against.
+    assert home["free_minutes"] == student.get("/plan").json()["days"][0]["free_minutes"]
     assert home["recommendations"] and all(r["evidence"] is not None for r in home["recommendations"])
     assert home["overview"]["growing"] + home["overview"]["mastered"] == len(studied["track"])
 

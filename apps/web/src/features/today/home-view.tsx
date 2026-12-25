@@ -1,5 +1,6 @@
-import { ArrowUpRight, CalendarPlus, Check, Plus, Timer } from 'lucide-react';
+import { ArrowUpRight, CalendarPlus, Check, ClipboardCheck, Plus, RotateCcw, Timer } from 'lucide-react';
 import type { ReactNode } from 'react';
+import { Link } from 'react-router';
 import { useLook } from '@/ade/theme';
 import { useStartLesson } from '@/api/queries';
 import type { Schemas } from '@/api/types';
@@ -34,10 +35,10 @@ export interface HomeProps {
 function BlockAction({ block, next }: { block: Block; next: boolean }) {
   const { t } = useI18n();
   const start = useStartLesson();
-  // One button, on what comes next. The rest is only a list.
+  // One button, on what comes next, and a quiet one: the step at the top of the page is the loud one.
   if (block.status !== 'planned' || !next) return null;
-  if (block.kind === 'learn' && block.lesson_id) return <Button busy={start.isPending} onClick={() => start.mutate({ lessonId: block.lesson_id! })}>{t('plan.openBlock')}</Button>;
-  return <LinkButton to={block.kind === 'review' ? '/review' : practiceLink(block.subject_id)}>{t('plan.openBlock')}</LinkButton>;
+  if (block.kind === 'learn' && block.lesson_id) return <Button look="quiet" busy={start.isPending} onClick={() => start.mutate({ lessonId: block.lesson_id! })}>{t('plan.openBlock')}</Button>;
+  return <LinkButton look="quiet" to={block.kind === 'review' ? '/review' : practiceLink(block.subject_id)}>{t('plan.openBlock')}</LinkButton>;
 }
 
 function FirstSteps({ steps, className }: { steps: Home['steps']; className?: string }) {
@@ -64,55 +65,39 @@ function FirstSteps({ steps, className }: { steps: Home['steps']; className?: st
   );
 }
 
-function Reviews({ home, ladder, className }: { home: Home; ladder: number[]; className?: string }) {
-  const { t, relativeDay } = useI18n();
-  const waiting = home.due > 0;
-  const known = waiting || Boolean(home.next_review_at);
-  return (
-    <Tile tone={waiting ? 'accent' : 'plain'} className={cx('grid content-between gap-3 overflow-hidden p-5 @3xl:p-7', className)}>
-      {known ? (
-        <>
-          <Thing name="cards" sizes="11rem" className="absolute end-1 bottom-0 w-36 @3xl:w-52" />
-          <div className="relative grid justify-items-start gap-1 pe-28 @3xl:pe-36">
-            <h2 className="text-lead font-semibold">{t('nav.review')}</h2>
-            {waiting ? <p className="flex flex-wrap items-baseline gap-x-3"><Count to={home.due} className="font-title text-figure" /><span>{t('home.cardsDue', { count: home.due })}</span></p>
-              : <p className="text-muted">{t('home.nextReview', { when: relativeDay(home.next_review_at!) })}</p>}
-          </div>
-          <div className="relative"><LinkButton to="/review" look={waiting ? 'primary' : 'quiet'}>{t(waiting ? 'home.reviewNow' : 'home.reviewOpen')}</LinkButton></div>
-        </>
-      ) : (
-        <>
-          <TileHead title={t('home.method')} />
-          <Ladder days={ladder} />
-          <p className="text-small text-muted">{t('home.methodHint')}</p>
-        </>
-      )}
-    </Tile>
-  );
+/** How reviewing works, for whoever has nothing to review yet. */
+function Method({ ladder, className }: { ladder: number[]; className?: string }) {
+  const { t } = useI18n();
+  return <Tile className={cx('grid content-between gap-3 p-5 @3xl:p-7', className)}><TileHead title={t('home.method')} /><Ladder days={ladder} /><p className="text-small text-muted">{t('home.methodHint')}</p></Tile>;
 }
 
-function Exam({ exam, className }: { exam: Home['next_exam']; className?: string }) {
-  const { t, number, date } = useI18n();
+/**
+ * What waits today in one line: the cards, the exam and the time. Each leads to its own page, and none of them is as
+ * loud as the step above it. They are in the first window of a phone.
+ */
+function Strip({ home }: { home: Home }) {
+  const { t, number, minutes, relativeDay } = useI18n();
+  // A third of a phone is too narrow for "one hour and forty minutes".
+  const short = (m: number) => (m < 60 ? minutes(m) : m % 60 === 0 ? minutes(m) : t('home.hours', { time: `${number(Math.floor(m / 60))}:${number(m % 60, { minimumIntegerDigits: 2 })}` }));
+  const load = home.blocks.filter((b) => b.status === 'planned').reduce((sum, b) => sum + b.minutes, 0);
+  const exam = home.next_exam;
+  const cells = [
+    { to: '/review', icon: RotateCcw, waits: home.due > 0, lead: home.due > 0 ? number(home.due) : t('home.noReviews'), note: home.due > 0 ? t('home.cardsDue', { count: home.due }) : home.next_review_at ? t('home.nextOne', { when: relativeDay(home.next_review_at) }) : t('home.afterLesson') },
+    exam ? { to: `/exams?subject=${exam.subject_id}`, icon: ClipboardCheck, waits: false, lead: exam.days_left > 0 ? number(exam.days_left) : t('home.examToday'), note: exam.days_left > 0 ? `${t('home.days', { count: exam.days_left })}${t('home.until', { title: exam.title })}` : exam.title }
+      : { to: '/plan?add=exam', icon: CalendarPlus, waits: false, lead: t('home.noExamShort'), note: t('home.addExam') },
+    { to: '/plan', icon: Timer, waits: false, lead: load > 0 ? short(load) : t('home.noLoad'), note: home.free_minutes > 0 ? t('home.freeOf', { time: short(home.free_minutes) }) : t('home.noFree') },
+  ];
   return (
-    <Tile tone="velvet" petal className={cx('grid content-between gap-4 overflow-hidden p-5 @3xl:p-7', className)}>
-      <Thing name="hourglass" sizes="12rem" className="absolute end-0 bottom-0 w-36 @3xl:w-52" />
-      {exam ? (
-        <>
-          <div className="relative pe-32 @3xl:pe-40">
-            <p className="flex items-baseline gap-2">{exam.days_left > 0 ? <><Count to={exam.days_left} className="font-title text-figure" /><span className="text-lead">{t('home.days', { count: exam.days_left })}</span></> : <span className="font-title text-title">{t('home.examToday')}</span>}</p>
-            <h2 className="mt-1 text-lead font-semibold"><bdi>{exam.title}</bdi></h2>
-            <p className="text-small text-muted">{date(`${exam.day}T12:00`)}</p>
-          </div>
-          <div className="relative"><LinkButton to={`/exams?subject=${exam.subject_id}`}>{t('home.examReady')}</LinkButton></div>
-        </>
-      ) : (
-        <>
-          <div className="relative pe-32 @3xl:pe-40"><h2 className="text-lead font-semibold">{t('home.noExam')}</h2><p className="text-small text-muted">{t('home.noExamHint')}</p></div>
-          <div className="relative"><LinkButton to="/plan?add=exam" icon={<CalendarPlus size={18} aria-hidden />}>{t('plan.exam')}</LinkButton></div>
-        </>
-      )}
-      <span className="sr-only">{exam ? number(exam.days_left) : ''}</span>
-    </Tile>
+    <ul aria-label={t('home.strip')} className="t-strip tile ink-room grid grid-cols-3 overflow-hidden">
+      {cells.map(({ to, icon: Icon, waits, lead, note }, i) => (
+        <li key={to} className={cx('flex min-w-0', i > 0 && 'border-s border-line')}>
+          <Link to={to} className="flex min-w-0 flex-1 flex-col gap-x-4 gap-y-0.5 px-3 py-3 no-underline transition-colors duration-(--motion-quick) hover:bg-sunken focus-visible:-outline-offset-4 @2xl/page:flex-row @2xl/page:items-center @2xl/page:px-6 @2xl/page:py-4">
+            <span aria-hidden className={cx('grid size-7 shrink-0 place-items-center rounded-full @2xl/page:size-10', waits ? 'bg-accent text-on-accent' : 'bg-primary-soft text-on-primary-soft')}><Icon size={16} strokeWidth={2} /></span>
+            <span className="min-w-0"><strong className="block font-title text-heading leading-snug">{lead}</strong><span className="block text-micro text-muted @2xl/page:text-small"><bdi>{note}</bdi></span></span>
+          </Link>
+        </li>
+      ))}
+    </ul>
   );
 }
 
@@ -133,8 +118,9 @@ function Week({ home, className }: { home: Home; className?: string }) {
   );
 }
 
+/** Up to three ideas that are closest to being forgotten, with the day they were last seen: that is known, a percentage would be a guess. */
 function Fading({ home, className }: { home: Home; className?: string }) {
-  const { comma, t, percent } = useI18n();
+  const { comma, t, relativeDay } = useI18n();
   const fading = (home.plant?.leaves ?? []).filter((l) => l.risk > 0.25).sort((a, b) => b.risk - a.risk).slice(0, 3);
   const { overview: o } = home;
   return (
@@ -143,7 +129,7 @@ function Fading({ home, className }: { home: Home; className?: string }) {
       {fading.length > 0 ? (
         <ul className="grid gap-1">
           {fading.map((l) => (
-            <li key={l.concept_id} className="flex items-center gap-3"><Droop risk={l.risk} /><span className="min-w-0 flex-1"><bdi className="block truncate font-semibold">{l.title}</bdi><span className="text-small text-muted">{t('home.forgetRisk', { value: percent(l.risk) })}</span></span></li>
+            <li key={l.concept_id} className="flex items-center gap-3"><Droop risk={l.risk} /><span className="min-w-0 flex-1"><bdi className="block truncate font-semibold">{l.title}</bdi>{l.last_seen_at ? <span className="text-small text-muted">{t('home.lastSeen', { when: relativeDay(l.last_seen_at) })}</span> : null}</span></li>
           ))}
         </ul>
       ) : home.plant && home.steps.lesson ? <p className="text-muted">{([['mastered', o.mastered], ['growing', o.growing], ['new', o.new + o.weak]] as const).filter(([, count]) => count > 0).map(([level, count]) => t(`home.overview.${level}`, { count })).join(comma)}</p> : <p className="flex items-center gap-3 text-small text-muted"><Droop risk={0} />{t('home.leavesHint')}</p>}
@@ -186,20 +172,20 @@ function Shelf({ home, starters, onAdd, adding, className }: Pick<HomeProps, 'ho
   );
 }
 
+/** One more thing that would help, said quietly: the step at the top is the one to take. */
 function Advice({ home, className }: { home: Home; className?: string }) {
   const i18n = useI18n();
   const advice = (home.continue_lesson ? home.recommendations : home.recommendations.slice(1))[0];
   if (!advice) return null;
   const text = adviceText(advice, i18n);
   return (
-    <Tile tone="primary" className={cx('grid content-between gap-4 p-5 @3xl:p-6', className)}>
-      <div><TileHead title={i18n.t('advice.title')} /><p className="mt-1 text-lead font-semibold"><bdi>{text.title}</bdi></p><p className="text-small"><bdi>{text.why}</bdi></p></div>
+    <Tile className={cx('flex flex-wrap items-center justify-between gap-x-6 gap-y-3 px-5 py-4 @3xl:px-6', className)}>
+      <div className="min-w-0 flex-[1_1_16rem]"><h2 className="text-small text-muted">{i18n.t('advice.title')}</h2><p className="font-semibold"><bdi>{text.title}</bdi></p><p className="text-small text-muted"><bdi>{text.why}</bdi></p></div>
       <div className="flex flex-wrap items-center gap-2"><AdviceAction advice={advice} label={text.action} look="quiet" /><LinkButton to="/insights" look="plain" icon={<ArrowUpRight size={18} aria-hidden className="rtl:-scale-x-100" />}>{i18n.t('home.why')}</LinkButton></div>
     </Tile>
   );
 }
 
-/** Today, from nothing but what the server said. The same page for the first day and for the hundredth. */
 /** The learner's one clock, whichever device it was started on. What is left was true when the page asked, so it is said in minutes. */
 function Clock({ focus }: { focus: Home['focus'] }) {
   const { t, minutes } = useI18n();
@@ -213,17 +199,17 @@ function Clock({ focus }: { focus: Home['focus'] }) {
   );
 }
 
+/** Today, from nothing but what the server said. The same page for the first day and for the hundredth. */
 export function HomeView({ home, name, starters, onAdd, adding, ladder, morning, corner, live }: HomeProps) {
   const i18n = useI18n();
-  const { t, minutes, relativeDay } = i18n;
+  const { t } = i18n;
   const { quiet } = useLook();
   const start = useStartLesson();
   const open = home.continue_lesson;
   const first = home.recommendations[0];
   const text = first && !open ? adviceText(first, i18n) : null;
   const fresh = !home.steps.review;
-  const load = home.blocks.filter((b) => b.status === 'planned').reduce((sum, b) => sum + b.minutes, 0);
-  const hint = open ? t('home.continueHint', { part: open.part, total: open.total, subject: open.subject }) : text?.why ?? t('today.emptyHint');
+  const hint = open ? t('home.continueWhy', { part: open.part, total: open.total, subject: open.subject }) : text?.why ?? t('today.emptyHint');
   const subject = open?.subject ?? home.plant?.subject.title;
   return (
     <div className="grid grid-cols-1 gap-(--gap)">
@@ -231,30 +217,28 @@ export function HomeView({ home, name, starters, onAdd, adding, ladder, morning,
         greeting={t(morning ? 'today.morning' : 'today.evening', { name })}
         title={open ? <bdi>{open.title}</bdi> : text?.title ?? t('today.emptyTitle')} hint={hint}
         action={open ? <Button size="large" busy={start.isPending} onClick={() => start.mutate({ lessonId: open.lesson_id })}>{t('study.continue')}</Button>
-          : first ? <AdviceAction advice={first} look="primary" size="large" label={text!.action} /> : <LinkButton size="large" to="/library">{t('today.emptyAction')}</LinkButton>}>
-        {quiet || !home.steps.subject ? null : <p className="text-small text-muted">{load > 0 ? t('home.minutesToday', { time: minutes(load) }) : t('home.freeToday')}{home.next_exam ? `${i18n.comma}${t('plan.daysLeft', { title: home.next_exam.title, when: relativeDay(`${home.next_exam.day}T12:00`) })}` : ''}</p>}
-      </Stage>
-      {home.subjects.length === 0 ? <Shelf home={home} {...(starters ? { starters } : {})} {...(onAdd ? { onAdd } : {})} adding={adding} className="mt-4" /> : null}
-      <div className="home-bento bento grid-flow-dense grid-cols-2 @2xl/page:grid-cols-6 @5xl/page:grid-cols-12">
-        {fresh ? <FirstSteps steps={home.steps} className={cx('t-steps col-span-2 @2xl/page:col-span-6', quiet ? '@5xl/page:col-span-12' : '@5xl/page:col-span-7')} /> : null}
+          : first ? <AdviceAction advice={first} look="primary" size="large" label={text!.action} /> : <LinkButton size="large" to="/library">{t('today.emptyAction')}</LinkButton>} />
+      {home.steps.subject && !quiet ? <Strip home={home} /> : null}
+      {home.subjects.length === 0 ? <Shelf home={home} {...(starters ? { starters } : {})} {...(onAdd ? { onAdd } : {})} adding={adding} className="mt-2" /> : null}
+      <div className="home-bento bento grid-flow-dense grid-cols-1 @2xl/page:grid-cols-6 @5xl/page:grid-cols-12">
+        {fresh ? <FirstSteps steps={home.steps} className={cx('t-steps @2xl/page:col-span-6', quiet ? '@5xl/page:col-span-12' : '@5xl/page:col-span-7')} /> : null}
+        {fresh && !quiet ? <Method ladder={ladder} className="t-method @2xl/page:col-span-6 @5xl/page:col-span-5" /> : null}
         {home.steps.subject ? (
-          <Tile className={cx('t-journey col-span-2 grid content-start gap-5 p-5 @2xl/page:col-span-6 @3xl:p-7', quiet ? '@5xl/page:col-span-12' : fresh ? '@5xl/page:col-span-7' : '@5xl/page:col-span-7 @5xl/page:row-span-2')}>
+          <Tile className={cx('t-journey grid content-start gap-5 p-5 @2xl/page:col-span-6 @3xl:p-7', quiet ? '@5xl/page:col-span-12' : '@5xl/page:col-span-7 @5xl/page:row-span-2')}>
             <TileHead title={t('home.journey')} action={<LinkButton to="/plan" look="plain" className="-me-3 text-small">{t('home.planLink')}</LinkButton>} />
-            {home.blocks.length > 0 ? <Journey blocks={home.blocks} action={(b, next) => <BlockAction block={b} next={next} />} /> : <div className="grid justify-items-start gap-3"><p className="text-muted">{t('home.noPlan')}</p><LinkButton to="/plan" look="quiet">{t('plan.first')}</LinkButton></div>}
+            {home.blocks.length > 0 ? <Journey blocks={home.blocks} most={4} action={(b, next) => <BlockAction block={b} next={next} />} /> : <div className="grid justify-items-start gap-3"><p className="text-muted">{t('home.noPlan')}</p><LinkButton to="/plan" look="quiet">{t('plan.first')}</LinkButton></div>}
             {quiet && !home.focus ? null : <Clock focus={home.focus} />}
           </Tile>
         ) : null}
-        {quiet ? null : (
+        {quiet || !home.steps.subject ? null : (
           <>
-            <Reviews home={home} ladder={ladder} className="t-reviews col-span-2 @2xl/page:col-span-3 @5xl/page:col-span-5" />
-            <Exam exam={home.next_exam} className="t-exam col-span-2 @2xl/page:col-span-3 @5xl/page:col-span-5" />
-            <Week home={home} className="t-week col-span-2 @2xl/page:col-span-3 @5xl/page:col-span-4" />
-            <Fading home={home} className="t-fading col-span-2 @2xl/page:col-span-3 @5xl/page:col-span-3" />
-            {home.steps.subject ? <Advice home={home} className="t-advice col-span-2 @2xl/page:col-span-6 @5xl/page:col-span-5" /> : null}
+            <Week home={home} className="t-week @2xl/page:col-span-3 @5xl/page:col-span-5" />
+            <Fading home={home} className="t-fading @2xl/page:col-span-3 @5xl/page:col-span-5" />
+            <Advice home={home} className="t-advice @2xl/page:col-span-6 @5xl/page:col-span-12" />
           </>
         )}
       </div>
-      {home.subjects.length > 0 && !quiet ? <Shelf home={home} adding={adding} className="mt-4" /> : null}
+      {home.subjects.length > 0 && !quiet ? <Shelf home={home} adding={adding} className="mt-2" /> : null}
     </div>
   );
 }

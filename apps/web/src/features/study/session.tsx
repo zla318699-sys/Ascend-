@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { NotebookPen } from 'lucide-react';
-import { useEffect, useRef, useState, type ReactNode, lazy, Suspense } from 'react';
+import { Check, MessageCircleQuestionMark, NotebookPen } from 'lucide-react';
+import { useEffect, useId, useRef, useState, type ReactNode, lazy, Suspense } from 'react';
 import { useNavigate, useParams } from 'react-router';
 import { api, ApiError, OfflineError } from '@/api/client';
 import { keepNewest } from '@/api/newest';
@@ -10,12 +10,13 @@ import type { Schemas } from '@/api/types';
 import { Actions, FocusFrame } from '@/app/focus';
 import { useAccount } from '@/app/guard';
 import { useI18n } from '@/i18n';
+import { useWords, words } from '@/i18n/words';
 import { Button, IconButton } from '@/ui/button';
 import { ErrorState, LoadingBlock, Notice, Skeleton, useErrorText, useToast } from '@/ui/feedback';
 import { Dialog } from '@/ui/dialog';
 import { TextArea } from '@/ui/field';
 import { Pieces, type Piece } from '@/ui/progress';
-import { staysBeside } from '@/ui/stays';
+import { Panes, type Pane } from '@/ui/panes';
 import { Tile } from '@/ui/tile';
 import { RightMark } from '@/ui/moves';
 import { Prose } from '@/ui/text';
@@ -26,7 +27,6 @@ import { Notes } from './notes';
 import { AnswerForm, ConfidencePicker, isFilled, nothing, Stem, type Answer, type Confidence } from './question';
 import { SourceLine } from './source';
 import { useElapsed } from './use-elapsed';
-
 import { dirOf } from '@/ui/direction';
 
 // The words of a lesson do not wait for its drawings. Both are asked for with this page, so they are there when the
@@ -34,7 +34,16 @@ import { dirOf } from '@/ui/direction';
 const visual = import('./visual/visual');
 const Visual = lazy(() => visual.then((x) => ({ default: x.Visual })));
 const seeIt = import('@/features/studio/see-it');
-const SeeIt = lazy(() => seeIt);
+let known: Awaited<typeof seeIt> | null = null;
+void seeIt.then((x) => { known = x; }, () => undefined);
+/** The simulation of an idea. Which there are is known before the lesson's first word on most days, and the text never waits for it. */
+function useScene(title: string, wanted: boolean) {
+  const [here, setHere] = useState(known);
+  useEffect(() => { if (!here) void seeIt.then(setHere, () => undefined); }, [here]);
+  return wanted ? here?.sceneFor(title) ?? null : null;
+}
+const PagePeek = lazy(() => import('@/features/library/page-peek'));
+const Beside = lazy(() => import('@/features/ask/beside'));
 // What comes after an answer is fetched while the first part is being read.
 const after = () => import('./after');
 const LeafGrowth = lazy(() => after().then((x) => ({ default: x.LeafGrowth })));
@@ -78,6 +87,32 @@ function useSession(id: string) {
 
 interface StepProps { session: Session; send: Send; busy: boolean }
 
+const own = words({
+  desk: 'الدرس قدامك', text: 'الشرح', lab: 'التجربة', source: 'المصدر', close: 'اقفل اللي جنب الشرح', open: 'افتح {label} جنب الشرح',
+  parts: 'أجزاء الدرس', done: 'خلصت', now: 'دلوقتي', parked: 'مؤجّلة لبكرة', left: 'لسه', asked: 'السؤال المفتوح دلوقتي', askPart: 'اسأل عن الجزء ده', askQuestion: 'اسأل عن السؤال ده',
+}, {
+  desk: 'The lesson in front of you', text: 'Explanation', lab: 'Experiment', source: 'Source', close: 'Close what is beside the explanation', open: 'Open the {label} beside the explanation',
+  parts: 'Parts of the lesson', done: 'done', now: 'now', parked: 'left for tomorrow', left: 'not yet', asked: 'The question that is open now', askPart: 'Ask about this part', askQuestion: 'Ask about this question',
+});
+
+/** What someone who asks for the source is shown. The pane that holds it listens for this. */
+const toSource = new EventTarget();
+
+/** The text of a part with its experiment and its source: beside it where there is room, or one press away. */
+function Desk({ part, start, children }: { part: Schemas['ExplainOut']; start?: string | undefined; children: ReactNode }) {
+  const say = useWords(own);
+  const [asked, setAsked] = useState(0);
+  useEffect(() => { const show = () => setAsked((n) => n + 1); toSource.addEventListener('show', show); return () => toSource.removeEventListener('show', show); }, []);
+  const scene = useScene(part.title, !part.visual);
+  const lab = part.visual ? <Drawing spec={part.visual} /> : scene;
+  const source = part.sources.find((x) => x.document_id);
+  const beside: Pane[] = [
+    ...(lab ? [{ id: 'lab', label: say('lab'), body: lab }] : []),
+    ...(source ? [{ id: 'source', label: say('source'), body: <Suspense fallback={<Skeleton className="h-[60dvh]" />}><PagePeek source={source} /></Suspense> }] : []),
+  ];
+  return <Panes label={say('desk')} first={say('text')} main={children} beside={beside} start={lab ? start : undefined} show={source ? { id: 'source', n: asked } : undefined} words={{ close: say('close'), open: (label) => say('open', { label }) }} />;
+}
+
 function Example({ text, open }: { text: string; open: boolean }) {
   const { t } = useI18n();
   if (!text) return null;
@@ -102,7 +137,7 @@ function Rephrase({ sessionId }: { sessionId: string }) {
     ) : null,
     button: (
       <>
-        <Button look="quiet" className="max-sm:w-full" busy={ask.isPending} onClick={() => setOpen(true)}>{t('study.rephrase')}</Button>
+        <Button look="quiet" className="text-small" busy={ask.isPending} onClick={() => setOpen(true)}>{t('study.rephrase')}</Button>
         <Dialog open={open} onClose={() => setOpen(false)} title={t('study.rephraseTitle')}>
           {ask.isError ? <ErrorState error={ask.error} /> : null}
           <div className="grid grid-cols-2 gap-2">{STYLES.map((s) => <Button key={s} look="quiet" busy={ask.isPending && ask.variables === s} onClick={() => ask.mutate(s)}>{t(styleKey[s])}</Button>)}</div>
@@ -116,26 +151,23 @@ function Explain({ session, send, busy }: StepProps) {
   const { t } = useI18n();
   const { explain: order, visual_first: visualFirst } = useAccount().user.preferences;
   const part = session.explain!;
-  const picture = part.visual ? <Drawing spec={part.visual} /> : null;
   const again = Rephrase({ sessionId: session.id });
   const first = order === 'example_first' && part.example;
   return (
     <>
-      <div className={cx('grid gap-(--gap)', picture && '@4xl/page:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] @4xl/page:items-start')}>
-        <Tile className={cx('grid gap-6 px-5 py-6 @2xl/page:px-9 @2xl/page:py-8', visualFirst && picture && 'order-2 @4xl/page:order-1')}>
+      <Desk part={part} start={visualFirst ? 'lab' : undefined}>
+        <Tile className="grid gap-5 px-5 py-5 @2xl/page:px-8 @2xl/page:py-7">
           <header className="flex items-start justify-between gap-4"><h1 className="text-title"><bdi>{part.title}</bdi></h1><Phase at="explain" /></header>
           {first ? <Example text={part.example} open /> : null}
           <Prose text={part.text} className="text-reading" />
           {again.shown}
-          {first ? null : <Example text={part.example} open={order === 'detailed'} />}
+          {/* A short example is part of the explanation. A long one waits until it is wanted. */}
+          {first ? null : <Example text={part.example} open={order === 'detailed' || part.example.length < 260} />}
           {part.mnemonic ? <Mnemonic text={part.mnemonic} /> : null}
-          <SourceLine source={part.sources[0]} />
+          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2"><SourceLine source={part.sources[0]} />{again.button}</div>
         </Tile>
-        {picture ? <div ref={staysBeside} className={cx('@4xl/page:beside-20', visualFirst && 'order-1 @4xl/page:order-2')}>{picture}</div> : null}
-      </div>
-      {/* An idea from the learner's own file may be one that the studio can show at work. */}
-      {part.visual?.kind === 'simulation' ? null : <div className="mt-(--gap)"><Suspense fallback={null}><SeeIt inline title={part.title} /></Suspense></div>}
-      <Actions><Button className="max-sm:w-full" busy={busy} onClick={() => send('ready')}>{t('study.ready')}</Button>{again.button}</Actions>
+      </Desk>
+      <Actions><Button size="large" className="max-sm:w-full" busy={busy} onClick={() => send('ready')}>{t('study.ready')}</Button></Actions>
     </>
   );
 }
@@ -184,12 +216,12 @@ function Recall({ session, send, busy }: StepProps) {
         <div className="flex items-start justify-between gap-4"><Stem text={question.stem} /><Phase at="recall" /></div>
         <AnswerForm question={question} value={answer} onChange={change} />
         <ConfidencePicker value={confidence} onChange={setConfidence} />
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1"><p className="measure flex-[1_1_16rem] text-small text-muted">{t('study.recallHint')}</p><Button look="plain" className="-mx-3 text-small" disabled={busy} onClick={() => send('reread')}>{t('study.reread')}</Button></div>
       </Tile>
-      <Actions note={t('study.recallHint')}>
-        <Button type="submit" className="max-sm:w-full" busy={busy} disabled={!isFilled(question.kind, value)}>{t('study.submit')}</Button>
-        <div className="flex gap-2">
-          <Button look="plain" className="max-sm:flex-1" disabled={busy} onClick={() => submit(nothing(question.kind))}>{t('study.dontKnow')}</Button>
-          <Button look="plain" className="max-sm:flex-1" disabled={busy} onClick={() => send('reread')}>{t('study.reread')}</Button>
+      <Actions>
+        <div className="flex gap-2.5 sm:contents">
+          <Button type="submit" size="large" className="max-sm:flex-1" busy={busy} disabled={!isFilled(question.kind, value)}>{t('study.submit')}</Button>
+          <Button look="quiet" size="large" className="px-6" disabled={busy} onClick={() => submit(nothing(question.kind))}>{t('study.dontKnow')}</Button>
         </div>
       </Actions>
     </form>
@@ -257,19 +289,20 @@ function Repair({ session, send, busy }: StepProps) {
   const again = Rephrase({ sessionId: session.id });
   return (
     <>
-      <Tile className="grid gap-6 px-5 py-6 @2xl/page:px-9 @2xl/page:py-8">
-        <header className="flex items-start justify-between gap-4"><h1 className="text-title"><bdi>{part.title}</bdi></h1><Phase at="repair" /></header>
-        {part.cause ? <Notice tone="info">{tx('study.cause', part.cause.kind).replace('{title}', part.cause.concept?.title ?? '')}</Notice> : null}
-        <Prose text={part.text} className="text-reading" />
-        {again.shown}
-        {part.confused_with ? <section className="well px-5 py-4"><h2 className="text-small text-muted">{t('study.notThis')}</h2><p className="font-semibold"><bdi>{part.confused_with.title}</bdi></p><p dir={dirOf(part.confused_with.summary)} className="measure">{part.confused_with.summary}</p></section> : null}
-        {part.visual ? <Drawing spec={part.visual} /> : null}
-        {part.mnemonic ? <Mnemonic text={part.mnemonic} /> : null}
-        <SourceLine source={part.sources[0]} />
-      </Tile>
+      <Desk part={part}>
+        <Tile className="grid gap-5 px-5 py-5 @2xl/page:px-8 @2xl/page:py-7">
+          <header className="flex items-start justify-between gap-4"><h1 className="text-title"><bdi>{part.title}</bdi></h1><Phase at="repair" /></header>
+          {part.cause ? <Notice tone="info">{tx('study.cause', part.cause.kind).replace('{title}', part.cause.concept?.title ?? '')}</Notice> : null}
+          <Prose text={part.text} className="text-reading" />
+          {again.shown}
+          {part.confused_with ? <section className="well px-5 py-4"><h2 className="text-small text-muted">{t('study.notThis')}</h2><p className="font-semibold"><bdi>{part.confused_with.title}</bdi></p><p dir={dirOf(part.confused_with.summary)} className="measure">{part.confused_with.summary}</p></section> : null}
+          {part.mnemonic ? <Mnemonic text={part.mnemonic} /> : null}
+          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2"><SourceLine source={part.sources[0]} />{again.button}</div>
+        </Tile>
+      </Desk>
       <Actions>
-        <Button className="max-sm:w-full" busy={busy} onClick={() => send('ready')}>{t('study.askNow')}</Button>
-        {session.can_park ? <Button look="quiet" className="max-sm:w-full" disabled={busy} onClick={() => send('park')}>{t('study.park')}</Button> : again.button}
+        <Button size="large" className="max-sm:w-full" busy={busy} onClick={() => send('ready')}>{t('study.askNow')}</Button>
+        {session.can_park ? <Button look="quiet" className="max-sm:w-full" disabled={busy} onClick={() => send('park')}>{t('study.park')}</Button> : null}
       </Actions>
     </>
   );
@@ -300,17 +333,45 @@ function LinkStep({ session, send, busy }: StepProps) {
   );
 }
 
+/** Every part of the lesson and how far it is, under the bar that shows the same in pieces. The part that is asked about has no name: the name can be the answer. */
+function Parts({ session, pieces }: { session: Session; pieces: Piece[] }) {
+  const { comma, t, number } = useI18n();
+  const say = useWords(own);
+  const id = useId();
+  const list = useRef<HTMLDivElement>(null);
+  const progress = t('study.progress', { done: number(pieces.filter((p) => p === 'done').length), total: number(pieces.length) });
+  return (
+    <>
+      <button type="button" popoverTarget={id} aria-label={`${say('parts')}${comma}${progress}`} title={say('parts')} className="flex min-h-11 min-w-0 flex-1 items-center rounded-control px-1"><Pieces pieces={pieces} label="" /></button>
+      <div ref={list} id={id} popover="auto" className="parts pane ink-room w-[min(24rem,calc(100vw-1.5rem))] rounded-tile p-3">
+        <p className="px-2 pb-1 text-small font-semibold">{say('parts')}</p>
+        <ol aria-label={say('parts')} className="grid">
+          {session.track.map((x, i) => {
+            const at = pieces[i]!;
+            return (
+              <li key={i} aria-current={at === 'now' ? 'step' : undefined} className={cx('flex items-center gap-3 rounded-control px-2 py-2', at === 'now' && 'well')}>
+                <span aria-hidden className={cx('grid size-6 shrink-0 place-items-center rounded-full border-2 text-micro font-semibold', at === 'done' ? 'border-primary bg-primary text-on-primary' : at === 'now' ? 'border-accent bg-accent text-on-accent' : at === 'parked' ? 'border-warning text-ink' : 'border-line-strong text-muted')}>{at === 'done' ? <Check size={13} strokeWidth={3} /> : number(i + 1)}</span>
+                <span className="min-w-0 flex-1">{x.title ? <bdi>{x.title}</bdi> : say('asked')}</span><span className="shrink-0 text-small text-muted">{say(at)}</span>
+              </li>
+            );
+          })}
+        </ol>
+      </div>
+    </>
+  );
+}
 
 const steps = { explain: Explain, recall: Recall, feedback: Feedback, repair: Repair, link: LinkStep } as const;
 
 export function SessionPage() {
   const { sessionId = '' } = useParams();
-  const { t, clock, number } = useI18n();
+  const { t, clock } = useI18n();
   const navigate = useNavigate();
   const toast = useToast();
   const { session, act, send } = useSession(sessionId);
   const seconds = useElapsed();
-  const [notes, setNotes] = useState(false);
+  const say = useWords(own);
+  const [side, setSide] = useState<'notes' | 'ask' | null>(null);
   const wide = useWide();
   const top = useRef<HTMLDivElement>(null);
   const data = session.data;
@@ -327,20 +388,31 @@ export function SessionPage() {
   const leave = () => { if (!finished) toast(t('study.leaveHint'), 'info'); void navigate(finished ? '/' : '/study'); };
   const pieces: Piece[] = (data?.track ?? []).map((x, i) => (x.result === 'passed' ? 'done' : x.result === 'parked' ? 'parked' : i === data?.part && !finished ? 'now' : 'left'));
   const Step = data && data.step !== 'summary' ? steps[data.step] : null;
+  const asking = data?.step === 'recall';
+  const askName = say(asking ? 'askQuestion' : 'askPart');
+  const part = data?.explain ?? data?.repair ?? null;
+  const close = () => setSide(null);
+  const turn = (to: 'notes' | 'ask') => setSide((now) => (now === to ? null : to));
+  const panel = !data || finished || side === null ? null : side === 'notes' ? <Notes lessonId={data.lesson_id} {...(wide ? { onClose: close } : {})} /> : (
+    <Suspense fallback={<LoadingBlock lines={3} />}>
+      <Beside session={data.id} subject={data.subject_id} open={asking} title={askName} part={asking ? null : part?.title ?? data.track[data.part]?.title ?? null} contrasts={part?.contrasts ?? []} {...(wide ? { onClose: close } : {})}
+        onSource={part?.sources.some((x) => x.document_id) ? () => { toSource.dispatchEvent(new Event('show')); if (!wide) close(); } : undefined} onQuiz={part ? () => { close(); send('ready'); } : undefined} />
+    </Suspense>
+  );
   return (
-    <FocusFrame onLeave={leave} leaveLabel={t('study.leave')} wide={data?.step === 'explain' && Boolean(data.explain?.visual)}
-      progress={<Pieces pieces={pieces} label={t('study.progress', { done: number(pieces.filter((p) => p === 'done').length), total: number(pieces.length) })} />}
+    <FocusFrame onLeave={leave} leaveLabel={t('study.leave')} wide={Boolean(part)}
+      progress={data ? <Parts session={data} pieces={pieces} /> : <Pieces pieces={pieces} label="" />}
       end={<>
-        <span role="timer" className="min-w-14 text-center text-small tabular-nums text-muted">{clock(seconds)}</span>
-        {data ? <IconButton label={t('study.notes')} aria-pressed={notes} onClick={() => setNotes((n) => !n)}><NotebookPen size={20} aria-hidden /></IconButton> : null}
+        <span role="timer" className="min-w-12 text-center text-small tabular-nums text-muted max-[26rem]:hidden">{clock(seconds)}</span>
+        {data && !finished ? <><IconButton label={askName} aria-expanded={side === 'ask'} onClick={() => turn('ask')}><MessageCircleQuestionMark size={20} aria-hidden /></IconButton><IconButton label={t('study.notes')} aria-expanded={side === 'notes'} onClick={() => turn('notes')}><NotebookPen size={20} aria-hidden /></IconButton></> : null}
       </>}
-      side={notes && data && wide ? <aside aria-label={t('study.notes')} className="pane ink-room sticky top-3 my-3 me-3 h-[calc(100dvh-1.5rem)] w-96 shrink-0 overflow-y-auto rounded-panel p-5"><Notes lessonId={data.lesson_id} onClose={() => setNotes(false)} /></aside> : null}>
+      side={panel && wide ? <aside aria-label={side === 'notes' ? t('study.notes') : askName} className="pane ink-room sticky top-3 my-3 me-3 h-[calc(100dvh-1.5rem)] w-96 shrink-0 overflow-y-auto rounded-panel p-5">{panel}</aside> : null}>
       {session.isPending ? <LoadingBlock lines={5} /> : session.isError ? <ErrorState error={session.error} onRetry={() => void session.refetch()} back="/study" /> : (
         <div key={data!.version} ref={top} tabIndex={-1} className="appear flex flex-1 flex-col outline-none">
           {Step ? <Step session={data!} send={send} busy={act.isPending} /> : <Suspense fallback={<LoadingBlock lines={4} />}><Summary session={data!} /></Suspense>}
         </div>
       )}
-      {data && !wide ? <Dialog open={notes} onClose={() => setNotes(false)} title={t('study.notes')}><Notes lessonId={data.lesson_id} /></Dialog> : null}
+      {data && !wide ? <Dialog open={panel !== null} onClose={close} title={side === 'notes' ? t('study.notes') : askName}>{panel}</Dialog> : null}
     </FocusFrame>
   );
 }

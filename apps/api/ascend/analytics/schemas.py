@@ -197,6 +197,8 @@ class Steps(BaseModel):
 class HomeOut(BaseModel):
     today: date
     blocks: list[BlockOut]
+    # The time that the learner keeps free for studying today, before anything is planned into it.
+    free_minutes: int = 0
     continue_lesson: ContinueOut | None
     due: int
     # When nothing is due now: the moment of the next review, if one is waiting.

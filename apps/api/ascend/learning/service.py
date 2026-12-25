@@ -8,7 +8,7 @@ from dataclasses import replace
 from datetime import datetime
 from typing import Any
 
-from sqlalchemy import and_, func, select
+from sqlalchemy import and_, case, func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -405,7 +405,19 @@ class Study:
         return {
             "segment_id": x.id, "title": x.title, "text": text, "example": x.example, "mnemonic": x.mnemonic,
             "visual": x.visual, "sources": [SourceRef(**r) for r in x.sources], "method": x.method,
+            "contrasts": self._contrasts(x.concept_id),
         }  # fmt: skip
+
+    def _contrasts(self, concept_id: uuid.UUID) -> list[str]:
+        other = case((ConceptLink.from_id == concept_id, ConceptLink.to_id), else_=ConceptLink.from_id)
+        query = (
+            select(Concept.title)
+            .join(ConceptLink, Concept.id == other)
+            .where(ConceptLink.relation == "contrasts")
+            .where((ConceptLink.from_id == concept_id) | (ConceptLink.to_id == concept_id))
+            .order_by(Concept.position, Concept.id)
+        )
+        return list(dict.fromkeys(self.db.scalars(query)))
 
     def _brief(self, concept_id: uuid.UUID | None) -> ConceptBrief | None:
         concept = self.db.get(Concept, concept_id) if concept_id else None

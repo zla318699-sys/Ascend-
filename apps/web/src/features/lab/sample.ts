@@ -15,7 +15,7 @@ const block = (n: number, kind: Schemas['BlockOut']['kind'], title: string, star
   ({ id: id(20 + n), day: day(0), kind, title, start_minute: start, minutes, status, lesson_id: kind === 'learn' ? id(40 + n) : null, subject_id: SUBJECTS[0]!.id, locked: false, reason: kind === 'review' ? 'fading' : 'next_lesson', values });
 
 export const HOME: Schemas['HomeOut'] = {
-  today: day(0), due: 7, unread: 0, next_review_at: null, focus: null,
+  today: day(0), due: 7, unread: 0, free_minutes: 90, next_review_at: null, focus: null,
   steps: { subject: true, lesson: true, review: true },
   subjects: growth,
   continue_lesson: { lesson_id: id(41), session_id: id(51), title: 'Trunk Port', subject: 'Switching', subject_id: SUBJECTS[0]!.id, part: 3, total: 5 },

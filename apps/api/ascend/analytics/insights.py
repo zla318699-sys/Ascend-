@@ -500,7 +500,7 @@ def home(db: Session, me: Actor) -> s.HomeOut:
     ).one()
     reviewed = db.scalar(select(select(ReviewLog.id).where(ReviewLog.user_id == me.user_id).exists()))
     return s.HomeOut(
-        today=plan.today, blocks=plan.days[0].blocks,
+        today=plan.today, blocks=plan.days[0].blocks, free_minutes=plan.days[0].free_minutes,
         continue_lesson=_continue(db, me, opened) if opened else None, due=due, next_review_at=None if due else coming,
         subjects=[_growth(x, grown[x.id]) for x in subjects],
         steps=s.Steps(subject=bool(subjects), lesson=any(x.answers for row in grown.values() for x in row), review=bool(reviewed)),

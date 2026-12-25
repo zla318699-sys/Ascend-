@@ -9,25 +9,10 @@ import { useI18n } from '@/i18n';
 import { IconButton } from '@/ui/button';
 import { Segmented } from '@/ui/choice';
 import { ErrorState, LoadingBlock, Notice, Skeleton } from '@/ui/feedback';
+import { PageText } from './page-peek';
 import { staysBelow, staysOnTop } from '@/ui/stays';
-import { blocksOf } from '@/ui/text';
-import { dirOf } from '@/ui/direction';
 
 const PdfPage = lazy(() => import('./pdf-page'));
-
-function PageText({ documentId, page }: { documentId: string; page: number }) {
-  const { t } = useI18n();
-  const text = useQuery({ queryKey: ['page', documentId, page], queryFn: () => api.get<Schemas['PageOut']>(`/documents/${documentId}/pages/${page}`), staleTime: Infinity });
-  if (text.isPending) return <LoadingBlock lines={5} />;
-  if (text.isError) return <ErrorState error={text.error} onRetry={() => void text.refetch()} />;
-  if (text.data.method === 'unreadable') return <Notice tone="warning">{t('library.readerUnreadable')}</Notice>;
-  return (
-    <article className="mx-auto grid max-w-3xl gap-3 tile ink-room px-6 py-7">
-      {text.data.method === 'ocr' ? <Notice tone="warning">{t('library.readerOcr')}</Notice> : null}
-      {blocksOf(text.data.text).map((b, i) => (b.list ? <ul key={i} className="list-inside list-disc">{b.items.map((x, n) => <li key={n} dir={dirOf(x)}>{x}</li>)}</ul> : b.text.startsWith('## ') ? <h2 key={i} dir={dirOf(b.text.slice(3))} className="pt-2 text-heading">{b.text.slice(3)}</h2> : <p key={i} dir={dirOf(b.text)} className="measure">{b.text}</p>))}
-    </article>
-  );
-}
 
 /** One page at a time, as printed or as text. The address keeps the page, so a citation is a link. */
 export function Reader() {

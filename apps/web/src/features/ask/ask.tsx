@@ -1,14 +1,11 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { ArrowUp, BookOpenText, ChevronDown, FileSearch, MessagesSquare, Plus, Quote, Sparkles, Trash2 } from 'lucide-react';
+import { ArrowUp, MessagesSquare, Plus, Trash2 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { NavLink, useNavigate, useParams, useSearchParams } from 'react-router';
-import { useLook } from '@/ade/theme';
 import { api } from '@/api/client';
 import { usePlant, useSubjects } from '@/api/queries';
 import type { Schemas } from '@/api/types';
-import { SourceLine } from '@/features/study/source';
 import { useI18n } from '@/i18n';
-import { useWords, words } from '@/i18n/words';
 import { Button, IconButton, LinkButton } from '@/ui/button';
 import { cx } from '@/ui/cx';
 import { Confirm, Dialog } from '@/ui/dialog';
@@ -17,75 +14,12 @@ import { InlineSelect } from '@/ui/field';
 import { Sketch } from '@/ui/sketch';
 import { PageHead } from '@/ui/stage';
 import { staysBelow } from '@/ui/stays';
-import { Prose } from '@/ui/text';
 import { useLeaving } from '@/ui/moves';
 import { Tile } from '@/ui/tile';
 import { useWide } from '@/ui/use-wide';
-import { Riding, Working } from '@/ui/working';
-import { dirOf } from '@/ui/direction';
-
-type Talk = Schemas['ConversationDetail'];
-type Message = Schemas['MessageOut'];
-
-const own = words({
-  how: 'إزاي وصلت لها', looked: 'دوّرت في {where}', kept: { one: 'لقيت مقطع واحد قريب من سؤالك', two: 'لقيت مقطعين قريبين من سؤالك', few: 'لقيت {count} مقاطع قريبة من سؤالك', many: 'لقيت {count} مقطع قريب من سؤالك', other: 'لقيت {count} مقطع قريب من سؤالك' },
-  quoted: 'نقلت الكلام زي ما هو مكتوب، من غير ما أزوّد عليه', phrased: 'نموذج لغوي صاغها من المقاطع دي بس',
-}, {
-  how: 'How I got there', looked: 'Looked in {where}', kept: { one: 'Found one passage close to your question', other: 'Found {count} passages close to your question' },
-  quoted: 'Copied the words as they are written, and added none', phrased: 'A language model phrased it from these passages only',
-});
-
-/**
- * How an answer was found, one line that opens. Each step is something that did happen and is in the answer itself.
- * The form follows the Tool Call Card of affectUI (MIT, (c) 2026 Florian Höller), in the parts and inks of ASCEND.
- */
-function How({ message, where }: { message: Message; where: string }) {
-  const say = useWords(own);
-  const { still } = useLook();
-  // It may open behind the box that floats above the page, so it is brought into view, once it is as tall as it will be.
-  const shown = async (it: HTMLElement) => { await Promise.allSettled(it.getAnimations({ subtree: true }).map((a) => a.finished)); it.scrollIntoView({ block: 'nearest', behavior: still ? 'auto' : 'smooth' }); };
-  const steps = [
-    { icon: FileSearch, text: say('looked', { where }) },
-    { icon: BookOpenText, text: say('kept', { count: message.sources.length }) },
-    message.method === 'model' ? { icon: Sparkles, text: say('phrased') } : { icon: Quote, text: say('quoted') },
-  ];
-  return (
-    <details className="group/how text-small text-muted" onToggle={(e) => { if (e.currentTarget.open) void shown(e.currentTarget); }}>
-      <summary className="tap inline-flex list-none items-center gap-1.5 [&::-webkit-details-marker]:hidden">{say('how')}<ChevronDown size={16} aria-hidden className="transition-transform duration-(--motion-calm) group-open/how:rotate-180" /></summary>
-      <ol className="grid gap-0 pb-1">{steps.map(({ icon: Icon, text }, i) => (
-        <li key={i} className="relative flex items-start gap-3 pb-3 not-last:before:absolute not-last:before:start-[0.84375rem] not-last:before:top-8 not-last:before:bottom-1 not-last:before:w-px not-last:before:bg-line-strong">
-          <span className="grid size-7 shrink-0 place-items-center rounded-full bg-sunken text-icon"><Icon size={15} aria-hidden /></span><bdi className="pt-0.5">{text}</bdi>
-        </li>
-      ))}</ol>
-    </details>
-  );
-}
-
-/** The pages an answer rests on, laid down one after another like sheets on a desk. Each opens at its own place. */
-const Pages = ({ sources, body }: { sources: Message['sources']; body: string }) => (
-  <ol className="grid gap-2.5">
-    {sources.map((s, i) => (
-      <li key={i} className="set-down" style={{ animationDelay: `${i * 90}ms` }}>
-        <blockquote className="tile ink-room grid gap-1 rounded-tile rounded-ss-[0.4rem] px-5 py-4">{s.quote || body ? <p dir={dirOf(s.quote || body)} className="measure">{s.quote || body}</p> : null}<footer><SourceLine source={s} /></footer></blockquote>
-      </li>
-    ))}
-  </ol>
-);
-
-function Answer({ message, where }: { message: Message; where: string }) {
-  const { t } = useI18n();
-  const { method, sources, body } = message;
-  if (method === 'exam_open' || method === 'none') return <p className="text-muted">{t(method === 'none' ? 'ask.none' : 'ask.examOpen')}</p>;
-  if (method === 'hint') return <div className="grid gap-1"><p className="text-muted">{t('ask.hintLead')}</p><p dir={dirOf(body)} className="text-lead">{body}</p><SourceLine source={sources[0]} /></div>;
-  if (method === 'model') return (
-    <div className="grid gap-3"><Prose text={body} /><div className="grid gap-2"><p className="text-small text-muted">{t('ask.model')}</p><Pages sources={sources} body="" /></div><How message={message} where={where} /></div>
-  );
-  return <div className="grid gap-3"><p className="text-small text-muted">{t('ask.sources')}</p><Pages sources={sources} body={body} /><How message={message} where={where} /></div>;
-}
-
-function Bubble({ who, children, quiet }: { who: string; children: React.ReactNode; quiet?: boolean }) {
-  return <p className={cx('w-fit max-w-[88%] justify-self-start rounded-tile rounded-ss-[6px] bg-primary px-5 py-3 text-on-primary shadow-[var(--control-shadow)]', quiet && 'opacity-75')} dir="auto"><span className="sr-only">{who}: </span>{children}</p>;
-}
+import { Riding } from '@/ui/working';
+import { Thread } from './answer';
+import { useTalk } from './talk';
 
 function Talks({ onPick }: { onPick?: () => void }) {
   const { t, relativeDay } = useI18n();
@@ -121,33 +55,17 @@ export function Ask() {
   const { talkId } = useParams();
   const { comma, t } = useI18n();
   const wide = useWide();
-  const client = useQueryClient();
   const navigate = useNavigate();
   // A question that was picked somewhere else is put in the field. Sending it stays the learner's own step.
   const [params] = useSearchParams();
-  const [text, setText] = useState(params.get('q')?.slice(0, 2000) ?? '');
   const [subject, setSubject] = useState('');
   const [list, setList] = useState(false);
   const end = useRef<HTMLDivElement>(null);
   const box = useRef<HTMLTextAreaElement>(null);
   const subjects = useSubjects();
   const ai = useQuery({ queryKey: ['ai'], queryFn: () => api.get<Schemas['AiStatus']>('/ai/status'), staleTime: Infinity });
-  const load = (id: string) => ({ queryKey: ['talk', id], queryFn: () => api.get<Talk>(`/tutor/conversations/${id}`) });
-  const talk = useQuery({ ...load(talkId ?? ''), enabled: Boolean(talkId) });
   const plant = usePlant(talkId ? undefined : subject || subjects.data?.[0]?.id);
-  const send = useMutation({
-    mutationFn: async (body: string) => {
-      const id = talkId ?? (await api.post<Talk>('/tutor/conversations', { subject_id: subject || null })).id;
-      await api.post<Message>(`/tutor/conversations/${id}/messages`, { body });
-      // The question stays on screen until the whole talk is here.
-      await client.fetchQuery({ ...load(id), staleTime: 0 });
-      return id;
-    },
-    onSuccess: (id) => { void client.invalidateQueries({ queryKey: ['talks'] }); if (id !== talkId) void navigate(`/ask/${id}`, { replace: true }); },
-    onError: (_, body) => setText((now) => now || body),
-  });
-  const ask = (body: string) => { if (body.trim() && !send.isPending) { setText(''); send.mutate(body.trim()); } };
-  const messages = talkId ? talk.data?.messages ?? [] : [];
+  const { talk, send, ask, text, setText, messages, waiting } = useTalk({ id: talkId, subject: subject || null, first: params.get('q')?.slice(0, 2000) ?? '', onMade: (id) => void navigate(`/ask/${id}`, { replace: true }) });
   const count = messages.length + (send.isPending ? 1 : 0);
   useEffect(() => { if (count > 0) end.current?.scrollIntoView({ block: 'end' }); }, [count]);
   const about = talk.data?.subject_id ? subjects.data?.find((s) => s.id === talk.data.subject_id)?.title : null;
@@ -168,10 +86,7 @@ export function Ask() {
           </div>
         ) : null}
         {talkId && talk.isPending ? <LoadingBlock lines={4} /> : talkId && talk.isError ? <ErrorState error={talk.error} onRetry={() => void talk.refetch()} /> : null}
-        <div role="log" aria-label={t('ask.title')} className="grid gap-6">
-          {messages.map((m) => (m.role === 'learner' ? <Bubble key={m.id} who={t('ask.you')}>{m.body}</Bubble> : <article key={m.id} className="appear"><span className="sr-only">{t('ask.tutor')}: </span><Answer message={m} where={about ?? t('ask.all')} /></article>))}
-          {send.isPending ? <><Bubble who={t('ask.you')} quiet>{send.variables}</Bubble><p role="status" className="flex items-center gap-3 text-muted"><Working doing="searching" /><span className="sheen">{t('ask.thinking')}</span></p></> : null}
-        </div>
+        <Thread messages={messages} where={about ?? t('ask.all')} waiting={waiting} />
         {send.isError ? <ErrorState error={send.error} onRetry={() => ask(text)} /> : null}
         <div ref={end} />
         <form ref={staysBelow} className="sticky bottom-24 z-10 mt-auto pt-4 lg:bottom-3" onSubmit={(e) => { e.preventDefault(); ask(text); }}>

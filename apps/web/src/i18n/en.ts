@@ -169,13 +169,14 @@ export const en: Shape<typeof ar> = {
   },
   mistakes: { title: 'Mistake notebook', hint: 'What went wrong and why, with practice that puts it right.' },
   home: {
-    minutesToday: '{time} planned today', freeToday: 'Nothing planned today', continueLesson: 'Continue {title}', continueHint: 'Part {part} of {total} in {subject}', fading: 'Closest to being forgotten', overview: { mastered: '{count} mastered', growing: '{count} improving', new: '{count} not yet' }, planLink: 'The whole plan',
+    strip: 'What waits today', noReviews: 'No reviews', nextOne: 'Next {when}', afterLesson: 'They come after your first lesson', until: ' to {title}', noExamShort: 'No exam', addExam: 'Add its date', noLoad: 'Nothing planned', hours: '{time} hours', freeOf: 'of {time} free', noFree: 'No time set aside today', continueWhy: 'You stopped at part {part} of {total} in {subject}, and your place is kept.', lastSeen: 'Last seen {when}', wake: 'Move your plant by hand',
+    continueLesson: 'Continue {title}', continueHint: 'Part {part} of {total} in {subject}', fading: 'Closest to being forgotten', overview: { mastered: '{count} mastered', growing: '{count} improving', new: '{count} not yet' }, planLink: 'The whole plan',
     plantAlive: 'Your plant under glass: a leaf for each concept, {count} in all', journey: 'Today, step by step', focusRuns: 'A focus session is running, {left} left', focusRests: 'A focus session is resting, {left} left', focusOver: 'Your focus session has reached its time', focusNone: 'No focus session now', focusBack: 'Go back to it', focusStart: 'Start focusing', noPlan: 'Today is free. Make a plan and we will fit lessons and reviews into your time.', first: 'Where to begin', go: 'Go', why: 'Details',
     stepSubject: 'Add a subject', stepSubjectHint: 'From your own file, or start with an introduction.', stepLesson: 'Study your first lesson', stepLessonHint: 'Short parts, and a question after each.', stepReview: 'Review your first card', stepReviewHint: 'It comes by itself, before you forget.',
     method: 'Reviews come when they are needed', methodHint: 'These are the days of the method, not dates in your plan. Yours appear after the first lesson.', afterDays: 'Days after:',
-    cardsDue: { one: 'card is waiting', other: 'cards are waiting' }, nextReview: 'Nothing is waiting. The next one is {when}.', reviewNow: 'Review now', reviewOpen: 'Open review',
-    days: { one: 'day left', other: 'days left' }, examToday: 'Today', examReady: 'See how ready you are', noExam: 'An exam coming up?', noExamHint: 'Add its date, and the plan spreads over the days before it.',
-    leaves: 'What you know', leavesHint: 'Every concept you study becomes a leaf. One that is about to be forgotten droops, and shows up here.', forgetRisk: '{value} likely to be forgotten',
+    cardsDue: { one: 'card is waiting', other: 'cards are waiting' }, reviewNow: 'Review now', reviewOpen: 'Open review',
+    days: { one: 'day left', other: 'days left' }, examToday: 'Today', 
+    leaves: 'What you know', leavesHint: 'Every concept you study becomes a leaf. One that is about to be forgotten droops, and shows up here.', 
     shelf: 'Your subjects', shelfStart: 'Start with an introduction', ownFile: 'I have my own file', notStarted: 'Not started yet',
   },
   classes: {

@@ -7,6 +7,7 @@ Otherwise the learner gets the author's sentences with their page.
 
 from __future__ import annotations
 
+import re
 import uuid
 from dataclasses import dataclass
 from datetime import timedelta
@@ -20,7 +21,7 @@ from ..agents.roster import SourceVerifier, VerifyIn, keep_supported
 from ..ai.gateway import Request
 from ..assessment.models import ExamAttempt, Question
 from ..assessment.writer import is_arabic
-from ..core.arabic import bridge_dialect, keywords, sentences
+from ..core.arabic import bridge_dialect, keywords, normalize, sentences
 from ..core.db import utcnow
 from ..core.deps import Actor
 from ..core.errors import not_found
@@ -33,6 +34,10 @@ from ..library.search import search
 from .models import Conversation, Message
 
 ENOUGH = 0.4  # share of the question's words a passage must share with it
+# Someone who asks for the answer itself, or for a hint, without saying which question they are in front of.
+ASKS_FOR_IT = re.compile(
+    r"تلميح|ساعدني|جاوب|الاجاب[هة]|الحل\b|السؤال (?:ده|دا|اللي|المفتوح)|\b(?:hint|answer|solve|solution)\b"
+)
 
 
 @dataclass(slots=True)
@@ -109,15 +114,20 @@ def _answer(
         )
     ):
         return "", "exam_open", []
-    hint = _hint(db, me, body)
-    if hint:
-        return hint
+    asked = _open_question(db, me)
+    if asked and _is_about(asked, body):
+        return _hint(asked.concept)
     question = body
     if len(keywords(body)) < 2:
         # "And why?" makes sense only together with what came before.
         earlier = next((m.body for m in reversed(history) if m.role == "learner"), "")
         question = f"{earlier} {body}".strip()
     found = _excerpts(db, talk.subject_id, question)
+    if asked and found:
+        # Asked for in other words, the answer is still the answer. What does not tell it may be read.
+        found = [e for e in found if not _tells(asked.concept, e.text)]
+        if not found:
+            return _hint(asked.concept)
     if not found:
         return "", "none", []
     ctx = Context.of(db, me.tenant_id, me.user_id, talk.id)
@@ -128,8 +138,14 @@ def _answer(
     return "\n".join(_best_sentences(question, e.text) for e in best), "sources", [e.source for e in best]
 
 
-def _hint(db: Session, me: Actor, body: str) -> tuple[str, str, list[dict[str, object]]] | None:
-    """While a recall question is open, help without giving it away."""
+@dataclass(frozen=True, slots=True)
+class OpenQuestion:
+    stem: str
+    concept: Concept
+
+
+def _open_question(db: Session, me: Actor) -> OpenQuestion | None:
+    """The question of a lesson that this learner is in front of now."""
     session = db.scalar(
         select(StudySession)
         .where(
@@ -142,13 +158,28 @@ def _hint(db: Session, me: Actor, body: str) -> tuple[str, str, list[dict[str, o
     asked = session.state["engine"].get("question") if session else None
     question = db.get(Question, uuid.UUID(asked)) if asked else None
     concept = db.get(Concept, question.concept_id) if question else None
-    if question is None or concept is None:
-        return None
-    if not any(mentions(n, body) for n in (concept.title, *concept.aliases)) and _shared(body, question.stem) < 0.5:
-        return None
+    return OpenQuestion(question.stem, concept) if question and concept else None
+
+
+def _names(concept: Concept) -> tuple[str, ...]:
+    return (concept.title, *concept.aliases)
+
+
+def _is_about(asked: OpenQuestion, body: str) -> bool:
+    if ASKS_FOR_IT.search(normalize(body)) or _shared(body, asked.stem) >= 0.5:
+        return True
+    return any(mentions(n, body) for n in _names(asked.concept))
+
+
+def _tells(concept: Concept, text: str) -> bool:
+    """Whether a passage says what the open question asks for: it names the idea, or holds half of its definition."""
+    return any(mentions(n, text) for n in _names(concept)) or _shared(concept.summary, text) >= 0.5
+
+
+def _hint(concept: Concept) -> tuple[str, str, list[dict[str, object]]]:
+    """While a recall question is open, help without giving it away."""
     start = " ".join(definition_body(concept.summary).split()[:2])
-    sources = [{**s, "quote": ""} for s in concept.sources[:1]]
-    return f"{start} …", "hint", sources
+    return f"{start} …", "hint", [{**s, "quote": ""} for s in concept.sources[:1]]
 
 
 def _excerpts(db: Session, subject_id: uuid.UUID | None, question: str) -> list[Excerpt]:

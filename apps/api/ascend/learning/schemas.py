@@ -122,6 +122,8 @@ class ExplainOut(BaseModel):
     visual: dict[str, Any] | None
     sources: list[SourceRef]
     method: Literal["authored", "extracted", "model"]
+    # Names of the ideas that this one is easily mixed up with.
+    contrasts: list[str] = []
 
 
 class CauseOut(BaseModel):

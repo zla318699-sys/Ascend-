@@ -36,7 +36,7 @@ export function Stage({ thing, live, word, greeting, title, hint, action, corner
   return (
     <section className={cx('stage ink-room @container/stage', className)} style={{ '--len': word?.length ?? 1 } as CSSProperties}>
       <div aria-hidden className="stage-set daylight [--table-h:32%] @2xl/stage:[--table-h:27%]" />
-      {word ? <GreatWord className="top-14 text-[min(22cqi,calc(150cqi/var(--len)))] @2xl/stage:top-[10%] @2xl/stage:text-[min(20cqi,calc(80cqi/var(--len)))]">{word}</GreatWord> : null}
+      {word ? <GreatWord className="on-today top-14 text-[min(22cqi,calc(150cqi/var(--len)))] @2xl/stage:top-[10%] @2xl/stage:text-[min(20cqi,calc(80cqi/var(--len)))]">{word}</GreatWord> : null}
       <div className="stage-grid grid grid-cols-[minmax(0,1fr)_8rem] items-end @2xl/stage:grid-cols-[minmax(0,1fr)_minmax(0,19rem)] @2xl/stage:gap-x-6">
         <div className="stage-text grid content-center justify-items-start gap-2 self-stretch py-5 ps-5 @2xl/stage:min-h-72 @2xl/stage:gap-3 @2xl/stage:py-7 @2xl/stage:ps-9">
           {greeting ? <h1 className="text-small text-muted @2xl/stage:text-body">{greeting}</h1> : null}

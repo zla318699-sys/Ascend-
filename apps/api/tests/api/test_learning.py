@@ -83,6 +83,19 @@ def test_it_opens_with_an_explanation_and_its_source(study):
     assert now["explain"]["text"] and now["explain"]["sources"][0]["page"] == 1
 
 
+def test_an_explanation_names_what_it_is_easily_mixed_up_with(student):
+    subject = student.post("/starters/switching").json()
+    graph = student.get(f"/subjects/{subject['id']}/graph").json()
+    names = {n["id"]: n["title"] for n in graph["nodes"]}
+    pairs = [{names[x["from_id"]], names[x["to_id"]]} for x in graph["links"] if x["relation"] == "contrasts"]
+    assert pairs
+    for lesson in student.get(f"/subjects/{subject['id']}/lessons").json():
+        explained = student.post(f"/lessons/{lesson['id']}/sessions", {}).json()["explain"]
+        assert {explained["title"], *explained["contrasts"]} == {
+            explained["title"], *(t for pair in pairs if explained["title"] in pair for t in pair)
+        }  # fmt: skip
+
+
 def test_the_question_travels_without_its_answer(study):
     now = study.act("ready").json()
     assert now["step"] == "recall" and now["explain"] is None

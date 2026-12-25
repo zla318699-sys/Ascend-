@@ -2969,6 +2969,14 @@
    },
    "ExplainOut": {
     "properties": {
+     "contrasts": {
+      "default": [],
+      "items": {
+       "type": "string"
+      },
+      "title": "Contrasts",
+      "type": "array"
+     },
      "example": {
       "title": "Example",
       "type": "string"
@@ -3498,6 +3506,11 @@
         "type": "null"
        }
       ]
+     },
+     "free_minutes": {
+      "default": 0,
+      "title": "Free Minutes",
+      "type": "integer"
      },
      "next_exam": {
       "anyOf": [
@@ -6856,6 +6869,14 @@
         "type": "null"
        }
       ]
+     },
+     "contrasts": {
+      "default": [],
+      "items": {
+       "type": "string"
+      },
+      "title": "Contrasts",
+      "type": "array"
      },
      "example": {
       "title": "Example",

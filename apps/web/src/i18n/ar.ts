@@ -167,13 +167,14 @@ export const ar = {
   },
   mistakes: { title: 'دفتر الأخطاء', hint: 'اللي غلطت فيه وليه، وتدريب يصلّحه.' },
   home: {
-    minutesToday: 'عندك {time} النهارده', freeToday: 'مفيش حاجة عليك النهارده', continueLesson: 'كمّل {title}', continueHint: 'الجزء {part} من {total} في {subject}', fading: 'أقرب حاجات للنسيان', overview: { mastered: '{count} متقن', growing: '{count} بيتحسّن', new: '{count} لسه' }, planLink: 'الخطة كلها',
+    strip: 'اللي مستنيك النهارده', noReviews: 'مفيش مراجعة', nextOne: 'الجاية {when}', afterLesson: 'بتيجي بعد أول درس', until: ' على {title}', noExamShort: 'مفيش امتحان', addExam: 'ضيف ميعاده', noLoad: 'مفيش خطة', hours: '{time} ساعة', freeOf: 'من {time} فاضية', noFree: 'مفيش وقت محجوز النهارده', continueWhy: 'وقفت عند الجزء {part} من {total} في {subject}، ومكانك محفوظ.', lastSeen: 'آخر مرة شفته {when}', wake: 'حرّك نبتتك بإيدك',
+    continueLesson: 'كمّل {title}', continueHint: 'الجزء {part} من {total} في {subject}', fading: 'أقرب حاجات للنسيان', overview: { mastered: '{count} متقن', growing: '{count} بيتحسّن', new: '{count} لسه' }, planLink: 'الخطة كلها',
     plantAlive: 'نبتتك تحت الزجاج: ورقة لكل مفهوم، {count} ورقة', journey: 'رحلة النهارده', focusRuns: 'جلسة تركيز شغّالة، باقي {left}', focusRests: 'جلسة تركيز واقفة، باقي {left}', focusOver: 'جلسة التركيز وصلت لوقتها', focusNone: 'مفيش جلسة تركيز دلوقتي', focusBack: 'ارجع لها', focusStart: 'ابدأ تركيز', noPlan: 'اليوم فاضي. اعمل خطة ونوزّع الدروس والمراجعة على وقتك.', first: 'أول طريقك', go: 'يلا', why: 'التفاصيل',
     stepSubject: 'ضيف مادة', stepSubjectHint: 'من ملفك، أو ابدأ بمقدمة جاهزة.', stepLesson: 'ذاكر أول درس', stepLessonHint: 'أجزاء قصيرة، وسؤال بعد كل جزء.', stepReview: 'راجع أول بطاقة', stepReviewHint: 'بتيجي لوحدها قبل ما تنسى.',
     method: 'المراجعة بتيجي في وقتها', methodHint: 'دي طريقة المراجعة بالأيام، مش مواعيد متسجّلة. مواعيدك هتبان بعد أول درس.', afterDays: 'بعد كام يوم:',
-    cardsDue: { one: 'بطاقة مستنياك', two: 'بطاقتين مستنيينك', few: 'بطاقات مستنياك', many: 'بطاقة مستنياك', other: 'بطاقة مستنياك' }, nextReview: 'مفيش حاجة مستنية. الجاية {when}.', reviewNow: 'راجع دلوقتي', reviewOpen: 'افتح المراجعة',
-    days: { one: 'يوم فاضل', two: 'يومين فاضلين', few: 'أيام فاضلة', many: 'يوم فاضل', other: 'يوم فاضل' }, examToday: 'النهارده', examReady: 'شوف استعدادك', noExam: 'عندك امتحان قريب؟', noExamHint: 'حط ميعاده، والخطة هتتوزّع على الأيام اللي قبله.',
-    leaves: 'اللي حفظته', leavesHint: 'كل مفهوم تذاكره بيبقى ورقة. اللي يقرّب يتنسي بيدبل، وتشوفه هنا.', forgetRisk: 'احتمال نسيانه {value}',
+    cardsDue: { one: 'بطاقة مستنياك', two: 'بطاقتين مستنيينك', few: 'بطاقات مستنياك', many: 'بطاقة مستنياك', other: 'بطاقة مستنياك' }, reviewNow: 'راجع دلوقتي', reviewOpen: 'افتح المراجعة',
+    days: { one: 'يوم فاضل', two: 'يومين فاضلين', few: 'أيام فاضلة', many: 'يوم فاضل', other: 'يوم فاضل' }, examToday: 'النهارده', 
+    leaves: 'اللي حفظته', leavesHint: 'كل مفهوم تذاكره بيبقى ورقة. اللي يقرّب يتنسي بيدبل، وتشوفه هنا.', 
     shelf: 'موادك', shelfStart: 'ابدأ بمقدمة جاهزة', ownFile: 'عندي ملفي', notStarted: 'لسه ما بدأتش',
   },
   classes: {

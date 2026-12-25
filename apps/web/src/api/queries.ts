@@ -25,7 +25,7 @@ export const keys = {
 /** Today as it was last seen here. Yesterday's plan would mislead, so it is kept for its own day only. */
 interface SeenToday { day: string; shape: number; home: Schemas['HomeOut'] }
 /** Raised when Home's answer gains something the page needs, so a page kept by an older version is not opened. */
-const SHAPE = 2;
+const SHAPE = 3;
 const day = () => new Date().toDateString();
 const lastSeen = () => readDevice<SeenToday>('home').then((seen) => (seen?.day === day() && seen.shape === SHAPE ? seen.home : undefined));
 const askForToday = async () => {

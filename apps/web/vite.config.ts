@@ -53,11 +53,11 @@ const markOf = (...folders: string[]): string => {
 const MARK = markOf('objects', 'models');
 
 /**
- * The icons that Today draws, and the two that the navigation shares with a page that has none. They go with the core:
+ * The icons that Today draws, and those that the navigation shares with a page that has none. They go with the core:
  * inside the file of Today, or of the navigation, they would make a lesson fetch all of it.
  */
 const sharedIcons = (): RegExp => {
-  const names = new Set<string>(['notebook-pen', 'rotate-ccw']);
+  const names = new Set<string>(['notebook-pen', 'rotate-ccw', 'message-circle-question-mark']);
   for (const folder of ['plant', 'features/today', 'features/advice', 'features/progress']) for (const file of readdirSync(new URL(`./src/${folder}/`, import.meta.url), { recursive: true, encoding: 'utf8' })) {
     if (!file.endsWith('.tsx')) continue;
     const from = /import \{([^}]*)\} from 'lucide-react'/.exec(readFileSync(new URL(`./src/${folder}/${file}`, import.meta.url), 'utf8'));
@@ -176,7 +176,7 @@ export default defineConfig({
           // each other, which broke the concept map. `npm run budget` now fails on both.
           groups: [
             { name: 'react', test: /node_modules[\\/](react|react-dom|scheduler|react-router|@tanstack|use-sync-external-store)[\\/]/, priority: 10 },
-            { name: 'core', test: /src[\\/](ade|api|app|i18n|ui)[\\/](?!en\.ts|motion-features|styles\.css|figures|sketch|working|moves|shell|ways?\.|search-field)/, priority: 5 },
+            { name: 'core', test: /src[\\/](ade|api|app|i18n|ui)[\\/](?!en\.ts|motion-features|styles\.css|figures|sketch|working|moves|shell|ways?\.|search-field|panes)/, priority: 5 },
             // The navigation around a page. After the core, or it would take along whatever it is made of.
             { name: 'shell', test: /src[\\/](app[\\/](shell|ways)\.tsx|features[\\/]search[\\/]host\.tsx)/, priority: 4 },
             // The way in. Whoever is in already does not need it.

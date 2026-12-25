@@ -3283,6 +3283,11 @@ export interface components {
         };
         /** ExplainOut */
         ExplainOut: {
+            /**
+             * Contrasts
+             * @default []
+             */
+            contrasts: string[];
             /** Example */
             example: string;
             /**
@@ -3479,6 +3484,11 @@ export interface components {
             /** Due */
             due: number;
             focus?: components["schemas"]["FocusOut"] | null;
+            /**
+             * Free Minutes
+             * @default 0
+             */
+            free_minutes: number;
             next_exam: components["schemas"]["MilestoneOut"] | null;
             /** Next Review At */
             next_review_at: string | null;
@@ -4827,6 +4837,11 @@ export interface components {
         RepairOut: {
             cause: components["schemas"]["CauseOut"] | null;
             confused_with: components["schemas"]["ConceptBrief"] | null;
+            /**
+             * Contrasts
+             * @default []
+             */
+            contrasts: string[];
             /** Example */
             example: string;
             /**
