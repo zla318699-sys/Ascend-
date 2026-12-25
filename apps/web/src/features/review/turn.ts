@@ -1,5 +1,6 @@
 import { api, OfflineError } from '@/api/client';
 import { readDevice, writeDevice } from '@/api/offline';
+import { inSpace } from '@/api/space';
 import type { Schemas } from '@/api/types';
 
 export type Queue = Schemas['QueueOut'];
@@ -17,7 +18,7 @@ export function unseal(id: string, sealed: string): Back {
   return JSON.parse(new TextDecoder().decode(inside)) as Back;
 }
 
-const pack = () => readDevice<Schemas['PackOut']>(PACK);
+const pack = () => readDevice<Schemas['PackOut']>(inSpace(PACK));
 
 /** The questions that are due. Without a network, those that were put aside for such a day. */
 export async function loadQueue(): Promise<Queue> {
@@ -31,7 +32,7 @@ export async function loadQueue(): Promise<Queue> {
 }
 
 /** Two days of cards go to the device, past the page and not through it. A failure is not worth a word: the next visit tries again. */
-export const packForTheRoad = async (): Promise<void> => { try { await writeDevice(PACK, await api.get<Schemas['PackOut']>('/reviews/pack')); } catch { /* there is no network, or not any more */ } };
+export const packForTheRoad = async (): Promise<void> => { const key = inSpace(PACK); try { await writeDevice(key, await api.get<Schemas['PackOut']>('/reviews/pack')); } catch { /* there is no network, or not any more */ } };
 
 /** The other side of a card, after an attempt or an honest "I forgot". Without a network it comes from the pack, and nothing is compared. */
 export async function turnCard(id: string, how: How, text: string): Promise<Turned> {

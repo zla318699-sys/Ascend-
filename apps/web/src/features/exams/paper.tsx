@@ -8,6 +8,7 @@ import { dropDevice, readDevice, writeDevice } from '@/api/offline';
 import { refreshProgress } from '@/api/queries';
 import type { Schemas } from '@/api/types';
 import { Actions, FocusFrame } from '@/app/focus';
+import { PageProblem } from '@/app/problem';
 import { AnswerForm, isFilled, Stem, type Answer } from '@/features/study/question';
 import { useI18n } from '@/i18n';
 import { useWords, words } from '@/i18n/words';
@@ -162,7 +163,7 @@ export function PaperPage() {
   if (paper.data?.status === 'running') return <Running key={paper.data.id} paper={paper.data} />;
   return (
     <FocusFrame onLeave={() => void navigate('/exams')} leaveLabel={t('common.close')} progress={<span className="flex-1" />}>
-      {paper.isPending ? <LoadingBlock lines={5} /> : paper.isError ? <ErrorState error={paper.error} onRetry={() => void paper.refetch()} back="/exams" /> : <Result paper={paper.data} />}
+      {paper.isPending ? <LoadingBlock lines={5} /> : paper.isError ? <PageProblem error={paper.error} onRetry={() => void paper.refetch()} /> : <Result paper={paper.data} />}
     </FocusFrame>
   );
 }

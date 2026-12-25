@@ -204,6 +204,30 @@ describe('notes between devices', () => {
 });
 
 describe('whose words are on the device', () => {
+  it('keeps the spaces of one person apart, and both of them when the person stays', async () => {
+    await shelf.notes.add(note('home'));
+    const place = shelfOf('lina.school');
+    expect(await place.notes.count()).toBe(0);
+    await place.notes.add(note('school'));
+    await clearShelves('lina');
+    expect((await shelfOf('lina').notes.toArray()).map((n) => n.id)).toEqual(['home']);
+    expect((await shelfOf('lina.school').notes.toArray()).map((n) => n.id)).toEqual(['school']);
+    // Someone whose name begins the same is someone else.
+    await shelfOf('lin').notes.add(note('other'));
+    await clearShelves('lina');
+    expect(await shelfOf('lin').notes.count()).toBe(0);
+  });
+
+  it('takes a sent note that belongs to another space off the shelf, once everything has been asked for', async () => {
+    there.put('mine', { title: 'هنا', body: 'x' }, 1);
+    await shelf.notes.bulkAdd([note('stranger', { state: 'sent', rev: 3, origin: 3 }), note('typing')]);
+    await sync.run();
+    expect((await shelf.notes.toArray()).map((n) => n.id).sort()).toEqual(['mine', 'typing']);
+    // Later only the news is asked for, and what is not among it is simply old.
+    await sync.run();
+    expect(await shelf.notes.count()).toBe(2);
+  });
+
   it('keeps each person apart, and signing out removes them all', async () => {
     await shelfOf('lina').notes.add(note('a', { title: 'بتاع لينا' }));
     const other = shelfOf('omar');

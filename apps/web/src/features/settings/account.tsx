@@ -103,7 +103,7 @@ function Devices() {
   // Signing out clears this device. Notes that only this device has are sent first, or named before they go.
   const leave = async () => {
     setAsking(true);
-    const left = await import('@/features/notes/leave').then((m) => m.settle(me.user.id), () => 0);
+    const left = await import('@/features/notes/leave').then((m) => m.settle(me), () => 0);
     setAsking(false);
     if (left > 0) setUnsent(left); else signOut.mutate();
   };

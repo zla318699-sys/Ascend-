@@ -1,4 +1,6 @@
-/** One place for requests: same-origin cookie, CSRF header, typed problems. */
+/** One place for requests: same-origin cookie, CSRF header, the space of the page, typed problems. */
+import { spaceNow } from './space';
+
 export interface Problem {
   code: string;
   title: string;
@@ -33,6 +35,9 @@ function takeEarly(address: string): Promise<Response> | undefined {
 
 let csrf = '';
 export const setCsrf = (value: string) => { csrf = value; };
+/** Told when an answer says that the session is over, or is in another space than this page. */
+let lost = () => {};
+export const whenLost = (then: () => void) => { lost = then; };
 
 type Query = Record<string, string | number | boolean | undefined | null>;
 export interface Options { query?: Query; body?: unknown; form?: FormData; bytes?: Blob; signal?: AbortSignal }
@@ -56,6 +61,8 @@ const renewCsrf = () => {
 export async function request<T>(method: string, path: string, options: Options = {}, again = false): Promise<T> {
   const headers: Record<string, string> = { Accept: 'application/json' };
   if (method !== 'GET') headers['X-CSRF-Token'] = csrf;
+  const space = spaceNow();
+  if (space && !path.startsWith('/auth/')) headers['X-Ascend-Space'] = space;
   if (options.body !== undefined) headers['Content-Type'] = 'application/json';
   if (options.bytes) headers['Content-Type'] = 'application/octet-stream';
   let response: Response;
@@ -77,6 +84,8 @@ export async function request<T>(method: string, path: string, options: Options 
     await renewCsrf();
     if (csrf !== old) return request<T>(method, path, options, true);
   }
+  // The question who is here is itself what is asked then, so its own answer starts nothing.
+  if (path !== '/auth/me' && (problem.status === 401 || problem.code === 'space_changed')) lost();
   throw new ApiError(problem);
 }
 

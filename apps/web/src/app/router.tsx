@@ -1,5 +1,5 @@
 import { createBrowserRouter, type RouteObject } from 'react-router';
-import { NotFound, PageError, RouteError } from './error';
+import { PageError, RouteError } from './error';
 import { GuestOnly, RequireAccount, Splash } from './guard';
 
 /** Whatever falls inside the shell falls alone. */
@@ -68,7 +68,7 @@ export const router = createBrowserRouter([
                   { path: 'data', lazy: async () => ({ Component: (await import('@/features/settings/data')).DataPage }) },
                 ],
               },
-              { path: '*', element: <NotFound /> },
+              { path: '*', lazy: async () => ({ Component: (await import('./missing')).default }) },
             ]),
           },
         ],

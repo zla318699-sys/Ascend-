@@ -10,6 +10,7 @@ import { useShelf } from '@/features/notes/live';
 import { useI18n } from '@/i18n';
 import { useWords, words } from '@/i18n/words';
 import { Button, LinkButton } from '@/ui/button';
+import Missing from '@/app/missing';
 import { EmptyState, LoadingBlock, Skeleton } from '@/ui/feedback';
 import { Sketch } from '@/ui/sketch';
 import { PageHead } from '@/ui/stage';
@@ -145,9 +146,8 @@ function Bench({ sim }: { sim: Sim }) {
 
 export function Studio() {
   const { simId } = useParams();
-  const say = useWords(own);
   const sim = simId ? simOf(simId) : undefined;
   if (sim) return <Bench sim={sim} />;
-  if (simId) return <Tile className="p-2"><EmptyState level={1} drawing={<Sketch name="loupe" show />} title={say('none')} action={<LinkButton to="/studio">{say('back')}</LinkButton>} /></Tile>;
+  if (simId) return <Missing item />;
   return <Shelf />;
 }

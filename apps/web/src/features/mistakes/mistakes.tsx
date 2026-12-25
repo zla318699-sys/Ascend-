@@ -20,6 +20,7 @@ import { PageHead } from '@/ui/stage';
 import { Tile, TileHead } from '@/ui/tile';
 import { useMistake } from './use-mistake';
 import { blankIcon, Sides, useWhy, whyIcon } from './why';
+import { classWords } from '@/features/classes/class-words';
 
 type Mistake = Schemas['MistakeOut'];
 type Detail = Schemas['MistakeDetail'];
@@ -145,6 +146,7 @@ function Causes({ causes }: { causes: Schemas['CauseCount'][] }) {
 /** What went wrong and why, until it is put right. Built from the answers themselves, so it cannot be edited or lost. */
 export function Mistakes() {
   const { t, number } = useI18n();
+  const c = useWords(classWords);
   const say = useWords(own);
   const [params, setParams] = useSearchParams();
   const [open, setOpen] = useState<string | null>(null);
@@ -171,7 +173,7 @@ export function Mistakes() {
                 <div className="flex flex-wrap gap-1" role="group" aria-label={say('show')}>
                   {([null, ...STATES] as const).map((s) => <Button key={s ?? 'all'} look={state === s ? 'primary' : 'plain'} aria-pressed={state === s} className="min-h-11 px-2.5 text-small" onClick={() => { put('state', s ?? ''); setOpen(null); }}>{say(s ?? 'every')} {number(s ? book.data[s] : total)}</Button>)}
                 </div>
-                {subjects.data && subjects.data.length > 1 ? <div className="@3xl/page:w-52"><SelectField label={t('classes.subject')} value={subject} onChange={(e) => put('subject', e.target.value)}><option value="">{say('all')}</option>{subjects.data.map((s) => <option key={s.id} value={s.id}>{s.title}</option>)}</SelectField></div> : null}
+                {subjects.data && subjects.data.length > 1 ? <div className="@3xl/page:w-52"><SelectField label={c('subject')} value={subject} onChange={(e) => put('subject', e.target.value)}><option value="">{say('all')}</option>{subjects.data.map((s) => <option key={s.id} value={s.id}>{s.title}</option>)}</SelectField></div> : null}
               </header>
               {book.data.items.length === 0 ? <p className="border-t border-line p-5 text-muted">{say('noneState')}</p> : <ul aria-label={say('ideas')} className="rule border-t border-line">{book.data.items.map((x) => <Row key={x.concept.id} item={x} open={open === x.concept.id} onToggle={() => setOpen(open === x.concept.id ? null : x.concept.id)} />)}</ul>}
               {book.data.items.length > 1 ? <p className="border-t border-line px-4 py-3 text-small text-muted @3xl/page:px-5">{say('order')}</p> : null}

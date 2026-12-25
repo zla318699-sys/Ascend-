@@ -38,17 +38,19 @@ export interface Fact { key: string; value: unknown }
 
 export type Shelf = Dexie & { notes: EntityTable<KeptNote, 'id'>; facts: EntityTable<Fact, 'key'>; bin: EntityTable<GoneNote, 'id'> };
 
-let open: { user: string; shelf: Shelf } | null = null;
-/** One person's words on this device. Someone else's shelf is another database, and is never open at the same time. */
-export function shelfOf(userId: string): Shelf {
-  if (open?.user === userId) return open.shelf;
+let open: { key: string; shelf: Shelf } | null = null;
+/** One person's words on this device, in one of their spaces. Any other shelf is another database, and is never open at the same time. */
+export function shelfOf(key: string): Shelf {
+  if (open?.key === key) return open.shelf;
   open?.shelf.close();
-  const shelf = new Dexie(nameOf(userId)) as Shelf;
+  const shelf = new Dexie(nameOf(key)) as Shelf;
   shelf.version(1).stores({ notes: 'id, state, updated_at, subject_id, lesson_id', facts: 'key' });
   // Everything is asked for once more, because the first shelf did not keep which part of a lesson a note is about.
   shelf.version(2).stores({ bin: 'id, gone_at' }).upgrade((change) => change.table('facts').delete('notes.at'));
-  remember(userId);
-  open = { user: userId, shelf };
+  // And once more, because it held the words of all of a person's spaces together: see pull() in features/notes/sync.ts.
+  shelf.version(3).stores({}).upgrade((change) => change.table('facts').clear());
+  remember(key);
+  open = { key, shelf };
   return shelf;
 }
 

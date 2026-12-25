@@ -12,6 +12,7 @@ import { SearchField } from '@/ui/search-field';
 import { Button, IconButton, LinkButton } from '@/ui/button';
 import { cx } from '@/ui/cx';
 import { Confirm, Dialog } from '@/ui/dialog';
+import { PageProblem } from '@/app/problem';
 import { ErrorState, Held, LoadingBlock } from '@/ui/feedback';
 import { InlineSelect } from '@/ui/field';
 import { Sketch } from '@/ui/sketch';
@@ -106,6 +107,7 @@ export function Ask() {
   useEffect(() => { if (count > 0) end.current?.scrollIntoView({ block: 'end' }); }, [count]);
   const about = talk.data?.subject_id ? subjects.data?.find((s) => s.id === talk.data.subject_id)?.title : null;
   const fresh = !talkId && !send.isPending;
+  if (talkId && talk.isError) return <PageProblem error={talk.error} onRetry={() => void talk.refetch()} />;
   return (
     <div className="grid items-start gap-(--gap) lg:grid-cols-[minmax(0,1fr)_17rem]">
       <div className="-mb-8 flex min-h-[calc(100dvh-9rem)] flex-col gap-6 lg:mb-0 lg:min-h-[calc(100dvh-4rem)]">
@@ -121,7 +123,7 @@ export function Ask() {
             ) : null}
           </div>
         ) : null}
-        {talkId && talk.isPending ? <LoadingBlock lines={4} /> : talkId && talk.isError ? <ErrorState error={talk.error} onRetry={() => void talk.refetch()} /> : null}
+        {talkId && talk.isPending ? <LoadingBlock lines={4} /> : null}
         <Thread messages={messages} where={about ?? t('ask.all')} waiting={waiting} />
         {send.isError ? <ErrorState error={send.error} onRetry={() => ask(text)} /> : null}
         <div ref={end} />

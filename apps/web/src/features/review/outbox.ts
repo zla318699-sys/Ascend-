@@ -1,5 +1,6 @@
 import { api, OfflineError } from '@/api/client';
-import { readDevice, writeDevice } from '@/api/offline';
+import { dropDevice, readDevice, writeDevice } from '@/api/offline';
+import { inSpace } from '@/api/space';
 import type { Schemas } from '@/api/types';
 
 export type Review = Schemas['ReviewIn'];
@@ -39,8 +40,18 @@ export function createOutbox(store: Store, send: (batch: Review[]) => Promise<un
 }
 
 const KEY = 'reviews.waiting';
+async function read(): Promise<Review[]> {
+  const own = (await readDevice<Review[]>(inSpace(KEY))) ?? [];
+  // Before spaces were told apart there was one list. What still waits there goes with the first space that asks.
+  const old = await readDevice<Review[]>(KEY);
+  if (!old) return own;
+  await writeDevice(inSpace(KEY), [...old, ...own]);
+  await dropDevice(KEY);
+  return [...old, ...own];
+}
+/** Each space has its own list. An answer from one that is sent to another counts for nothing there, and would be lost. */
 export const outbox = createOutbox(
-  { read: async () => (await readDevice<Review[]>(KEY)) ?? [], write: (list) => writeDevice(KEY, list) },
+  { read, write: (list) => writeDevice(inSpace(KEY), list) },
   (reviews) => api.post('/reviews', { reviews }),
 );
 

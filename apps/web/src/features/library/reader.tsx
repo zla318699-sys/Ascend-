@@ -5,10 +5,12 @@ import { useNavigate, useParams, useSearchParams } from 'react-router';
 import { api, url } from '@/api/client';
 import type { Schemas } from '@/api/types';
 import { Backdrop, OfflineBanner } from '@/app/backdrop';
+import { FocusFrame } from '@/app/focus';
+import { PageProblem } from '@/app/problem';
 import { useI18n } from '@/i18n';
 import { IconButton } from '@/ui/button';
 import { Segmented } from '@/ui/choice';
-import { ErrorState, LoadingBlock, Notice, Skeleton } from '@/ui/feedback';
+import { LoadingBlock, Notice, Skeleton } from '@/ui/feedback';
 import { PageText } from './page-peek';
 import { staysBelow, staysOnTop } from '@/ui/stays';
 
@@ -41,6 +43,7 @@ export function Reader() {
     return () => window.removeEventListener('keydown', press);
   }, [dir, go, page]);
   const fail = useCallback(() => { setFailed(true); setView('text'); }, []);
+  if (doc.isError) return <FocusFrame onLeave={() => void navigate('/library')} leaveLabel={t('library.back')}><PageProblem error={doc.error} onRetry={() => void doc.refetch()} /></FocusFrame>;
   const Next = dir === 'rtl' ? ChevronLeft : ChevronRight;
   const Back = dir === 'rtl' ? ChevronRight : ChevronLeft;
   return (
@@ -53,7 +56,7 @@ export function Reader() {
         <div className="w-44 sm:w-52"><Segmented label={t('library.readerText')} hideLabel value={view} onChange={setView} options={[{ value: 'page', label: t('library.page', { page: number(page) }) }, { value: 'text', label: t('visual.asText') }]} /></div>
       </header>
       <main id="main" tabIndex={-1} className="flex-1 px-3 pt-5 pb-28 outline-none sm:px-6">
-        {doc.isPending ? <LoadingBlock lines={6} /> : doc.isError ? <ErrorState error={doc.error} back="/library" /> : view === 'text' ? <>{failed ? <div className="mx-auto mb-3 max-w-3xl"><Notice tone="warning">{t('library.problem.damaged')}</Notice></div> : null}<PageText documentId={documentId} page={page} /></> : (
+        {doc.isPending ? <LoadingBlock lines={6} /> : view === 'text' ? <>{failed ? <div className="mx-auto mb-3 max-w-3xl"><Notice tone="warning">{t('library.problem.damaged')}</Notice></div> : null}<PageText documentId={documentId} page={page} /></> : (
           <Suspense fallback={<Skeleton className="mx-auto h-[70dvh] max-w-3xl" />}><div className="leaf-over" data-leaf={page % 2}><PdfPage url={url(`/documents/${documentId}/file`)} page={page} zoom={zoom} label={t('library.readerImage', { page: number(page), title: doc.data.title })} onError={fail} /></div></Suspense>
         )}
       </main>

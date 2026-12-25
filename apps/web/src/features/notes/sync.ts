@@ -11,6 +11,8 @@ export interface Remote {
 }
 
 const AT = 'notes.at';
+/** The server answers with no more than this at once. */
+const MOST = 500;
 const status = (error: unknown) => (error instanceof ApiError ? error.status : 0);
 
 /** Words without a structure, as the editor's own tree. A lesson's quick note was only ever typed. */
@@ -91,6 +93,11 @@ export function createSync(shelf: Shelf, remote: Remote, copyName: (title: strin
         if (!mine || mine.state === 'sent') await shelf.notes.put(kept(theirs));
         else if (mine.state === 'removed') { if (theirs.rev > mine.rev) await shelf.notes.put(kept(theirs)); }
         else if (theirs.rev > mine.rev) { await split(mine); await shelf.notes.put(kept(theirs)); }
+      }
+      // Everything was asked for and everything came, so a note that was sent and is not among it belongs elsewhere.
+      if (since === undefined && news.notes.length < MOST) {
+        const theirs = new Set(news.notes.map((n) => n.id));
+        await shelf.notes.where('state').equals('sent').filter((n) => !theirs.has(n.id)).delete();
       }
       for (const id of news.gone) {
         const mine = await shelf.notes.get(id);

@@ -1,8 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useRef, useState } from 'react';
-import { useNavigate } from 'react-router';
+import { useLocation, useNavigate } from 'react-router';
 import { useLook } from '@/ade/theme';
-import { useAccount } from '@/app/guard';
+import { useAccount, type Arrival } from '@/app/guard';
 import { Backdrop } from '@/app/backdrop';
 import { PageBox } from '@/ui/page-box';
 import { api } from '@/api/client';
@@ -30,6 +30,8 @@ export function Welcome() {
   const { theme } = useLook();
   const client = useQueryClient();
   const navigate = useNavigate();
+  // An invitation, or a page that somebody sent: what they came for is still there after the welcome.
+  const from = (useLocation().state as Arrival | null)?.from;
   const [step, setStep] = useState(1);
   const [goal, setGoal] = useState(me.user.preferences.weekly_goal_minutes ?? 360);
   const [subject, setSubject] = useState('');
@@ -48,7 +50,7 @@ export function Welcome() {
       }
       return api.patch<Me>('/me', { onboarded: true });
     },
-    onSuccess: async (updated) => { await keepNewest(client, meQuery.queryKey, updated); void navigate('/', { replace: true }); },
+    onSuccess: async (updated) => { await keepNewest(client, meQuery.queryKey, updated); void navigate(from && !from.startsWith('/welcome') ? from : '/', { replace: true }); },
   });
 
   const titles = [t('onboarding.roomTitle'), t('onboarding.timeTitle'), t('onboarding.subjectTitle')];

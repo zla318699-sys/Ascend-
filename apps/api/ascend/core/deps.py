@@ -109,6 +109,10 @@ def current(request: Request) -> Principal:
         sent = request.headers.get("x-csrf-token", "")
         if not same(sent, csrf_for(session.id)):
             raise AppError(403, "csrf", "This page is out of date, reload and try again")
+    # The session is one for all tabs. A page that was opened in another space must not read or write in this one.
+    space = request.headers.get("x-ascend-space")
+    if space and space != str(org.id):
+        raise AppError(409, "space_changed", "This page was opened in another space")
     return Principal(user, org, membership.role, permissions_for(org.kind, membership.role), session)
 
 

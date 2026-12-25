@@ -14,22 +14,26 @@ export function Splash() {
   );
 }
 
+/** What the way in knows about whoever comes to it: where they were going, and whether their session ended by itself. */
+export interface Arrival { from?: string; expired?: boolean; recovered?: boolean }
+
 export function RequireAccount() {
   const me = useMe();
   useSavedLook(me.data);
   const location = useLocation();
   if (me.isPending) return <Splash />;
   if (me.isError) return <main className="mx-auto grid min-h-dvh max-w-md content-center px-5"><ErrorState error={me.error} onRetry={() => void me.refetch()} /></main>;
-  if (!me.data) return <Navigate to="/signin" replace state={departure.chosen ? null : { from: location.pathname + location.search }} />;
-  if (!me.data.user.onboarded && location.pathname !== '/welcome') return <Navigate to="/welcome" replace />;
-  return <Outlet context={me.data} />;
+  if (!me.data) return <Navigate to="/signin" replace state={departure.chosen ? null : { from: location.pathname + location.search + location.hash, expired: departure.expired } satisfies Arrival} />;
+  if (!me.data.user.onboarded && location.pathname !== '/welcome') return <Navigate to="/welcome" replace state={{ from: location.pathname + location.search + location.hash } satisfies Arrival} />;
+  // Another space is another set of pages: nothing that was chosen or typed in the one is carried into the other.
+  return <Outlet key={me.data.organization.id} context={me.data} />;
 }
 
 export function GuestOnly() {
   const me = useMe();
   const location = useLocation();
   if (me.isPending) return <Splash />;
-  const from = (location.state as { from?: string } | null)?.from;
+  const from = (location.state as Arrival | null)?.from;
   return me.data ? <Navigate to={from ?? '/'} replace /> : <Outlet />;
 }
 

@@ -2,6 +2,7 @@ import { ArrowLeft, ArrowRight, Check, CircleAlert, Download, Eye, FilePlus2, Pl
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import { NavLink, useLocation, useNavigate, useParams } from 'react-router';
 import { newId } from '@/api/id';
+import Missing from '@/app/missing';
 import { useSubjects } from '@/api/queries';
 import { useAccount } from '@/app/guard';
 import { CardDialog } from '@/features/review/card-dialog';
@@ -173,7 +174,7 @@ export function Notes() {
     <PageHead thing="report" title={say('title')} hint={say('hint')} action={<Button icon={<Plus size={18} aria-hidden />} onClick={() => void begin('note')}>{say('new')}</Button>} more={<Button look="quiet" icon={<FilePlus2 size={18} aria-hidden />} onClick={() => void begin('report')}>{say('newReport')}</Button>} />
   );
   const desk = !noteId ? <Tile className="hidden place-content-center p-8 text-center text-muted lg:grid">{say('pick')}</Tile>
-    : open ? <Open key={`${open.id}-${open.origin}`} note={open} carrying={state} write={write} onMoved={stay} onChanged={soon} onRemoved={() => void navigate('/notes', { replace: true })} /> : all && state !== 'busy' ? <Tile className="p-6"><p className="text-muted">{say(state === 'still' ? 'gone' : 'notHere')}</p></Tile> : <LoadingBlock lines={5} />;
+    : open ? <Open key={`${open.id}-${open.origin}`} note={open} carrying={state} write={write} onMoved={stay} onChanged={soon} onRemoved={() => void navigate('/notes', { replace: true })} /> : all && state === 'still' ? <Missing item /> : all && state !== 'busy' ? <Tile className="p-6"><p className="text-muted">{say('notHere')}</p></Tile> : <LoadingBlock lines={5} />;
   if (noteId && !wide) return <div className="grid grid-cols-1 gap-(--gap)"><Button look="plain" className="w-fit" icon={<Back size={18} aria-hidden />} onClick={() => void navigate('/notes')}>{say('back')}</Button>{desk}</div>;
   return (
     <div className="grid grid-cols-1 gap-(--gap)">

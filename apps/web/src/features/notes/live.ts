@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { api, OfflineError } from '@/api/client';
 import { newId } from '@/api/id';
+import { shelfKey } from '@/api/space';
 import type { Schemas } from '@/api/types';
 import { useAccount } from '@/app/guard';
 import { useWords } from '@/i18n/words';
@@ -23,8 +24,8 @@ const tell = (next: Carrying) => { state = next; listeners.forEach((f) => f()); 
 const subscribe = (f: () => void) => { listeners.add(f); return () => { listeners.delete(f); }; };
 
 export function useShelf(): Shelf {
-  const { user } = useAccount();
-  return useMemo(() => shelfOf(user.id), [user.id]);
+  const key = shelfKey(useAccount());
+  return useMemo(() => shelfOf(key), [key]);
 }
 
 /** Carries notes to and from the server while a page that shows them is open: at once, when the network returns, when the tab is looked at again, and a moment after the last key. */

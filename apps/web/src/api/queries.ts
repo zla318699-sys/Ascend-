@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router';
 import { api } from './client';
 import { readDevice, writeDevice } from './offline';
 import { patiently } from './patient';
+import { inSpace } from './space';
 import type { Schemas } from './types';
 
 export const keys = {
@@ -27,10 +28,11 @@ interface SeenToday { day: string; shape: number; home: Schemas['HomeOut'] }
 /** Raised when Home's answer gains something the page needs, so a page kept by an older version is not opened. */
 const SHAPE = 3;
 const day = () => new Date().toDateString();
-const lastSeen = () => readDevice<SeenToday>('home').then((seen) => (seen?.day === day() && seen.shape === SHAPE ? seen.home : undefined));
+const lastSeen = () => readDevice<SeenToday>(inSpace('home')).then((seen) => (seen?.day === day() && seen.shape === SHAPE ? seen.home : undefined));
 const askForToday = async () => {
+  const key = inSpace('home');
   const home = await api.get<Schemas['HomeOut']>('/home');
-  void writeDevice('home', { day: day(), shape: SHAPE, home } satisfies SeenToday);
+  void writeDevice(key, { day: day(), shape: SHAPE, home } satisfies SeenToday);
   return home;
 };
 export const homeQuery = queryOptions({ queryKey: keys.home, queryFn: ({ client }) => patiently(client, keys.home, askForToday(), lastSeen) });
