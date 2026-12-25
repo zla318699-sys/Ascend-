@@ -1,6 +1,6 @@
 # Security
 
-What protects the people who use ASCEND, how each part is proven, and what was scanned. Checked on 2026-12-24, on version 2. Findings that were accepted are at the end.
+What protects the people who use ASCEND, how each part is proven, and what was scanned. Checked on 2026-12-26, on the working version of 0.4.0. Findings that were accepted are at the end.
 
 ## Who could want what
 
@@ -38,6 +38,22 @@ What protects the people who use ASCEND, how each part is proven, and what was s
 | The solution of an exam's question is one page away, in the notebook of mistakes | While an exam runs, the notebook says what was wrong and keeps the solutions closed | `test_mistakes.py` |
 | The first page of someone's file stays on the device as a picture | It passes the same check as the file, is sent with `no-store`, and another institute gets a 404 | `test_a_file_shows_its_first_page_as_a_small_picture` |
 | The page itself now holds words before the app runs | It is plain HTML without a script, a style attribute or anything typed by a person. The one script is still allowed by its hash alone | `first.spec.ts` fails on any message of the content policy |
+
+### New with version 0.4.0
+
+Four of these were real in 0.3.1, and are marked.
+
+| Threat | What stands in the way | Proof |
+|---|---|---|
+| The tests of the server are pointed at the app's own database, and empty it | They look at the address before anybody connects: this computer only, a name that says `test`, `lab` or `restore`, and never the database that the app is set to. There is no address to fall back on | `unit/test_guard.py`: five tests, one of which listens at the door and hears no knock |
+| **Real.** What one person does in one space lands in another of theirs. A note that waited on the device could be stored in the institute after a move, and a tab left open in one space went on writing in the other | Every request says which space its page is in, and the server refuses one from another. The device keeps a shelf for each space | `spaces.spec.ts`, `test_a_page_opened_in_one_space_cannot_act_in_another`, `test_two_institutes.py`: every address that takes an id, with the id of another institute |
+| **Real.** The solution of a question on an open paper is one page away. An exam without a clock closed neither the notebook nor the tutor, and practice could show the solution | A question on an open paper is asked, marked and explained nowhere else | `centre.spec.ts`, `test_a_question_on_an_open_paper_is_not_asked_or_marked_anywhere_else` |
+| **Real.** The tutor is asked for the answer of an open question in other words | Whoever stands in front of a question gets its first words and its source, in whatever words they ask | `test_an_open_question_cannot_be_walked_around`, nine ways |
+| The other side of a card is read before an attempt | The page and the answer of the server hold the question alone. For a day without a network the other sides are on the device in a form that nobody reads by accident. **It is not a lock:** who takes the app apart on their own device can open them | `review.spec.ts`, `test_the_queue_asks_and_carries_no_answer`, `test_the_pack_for_a_day_without_a_network_is_sealed` |
+| **Real.** A teacher deletes work in which somebody's answers are | Refused once somebody has handed something in | `test_work_that_somebody_handed_in_is_not_thrown_away` |
+| A name in the report of a class runs as a formula in a spreadsheet | What begins like a formula gets a mark before it. The report holds names and numbers, is recorded in the trail, and leaves at most 20 times in an hour | `test_the_report_leaves_as_a_table_without_anything_private` |
+| The last words of a note stay on a shared device | They are held for a moment until the shelf has them, belong to one person in one space, and go when somebody signs out | `store/last-keys.test.ts` |
+| Somebody reads the code of an invitation later and joins a class with it | It is shown once, when it is made, and kept as a digest. After that the page says until when it works and for how many, never what it is | `test_an_invitation_says_how_long_it_works_and_never_what_it_is`, `test_a_code_joins_the_class_and_is_never_stored_as_text` |
 
 ### When it is on the internet
 

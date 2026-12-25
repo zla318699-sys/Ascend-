@@ -12,7 +12,7 @@ export const planWords = words({
   accept: { one: 'انقل الجلسة', two: 'انقل الجلستين', few: 'انقل الـ{count} جلسات', many: 'انقل الـ{count} جلسة', other: 'انقل الـ{count} جلسة' }, tidy: 'تمام، شيل الفايتة', later: 'مش دلوقتي', show: 'شوف الاقتراح',
   moved: { zero: 'اتظبطت', one: 'اتنقلت جلسة واحدة', two: 'اتنقلت جلستين', few: 'اتنقلت {count} جلسات', many: 'اتنقلت {count} جلسة', other: 'اتنقلت {count} جلسة' }, undo: 'رجّع', back: 'رجعت زي ما كانت.',
   // One block.
-  fits: 'أوقات فاضية تكفيها', outsideHours: 'الوقت ده برّه مواعيد مذاكرتك. ينفع، بس اليوم هيزيد عن اللي حطيته.', movedTo: 'اتنقلت لـ {when}، ومش هنحركها من مكانها.', skipped: 'عدّيتها.', finished: 'اتعلّمت إنها خلصت.', removed: 'اتشالت من الخطة.',
+  fits: 'أوقات فاضية تكفيها', outsideHours: 'الوقت ده برّه مواعيد مذاكرتك. ينفع، بس اليوم هيزيد عن اللي حطيته.', movedTo: 'اتنقلت لـ {when}، ومش هنحركها من مكانها.', skipped: 'عدّيتها.', finished: 'اتسجّلت إنها خلصت.', removed: 'اتشالت من الخطة.',
 }, {
   days: 'The days of the week', noExam: 'No exam is written down yet.', free: '{time} free', planned: '{time} planned', left: '{time} left', full: 'No time left', off: 'No study time', nothing: 'Nothing planned', outside: '{time} of it outside your hours', done: '{time} done',
   more: '+{count}', emptyDay: 'Nothing is planned on this day.', offDay: 'This day has no study time, and nothing will be put into it.', ready: 'How ready you are', focusKept: 'The server keeps the time, so closing the page loses nothing.', focusOpen: 'Open focus mode',

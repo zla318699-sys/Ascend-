@@ -27,7 +27,7 @@ import { useTalk } from './talk';
 import { prefWords } from '@/features/settings/settings-words';
 
 const own = words({
-  find: 'دوّر في محادثاتك', none: 'مفيش محادثة فيها الكلام ده', empty: 'لسه ما سألتش. أول سؤال هيتحفظ هنا.', same: 'وريني {count} زيها', fold: 'خبّي اللي زيها',
+  find: 'دوّر في محادثاتك', none: 'مفيش محادثة فيها الكلام ده', empty: 'لسه ما سألتش. أول سؤال هيتحفظ هنا.', same: 'ورّيني {count} زيها', fold: 'خبّي اللي زيها',
 }, {
   find: 'Search your talks', none: 'No talk has these words', empty: 'Nothing asked yet. Your first question will be kept here.', same: 'Show {count} like it', fold: 'Hide those like it',
 });
