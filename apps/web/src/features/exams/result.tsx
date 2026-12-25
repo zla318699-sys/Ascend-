@@ -21,7 +21,7 @@ export function Result({ paper }: { paper: Schemas['ExamAttemptOut'] }) {
       <header data-tone="velvet" data-petal="" className="tile ink-velvet grid gap-2 px-7 py-8">
         <p><bdi>{paper.title || t('exam.title')}</bdi></p>
         <h1 className="font-title text-figure leading-none"><Count to={r.ratio} format={percent} /></h1>
-        <p className="text-muted">{t('exam.score', { score: number(r.score), total: number(r.max_score) })}{comma}{t('exam.used', { time: minutes(r.minutes_used) })}{r.unanswered > 0 ? `${comma}${t('exam.unansweredCount', { count: r.unanswered })}` : ''}</p>
+        <p className="text-muted">{t('exam.score', { score: number(r.score), total: number(r.max_score) })}{r.minutes_used === null ? '' : `${comma}${t('exam.used', { time: minutes(r.minutes_used) })}`}{r.unanswered > 0 ? `${comma}${t('exam.unansweredCount', { count: r.unanswered })}` : ''}</p>
       </header>
       {paper.status === 'expired' ? <Notice tone="info">{t('exam.closed')}</Notice> : null}
       <Tile className="p-5 sm:p-6"><Section title={t('exam.byConcept')} action={missed.length > 0 ? <LinkButton to={practiceLink(paper.subject_id, missed)}>{t('exam.practiceWeak')}</LinkButton> : null}>

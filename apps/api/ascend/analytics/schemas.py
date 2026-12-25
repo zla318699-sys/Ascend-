@@ -135,6 +135,9 @@ class ReadinessTopic(BaseModel):
     mastery: float
     seen: bool
     risk: float
+    # What the mastery was worked out from, and how often past exams asked about it.
+    answers: int
+    asked: int
 
 
 class ReadinessOut(BaseModel):
@@ -143,6 +146,8 @@ class ReadinessOut(BaseModel):
     subject: SubjectBrief
     exam: MilestoneOut | None
     estimate: EstimateOut | None
+    # How many answers there are in this subject, and how many more an estimate needs.
+    answers: int
     answers_needed: int
     covered: float
     basis: Literal["past_exams", "importance"]

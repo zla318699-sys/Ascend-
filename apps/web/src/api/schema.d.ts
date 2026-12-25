@@ -3146,11 +3146,8 @@ export interface components {
                     [key: string]: unknown;
                 };
             };
-            /**
-             * Due At
-             * Format: date-time
-             */
-            due_at: string;
+            /** Due At */
+            due_at: string | null;
             /**
              * Exam Id
              * Format: uuid
@@ -3166,7 +3163,7 @@ export interface components {
             /** Questions */
             questions: components["schemas"]["PaperQuestion"][];
             /** Remaining Seconds */
-            remaining_seconds: number;
+            remaining_seconds: number | null;
             result?: components["schemas"]["ExamResult"] | null;
             /**
              * Started At
@@ -3203,7 +3200,7 @@ export interface components {
              * Minutes
              * @default 30
              */
-            minutes: number;
+            minutes: number | null;
             /**
              * Shared
              * @default false
@@ -3249,10 +3246,11 @@ export interface components {
              * Format: uuid
              */
             id: string;
+            made_of: components["schemas"]["MadeOf"];
             /** Mine */
             mine: boolean;
             /** Minutes */
-            minutes: number;
+            minutes: number | null;
             /** Questions */
             questions: number;
             /** Ratio */
@@ -3313,7 +3311,7 @@ export interface components {
             /** Max Score */
             max_score: number;
             /** Minutes Used */
-            minutes_used: number;
+            minutes_used: number | null;
             /** Ratio */
             ratio: number;
             /** Score */
@@ -3858,6 +3856,27 @@ export interface components {
             email: string;
             /** Password */
             password: string;
+        };
+        /**
+         * MadeOf
+         * @description Where the questions of a practice exam come from. None of them is a question of a real paper.
+         */
+        MadeOf: {
+            /**
+             * Extracted
+             * @default 0
+             */
+            extracted: number;
+            /**
+             * Starter
+             * @default 0
+             */
+            starter: number;
+            /**
+             * Teacher
+             * @default 0
+             */
+            teacher: number;
         };
         /** MasteryChange */
         MasteryChange: {
@@ -4764,6 +4783,8 @@ export interface components {
          * @description How ready a learner is for an exam in one subject: a range and its evidence, or how much is missing for one.
          */
         ReadinessOut: {
+            /** Answers */
+            answers: number;
             /** Answers Needed */
             answers_needed: number;
             /**
@@ -4787,6 +4808,10 @@ export interface components {
         };
         /** ReadinessTopic */
         ReadinessTopic: {
+            /** Answers */
+            answers: number;
+            /** Asked */
+            asked: number;
             /**
              * Concept Id
              * Format: uuid
@@ -5057,7 +5082,7 @@ export interface components {
         /** SavedOut */
         SavedOut: {
             /** Remaining Seconds */
-            remaining_seconds: number;
+            remaining_seconds: number | null;
             /**
              * Saved At
              * Format: date-time

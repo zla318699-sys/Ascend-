@@ -6,6 +6,7 @@ from pathlib import Path
 
 from alembic import command
 from alembic.config import Config
+from helpers import study_material
 from sqlalchemy import text
 
 from ascend.ops import cloud
@@ -36,7 +37,7 @@ def test_going_back_a_version_keeps_every_word_of_every_note(student, owner):
     # Everything below happens in one transaction that is given up at the end, so no other test notices.
     with owner.connect() as db:
         change = db.begin()
-        for step in ("0005:0004", "0004:0003"):
+        for step in ("0006:0005", "0005:0004", "0004:0003"):
             for statement in as_sql(step, command.downgrade):
                 db.execute(text(statement.replace(":", r"\:")))
         rows = db.execute(text("select id\\:\\:text, body from notes where user_id = :me"), {"me": me}).all()
@@ -56,3 +57,24 @@ def test_going_back_a_version_keeps_every_word_of_every_note(student, owner):
         assert again == ("note", 1, "شجرة الامتداد\nالجذر هو صاحب أقل Bridge ID")
         change.rollback()
     assert student.get(f"/notes/{kept}").json()["title"] == "STP"
+
+
+def test_going_back_gives_an_exam_without_a_clock_three_hours_and_keeps_its_answers(student, owner):
+    subject = study_material(student)
+    exam = student.post("/exams", {"subject_id": subject["id"], "minutes": None, "count": 4}).json()
+    paper = student.post(f"/exams/{exam['id']}/attempts").json()
+    given = {paper["questions"][0]["id"]: {"text": "إجابة"}}
+    assert student.put(f"/exam-attempts/{paper['id']}/answers", {"answers": given, "flags": []}).status_code == 200
+    with owner.connect() as db:
+        change = db.begin()
+        for statement in as_sql("0006:0005", command.downgrade):
+            db.execute(text(statement.replace(":", r"\:")))
+        minutes, hours, answers = db.execute(
+            text(
+                "select e.minutes, extract(epoch from a.due_at - a.started_at) / 3600, a.answers"
+                " from exam_attempts a join exams e on e.id = a.exam_id where a.id = :i"
+            ),
+            {"i": paper["id"]},
+        ).one()
+        assert (minutes, hours, answers) == (180, 3, given)
+        change.rollback()

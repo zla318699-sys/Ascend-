@@ -131,6 +131,7 @@ def test_readiness_is_a_range_with_its_evidence_or_it_says_what_is_missing(stude
     first = student.get("/readiness").json()
     assert len(first) == 1 and first[0]["subject"]["id"] == subject["id"]
     assert first[0]["estimate"] is None and first[0]["answers_needed"] == 8 and first[0]["covered"] == 0
+    assert first[0]["answers"] == 0 and {(t["answers"], t["seen"]) for t in first[0]["topics"]} == {(0, False)}
     # The weights of the topics are shares of one whole, the heaviest first.
     weights = [t["weight"] for t in first[0]["topics"]]
     assert weights == sorted(weights, reverse=True) and sum(weights) <= 1.001
@@ -139,6 +140,8 @@ def test_readiness_is_a_range_with_its_evidence_or_it_says_what_is_missing(stude
     now = student.get("/readiness").json()[0]
     assert now["answers_needed"] == 0 and now["estimate"]["low"] < now["estimate"]["high"]
     assert 0 < now["covered"] <= 1 and any(t["seen"] for t in now["topics"])
+    # Each topic says how many answers its mastery rests on, and all of them are counted.
+    assert now["answers"] == 9 and all(t["seen"] == (t["answers"] > 0) for t in now["topics"])
 
 
 def test_readiness_counts_the_days_to_the_exam_and_puts_it_first(student, subject):

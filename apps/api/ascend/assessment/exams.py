@@ -66,12 +66,14 @@ def exam_or_404(db: Session, me: Actor, exam_id: uuid.UUID) -> Exam:
 
 def describe(db: Session, me: Actor, exams: list[Exam]) -> list[s.ExamOut]:
     ids = [e.id for e in exams]
-    counts: dict[uuid.UUID, int] = {
-        row[0]: row[1]
-        for row in db.execute(
-            select(ExamItem.exam_id, func.count()).where(ExamItem.exam_id.in_(ids)).group_by(ExamItem.exam_id)
-        )
-    }
+    made: dict[uuid.UUID, dict[str, int]] = defaultdict(dict)
+    for exam_id, origin, count in db.execute(
+        select(ExamItem.exam_id, Question.origin, func.count())
+        .join(Question, Question.id == ExamItem.question_id)
+        .where(ExamItem.exam_id.in_(ids))
+        .group_by(ExamItem.exam_id, Question.origin)
+    ):
+        made[exam_id][origin] = count
     latest: dict[uuid.UUID, ExamAttempt] = {}
     for attempt in db.scalars(
         select(ExamAttempt)
@@ -85,7 +87,8 @@ def describe(db: Session, me: Actor, exams: list[Exam]) -> list[s.ExamOut]:
         result.append(
             s.ExamOut(
                 id=exam.id, subject_id=exam.subject_id, title=exam.title, minutes=exam.minutes,
-                focus=exam.blueprint["focus"], questions=counts.get(exam.id, 0), requested=exam.blueprint["requested"],
+                focus=exam.blueprint["focus"], questions=sum(made[exam.id].values()),
+                requested=exam.blueprint["requested"], made_of=s.MadeOf(**made[exam.id]),
                 shared=exam.shared, mine=exam.owner_id == me.user_id, created_at=exam.created_at,
                 attempt_id=last.id if last else None, status=last.status if last else "new",
                 ratio=round(last.score / last.max_score, 3) if last and last.score is not None and last.max_score else None,
@@ -109,19 +112,15 @@ def start(db: Session, me: Actor, exam_id: uuid.UUID) -> ExamAttempt:
     now = utcnow()
     attempt = ExamAttempt(
         tenant_id=me.tenant_id, user_id=me.user_id, exam_id=exam.id, started_at=now,
-        due_at=now + timedelta(minutes=exam.minutes), answers={}, flags=[], analysis={},
+        due_at=now + timedelta(minutes=exam.minutes) if exam.minutes else None, answers={}, flags=[], analysis={},
     )  # fmt: skip
     db.add(attempt)
     db.flush()
-    enqueue(
-        db,
-        me.tenant_id,
-        me.user_id,
-        "close_exam",
-        f"exam:{attempt.id}",
-        exam.minutes * 60 + 5,
-        attempt_id=str(attempt.id),
-    )
+    if exam.minutes:
+        enqueue(
+            db, me.tenant_id, me.user_id, "close_exam", f"exam:{attempt.id}", exam.minutes * 60 + 5,
+            attempt_id=str(attempt.id),
+        )  # fmt: skip
     return attempt
 
 
@@ -143,7 +142,7 @@ def load(db: Session, me: Actor, attempt_id: uuid.UUID) -> ExamAttempt:
 
 
 def close_if_due(db: Session, attempt: ExamAttempt) -> bool:
-    if attempt.status == "running" and utcnow() >= attempt.due_at:
+    if attempt.status == "running" and attempt.due_at is not None and utcnow() >= attempt.due_at:
         _mark(db, attempt, "expired", attempt.due_at)
         return True
     return False
@@ -177,7 +176,10 @@ def submit(db: Session, attempt: ExamAttempt) -> None:
         _mark(db, attempt, "submitted", utcnow())
 
 
-def _remaining(attempt: ExamAttempt) -> int:
+def _remaining(attempt: ExamAttempt) -> int | None:
+    """Seconds on the server's clock. Nothing for an exam that has none."""
+    if attempt.due_at is None:
+        return None
     return max(0, math.ceil((attempt.due_at - utcnow()).total_seconds())) if attempt.status == "running" else 0
 
 
@@ -251,11 +253,11 @@ def _result(
             )
         )  # fmt: skip
     top = attempt.max_score or 0.0
-    end = attempt.submitted_at or attempt.due_at
+    timed = attempt.due_at is not None and attempt.submitted_at is not None
     return s.ExamResult(
         score=attempt.score or 0.0, max_score=top, ratio=round((attempt.score or 0) / top, 3) if top else 0.0,
         unanswered=attempt.analysis.get("unanswered", 0), by_error=attempt.analysis.get("by_error", {}), items=rows,
-        minutes_used=max(1, round((end - attempt.started_at).total_seconds() / 60)),
+        minutes_used=max(1, round((attempt.submitted_at - attempt.started_at).total_seconds() / 60)) if timed else None,  # type: ignore[operator]
         by_concept=sorted(
             (
                 s.ConceptResult(

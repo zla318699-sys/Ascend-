@@ -236,13 +236,14 @@ def readiness(db: Session, me: Actor) -> list[s.ReadinessOut]:
         result.append(
             s.ReadinessOut(
                 subject=s.SubjectBrief(id=subject.id, title=subject.title), exam=exams.get(subject.id), estimate=estimate(own),
-                answers_needed=max(0, ENOUGH_ANSWERS - sum(x.belief.answers for x in own)),
+                answers=(answers := sum(x.belief.answers for x in own)), answers_needed=max(0, ENOUGH_ANSWERS - answers),
                 covered=round(sum(w for w, x in ranked if x.belief.answers) / total, 3),
                 basis="past_exams" if from_exams else "importance", concepts=len(own),
                 topics=[
                     s.ReadinessTopic(
                         concept_id=x.concept.id, title=x.concept.title, weight=round(w / total, 4), seen=x.belief.answers > 0,
                         mastery=round(x.belief.mean, 3) if x.belief.answers else 0, risk=fade(x.recall) if x.belief.answers else 0,
+                        answers=x.belief.answers, asked=x.concept.exam_hits,
                     )
                     for w, x in ranked[:HEAVIEST]
                 ],

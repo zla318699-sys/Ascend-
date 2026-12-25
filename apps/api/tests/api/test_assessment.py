@@ -214,6 +214,31 @@ def test_nothing_is_accepted_after_the_deadline(student, subject, owner):
     assert student.get(f"/exam-attempts/{paper['id']}").json()["status"] == "expired"
 
 
+def test_an_exam_without_a_clock_waits_until_it_is_handed_in(student, subject, owner):
+    exam = build(student, subject, minutes=None)
+    paper = begin(student, exam)
+    assert (exam["minutes"], paper["due_at"], paper["remaining_seconds"]) == (None, None, None)
+    with owner.begin() as db:
+        assert db.scalar(text("select count(*) from jobs where payload->>'attempt_id' = :i"), {"i": paper["id"]}) == 0
+        db.execute(
+            text("update exam_attempts set started_at = now() - interval '9 days' where id = :i"), {"i": paper["id"]}
+        )
+    run_due()
+    first = paper["questions"][0]
+    saved = student.put(
+        f"/exam-attempts/{paper['id']}/answers", {"answers": {first["id"]: right(owner, first)}, "flags": []}
+    )
+    assert (saved.status_code, saved.json()["remaining_seconds"]) == (200, None)
+    assert begin(student, exam)["id"] == paper["id"]
+    done = student.post(f"/exam-attempts/{paper['id']}/submit").json()
+    # How long it lay open says nothing about the learner.
+    assert (done["status"], done["result"]["score"], done["result"]["minutes_used"]) == ("submitted", 1.0, None)
+
+
+def test_an_exam_says_what_its_questions_were_made_from(student, subject):
+    assert build(student, subject)["made_of"] == {"extracted": 8, "teacher": 0, "starter": 0}
+
+
 def test_answers_to_foreign_questions_are_ignored(student, subject):
     paper = begin(student, build(student, subject))
     stranger = "00000000-0000-7000-8000-000000000001"

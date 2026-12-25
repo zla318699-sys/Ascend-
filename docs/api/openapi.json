@@ -2577,9 +2577,16 @@
       "type": "object"
      },
      "due_at": {
-      "format": "date-time",
-      "title": "Due At",
-      "type": "string"
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Due At"
      },
      "exam_id": {
       "format": "uuid",
@@ -2607,8 +2614,15 @@
       "type": "array"
      },
      "remaining_seconds": {
-      "title": "Remaining Seconds",
-      "type": "integer"
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Remaining Seconds"
      },
      "result": {
       "anyOf": [
@@ -2680,11 +2694,18 @@
       "type": "string"
      },
      "minutes": {
+      "anyOf": [
+       {
+        "maximum": 300.0,
+        "minimum": 5.0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
       "default": 30,
-      "maximum": 300.0,
-      "minimum": 5.0,
-      "title": "Minutes",
-      "type": "integer"
+      "title": "Minutes"
      },
      "shared": {
       "default": false,
@@ -2779,13 +2800,23 @@
       "title": "Id",
       "type": "string"
      },
+     "made_of": {
+      "$ref": "#/components/schemas/MadeOf"
+     },
      "mine": {
       "title": "Mine",
       "type": "boolean"
      },
      "minutes": {
-      "title": "Minutes",
-      "type": "integer"
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Minutes"
      },
      "questions": {
       "title": "Questions",
@@ -2839,6 +2870,7 @@
      "focus",
      "questions",
      "requested",
+     "made_of",
      "shared",
      "mine",
      "created_at"
@@ -2938,8 +2970,15 @@
       "type": "number"
      },
      "minutes_used": {
-      "title": "Minutes Used",
-      "type": "integer"
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Minutes Used"
      },
      "ratio": {
       "title": "Ratio",
@@ -4365,6 +4404,28 @@
      "password"
     ],
     "title": "Login",
+    "type": "object"
+   },
+   "MadeOf": {
+    "description": "Where the questions of a practice exam come from. None of them is a question of a real paper.",
+    "properties": {
+     "extracted": {
+      "default": 0,
+      "title": "Extracted",
+      "type": "integer"
+     },
+     "starter": {
+      "default": 0,
+      "title": "Starter",
+      "type": "integer"
+     },
+     "teacher": {
+      "default": 0,
+      "title": "Teacher",
+      "type": "integer"
+     }
+    },
+    "title": "MadeOf",
     "type": "object"
    },
    "MasteryChange": {
@@ -6565,6 +6626,10 @@
    "ReadinessOut": {
     "description": "How ready a learner is for an exam in one subject: a range and its evidence, or how much is missing for one.",
     "properties": {
+     "answers": {
+      "title": "Answers",
+      "type": "integer"
+     },
      "answers_needed": {
       "title": "Answers Needed",
       "type": "integer"
@@ -6635,6 +6700,7 @@
      "subject",
      "exam",
      "estimate",
+     "answers",
      "answers_needed",
      "covered",
      "basis",
@@ -6648,6 +6714,14 @@
    },
    "ReadinessTopic": {
     "properties": {
+     "answers": {
+      "title": "Answers",
+      "type": "integer"
+     },
+     "asked": {
+      "title": "Asked",
+      "type": "integer"
+     },
      "concept_id": {
       "format": "uuid",
       "title": "Concept Id",
@@ -6680,7 +6754,9 @@
      "weight",
      "mastery",
      "seen",
-     "risk"
+     "risk",
+     "answers",
+     "asked"
     ],
     "title": "ReadinessTopic",
     "type": "object"
@@ -7323,8 +7399,15 @@
    "SavedOut": {
     "properties": {
      "remaining_seconds": {
-      "title": "Remaining Seconds",
-      "type": "integer"
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Remaining Seconds"
      },
      "saved_at": {
       "format": "date-time",

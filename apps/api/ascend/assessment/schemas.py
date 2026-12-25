@@ -230,20 +230,33 @@ Focus = Literal["balanced", "past_exams", "weak"]
 class ExamIn(BaseModel):
     subject_id: uuid.UUID
     title: Annotated[str, StringConstraints(strip_whitespace=True, max_length=200)] = ""
-    minutes: int = Field(30, ge=5, le=300)
+    # None for no clock: it waits until it is handed in.
+    minutes: int | None = Field(30, ge=5, le=300)
     count: int = Field(15, ge=3, le=80)
     focus: Focus = "balanced"
     shared: bool = False
+
+
+class MadeOf(BaseModel):
+    """Where the questions of a practice exam come from. None of them is a question of a real paper."""
+
+    # Made by rules from the learner's own files.
+    extracted: int = 0
+    # Written by a person.
+    teacher: int = 0
+    # From an introduction by ASCEND.
+    starter: int = 0
 
 
 class ExamOut(BaseModel):
     id: uuid.UUID
     subject_id: uuid.UUID
     title: str
-    minutes: int
+    minutes: int | None
     focus: Focus
     questions: int
     requested: int
+    made_of: MadeOf
     shared: bool
     mine: bool
     created_at: datetime
@@ -264,7 +277,7 @@ class SaveIn(BaseModel):
 
 class SavedOut(BaseModel):
     saved_at: datetime
-    remaining_seconds: int
+    remaining_seconds: int | None
 
 
 class ConceptResult(BaseModel):
@@ -288,7 +301,8 @@ class ExamResult(BaseModel):
     max_score: float
     ratio: float
     unanswered: int
-    minutes_used: int
+    # None for an exam without a clock: how long it lay open says nothing.
+    minutes_used: int | None
     by_concept: list[ConceptResult]
     by_error: dict[str, int]
     items: list[ExamItemResult]
@@ -301,8 +315,8 @@ class ExamAttemptOut(BaseModel):
     title: str
     status: Literal["running", "submitted", "expired"]
     started_at: datetime
-    due_at: datetime
-    remaining_seconds: int
+    due_at: datetime | None
+    remaining_seconds: int | None
     questions: list[PaperQuestion]
     answers: dict[uuid.UUID, dict[str, Any]]
     flags: list[uuid.UUID]

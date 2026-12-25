@@ -71,7 +71,8 @@ class Exam(Identified, Tenanted, Timestamped, Base):
     __tablename__ = "exams"
     subject_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("subjects.id", ondelete="CASCADE"), index=True)
     title: Mapped[str] = mapped_column(String(200))
-    minutes: Mapped[int]
+    # None is an exam without a clock.
+    minutes: Mapped[int | None]
     blueprint: Mapped[dict[str, Any]] = mapped_column(default=dict)
     # A learner's own simulator, or an exam a teacher shares with classes.
     owner_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
@@ -93,7 +94,7 @@ class ExamAttempt(Identified, Owned, Base):
     exam_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("exams.id", ondelete="CASCADE"), index=True)
     status: Mapped[str] = mapped_column(String(10), default="running")
     started_at: Mapped[datetime] = mapped_column(default=utcnow)
-    due_at: Mapped[datetime]
+    due_at: Mapped[datetime | None]
     submitted_at: Mapped[datetime | None]
     answers: Mapped[dict[str, Any]] = mapped_column(default=dict)
     flags: Mapped[list[str]] = mapped_column(default=list)
