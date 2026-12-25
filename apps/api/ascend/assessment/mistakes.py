@@ -6,7 +6,7 @@ Nothing is stored for it. It is read from the answers, so it cannot disagree wit
 from __future__ import annotations
 
 import uuid
-from collections import Counter, defaultdict
+from collections import Counter, defaultdict, deque
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 
@@ -36,12 +36,13 @@ class Case:
     """Everything about one concept since the first mistake on it."""
 
     concept_id: uuid.UUID
-    # The answer that went wrong last.
-    last_id: uuid.UUID
+    # What was asked when it went wrong last.
     question_id: uuid.UUID
     last_at: datetime
     times: int
     right_since: set[uuid.UUID]
+    # That answer and those just before it, oldest first: what a reason for it looks at.
+    recent: tuple[uuid.UUID, ...]
 
     @property
     def state(self) -> s.MistakeState:
@@ -59,33 +60,31 @@ def cases(db: Session, user_id: uuid.UUID, subject_id: uuid.UUID | None = None) 
         query = query.where(Attempt.subject_id == subject_id)
     found: dict[uuid.UUID, Case] = {}
     causes: Counter[str] = Counter()
+    recent: dict[uuid.UUID, deque[uuid.UUID]] = defaultdict(lambda: deque(maxlen=why.LOOKS_AT))
     for answer, concept, question, verdict, error, at in db.execute(query.order_by(Attempt.created_at, Attempt.id)):
         known = found.get(concept)
+        recent[concept].append(answer)
         if verdict != "correct":
             causes[error or verdict] += 1
-            found[concept] = Case(concept, answer, question, at, (known.times if known else 0) + 1, set())
+            times = (known.times if known else 0) + 1
+            found[concept] = Case(concept, question, at, times, set(), tuple(recent[concept]))
         elif known:
             known.right_since.add(question)
     return list(found.values()), causes
 
 
-def _reasons(db: Session, user_id: uuid.UUID, found: list[Case]) -> dict[uuid.UUID, DiagnoseOut]:
-    """Why each of them went wrong the last time. What came after that answer has nothing to say about it."""
-    last = {c.concept_id: c.last_at for c in found}
-    before: dict[uuid.UUID, list[Attempt]] = defaultdict(list)
-    query = select(Attempt).where(
-        Attempt.user_id == user_id, Attempt.concept_id.in_(last), Attempt.created_at > utcnow() - timedelta(days=LOOK_BACK_DAYS)
-    )  # fmt: skip
-    for answer in db.scalars(query.order_by(Attempt.created_at, Attempt.id)):
-        if answer.created_at <= last[answer.concept_id]:
-            before[answer.concept_id].append(answer)
-    needs = why.prerequisites(db, user_id, last)
+def _reasons(db: Session, user_id: uuid.UUID, found: list[Case]) -> dict[uuid.UUID, tuple[Attempt, DiagnoseOut]]:
+    """The answer that went wrong last, and why. What came after it has nothing to say about it."""
+    looked_at = [answer for c in found for answer in c.recent]
+    read = {a.id: a for a in db.scalars(select(Attempt).where(Attempt.id.in_(looked_at)))}
+    needs = why.prerequisites(db, user_id, {c.concept_id for c in found})
     # Reading a page is not worth a record, so the agent gets no one to record it for.
     ctx = Context(db=db)
     result = {}
-    for concept_id, answers in before.items():
+    for c in found:
+        answers = [read[answer] for answer in c.recent]
         away = (answers[-1].created_at - answers[-2].created_at).total_seconds() / 86_400 if len(answers) > 1 else None
-        result[concept_id] = why.reason(ctx, answers, needs[concept_id], away)
+        result[c.concept_id] = answers[-1], why.reason(ctx, answers, needs[c.concept_id], away)
     return result
 
 
@@ -113,21 +112,20 @@ def notebook(db: Session, me: Actor, subject_id: uuid.UUID | None, state: s.Mist
     )
     shown = [c for c in found if state is None or c.state == state][:MOST]
     reasons = _reasons(db, me.user_id, shown)
-    ids = {c.concept_id for c in shown} | {r.concept_id for r in reasons.values() if r.concept_id}
+    ids = {c.concept_id for c in shown} | {r.concept_id for _, r in reasons.values() if r.concept_id}
     concepts = {c.id: c for c in db.scalars(select(Concept).where(Concept.id.in_(ids)))}
-    answers = {a.id: a for a in db.scalars(select(Attempt).where(Attempt.id.in_({c.last_id for c in shown})))}
     subjects = {
-        x.id: x for x in db.scalars(select(Subject).where(Subject.id.in_({a.subject_id for a in answers.values()})))
+        x.id: x for x in db.scalars(select(Subject).where(Subject.id.in_({a.subject_id for a, _ in reasons.values()})))
     }
     items = []
     for c in shown:
-        concept, last = concepts[c.concept_id], answers[c.last_id]
+        concept, (last, reason) = concepts[c.concept_id], reasons[c.concept_id]
         items.append(
             s.MistakeOut(
                 concept=s.ConceptBrief(id=concept.id, title=concept.title),
                 subject=s.SubjectName(id=last.subject_id, title=subjects[last.subject_id].title),
                 state=c.state, times=c.times, last_at=c.last_at, cause=last.error_type, confidence=last.confidence,
-                why=_cause(reasons[c.concept_id], concepts), asked=asked[c.concept_id],
+                why=_cause(reason, concepts), asked=asked[c.concept_id],
             )
         )  # fmt: skip
     return s.MistakesOut(
@@ -152,12 +150,11 @@ def detail(db: Session, me: Actor, concept_id: uuid.UUID) -> s.MistakeDetail:
     """One idea that went wrong: why, how it went since, how to say it again, and what was missed."""
     case = next((c for c in cases(db, me.user_id)[0] if c.concept_id == concept_id), None)
     concept = db.scalar(select(Concept).where(Concept.id == concept_id))
-    last = db.get(Attempt, case.last_id) if case else None
     question = db.get(Question, case.question_id) if case else None
-    if case is None or concept is None or last is None or question is None:
+    if case is None or concept is None or question is None:
         raise not_found("mistake")
     locked = service.exam_open(db, me.user_id)
-    reason = _reasons(db, me.user_id, [case])[concept_id]
+    last, reason = _reasons(db, me.user_id, [case])[concept_id]
     names = {concept.id: concept}
     if reason.concept_id and (other := db.get(Concept, reason.concept_id)):
         names[other.id] = other

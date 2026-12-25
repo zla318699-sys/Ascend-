@@ -16,6 +16,9 @@ from ..analytics.models import Mastery
 from ..library.models import Concept, ConceptLink
 from .models import Attempt
 
+# The reason for an answer rests on this many: the answer itself and those just before it.
+LOOKS_AT = 8
+
 
 def prerequisites(
     db: Session, user_id: uuid.UUID, concept_ids: Collection[uuid.UUID]
@@ -47,7 +50,7 @@ def reason(
             score=a.score, error_type=a.error_type, confused_with=a.confused_with, confidence=a.confidence,
             response_ms=a.response_ms,
         )
-        for a in answers[-8:]
+        for a in answers[-LOOKS_AT:]
     ]  # fmt: skip
     given = DiagnoseIn(answers=past, prerequisites=stands_on, days_since_seen=days_since_seen)
     return Diagnostician().run(ctx, given).output

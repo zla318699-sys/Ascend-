@@ -54,13 +54,16 @@ It adds three steps to the tables (0005 to 0007). They only add or loosen, and [
 
 ### Put right
 
-- A page that could not fetch something says so and can be asked again. The button to try again did nothing in the palace, the focus page said that the plan was empty when it had not come, and four parts of the settings stayed silent.
+- **The words of the last moment are kept.** What was typed in the last third of a second before a page was closed was lost, and with it a whole note that had just been begun.
+- A page that could not fetch something says so and can be asked again, wherever something is fetched. The button to try again did nothing in the palace, the focus page said that the plan was empty when it had not come, and the parts of the settings stayed silent.
 - Average, estimate and mastery are not shown as numbers when too little is known. One review is not a hundred per cent, and an empty paper is not a nought.
 - The marks of a list stood on the left in Arabic notes. A table that was made on the notes page was lost when the note was changed beside its lesson.
 - On a phone the dock no longer covers what is being written, nor the steps of a simulation. An ended session in the middle of work leads to the way in and back.
 - "Narrower than" was spelled in a way that makes no style, in nine files.
 - Soft buttons on velvet were light on light in the base style.
 - A code that is typed while the page still loads is kept.
+- The plan no longer jumps when what was missed comes in above it, and the last ways of the rail are inside the window of a small laptop.
+- The notebook of mistakes reads eight answers for each idea it shows, however long the record is.
 
 ## 0.3.1, 2026-12-25
 

@@ -4,7 +4,9 @@ import itertools
 
 import pytest
 from helpers import study_material
-from sqlalchemy import text
+from sqlalchemy import event, text
+
+from ascend.assessment.models import Attempt
 
 
 @pytest.fixture
@@ -126,6 +128,33 @@ def test_one_answer_is_not_a_reason(student, subject, owner):
     reply(student, own[0], {"text": ""}, 1)
     [item] = student.get("/mistakes").json()["items"]
     assert item["cause"] == "blank" and item["why"] == {"kind": "new_idea", "concept": None, "evidence": {"answers": 1}}
+
+
+def test_a_long_record_is_not_read_whole_to_show_a_page(student, subject, owner):
+    own = crowded(bank(owner, student))
+    reply(student, own[0], {"text": ""}, 1)
+    with owner.begin() as db:
+        # The same answer on each of sixty days before: somebody who has been here all summer.
+        db.execute(
+            text(
+                "insert into attempts select (jsonb_populate_record(null::attempts, to_jsonb(a) || jsonb_build_object("
+                "'id', gen_random_uuid(), 'client_id', 'old-' || g, 'created_at', a.created_at - make_interval(days => g)))).* "
+                "from attempts a, generate_series(1, 60) g where a.tenant_id = :t"
+            ),
+            {"t": student.tenant_id},
+        )
+    read = []
+
+    def note(*_):
+        read.append(1)
+
+    event.listen(Attempt, "load", note)
+    try:
+        [item] = student.get("/mistakes").json()["items"]
+    finally:
+        event.remove(Attempt, "load", note)
+    # The reason looks at the last eight answers, so eight are read, and not sixty-one.
+    assert item["times"] == 61 and item["why"]["evidence"] and len(read) <= 8
 
 
 def test_what_exams_ask_most_comes_first_and_says_so(student, subject, owner):
