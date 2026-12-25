@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { contrast, over } from './color.mjs';
+import { lowest } from './lowest.mjs';
 import { base } from './styles.mjs';
 
 const file = new URL('./tokens.json', import.meta.url);
@@ -178,6 +179,23 @@ test('text is readable on every material of every style, in every room, by day a
     }
   });
   assert.ok(count >= 108, `only ${count} surfaces were checked`);
+});
+
+test('the numbers that the look studio shows are the lowest of each look, and none is under the limit', () => {
+  const told = lowest(load());
+  let count = 0;
+  looks((style, theme, mode, look) => {
+    const c = { ...theme.modes[mode].color, ...look.color };
+    const [text, muted, filled] = told[style.id][theme.id][mode];
+    const at = `${style.id}/${theme.id}/${mode}`;
+    for (const [where, hex] of look.reads) { assert.ok(contrast(c.text, hex) >= text, `${at} text on ${where}`); assert.ok(contrast(c['text-muted'], hex) >= muted, `${at} muted on ${where}`); }
+    for (const n of [text, muted, filled]) assert.ok(n >= 4.5 && n <= 21, `${at}: ${n}`);
+    count += 1;
+  });
+  assert.equal(count, 108);
+  // What the app shows is what was built.
+  const shown = readFileSync(new URL('../../apps/web/src/ade/contrast.ts', import.meta.url), 'utf8');
+  assert.ok(shown.includes(JSON.stringify(told)), 'apps/web/src/ade/contrast.ts is out of date');
 });
 
 test('the names on a floating pane stay readable whatever passes under it', () => {

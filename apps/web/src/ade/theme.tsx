@@ -29,7 +29,7 @@ interface LookContext extends Look {
 }
 
 const KEY = 'ascend.look.v1';
-const DEFAULTS: Look = { theme: DEFAULT_THEME, style: DEFAULT_STYLE, mode: 'system', motion: 'system', scene: 'auto', power: 'auto', daylight: 'follow', quiet: false, locale: 'ar', digits: 'arab' };
+export const DEFAULTS: Look = { theme: DEFAULT_THEME, style: DEFAULT_STYLE, mode: 'system', motion: 'system', scene: 'auto', power: 'auto', daylight: 'follow', quiet: false, locale: 'ar', digits: 'arab' };
 
 const read = (): Look => {
   try {
@@ -71,7 +71,7 @@ const small = (): boolean => {
   return (nav.deviceMemory ?? 8) < 4 || (nav.hardwareConcurrency || 8) < 4 || Boolean(nav.connection?.saveData);
 };
 
-const useMedia = (query: string) => {
+export const useMedia = (query: string) => {
   const [matches, setMatches] = useState(() => matchMedia(query).matches);
   useEffect(() => {
     const media = matchMedia(query);

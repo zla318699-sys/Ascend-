@@ -16,6 +16,8 @@ import { Chip, ErrorState, LoadingBlock, Notice, useToast } from '@/ui/feedback'
 import { PasswordField, TextField } from '@/ui/field';
 import { deviceOf } from './device';
 import { Group } from './group';
+import { settingsWords } from './settings-words';
+import { prefWords } from './settings-words';
 
 const own = words({
   code: 'معاك كود من مدرّس أو معهد؟', join: 'انضم لفصل',
@@ -29,16 +31,18 @@ const FIRST = 5;
 
 function Profile() {
   const { t } = useI18n();
+  const pr = useWords(prefWords);
+  const st = useWords(settingsWords);
   const say = useWords(own);
   const me = useAccount();
   const toast = useToast();
   const client = useQueryClient();
   const [name, setName] = useState(me.user.display_name);
-  const save = useMutation({ mutationFn: () => api.patch<Me>('/me', { display_name: name.trim() }), onSuccess: async (now) => { await keepNewest(client, meQuery.queryKey, now); toast(t('prefs.saved')); } });
+  const save = useMutation({ mutationFn: () => api.patch<Me>('/me', { display_name: name.trim() }), onSuccess: async (now) => { await keepNewest(client, meQuery.queryKey, now); toast(pr('saved')); } });
   return (
-    <Group title={t('settings.account')} hint={<bdi>{me.user.email}</bdi>}>
+    <Group title={st('account')} hint={<bdi>{me.user.email}</bdi>}>
       <form className="flex max-w-md items-end gap-2" onSubmit={(e) => { e.preventDefault(); if (name.trim()) save.mutate(); }}>
-        <div className="flex-1"><TextField label={t('prefs.name')} dir="auto" autoComplete="name" maxLength={80} value={name} onChange={(e) => setName(e.target.value)} /></div>
+        <div className="flex-1"><TextField label={pr('name')} dir="auto" autoComplete="name" maxLength={80} value={name} onChange={(e) => setName(e.target.value)} /></div>
         <Button type="submit" look="quiet" busy={save.isPending} disabled={!name.trim() || name.trim() === me.user.display_name}>{t('common.save')}</Button>
       </form>
       {save.isError ? <ErrorState error={save.error} /> : null}
@@ -50,36 +54,37 @@ function Profile() {
 
 function Password() {
   const { t } = useI18n();
+  const st = useWords(settingsWords);
   const toast = useToast();
   const client = useQueryClient();
   const form = useForm({ current: '', new: '' }, { current: checkFilled, new: checkNewPassword });
-  const change = useMutation({ mutationFn: () => api.post<void>('/auth/password', form.values), onSuccess: () => { form.set('current', ''); form.set('new', ''); toast(t('settings.passwordChanged')); void client.invalidateQueries({ queryKey: ['devices'] }); } });
+  const change = useMutation({ mutationFn: () => api.post<void>('/auth/password', form.values), onSuccess: () => { form.set('current', ''); form.set('new', ''); toast(st('passwordChanged')); void client.invalidateQueries({ queryKey: ['devices'] }); } });
   const say = (n: 'current' | 'new') => { const k = form.error(n); return k ? t(k) : null; };
   return (
-    <Group title={t('settings.changePassword')}>
+    <Group title={st('changePassword')}>
       <form noValidate className="grid max-w-md gap-4" onSubmit={(e) => { e.preventDefault(); if (form.ready(e.currentTarget)) change.mutate(); }}>
         {change.isError ? <ErrorState error={change.error} /> : null}
-        <PasswordField label={t('settings.currentPassword')} autoComplete="current-password" error={say('current')} {...form.bind('current')} />
+        <PasswordField label={st('currentPassword')} autoComplete="current-password" error={say('current')} {...form.bind('current')} />
         <PasswordField label={t('auth.newPassword')} autoComplete="new-password" hint={t('auth.passwordHint')} error={say('new')} {...form.bind('new')} />
-        <Button type="submit" look="quiet" className="w-fit" busy={change.isPending}>{t('settings.changePassword')}</Button>
+        <Button type="submit" look="quiet" className="w-fit" busy={change.isPending}>{st('changePassword')}</Button>
       </form>
     </Group>
   );
 }
 
 function Recovery() {
-  const { t } = useI18n();
+  const st = useWords(settingsWords);
   const [password, setPassword] = useState('');
   const create = useMutation({ mutationFn: () => api.post<Schemas['RecoveryCodes']>('/auth/recovery-codes', { password }), onSuccess: () => setPassword('') });
   return (
-    <Group sketch="padlock" title={t('settings.recovery')} hint={t('settings.recoveryHint')}>
+    <Group sketch="padlock" title={st('recovery')} hint={st('recoveryHint')}>
       {create.data ? (
-        <div className="grid gap-3"><Notice tone="warning" live>{t('settings.recoverySave')}</Notice><ul dir="ltr" className="grid grid-cols-2 gap-2 rounded-tile bg-sunken p-4 font-mono sm:grid-cols-4">{create.data.codes.map((c) => <li key={c}>{c}</li>)}</ul></div>
+        <div className="grid gap-3"><Notice tone="warning" live>{st('recoverySave')}</Notice><ul dir="ltr" className="grid grid-cols-2 gap-2 rounded-tile bg-sunken p-4 font-mono sm:grid-cols-4">{create.data.codes.map((c) => <li key={c}>{c}</li>)}</ul></div>
       ) : (
         <form className="grid max-w-md gap-4" onSubmit={(e) => { e.preventDefault(); if (password) create.mutate(); }}>
           {create.isError ? <ErrorState error={create.error} /> : null}
-          <PasswordField label={t('settings.currentPassword')} autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />
-          <Button type="submit" look="quiet" className="w-fit" disabled={!password} busy={create.isPending}>{t('settings.recoveryCreate')}</Button>
+          <PasswordField label={st('currentPassword')} autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />
+          <Button type="submit" look="quiet" className="w-fit" disabled={!password} busy={create.isPending}>{st('recoveryCreate')}</Button>
         </form>
       )}
     </Group>
@@ -88,6 +93,7 @@ function Recovery() {
 
 function Devices() {
   const { t, number, relativeDay } = useI18n();
+  const st = useWords(settingsWords);
   const say = useWords(own);
   const [all, setAll] = useState(false);
   const client = useQueryClient();
@@ -111,13 +117,13 @@ function Devices() {
   // The device in the hand comes first, then the others from the last one used.
   const list = [...(devices.data ?? [])].sort((a, b) => Number(b.current) - Number(a.current) || b.last_seen_at.localeCompare(a.last_seen_at));
   return (
-    <Group sketch="laptop" title={t('settings.devices')}>
+    <Group sketch="laptop" title={st('devices')}>
       {devices.isPending ? <LoadingBlock lines={2} /> : devices.isError ? <ErrorState error={devices.error} /> : (
         <>
         <ul className="rule">{(all ? list : list.slice(0, FIRST)).map((d) => (
           <li key={d.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
-            <div><p>{name(d.device)}</p><p className="text-small text-muted">{t('settings.lastSeen', { when: relativeDay(d.last_seen_at) })}</p></div>
-            {d.current ? <Chip tone="info">{t('settings.thisDevice')}</Chip> : <Button look="quiet" busy={revoke.isPending && revoke.variables === d.id} onClick={() => revoke.mutate(d.id)}>{t('settings.signOutDevice')}</Button>}
+            <div><p>{name(d.device)}</p><p className="text-small text-muted">{st('lastSeen', { when: relativeDay(d.last_seen_at) })}</p></div>
+            {d.current ? <Chip tone="info">{st('thisDevice')}</Chip> : <Button look="quiet" busy={revoke.isPending && revoke.variables === d.id} onClick={() => revoke.mutate(d.id)}>{st('signOutDevice')}</Button>}
           </li>
         ))}</ul>
         {!all && list.length > FIRST ? <Button look="plain" className="-ms-3 w-fit" onClick={() => setAll(true)}>{say('rest', { count: number(list.length - FIRST) })}</Button> : null}
@@ -128,7 +134,7 @@ function Devices() {
         {list.length > 1 ? <Button look="plain" onClick={() => setSure(true)}>{say('others')}</Button> : null}
       </div>
       <Confirm open={sure} onClose={() => setSure(false)} onConfirm={() => others.mutate()} busy={others.isPending} title={say('others')} body={say('othersHint')} action={say('others')} />
-      <Confirm open={unsent > 0} onClose={() => setUnsent(0)} onConfirm={() => signOut.mutate()} busy={signOut.isPending} title={t('settings.unsentTitle')} body={t('settings.unsentHint', { count: unsent })} action={t('settings.unsentGo')} />
+      <Confirm open={unsent > 0} onClose={() => setUnsent(0)} onConfirm={() => signOut.mutate()} busy={signOut.isPending} title={st('unsentTitle')} body={st('unsentHint', { count: unsent })} action={st('unsentGo')} />
     </Group>
   );
 }

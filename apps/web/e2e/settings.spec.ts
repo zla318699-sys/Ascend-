@@ -1,7 +1,12 @@
 /** Settings: a choice follows the person, data can be taken away, and an account can be erased. */
 import { readFile } from 'node:fs/promises';
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { PASSWORD, Person, signIn } from './helpers';
+
+/** A look is three decisions. A desk has room for all of them, a phone opens one at a time. */
+const decide = async (page: Page, what: 'الغرفة' | 'الستايل' | 'الإضاءة') => { if (test.info().project.name === 'phone') await page.getByRole('group', { name: 'اختار إيه' }).getByRole('radio', { name: what }).check({ force: true }); };
+interface Prefs { user: { preferences: { theme: string; style: string; mode: string; motion: string; ladder: number[]; weekly_goal_minutes: number; reminders: { enabled: boolean } } } }
+const prefs = async (who: Person) => (await who.get<Prefs>('/auth/me')).user.preferences;
 
 test('a room chosen on one device shows on another that is already signed in', async ({ browser, baseURL }) => {
   const learner = await Person.create(browser, baseURL!);
@@ -14,6 +19,7 @@ test('a room chosen on one device shows on another that is already signed in', a
   let slow = true;
   await learner.page.route('**/me/preferences', async (route) => { if (slow) { slow = false; await new Promise((done) => setTimeout(done, 1200)); } await route.continue(); });
   const use = learner.page.getByRole('button', { name: 'استخدمه', exact: true });
+  await decide(learner.page, 'الغرفة');
   await learner.page.getByRole('radio', { name: /أبيض ثلجي/ }).click({ force: true });
   await use.click();
   await expect(learner.page.locator('html')).toHaveAttribute('data-theme', 'snow-white');
@@ -28,7 +34,8 @@ test('a room chosen on one device shows on another that is already signed in', a
   await expect(second.locator('html')).toHaveAttribute('data-theme', 'ocean-granite');
 });
 
-test('looking at a room or a style changes nothing until it is used', async ({ browser, baseURL }) => {
+test('a look is three decisions seen on five kinds of page, and nothing changes until it is used', async ({ browser, baseURL }) => {
+  test.setTimeout(90_000);
   const learner = await Person.create(browser, baseURL!);
   const { page } = learner;
   await page.goto('/settings');
@@ -36,20 +43,108 @@ test('looking at a room or a style changes nothing until it is used', async ({ b
   // The page writes its look on <html> right after its first drawing.
   await expect(html).toHaveAttribute('data-hour', /.+/);
   const before = await html.evaluate((el) => ({ ...el.dataset }));
-  const preview = page.getByRole('img', { name: /معاينة صفحة اليوم/ });
-  await page.getByRole('radio', { name: /بن محمّص/ }).click({ force: true });
-  await page.getByRole('radio', { name: /صلصال/ }).click({ force: true });
+  const preview = page.getByRole('img', { name: /^معاينة/ });
+  await decide(page, 'الغرفة');
+  await page.getByRole('radio', { name: /بن محمّص/ }).check({ force: true });
+  await decide(page, 'الستايل');
+  await page.getByRole('radio', { name: /صلصال/ }).check({ force: true });
+  await decide(page, 'الإضاءة');
+  await page.getByRole('group', { name: 'الإضاءة', exact: true }).getByRole('radio', { name: 'داكن' }).check({ force: true });
   await expect(preview).toHaveAccessibleName(/صلصال في بن محمّص/);
   await expect(preview.locator('[data-style]').first()).toHaveAttribute('data-style', 'clay');
-  await expect(page.getByText('معاينة بس، لسه ما اتطبّقش.')).toBeVisible();
+  await expect(preview.locator('[data-style]').first()).toHaveAttribute('data-mode', 'dark');
+  // Five kinds of page, each drawn by the app's own parts in that look.
+  for (const [name, part] of [['قراءة', 'p'], ['نموذج', 'input'], ['رسم بياني', 'svg'], ['معمل', 'button'], ['اليوم', 'h1']] as const) {
+    await page.getByRole('group', { name: 'على صفحة' }).getByRole('radio', { name }).check({ force: true });
+    await expect(preview).toHaveAccessibleName(new RegExp(name));
+    await expect(preview.locator(`[data-style="clay"] ${part}`).first()).toBeAttached();
+  }
+  // Told in numbers, and as it was a moment ago.
+  await expect(page.getByText(/النص الأساسي [٠-٩٫]+\sلـ\s١/)).toBeVisible();
+  await page.getByRole('radio', { name: 'شكلك دلوقتي' }).check({ force: true });
+  await expect(preview.locator('[data-style]').first()).toHaveAttribute('data-style', 'botanical');
+  await page.getByRole('radio', { name: 'اللي بتجرّبه' }).check({ force: true });
   expect(await html.evaluate((el) => ({ ...el.dataset }))).toEqual(before);
-  expect((await learner.get<{ user: { preferences: { theme: string; style: string } } }>('/auth/me')).user.preferences).toMatchObject({ theme: 'sage-whiskers', style: 'botanical' });
+  expect(await prefs(learner)).toMatchObject({ theme: 'sage-whiskers', style: 'botanical', mode: 'system' });
   await page.getByRole('button', { name: 'استخدمه', exact: true }).click();
   await expect(html).toHaveAttribute('data-style', 'clay');
   await expect(html).toHaveAttribute('data-theme', 'coffee-brown');
-  await expect.poll(async () => (await learner.get<{ user: { preferences: { style: string } } }>('/auth/me')).user.preferences.style).toBe('clay');
+  await expect(html).toHaveAttribute('data-mode', 'dark');
+  await expect(page.getByText('اتحفظ على حسابك')).toBeVisible();
+  expect(await prefs(learner)).toMatchObject({ theme: 'coffee-brown', style: 'clay', mode: 'dark' });
+  // From the first moment of the next visit, with no other look in between. Before there is a body there is nothing to see.
+  await page.addInitScript(() => { const seen: string[] = []; Object.assign(window, { seen }); new MutationObserver(() => { const { style, theme, mode } = document.documentElement.dataset; if (document.body && style && theme && mode) seen.push(`${theme} ${style} ${mode}`); }).observe(document, { subtree: true, childList: true, attributes: true, attributeFilter: ['data-style', 'data-theme', 'data-mode'] }); });
   await page.reload();
-  await expect(html).toHaveAttribute('data-style', 'clay');
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  expect([...new Set(await page.evaluate(() => (window as unknown as { seen: string[] }).seen))]).toEqual(['coffee-brown clay dark']);
+});
+
+test('what was there before comes back with one press, and so does the look the app began with', async ({ browser, baseURL }) => {
+  const learner = await Person.create(browser, baseURL!);
+  const { page } = learner;
+  await learner.patch('/me/preferences', { theme: 'ocean-granite', mode: 'light' });
+  await page.goto('/settings');
+  await decide(page, 'الغرفة');
+  await page.getByRole('radio', { name: /أبيض ثلجي/ }).check({ force: true });
+  await page.getByRole('button', { name: 'استخدمه', exact: true }).click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'snow-white');
+  await page.getByRole('button', { name: 'رجّع اللي قبله' }).click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'ocean-granite');
+  await expect.poll(async () => (await prefs(learner)).theme).toBe('ocean-granite');
+  // The first look is only shown, like any other.
+  await page.getByRole('button', { name: 'شكل البداية' }).click();
+  await expect(page.getByRole('img', { name: /^معاينة/ }).locator('[data-theme]').first()).toHaveAttribute('data-theme', 'sage-whiskers');
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'ocean-granite');
+});
+
+test('a look that could not be kept says so, and trying again is one press', async ({ browser, baseURL }) => {
+  const learner = await Person.create(browser, baseURL!);
+  const { page } = learner;
+  await page.goto('/settings');
+  await page.route('**/me/preferences', (route) => route.fulfill({ status: 503, json: { code: 'server', title: 'x', status: 503 } }));
+  await decide(page, 'الغرفة');
+  // By keyboard alone: into the rooms, along them, and on to the button.
+  await page.getByRole('radio', { name: /أخضر المريمية/ }).focus();
+  await page.keyboard.press('ArrowDown');
+  await page.getByRole('button', { name: 'استخدمه', exact: true }).focus();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('alert')).toBeVisible();
+  await expect(page.getByText('اتحفظ على حسابك')).toHaveCount(0);
+  await page.unroute('**/me/preferences');
+  await page.getByRole('alert').getByRole('button', { name: 'جرّب تاني' }).click();
+  await expect(page.getByText('اتحفظ على حسابك')).toBeVisible();
+  expect((await prefs(learner)).theme).not.toBe('sage-whiskers');
+});
+
+test('movement is a choice of its own: it stops at once, and no other look brings it back', async ({ browser, baseURL }) => {
+  const learner = await Person.create(browser, baseURL!);
+  const { page } = learner;
+  await page.goto('/settings');
+  await page.getByRole('group', { name: 'الحركة', exact: true }).getByRole('radio', { name: 'من غير حركة' }).check({ force: true });
+  await expect(page.locator('html')).toHaveAttribute('data-motion', 'none');
+  const moving = () => page.evaluate(() => document.getAnimations().filter((a) => a.playState === 'running' && a.effect?.getComputedTiming().iterations === Infinity).length);
+  await expect.poll(moving).toBe(0);
+  await decide(page, 'الستايل');
+  await page.getByRole('radio', { name: /صلصال/ }).check({ force: true });
+  await page.getByRole('button', { name: 'استخدمه', exact: true }).click();
+  await expect(page.locator('html')).toHaveAttribute('data-style', 'clay');
+  await expect(page.locator('html')).toHaveAttribute('data-motion', 'none');
+  expect((await prefs(learner)).motion).toBe('none');
+});
+
+test('on a phone the preview and what changes it are in one window', async ({ browser, baseURL }) => {
+  test.skip(test.info().project.name !== 'phone', 'a phone’s window');
+  const learner = await Person.create(browser, baseURL!);
+  const { page } = learner;
+  await page.goto('/settings');
+  await decide(page, 'الستايل');
+  const preview = page.getByRole('img', { name: /^معاينة/ });
+  await preview.scrollIntoViewIfNeeded();
+  await page.evaluate(() => { const top = document.querySelector('[role=img][aria-label^="معاينة"]')!.getBoundingClientRect().top; window.scrollBy(0, top - 90); });
+  await page.waitForTimeout(300);
+  await expect(preview).toBeInViewport({ ratio: 0.95 });
+  // Three of the nine at least, with their names.
+  for (const name of [/^بوتانيكال/, /^زجاج\./, /^مساحات/]) await expect(page.getByRole('radio', { name }).locator('xpath=..')).toBeInViewport({ ratio: 0.6 });
 });
 
 test('quick choices of room all land, even on a slow computer', async ({ browser, baseURL }) => {
@@ -62,6 +157,7 @@ test('quick choices of room all land, even on a slow computer', async ({ browser
   await slow.send('Emulation.setCPUThrottlingRate', { rate: 6 });
   const rooms = [[/أبيض ثلجي/, 'snow-white'], [/جرانيت/, 'ocean-granite'], [/كراميل/, 'kitten-caramel'], [/بن محمّص/, 'coffee-brown'], [/أبيض ثلجي/, 'snow-white']] as const;
   // No waiting between them: the colours are still moving when the next one is chosen.
+  await decide(page, 'الغرفة');
   for (const [name, id] of rooms) {
     await page.getByRole('radio', { name }).click({ force: true });
     await page.getByRole('button', { name: 'استخدمه', exact: true }).click();

@@ -21,6 +21,7 @@ import { WhenSeen } from '@/ui/when-seen';
 import { Frame, type Shown } from './frame';
 import { GROWTH, HOME, QUESTION, SUBJECTS } from './sample';
 import { useStyles } from './styles';
+import { settingsWords } from '@/features/settings/settings-words';
 
 const own = words({
   title: 'معمل الأشكال', hint: 'نفس الشاشة، ونفس المحتوى، ونفس الوظايف، في تسع ستايلات. بيختلف الشكل بس.', sample: 'البيانات هنا طالب وهمي ثابت، مش بياناتك.',
@@ -83,7 +84,8 @@ function ScreenOf({ screen }: { screen: Screen }): ReactNode {
 /** For whoever decides about the look: the same screen in every style, and one button that puts a style on. */
 export function StyleLab() {
   const say = useWords(own);
-  const { t, locale, dir, number } = useI18n();
+  const { locale, dir, number } = useI18n();
+  const st = useWords(settingsWords);
   const look = useLook();
   const toast = useToast();
   const { change } = usePreferences();
@@ -120,10 +122,10 @@ export function StyleLab() {
       <Tile className="grid items-end gap-4 p-4 @2xl/page:grid-cols-2 @3xl/page:p-5 @5xl/page:grid-cols-4">
         <Segmented label={say('screen')} value={screen} onChange={(v) => put('screen', v)} options={SCREENS.map((s) => ({ value: s, label: say(s) }))} />
         <Segmented label={say('size')} value={phone ? 'phone' : 'desktop'} onChange={(v) => put('size', v === 'phone' ? v : null)} options={[{ value: 'desktop', label: say('desktop') }, { value: 'phone', label: say('phone') }]} />
-        <Segmented label={t('settings.light')} value={mode} onChange={setMode} options={[{ value: 'light', label: t('settings.modeLight') }, { value: 'dark', label: t('settings.modeDark') }]} />
+        <Segmented label={st('light')} value={mode} onChange={setMode} options={[{ value: 'light', label: st('modeLight') }, { value: 'dark', label: st('modeDark') }]} />
         <Segmented label={say('view')} value={at < 0 ? 'all' : 'one'} onChange={(v) => put('style', v === 'one' ? look.style : null)} options={[{ value: 'all', label: say('all') }, { value: 'one', label: say('one') }]} />
         <SelectField label={say('room')} value={room} onChange={(e) => setRoom(e.target.value as ThemeId)}>{THEMES.map((x) => <option key={x.id} value={x.id}>{x.name[locale]}</option>)}</SelectField>
-        <div className="@2xl/page:col-span-1 @5xl/page:col-span-2"><Segmented label={t('settings.previewHour')} value={hour} onChange={setHour} options={HOURS.map((h) => ({ value: h, label: t(`settings.hour.${h}`) }))} /></div>
+        <div className="@2xl/page:col-span-1 @5xl/page:col-span-2"><Segmented label={st('previewHour')} value={hour} onChange={setHour} options={HOURS.map((h) => ({ value: h, label: st(`hour.${h}`) }))} /></div>
       </Tile>
       {!ready ? <Skeleton className="aspect-8/5 rounded-tile" /> : at >= 0 ? (
         <section className="grid gap-4" aria-live="polite">

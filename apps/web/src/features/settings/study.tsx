@@ -11,6 +11,7 @@ import { ErrorState, useToast } from '@/ui/feedback';
 import { SelectField, TextField } from '@/ui/field';
 import { Group } from './group';
 import { DEFAULT_LADDER, parseLadder } from './ladder';
+import { prefWords } from './settings-words';
 
 const GOALS = [60, 120, 180, 240, 300, 360, 480, 600, 720, 900, 1200, 1500, 1800];
 const zones = (): string[] => (typeof Intl.supportedValuesOf === 'function' ? Intl.supportedValuesOf('timeZone') : []);
@@ -26,6 +27,7 @@ const own = words({
 
 function Ladder({ value, onSave }: { value: number[]; onSave: (days: number[]) => void }) {
   const { comma, t, number, date } = useI18n();
+  const pr = useWords(prefWords);
   const show = (days: number[]) => days.map((d) => number(d)).join(comma);
   const say = useWords(own);
   const [text, setText] = useState(show(value));
@@ -36,7 +38,7 @@ function Ladder({ value, onSave }: { value: number[]; onSave: (days: number[]) =
   const day = (d: number) => new Date(now + d * 86_400_000);
   return (
     <form className="grid gap-3" onSubmit={(e) => { e.preventDefault(); setWrong(!typed); if (typed) { setText(show(typed)); onSave(typed); } }}>
-      <TextField label={t('prefs.ladder')} hint={t('prefs.ladderHint')} error={wrong && !typed ? t('prefs.ladderBad') : null} value={text} onChange={(e) => setText(e.target.value)} />
+      <TextField label={pr('ladder')} hint={pr('ladderHint')} error={wrong && !typed ? pr('ladderBad') : null} value={text} onChange={(e) => setText(e.target.value)} />
       {typed ? (
         <figure className="grid gap-2">
           <figcaption className="text-small text-muted">{say('today')}</figcaption>
@@ -46,7 +48,7 @@ function Ladder({ value, onSave }: { value: number[]; onSave: (days: number[]) =
       ) : null}
       <div className="flex flex-wrap items-center gap-2">
         <Button type="submit" look={changed ? 'primary' : 'quiet'} disabled={!changed}>{t('common.save')}</Button>
-        <Button look="plain" disabled={typed?.join() === DEFAULT_LADDER.join()} onClick={() => { setText(show(DEFAULT_LADDER)); setWrong(false); }}>{t('prefs.ladderReset')}</Button>
+        <Button look="plain" disabled={typed?.join() === DEFAULT_LADDER.join()} onClick={() => { setText(show(DEFAULT_LADDER)); setWrong(false); }}>{pr('ladderReset')}</Button>
         <span role="status" className="text-small text-muted">{changed ? say('unsaved') : null}</span>
       </div>
     </form>
@@ -54,7 +56,8 @@ function Ladder({ value, onSave }: { value: number[]; onSave: (days: number[]) =
 }
 
 export function StudySettings() {
-  const { t, minutes, percent } = useI18n();
+  const { minutes, percent } = useI18n();
+  const pr = useWords(prefWords);
   const say = useWords(own);
   const toast = useToast();
   const client = useQueryClient();
@@ -64,23 +67,23 @@ export function StudySettings() {
   const r = p.reminders!;
   return (
     <>
-      <Group title={t('prefs.study')}>
+      <Group title={pr('study')}>
         {save.isError ? <ErrorState error={save.error} /> : null}
         <div className="grid gap-5 sm:grid-cols-2">
-          <SelectField label={t('prefs.goal')} value={p.weekly_goal_minutes} onChange={(e) => set({ weekly_goal_minutes: Number(e.target.value) })}>{withOwn(GOALS, p.weekly_goal_minutes!).map((g) => <option key={g} value={g}>{minutes(g)}</option>)}</SelectField>
-          <SelectField label={t('prefs.block')} value={p.block_minutes} onChange={(e) => set({ block_minutes: Number(e.target.value) })}>{withOwn([15, 20, 25, 30, 40, 50, 60, 75, 90], p.block_minutes!).map((g) => <option key={g} value={g}>{minutes(g)}</option>)}</SelectField>
-          <SelectField label={t('prefs.target')} hint={t('prefs.targetHint')} value={p.target_mastery} onChange={(e) => set({ target_mastery: Number(e.target.value) })}>{withOwn([0.6, 0.7, 0.8, 0.85, 0.9, 0.95], p.target_mastery!).map((g) => <option key={g} value={g}>{percent(g)}</option>)}</SelectField>
-          <SelectField label={t('prefs.timezone')} hint={t('prefs.timezoneHint')} value={p.timezone} onChange={(e) => set({ timezone: e.target.value })}>{[...new Set([p.timezone!, ...zones()])].map((z) => <option key={z} value={z}>{z.replaceAll('_', ' ')}</option>)}</SelectField>
+          <SelectField label={pr('goal')} value={p.weekly_goal_minutes} onChange={(e) => set({ weekly_goal_minutes: Number(e.target.value) })}>{withOwn(GOALS, p.weekly_goal_minutes!).map((g) => <option key={g} value={g}>{minutes(g)}</option>)}</SelectField>
+          <SelectField label={pr('block')} value={p.block_minutes} onChange={(e) => set({ block_minutes: Number(e.target.value) })}>{withOwn([15, 20, 25, 30, 40, 50, 60, 75, 90], p.block_minutes!).map((g) => <option key={g} value={g}>{minutes(g)}</option>)}</SelectField>
+          <SelectField label={pr('target')} hint={pr('targetHint')} value={p.target_mastery} onChange={(e) => set({ target_mastery: Number(e.target.value) })}>{withOwn([0.6, 0.7, 0.8, 0.85, 0.9, 0.95], p.target_mastery!).map((g) => <option key={g} value={g}>{percent(g)}</option>)}</SelectField>
+          <SelectField label={pr('timezone')} hint={pr('timezoneHint')} value={p.timezone} onChange={(e) => set({ timezone: e.target.value })}>{[...new Set([p.timezone!, ...zones()])].map((z) => <option key={z} value={z}>{z.replaceAll('_', ' ')}</option>)}</SelectField>
         </div>
-        <OptionCards label={t('prefs.explain')} value={p.explain!} onChange={(explain) => set({ explain })} options={[{ value: 'simple', label: t('prefs.explainSimple') }, { value: 'detailed', label: t('prefs.explainDetailed') }, { value: 'example_first', label: t('prefs.explainExample') }]} />
+        <OptionCards label={pr('explain')} value={p.explain!} onChange={(explain) => set({ explain })} options={[{ value: 'simple', label: pr('explainSimple') }, { value: 'detailed', label: pr('explainDetailed') }, { value: 'example_first', label: pr('explainExample') }]} />
         <Switch label={say('picture')} hint={say('pictureHint')} checked={p.visual_first!} onChange={(visual_first) => set({ visual_first })} />
-        <Ladder key={p.ladder!.join()} value={p.ladder!} onSave={(ladder) => { set({ ladder }); toast(t('prefs.saved')); }} />
-        <Switch label={t('prefs.personalise')} hint={t('prefs.personaliseHint')} checked={p.personalise!} onChange={(personalise) => set({ personalise })} />
+        <Ladder key={p.ladder!.join()} value={p.ladder!} onSave={(ladder) => { set({ ladder }); toast(pr('saved')); }} />
+        <Switch label={pr('personalise')} hint={pr('personaliseHint')} checked={p.personalise!} onChange={(personalise) => set({ personalise })} />
       </Group>
-      <Group sketch="dish" title={t('prefs.reminders')} hint={t('prefs.remindersHint')}>
+      <Group sketch="dish" title={pr('reminders')} hint={pr('remindersHint')}>
         <div>
-          <Switch label={t('prefs.remindersOn')} checked={r.enabled!} onChange={(enabled) => set({ reminders: { ...r, enabled } })} />
-          {([['reviews', 'remindReviews'], ['exams', 'remindExams'], ['missed', 'remindMissed']] as const).map(([k, label]) => <Switch key={k} label={t(`prefs.${label}`)} disabled={!r.enabled} checked={r[k]!} onChange={(on) => set({ reminders: { ...r, [k]: on } })} />)}
+          <Switch label={pr('remindersOn')} checked={r.enabled!} onChange={(enabled) => set({ reminders: { ...r, enabled } })} />
+          {([['reviews', 'remindReviews'], ['exams', 'remindExams'], ['missed', 'remindMissed']] as const).map(([k, label]) => <Switch key={k} label={pr(`${label}`)} disabled={!r.enabled} checked={r[k]!} onChange={(on) => set({ reminders: { ...r, [k]: on } })} />)}
         </div>
       </Group>
     </>

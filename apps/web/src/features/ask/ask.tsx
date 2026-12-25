@@ -24,6 +24,7 @@ import { useWide } from '@/ui/use-wide';
 import { Riding } from '@/ui/working';
 import { Thread } from './answer';
 import { useTalk } from './talk';
+import { prefWords } from '@/features/settings/settings-words';
 
 const own = words({
   find: 'دوّر في محادثاتك', none: 'مفيش محادثة فيها الكلام ده', empty: 'لسه ما سألتش. أول سؤال هيتحفظ هنا.', same: 'وريني {count} زيها', fold: 'خبّي اللي زيها',
@@ -91,6 +92,7 @@ function Talks({ onPick }: { onPick?: () => void }) {
 export function Ask() {
   const { talkId } = useParams();
   const { comma, t } = useI18n();
+  const pr = useWords(prefWords);
   const wide = useWide();
   const navigate = useNavigate();
   // A question that was picked somewhere else is put in the field. Sending it stays the learner's own step.
@@ -113,7 +115,7 @@ export function Ask() {
       <div className="-mb-8 flex min-h-[calc(100dvh-9rem)] flex-col gap-6 lg:mb-0 lg:min-h-[calc(100dvh-4rem)]">
         <PageHead thing="lens" title={t('ask.title')} hint={<Held known={!talk.isLoading && !(talkId && subjects.isLoading)} lines={[1, 1]}>{about ? <>{t('ask.about')} <bdi>{about}</bdi></> : t('ask.hint')}</Held>}
           action={wide && !talkId ? undefined : <div className="flex gap-1">{talkId ? <IconButton label={t('ask.newTalk')} onClick={() => { void navigate('/ask'); box.current?.focus(); }}><Plus size={22} aria-hidden /></IconButton> : null}{wide ? null : <IconButton label={t('ask.talks')} onClick={() => setList(true)}><MessagesSquare size={22} aria-hidden /></IconButton>}</div>}>
-          <p className="measure text-small text-muted">{ai.data ? (ai.data.available ? t('prefs.aiOn', { names: ai.data.providers.map((p) => p.name).join(comma) }) : t('ask.noModel')) : '…'}</p>
+          <p className="measure text-small text-muted">{ai.data ? (ai.data.available ? pr('aiOn', { names: ai.data.providers.map((p) => p.name).join(comma) }) : t('ask.noModel')) : '…'}</p>
         </PageHead>
         {fresh ? (
           <div className="my-auto grid grid-cols-1 gap-(--gap)">
