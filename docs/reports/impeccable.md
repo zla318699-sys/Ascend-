@@ -1,19 +1,19 @@
 # What impeccable found, and what became of it
 
-[impeccable](https://github.com/pbakaus/impeccable) (Apache 2.0, skill 4.13.20, engine 0.1.55) is a skill for reviewing an interface: a detector that reads rendered pages, an audit of what can be measured, and a critique of what can only be judged. The owner asked for it on the whole app. It ran on 2026-12-24 and 25, on `083bc07` (version 0.2.0) and again on version 0.3.0, on 41 pages, on a phone (390 px) and a desktop (1280 px), by day and by night, with fictional people. Its telemetry and its update check were off.
+[impeccable](https://github.com/pbakaus/impeccable) (Apache 2.0, skill 4.13.20, engine 0.1.55) is a skill for reviewing an interface: a detector that reads rendered pages, an audit of what can be measured, and a critique of what can only be judged. The owner asked for it on the whole app. It ran on 2026-12-24 and 25, on `083bc07` (version 0.2.0) and on version 0.3.0, and its detector and audit again on 2026-12-25 on version 0.4.0, each time on 41 pages, on a phone (390 px) and a desktop (1280 px), by day and by night, with fictional people. Its telemetry and its update check were off.
 
 ## Audit
 
 What can be measured. Each line is scored from 0 to 4.
 
-| # | Dimension | 0.2.0 | 0.3.0 | What decided it |
-|---|---|---|---|---|
-| 1 | Accessibility | 2 | 3 | The names on the floating bar fell to 3.3:1 over a dark tile, on every page. Now 4.5:1 or more over every colour of every room, held by a test. No screen reader user has tried it yet, so it is not a 4 |
-| 2 | Performance | 3 | 3 | First files of 161, 174 and 178 KB of 180, largest paint in the lab under 2.5 s. Nothing is known from real phones in the field |
-| 3 | Theming | 4 | 4 | Every colour, radius, shadow and time comes from ADE; six rooms, nine styles, two modes, all measured |
-| 4 | Responsive | 3 | 4 | At 390 px, at 320 px, and with letters twice as large, no page is wider than its window and no name is cut: a test of every page. Before, 15 pages could be pushed sideways with large letters, file names broke, a title was cut in its button, and dates were cut |
-| 5 | Implementation integrity | 3 | 4 | A system of its own, used everywhere. What is left of the detector's list is meant, or is a false alarm; both are explained below |
-| | **Total** | **15 / 20, good** | **18 / 20, excellent** | |
+| # | Dimension | 0.2.0 | 0.3.0 | 0.4.0 | What decided it |
+|---|---|---|---|---|---|
+| 1 | Accessibility | 2 | 3 | 3 | The names on the floating bar fell to 3.3:1 over a dark tile, on every page. Now 4.5:1 or more over every colour of every room, held by a test. No screen reader user has tried it yet, so it is not a 4. **0.4.0:** Unchanged: no screen reader user has tried it yet. The bar was readable over the tiles of its own room only. In the look studio those of the other rooms pass under it, and there Snow White fell to 4.25:1. Now 4.5:1 over all of them |
+| 2 | Performance | 3 | 3 | 3 | First files of 161, 174 and 178 KB of 180, largest paint in the lab under 2.5 s. Nothing is known from real phones in the field. **0.4.0:** Unchanged: 157, 177 and 178 KB of 180, and still nothing from a real phone |
+| 3 | Theming | 4 | 4 | 4 | Every colour, radius, shadow and time comes from ADE; six rooms, nine styles, two modes, all measured. **0.4.0:** The same rule for 108 looks |
+| 4 | Responsive | 3 | 4 | 4 | At 390 px, at 320 px, and with letters twice as large, no page is wider than its window and no name is cut: a test of every page. Before, 15 pages could be pushed sideways with large letters, file names broke, a title was cut in its button, and dates were cut. **0.4.0:** **The 4 of 0.3.0 was too high.** With letters twice as large a picture lay on words on 19 of 29 pages, and the test looked only at widths. It looks at pictures, corner buttons and broken words now, at 390 and 320 px |
+| 5 | Implementation integrity | 3 | 4 | 4 | A system of its own, used everywhere. What is left of the detector's list is meant, or is a false alarm; both are explained below. **0.4.0:** The same system. Heads, rows and words that wait have one rule each |
+| | **Total** | **15 / 20, good** | **18 / 20, excellent** | **18 / 20** | |
 
 ## Critique
 
@@ -32,6 +32,8 @@ What can be measured. Each line is scored from 0 to 4.
 | 9 | Error recovery | 3 | 3 | |
 | 10 | Help and documentation | 2 | 2 | A first path and good hints, but no help inside the app. The guide is a page of the repository |
 | | **Total** | **28 / 40, good** | **31 / 40, good** | |
+
+The critique was not scored a third time for 0.4.0: the same reader would be judging his own work again. What it had left open is at the end of this page, with what became of it.
 
 **Does it look like it was made for this product?** Yes: the wall in the light of the hour, the object that belongs to the subject, the Egyptian voice and the plant as the only measure of progress could not be moved to another app. What could be, before, were its letters (Roboto inside Vazirmatn), its empty pages, and the parts that were rows of equal cards.
 
@@ -72,28 +74,34 @@ What can be measured. Each line is scored from 0 to 4.
 
 ## The detector, before and after
 
-| Kind | 0.2.0 | 0.3.0 | |
-|---|---|---|---|
-| Low contrast (`low-contrast`) | 190 on 33 pages | 123 on 32 pages | See below |
-| A movement that passes its end (`bounce-easing`) | 128 on 32 pages | 128 on 32 pages | Meant: springs |
-| Something grows when it is pointed at (`hover-layout-shift`) | 124 on 31 pages | 0 | Put right |
-| A card in a card (`nested-cards`) | 84 on 13 pages | 82 on 12 pages | False: a tray in a sheet |
-| A picture that is almost not there (`buried-raster`) | 84 on 39 pages | 84 on 39 pages | Meant: the shadow of a branch |
-| A halo (`radial-halo`) | 64 on 32 pages | 64 on 32 pages | Meant: the lamp of the room at night |
-| A hard shadow (`hard-offset-shadow`) | 56 on 2 pages | 56 on 2 pages | Meant: Neo-brutalism in the Style Lab |
-| Sizes of text that are too alike (`flat-type-hierarchy`) | 10 on 3 pages | 8 on 2 pages | False on Today: its largest line is not counted |
-| Text too small (`undersized-ui-text`) | 8 on 2 pages | 0 | Put right |
-| One column much longer than the other (`first-viewport-column-overflow`) | 4 on 2 pages | 0 | Put right |
-| A spotlight (`radial-spotlight-glow`) | 1 on 1 pages | 1 on 1 pages | Meant: the Style Lab |
-| **Together** | **753** | **546** | |
+| Kind | 0.2.0 | 0.3.0 | 0.4.0 | |
+|---|---|---|---|---|
+| Low contrast (`low-contrast`) | 190 on 33 pages | 123 on 32 pages | 62 on 14 pages | See below |
+| A movement that passes its end (`bounce-easing`) | 128 on 32 pages | 128 on 32 pages | 32 on 8 pages | Meant: springs |
+| Something grows when it is pointed at (`hover-layout-shift`) | 124 on 31 pages | 0 | 0 | Put right |
+| A card in a card (`nested-cards`) | 84 on 13 pages | 82 on 12 pages | 88 on 11 pages | False: a tray in a sheet |
+| A picture that is almost not there (`buried-raster`) | 84 on 39 pages | 84 on 39 pages | 84 on 39 pages | Meant: the shadow of a branch |
+| A halo (`radial-halo`) | 64 on 32 pages | 64 on 32 pages | 14 on 8 pages | Meant: the lamp of the room at night |
+| A hard shadow (`hard-offset-shadow`) | 56 on 2 pages | 56 on 2 pages | 60 on 2 pages | Meant: Neo-brutalism in the Style Lab |
+| Sizes of text that are too alike (`flat-type-hierarchy`) | 10 on 3 pages | 8 on 2 pages | 6 on 2 pages | False on Today: its largest line is not counted |
+| Text too small (`undersized-ui-text`) | 8 on 2 pages | 0 | 0 | Put right |
+| One column much longer than the other (`first-viewport-column-overflow`) | 4 on 2 pages | 0 | 2 on 1 page, then put right | Put right |
+| A spotlight (`radial-spotlight-glow`) | 1 on 1 pages | 1 on 1 pages | 0 | Meant: the Style Lab |
+| **Together** | **753** | **546** | **348** |  |
+
+**Why it fell in 0.4.0.** The head of 0.3.1 was the same stage on almost every page: a lamp behind it was found on 32 of 41 by night, and something that sways on 32. Both stand on 8 now: the door, Today, the rooms in the look studio, and small drawings of the hour. Working pages have a head of one or two lines.
+
+**What it found that was real, in 0.4.0.** Two things, both put right: the bar over the tiles of other rooms (above), and the notebook of mistakes on a desktop, where the causes went out of sight while one read down the ideas. They stay beside them now (`e2e/mend.spec.ts`).
 
 **Meant, and kept.** The *leaf shadow* is a picture at an opacity of 0.13: it is the shadow of a branch on the wall. The *halo* at night is the lamp of the room, which follows the hour. *Hard shadows* belong to the style Neo-brutalism, shown in the Style Lab. The *great word* at 1.1:1 is hidden from whoever listens, and says nothing that the title does not. *Springs* that pass their end by less than 1% are ADE's, for things a hand has moved.
 
-**False alarms.** The open tab and the chosen day are reported at 1.0:1 because their mark is a layer of its own under the words; on the pixels they are 8.7:1. The words on the dark tile of an exam are measured against the paper beside it. A page behind an open sheet is reported as pale, which is what the sheet does to it. Today is said to have sizes that are too alike, because its largest line is not counted. A tray inside a sheet (a control with its choices, the canvas of a simulation, a listing of code) is reported as a card in a card.
+**False alarms.** The open tab and the chosen day are reported at 1.0:1 because their mark is a layer of its own under the words; on the pixels they are 8.7:1. The words on the dark tile of an exam are measured against the paper beside it; on the pixels of version 0.4.0 the lowest of 50 such lines is 5.1:1, by day. A page behind an open sheet is reported as pale, which is what the sheet does to it. Today is said to have sizes that are too alike, because its largest line is not counted. A tray inside a sheet (a control with its choices, the canvas of a simulation, a listing of code) is reported as a card in a card.
 
-## Left for another day
+## What was left for another day
 
-- Today is long on a phone: seven sheets under the first. Which of them someone really uses is a question for people, not for a detector.
-- Help inside the app, in the words of the guide.
-- Bringing back what was deleted, for a minute.
-- A test with learners who listen to the page.
+| | In 0.4.0 |
+|---|---|
+| Today is long on a phone: seven sheets under the first | 3.1 windows became 2.0. Which of its parts somebody really uses is still a question for people |
+| Bringing back what was deleted | A note comes back, a moved session, a saved setting and a palace go back. Files, talks and classes do not, and say so first |
+| Help inside the app, in the words of the guide | Still open. Settings, places and empty pages say what they are for; there is no page of help |
+| A test with learners who listen to the page | Still open, and still the most useful next check |
