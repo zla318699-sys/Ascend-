@@ -2,16 +2,16 @@
 
 What is tested, how to run it, and what is not. All of it runs in CI on every push to a pull request.
 
-## Results on 2026-12-24, version 3
+## Results on 2026-12-25, version 3
 
 | Suite | Result | Command |
 |---|---|---|
-| API and engines, Pytest with PostgreSQL 17 | 578 passed, 10 skipped | `cd apps/api && uv run pytest` |
+| API and engines, Pytest with PostgreSQL 17 | 579 passed, 10 skipped | `cd apps/api && uv run pytest` |
 | Web units, simulations and engines in the browser, Vitest | 200 passed | `cd apps/web && npm test` |
-| Journeys and every page, on a phone (Pixel 7) and a desktop, Playwright | PHONE_RESULT on the phone, 124 on the desktop | `npm run e2e` |
+| Journeys and every page, on a phone (Pixel 7) and a desktop, Playwright | 131 passed on the phone, 126 on the desktop | `npm run e2e` |
 | Every page on a tablet (820 x 1180) | 54 passed | `npx playwright test --project=tablet` |
-| Component laboratory, Storybook | STORY_RESULT | `cd apps/storybook && npm run build && npm run check` |
-| The API as on Vercel, through Supabase's own pooler and file store, on GitHub | 303 passed, 6 skipped | `infra/supabase/lab/test.sh` |
+| Component laboratory, Storybook | 28 stories in 228 looks: no script error, no sideways scrolling, nothing for axe | `cd apps/storybook && npm run build && npm run check` |
+| The API as on Vercel, through Supabase's own pooler and file store, on GitHub | 304 passed, 6 skipped | `infra/supabase/lab/test.sh` |
 | Signing up, files, reviews and the installed app as on Vercel, on two containers that are frozen between requests, on GitHub | 18 passed, 1 skipped. All journeys were run that way for version 1: 68 on the phone, 62 on the desktop | `infra/supabase/lab/serve.sh` |
 | Design tokens, Node | 22 passed | `cd packages/ade && node --test` |
 | Types | no error | `uv run mypy ascend`, `npm run typecheck` |
@@ -34,12 +34,13 @@ Three of the phone's tests are skipped on purpose: pictures of the looks are com
 | Each script is set in its own letters, a lesson like a page of a book, and nobody fetches letters that are not on the page | `letters.spec.ts`, `packages/ade/type.test.mjs` |
 | The names on a floating pane can be read over every tile of every room | `packages/ade/tokens.test.mjs` |
 | No page is wider than a window of 320 px, nor with letters twice as large, and no name is cut | `access.spec.ts`, every page on the phone |
-| Numbers and signs of one letter have their contrast as well, which axe passes over | `access.spec.ts` |
+| Numbers and signs of one letter have their contrast as well, and so has the hint in an empty field: axe passes over both | `access.spec.ts` |
 | A name in the other script stands on the page's side and keeps its order, and 1:N is not read as N:1 | `order.spec.ts` |
 | What came in goes back the way it came, cannot be pressed on its way out, and stands still for whoever asked for stillness | `moves.spec.ts` |
 | An empty page has its drawing, each simulation has its own, and a drawing waits until it is about to be seen | `drawings.spec.ts` |
 | The steps behind an answer are the ones that happened, and they open in view | `ask.spec.ts` |
 | Every other device can be signed out at once, and nobody else's | `test_identity.py`, `drawings.spec.ts` |
+| Opening a note changes nothing in it, and its words stay in place while they are kept | `notes.spec.ts` |
 
 ### New with version 2
 

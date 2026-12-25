@@ -59,6 +59,14 @@ Recordings of the running app on a phone. Under each, the same movement as still
 
 The break is drawn by the graphics card. The computer that recorded it has none, so its processor drew it: the recording proves what it does, not how smoothly.
 
+## The design file
+
+Pictures taken from [Figma](https://www.figma.com/design/psPCqa0x8PyhvFvDJDfbpw) and not from the app: fourteen of the 22 phone screens, and Today in the nine styles. The words are text, the boxes are frames and the colours are ADE's variables ([how they were made](../../design/figma.md)).
+
+| Phone screens | Nine styles |
+|---|---|
+| ![Phone screens in Figma](figma/phone.webp) | ![Nine styles in Figma](figma/styles.webp) |
+
 ## What is not shown
 
 - No real phone took a picture: sizes were set in the browser.

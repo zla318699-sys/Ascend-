@@ -54,4 +54,4 @@ What is not finished, not proven, or needs the owner. Updated 2026-12-24.
 
 ## Design file
 
-The Figma file has the variables, the components, the flows, and for version 2 twenty screens on a phone and on a desktop and one in nine styles. Other pages exist in the app only ([list](design/figma.md)). Code Connect is not set up: it needs a published library, which is part of Figma's paid plans.
+The Figma file has the variables, the components, the flows, and for version 3 the same 22 screens on a phone and on a desktop and one in nine styles. Other pages exist in the app only ([list](design/figma.md)). Code Connect is not set up: it needs a published library, which is part of Figma's paid plans.

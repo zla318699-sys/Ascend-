@@ -36,6 +36,9 @@ New letters, drawings, and a hand for what was left rough. [Before and after](do
 - Whoever asks for letters twice as large gets pages that still fit: 15 of 36 could be pushed sideways on a phone. Every page is tested that way now, and at 320 px.
 - The names on the bar at the bottom faded where a dark tile passed under it. The pane is now nine tenths paper, and a test holds it to 4.5:1 over every colour of every room.
 - The name of a page no longer stands over the line that matters. A file's name no longer breaks because of the badge beside it. The skip link no longer changes its size. An empty page's button stands in the middle.
+- Opening a note that ends in a table or in code no longer saves it again. It keeps its date and its place in the list, and no other device is told of a change that nobody made.
+- On a phone the words of a note stay where they are while they are being kept. The line that says so could take a second row, and pushed the page at every pause.
+- The hint in the search field of the notes was half as strong as its words. All hints follow one rule now, and are measured in every room.
 - The way in has a file of its own, so every other page is lighter than it was.
 
 ## 0.2.0, 2026-12-24
