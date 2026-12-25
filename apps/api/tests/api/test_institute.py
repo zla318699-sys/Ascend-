@@ -1,41 +1,11 @@
 from datetime import timedelta
 
 import pytest
-from helpers import Study, joined, study_material
+from helpers import Study, joined
 from sqlalchemy import text
 
 from ascend.core.db import utcnow
 from ascend.core.jobs import run_due
-
-
-@pytest.fixture
-def boss(browser):
-    return browser().register("institute", name="مدير المعهد")
-
-
-@pytest.fixture
-def material(boss):
-    return study_material(boss)
-
-
-@pytest.fixture
-def teacher(boss, browser):
-    return joined(browser, boss.post("/institute/codes", {"role": "teacher"}).json()["code"], "مدرسة")
-
-
-@pytest.fixture
-def classroom(teacher, material):
-    return teacher.post("/classes", {"name": "شبكات أ", "subject_id": material["id"]}).json()
-
-
-@pytest.fixture
-def code(teacher, classroom):
-    return teacher.post(f"/classes/{classroom['id']}/codes", {}).json()["code"]
-
-
-@pytest.fixture
-def pupil(browser, code):
-    return joined(browser, code)
 
 
 def lesson_task(teacher, classroom, material, **extra):

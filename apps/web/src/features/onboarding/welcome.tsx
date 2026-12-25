@@ -12,15 +12,20 @@ import type { Me, Schemas } from '@/api/types';
 import { Scenery } from '@/features/auth/layout';
 import { RoomPicker } from '@/features/settings/rooms';
 import { useI18n } from '@/i18n';
+import { useWords, words } from '@/i18n/words';
 import { Button } from '@/ui/button';
 import { cx } from '@/ui/cx';
 import { ErrorState, LoadingBlock } from '@/ui/feedback';
 import { TextField } from '@/ui/field';
 import { Thing } from '@/ui/thing';
-import { thingFor } from '@/ui/things';
+import { thingFor, type ThingName } from '@/ui/things';
 
-const THINGS_OF = ['swatches', 'sundial', 'cabinet'] as const;
-const WORDS_OF = ['Room', 'Time', 'Begin'];
+type StepName = 'room' | 'time' | 'subject';
+const THING: Record<StepName, ThingName> = { room: 'swatches', time: 'sundial', subject: 'cabinet' };
+const WORD: Record<StepName, string> = { room: 'Room', time: 'Time', subject: 'Begin' };
+/** Whoever teaches is not asked for hours to study in, and ends where a class begins. */
+const LEARN: StepName[] = ['room', 'time', 'subject'], TEACH: StepName[] = ['room', 'subject'];
+const own = words({ teachTitle: 'المادة اللي بتدرّسها', teachHint: 'ضيفها دلوقتي أو بعدين. بعدها هتعمل فصل وتبعت كوده للطلاب.' }, { teachTitle: 'The subject you teach', teachHint: 'Add it now or later. After it you make a class and send its code to your students.' });
 const GOALS = [180, 300, 360, 480, 600, 900];
 
 export function Welcome() {
@@ -32,11 +37,15 @@ export function Welcome() {
   const navigate = useNavigate();
   // An invitation, or a page that somebody sent: what they came for is still there after the welcome.
   const from = (useLocation().state as Arrival | null)?.from;
+  const say = useWords(own);
+  const teach = me.permissions.includes('classes.manage');
+  const way = teach ? TEACH : LEARN;
   const [step, setStep] = useState(1);
+  const at = way[step - 1]!;
   const [goal, setGoal] = useState(me.user.preferences.weekly_goal_minutes ?? 360);
   const [subject, setSubject] = useState('');
   const [picked, setPicked] = useState<string[]>([]);
-  const starters = useQuery({ queryKey: ['starters'], queryFn: () => api.get<Schemas['StarterOut'][]>('/starters'), enabled: step === 3 });
+  const starters = useQuery({ queryKey: ['starters'], queryFn: () => api.get<Schemas['StarterOut'][]>('/starters'), enabled: at === 'subject' });
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => { if (step > 1) heading.current?.focus(); }, [step]);
 
@@ -50,27 +59,27 @@ export function Welcome() {
       }
       return api.patch<Me>('/me', { onboarded: true });
     },
-    onSuccess: async (updated) => { await keepNewest(client, meQuery.queryKey, updated); void navigate(from && !from.startsWith('/welcome') ? from : '/', { replace: true }); },
+    onSuccess: async (updated) => { await keepNewest(client, meQuery.queryKey, updated); void navigate(from && from !== '/' && !from.startsWith('/welcome') ? from : me.permissions.includes('institute.view') ? '/institute' : teach ? '/classes' : '/', { replace: true }); },
   });
 
-  const titles = [t('onboarding.roomTitle'), t('onboarding.timeTitle'), t('onboarding.subjectTitle')];
-  const hints = [t('onboarding.roomHint'), t('onboarding.timeHint'), t('onboarding.subjectHint')];
+  const titles: Record<StepName, string> = { room: t('onboarding.roomTitle'), time: t('onboarding.timeTitle'), subject: teach ? say('teachTitle') : t('onboarding.subjectTitle') };
+  const hints: Record<StepName, string> = { room: t('onboarding.roomHint'), time: t('onboarding.timeHint'), subject: teach ? say('teachHint') : t('onboarding.subjectHint') };
   return (
     <div className="relative">
     <Backdrop />
     <main className="mx-auto grid min-h-dvh w-full max-w-7xl content-start px-3 pt-3 pb-10 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:content-center lg:gap-8 lg:px-8">
-      <Scenery thing={THINGS_OF[step - 1]!} word={WORDS_OF[step - 1]!} className="h-48 lg:order-2 lg:h-auto lg:min-h-[min(42rem,86dvh)]" />
+      <Scenery thing={THING[at]} word={WORD[at]} className="h-48 lg:order-2 lg:h-auto lg:min-h-[min(42rem,86dvh)]" />
       <PageBox className="tile ink-room z-1 -mt-7 grid content-center gap-6 self-center p-5 sm:p-8 lg:mt-0">
-      <div aria-hidden className="flex items-center gap-2">{[1, 2, 3].map((i) => <span key={i} className={cx('leaf-bud border-2 transition-all duration-(--time-settle) ease-settle', i <= step ? 'size-5 border-primary bg-primary' : 'size-4 border-line-strong')} />)}</div>
+      <div aria-hidden className="flex items-center gap-2">{way.map((_, n) => n + 1).map((i) => <span key={i} className={cx('leaf-bud border-2 transition-all duration-(--time-settle) ease-settle', i <= step ? 'size-5 border-primary bg-primary' : 'size-4 border-line-strong')} />)}</div>
       {/* Each step arrives as a whole; the bar above it only fills. */}
       <div key={step} className={cx('grid gap-6', step > 1 && 'arrive')}>
       <header className="grid gap-1">
-        <p className="sr-only">{t('onboarding.step', { current: step, total: 3 })}</p>
-        <h1 ref={heading} tabIndex={-1} className="text-title outline-none">{titles[step - 1]}</h1>
-        <p className="measure text-muted">{hints[step - 1]}</p>
+        <p className="sr-only">{t('onboarding.step', { current: step, total: way.length })}</p>
+        <h1 ref={heading} tabIndex={-1} className="text-title outline-none">{titles[at]}</h1>
+        <p className="measure text-muted">{hints[at]}</p>
       </header>
-      {step === 1 ? <RoomPicker value={theme} onChoose={(id) => change({ theme: id })} /> : null}
-      {step === 2 ? (
+      {at === 'room' ? <RoomPicker value={theme} onChoose={(id) => change({ theme: id })} /> : null}
+      {at === 'time' ? (
         <fieldset className="grid gap-2">
           <legend className="mb-2 text-small font-semibold">{t('onboarding.goal')}</legend>
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
@@ -83,7 +92,7 @@ export function Welcome() {
           </div>
         </fieldset>
       ) : null}
-      {step === 3 ? (
+      {at === 'subject' ? (
         <>
           <fieldset className="grid gap-2">
             <legend className="mb-1 text-small font-semibold">{t('onboarding.starter')}</legend>
@@ -105,9 +114,9 @@ export function Welcome() {
       </div>
       {finish.isError ? <ErrorState error={finish.error} /> : null}
       <div className="flex flex-wrap gap-2">
-        {step < 3 ? <Button onClick={() => { if (step === 2) change({ weekly_goal_minutes: goal }); setStep(step + 1); }}>{t('onboarding.continue')}</Button> : <Button busy={finish.isPending} disabled={!subject.trim() && picked.length === 0} onClick={() => finish.mutate(true)}>{t('onboarding.start')}</Button>}
+        {at !== 'subject' ? <Button onClick={() => { if (at === 'time') change({ weekly_goal_minutes: goal }); setStep(step + 1); }}>{t('onboarding.continue')}</Button> : <Button busy={finish.isPending} disabled={!subject.trim() && picked.length === 0} onClick={() => finish.mutate(true)}>{t('onboarding.start')}</Button>}
         {step > 1 ? <Button look="quiet" onClick={() => setStep(step - 1)}>{t('common.back')}</Button> : null}
-        {step === 3 ? <Button look="plain" onClick={() => finish.mutate(false)}>{t('onboarding.skip')}</Button> : null}
+        {at === 'subject' ? <Button look="plain" onClick={() => finish.mutate(false)}>{t('onboarding.skip')}</Button> : null}
       </div>
       </PageBox>
     </main>

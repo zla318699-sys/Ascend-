@@ -18,17 +18,17 @@ test('a teacher gives work, a student joins with a code and hands it in by study
   await t.getByRole('button', { name: 'اعمل كود انضمام' }).click();
   const code = (await t.getByRole('dialog').locator('p.font-mono').textContent())!.trim();
   await t.keyboard.press('Escape');
-  await t.getByRole('button', { name: 'اعمل واجب' }).click();
+  await t.getByRole('button', { name: 'اعمل واجب', exact: true }).click();
   await t.getByLabel('اختار درس').selectOption({ index: 1 });
-  await t.getByRole('button', { name: 'انشره' }).click();
+  await t.getByRole('button', { name: 'شوفه قبل النشر' }).click();
+  await t.getByRole('dialog').getByRole('button', { name: 'انشره' }).click();
   await expect(t.getByRole('dialog')).toBeHidden();
 
   const s = student.page;
   await s.goto('/classes');
-  await s.getByRole('button', { name: 'انضم بكود' }).click();
   await s.getByLabel('الكود').fill(code);
-  await s.getByRole('dialog').getByRole('button', { name: 'انضم بكود' }).click();
-  await s.getByRole('dialog').getByRole('button', { name: 'افتح المساحة' }).click();
+  await s.getByRole('button', { name: 'انضم', exact: true }).click();
+  await s.getByRole('status').getByRole('button', { name: 'افتح المساحة' }).click();
   await expect(s.getByRole('heading', { level: 1 })).toContainText('الخير يا مريم');
   await s.goto('/classes');
   await s.getByRole('button', { name: /^افتحه/ }).click();

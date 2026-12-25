@@ -581,6 +581,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/classes/{class_id}/report.csv": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Export Class Report */
+        get: operations["export_class_report"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/classes/{class_id}/students/{student_id}": {
         parameters: {
             query?: never;
@@ -2768,14 +2785,26 @@ export interface components {
             /** Assignments */
             assignments: components["schemas"]["AssignmentOut"][];
             /**
+             * Drafts
+             * @default 0
+             */
+            drafts: number;
+            /**
              * Id
              * Format: uuid
              */
             id: string;
+            invite?: components["schemas"]["InviteOut"] | null;
+            /** Last Active At */
+            last_active_at?: string | null;
             /** Mine */
             mine: boolean;
             /** Name */
             name: string;
+            /** Next Due At */
+            next_due_at?: string | null;
+            /** Next Title */
+            next_title?: string | null;
             /** Students */
             students: components["schemas"]["StudentOut"][];
             /** Subject */
@@ -2784,6 +2813,11 @@ export interface components {
             subject_id: string | null;
             /** Teacher */
             teacher: string;
+            /**
+             * To Grade
+             * @default 0
+             */
+            to_grade: number;
         };
         /** ClassIn */
         ClassIn: {
@@ -2797,14 +2831,26 @@ export interface components {
             /** Archived At */
             archived_at: string | null;
             /**
+             * Drafts
+             * @default 0
+             */
+            drafts: number;
+            /**
              * Id
              * Format: uuid
              */
             id: string;
+            invite?: components["schemas"]["InviteOut"] | null;
+            /** Last Active At */
+            last_active_at?: string | null;
             /** Mine */
             mine: boolean;
             /** Name */
             name: string;
+            /** Next Due At */
+            next_due_at?: string | null;
+            /** Next Title */
+            next_title?: string | null;
             /** Students */
             students: number;
             /** Subject */
@@ -2813,6 +2859,11 @@ export interface components {
             subject_id: string | null;
             /** Teacher */
             teacher: string;
+            /**
+             * To Grade
+             * @default 0
+             */
+            to_grade: number;
         };
         /** ClassPatch */
         ClassPatch: {
@@ -2832,6 +2883,10 @@ export interface components {
             class_id: string;
             /** Concepts */
             concepts: components["schemas"]["ConceptRow"][];
+            /** Mastery */
+            mastery: number | null;
+            /** Measured */
+            measured: number;
             /** Name */
             name: string;
             /** Students */
@@ -2934,13 +2989,17 @@ export interface components {
         };
         /** ConceptRow */
         ConceptRow: {
+            /** Answers */
+            answers: number;
             /**
              * Concept Id
              * Format: uuid
              */
             concept_id: string;
+            /** Lesson Id */
+            lesson_id: string | null;
             /** Mastery */
-            mastery: number;
+            mastery: number | null;
             /** Students */
             students: number;
             /** Title */
@@ -3775,6 +3834,19 @@ export interface components {
             students: number;
             /** Teachers */
             teachers: number;
+        };
+        /**
+         * InviteOut
+         * @description A code that still lets people in. The code itself is not kept, so it cannot be told again.
+         */
+        InviteOut: {
+            /** Left */
+            left: number;
+            /**
+             * Until
+             * Format: date-time
+             */
+            until: string;
         };
         /** JoinIn */
         JoinIn: {
@@ -5645,6 +5717,8 @@ export interface components {
             minutes_week: number;
             /** Missing */
             missing: number;
+            /** Needs */
+            needs: ("missing" | "quiet" | "weak")[];
             student: components["schemas"]["PersonOut"];
             /** Studied */
             studied: number;
@@ -7308,6 +7382,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ClassReport"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    export_class_report: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                class_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
                 };
             };
             /** @description Client Error */

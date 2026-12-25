@@ -91,10 +91,9 @@ test('an invitation waits for whoever has no account yet, through signing up and
   await page.getByRole('button', { name: 'اعمل حساب' }).click();
   for (const next of ['كمّل', 'كمّل', 'عدّي دلوقتي']) await page.getByRole('button', { name: next }).click();
   // Nothing was joined yet: the learner sees the code and says yes.
-  const dialog = page.getByRole('dialog');
-  await expect(dialog.getByLabel('الكود')).toHaveValue(code);
-  await dialog.getByRole('button', { name: 'انضم بكود' }).click();
-  await expect(dialog.getByText('فصل الشبكات')).toBeVisible();
+  await expect(page.getByLabel('الكود')).toHaveValue(code);
+  await page.getByRole('button', { name: 'انضم', exact: true }).click();
+  await expect(page.getByText('انضميت لـ فصل الشبكات')).toBeVisible();
 });
 
 test('an address that leads nowhere gives ways on, and going back loses nothing', async ({ browser, baseURL }) => {

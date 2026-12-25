@@ -7,7 +7,7 @@ import type { Me, Schemas } from '@/api/types';
 import { useAccount } from '@/app/guard';
 import { useForm } from '@/features/auth/use-form';
 import { checkFilled, checkNewPassword } from '@/features/auth/validate';
-import { Spaces } from '@/features/classes/join';
+import { SpaceList } from '@/features/classes/join';
 import { useI18n } from '@/i18n';
 import { useWords, words } from '@/i18n/words';
 import { Button, LinkButton } from '@/ui/button';
@@ -42,7 +42,7 @@ function Profile() {
         <Button type="submit" look="quiet" busy={save.isPending} disabled={!name.trim() || name.trim() === me.user.display_name}>{t('common.save')}</Button>
       </form>
       {save.isError ? <ErrorState error={save.error} /> : null}
-      {me.memberships.length > 1 ? <Spaces /> : null}
+      {me.memberships.length > 1 ? <SpaceList /> : null}
       <p className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 text-small text-muted">{say('code')}<LinkButton look="quiet" to="/classes">{say('join')}</LinkButton></p>
     </Group>
   );

@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useState } from 'react';
-import { useLocation, useNavigate } from 'react-router';
+import { Link, useLocation, useNavigate } from 'react-router';
 import { api } from '@/api/client';
 import { keys, useSubjects } from '@/api/queries';
 import type { Schemas } from '@/api/types';
@@ -11,15 +12,15 @@ import { Button } from '@/ui/button';
 import { Dialog } from '@/ui/dialog';
 import { Chip, ErrorState, LoadingBlock } from '@/ui/feedback';
 import { SelectField, TextField } from '@/ui/field';
+import { Sketch } from '@/ui/sketch';
 import { PageHead } from '@/ui/stage';
 import { Section } from '@/ui/text';
 import { Thing } from '@/ui/thing';
 import { thingFor } from '@/ui/things';
-import { LinkTile, Tile } from '@/ui/tile';
-import { JoinDialog, Spaces } from './join';
-import { WorkList } from './work';
+import { Tile } from '@/ui/tile';
 import { classWords } from './class-words';
-import { placeWords } from './class-words';
+import { JoinForm, Spaces } from './join';
+import { NextWork, WorkList, type Work } from './work';
 
 type Room = Schemas['ClassOut'];
 
@@ -43,58 +44,78 @@ function CreateClass({ open, onClose }: { open: boolean; onClose: () => void }) 
   );
 }
 
-/** How a class begins, for the side that is looking. No example class: a made-up one would look like a real one. */
-function Steps({ teach }: { teach: boolean }) {
+/** How a class begins for a teacher. No example class: a made-up one would look like a real one. */
+function Steps() {
   const { number } = useI18n();
   const c = useWords(classWords);
-  const steps = teach ? (['teach1', 'teach2', 'teach3'] as const) : (['learn1', 'learn2', 'learn3'] as const);
   return (
-    <section className="grid gap-3">
-      <h2 className="px-1 text-heading">{c('none')}</h2>
-      <ol className="bento @2xl/page:grid-cols-3">
-        {steps.map((s, i) => <li key={s} className="tile ink-room grid content-start gap-2 p-5"><span aria-hidden className="leaf-bud grid size-9 place-items-center bg-primary font-semibold text-on-primary"><span className="-rotate-45">{number(i + 1)}</span></span><p>{c(`${s}`)}</p></li>)}
+    <Tile className="grid gap-4 p-5 @3xl/page:p-6">
+      <h2 className="text-heading">{c('none')}</h2>
+      <ol className="grid gap-3">
+        {(['teach1', 'teach2', 'teach3'] as const).map((s, i) => <li key={s} className="flex items-center gap-3"><span aria-hidden className="leaf-bud grid size-9 shrink-0 place-items-center bg-primary font-semibold text-on-primary"><span className="-rotate-45">{number(i + 1)}</span></span><p>{c(s)}</p></li>)}
       </ol>
-    </section>
+    </Tile>
   );
 }
 
+/** One class in a line: whose it is, what is next in it, and what waits for whoever runs it. */
+function RoomRow({ room: r, teach }: { room: Room; teach: boolean }) {
+  const { comma, relativeDay, dir } = useI18n();
+  const c = useWords(classWords);
+  const On = dir === 'rtl' ? ChevronLeft : ChevronRight;
+  return (
+    <li>
+      <Link to={`/classes/${r.id}`} className="grid min-h-18 grid-cols-[3.25rem_minmax(0,1fr)_auto] items-center gap-x-3 px-4 py-3 no-underline transition-colors duration-(--motion-quick) hover:bg-sunken focus-visible:-outline-offset-4 @3xl/page:px-5">
+        <Thing name={r.subject ? thingFor(r.subject) : 'bench'} sizes="3.5rem" className="w-13" />
+        <span className="grid min-w-0 gap-0.5">
+          <span className="flex flex-wrap items-center gap-2"><strong className="font-semibold"><bdi>{r.name}</bdi></strong>{r.archived_at ? <Chip>{c('archived')}</Chip> : null}{r.to_grade > 0 ? <Chip tone="due">{c('toGrade', { count: r.to_grade })}</Chip> : null}{r.drafts > 0 ? <Chip>{c('drafts', { count: r.drafts })}</Chip> : null}</span>
+          <span className="text-small text-muted">{r.subject ? <><bdi>{r.subject}</bdi>{comma}</> : null}{teach ? c('students', { count: r.students }) : c('teacher', { name: r.teacher })}</span>
+          <span className="text-small text-muted">{r.next_title ? <>{c('next')}: <bdi>{r.next_title}</bdi>{r.next_due_at ? `${comma}${relativeDay(r.next_due_at)}` : null}</> : r.last_active_at ? c('last', { when: relativeDay(r.last_active_at) }) : c('still')}</span>
+        </span>
+        <On size={18} aria-hidden className="text-icon-muted" />
+      </Link>
+    </li>
+  );
+}
+
+/**
+ * What a learner has to hand in next, their classes, and the spaces they can go to. A teacher sees what waits in each
+ * class. Whoever has no class yet is given the one thing that starts it: a learner types a code, a teacher makes a class.
+ */
 export function Classes() {
-  const { comma } = useI18n();
-  const p = useWords(placeWords);
   const c = useWords(classWords);
   const me = useAccount();
   const teach = me.permissions.includes('classes.manage');
   const [creating, setCreating] = useState(false);
-  const [joining, setJoining] = useState(false);
   // An invitation is a link with its code after the #, which no server ever sees. The code is shown, and joining stays the learner's own step.
   const invited = /^#join=([A-Za-z0-9-]{4,20})$/.exec(useLocation().hash)?.[1] ?? '';
-  const navigate = useNavigate();
   const rooms = useQuery({ queryKey: keys.classes, queryFn: () => api.get<Room[]>('/classes') });
-  const work = useQuery({ queryKey: [...keys.classes, 'work'], queryFn: () => api.get<Schemas['AssignmentOut'][]>('/assignments') });
-  const join = <Button look={teach ? 'quiet' : 'primary'} onClick={() => setJoining(true)}>{c('join')}</Button>;
-  const open = (work.data ?? []).filter((w) => !w.mine);
+  const work = useQuery({ queryKey: [...keys.classes, 'work'], queryFn: () => api.get<Work[]>('/assignments') });
+  const [next, ...later] = (work.data ?? []).filter((w) => !w.mine);
   const done = (work.data ?? []).filter((w) => w.mine);
+  const none = rooms.data?.length === 0;
+  const first = invited !== '' || (none && !teach);
   return (
     <div className="grid grid-cols-1 gap-(--gap)">
-      <PageHead thing="bench" title={c('title')} hint={c(teach ? 'headTeach' : 'headLearn')} action={teach ? <Button onClick={() => setCreating(true)}>{c('create')}</Button> : join} more={teach ? join : null} />
-      {open.length > 0 ? <Tile className="p-5 @3xl/page:p-6"><Section title={c('work')}><WorkList items={open} showClass /></Section></Tile> : null}
-      {rooms.isPending ? <LoadingBlock /> : rooms.isError ? <ErrorState error={rooms.error} onRetry={() => void rooms.refetch()} /> : rooms.data.length === 0 ? <Steps teach={teach} /> : (
-        <ul className="bento @2xl/page:grid-cols-2 @5xl/page:grid-cols-3">
-          {rooms.data.map((r) => (
-            <li key={r.id}>
-              <LinkTile to={`/classes/${r.id}`} className="grid min-h-40 grid-cols-[1fr_auto] items-end gap-x-3 ps-5">
-                <span className="grid gap-1 self-center py-5"><span className="flex flex-wrap items-center gap-2 font-title text-heading"><bdi>{r.name}</bdi>{r.archived_at ? <Chip>{c('archived')}</Chip> : null}</span>
-                <span className="text-small text-muted">{r.subject ? <><bdi>{r.subject}</bdi>{comma}</> : null}{teach ? c('students', { count: r.students }) : c('teacher', { name: r.teacher })}</span></span>
-                <Thing name={r.subject ? thingFor(r.subject) : 'bench'} sizes="8rem" className="w-30 pe-2 pb-2" />
-              </LinkTile>
-            </li>
-          ))}
-        </ul>
-      )}
-      {done.length > 0 ? <Tile className="p-5 @3xl/page:p-6"><Section title={c('done')}><WorkList items={done} showClass /></Section></Tile> : null}
-      {me.memberships.length > 1 ? <Tile className="p-5 @3xl/page:p-6"><Section title={p('switchSpace')} hint={p('spacesHint')}><Spaces /></Section></Tile> : null}
+      <PageHead thing="bench" title={c('title')} hint={c(teach ? 'headTeach' : 'headLearn')} action={teach ? <Button onClick={() => setCreating(true)}>{c('create')}</Button> : undefined} />
+      <div className="grid grid-cols-1 items-start gap-(--gap) @4xl/page:grid-cols-[minmax(0,1fr)_21rem]">
+        <div className="grid min-w-0 grid-cols-1 gap-(--gap)">
+          {first ? (
+            <Tile className="grid items-center gap-5 p-5 @2xl/page:grid-cols-[minmax(0,1fr)_10rem] @3xl/page:p-6">
+              <div className="grid gap-3"><h2 className="text-heading">{c('haveCode')}</h2><p className="measure text-muted">{c('waitJoin')}</p><JoinForm key={invited} first={invited} lead /></div>
+              <Sketch name="hub" show className="mx-auto w-40 @max-2xl/page:hidden" />
+            </Tile>
+          ) : null}
+          {next ? <NextWork work={next} showClass /> : null}
+          {rooms.isPending ? <LoadingBlock /> : rooms.isError ? <ErrorState error={rooms.error} onRetry={() => void rooms.refetch()} /> : none ? (teach ? <Steps /> : null) : (
+            <Tile className="overflow-clip"><h2 className="sr-only">{c('mine')}</h2><ul className="rule">{rooms.data.map((r) => <RoomRow key={r.id} room={r} teach={teach} />)}</ul></Tile>
+          )}
+          {later.length > 0 ? <Tile className="p-5 @3xl/page:p-6"><Section title={c('after')}><WorkList items={later} showClass /></Section></Tile> : null}
+          {done.length > 0 ? <Tile className="p-5 @3xl/page:p-6"><Section title={c('done')}><WorkList items={done} showClass /></Section></Tile> : null}
+        </div>
+        <Spaces join={!first} />
+      </div>
       <CreateClass open={creating} onClose={() => setCreating(false)} />
-      <JoinDialog key={invited} first={invited} open={joining || invited !== ''} onClose={() => { setJoining(false); if (invited) void navigate('/classes', { replace: true }); }} />
     </div>
   );
 }

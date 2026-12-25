@@ -16,7 +16,7 @@ export const CODE = process.env.ASCEND_E2E_CODE ?? '';
 /** Creates a fictional account through the real form. */
 export async function register(page: Page, email = newEmail(), kind: 'طالب' | 'مدرّس' | 'معهد' = 'طالب') {
   await page.goto('/register');
-  await page.getByRole('radio', { name: kind }).check({ force: true });
+  await page.getByRole('radio', { name: new RegExp(`^${kind}`) }).check({ force: true });
   if (CODE) await page.getByLabel('كود التسجيل').fill(CODE);
   await page.getByLabel('اسمك').fill('زين تجربة');
   if (kind !== 'طالب') await page.getByLabel('اسم المعهد أو المجموعة').fill('معهد تجريبي');

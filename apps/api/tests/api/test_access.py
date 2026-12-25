@@ -38,7 +38,7 @@ FOR_TEACHERS = {
     "GET /subjects/{subject_id}/questions", "POST /subjects/{subject_id}/questions", "PUT /questions/{question_id}/status",
     # Classes, work and grades
     "POST /classes", "PATCH /classes/{class_id}", "POST /classes/{class_id}/codes", "DELETE /classes/{class_id}/codes",
-    "GET /classes/{class_id}/report", "GET /classes/{class_id}/students/{student_id}", "POST /classes/{class_id}/assignments",
+    "GET /classes/{class_id}/report", "GET /classes/{class_id}/report.csv", "GET /classes/{class_id}/students/{student_id}", "POST /classes/{class_id}/assignments",
     "PATCH /assignments/{assignment_id}", "DELETE /assignments/{assignment_id}", "POST /assignments/{assignment_id}/publish",
     "GET /assignments/{assignment_id}/submissions", "PUT /submissions/{submission_id}/grade",
 }  # fmt: skip

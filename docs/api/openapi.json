@@ -1459,10 +1459,37 @@
       "title": "Assignments",
       "type": "array"
      },
+     "drafts": {
+      "default": 0,
+      "title": "Drafts",
+      "type": "integer"
+     },
      "id": {
       "format": "uuid",
       "title": "Id",
       "type": "string"
+     },
+     "invite": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/InviteOut"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "last_active_at": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Last Active At"
      },
      "mine": {
       "title": "Mine",
@@ -1471,6 +1498,29 @@
      "name": {
       "title": "Name",
       "type": "string"
+     },
+     "next_due_at": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Next Due At"
+     },
+     "next_title": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Next Title"
      },
      "students": {
       "items": {
@@ -1498,6 +1548,11 @@
      "teacher": {
       "title": "Teacher",
       "type": "string"
+     },
+     "to_grade": {
+      "default": 0,
+      "title": "To Grade",
+      "type": "integer"
      }
     },
     "required": [
@@ -1556,10 +1611,37 @@
       ],
       "title": "Archived At"
      },
+     "drafts": {
+      "default": 0,
+      "title": "Drafts",
+      "type": "integer"
+     },
      "id": {
       "format": "uuid",
       "title": "Id",
       "type": "string"
+     },
+     "invite": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/InviteOut"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "last_active_at": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Last Active At"
      },
      "mine": {
       "title": "Mine",
@@ -1568,6 +1650,29 @@
      "name": {
       "title": "Name",
       "type": "string"
+     },
+     "next_due_at": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Next Due At"
+     },
+     "next_title": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Next Title"
      },
      "students": {
       "title": "Students",
@@ -1592,6 +1697,11 @@
      "teacher": {
       "title": "Teacher",
       "type": "string"
+     },
+     "to_grade": {
+      "default": 0,
+      "title": "To Grade",
+      "type": "integer"
      }
     },
     "required": [
@@ -1655,6 +1765,21 @@
       "title": "Concepts",
       "type": "array"
      },
+     "mastery": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Mastery"
+     },
+     "measured": {
+      "title": "Measured",
+      "type": "integer"
+     },
      "name": {
       "title": "Name",
       "type": "string"
@@ -1676,6 +1801,8 @@
      "name",
      "subject",
      "assignments",
+     "mastery",
+     "measured",
      "students",
      "concepts"
     ],
@@ -1880,14 +2007,37 @@
    },
    "ConceptRow": {
     "properties": {
+     "answers": {
+      "title": "Answers",
+      "type": "integer"
+     },
      "concept_id": {
       "format": "uuid",
       "title": "Concept Id",
       "type": "string"
      },
+     "lesson_id": {
+      "anyOf": [
+       {
+        "format": "uuid",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Lesson Id"
+     },
      "mastery": {
-      "title": "Mastery",
-      "type": "number"
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Mastery"
      },
      "students": {
       "title": "Students",
@@ -1902,7 +2052,9 @@
      "concept_id",
      "title",
      "mastery",
-     "students"
+     "students",
+     "answers",
+     "lesson_id"
     ],
     "title": "ConceptRow",
     "type": "object"
@@ -4009,6 +4161,26 @@
      "active_week"
     ],
     "title": "InstituteOut",
+    "type": "object"
+   },
+   "InviteOut": {
+    "description": "A code that still lets people in. The code itself is not kept, so it cannot be told again.",
+    "properties": {
+     "left": {
+      "title": "Left",
+      "type": "integer"
+     },
+     "until": {
+      "format": "date-time",
+      "title": "Until",
+      "type": "string"
+     }
+    },
+    "required": [
+     "until",
+     "left"
+    ],
+    "title": "InviteOut",
     "type": "object"
    },
    "JoinIn": {
@@ -8637,6 +8809,18 @@
       "title": "Missing",
       "type": "integer"
      },
+     "needs": {
+      "items": {
+       "enum": [
+        "missing",
+        "quiet",
+        "weak"
+       ],
+       "type": "string"
+      },
+      "title": "Needs",
+      "type": "array"
+     },
      "student": {
       "$ref": "#/components/schemas/PersonOut"
      },
@@ -8659,7 +8843,8 @@
      "last_active_at",
      "submitted",
      "late",
-     "missing"
+     "missing",
+     "needs"
     ],
     "title": "StudentRow",
     "type": "object"
@@ -11190,6 +11375,47 @@
      }
     },
     "summary": "Read Class Report",
+    "tags": [
+     "institute"
+    ]
+   }
+  },
+  "/api/v1/classes/{class_id}/report.csv": {
+   "get": {
+    "operationId": "export_class_report",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "class_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Class Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Client Error"
+     }
+    },
+    "summary": "Export Class Report",
     "tags": [
      "institute"
     ]
