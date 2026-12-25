@@ -33,7 +33,7 @@ New letters, drawings, and a hand for what was left rough. [Before and after](do
 
 - **٧ and ٨ no longer look like a zero** in the days before an exam, the cards that wait and the expected mark.
 - An English name in an Arabic page stands on the page's side. 1:N is no longer read as N:1. The menu of a planned session stays at the end of its row, and the network that a learner wires stays inside its frame.
-- Whoever asks for letters twice as large gets pages that still fit: 15 of 36 could be pushed sideways on a phone. Every page is tested that way now, and at 320 px.
+- Whoever asks for letters twice as large gets pages that still fit: 15 of 36 could be pushed sideways on a phone. Every page is tested that way now, and at 320 px. So are the bar at the bottom, whose last way was off the screen, and all 22 simulations.
 - The names on the bar at the bottom faded where a dark tile passed under it. The pane is now nine tenths paper, and a test holds it to 4.5:1 over every colour of every room.
 - The name of a page no longer stands over the line that matters. A file's name no longer breaks because of the badge beside it. The skip link no longer changes its size. An empty page's button stands in the middle.
 - Opening a note that ends in a table or in code no longer saves it again. It keeps its date and its place in the list, and no other device is told of a change that nobody made.

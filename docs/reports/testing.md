@@ -33,7 +33,7 @@ Three of the phone's tests are skipped on purpose: pictures of the looks are com
 |---|---|
 | Each script is set in its own letters, a lesson like a page of a book, and nobody fetches letters that are not on the page | `letters.spec.ts`, `packages/ade/type.test.mjs` |
 | The names on a floating pane can be read over every tile of every room | `packages/ade/tokens.test.mjs` |
-| No page is wider than a window of 320 px, nor with letters twice as large, and no name is cut | `access.spec.ts`, every page on the phone |
+| No page is wider than a window of 320 px, nor with letters twice as large; no name is cut, and nothing to press or to write in is off the screen | `squeezed.ts`, for every page in `access.spec.ts` and every simulation in `studio.spec.ts`, on the phone |
 | Numbers and signs of one letter have their contrast as well, and so has the hint in an empty field: axe passes over both | `access.spec.ts` |
 | A name in the other script stands on the page's side and keeps its order, and 1:N is not read as N:1 | `order.spec.ts` |
 | What came in goes back the way it came, cannot be pressed on its way out, and stands still for whoever asked for stillness | `moves.spec.ts` |
