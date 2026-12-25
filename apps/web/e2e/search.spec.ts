@@ -18,7 +18,7 @@ test('a concept is found by part of its name, however it is spelled, and opened'
   await expect(first).toBeVisible();
   await page.keyboard.press('Enter');
   await expect(page).toHaveURL(/\/map\?concept=/);
-  await expect(page.getByRole('article').getByRole('heading')).toContainText('المفتاح الأساسي');
+  await expect(page.getByRole('group', { name: 'المفتاح الأساسي', exact: true })).toBeInViewport();
 });
 
 test('it still finds names without a connection, and says what it cannot search', async ({ browser, baseURL }) => {
@@ -103,7 +103,7 @@ test('branches of the map open and fold from the keyboard', async ({ browser, ba
   const learner = await Person.create(browser, baseURL!, { still: true });
   const { page } = learner;
   const subject = await learner.post<{ id: string }>('/starters/switching');
-  await page.goto(`/library/${subject.id}/map`);
+  await page.goto(`/library/${subject.id}/map?view=draw`);
   const ideas = page.locator('.react-flow__node');
   await expect(ideas.first()).toBeVisible();
   const all = await ideas.count();

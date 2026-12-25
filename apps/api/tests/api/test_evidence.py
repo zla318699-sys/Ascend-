@@ -140,3 +140,17 @@ def test_an_exam_that_was_handed_in_empty_says_so(student, subject):
     student.post(f"/exam-attempts/{paper['id']}/submit")
     [point] = student.get("/insights", params={"subject_id": subject["id"]}).json()["exams"]
     assert (point["ratio"], point["answered"], point["questions"]) == (0, 0, len(paper["questions"]))
+
+
+def test_a_source_carries_the_name_of_its_file_wherever_it_is_shown(student, subject, owner):
+    """A page number without the name of its file sends nobody anywhere."""
+    [guide] = student.get(f"/subjects/{subject['id']}/documents").json()
+    nodes = [n for n in student.get(f"/subjects/{subject['id']}/graph").json()["nodes"] if n["sources"]]
+    assert nodes and all(x["title"] == guide["title"] and x["page"] for n in nodes for x in n["sources"])
+    assert student.get(f"/concepts/{nodes[0]['id']}/evidence").json()["sources"][0]["title"] == guide["title"]
+    lesson = student.get(f"/subjects/{subject['id']}/lessons").json()[0]
+    Study(student, student.post(f"/lessons/{lesson['id']}/sessions", {}).json()).finish(owner)
+    card = next(c for c in student.get("/reviews/queue", params={"horizon_days": 7}).json()["cards"] if c["sources"])
+    assert (card["sources"][0]["title"], card["sources"][0]["quote"]) == (guide["title"], "")
+    back = student.post(f"/cards/{card['id']}/turn", {"how": "said"}).json()
+    assert back["sources"][0]["title"] == guide["title"]

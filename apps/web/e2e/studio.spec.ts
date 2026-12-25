@@ -149,10 +149,8 @@ test('an idea in a subject leads to the simulation that shows it, and back', asy
   const learner = await Person.create(browser, baseURL!, { still: true });
   const { page } = learner;
   const subject = await learner.post<{ id: string }>('/starters/switching');
-  await page.goto(`/library/${subject.id}/map`);
-  const seen = page.getByText('المفاهيم كقايمة');
-  await seen.click();
-  await page.locator('details').getByRole('button', { name: /STP|شجرة/ }).first().click();
+  await page.goto(`/library/${subject.id}/map?view=draw`);
+  await page.locator('.react-flow__node').filter({ hasText: /STP|شجرة/ }).first().click();
   await page.getByRole('link', { name: /^شوفها شغّالة/ }).click();
   await expect(page).toHaveURL(/\/studio\/stp/);
   const mine = page.locator('.tile', { has: page.getByRole('heading', { name: 'في موادك' }) });

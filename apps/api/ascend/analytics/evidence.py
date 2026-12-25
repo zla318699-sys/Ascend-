@@ -16,7 +16,7 @@ from ..assessment.schemas import ConceptBrief
 from ..core.deps import Actor
 from ..learning.models import Lesson, Segment
 from ..library.models import Concept, ConceptLink, Subject
-from ..library.schemas import SourceRef
+from ..library.sources import Sources
 from ..memory.models import Card, ReviewLog
 from . import insights
 from . import schemas as s
@@ -91,7 +91,7 @@ def evidence(db: Session, me: Actor, concept: Concept) -> s.EvidenceOut:
         leaf=levels[concept.id], summary=concept.summary, subject=s.SubjectBrief(id=subject.id, title=subject.title),
         answers=_answers(db, me.user_id, concept.id), correct=right or 0, questions=bank or 0, asked=concept.exam_hits,
         lessons=[s.TaughtIn(id=i, title=title, part=position + 1) for i, title, position in taught],
-        sources=[SourceRef(**x) for x in concept.sources],
+        sources=Sources(db)(concept.sources),
         links=[
             s.LinkSeen(concept=ConceptBrief(id=i, title=x.title), role=others[i], level=levels[i].level)
             for i, x in names.items()

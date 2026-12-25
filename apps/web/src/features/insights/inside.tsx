@@ -2,8 +2,8 @@ import { ChevronDown } from 'lucide-react';
 import { useId, useState } from 'react';
 import type { Schemas } from '@/api/types';
 import { practiceLink } from '@/features/advice/advice';
-import { Evidence } from '@/features/progress/evidence';
-import { countLevels, LevelBar, levelIcon, levelInk, LEVELS, type Leaf, type Level } from '@/features/progress/progress';
+import { Idea, pressable } from '@/features/progress/idea';
+import { countLevels, LevelBar, levelIcon, LEVELS, type Leaf, type Level } from '@/features/progress/progress';
 import { useI18n } from '@/i18n';
 import { useWords, words } from '@/i18n/words';
 import { LinkButton } from '@/ui/button';
@@ -16,30 +16,6 @@ const own = words({
 }, {
   title: 'The subject, lesson by lesson', hint: 'Open a lesson to see its ideas, and an idea to see your answers on it.', hintOther: 'Open a lesson to see its ideas.', all: 'All', show: 'Show', met: '{seen} of {all} met', metOther: '{seen} of {all} met', loose: 'Without a lesson', together: 'Practise these',
 });
-const line = 'transition-colors duration-(--motion-quick) hover:bg-sunken focus-visible:-outline-offset-4';
-
-/** One idea: its level in words, its number only where there is one, and behind it what the number rests on. */
-function Idea({ leaf: l, open, onToggle, onGo, own: mine, deep }: { leaf: Leaf; open: boolean; onToggle: () => void; onGo: (concept: string) => void; own: boolean; deep?: boolean }) {
-  const { comma, t, percent } = useI18n();
-  const id = useId();
-  const Icon = levelIcon[l.level];
-  const inside = (
-    <>
-      <Icon size={19} aria-hidden className={levelInk[l.level]} />
-      <span className="min-w-0"><bdi className="font-semibold">{l.title}</bdi></span>
-      <span className="text-small text-muted">{t(`insights.level.${l.level}`)}{l.answers > 0 ? `${comma}${percent(l.mastery)}` : ''}</span>
-    </>
-  );
-  const grid = cx('grid min-h-13 w-full items-center gap-x-3 py-2 pe-4 text-start @3xl/page:pe-5', deep ? 'ps-8 @3xl/page:ps-12' : 'ps-4 @3xl/page:ps-5');
-  if (!mine) return <li className={cx(grid, 'grid-cols-[auto_minmax(0,1fr)_auto]')}>{inside}</li>;
-  return (
-    <li>
-      <button type="button" aria-expanded={open} aria-controls={id} onClick={onToggle} className={cx(grid, line, 'grid-cols-[auto_minmax(0,1fr)_auto_auto]')}>{inside}<ChevronDown size={18} aria-hidden className={cx('text-icon-muted transition-transform duration-(--motion-calm)', open && 'rotate-180')} /></button>
-      <Fold id={id} open={open}><div role="group" aria-label={l.title} className={cx('pe-4 pt-1 pb-5 @3xl/page:pe-5', deep ? 'ps-8 @3xl/page:ps-12' : 'ps-4 @3xl/page:ps-5')}>{open ? <Evidence concept={l.concept_id} onGo={onGo} /> : null}</div></Fold>
-    </li>
-  );
-}
-
 /** From the subject to a lesson, to an idea, to the answers behind it. A filter lays the lessons aside and puts the weakest first. */
 export function Inside({ data, own: mine, only, onOnly, idea, onIdea }: { data: Schemas['InsightsOut']; own: boolean; only: Level | null; onOnly: (level: Level | null) => void; idea: string | null; onIdea: (concept: string | null) => void }) {
   const say = useWords(own);
@@ -56,7 +32,7 @@ export function Inside({ data, own: mine, only, onOnly, idea, onIdea }: { data: 
   const lesson = pressed ? pressed.id : groups.find((g) => g.leaves.some((l) => l.concept_id === idea))?.id ?? null;
   /** To another idea, wherever it stands. */
   const go = (concept: string) => { onOnly(null); setPressed(null); onIdea(concept); };
-  const ideas = (leaves: Leaf[], deep = false) => leaves.map((l) => <Idea key={l.concept_id} leaf={l} own={mine} deep={deep} open={idea === l.concept_id} onToggle={() => { if (deep) setPressed({ id: lesson }); onIdea(idea === l.concept_id ? null : l.concept_id); }} onGo={go} />);
+  const ideas = (leaves: Leaf[], deep = false) => leaves.map((l) => <Idea key={l.concept_id} leaf={l} opens={mine} deep={deep} open={idea === l.concept_id} onToggle={() => { if (deep) setPressed({ id: lesson }); onIdea(idea === l.concept_id ? null : l.concept_id); }} onGo={go} />);
   return (
     <Tile className="overflow-clip">
       <header className="grid gap-3 px-4 pt-4 pb-3 @3xl/page:px-5 @3xl/page:pt-5">
@@ -76,7 +52,7 @@ export function Inside({ data, own: mine, only, onOnly, idea, onIdea }: { data: 
             const here = lesson === g.id;
             return (
               <li key={g.id}>
-                <h3 className="text-base font-normal"><button type="button" aria-expanded={here} aria-controls={`${id}-${g.id}`} onClick={() => { setPressed({ id: here ? null : g.id }); onIdea(null); }} className={cx('grid min-h-15 w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1.5 px-4 py-2.5 text-start @3xl/page:grid-cols-[minmax(0,1fr)_12rem_auto] @3xl/page:px-5', line)}>
+                <h3 className="text-base font-normal"><button type="button" aria-expanded={here} aria-controls={`${id}-${g.id}`} onClick={() => { setPressed({ id: here ? null : g.id }); onIdea(null); }} className={cx('grid min-h-15 w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1.5 px-4 py-2.5 text-start @3xl/page:grid-cols-[minmax(0,1fr)_12rem_auto] @3xl/page:px-5', pressable)}>
                   <span className="min-w-0"><bdi className="font-semibold">{g.title}</bdi><span className="block text-small text-muted">{say(mine ? 'met' : 'metOther', { seen: number(g.leaves.filter((l) => l.answers > 0).length), all: number(g.leaves.length) })}</span></span>
                   <LevelBar leaves={g.leaves} className="h-2 @max-3xl/page:col-start-1" />
                   <ChevronDown size={18} aria-hidden className={cx('text-icon-muted transition-transform duration-(--motion-calm) @max-3xl/page:col-start-2 @max-3xl/page:row-span-2 @max-3xl/page:row-start-1', here && 'rotate-180')} />

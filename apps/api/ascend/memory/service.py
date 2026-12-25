@@ -26,7 +26,7 @@ from ..identity.models import User
 from ..identity.schemas import Preferences
 from ..learning.models import Segment
 from ..library.models import Concept, Subject
-from ..library.schemas import SourceRef
+from ..library.sources import Sources
 from ..planner.models import Milestone
 from . import schemas as s
 from .models import Card, ReviewLog
@@ -240,6 +240,7 @@ def _draw(
         for x in db.scalars(select(Concept).where(Concept.id.in_({c.concept_id for c in cards if c.concept_id})))
     }
     settings = Scheduler(db, me.user_id)
+    sources = Sources(db)
     result = []
     for card in cards:
         concept = concepts.get(card.concept_id) if card.concept_id else None
@@ -251,7 +252,7 @@ def _draw(
                 front=card.front if own or concept is None else concept.title,
                 back="", last_reviewed_at=card.last_reviewed_at, lapses=card.lapses, reviews=card.reviews, due_at=card.due_at, suspended=card.suspended,
                 subject=subjects.get(card.subject_id, ""), kind="own" if own else "concept",
-                sources=[SourceRef(**{**x, "quote": ""}) for x in concept.sources] if concept and not own else [],
+                sources=sources(concept.sources, quotes=False) if concept and not own else [],
                 next_days=s.NextDays(**days), recall=round(urgency(card), 3),
             )
         )  # fmt: skip
@@ -296,12 +297,13 @@ def _backs(db: Session, cards: list[Card]) -> dict[uuid.UUID, s.BackOut]:
         said = (part.alternative, part.example, part.mnemonic)
         others.setdefault(part.concept_id, next((x for x in said if x and x != concepts[part.concept_id].summary), ""))
     result = {}
+    sources = Sources(db)
     for card in cards:
         concept = concepts.get(card.concept_id) if card.concept_id else None
         result[card.id] = (
             s.BackOut(
                 back=concept.summary,
-                sources=[SourceRef(**x) for x in concept.sources],
+                sources=sources(concept.sources),
                 again=others.get(concept.id, ""),
             )
             if concept

@@ -108,10 +108,9 @@ test('the concept map can be read as a list', async ({ browser, baseURL }) => {
   const subject = await learner.post<{ id: string }>('/starters/switching');
   const { page } = learner;
   await page.goto(`/library/${subject.id}/map`);
-  await page.getByText('المفاهيم كقايمة').click();
-  // In the list and not on the map, where the button that folds this branch has the name in it as well.
-  await page.locator('details', { hasText: 'المفاهيم كقايمة' }).getByRole('button', { name: /^جدول MAC/ }).click();
-  await expect(page.getByRole('heading', { name: 'جدول MAC' })).toBeVisible();
+  await page.getByRole('radio', { name: 'قايمة' }).check({ force: true });
+  await page.getByRole('list', { name: 'المفاهيم بالترتيب' }).getByRole('button', { name: /^جدول MAC/ }).click();
+  await expect(page.getByRole('group', { name: 'جدول MAC' })).toContainText('بيتشرح في');
 });
 
 test('a teacher writes a question and it joins the bank', async ({ browser, baseURL }) => {

@@ -21,6 +21,7 @@ from ..core.errors import not_found
 from ..learning.models import Segment
 from ..library.models import Concept, Subject
 from ..library.schemas import SourceRef
+from ..library.sources import Sources
 from . import schemas as s
 from . import service, why
 from .models import Attempt, Question
@@ -161,9 +162,10 @@ def detail(db: Session, me: Actor, concept_id: uuid.UUID) -> s.MistakeDetail:
     if reason.concept_id and (other := db.get(Concept, reason.concept_id)):
         names[other.id] = other
     said = _said(db, list(names))
+    sources = Sources(db)
 
     def source(c: Concept) -> SourceRef | None:
-        return SourceRef(**c.sources[0]) if c.sources else None
+        return sources(c.sources[:1])[0] if c.sources else None
 
     def side(c: Concept) -> s.SideOut:
         brief = s.ConceptBrief(id=c.id, title=c.title, summary=c.summary)
