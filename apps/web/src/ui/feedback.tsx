@@ -93,8 +93,10 @@ export function Meter({ value, label, tone = 'primary', className }: { value: nu
   );
 }
 
-interface Toast { id: number; tone: Tone; text: string; leaving?: boolean }
-const ToastContext = createContext<(text: string, tone?: Tone) => void>(() => {});
+/** What can still be done about what a message says: take it back, for the most part. */
+export interface Answer { label: string; act: () => void }
+interface Toast { id: number; tone: Tone; text: string; answer?: Answer | undefined; leaving?: boolean }
+const ToastContext = createContext<(text: string, tone?: Tone, answer?: Answer) => void>(() => {});
 export const useToast = () => useContext(ToastContext);
 
 export function ToastProvider({ children }: { children: ReactNode }) {
@@ -106,10 +108,10 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     setToasts((list) => list.map((x) => (x.id === id ? { ...x, leaving: true } : x)));
     setTimeout(() => setToasts((list) => list.filter((x) => x.id !== id)), 200);
   }, []);
-  const push = useCallback((text: string, tone: Tone = 'success') => {
+  const push = useCallback((text: string, tone: Tone = 'success', answer?: Answer) => {
     const id = next.current++;
-    setToasts((list) => [...list.slice(-2), { id, tone, text }]);
-    setTimeout(() => leave(id), tone === 'error' ? 9000 : 5000);
+    setToasts((list) => [...list.slice(-2), { id, tone, text, answer }]);
+    setTimeout(() => leave(id), tone === 'error' || answer ? 9000 : 5000);
   }, [leave]);
   const value = useMemo(() => push, [push]);
   return (
@@ -122,6 +124,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
             <div key={toast.id} data-leaving={toast.leaving || undefined} className="note pointer-events-auto flex w-full max-w-md items-center gap-3 rounded-control border border-line bg-overlay ps-4 text-small text-ink shadow-high">
               <Icon size={20} aria-hidden className={toast.tone === 'error' ? 'text-error-text' : 'text-success-text'} />
               <span className="flex-1 py-3">{toast.text}</span>
+              {toast.answer ? <button type="button" className="tap px-1 font-semibold underline underline-offset-4" onClick={() => { toast.answer!.act(); leave(toast.id); }}>{toast.answer.label}</button> : null}
               <IconButton label={t('common.close')} onClick={() => leave(toast.id)}><X size={18} aria-hidden /></IconButton>
             </div>
           );

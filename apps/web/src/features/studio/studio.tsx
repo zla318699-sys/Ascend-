@@ -115,6 +115,8 @@ function Shelf() {
 }
 
 function Bench({ sim }: { sim: Sim }) {
+  // A remark leads back to its step, counted as it is read: from 1.
+  const [params] = useSearchParams();
   const { locale, dir } = useI18n();
   const say = useWords(own);
   const shelf = useShelf();
@@ -128,7 +130,7 @@ function Bench({ sim }: { sim: Sim }) {
     <div className="grid grid-cols-1 gap-(--gap)">
       <PageHead thing={field.thing} title={sim.title[at(locale)]} hint={sim.about[at(locale)]} action={<LinkButton look="quiet" to="/studio" icon={<Back size={18} aria-hidden />}><span className="max-@sm/page:sr-only">{say('back')}</span></LinkButton>} />
       {/* The whole width is for the drawing and what is said about it. What leads elsewhere comes after. */}
-      <Scene key={sim.id} id={sim.id} />
+      <Scene key={sim.id} id={sim.id} step={Math.max(0, Number(params.get('step') ?? 1) - 1) || 0} />
       <div className="bento items-start @3xl/page:grid-cols-2">
         <Tile className="grid content-start gap-3 p-5">
           <TileHead title={say('inYours')} />

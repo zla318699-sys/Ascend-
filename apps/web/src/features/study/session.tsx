@@ -23,7 +23,6 @@ import { Prose } from '@/ui/text';
 import { cx } from '@/ui/cx';
 import { useWide } from '@/ui/use-wide';
 import { FeedbackDetails, verdictKey } from './feedback';
-import { Notes } from './notes';
 import { AnswerForm, ConfidencePicker, isFilled, nothing, Stem, type Answer, type Confidence } from './question';
 import { SourceLine } from './source';
 import { useElapsed } from './use-elapsed';
@@ -44,6 +43,7 @@ function useScene(title: string, wanted: boolean) {
 }
 const PagePeek = lazy(() => import('@/features/library/page-peek'));
 const Beside = lazy(() => import('@/features/ask/beside'));
+const Notes = lazy(() => import('./notes'));
 // What comes after an answer is fetched while the first part is being read.
 const after = () => import('./after');
 const LeafGrowth = lazy(() => after().then((x) => ({ default: x.LeafGrowth })));
@@ -393,7 +393,7 @@ export function SessionPage() {
   const part = data?.explain ?? data?.repair ?? null;
   const close = () => setSide(null);
   const turn = (to: 'notes' | 'ask') => setSide((now) => (now === to ? null : to));
-  const panel = !data || finished || side === null ? null : side === 'notes' ? <Notes lessonId={data.lesson_id} {...(wide ? { onClose: close } : {})} /> : (
+  const panel = !data || finished || side === null ? null : side === 'notes' ? <Suspense fallback={<LoadingBlock lines={3} />}><Notes lesson={{ id: data.lesson_id, subject: data.subject_id, title: data.lesson_title }} {...(wide ? { onClose: close } : {})} /></Suspense> : (
     <Suspense fallback={<LoadingBlock lines={3} />}>
       <Beside session={data.id} subject={data.subject_id} open={asking} title={askName} part={asking ? null : part?.title ?? data.track[data.part]?.title ?? null} contrasts={part?.contrasts ?? []} {...(wide ? { onClose: close } : {})}
         onSource={part?.sources.some((x) => x.document_id) ? () => { toSource.dispatchEvent(new Event('show')); if (!wide) close(); } : undefined} onQuiz={part ? () => { close(); send('ready'); } : undefined} />

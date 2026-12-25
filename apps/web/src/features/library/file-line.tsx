@@ -44,7 +44,7 @@ export function Passages({ hits, onOpen, subjectOf }: { hits: Schemas['HitOut'][
       <ol aria-live="polite" className="rule">
         {hits.map((h) => (
           <li key={h.chunk_id}>
-            <button type="button" onClick={() => onOpen(h)} aria-label={say('open', { title: h.document_title, page: t('library.page', { page: number(h.page) }) }).replace('، صفحة صفحة', '، صفحة')} className="group grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 px-4 py-3 text-start transition-colors duration-(--motion-quick) hover:bg-sunken focus-visible:-outline-offset-4 @3xl/page:px-5">
+            <button type="button" onClick={() => onOpen(h)} aria-label={say('open', { title: h.document_title, page: number(h.page) })} className="group grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 px-4 py-3 text-start transition-colors duration-(--motion-quick) hover:bg-sunken focus-visible:-outline-offset-4 @3xl/page:px-5">
               <span className="grid min-w-0 gap-0.5">
                 <span className="text-small text-muted">{[h.document_title, subjectOf?.(h.document_id), t('library.page', { page: number(h.page) })].filter(Boolean).map((x, i) => <span key={i}>{i > 0 ? comma : ''}<bdi>{x}</bdi></span>)}</span>
                 {h.heading ? <strong><bdi>{h.heading}</bdi></strong> : null}

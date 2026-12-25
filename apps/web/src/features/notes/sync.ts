@@ -17,7 +17,7 @@ const status = (error: unknown) => (error instanceof ApiError ? error.status : 0
 export const treeOf = (body: string): NoteTree => ({ type: 'doc', content: body.split('\n').map((line) => ({ type: 'paragraph', ...(line ? { content: [{ type: 'text', text: line }] } : {}) })) });
 const kept = (n: Theirs): KeptNote => ({
   id: n.id, kind: n.kind, title: n.title, doc: (n.doc as NoteTree | null) ?? treeOf(n.body), body: n.body,
-  subject_id: n.subject_id, lesson_id: n.lesson_id, about: n.about, rev: n.rev, origin: n.rev, edit: 0, updated_at: n.updated_at, state: 'sent',
+  subject_id: n.subject_id, lesson_id: n.lesson_id, segment_id: n.segment_id, about: n.about, rev: n.rev, origin: n.rev, edit: 0, updated_at: n.updated_at, state: 'sent',
 });
 
 /**
@@ -87,7 +87,7 @@ export function createSync(shelf: Shelf, remote: Remote, copyName: (title: strin
       for (const theirs of news.notes) {
         const mine = await shelf.notes.get(theirs.id);
         // What this device just sent comes back with the news. It is here already.
-        if (mine?.state === 'sent' && mine.rev === theirs.rev) continue;
+        if (mine?.state === 'sent' && mine.rev === theirs.rev) { if (mine.segment_id === undefined) await shelf.notes.update(mine.id, { segment_id: theirs.segment_id }); continue; }
         if (!mine || mine.state === 'sent') await shelf.notes.put(kept(theirs));
         else if (mine.state === 'removed') { if (theirs.rev > mine.rev) await shelf.notes.put(kept(theirs)); }
         else if (theirs.rev > mine.rev) { await split(mine); await shelf.notes.put(kept(theirs)); }
@@ -133,14 +133,36 @@ export function createSync(shelf: Shelf, remote: Remote, copyName: (title: strin
   };
 }
 
-export type Patch = Partial<Pick<KeptNote, 'title' | 'doc' | 'body' | 'subject_id' | 'kind'>>;
+export type Patch = Partial<Pick<KeptNote, 'title' | 'doc' | 'body' | 'subject_id' | 'kind' | 'about'>>;
 /** Everything a change here does to the note it changes. */
 export async function change(shelf: Shelf, id: string, patch: Patch) {
   await shelf.notes.where('id').equals(id).modify((note) => { Object.assign(note, patch, { edit: note.edit + 1, state: 'waiting', updated_at: new Date().toISOString() }); });
 }
+/** How long a deleted note can be brought back on this device. The server lets its words go at once. */
+export const KEPT_DAYS = 30;
+/** Deletes a note. What it said waits in the bin of this device; one without a word does not. */
 export async function removeNote(shelf: Shelf, id: string) {
-  const note = await shelf.notes.get(id);
-  // One that the server never saw simply goes.
-  if (note && note.rev === 0) await shelf.notes.delete(id);
-  else await shelf.notes.where('id').equals(id).modify((n) => { n.state = 'removed'; n.title = ''; n.body = ''; n.doc = treeOf(''); n.edit += 1; });
+  await shelf.transaction('rw', shelf.notes, shelf.bin, async () => {
+    const note = await shelf.notes.get(id);
+    if (!note || note.state === 'removed') return;
+    if (note.title.trim() || note.body.trim()) await shelf.bin.put({ ...note, gone_at: new Date().toISOString() });
+    // One that the server never saw simply goes.
+    if (note.rev === 0) await shelf.notes.delete(id);
+    else await shelf.notes.where('id').equals(id).modify((n) => { n.state = 'removed'; n.title = ''; n.body = ''; n.doc = treeOf(''); n.edit += 1; });
+  });
 }
+/** Takes a note out of the bin: under its own id while the server has not heard that it went, or else as a new one. Answers with its id. */
+export async function restoreNote(shelf: Shelf, id: string, newId: () => string): Promise<string | null> {
+  return shelf.transaction('rw', shelf.notes, shelf.bin, async () => {
+    const kept = await shelf.bin.get(id);
+    if (!kept) return null;
+    const { gone_at: _, ...note } = kept;
+    const still = await shelf.notes.get(id);
+    const back: KeptNote = { ...note, edit: note.edit + 1, state: 'waiting', updated_at: new Date().toISOString(), ...(still || note.rev === 0 ? {} : { id: newId(), rev: 0, origin: 0 }) };
+    await shelf.notes.put(back);
+    await shelf.bin.delete(id);
+    return back.id;
+  });
+}
+/** What has been in the bin for longer than it is kept goes for good. */
+export const dropOld = (shelf: Shelf) => shelf.bin.where('gone_at').below(new Date(Date.now() - KEPT_DAYS * 86_400_000).toISOString()).delete();

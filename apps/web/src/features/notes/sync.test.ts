@@ -4,7 +4,7 @@ import { ApiError, OfflineError } from '@/api/client';
 import type { Schemas } from '@/api/types';
 import { clearShelves } from '@/store/names';
 import { shelfOf, type KeptNote, type Shelf } from '@/store/shelf';
-import { change, createSync, removeNote, treeOf, type Remote } from './sync';
+import { change, createSync, dropOld, removeNote, restoreNote, treeOf, type Remote } from './sync';
 
 type Theirs = Schemas['NoteDetail'];
 const problem = (status: number, code: string) => new ApiError({ status, code, title: code });
@@ -123,6 +123,44 @@ describe('notes between devices', () => {
     await sync.run();
     expect(await shelf.notes.count()).toBe(0);
     expect(there.notes.size).toBe(0);
+  });
+
+  it('gives a deleted note back whole, before the server has heard of it and after', async () => {
+    await shelf.notes.bulkAdd([note('a', { about: { kind: 'sim', id: 'stp', step: 2, page: null } }), note('new', { title: 'ما اتبعتتش' })]);
+    await sync.run();
+    await change(shelf, 'a', { body: 'جدول', doc: treeOf('جدول') });
+    await removeNote(shelf, 'a');
+    // Nothing of its words stays in what is searched and listed, and the way back is still there.
+    expect(await shelf.notes.get('a')).toMatchObject({ state: 'removed', body: '' });
+    expect(await restoreNote(shelf, 'a', newId)).toBe('a');
+    expect(await shelf.notes.get('a')).toMatchObject({ state: 'waiting', body: 'جدول', about: { id: 'stp' }, rev: 1 });
+    await sync.run();
+    expect(there.notes.get('a')?.body).toBe('جدول');
+    // Once the server has let it go, it comes back as a new note: the old id is spent.
+    await removeNote(shelf, 'a');
+    await sync.run();
+    expect(there.gone.has('a')).toBe(true);
+    const again = await restoreNote(shelf, 'a', newId);
+    expect(again).not.toBe('a');
+    await sync.run();
+    expect(there.notes.get(again!)?.body).toBe('جدول');
+    expect(await shelf.bin.count()).toBe(0);
+    // One that the server never saw comes back too.
+    await shelf.notes.add(note('b', { title: 'لسه هنا بس' }));
+    await removeNote(shelf, 'b');
+    expect(await shelf.notes.get('b')).toBeUndefined();
+    const b = await restoreNote(shelf, 'b', newId);
+    expect(await shelf.notes.get(b!)).toMatchObject({ title: 'لسه هنا بس', state: 'waiting', rev: 0 });
+    expect(await restoreNote(shelf, 'nothing', newId)).toBeNull();
+  });
+
+  it('forgets a deleted note after thirty days, and an empty one at once', async () => {
+    await shelf.notes.bulkAdd([note('old'), note('fresh'), note('empty', { title: '', body: '', doc: treeOf('') })]);
+    for (const id of ['old', 'fresh', 'empty']) await removeNote(shelf, id);
+    expect((await shelf.bin.toArray()).map((n) => n.id).sort()).toEqual(['fresh', 'old']);
+    await shelf.bin.update('old', { gone_at: new Date(Date.now() - 31 * 86_400_000).toISOString() });
+    await dropOld(shelf);
+    expect((await shelf.bin.toArray()).map((n) => n.id)).toEqual(['fresh']);
   });
 
   it('saves the words of a note that was deleted elsewhere while it was being written here', async () => {

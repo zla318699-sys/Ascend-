@@ -135,6 +135,8 @@ test('a fault is traced to its part inside the computer', async ({ browser, base
   await page.goto(`/library/${subject.id}/lessons`);
   await page.getByRole('button', { name: /ابدأ/ }).first().click();
   const computer = page.getByRole('figure', { name: 'جوه الكمبيوتر' });
+  // On a phone the text and the experiment take turns.
+  if (test.info().project.name === 'phone') await page.getByRole('tab', { name: 'التجربة' }).click();
   await expect(computer.getByText('الجهاز ميت خالص: لا نور ولا مروحة.')).toBeVisible();
   // Pressing a part, in the drawing or by its name, tells what it does.
   await computer.getByRole('button', { name: 'القرص' }).click();

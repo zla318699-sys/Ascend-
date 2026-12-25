@@ -1,5 +1,5 @@
 import { ChevronLeft, ChevronRight, Lightbulb, ListVideo, MessageSquarePlus, Pause, Play, RotateCcw, SlidersHorizontal, Undo2 } from 'lucide-react';
-import { createContext, lazy, Suspense, useContext, useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { createContext, lazy, Suspense, useContext, useEffect, useEffectEvent, useId, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { useLook } from '@/ade/theme';
 import { useI18n } from '@/i18n';
 import { useWords, words } from '@/i18n/words';
@@ -45,6 +45,8 @@ const own = words({
 });
 /** Puts a simulation back to how it opened. Given by whoever holds it: see scenes.tsx. */
 export const Restart = createContext<(() => void) | null>(null);
+/** The step that whoever came here was sent to, counted from 0. */
+export const Begin = createContext(0);
 const PACE = { slow: 1.9, normal: 1, fast: 0.55 } as const;
 type Pace = keyof typeof PACE;
 /** Long enough to read the caption, then a moment to look. */
@@ -92,6 +94,9 @@ export function Player({ id, title, total, step, onStep, caption, view, mark, wh
   const now = caption(step);
   const question = asks && guess && !last ? guess(step) : null;
   const answered = picked?.step === step ? picked.choice : null;
+  const begin = useContext(Begin);
+  const sent = useEffectEvent(() => { if (begin > 0) onStep(Math.min(begin, total - 1)); });
+  useEffect(() => { sent(); }, []);
   const to = (next: number) => { onStep(Math.max(0, Math.min(total - 1, next))); };
   const wait = running && !question ? stay(now, pace) : 0;
   useEffect(() => {

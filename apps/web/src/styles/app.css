@@ -395,6 +395,8 @@
 .written :is(h1, h2, h3) { font-family: var(--font-title); line-height: 1.3; margin-top: 1.2em; }
 .written h1 { font-size: 1.75rem; } .written h2 { font-size: 1.4rem; } .written h3 { font-size: 1.15rem; }
 .written :is(ul, ol):not([data-type]) { padding-inline-start: 1.6em; }
+/* The browser gives an item the direction it was written with, which for a list means nothing. It follows its list. */
+.written :is(li, tr, th, td) { direction: inherit; }
 .written ul:not([data-type]) { list-style: disc; } .written ol { list-style: decimal; }
 .written li > p + p { margin-top: 0.35em; }
 .written ul[data-type='taskList'] li { display: flex; gap: 0.7em; align-items: flex-start; }
