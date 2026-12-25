@@ -13,11 +13,12 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from ..agents.base import Context
-from ..agents.roster import DiagnoseIn, Diagnostician, Explainer, ExplainIn, PastAnswer, Prerequisite
+from ..agents.roster import Explainer, ExplainIn
 from ..analytics.mastery import Belief, level
 from ..analytics.models import Mastery
 from ..analytics.service import log_event
 from ..assessment import service as assessment
+from ..assessment import why
 from ..assessment.models import Attempt, Question
 from ..assessment.schemas import ConceptBrief
 from ..core.db import utcnow
@@ -284,37 +285,10 @@ class Study:
                 .limit(8)
             )
         )[::-1]
-        known = {
-            m.concept_id: m
-            for m in self.db.scalars(
-                select(Mastery).where(Mastery.user_id == user_id, Mastery.subject_id == self.lesson.subject_id)
-            )
-        }
-        needs = self.db.scalars(
-            select(Concept)
-            .join(ConceptLink, ConceptLink.from_id == Concept.id)
-            .where(ConceptLink.to_id == concept_id, ConceptLink.relation == "prerequisite")
-        )
-        prerequisites = []
-        for concept in needs:
-            row = known.get(concept.id)
-            belief = Belief(row.alpha, row.beta) if row else Belief()
-            prerequisites.append(
-                Prerequisite(id=concept.id, title=concept.title, mastery=belief.mean, answers=row.answers if row else 0)
-            )
         earlier = [a for a in attempts if a.context_id != self.session.id]
         away = (utcnow() - earlier[-1].created_at).total_seconds() / 86_400 if earlier else None
-        given = DiagnoseIn(
-            answers=[
-                PastAnswer(
-                    score=a.score, error_type=a.error_type, confused_with=a.confused_with, confidence=a.confidence,
-                    response_ms=a.response_ms,
-                )
-                for a in attempts
-            ],
-            prerequisites=prerequisites, days_since_seen=away,
-        )  # fmt: skip
-        return Diagnostician().run(self._context(), given).output.model_dump(mode="json")
+        stands_on = why.prerequisites(self.db, user_id, [concept_id])[concept_id]
+        return why.reason(self._context(), attempts, stands_on, away).model_dump(mode="json")
 
     def _context(self) -> Context:
         return Context.of(self.db, self.me.tenant_id, self.me.user_id, self.segment.concept_id)

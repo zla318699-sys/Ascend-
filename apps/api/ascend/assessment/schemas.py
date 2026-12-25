@@ -118,18 +118,28 @@ class CauseCount(BaseModel):
     count: int
 
 
+class CauseOut(BaseModel):
+    """The likely reason for the miss, with the facts it rests on."""
+
+    kind: Literal["mix_up", "missing_base", "faded", "rushed", "too_sure", "half_known", "new_idea"]
+    concept: ConceptBrief | None
+    evidence: dict[str, Any]
+
+
 class MistakeOut(BaseModel):
-    """One idea that went wrong, with the last question that showed it. Closed while an exam is running."""
+    """One idea that went wrong, and why. What was asked and what would have been right is not here: that is asked for."""
 
     concept: ConceptBrief
     subject: SubjectName
     state: MistakeState
     times: int
     last_at: datetime
+    # What the last wrong answer looked like, and the likely reason for it with its facts.
     cause: str | None
+    why: CauseOut
     confidence: int | None
-    question: QuestionOut | None
-    feedback: FeedbackOut | None
+    # How often past exams asked about it. The ones asked most come first.
+    asked: int
 
 
 class MistakesOut(BaseModel):
@@ -138,6 +148,50 @@ class MistakesOut(BaseModel):
     fixed: int
     causes: list[CauseCount]
     items: list[MistakeOut]
+    locked: bool
+
+
+class MistakeStep(BaseModel):
+    at: datetime
+    verdict: Verdict
+    context: Literal["lesson", "practice", "exam", "review"]
+    # Which of the questions on this idea it was, counted in the order they came up.
+    question: int
+
+
+class SideOut(BaseModel):
+    """One of two ideas that get mixed up, as the lesson and the file say it."""
+
+    concept: ConceptBrief
+    example: str
+    source: SourceRef | None
+
+
+class RepairNote(BaseModel):
+    """The idea in other words, for just before it is asked again."""
+
+    text: str
+    example: str
+    mnemonic: str
+    source: SourceRef | None
+
+
+class MistakeDetail(BaseModel):
+    """Closed while a paper is open: then only the way from wrong to right is left."""
+
+    concept: ConceptBrief
+    subject: SubjectName
+    state: MistakeState
+    why: CauseOut
+    history: list[MistakeStep]
+    # The idea and the one it gets mixed up with. Empty when nothing says that they were mixed.
+    sides: list[SideOut]
+    repair: RepairNote | None
+    # The question that was missed last, how it was answered, and its solution.
+    question: QuestionOut | None
+    feedback: FeedbackOut | None
+    # Other questions on the idea. With fewer than two of them the missed one has to come back.
+    others: int
     locked: bool
 
 

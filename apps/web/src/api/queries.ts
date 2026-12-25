@@ -41,7 +41,7 @@ export const usePlant = (subjectId: string | undefined) => useQuery({ queryKey: 
 
 /** Studying changes almost every number the learner sees. */
 export function refreshProgress(client: QueryClient) {
-  for (const key of [keys.home, keys.plan, keys.reviews, keys.insights, keys.readiness, keys.mistakes, keys.exams, keys.notices, keys.subjects]) void client.invalidateQueries({ queryKey: key });
+  for (const key of [['concepts'], keys.home, keys.plan, keys.reviews, keys.insights, keys.readiness, keys.mistakes, keys.exams, keys.notices, keys.subjects]) void client.invalidateQueries({ queryKey: key });
 }
 
 /** Opens a lesson, or returns to where it was left on any device. */

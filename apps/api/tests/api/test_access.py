@@ -31,6 +31,7 @@ FOR_TEACHERS = {
     "POST /subjects/{subject_id}/documents", "DELETE /documents/{document_id}", "POST /documents/{document_id}/reprocess",
     "PATCH /concepts/{concept_id}", "DELETE /concepts/{concept_id}", "POST /concepts/links", "GET /lessons/{lesson_id}",
     "PATCH /lessons/{lesson_id}", "DELETE /lessons/{lesson_id}", "PATCH /segments/{segment_id}",
+    "POST /segments/{segment_id}/restore",
     "GET /integrations/google-drive", "DELETE /integrations/google-drive", "POST /integrations/google-drive/connect",
     "GET /integrations/google-drive/folders", HIDDEN, "POST /subjects/{subject_id}/drive-sync",
     # The question bank: its answers are in it

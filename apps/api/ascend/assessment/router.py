@@ -44,6 +44,12 @@ def read_mistakes(
     return mistakes.notebook(db, me, subject_id, state)
 
 
+@router.get("/mistakes/{concept_id}")
+def read_mistake(concept_id: uuid.UUID, me: Learner, db: Db) -> s.MistakeDetail:
+    """One idea out of the notebook, with the question that was missed and its solution. Closed while a paper is open."""
+    return mistakes.detail(db, me, concept_id)
+
+
 @router.get("/subjects/{subject_id}/questions")
 def list_questions(
     subject_id: uuid.UUID,

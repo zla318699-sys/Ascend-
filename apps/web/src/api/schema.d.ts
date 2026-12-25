@@ -1314,6 +1314,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/mistakes/{concept_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read Mistake
+         * @description One idea out of the notebook, with the question that was missed and its solution. Closed while a paper is open.
+         */
+        get: operations["read_mistake"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/notes": {
         parameters: {
             query?: never;
@@ -4172,22 +4192,47 @@ export interface components {
             weight: number;
         };
         /**
+         * MistakeDetail
+         * @description Closed while a paper is open: then only the way from wrong to right is left.
+         */
+        MistakeDetail: {
+            concept: components["schemas"]["ConceptBrief"];
+            feedback: components["schemas"]["FeedbackOut"] | null;
+            /** History */
+            history: components["schemas"]["MistakeStep"][];
+            /** Locked */
+            locked: boolean;
+            /** Others */
+            others: number;
+            question: components["schemas"]["QuestionOut"] | null;
+            repair: components["schemas"]["RepairNote"] | null;
+            /** Sides */
+            sides: components["schemas"]["SideOut"][];
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "open" | "healing" | "fixed";
+            subject: components["schemas"]["SubjectName"];
+            why: components["schemas"]["CauseOut"];
+        };
+        /**
          * MistakeOut
-         * @description One idea that went wrong, with the last question that showed it. Closed while an exam is running.
+         * @description One idea that went wrong, and why. What was asked and what would have been right is not here: that is asked for.
          */
         MistakeOut: {
+            /** Asked */
+            asked: number;
             /** Cause */
             cause: string | null;
             concept: components["schemas"]["ConceptBrief"];
             /** Confidence */
             confidence: number | null;
-            feedback: components["schemas"]["FeedbackOut"] | null;
             /**
              * Last At
              * Format: date-time
              */
             last_at: string;
-            question: components["schemas"]["QuestionOut"] | null;
             /**
              * State
              * @enum {string}
@@ -4196,6 +4241,27 @@ export interface components {
             subject: components["schemas"]["SubjectName"];
             /** Times */
             times: number;
+            why: components["schemas"]["CauseOut"];
+        };
+        /** MistakeStep */
+        MistakeStep: {
+            /**
+             * At
+             * Format: date-time
+             */
+            at: string;
+            /**
+             * Context
+             * @enum {string}
+             */
+            context: "lesson" | "practice" | "exam" | "review";
+            /** Question */
+            question: number;
+            /**
+             * Verdict
+             * @enum {string}
+             */
+            verdict: "correct" | "partial" | "incorrect" | "blank";
         };
         /** MistakesOut */
         MistakesOut: {
@@ -5148,6 +5214,19 @@ export interface components {
              */
             reviews: boolean;
         };
+        /**
+         * RepairNote
+         * @description The idea in other words, for just before it is asked again.
+         */
+        RepairNote: {
+            /** Example */
+            example: string;
+            /** Mnemonic */
+            mnemonic: string;
+            source: components["schemas"]["SourceRef"] | null;
+            /** Text */
+            text: string;
+        };
         /** RepairOut */
         RepairOut: {
             cause: components["schemas"]["CauseOut"] | null;
@@ -5398,6 +5477,16 @@ export interface components {
             track: components["schemas"]["Track"][];
             /** Version */
             version: number;
+        };
+        /**
+         * SideOut
+         * @description One of two ideas that get mixed up, as the lesson and the file say it.
+         */
+        SideOut: {
+            concept: components["schemas"]["ConceptBrief"];
+            /** Example */
+            example: string;
+            source: components["schemas"]["SourceRef"] | null;
         };
         /** Solution */
         Solution: {
@@ -8729,6 +8818,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MistakesOut"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    read_mistake: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                concept_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MistakeDetail"];
                 };
             };
             /** @description Client Error */

@@ -6,7 +6,16 @@ from typing import Annotated, Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
 
-from ..assessment.schemas import AnswerIn, ClientId, ConceptBrief, Confidence, FeedbackOut, Milliseconds, QuestionOut
+from ..assessment.schemas import (
+    AnswerIn,
+    CauseOut,
+    ClientId,
+    ConceptBrief,
+    Confidence,
+    FeedbackOut,
+    Milliseconds,
+    QuestionOut,
+)
 from ..library.schemas import DocumentKind, SourceRef
 
 Step = Literal["explain", "recall", "feedback", "repair", "link", "summary"]
@@ -133,14 +142,6 @@ class ExplainOut(BaseModel):
     method: Literal["authored", "extracted", "model"]
     # Names of the ideas that this one is easily mixed up with.
     contrasts: list[str] = []
-
-
-class CauseOut(BaseModel):
-    """The likely reason for the miss, with the facts it rests on."""
-
-    kind: Literal["mix_up", "missing_base", "faded", "rushed", "too_sure", "half_known", "new_idea"]
-    concept: ConceptBrief | None
-    evidence: dict[str, Any]
 
 
 class RepairOut(ExplainOut):

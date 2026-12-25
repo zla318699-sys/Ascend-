@@ -10,14 +10,19 @@ from collections import Counter, defaultdict
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from ..agents.base import Context
+from ..agents.roster import DiagnoseOut
 from ..core.db import utcnow
 from ..core.deps import Actor
+from ..core.errors import not_found
+from ..learning.models import Segment
 from ..library.models import Concept, Subject
+from ..library.schemas import SourceRef
 from . import schemas as s
-from . import service
+from . import service, why
 from .models import Attempt, Question
 
 LOOK_BACK_DAYS = 120
@@ -60,41 +65,149 @@ def cases(db: Session, user_id: uuid.UUID, subject_id: uuid.UUID | None = None) 
             found[concept] = Case(concept, answer, question, at, (known.times if known else 0) + 1, set())
         elif known:
             known.right_since.add(question)
-    order = {"open": 0, "healing": 1, "fixed": 2}
-    return sorted(found.values(), key=lambda c: (order[c.state], -c.times, -c.last_at.timestamp())), causes
+    return list(found.values()), causes
+
+
+def _reasons(db: Session, user_id: uuid.UUID, found: list[Case]) -> dict[uuid.UUID, DiagnoseOut]:
+    """Why each of them went wrong the last time. What came after that answer has nothing to say about it."""
+    last = {c.concept_id: c.last_at for c in found}
+    before: dict[uuid.UUID, list[Attempt]] = defaultdict(list)
+    query = select(Attempt).where(
+        Attempt.user_id == user_id, Attempt.concept_id.in_(last), Attempt.created_at > utcnow() - timedelta(days=LOOK_BACK_DAYS)
+    )  # fmt: skip
+    for answer in db.scalars(query.order_by(Attempt.created_at, Attempt.id)):
+        if answer.created_at <= last[answer.concept_id]:
+            before[answer.concept_id].append(answer)
+    needs = why.prerequisites(db, user_id, last)
+    # Reading a page is not worth a record, so the agent gets no one to record it for.
+    ctx = Context(db=db)
+    result = {}
+    for concept_id, answers in before.items():
+        away = (answers[-1].created_at - answers[-2].created_at).total_seconds() / 86_400 if len(answers) > 1 else None
+        result[concept_id] = why.reason(ctx, answers, needs[concept_id], away)
+    return result
+
+
+def _cause(reason: DiagnoseOut, names: dict[uuid.UUID, Concept]) -> s.CauseOut:
+    other = names.get(reason.concept_id) if reason.concept_id else None
+    return s.CauseOut(
+        kind=reason.cause, concept=s.ConceptBrief(id=other.id, title=other.title) if other else None, evidence=reason.evidence
+    )  # fmt: skip
 
 
 def notebook(db: Session, me: Actor, subject_id: uuid.UUID | None, state: s.MistakeState | None) -> s.MistakesOut:
     found, causes = cases(db, me.user_id, subject_id)
     count = Counter(c.state for c in found)
+    asked: dict[uuid.UUID, int] = {
+        row[0]: row[1]
+        for row in db.execute(
+            select(Concept.id, Concept.exam_hits).where(Concept.id.in_({c.concept_id for c in found}))
+        )
+    }
+    # What exams ask about most, then what went wrong most often. An idea that is gone is not in the book.
+    order = {"open": 0, "healing": 1, "fixed": 2}
+    found = sorted(
+        (c for c in found if c.concept_id in asked),
+        key=lambda c: (order[c.state], -asked[c.concept_id], -c.times, -c.last_at.timestamp()),
+    )
     shown = [c for c in found if state is None or c.state == state][:MOST]
-    ids = {c.concept_id for c in shown}
+    reasons = _reasons(db, me.user_id, shown)
+    ids = {c.concept_id for c in shown} | {r.concept_id for r in reasons.values() if r.concept_id}
     concepts = {c.id: c for c in db.scalars(select(Concept).where(Concept.id.in_(ids)))}
     answers = {a.id: a for a in db.scalars(select(Attempt).where(Attempt.id.in_({c.last_id for c in shown})))}
     subjects = {
         x.id: x for x in db.scalars(select(Subject).where(Subject.id.in_({a.subject_id for a in answers.values()})))
     }
-    questions = {q.id: q for q in db.scalars(select(Question).where(Question.id.in_({c.question_id for c in shown})))}
-    # The solution of a question must not be one page away while an exam may be asking it.
-    locked = service.exam_open(db, me.user_id)
     items = []
     for c in shown:
-        concept, question, last = concepts.get(c.concept_id), questions.get(c.question_id), answers.get(c.last_id)
-        if concept is None or question is None or last is None:
-            continue
+        concept, last = concepts[c.concept_id], answers[c.last_id]
         items.append(
             s.MistakeOut(
-                concept=s.ConceptBrief(id=concept.id, title=concept.title, summary="" if locked else concept.summary),
+                concept=s.ConceptBrief(id=concept.id, title=concept.title),
                 subject=s.SubjectName(id=last.subject_id, title=subjects[last.subject_id].title),
                 state=c.state, times=c.times, last_at=c.last_at, cause=last.error_type, confidence=last.confidence,
-                question=None if locked else service.show(question, f"{me.user_id}:mistake"),
-                feedback=None if locked else service.feedback(db, last, question),
+                why=_cause(reasons[c.concept_id], concepts), asked=asked[c.concept_id],
             )
         )  # fmt: skip
     return s.MistakesOut(
-        open=count["open"], healing=count["healing"], fixed=count["fixed"], locked=locked, items=items,
+        open=count["open"], healing=count["healing"], fixed=count["fixed"], items=items,
+        # The solution of a question must not be one page away while an exam may be asking it.
+        locked=service.exam_open(db, me.user_id),
         causes=[s.CauseCount(kind=k, count=n) for k, n in causes.most_common()],
     )  # fmt: skip
+
+
+def _said(db: Session, concept_ids: list[uuid.UUID]) -> dict[uuid.UUID, Segment]:
+    """The first part of a lesson that explains each of these ideas."""
+    found: dict[uuid.UUID, Segment] = {}
+    for part in db.scalars(
+        select(Segment).where(Segment.concept_id.in_(concept_ids)).order_by(Segment.position, Segment.id)
+    ):
+        found.setdefault(part.concept_id, part)
+    return found
+
+
+def detail(db: Session, me: Actor, concept_id: uuid.UUID) -> s.MistakeDetail:
+    """One idea that went wrong: why, how it went since, how to say it again, and what was missed."""
+    case = next((c for c in cases(db, me.user_id)[0] if c.concept_id == concept_id), None)
+    concept = db.scalar(select(Concept).where(Concept.id == concept_id))
+    last = db.get(Attempt, case.last_id) if case else None
+    question = db.get(Question, case.question_id) if case else None
+    if case is None or concept is None or last is None or question is None:
+        raise not_found("mistake")
+    locked = service.exam_open(db, me.user_id)
+    reason = _reasons(db, me.user_id, [case])[concept_id]
+    names = {concept.id: concept}
+    if reason.concept_id and (other := db.get(Concept, reason.concept_id)):
+        names[other.id] = other
+    said = _said(db, list(names))
+
+    def source(c: Concept) -> SourceRef | None:
+        return SourceRef(**c.sources[0]) if c.sources else None
+
+    def side(c: Concept) -> s.SideOut:
+        brief = s.ConceptBrief(id=c.id, title=c.title, summary=c.summary)
+        return s.SideOut(concept=brief, example=said[c.id].example if c.id in said else "", source=source(c))
+
+    mixed = reason.cause == "mix_up" and len(names) == 2
+    part = said.get(concept_id)
+    others = db.scalar(
+        select(func.count()).where(
+            Question.concept_id == concept_id, Question.status == "verified", Question.id != question.id
+        )
+    )  # fmt: skip
+    return s.MistakeDetail(
+        concept=s.ConceptBrief(id=concept.id, title=concept.title, summary="" if locked else concept.summary),
+        subject=s.SubjectName(id=concept.subject_id, title=db.get_one(Subject, concept.subject_id).title),
+        state=case.state, why=_cause(reason, names), history=_way(db, me.user_id, concept_id, case),
+        sides=[side(c) for c in names.values()] if mixed and not locked else [],
+        repair=None if locked else s.RepairNote(
+            text=(part.alternative or part.explanation) if part else concept.summary, example=part.example if part else "",
+            mnemonic=part.mnemonic if part else "", source=source(concept),
+        ),
+        question=None if locked else service.show(question, f"{me.user_id}:mistake"),
+        feedback=None if locked else service.feedback(db, last, question), others=others or 0, locked=locked,
+    )  # fmt: skip
+
+
+def _way(db: Session, user_id: uuid.UUID, concept_id: uuid.UUID, case: Case) -> list[s.MistakeStep]:
+    """Every answer on the idea from the first mistake on, oldest first."""
+    rows = db.execute(
+        select(Attempt.created_at, Attempt.verdict, Attempt.context, Attempt.question_id)
+        .where(
+            Attempt.user_id == user_id, Attempt.concept_id == concept_id,
+            Attempt.created_at > utcnow() - timedelta(days=LOOK_BACK_DAYS),
+        )
+        .order_by(Attempt.created_at, Attempt.id)
+    ).all()  # fmt: skip
+    first = next((i for i, row in enumerate(rows) if row[1] != "correct"), len(rows))
+    number: dict[uuid.UUID, int] = {}
+    steps = []
+    for at, verdict, context, question_id in rows[first:]:
+        steps.append(
+            s.MistakeStep(at=at, verdict=verdict, context=context, question=number.setdefault(question_id, len(number) + 1))
+        )  # fmt: skip
+    return steps[-20:]
 
 
 def to_mend(db: Session, user_id: uuid.UUID, subject_id: uuid.UUID | None) -> dict[uuid.UUID, uuid.UUID]:
@@ -105,8 +218,9 @@ def to_mend(db: Session, user_id: uuid.UUID, subject_id: uuid.UUID | None) -> di
 def held_back(
     pool: dict[uuid.UUID, uuid.UUID], missed: dict[uuid.UUID, uuid.UUID], asked: set[uuid.UUID]
 ) -> set[uuid.UUID]:
-    """The missed questions that must wait: another question on the same idea comes first, where there is one."""
+    """The missed questions that must wait: every other question on the same idea comes first, because the solution of
+    this one may just have been read."""
     siblings: dict[uuid.UUID, set[uuid.UUID]] = defaultdict(set)
     for question, concept in pool.items():
         siblings[concept].add(question)
-    return {q for c, q in missed.items() if siblings[c] - {q} and not (siblings[c] - {q}) & asked}
+    return {q for c, q in missed.items() if siblings[c] - {q} - asked}

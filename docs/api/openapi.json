@@ -4959,9 +4959,103 @@
     "title": "MilestoneOut",
     "type": "object"
    },
-   "MistakeOut": {
-    "description": "One idea that went wrong, with the last question that showed it. Closed while an exam is running.",
+   "MistakeDetail": {
+    "description": "Closed while a paper is open: then only the way from wrong to right is left.",
     "properties": {
+     "concept": {
+      "$ref": "#/components/schemas/ConceptBrief"
+     },
+     "feedback": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/FeedbackOut"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "history": {
+      "items": {
+       "$ref": "#/components/schemas/MistakeStep"
+      },
+      "title": "History",
+      "type": "array"
+     },
+     "locked": {
+      "title": "Locked",
+      "type": "boolean"
+     },
+     "others": {
+      "title": "Others",
+      "type": "integer"
+     },
+     "question": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/QuestionOut"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "repair": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/RepairNote"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "sides": {
+      "items": {
+       "$ref": "#/components/schemas/SideOut"
+      },
+      "title": "Sides",
+      "type": "array"
+     },
+     "state": {
+      "enum": [
+       "open",
+       "healing",
+       "fixed"
+      ],
+      "title": "State",
+      "type": "string"
+     },
+     "subject": {
+      "$ref": "#/components/schemas/SubjectName"
+     },
+     "why": {
+      "$ref": "#/components/schemas/CauseOut"
+     }
+    },
+    "required": [
+     "concept",
+     "subject",
+     "state",
+     "why",
+     "history",
+     "sides",
+     "repair",
+     "question",
+     "feedback",
+     "others",
+     "locked"
+    ],
+    "title": "MistakeDetail",
+    "type": "object"
+   },
+   "MistakeOut": {
+    "description": "One idea that went wrong, and why. What was asked and what would have been right is not here: that is asked for.",
+    "properties": {
+     "asked": {
+      "title": "Asked",
+      "type": "integer"
+     },
      "cause": {
       "anyOf": [
        {
@@ -4987,30 +5081,10 @@
       ],
       "title": "Confidence"
      },
-     "feedback": {
-      "anyOf": [
-       {
-        "$ref": "#/components/schemas/FeedbackOut"
-       },
-       {
-        "type": "null"
-       }
-      ]
-     },
      "last_at": {
       "format": "date-time",
       "title": "Last At",
       "type": "string"
-     },
-     "question": {
-      "anyOf": [
-       {
-        "$ref": "#/components/schemas/QuestionOut"
-       },
-       {
-        "type": "null"
-       }
-      ]
      },
      "state": {
       "enum": [
@@ -5027,6 +5101,9 @@
      "times": {
       "title": "Times",
       "type": "integer"
+     },
+     "why": {
+      "$ref": "#/components/schemas/CauseOut"
      }
     },
     "required": [
@@ -5036,11 +5113,52 @@
      "times",
      "last_at",
      "cause",
+     "why",
      "confidence",
-     "question",
-     "feedback"
+     "asked"
     ],
     "title": "MistakeOut",
+    "type": "object"
+   },
+   "MistakeStep": {
+    "properties": {
+     "at": {
+      "format": "date-time",
+      "title": "At",
+      "type": "string"
+     },
+     "context": {
+      "enum": [
+       "lesson",
+       "practice",
+       "exam",
+       "review"
+      ],
+      "title": "Context",
+      "type": "string"
+     },
+     "question": {
+      "title": "Question",
+      "type": "integer"
+     },
+     "verdict": {
+      "enum": [
+       "correct",
+       "partial",
+       "incorrect",
+       "blank"
+      ],
+      "title": "Verdict",
+      "type": "string"
+     }
+    },
+    "required": [
+     "at",
+     "verdict",
+     "context",
+     "question"
+    ],
+    "title": "MistakeStep",
     "type": "object"
    },
    "MistakesOut": {
@@ -7404,6 +7522,41 @@
     "title": "Reminders",
     "type": "object"
    },
+   "RepairNote": {
+    "description": "The idea in other words, for just before it is asked again.",
+    "properties": {
+     "example": {
+      "title": "Example",
+      "type": "string"
+     },
+     "mnemonic": {
+      "title": "Mnemonic",
+      "type": "string"
+     },
+     "source": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/SourceRef"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "text": {
+      "title": "Text",
+      "type": "string"
+     }
+    },
+    "required": [
+     "text",
+     "example",
+     "mnemonic",
+     "source"
+    ],
+    "title": "RepairNote",
+    "type": "object"
+   },
    "RepairOut": {
     "properties": {
      "cause": {
@@ -8091,6 +8244,35 @@
      "can_park"
     ],
     "title": "SessionOut",
+    "type": "object"
+   },
+   "SideOut": {
+    "description": "One of two ideas that get mixed up, as the lesson and the file say it.",
+    "properties": {
+     "concept": {
+      "$ref": "#/components/schemas/ConceptBrief"
+     },
+     "example": {
+      "title": "Example",
+      "type": "string"
+     },
+     "source": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/SourceRef"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "required": [
+     "concept",
+     "example",
+     "source"
+    ],
+    "title": "SideOut",
     "type": "object"
    },
    "Solution": {
@@ -13027,6 +13209,50 @@
      }
     },
     "summary": "Read Mistakes",
+    "tags": [
+     "assessment"
+    ]
+   }
+  },
+  "/api/v1/mistakes/{concept_id}": {
+   "get": {
+    "description": "One idea out of the notebook, with the question that was missed and its solution. Closed while a paper is open.",
+    "operationId": "read_mistake",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "concept_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Concept Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MistakeDetail"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Client Error"
+     }
+    },
+    "summary": "Read Mistake",
     "tags": [
      "assessment"
     ]
