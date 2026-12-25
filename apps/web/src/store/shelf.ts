@@ -1,6 +1,7 @@
 import { Dexie, liveQuery, type EntityTable } from 'dexie';
 import { useEffect, useState } from 'react';
 import type { Schemas } from '@/api/types';
+import { takeIn } from './last-keys';
 import { nameOf, remember } from './names';
 
 export type NoteTree = Record<string, unknown>;
@@ -49,6 +50,8 @@ export function shelfOf(key: string): Shelf {
   shelf.version(2).stores({ bin: 'id, gone_at' }).upgrade((change) => change.table('facts').delete('notes.at'));
   // And once more, because it held the words of all of a person's spaces together: see pull() in features/notes/sync.ts.
   shelf.version(3).stores({}).upgrade((change) => change.table('facts').clear());
+  // Every question waits for this one. No editor opens on a note without its last words.
+  shelf.on('ready', () => takeIn(shelf.notes, key));
   remember(key);
   open = { key, shelf };
   return shelf;

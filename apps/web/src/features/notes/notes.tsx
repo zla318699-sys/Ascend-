@@ -27,7 +27,7 @@ import { Beside } from './beside';
 import { Bin } from './bin';
 import { fileName, saveText, toJson, toMarkdown } from './export';
 import { Kept } from './kept';
-import { startNote, useCarry, useShelf, type Carrying } from './live';
+import { startNote, useCarry, useLastKeys, useShelf, type Carrying } from './live';
 import { partsOf, review, template } from './report';
 import { AT, removeNote, restoreNote, type Patch } from './sync';
 import { noteWords } from './words';
@@ -82,7 +82,7 @@ function Open({ note, carrying, write, onChanged, onRemoved, onMoved }: { note: 
   const [first] = useState(note.doc);
   const [seen] = useState(note.origin);
   const moved = Boolean((useLocation().state as { moved?: boolean } | null)?.moved);
-  const { put, writing, settle } = useWriting((patch) => write(note.id, patch, seen).then((id) => { onChanged(); if (id !== note.id) onMoved(id); }));
+  const { put, writing, settle } = useWriting((patch) => write(note.id, patch, seen).then((id) => { onChanged(); if (id !== note.id) onMoved(id); }), useLastKeys()(note.id));
   const remove = async () => {
     await settle();
     await removeNote(shelf, note.id);

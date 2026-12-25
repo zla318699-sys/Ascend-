@@ -86,6 +86,40 @@ test('a mixed title, points, a table, a link, a paste and steps back and forth a
   expect(await page.evaluate(() => '__ran' in window)).toBe(false);
 });
 
+test('a keyboard that composes and corrects words writes each of them once', async ({ browser, baseURL }) => {
+  const learner = await Person.create(browser, baseURL!);
+  const { page } = learner;
+  await begin(page, '');
+  const phone = await page.context().newCDPSession(page);
+  /** As the keyboard of a phone does: the word grows under a line, and what is chosen takes its place. */
+  const compose = async (word: string, chosen = word) => {
+    for (let i = 1; i <= word.length; i += 1) await phone.send('Input.imeSetComposition', { text: word.slice(0, i), selectionStart: i, selectionEnd: i });
+    await phone.send('Input.insertText', { text: chosen });
+  };
+  await title(page).click();
+  await compose('منع'); await page.keyboard.type(' '); await compose('الحلقات');
+  await expect(title(page)).toHaveValue('منع الحلقات');
+  await writing(page).click();
+  // The second word was misspelt and is put right by the keyboard. A Latin name stands between Arabic ones.
+  await compose('السويتش'); await page.keyboard.type(' '); await compose('بيتعلم', 'بيتعلّم'); await page.keyboard.type(' '); await compose('MAC');
+  await page.keyboard.press('Enter');
+  await compose('سطر'); await page.keyboard.type(' '); await compose('تاني');
+  await expect(writing(page).locator('p')).toHaveText(['السويتش بيتعلّم MAC', 'سطر تاني']);
+  await expect(kept(page)).toBeVisible({ timeout: 15_000 });
+  const [note] = (await learner.get<Changes>('/notes/changes')).notes;
+  expect(note).toMatchObject({ title: 'منع الحلقات', body: 'السويتش بيتعلّم MAC\nسطر تاني' });
+  // A question is not sent by the key that only takes a suggestion.
+  await learner.post('/starters/switching');
+  await page.goto('/ask');
+  const box = page.getByLabel('اسأل عن أي حاجة في موادك');
+  await box.click();
+  await phone.send('Input.imeSetComposition', { text: 'يعني إيه', selectionStart: 8, selectionEnd: 8 });
+  await box.evaluate((e) => e.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', isComposing: true, bubbles: true, cancelable: true })));
+  await phone.send('Input.insertText', { text: 'يعني إيه' });
+  await expect(box).toHaveValue('يعني إيه');
+  await expect(page).toHaveURL(/\/ask$/);
+});
+
 test('a note says what it was written beside, and leads there', async ({ browser, baseURL }) => {
   test.setTimeout(90_000);
   const learner = await Person.create(browser, baseURL!, { still: true });

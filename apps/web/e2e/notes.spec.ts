@@ -39,6 +39,41 @@ test('a note written without a connection is sent once when it returns', async (
   expect(notes[0]).toMatchObject({ title: 'أول ملاحظة', body: 'MAC table اتكتبت من غير نت' });
 });
 
+test('the last keys are kept, however soon the page is left, and so is whoever writes without a pause', async ({ browser, baseURL }) => {
+  const learner = await Person.create(browser, baseURL!);
+  const { page } = learner;
+  await begin(page, 'آخر لحظة');
+  await writing(page).click();
+  await page.keyboard.type('الكلمة الأخيرة');
+  // The next page is asked for while the last key is still warm: the device has not been told yet.
+  await page.goto('/plan');
+  await page.goto('/notes');
+  await page.getByRole('link', { name: /آخر لحظة/ }).click();
+  await expect(writing(page)).toHaveText('الكلمة الأخيرة');
+  // Beside a lesson the first words make the note, and they are not lost either.
+  const subject = await learner.post<{ id: string }>('/starters/switching');
+  const [lesson] = await learner.get<{ id: string; title: string }[]>(`/subjects/${subject.id}/lessons`);
+  const session = await learner.post<{ id: string }>(`/lessons/${lesson!.id}/sessions`);
+  await page.goto(`/study/session/${session.id}`);
+  await page.getByRole('button', { name: 'ملاحظاتك' }).first().click();
+  await writing(page).click();
+  await page.keyboard.type('أول فكرة من الدرس');
+  await page.goto('/notes');
+  await page.getByRole('link', { name: /أول فكرة من الدرس/ }).click();
+  await expect(writing(page)).toHaveText('أول فكرة من الدرس');
+  await expect(title(page)).toHaveValue(lesson!.title);
+  await page.goto('/notes');
+  await page.getByRole('link', { name: /آخر لحظة/ }).click();
+  // Nobody stops for a third of a second in the middle of a thought. What is written is on its way all the same.
+  await writing(page).click();
+  await page.keyboard.press('ControlOrMeta+End');
+  const body = async () => (await learner.get<Changes>('/notes/changes')).notes.find((n) => n.title === 'آخر لحظة')?.body ?? '';
+  const typing = page.keyboard.type(' كلمة ورا كلمة ورا كلمة ورا كلمة ورا كلمة ورا كلمة ورا كلمة', { delay: 120 });
+  await expect.poll(body, { timeout: 6500 }).toContain('ورا كلمة');
+  await typing;
+  await expect.poll(body, { timeout: 15_000 }).toBe('الكلمة الأخيرة كلمة ورا كلمة ورا كلمة ورا كلمة ورا كلمة ورا كلمة ورا كلمة');
+});
+
 test('lists, tables and tasks reach the account as they were written', async ({ browser, baseURL }) => {
   const learner = await Person.create(browser, baseURL!);
   const { page } = learner;

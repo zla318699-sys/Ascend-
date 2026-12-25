@@ -42,7 +42,7 @@ test('a note written at home stays at home, also when it had not been sent befor
   // The next one is written while nothing gets through, and the person moves on.
   await page.route('**/api/v1/notes/**', (route) => (route.request().method() === 'PUT' ? route.abort() : route.continue()));
   await write(page, 'لسه على الجهاز');
-  await expect(page.getByText(/محفوظة على الجهاز/).first()).toBeVisible({ timeout: 15_000 });
+  await expect(page.locator('main p[role=status]').first()).toHaveText(/محفوظة على الجهاز/, { timeout: 15_000 });
   await move(page, TO_PLACE);
   expect(await follow()).toBe(place);
   await page.unroute('**/api/v1/notes/**');

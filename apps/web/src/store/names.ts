@@ -14,11 +14,16 @@ const keep = (list: string[]) => { try { localStorage.setItem(LIST, JSON.stringi
 export const nameOf = (key: string) => `${PREFIX}${key}`;
 export const remember = (key: string) => { const list = read(); if (!list.includes(key)) keep([...list, key]); };
 const belongs = (key: string, userId: string) => key === userId || key.startsWith(`${userId}.`);
+/** The words of the last moment before a page was closed: last-keys.ts. The id of a note has no point in it, a key may have one. */
+export const LAST_KEYS = 'ascend.last-keys.';
+export const partsOf = (name: string) => { if (!name.startsWith(LAST_KEYS)) return null; const at = name.lastIndexOf('.'); return { key: name.slice(LAST_KEYS.length, at), id: name.slice(at + 1) }; };
+
 /** The keys of everything that one person has here, in all their spaces. */
 export const shelvesOf = (userId: string) => read().filter((key) => belongs(key, userId));
 
 /** Removes every shelf except one person's, in whichever space. Closing is not needed: an open one lets go when it hears of this. */
 export async function clearShelves(except: string | null): Promise<void> {
+  try { for (const name of Object.keys(localStorage)) { const at = partsOf(name); if (at && (except === null || !belongs(at.key, except))) localStorage.removeItem(name); } } catch { /* nothing was held */ }
   if (typeof indexedDB === 'undefined') return;
   const known = new Set(read().map(nameOf));
   const all = typeof indexedDB.databases === 'function' ? await indexedDB.databases().catch(() => []) : [];

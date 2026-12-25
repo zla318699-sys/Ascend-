@@ -2,6 +2,66 @@
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follow [Semantic Versioning](https://semver.org/).
 
+## [Unreleased] 0.4.0
+
+The owner's critique of the whole app, screen by screen, carried out. Nothing that worked was taken away, and no library was added. [Each screen before and after](docs/evidence/v4/README.md), and [the critique, line by line, with what proves each](docs/reports/critique-v4.md).
+
+It adds three steps to the tables (0005 to 0007). They only add or loosen, and [the way back](docs/guides/rollback.ar.md) is tested.
+
+### Finding the way
+
+- Thirteen equal ways in are three groups with names. The rail opens or folds, and a phone keeps its five with an index of the rest.
+- The great scene belongs to Today and to the door. Every page to work in begins with a head of one line.
+- What was deleted, and what belongs to somebody else, looks the same and has a way on: back, today, search.
+
+### For learners
+
+- **Today** answers in its first window: one step and its reason, the cards that wait, the exam, the time.
+- **A lesson is a desk**: the explanation has its experiment, its source and the tutor beside it, or one press away on a phone. Any part can be the beginning, and a lesson is finished when all of its parts are.
+- **A card shows its other side after an attempt** and not before, also to somebody who looks into the page. "I have forgotten" is an answer, and tells the idea again in other words.
+- **Simulations** let one guess first, keep the steps under the thumb, can be put back as a whole, and are found by subject, time and aim.
+- **The library** keeps one's own apart from what ASCEND wrote. A file opens beside the list, with how each page was read and what was made from it.
+- **Exams**: the real one stands apart from the estimate, a number says what it rests on or is not there, and a paper may have no clock.
+- **The plan** says what every day has room for. What was missed is offered a place, and moves only after a yes.
+- **Your level** begins with what is learned, what is next and why. **Mistakes** have a reason with its facts, two ideas side by side, and two new questions.
+- **The map** is a list on a phone and a drawing that fits elsewhere. **The palace** keeps places of one's own, and asks on the walk before it shows.
+- **Notes** stand on the side of their own words, come back from a bin, leave as a file, and say what they were written beside.
+- A break has a time that is kept, and can be paused, left or breathed along with.
+
+### For teachers and institutes
+
+- A class opens on who needs help, each with the reason and its fact. An average of one or two learners is not called the class.
+- Work is a draft first, and is shown as a learner will see it. What somebody has handed in can no longer be deleted.
+- An invitation is a link that says how long it works. The report leaves as a table, and that is recorded.
+
+### What it looks like
+
+- Every style keeps a quiet canvas, solid paper to read on, and what can be pressed apart. Glass has two layers, spatial has distance and no turned text, liquid is on what is pressed, bento has three ranks, and the loud style is loud on Today only.
+- By night the action is a light tint of the room, and the accent stays what it is by day.
+- The look studio shows a page of the app itself in the look that is being tried, tells its lowest contrast, and changes nothing before "use it".
+
+### What moves
+
+- Bars, rings, petals and percentages are whole when a page opens, and move only when their value has changed.
+- The plant opens its leaves at the end of a lesson that was just finished. The object of Today is set down once in a visit.
+
+### Safety
+
+- **Two spaces of one person never mix.** A note that waited on the device could be stored in the institute after a move, an answer to a card was thrown away there, and a tab left open in one space went on writing in the other. Every request now says which space its page is in.
+- A question on an open paper is asked, marked and explained nowhere else. An exam without a clock did not close the notebook and the tutor, and practice could show the solution of a question on any open paper.
+- The tutor gave the answer of an open question when it was asked for it in other words. It gives a hint now.
+- The tests of the server refuse any database that was not made for tests before they connect to it.
+
+### Put right
+
+- A page that could not fetch something says so and can be asked again. The button to try again did nothing in the palace, the focus page said that the plan was empty when it had not come, and four parts of the settings stayed silent.
+- Average, estimate and mastery are not shown as numbers when too little is known. One review is not a hundred per cent, and an empty paper is not a nought.
+- The marks of a list stood on the left in Arabic notes. A table that was made on the notes page was lost when the note was changed beside its lesson.
+- On a phone the dock no longer covers what is being written, nor the steps of a simulation. An ended session in the middle of work leads to the way in and back.
+- "Narrower than" was spelled in a way that makes no style, in nine files.
+- Soft buttons on velvet were light on light in the base style.
+- A code that is typed while the page still loads is kept.
+
 ## 0.3.1, 2026-12-25
 
 For whoever goes through the app with a keyboard, reads with large letters, or takes a long exam on a phone.

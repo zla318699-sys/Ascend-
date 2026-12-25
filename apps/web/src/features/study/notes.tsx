@@ -1,8 +1,9 @@
 import { ExternalLink, X } from 'lucide-react';
 import { lazy, Suspense, useRef } from 'react';
 import { Link, useNavigate } from 'react-router';
+import { newId } from '@/api/id';
 import { Kept } from '@/features/notes/kept';
-import { startNote, useCarry, useShelf } from '@/features/notes/live';
+import { startNote, useCarry, useLastKeys, useShelf } from '@/features/notes/live';
 import { treeOf } from '@/features/notes/sync';
 import { noteWords } from '@/features/notes/words';
 import { useWriting } from '@/features/notes/writing';
@@ -22,13 +23,17 @@ function Page({ lesson, note }: { lesson: { id: string; subject: string; title: 
   const navigate = useNavigate();
   const shelf = useShelf();
   const { state, soon, write } = useCarry();
+  const keys = useLastKeys();
   // The first words make the note. After that it is always the same one.
-  const id = useRef(note?.id ?? null);
+  const id = useRef(note?.id ?? newId());
+  const made = useRef(Boolean(note));
   const seen = useRef(note?.origin ?? 0);
+  const first = { title: lesson.title, lesson_id: lesson.id, subject_id: lesson.subject };
   const { put, writing } = useWriting(async (patch) => {
-    id.current = id.current ? await write(id.current, patch, seen.current) : await startNote(shelf, { title: lesson.title, lesson_id: lesson.id, subject_id: lesson.subject, segment_id: null, ...patch });
+    if (made.current) id.current = await write(id.current, patch, seen.current);
+    else { made.current = true; await startNote(shelf, { id: id.current, ...first, segment_id: null, ...patch }); }
     soon();
-  });
+  }, { hold: (patch) => keys(id.current).hold(patch, made.current ? undefined : first), letGo: () => keys(id.current).letGo() });
   return (
     <div className="grid grid-cols-1 content-start gap-2">
       <div className="flex min-h-11 flex-wrap items-center justify-between gap-x-3"><Kept note={note} carrying={state} writing={writing} />{note ? <Link to={`/notes/${note.id}`} aria-label={say('whole')} title={say('whole')} className="tap grid place-items-center text-icon-muted hover:text-icon"><ExternalLink size={18} aria-hidden /></Link> : null}</div>
