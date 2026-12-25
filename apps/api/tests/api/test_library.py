@@ -48,6 +48,19 @@ def test_an_upload_is_read_in_the_background_and_reports_its_state(student, subj
     assert done["details"]["concepts"] >= 8
 
 
+def test_all_files_are_listed_at_once_and_only_the_callers_own(student, subject, guide, browser):
+    other = student.post("/subjects", {"title": "Databases"}).json()
+    assert upload(student, other["id"], "exam.pdf", kind="exam").status_code == 201
+    run_due()
+    files = student.get("/documents").json()
+    assert [(f["kind"], f["subject_id"]) for f in files] == [("exam", other["id"]), ("study_guide", subject["id"])]
+    assert {f["status"] for f in files} <= {"ready", "needs_attention"}
+    # A subject that was put away takes its files along, and someone else has none of them.
+    assert student.patch(f"/subjects/{other['id']}", {"archived": True}).status_code == 200
+    assert [f["id"] for f in student.get("/documents").json()] == [guide["id"]]
+    assert browser().register(name="حد تاني").get("/documents").json() == []
+
+
 def test_the_same_file_is_stored_once(student, subject, guide):
     again = upload(student, subject["id"], "guide.pdf", filename="copy.pdf")
     assert again.status_code == 200

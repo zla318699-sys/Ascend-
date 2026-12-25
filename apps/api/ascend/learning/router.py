@@ -8,7 +8,7 @@ from fastapi import APIRouter, Depends, Header, Path, Response
 from sqlalchemy import select
 
 from ..core.deps import Author, Db, Learner, Reader
-from ..core.errors import not_found
+from ..core.errors import conflict, not_found
 from ..core.ratelimit import rate_limit
 from ..library.router import subject_or_404
 from . import catalogue, notes, service, starters
@@ -16,6 +16,8 @@ from . import schemas as s
 from .models import Note, Segment
 
 router = APIRouter(tags=["learning"])
+# What a change by hand may touch, and so what is kept of the part before it.
+KEPT = ("title", "explanation", "alternative", "example", "mnemonic", "method")
 
 
 @router.get("/subjects/{subject_id}/lessons")
@@ -49,17 +51,34 @@ def update_part(segment_id: uuid.UUID, data: s.PartPatch, me: Author, db: Db) ->
     segment = db.scalar(select(Segment).where(Segment.id == segment_id))
     if segment is None:
         raise not_found("part")
+    if segment.original is None:
+        segment.original = {name: getattr(segment, name) for name in KEPT}
     for name, value in data.model_dump(exclude_none=True).items():
         setattr(segment, name, value)
     # Reading the file again must not undo this.
     segment.method = "authored"
     db.flush()
-    return s.PartOut.model_validate(segment)
+    return service.describe_parts(db, [segment])[0]
+
+
+@router.post("/segments/{segment_id}/restore")
+def restore_part(segment_id: uuid.UUID, me: Author, db: Db) -> s.PartOut:
+    """Puts back what the part said before anyone changed it."""
+    segment = db.scalar(select(Segment).where(Segment.id == segment_id))
+    if segment is None:
+        raise not_found("part")
+    if segment.original is None:
+        raise conflict("not_edited", "Nobody has changed this part")
+    for name, value in segment.original.items():
+        setattr(segment, name, value)
+    segment.original = None
+    db.flush()
+    return service.describe_parts(db, [segment])[0]
 
 
 @router.post("/lessons/{lesson_id}/sessions", status_code=201)
 def start_session(lesson_id: uuid.UUID, data: s.SessionIn, me: Learner, db: Db, response: Response) -> s.SessionOut:
-    study, created = service.start(db, me, lesson_id, data.only_parked)
+    study, created = service.start(db, me, lesson_id, only_parked=data.only_parked, at=data.at)
     if not created:
         response.status_code = 200
     return study.view()

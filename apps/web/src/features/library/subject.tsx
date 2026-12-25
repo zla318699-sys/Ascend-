@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Trash2 } from 'lucide-react';
 import { useState } from 'react';
-import { Outlet, useNavigate, useOutletContext, useParams } from 'react-router';
+import { Outlet, useLocation, useNavigate, useOutletContext, useParams } from 'react-router';
 import { api } from '@/api/client';
 import { keys, useLessons, usePlant, useStartLesson } from '@/api/queries';
 import type { Schemas } from '@/api/types';
@@ -22,6 +22,7 @@ const own = words({ practise: 'اتدرّب على المادة' }, { practise: 
 
 export function SubjectPage() {
   const { subjectId = '' } = useParams();
+  const { pathname } = useLocation();
   const { comma, t, percent, relativeDay } = useI18n();
   const client = useQueryClient();
   const navigate = useNavigate();
@@ -36,7 +37,9 @@ export function SubjectPage() {
   const start = useStartLesson();
   const say = useWords(own);
   const learns = permissions.includes('learn');
-  const next = learns ? lessons.data?.find((l) => l.status === 'active') ?? lessons.data?.find((l) => l.status === 'new') : undefined;
+  // Among the lessons the one that is next has its own button, so the head does not repeat it.
+  const listed = pathname.endsWith('/lessons');
+  const next = learns && !listed ? lessons.data?.find((l) => l.status === 'active') ?? lessons.data?.find((l) => l.status === 'new') : undefined;
   const milestones = useQuery({ queryKey: [...keys.plan, 'milestones'], queryFn: () => api.get<Schemas['MilestoneOut'][]>('/milestones') });
   const remove = useMutation({ mutationFn: () => api.delete<void>(`/subjects/${subjectId}`), onSuccess: () => { client.removeQueries({ queryKey: keys.subject(subjectId) }); void client.invalidateQueries(); void navigate('/library', { replace: true }); } });
   if (subject.isPending) return <LoadingBlock lines={4} />;
@@ -49,9 +52,9 @@ export function SubjectPage() {
   return (
     <div className="grid gap-6">
       <PageHead thing={thingFor(subject.data.title)} moving title={<bdi className="names-subject">{subject.data.title}</bdi>} hint={<Held known={!plant.isLoading && !milestones.isLoading} lines={[1, 1]}>{hint || subject.data.description || [subject.data.documents > 0 ? t('library.files', { count: subject.data.documents }) : null, subject.data.concepts > 0 ? t('study.concepts', { count: subject.data.concepts }) : null].filter(Boolean).join(comma)}</Held>}
-        action={<div className="flex items-center gap-1">
+        action={<div className="flex flex-wrap items-center gap-1">
           {next ? <Button busy={start.isPending} aria-label={`${t(next.status === 'active' ? 'study.continue' : 'study.start')}: ${next.title}`} onClick={() => start.mutate({ lessonId: next.id })}>{t(next.status === 'active' ? 'study.continue' : 'study.start')}</Button>
-            : learns && lessons.isLoading && subject.data.concepts > 0 ? <Button className="invisible">{t('study.start')}</Button>
+            : listed ? null : learns && lessons.isLoading && subject.data.concepts > 0 ? <Button className="invisible">{t('study.start')}</Button>
               : learns && lessons.data?.length ? <LinkButton look="quiet" to={practiceLink(subjectId, [])}>{say('practise')}</LinkButton> : null}
           {manage ? <IconButton label={t('library.removeSubject')} onClick={() => setRemoving(true)}><Trash2 size={20} aria-hidden /></IconButton> : null}
         </div>} />

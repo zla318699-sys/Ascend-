@@ -30,6 +30,7 @@ from ..memory.models import Card
 from . import engine
 from . import schemas as s
 from .models import Lesson, Segment, StudySession
+from .standing import standings
 
 # Free recall first, recognition later: options appear only as help after a miss.
 KIND_ORDER = {k: i for i, k in enumerate(("short", "numeric", "cloze", "order", "choice", "multi", "boolean"))}
@@ -66,27 +67,19 @@ def describe_lessons(db: Session, me: Actor, lessons: list[Lesson]) -> list[s.Le
         taught[lesson_id].add(concept_id)
         pages[lesson_id] += [x["page"] for x in sources if x.get("page")]
         hits[lesson_id] += exam_hits
-    latest: dict[uuid.UUID, StudySession] = {}
-    for session in db.scalars(
-        select(StudySession)
-        .where(StudySession.user_id == me.user_id, StudySession.lesson_id.in_(ids), StudySession.status != "abandoned")
-        .order_by(StudySession.created_at)
-    ):
-        latest[session.lesson_id] = session
+    stand = standings(db, me.user_id, ids)
     files = {d.id: d for d in db.scalars(select(Document).where(Document.id.in_({x.document_id for x in lessons})))}
     needs = _needs(db, me, taught)
     result = []
     for lesson in lessons:
-        opened = latest.get(lesson.id)
-        results = opened.state["engine"]["results"] if opened else []
+        now = stand[lesson.id]
         file, on = files.get(lesson.document_id) if lesson.document_id else None, pages[lesson.id]
         result.append(
             s.LessonOut(
                 id=lesson.id, subject_id=lesson.subject_id, document_id=lesson.document_id, title=lesson.title,
                 minutes=lesson.minutes, origin=lesson.origin, concepts=concepts[lesson.id], exam_hits=hits[lesson.id],
-                status=opened.status if opened else "new",
-                session_id=opened.id if opened and opened.status == "active" else None,
-                done=sum(r == "passed" for r in results), parked=sum(r == "parked" for r in results),
+                status=now.status, session_id=now.session.id if now.session else None, states=list(now.states),
+                done=now.states.count("done"), parked=now.states.count("parked"),
                 source=s.LessonSource(
                     document_id=file.id, title=file.title, kind=file.kind,
                     first_page=min(on, default=None), last_page=max(on, default=None),
@@ -357,6 +350,9 @@ class Study:
     def _complete(self, now: datetime) -> None:
         self.session.status, self.session.completed_at = "completed", now
         self.db.flush()
+        # A session that began at a later part ends before the lesson does.
+        if standings(self.db, self.me.user_id, [self.lesson.id])[self.lesson.id].status != "completed":
+            return
         publish(
             self.db,
             LessonCompleted(
@@ -486,42 +482,18 @@ class Study:
         )  # fmt: skip
 
 
-def _active(db: Session, me: Actor, lesson_id: uuid.UUID) -> StudySession | None:
-    return db.scalar(
-        select(StudySession).where(
-            StudySession.user_id == me.user_id, StudySession.lesson_id == lesson_id, StudySession.status == "active"
-        )
-    )
-
-
-def start(db: Session, me: Actor, lesson_id: uuid.UUID, only_parked: bool) -> tuple[Study, bool]:
+def start(
+    db: Session, me: Actor, lesson_id: uuid.UUID, *, only_parked: bool = False, at: int | None = None
+) -> tuple[Study, bool]:
     """Opens the lesson, or returns to the session already open on any device."""
     lesson = lesson_or_404(db, lesson_id)
-    known = _active(db, me, lesson.id)
-    if known:
-        return Study(db, me, known), False
-    segments = [
-        str(i) for i in db.scalars(select(Segment.id).where(Segment.lesson_id == lesson.id).order_by(Segment.position))
-    ]
-    if only_parked:
-        last = db.scalar(
-            select(StudySession)
-            .where(StudySession.user_id == me.user_id, StudySession.lesson_id == lesson.id, StudySession.status == "completed")
-            .order_by(StudySession.completed_at.desc())
-            .limit(1)
-        )  # fmt: skip
-        if last:
-            parked = [
-                i
-                for i, r in zip(last.state["segments"], last.state["engine"]["results"], strict=False)
-                if r == "parked"
-            ]
-            segments = [i for i in segments if i in parked] or segments
-    asked = select(Question.concept_id).where(Question.status == "verified")
-    ready = set(
-        map(str, db.scalars(select(Segment.id).where(Segment.lesson_id == lesson.id, Segment.concept_id.in_(asked))))
-    )
-    segments = [i for i in segments if i in ready]
+    now = standings(db, me.user_id, [lesson.id])[lesson.id]
+    if now.session:
+        return Study(db, me, now.session), False
+    if at is not None and at >= len(now.parts):
+        raise invalid("no_such_part", "The lesson has no such part", parts=len(now.parts))
+    wanted = list(now.parts[at:]) if at is not None else now.having("parked" if only_parked else "left")
+    segments = [i for i in wanted if i in now.ready] or [i for i in now.parts if i in now.ready]
     session = StudySession(
         tenant_id=me.tenant_id,
         user_id=me.user_id,
@@ -536,7 +508,7 @@ def start(db: Session, me: Actor, lesson_id: uuid.UUID, only_parked: bool) -> tu
             db.add(session)
     except IntegrityError:
         # Two taps at once: keep the session that won.
-        winner = _active(db, me, lesson.id)
+        winner = standings(db, me.user_id, [lesson.id])[lesson.id].session
         if winner is None:
             raise
         return Study(db, me, winner), False
@@ -551,16 +523,16 @@ def load(db: Session, me: Actor, session_id: uuid.UUID, lock: bool = False) -> S
     return Study(db, me, session)
 
 
-def detail(db: Session, me: Actor, lesson: Lesson) -> s.LessonDetail:
-    brief = describe_lessons(db, me, [lesson])[0]
-    segments = list(db.scalars(select(Segment).where(Segment.lesson_id == lesson.id).order_by(Segment.position)))
+def describe_parts(db: Session, segments: list[Segment]) -> list[s.PartOut]:
     rows = db.execute(
         select(Question.concept_id, func.count())
         .where(Question.concept_id.in_([x.concept_id for x in segments]), Question.status == "verified")
         .group_by(Question.concept_id)
     )
     counts = {row[0]: row[1] for row in rows}
-    parts = [
-        s.PartOut.model_validate(x).model_copy(update={"questions": counts.get(x.concept_id, 0)}) for x in segments
-    ]
-    return s.LessonDetail(**brief.model_dump(), parts=parts)
+    return [s.PartOut.model_validate(x).model_copy(update={"questions": counts.get(x.concept_id, 0)}) for x in segments]
+
+
+def detail(db: Session, me: Actor, lesson: Lesson) -> s.LessonDetail:
+    segments = list(db.scalars(select(Segment).where(Segment.lesson_id == lesson.id).order_by(Segment.position)))
+    return s.LessonDetail(**describe_lessons(db, me, [lesson])[0].model_dump(), parts=describe_parts(db, segments))

@@ -36,7 +36,7 @@ const askForToday = async () => {
 export const homeQuery = queryOptions({ queryKey: keys.home, queryFn: ({ client }) => patiently(client, keys.home, askForToday(), lastSeen) });
 export const subjectsQuery = queryOptions({ queryKey: keys.subjects, queryFn: () => api.get<Schemas['SubjectOut'][]>('/subjects') });
 export const useSubjects = () => useQuery(subjectsQuery);
-export const useLessons = (subjectId: string) => useQuery({ queryKey: keys.lessons(subjectId), queryFn: () => api.get<Schemas['LessonOut'][]>(`/subjects/${subjectId}/lessons`) });
+export const useLessons = (subjectId: string | undefined) => useQuery({ queryKey: keys.lessons(subjectId ?? ''), queryFn: () => api.get<Schemas['LessonOut'][]>(`/subjects/${subjectId}/lessons`), enabled: Boolean(subjectId) });
 export const usePlant = (subjectId: string | undefined) => useQuery({ queryKey: keys.plant(subjectId ?? ''), queryFn: () => api.get<Schemas['PlantOut']>(`/subjects/${subjectId}/plant`), enabled: Boolean(subjectId) });
 
 /** Studying changes almost every number the learner sees. */
@@ -49,9 +49,12 @@ export function useStartLesson() {
   const client = useQueryClient();
   const navigate = useNavigate();
   return useMutation({
-    mutationFn: ({ lessonId, onlyParked = false }: { lessonId: string; onlyParked?: boolean }) => api.post<Schemas['SessionOut']>(`/lessons/${lessonId}/sessions`, { only_parked: onlyParked }),
+    // Without more it goes on with what is left of the lesson. `at` begins at a part, counted from 0.
+    mutationFn: ({ lessonId, onlyParked = false, at }: { lessonId: string; onlyParked?: boolean; at?: number }) => api.post<Schemas['SessionOut']>(`/lessons/${lessonId}/sessions`, { only_parked: onlyParked, ...(at === undefined ? {} : { at }) }),
     onSuccess: (session) => {
       client.setQueryData(keys.session(session.id), session);
+      // The lists of lessons say which one is open.
+      void client.invalidateQueries({ queryKey: keys.subjects });
       void navigate(`/study/session/${session.id}`);
     },
   });

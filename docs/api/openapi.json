@@ -3982,6 +3982,20 @@
        }
       ]
      },
+     "states": {
+      "default": [],
+      "items": {
+       "enum": [
+        "done",
+        "parked",
+        "now",
+        "left"
+       ],
+       "type": "string"
+      },
+      "title": "States",
+      "type": "array"
+     },
      "status": {
       "enum": [
        "new",
@@ -4098,6 +4112,20 @@
         "type": "null"
        }
       ]
+     },
+     "states": {
+      "default": [],
+      "items": {
+       "enum": [
+        "done",
+        "parked",
+        "now",
+        "left"
+       ],
+       "type": "string"
+      },
+      "title": "States",
+      "type": "array"
      },
      "status": {
       "enum": [
@@ -5562,6 +5590,11 @@
       "format": "uuid",
       "title": "Concept Id",
       "type": "string"
+     },
+     "edited": {
+      "default": false,
+      "title": "Edited",
+      "type": "boolean"
      },
      "example": {
       "title": "Example",
@@ -7332,7 +7365,21 @@
     "type": "object"
    },
    "SessionIn": {
+    "description": "Without a word it goes on with what is left of the lesson, or takes all of it again when nothing is.",
     "properties": {
+     "at": {
+      "anyOf": [
+       {
+        "maximum": 500.0,
+        "minimum": 0.0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "At"
+     },
      "only_parked": {
       "default": false,
       "title": "Only Parked",
@@ -10513,6 +10560,42 @@
     ]
    }
   },
+  "/api/v1/documents": {
+   "get": {
+    "description": "The files of every subject on the shelf, the newest first.",
+    "operationId": "list_all_documents",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/DocumentOut"
+         },
+         "title": "Response List All Documents",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Client Error"
+     }
+    },
+    "summary": "List All Documents",
+    "tags": [
+     "library"
+    ]
+   }
+  },
   "/api/v1/documents/{document_id}": {
    "delete": {
     "operationId": "delete_document",
@@ -13634,6 +13717,50 @@
      }
     },
     "summary": "Update Part",
+    "tags": [
+     "learning"
+    ]
+   }
+  },
+  "/api/v1/segments/{segment_id}/restore": {
+   "post": {
+    "description": "Puts back what the part said before anyone changed it.",
+    "operationId": "restore_part",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "segment_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Segment Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PartOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Client Error"
+     }
+    },
+    "summary": "Restore Part",
     "tags": [
      "learning"
     ]

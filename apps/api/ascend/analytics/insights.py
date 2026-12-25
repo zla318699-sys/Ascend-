@@ -21,8 +21,9 @@ from ..core.clock import day_bounds, local_now, zone
 from ..core.db import utcnow, uuid7
 from ..core.deps import Actor
 from ..identity.schemas import Preferences
-from ..learning.models import Lesson, StudySession
+from ..learning.models import Lesson
 from ..learning.service import describe_lessons
+from ..learning.standing import standings
 from ..library.models import Concept, ConceptLink, Subject
 from ..memory.models import Card, ReviewLog
 from ..memory.scheduler import fade, recall
@@ -310,28 +311,22 @@ class Adviser:
             self._add(1, "reviews_due", str(self.now.date()), {"count": len(due), "oldest_days": oldest})
 
     def _lessons(self) -> None:
-        latest: dict[uuid.UUID, StudySession] = {}
-        for session in self.db.scalars(
-            select(StudySession)
-            .where(StudySession.user_id == self.me.user_id, StudySession.status != "abandoned")
-            .order_by(StudySession.created_at)
-        ):
-            latest[session.lesson_id] = session
         lessons = [
             x
             for x in self.db.scalars(select(Lesson).order_by(Lesson.position, Lesson.id))
             if x.subject_id in self.subjects
         ]
+        stand = standings(self.db, self.me.user_id, [x.id for x in lessons])
         active = max(
-            (x for x in latest.values() if x.status == "active" and any(y.id == x.lesson_id for y in lessons)),
-            key=lambda x: x.updated_at, default=None,
-        )  # fmt: skip
+            (x.session for x in stand.values() if x.session), key=lambda session: session.updated_at, default=None
+        )
         if active:
             lesson = next(x for x in lessons if x.id == active.lesson_id)
             evidence = {"title": lesson.title, "part": active.segment + 1, "total": len(active.state["segments"])}
             self._add(2, "continue_lesson", str(active.id), evidence, lesson.subject_id, lesson_id=lesson.id)
             return
-        following = next((x for x in lessons if x.id not in latest), None)
+        # The first that is not whole yet, also when some of it is done.
+        following = next((x for x in lessons if stand[x.id].status != "completed"), None)
         if following:
             evidence = {"title": following.title, "minutes": following.minutes}
             self._add(6, "start_lesson", str(following.id), evidence, following.subject_id, lesson_id=following.id)

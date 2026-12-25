@@ -22,6 +22,7 @@ from ..core.events import CardReviewed, ExamSubmitted, FocusFinished, LessonComp
 from ..identity.models import User
 from ..identity.schemas import Preferences
 from ..learning.models import Lesson, Segment, StudySession
+from ..learning.standing import standings
 from ..library.models import Concept, Subject
 from ..memory.models import Card
 from . import schemas as s
@@ -145,13 +146,10 @@ class Desk:
 
     def _lessons(self, kept: list[PlanBlock]) -> list[Task]:
         done = {b.lesson_id for b in kept if b.lesson_id}
-        latest: dict[uuid.UUID, str] = {}
-        for lesson_id, status in self.db.execute(
-            select(StudySession.lesson_id, StudySession.status)
-            .where(StudySession.user_id == self.me.user_id, StudySession.status != "abandoned")
-            .order_by(StudySession.created_at)
-        ):
-            latest[lesson_id] = status
+        lessons = [
+            x for x in self.db.scalars(select(Lesson).order_by(Lesson.position, Lesson.id)) if x.subject_id in self.subjects
+        ]  # fmt: skip
+        stand = standings(self.db, self.me.user_id, [x.id for x in lessons])
         hits: dict[uuid.UUID, int] = {
             row[0]: row[1]
             for row in self.db.execute(
@@ -161,8 +159,8 @@ class Desk:
             )
         }
         tasks = []
-        for lesson in self.db.scalars(select(Lesson).order_by(Lesson.position, Lesson.id)):
-            if lesson.subject_id not in self.subjects or lesson.id in done or latest.get(lesson.id) == "completed":
+        for lesson in lessons:
+            if lesson.id in done or stand[lesson.id].status == "completed":
                 continue
             exam = self.exam.get(lesson.subject_id)
             due = (
@@ -171,7 +169,7 @@ class Desk:
                 else None
             )
             values: dict[str, Any] = {}
-            if latest.get(lesson.id) == "active":
+            if stand[lesson.id].status == "active":
                 reason = "continue_lesson"
             elif exam and hits.get(lesson.id):
                 reason, values = "often_in_exams", {"count": hits[lesson.id], "exam": exam.title}

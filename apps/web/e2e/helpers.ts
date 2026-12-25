@@ -1,5 +1,6 @@
 import { execFile } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
+import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 import { expect, type APIResponse, type Browser, type Locator, type Page } from '@playwright/test';
@@ -80,6 +81,12 @@ export class Person {
   async post<T = Json>(path: string, data: unknown = {}) { return this.read<T>(await this.page.request.post(`/api/v1${path}`, { headers: this.headers, data: data as Json })); }
   async put<T = Json>(path: string, data: unknown) { return this.read<T>(await this.page.request.put(`/api/v1${path}`, { headers: this.headers, data: data as Json })); }
   async patch<T = Json>(path: string, data: unknown) { return this.read<T>(await this.page.request.patch(`/api/v1${path}`, { headers: this.headers, data: data as Json })); }
+  /** A file of the tests, read to the end: what the library page is about begins after that. */
+  async upload(subjectId: string, name: string, kind: 'study_guide' | 'exam' | 'exam_solution' = 'study_guide', title?: string) {
+    const doc = await this.read<{ id: string }>(await this.page.request.post(`/api/v1/subjects/${subjectId}/documents`, { headers: this.headers, multipart: { kind, ...(title ? { title } : {}), file: { name, mimeType: 'application/pdf', buffer: await readFile(fixture(name)) } } }));
+    await expect.poll(async () => (await this.get<{ status: string }>(`/documents/${doc.id}`)).status, { timeout: 40_000 }).toMatch(/ready|needs_attention|failed/);
+    return doc.id;
+  }
   /** What the server says when it refuses. */
   async refused(path: string) { return (await this.page.request.get(`/api/v1${path}`)).status(); }
 }

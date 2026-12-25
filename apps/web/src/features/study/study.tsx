@@ -6,7 +6,7 @@ import { api } from '@/api/client';
 import { homeQuery, keys, useStartLesson, useSubjects } from '@/api/queries';
 import type { Schemas } from '@/api/types';
 import { useAccount } from '@/app/guard';
-import { Starters } from '@/features/library/library';
+import { Introductions } from '@/features/library/subject-tile';
 import { fits } from '@/features/search/arabic';
 import { simsFor } from '@/features/studio/registry';
 import { useI18n } from '@/i18n';
@@ -22,7 +22,7 @@ import { thingFor } from '@/ui/things';
 import { Tile, TileHead } from '@/ui/tile';
 import { Way } from '@/ui/way';
 import { CycleDemo } from './cycle-demo';
-import { piecesOf } from './lesson-row';
+import { nextPart } from './pieces';
 
 type Lesson = Schemas['LessonOut'];
 type Home = Schemas['HomeOut'];
@@ -54,8 +54,8 @@ function Now({ lesson, subject }: { lesson: Lesson; subject: Schemas['SubjectOut
         <Link to={`/library/${subject.id}/lessons`} className="flex min-h-11 w-fit items-center gap-2 text-small text-muted no-underline hover:underline"><Thing name={thingFor(subject.title)} sizes="3rem" className="-ms-1 w-10" /><bdi>{subject.title}</bdi></Link>
         <div className="grid gap-2">
           <h2 className="max-w-[26ch] text-title text-balance"><bdi>{lesson.title}</bdi></h2>
-          <p className="text-muted">{active ? `${t('study.part', { current: Math.min(total, lesson.done + lesson.parked + 1), total })}${comma}` : ''}{t('study.about', { time: minutes(lesson.minutes) })}</p>
-          <Pieces pieces={piecesOf(lesson)} label={t('study.progress', { done: number(lesson.done), total: number(total) })} className="mt-1 max-w-sm" />
+          <p className="text-muted">{active ? `${t('study.part', { current: (nextPart(lesson) ?? 0) + 1, total })}${comma}` : ''}{t('study.about', { time: minutes(lesson.minutes) })}</p>
+          <Pieces pieces={lesson.states} label={t('study.progress', { done: number(lesson.done), total: number(total) })} className="mt-1 max-w-sm" />
         </div>
       </div>
       <div className="grid gap-3">
@@ -145,7 +145,7 @@ export function Study() {
     return (
       <div className="grid grid-cols-1 gap-(--gap)">
         {head}
-        {permissions.includes('library.manage') ? <Section title={say('begin')} hint={say('beginHint')} action={<LinkButton look="quiet" to="/library">{t('today.emptyAction')}</LinkButton>}><Starters /></Section> : <Tile className="p-6"><TileHead title={t('study.empty')} /><p className="text-muted">{t('study.emptyHint')}</p></Tile>}
+        {permissions.includes('library.manage') ? <Section title={say('begin')} hint={say('beginHint')} action={<LinkButton look="quiet" to="/library">{t('today.emptyAction')}</LinkButton>}><Introductions /></Section> : <Tile className="p-6"><TileHead title={t('study.empty')} /><p className="text-muted">{t('study.emptyHint')}</p></Tile>}
         <CycleDemo />
         <Ways home={home.data} lead={undefined} studied={false} />
       </div>

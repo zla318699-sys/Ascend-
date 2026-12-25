@@ -25,11 +25,13 @@ test('a PDF becomes searchable, cites its page and opens there', async ({ browse
   await expect(page.getByRole('dialog')).toBeHidden();
   await expect(page.getByText(/^جاهز/)).toHaveCount(1);
 
-  await page.getByRole('searchbox', { name: 'دوّر جوه ملفاتك' }).fill('جدول MAC');
-  const hit = page.getByRole('link', { name: /صفحة/ }).first();
-  await expect(hit).toBeVisible();
-  const href = await hit.getAttribute('href');
-  await hit.click();
+  await page.getByRole('textbox', { name: 'دوّر جوه ملفاتك' }).fill('جدول MAC');
+  await page.getByRole('region', { name: 'جوه الملفات' }).getByRole('button').first().click();
+  // The page that says it opens beside the list, and all of the file is one press away, at the same page.
+  await expect(page.getByRole('dialog').locator('blockquote')).toContainText('MAC');
+  const whole = page.getByRole('dialog').getByRole('link', { name: 'اقراه كامل' });
+  const href = await whole.getAttribute('href');
+  await whole.click();
   await expect(page).toHaveURL(new RegExp(`${href!.split('?')[1]}$`));
   await expect(page.locator('canvas')).toBeVisible();
   await expect.poll(() => page.locator('canvas').evaluate((c: HTMLCanvasElement) => {

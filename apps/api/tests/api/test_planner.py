@@ -93,6 +93,21 @@ def test_finishing_the_lesson_ticks_its_block(student, subject, owner):
     assert [b["status"] for b in done] == ["done"]
 
 
+def test_half_a_lesson_stays_in_the_plan_until_the_rest_is_done(student, subject, owner):
+    student.post("/plan/rebuild", {})
+    lesson = student.get(f"/subjects/{subject['id']}/lessons").json()[0]
+
+    def blocks(status):
+        found = [b for d in student.get("/plan").json()["days"] for b in d["blocks"] if b["lesson_id"] == lesson["id"]]
+        return [b["status"] for b in found if b["status"] == status]
+
+    Study(student, student.post(f"/lessons/{lesson['id']}/sessions", {"at": 1}).json()).finish(owner)
+    student.post("/plan/rebuild", {})
+    assert (blocks("planned"), blocks("done")) == (["planned"], [])
+    Study(student, student.post(f"/lessons/{lesson['id']}/sessions", {}).json()).finish(owner)
+    assert (blocks("planned"), blocks("done")) == ([], ["done"])
+
+
 def test_rebuilding_keeps_what_is_done_or_moved_by_hand(student, subject, owner):
     first = blocks(student.post("/plan/rebuild").json())
     moved = student.patch(f"/plan/blocks/{first[0]['id']}", {"day": day(student, 2), "start_minute": 700})

@@ -4,7 +4,7 @@ import { useSearchParams } from 'react-router';
 import { useLook } from '@/ade/theme';
 import { LIGHT, STYLES, THEMES, type Hour, type StyleId, type ThemeId } from '@/ade/tokens';
 import { usePreferences } from '@/api/session';
-import { SubjectCard } from '@/features/library/library';
+import { Shelf, SubjectTile } from '@/features/library/subject-tile';
 import { AnswerForm, ConfidencePicker, Stem, type Answer } from '@/features/study/question';
 import { HomeView } from '@/features/today/home-view';
 import { useI18n } from '@/i18n';
@@ -54,7 +54,7 @@ function LibraryScreen() {
   return (
     <div className="grid grid-cols-1 gap-(--gap)">
       <PageHead thing="cabinet" title={t('library.title')} hint={t('library.hint')} action={<Button>{t('library.addSubject')}</Button>} />
-      <ul className="bento @2xl/page:grid-cols-2 @5xl/page:grid-cols-4">{SUBJECTS.map((s, i) => <li key={s.id} className={cx(i === 0 && '@2xl/page:col-span-2')}><SubjectCard subject={s} growth={GROWTH.get(s.id)} lead={i === 0} /></li>)}</ul>
+      <Shelf shape="grid">{SUBJECTS.map((s) => <li key={s.id}><SubjectTile subject={s} growth={GROWTH.get(s.id)} /></li>)}</Shelf>
     </div>
   );
 }

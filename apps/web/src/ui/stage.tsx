@@ -71,12 +71,13 @@ interface HeadProps {
 export function PageHead({ thing, title, hint, action, more, children, moving, className }: HeadProps) {
   return (
     <header className={cx('page-head @container/head', className)}>
-      <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 @2xl/head:gap-x-4 @2xl/head:gap-y-0.5">
+      <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 wrap-anywhere @2xl/head:gap-x-4 @2xl/head:gap-y-0.5">
         <div className={cx('w-13 @2xl/head:row-span-2 @2xl/head:w-19', moving && 'names-thing')}><Thing name={thing} first sizes="5rem" className="w-full" /></div>
         <h1 className={cx('text-title text-balance [font-weight:var(--display-weight)]', hint ? '@2xl/head:self-end' : '@2xl/head:row-span-2')}>{title}</h1>
         {action || more ? (
           <div className={cx('contents @2xl/head:col-start-3 @2xl/head:row-span-2 @2xl/head:row-start-1 @2xl/head:flex @2xl/head:flex-wrap @2xl/head:items-center @2xl/head:justify-end @2xl/head:gap-2.5')}>
-            {action ? <div className="col-start-3 row-start-1">{action}</div> : null}
+            {/* Beside the name where both have room. In a narrow window, or with very large letters, below it. */}
+            {action ? <div className="order-1 col-span-3 @[19rem]/head:order-none @[19rem]/head:col-span-1 @[19rem]/head:col-start-3 @[19rem]/head:row-start-1 @2xl/head:col-start-auto">{action}</div> : null}
             {more ? <div className="order-1 col-span-3 flex flex-wrap items-center gap-2.5 @2xl/head:-order-1">{more}</div> : null}
           </div>
         ) : null}

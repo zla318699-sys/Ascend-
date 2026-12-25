@@ -131,6 +131,16 @@ def upload_document(
     return s.DocumentOut.model_validate(document)
 
 
+@router.get("/documents")
+def list_all_documents(me: Reader, db: Db) -> list[s.DocumentOut]:
+    """The files of every subject on the shelf, the newest first."""
+    rows = db.scalars(
+        select(Document).join(Subject, Subject.id == Document.subject_id)
+        .where(Subject.archived_at.is_(None)).order_by(Document.created_at.desc(), Document.id)
+    )  # fmt: skip
+    return [s.DocumentOut.model_validate(r) for r in rows]
+
+
 @router.get("/documents/{document_id}")
 def read_document_info(document_id: uuid.UUID, me: Reader, db: Db) -> s.DocumentOut:
     return s.DocumentOut.model_validate(document_or_404(db, document_id))

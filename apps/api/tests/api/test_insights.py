@@ -205,6 +205,18 @@ def test_an_open_lesson_is_offered_first(student, subject):
     assert home["continue_lesson"]["total"] == len(session["track"])
 
 
+def test_a_lesson_that_was_begun_in_the_middle_is_offered_until_it_is_whole(student, subject, owner):
+    first, second = student.get(f"/subjects/{subject['id']}/lessons").json()[:2]
+    Study(student, student.post(f"/lessons/{first['id']}/sessions", {"at": 1}).json()).finish(owner)
+
+    def offered():
+        return [r["lesson_id"] for r in student.get("/home").json()["recommendations"] if r["kind"] == "start_lesson"]
+
+    assert offered() == [first["id"]]
+    Study(student, student.post(f"/lessons/{first['id']}/sessions", {}).json()).finish(owner)
+    assert offered() == [second["id"]]
+
+
 def test_insights_of_one_learner_stay_theirs(student, subject, studied, browser):
     assert browser().register().get("/insights", params={"subject_id": subject["id"]}).status_code == 404
 

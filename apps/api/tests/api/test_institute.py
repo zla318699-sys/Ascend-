@@ -135,6 +135,21 @@ def test_an_assignment_goes_from_draft_to_graded(teacher, pupil, classroom, mate
     assert (mine["status"], mine["score"], mine["comment"]) == ("graded", 0.9, "شغل ممتاز")
 
 
+def test_a_lesson_is_handed_in_when_all_of_it_is_done(teacher, pupil, classroom, material, owner):
+    lesson = teacher.get(f"/subjects/{material['id']}/lessons").json()[0]
+    work = teacher.post(
+        f"/classes/{classroom['id']}/assignments", {"kind": "lesson", "title": "Lesson 1", "lesson_id": lesson["id"]}
+    ).json()
+    teacher.post(f"/assignments/{work['id']}/publish")
+    Study(pupil, pupil.post(f"/lessons/{lesson['id']}/sessions", {"at": len(lesson["concepts"]) - 1}).json()).finish(
+        owner
+    )
+    assert teacher.get(f"/assignments/{work['id']}/submissions").json() == []
+    Study(pupil, pupil.post(f"/lessons/{lesson['id']}/sessions", {}).json()).finish(owner)
+    handed = teacher.get(f"/assignments/{work['id']}/submissions").json()
+    assert [(h["score"], h["status"]) for h in handed] == [(1.0, "submitted")]
+
+
 def test_an_assigned_exam_is_shared_on_publishing_and_marked_by_itself(teacher, pupil, classroom, material):
     exam = teacher.post("/exams", {"subject_id": material["id"], "minutes": 20, "count": 4, "title": "قصير"}).json()
     task = teacher.post(f"/classes/{classroom['id']}/assignments", {

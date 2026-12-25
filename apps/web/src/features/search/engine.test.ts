@@ -47,4 +47,10 @@ describe('search on the device', () => {
   });
   it('gives what has some of the words when nothing has them all', () => { expect(keys('المفتاح الطاير')).toContain('fk'); });
   it('answers nothing to nothing', () => { expect(keys('  ؟ ')).toEqual([]); });
+  it('can be asked for what has every word only, and then has nothing to offer for words that are nowhere', () => {
+    const small = createIndex([{ key: 'concept:1', kind: 'concept', id: '1', title: 'جدول MAC', text: '', words: '', subject_id: 's', lesson_id: null }]);
+    expect(small.find('جدول مش موجود').map((f) => f.id)).toEqual(['1']);
+    expect(small.find('جدول مش موجود', { every: true })).toEqual([]);
+    expect(small.find('جدول MAC', { every: true }).map((f) => f.id)).toEqual(['1']);
+  });
 });

@@ -304,9 +304,14 @@
 @keyframes word-in { from { opacity: 0; transform: translateX(var(--from, 2rem)); } }
 /* A sheet rises from the edge that the thumb is near, and on a wide screen it is set down in the middle. */
 @keyframes sheet { from { opacity: 0; transform: translateY(2.5rem); } }
+@keyframes sheet-side { from { opacity: 0; transform: translateX(var(--from)); } }
 @keyframes sheet-back { from { opacity: 0; } }
 .sheet { animation: sheet var(--time-settle) var(--spring-settle) backwards; }
 .sheet::backdrop { animation: sheet-back var(--motion-gentle) var(--ease-enter) backwards; }
+/* One that stands at the end of the window comes from there. */
+.sheet[data-side] { --from: -2.5rem; }
+[dir='ltr'] .sheet[data-side] { --from: 2.5rem; }
+@media (min-width: 64rem) { .sheet[data-side] { animation-name: sheet-side; } .sheet[data-side]:not([open]) { translate: calc(var(--from) / 3) 0; scale: none; } }
 /* A card is turned over: it comes round to its other face. Without movement the face simply changes. */
 @keyframes turn-over { from { transform: perspective(70rem) rotateY(-88deg); } }
 @keyframes deal { from { opacity: 0; transform: translateY(1.2rem) rotate(-1.2deg) scale(0.985); } }

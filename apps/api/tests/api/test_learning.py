@@ -193,6 +193,51 @@ def test_three_failures_allow_leaving_a_part_for_tomorrow(study):
     assert (now["step"], now["part"], now["track"][0]["result"]) == ("explain", 1, "parked")
 
 
+def states(api, subject):
+    lesson = api.get(f"/subjects/{subject['id']}/lessons").json()[0]
+    assert (lesson["done"], lesson["parked"]) == (lesson["states"].count("done"), lesson["states"].count("parked"))
+    return lesson["status"], lesson["states"]
+
+
+def test_a_lesson_counts_each_part_by_its_latest_result(study, student, subject, lesson, owner):
+    parts = len(lesson["concepts"])
+    assert parts > 1
+    assert states(student, subject) == ("active", ["now", *["left"] * (parts - 1)])
+    for _ in range(3):
+        study.act("ready")
+        if study.act("answer", answer={"text": "مش عارف"}).json()["can_park"]:
+            break
+        study.act("continue")
+    study.act("park")
+    assert states(student, subject) == ("active", ["parked", "now", *["left"] * (parts - 2)])
+    study.finish(owner)
+    assert states(student, subject) == ("completed", ["parked", *["done"] * (parts - 1)])
+    # Coming back for the one that was left does not forget the others.
+    again = Study(student, student.post(f"/lessons/{lesson['id']}/sessions", {"only_parked": True}).json())
+    assert len(again.now["track"]) == 1
+    assert states(student, subject) == ("active", ["now", *["done"] * (parts - 1)])
+    again.finish(owner)
+    assert states(student, subject) == ("completed", ["done"] * parts)
+
+
+def test_a_lesson_can_begin_at_a_chosen_part_and_is_not_finished_by_it(student, subject, lesson, owner):
+    parts = len(lesson["concepts"])
+    opened = student.post(f"/lessons/{lesson['id']}/sessions", {"at": 1})
+    assert opened.status_code == 201
+    study = Study(student, opened.json())
+    assert [t["title"] for t in study.now["track"]] == lesson["concepts"][1:]
+    # The chosen part asks before it lets anyone pass, as any other.
+    assert study.act("continue").status_code == 409
+    study.finish(owner)
+    assert states(student, subject) == ("active", ["left", *["done"] * (parts - 1)])
+    # Going on takes what is left, and nothing twice.
+    rest = Study(student, student.post(f"/lessons/{lesson['id']}/sessions", {}).json())
+    assert [t["title"] for t in rest.now["track"]] == lesson["concepts"][:1]
+    rest.finish(owner)
+    assert states(student, subject) == ("completed", ["done"] * parts)
+    assert student.post(f"/lessons/{lesson['id']}/sessions", {"at": 99}).status_code == 422
+
+
 def test_finishing_a_lesson_schedules_its_reviews_and_updates_mastery(study, student, subject, owner):
     done = study.finish(owner)
     assert done["status"] == "completed"
@@ -266,6 +311,23 @@ def test_only_authors_edit_lessons(student, browser, lesson, owner):
     changed = student.patch(f"/segments/{part['id']}", {"explanation": "شرح جديد كتبه صاحب المادة."})
     assert changed.status_code == 200 and changed.json()["method"] == "authored"
     assert browser().register().patch(f"/segments/{part['id']}", {"explanation": "x"}).status_code == 404
+
+
+def test_an_edited_part_keeps_what_the_file_said(student, browser, lesson, subject):
+    def part():
+        return student.get(f"/lessons/{lesson['id']}").json()["parts"][0]
+
+    before = part()
+    assert (before["edited"], before["method"]) == (False, "extracted")
+    path = f"/segments/{before['id']}"
+    assert student.patch(path, {"explanation": "شرحي أنا"}).json()["edited"] is True
+    student.patch(path, {"explanation": "شرحي أنا، مرة تانية", "example": "مثال"})
+    assert (part()["explanation"], part()["edited"]) == ("شرحي أنا، مرة تانية", True)
+    # A stranger cannot put it back, and whoever may gets the first words again, not the first edit.
+    assert browser().register().post(f"{path}/restore").status_code == 404
+    assert student.post(f"{path}/restore").json() == before == part()
+    # There is nothing more to put back.
+    assert student.post(f"{path}/restore").status_code == 409
 
 
 def test_an_empty_character_copied_from_a_pdf_is_left_out(student, lesson):
