@@ -41,8 +41,10 @@ test('the first window says what is learned, what is next and why, and how much 
   const stands = region(page, 'وصلت لفين');
   const seen = facts.leaves.filter((l) => l.answers > 0).length;
   await expect(stands).toContainText(`شفت ${arabic(seen)} من ${arabic(facts.leaves.length)} مفهوم`);
-  for (const [level, word] of [['mastered', 'متقن'], ['growing', 'بيتحسّن'], ['weak', 'محتاج شرح'], ['new', 'لسه']] as const)
-    await expect(stands.getByRole('button', { name: new RegExp(`${word}.*${arabic(facts.leaves.filter((l) => l.level === level).length)}`) })).toBeVisible();
+  for (const [level, word] of [['mastered', 'متقن'], ['growing', 'بيتحسّن'], ['weak', 'محتاج شرح'], ['new', 'لسه']] as const) {
+    const many = facts.leaves.filter((l) => l.level === level).length;
+    await expect(stands.getByRole('button', { name: new RegExp(`${word}.*${many ? arabic(many) : 'ولا واحد'}`) })).toBeVisible();
+  }
   const next = region(page, 'الخطوة الجاية');
   expect(facts.next).not.toBeNull();
   await expect(next.getByRole('link').or(next.getByRole('button')).first()).toBeInViewport();

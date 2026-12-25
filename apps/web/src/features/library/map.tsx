@@ -141,7 +141,7 @@ export function ConceptMap() {
             {([null, ...LEVELS] as const).map((l) => {
               const Icon = l ? levelIcon[l] : null;
               const on = only === l;
-              return <button key={l ?? 'all'} type="button" aria-pressed={on} disabled={l !== null && count[l] === 0} onClick={() => put({ only: l, concept: null })} className={cx('tap inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-small transition-colors duration-(--motion-quick) disabled:opacity-50', on ? 'border-primary bg-primary font-semibold text-on-primary' : 'border-field-line enabled:hover:bg-sunken')}>{Icon ? <Icon size={16} aria-hidden /> : null}{l ? t(`insights.level.${l}`) : say('all')} {number(l ? count[l] : nodes.length)}</button>;
+              return <button key={l ?? 'all'} type="button" aria-pressed={on} disabled={l !== null && count[l] === 0} onClick={() => put({ only: l, concept: null })} className={cx('tap inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-small transition-colors duration-(--motion-quick) disabled:opacity-50', on ? 'border-primary bg-primary font-semibold text-on-primary' : 'border-field-line enabled:hover:bg-sunken')}>{Icon ? <Icon size={16} aria-hidden /> : null}{l ? t(`insights.level.${l}`) : say('all')}{l && !count[l] ? null : ` ${number(l ? count[l] : nodes.length)}`}</button>;
             })}
           </div>
           {shape === 'draw' && branches.size > 1 ? <Button look="plain" className="text-small" onClick={() => { setTurned(folded.size > 0 ? new Set() : new Set(branches.keys())); if (folded.size === 0) choose(null); }}>{t(folded.size > 0 ? 'library.mapOpenAll' : 'library.mapFoldAll')}</Button> : null}

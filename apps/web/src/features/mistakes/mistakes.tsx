@@ -171,7 +171,7 @@ export function Mistakes() {
             <Tile className={cx('overflow-clip transition-opacity duration-(--motion-quick)', book.isPlaceholderData && 'opacity-60')}>
               <header className="grid gap-3 px-4 py-4 @3xl/page:flex @3xl/page:flex-wrap @3xl/page:items-end @3xl/page:justify-between @3xl/page:px-5">
                 <div className="flex flex-wrap gap-1" role="group" aria-label={say('show')}>
-                  {([null, ...STATES] as const).map((s) => <Button key={s ?? 'all'} look={state === s ? 'primary' : 'plain'} aria-pressed={state === s} className="min-h-11 px-2.5 text-small" onClick={() => { put('state', s ?? ''); setOpen(null); }}>{say(s ?? 'every')} {number(s ? book.data[s] : total)}</Button>)}
+                  {([null, ...STATES] as const).map((s) => <Button key={s ?? 'all'} look={state === s ? 'primary' : 'plain'} aria-pressed={state === s} className="min-h-11 px-2.5 text-small" onClick={() => { put('state', s ?? ''); setOpen(null); }}>{say(s ?? 'every')}{s && !book.data[s] ? null : ` ${number(s ? book.data[s] : total)}`}</Button>)}
                 </div>
                 {subjects.data && subjects.data.length > 1 ? <div className="@3xl/page:w-52"><SelectField label={c('subject')} value={subject} onChange={(e) => put('subject', e.target.value)}><option value="">{say('all')}</option>{subjects.data.map((s) => <option key={s.id} value={s.id}>{s.title}</option>)}</SelectField></div> : null}
               </header>

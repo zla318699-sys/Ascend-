@@ -15,12 +15,12 @@ import { RangeBar } from './range';
 type Insights = Schemas['InsightsOut'];
 
 const own = words({
-  best: 'أقوى حاجات عندك', bestOther: 'أقوى حاجات عنده', worst: 'أكتر حاجات محتاجة شغل', nothing: 'لسه بدري', where: 'وصلت لفين', whereOther: 'وصل لفين', seen: 'شفت {seen} من {all} مفهوم في المادة.', seenOther: 'شاف {seen} من {all} مفهوم في المادة.', pick: 'اختار واحدة تشوف اللي فيها.', plant: 'النبتة رسم لنفس الأرقام: كل ورقة مفهوم، بتكبر مع إتقانه.',
+  best: 'أقوى حاجات عندك', bestOther: 'أقوى حاجات عنده', worst: 'أكتر حاجات محتاجة شغل', nothing: 'لسه بدري', where: 'وصلت لفين', whereOther: 'وصل لفين', seen: 'شفت {seen} من {all} مفهوم في المادة.', seenOther: 'شاف {seen} من {all} مفهوم في المادة.', pick: 'اختار واحدة تشوف اللي فيها.', plant: 'النبتة رسم لنفس الأرقام: كل ورقة مفهوم، بتكبر مع إتقانه.', nil: 'ولا واحد',
   next: 'الخطوة الجاية', steady: 'المادة ثابتة عندك', steadyWhy: 'مفيش حاجة محتاجة تتصلّح دلوقتي. تدريب من المادة كلها بيحافظ عليها.', mixed: 'اتدرّب على المادة',
   none: 'لسه محتاج بيانات', soFar: 'جاوبت {done} من {all}.', need: 'قبل {all} إجابات أي رقم يبقى تخمين.', needOther: 'محتاجين {all} إجابات على الأقل.',
   wide: 'المدى واسع، لأن الإجابات لسه قليلة أو بعيدة عن بعض.', middle: 'المدى متوسط: كل إجابة كمان بتضيّقه.', narrow: 'المدى ضيّق، وده معناه إن الإجابات كفاية.', readiness: 'الامتحانات والأوزان',
 }, {
-  best: 'What you know best', bestOther: 'What they know best', worst: 'What needs most work', nothing: 'Too early to say', where: 'Where you stand', whereOther: 'Where they stand', seen: 'You have met {seen} of the {all} ideas in this subject.', seenOther: 'They have met {seen} of the {all} ideas in this subject.', pick: 'Choose one to see what is in it.', plant: 'The plant draws the same numbers: each leaf is an idea and grows as you master it.',
+  best: 'What you know best', bestOther: 'What they know best', worst: 'What needs most work', nothing: 'Too early to say', where: 'Where you stand', whereOther: 'Where they stand', seen: 'You have met {seen} of the {all} ideas in this subject.', seenOther: 'They have met {seen} of the {all} ideas in this subject.', pick: 'Choose one to see what is in it.', plant: 'The plant draws the same numbers: each leaf is an idea and grows as you master it.', nil: 'None',
   next: 'The next step', steady: 'This subject is steady', steadyWhy: 'Nothing needs mending now. Practice across the subject keeps it so.', mixed: 'Practise the subject',
   none: 'Not enough answers yet', soFar: '{done} of {all} answered.', need: 'Before {all} answers any number would be a guess.', needOther: 'At least {all} answers are needed.',
   wide: 'A wide range, because the answers are still few or far apart.', middle: 'A middling range: every answer narrows it.', narrow: 'A narrow range, which means that there are answers enough.', readiness: 'Exams and weights',
@@ -55,7 +55,7 @@ export function Standing({ data, own: mine, only, onOnly, onIdea, className }: {
             const Icon = levelIcon[level];
             return (
               <li key={level}><button type="button" aria-pressed={only === level} disabled={count[level] === 0} onClick={() => onOnly(level)} className={cx('grid min-h-14 w-full grid-cols-[auto_minmax(0,1fr)] items-center gap-x-2 rounded-control px-2.5 py-1.5 text-start transition-colors duration-(--motion-quick) enabled:hover:bg-sunken', only === level && 'bg-sunken')}>
-                <Icon size={19} aria-hidden className={cx('row-span-2', levelInk[level])} /><span className="text-small text-muted">{t(`insights.level.${level}`)}</span><strong className="font-title text-heading leading-none">{number(count[level])}</strong>
+                <Icon size={19} aria-hidden className={cx('row-span-2', levelInk[level])} /><span className="text-small text-muted">{t(`insights.level.${level}`)}</span><strong className="font-title text-heading leading-none">{count[level] ? number(count[level]) : say('nil')}</strong>
               </button></li>
             );
           })}

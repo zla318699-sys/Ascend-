@@ -1,6 +1,7 @@
 /** Each script is set in its own letters, a lesson like a page of a book, and nobody fetches letters that are not on the page. */
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { Person } from './helpers';
+import { test as among } from './pages';
 
 const loaded = (page: Page) => page.evaluate(async () => { await document.fonts.ready; return [...document.fonts].filter((f) => f.status === 'loaded').map((f) => `${f.family.replaceAll('"', '')} ${f.weight}`); });
 const first = (on: Locator) => on.evaluate((e) => { const s = getComputedStyle(e); return `${s.fontFamily.split(',')[0]!.replaceAll('"', '')} ${s.fontWeight}`; });
@@ -34,4 +35,16 @@ test('a lesson is set for reading, and a loud style in a heavier hand', async ({
   await page.goto('/');
   await expect(page.locator('html')).toHaveAttribute('data-style', 'brutal');
   await expect.poll(() => loaded(page)).toContain('Alyamama 900');
+});
+
+among('an Arabic nought does not stand alone after a name, where it looks like dust', async ({ people }) => {
+  const { page } = people.learner;
+  const alone: string[] = [];
+  for (const name of ['insights', 'map', 'mistakes']) {
+    await page.goto(people.learnerPages[name]!);
+    const counted = page.locator('main button[aria-pressed]').filter({ hasText: /[٠-٩]/ }).first();
+    await expect(counted, name).toBeVisible();
+    alone.push(...(await page.locator('main button[aria-pressed]').allInnerTexts()).filter((t) => /(^|\s)٠$/.test(t.trim())).map((t) => `${name}: ${t.replace(/\s+/g, ' ')}`));
+  }
+  expect(alone).toEqual([]);
 });
