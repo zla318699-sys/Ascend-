@@ -134,7 +134,7 @@ function Causes({ causes }: { causes: Schemas['CauseCount'][] }) {
   const { tx, number } = useI18n();
   const most = Math.max(1, ...causes.map((c) => c.count));
   return (
-    <Tile className="grid content-start gap-3 p-5 @3xl/page:p-6">
+    <Tile className="grid content-start gap-3 p-5 @3xl/page:p-6 @4xl/page:sticky @4xl/page:top-4">
       <TileHead title={say('causes')} />
       <ul className="grid gap-2.5">
         {causes.map((c) => <li key={c.kind} className="grid gap-1 text-small"><span className="flex justify-between gap-3"><span>{tx('mistake', c.kind)}</span><strong className="tabular-nums">{number(c.count)}</strong></span><span aria-hidden className="well block h-2.5 overflow-hidden rounded-full"><span className="measured block h-full rounded-full bg-primary" style={{ width: `${(c.count / most) * 100}%` }} /></span></li>)}

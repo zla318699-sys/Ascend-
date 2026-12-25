@@ -31,7 +31,7 @@ export const base = {
   '--tile-blur': 'none',
 
   // Mostly paper: a pane floats over whatever is scrolled under it, dark tiles too, and its small names must stay readable.
-  '--pane-fill': 'color-mix(in oklab, var(--surface) 90%, transparent)',
+  '--pane-fill': 'color-mix(in oklab, var(--surface) 93%, transparent)',
   '--pane-line': 'var(--rim-soft)',
   '--pane-shadow': `inset 0 1px 0 var(--rim), 0 1px 2px ${shade(0.08)}, 0 14px 30px -18px ${shade(0.4)}`,
   '--pane-blur': 'blur(22px) saturate(1.35)',

@@ -97,3 +97,25 @@ test('on a phone the first idea and what to do about it are in the first window'
   await expect(page.getByRole('list', { name: 'الأفكار' }).getByRole('listitem').first()).toBeInViewport({ ratio: 0.9 });
   await expect(page.getByRole('link', { name: 'ابدأ جلسة علاج' })).toBeInViewport();
 });
+
+test('on a wide screen the causes stay beside the ideas while one goes down the list', async ({ browser, baseURL }, info) => {
+  test.skip(info.project.name !== 'desktop', 'One column has no side');
+  test.setTimeout(90_000);
+  const { learner } = await mixedUp(browser, baseURL!);
+  const { page } = learner;
+  // The same idea eight times over: how many ideas somebody mixes up is chance, and a short list has nowhere to go.
+  await page.route(/\/api\/v1\/mistakes(\?|$)/, async (route) => {
+    const response = await route.fetch();
+    const book = (await response.json()) as Book;
+    const idea = book.items[0]!;
+    await route.fulfill({ response, json: { ...book, items: Array.from({ length: 8 }, (_, n) => ({ ...idea, concept: { ...idea.concept, id: `${idea.concept.id.slice(0, -1)}${n}` } })) } });
+  });
+  await page.setViewportSize({ width: 1280, height: 420 });
+  await page.goto('/mistakes');
+  const causes = page.getByRole('heading', { name: 'شكل الغلط' });
+  await expect(page.getByRole('list', { name: 'الأفكار' }).locator('> li')).toHaveCount(8);
+  await expect(causes).toBeInViewport();
+  await page.evaluate(() => window.scrollTo(0, 320));
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(300);
+  await expect(causes).toBeInViewport();
+});

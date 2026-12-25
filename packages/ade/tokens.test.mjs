@@ -226,6 +226,12 @@ test('the names on a floating pane stay readable whatever passes under it', () =
     // A blur mixes what is under the pane. The worst that can be there is one wide tile in one full colour.
     for (const under of ['feature', 'feature-deep', 'primary', 'accent', 'accent-soft', 'bg']) for (const ink of ['text', 'text-muted']) atLeast(`${theme.id}/${mode} ${ink} on a pane over ${under}`, c[ink], over(c.surface, share, c[under]), 4.5);
   });
+  // In the look studio and the style lab the tiles of any other room pass under it as well, by day and by night.
+  const others = [];
+  each((theme, mode, c) => { for (const under of ['feature', 'feature-deep', 'bg']) others.push([`${under} of ${theme.id}/${mode}`, c[under]]); });
+  const low = [];
+  each((theme, mode, c) => { for (const [name, under] of others) { const got = contrast(c['text-muted'], over(c.surface, share, under)); if (got < 4.5) low.push(`${theme.id}/${mode} over ${name}: ${got.toFixed(2)}`); } });
+  assert.deepEqual(low, []);
 });
 
 test('the base style keeps body text at 7:1 on paper, on the wall and on the table of the stage', () => {
