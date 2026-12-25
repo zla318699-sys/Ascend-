@@ -4,7 +4,7 @@ import { useI18n } from '@/i18n';
 import { cx } from '@/ui/cx';
 import { Fold } from '@/ui/motion';
 import { Evidence } from './evidence';
-import { levelIcon, levelInk, type Leaf } from './progress';
+import { levelIcon, levelInk, type Leaf } from '@/features/progress/progress';
 
 export const pressable = 'transition-colors duration-(--motion-quick) hover:bg-sunken focus-visible:-outline-offset-4';
 

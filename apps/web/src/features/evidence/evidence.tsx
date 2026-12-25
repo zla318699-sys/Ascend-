@@ -12,7 +12,7 @@ import { Button, LinkButton } from '@/ui/button';
 import { cx } from '@/ui/cx';
 import { dirOf } from '@/ui/direction';
 import { ErrorState, LoadingBlock } from '@/ui/feedback';
-import { levelIcon, levelInk } from './progress';
+import { levelIcon, levelInk } from '@/features/progress/progress';
 
 type Found = Schemas['EvidenceOut'];
 type Answer = Schemas['AnswerSeen'];

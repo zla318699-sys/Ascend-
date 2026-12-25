@@ -182,6 +182,7 @@ export default defineConfig({
             // The way in. Whoever is in already does not need it.
             { name: 'auth', test: /src[\\/]features[\\/]auth[\\/]/, priority: 5 },
             { name: 'core', test: sharedIcons(), priority: 5 },
+            // Whatever lies in these folders goes to Today, with all that it imports. What only other pages show lives elsewhere.
             { name: 'home', test: /src[\\/](plant[\\/](?!scene\.tsx)|features[\\/](today|advice|progress)[\\/])/, priority: 4 },
             // The icons that only other pages use: one small file instead of a file for each.
             { name: 'icons', test: /lucide-react/, priority: 1 },
