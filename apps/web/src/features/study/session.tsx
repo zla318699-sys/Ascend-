@@ -377,6 +377,9 @@ export function SessionPage() {
   const top = useRef<HTMLDivElement>(null);
   const data = session.data;
   const version = data?.version;
+  // Something was still to be done when this page was opened, so its end is an event and not a page of the past.
+  const [worked, setWorked] = useState(false);
+  if (data && !worked && data.step !== 'summary') setWorked(true);
   useEffect(() => { const soon = setTimeout(() => void after().catch(() => undefined), 2500); return () => clearTimeout(soon); }, []);
   // Each step is a new page to a screen reader and to the scroll position.
   useEffect(() => {
@@ -410,7 +413,7 @@ export function SessionPage() {
       side={panel && wide ? <aside aria-label={side === 'notes' ? t('study.notes') : askName} className="pane ink-room sticky top-3 my-3 me-3 h-[calc(100dvh-1.5rem)] w-96 shrink-0 overflow-y-auto rounded-panel p-5">{panel}</aside> : null}>
       {session.isPending ? <LoadingBlock lines={5} /> : session.isError ? <PageProblem error={session.error} onRetry={() => void session.refetch()} /> : (
         <div key={data!.version} ref={top} tabIndex={-1} className="appear flex flex-1 flex-col outline-none">
-          {Step ? <Step session={data!} send={send} busy={act.isPending} /> : <Suspense fallback={<LoadingBlock lines={4} />}><Summary session={data!} /></Suspense>}
+          {Step ? <Step session={data!} send={send} busy={act.isPending} /> : <Suspense fallback={<LoadingBlock lines={4} />}><Summary session={data!} now={worked} /></Suspense>}
         </div>
       )}
       {data && !wide ? <Dialog open={panel !== null} onClose={close} title={side === 'notes' ? t('study.notes') : askName}>{panel}</Dialog> : null}

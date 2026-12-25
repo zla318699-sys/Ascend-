@@ -60,6 +60,16 @@ test('a new learner finishes the first lesson and gets review dates', async ({ p
     await expect.poll(() => session.now!.version, { timeout: 15_000 }).toBeGreaterThan(version);
   }
   await expect(page.getByRole('heading', { name: 'خلصت الدرس' })).toBeVisible();
+  // The plant opens its leaves because the lesson has just been finished. Whoever comes later finds it open.
+  const opening = (tab: Page) => tab.evaluate(() => document.querySelectorAll('main .unfurl').length);
+  await expect.poll(() => opening(page)).toBeGreaterThan(0);
+  const later = await page.context().newPage();
+  for (const path of [new URL(page.url()).pathname, '/insights']) {
+    await later.goto(path);
+    await expect(later.locator('main [data-leaf]').first()).toBeVisible();
+    expect(await opening(later), path).toBe(0);
+  }
+  await later.close();
   await expect(page.getByText('مواعيد المراجعة')).toBeVisible();
   expect(missed).toBe(true);
 

@@ -137,7 +137,7 @@ function Causes({ causes }: { causes: Schemas['CauseCount'][] }) {
     <Tile className="grid content-start gap-3 p-5 @3xl/page:p-6">
       <TileHead title={say('causes')} />
       <ul className="grid gap-2.5">
-        {causes.map((c) => <li key={c.kind} className="grid gap-1 text-small"><span className="flex justify-between gap-3"><span>{tx('mistake', c.kind)}</span><strong className="tabular-nums">{number(c.count)}</strong></span><span aria-hidden className="well block h-2.5 overflow-hidden rounded-full"><span className="grow-in block h-full rounded-full bg-primary" style={{ width: `${(c.count / most) * 100}%` }} /></span></li>)}
+        {causes.map((c) => <li key={c.kind} className="grid gap-1 text-small"><span className="flex justify-between gap-3"><span>{tx('mistake', c.kind)}</span><strong className="tabular-nums">{number(c.count)}</strong></span><span aria-hidden className="well block h-2.5 overflow-hidden rounded-full"><span className="measured block h-full rounded-full bg-primary" style={{ width: `${(c.count / most) * 100}%` }} /></span></li>)}
       </ul>
     </Tile>
   );

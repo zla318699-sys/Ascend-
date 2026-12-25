@@ -1,4 +1,4 @@
-import { memo, useId, useMemo, useState } from 'react';
+import { memo, useId, useMemo } from 'react';
 import { useTheme } from '@/ade/theme';
 import { useI18n } from '@/i18n';
 import { PlantStage } from './stage';
@@ -75,26 +75,16 @@ export const Plant = memo(function Plant({ concepts, label, kind, unfurl, classN
   );
 });
 
-const seen = 'ascend.unfurled';
-const firstTime = () => {
-  try {
-    if (sessionStorage.getItem(seen)) return false;
-    sessionStorage.setItem(seen, '1');
-    return true;
-  } catch { return false; }
-};
-
-/** The room's window. Its text list carries the same information as the drawing. */
-export function PlantWindow({ subject, concepts, className, showList }: { subject: string; concepts: PlantConcept[]; className?: string; showList?: boolean }) {
+/** The room's window. Its text list carries the same information as the drawing. The leaves open where something was just finished, and are open wherever they are only looked at. */
+export function PlantWindow({ subject, concepts, className, showList, opening }: { subject: string; concepts: PlantConcept[]; className?: string; showList?: boolean; opening?: boolean }) {
   const { comma, t, percent } = useI18n();
-  const [unfurl] = useState(firstTime);
   const id = useId();
   const mastered = concepts.filter((c) => c.mastery >= MASTERED).length;
   const label = concepts.length === 0 ? t('plant.empty') : t('plant.label', { subject, count: concepts.length, mastered });
   return (
     <figure className={className}>
       <div className="arch overflow-hidden bg-window transition-colors duration-(--motion-calm)">
-        <PlantStage units={concepts}><Plant concepts={concepts} label={label} unfurl={unfurl} className="block h-auto w-full" /></PlantStage>
+        <PlantStage units={concepts}><Plant concepts={concepts} label={label} unfurl={opening} className="block h-auto w-full" /></PlantStage>
       </div>
       {showList && concepts.length > 0 ? (
         <figcaption>

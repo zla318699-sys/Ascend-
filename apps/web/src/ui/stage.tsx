@@ -1,13 +1,11 @@
-import type { CSSProperties, ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { cx } from './cx';
-import { Lean } from './motion';
+import { Lean, useOnce } from './motion';
 import { Thing } from './thing';
 import type { ThingName } from './things';
 
 interface StageProps {
   thing: ThingName;
-  /** One enormous word behind the object, for the two loud styles that are made of it. In the others it is not there. */
-  word?: string;
   title: ReactNode;
   hint?: ReactNode;
   action?: ReactNode;
@@ -20,23 +18,21 @@ interface StageProps {
   greeting?: ReactNode;
 }
 
-/** The word keeps to the object's side of the page, whichever way the word itself is written. */
-export const GreatWord = ({ children, className }: { children: string; className: string }) => (
-  <span aria-hidden className={cx('word-in stage-word absolute end-[-0.04em] -z-1', className)}><bdi dir="ltr">{children}</bdi></span>
-);
+/** The wall, the table and the light on them. The light comes up once in a visit. */
+export const StageSet = ({ className }: { className?: string }) => <div aria-hidden className={cx('stage-set', useOnce('light') && 'daylight', className)} />;
 
 /**
  * The top of Today: a wall in daylight, a table, one object on it, and one thing to do. The words come first and the
  * object stands beside them, on a phone as well, so that what waits today is in the same window. The object is a
  * picture, so it is there on every device; a live scene may replace it where the device carries one.
  */
-export function Stage({ thing, live, word, greeting, title, hint, action, corner, children, className }: StageProps) {
+export function Stage({ thing, live, greeting, title, hint, action, corner, children, className }: StageProps) {
   const Title = greeting ? 'h2' : 'h1';
+  const welcomed = !useOnce('object');
   const picture = <Thing name={thing} first sizes="(min-width: 48rem) 19rem, 8.5rem" className="w-full" />;
   return (
-    <section className={cx('stage ink-room @container/stage', className)} style={{ '--len': word?.length ?? 1 } as CSSProperties}>
-      <div aria-hidden className="stage-set daylight [--table-h:32%] @2xl/stage:[--table-h:27%]" />
-      {word ? <GreatWord className="on-today top-14 text-[min(22cqi,calc(150cqi/var(--len)))] @2xl/stage:top-[10%] @2xl/stage:text-[min(20cqi,calc(80cqi/var(--len)))]">{word}</GreatWord> : null}
+    <section className={cx('stage ink-room @container/stage', className)}>
+      <StageSet className="[--table-h:32%] @2xl/stage:[--table-h:27%]" />
       <div className="stage-grid grid grid-cols-[minmax(0,1fr)_8rem] items-end @2xl/stage:grid-cols-[minmax(0,1fr)_minmax(0,19rem)] @2xl/stage:gap-x-6">
         <div className="stage-text grid content-center justify-items-start gap-2 self-stretch py-5 ps-5 @2xl/stage:min-h-72 @2xl/stage:gap-3 @2xl/stage:py-7 @2xl/stage:ps-9">
           {greeting ? <h1 className="text-small text-muted @2xl/stage:text-body">{greeting}</h1> : null}
@@ -45,7 +41,7 @@ export function Stage({ thing, live, word, greeting, title, hint, action, corner
           {action ? <div className="mt-1.5 flex flex-wrap items-center gap-3">{action}</div> : null}
           {children}
         </div>
-        <Lean className="stage-thing pe-2 @2xl/stage:pe-6"><div className="set-down relative">{live ? live(picture) : picture}</div></Lean>
+        <Lean className="stage-thing pe-2 @2xl/stage:pe-6"><div className={cx('relative', !welcomed && 'set-down')}>{live ? live(picture) : picture}</div></Lean>
       </div>
       {corner ? <div className="stage-corner absolute end-3 top-3 z-10 @2xl/stage:end-5 @2xl/stage:top-5">{corner}</div> : null}
     </section>

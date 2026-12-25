@@ -161,7 +161,7 @@ export function InsightsView({ data, own }: { data: Insights; own: boolean }) {
             {mistakes.length > 0 ? (
               <Part title={t(own ? 'insights.errors' : 'insights.errorsOther')} action={own ? <LinkButton look="quiet" to={`/mistakes?subject=${data.subject.id}`}>{t('mistakes.title')}</LinkButton> : null}>
                 <ul className="grid gap-3">
-                  {mistakes.map((e) => <li key={e.kind} className="grid grid-cols-[minmax(0,8.5rem)_minmax(1rem,1fr)_minmax(auto,2.5rem)] items-center gap-3 text-small"><span>{tx('mistake', e.kind)}</span><span aria-hidden className="h-3"><span className="grow-in block h-full rounded-e-[4px] bg-chart-1" style={{ width: `${(e.count / most) * 100}%` }} /></span><strong className="text-end">{number(e.count)}</strong></li>)}
+                  {mistakes.map((e) => <li key={e.kind} className="grid grid-cols-[minmax(0,8.5rem)_minmax(1rem,1fr)_minmax(auto,2.5rem)] items-center gap-3 text-small"><span>{tx('mistake', e.kind)}</span><span aria-hidden className="h-3"><span className="measured block h-full rounded-e-[4px] bg-chart-1" style={{ width: `${(e.count / most) * 100}%` }} /></span><strong className="text-end">{number(e.count)}</strong></li>)}
                 </ul>
               </Part>
             ) : null}

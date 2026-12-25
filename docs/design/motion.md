@@ -21,11 +21,12 @@ ADE's tests keep the interface between 110 and 240 ms, and mark the one spring t
 | The mark behind a choice glides to the next one | The same choice, elsewhere | It is there |
 | A card's name and object travel into the page they open | This page belongs to that card | The page opens |
 | A new page is handed over from the old one | You went somewhere, and this way | The page changes |
-| The object is set down on its table; the light comes up | The page has begun | Both are there |
+| The object is set down on its table; the light comes up, once in a visit | The day has begun | Both are there |
 | A review card turns over | The answer was behind the question | The other side shows |
 | The next question comes from where "next" is | Forward, or back | The next question shows |
 | A leaf grows from what was to what is | This answer did that | The new size, and the number beside it |
-| The glass of a day fills | How much of the free time is taken | It is full |
+| The plant opens its leaves at the end of a lesson | You have just finished it | It is open |
+| A petal, a ring, a glass or a bar goes from its last value to the new one | This has changed while you were here | The new value |
 | Branches of a map unfold in the order of learning | This comes before that | They are there |
 | A sheet or a message goes back the way it came, faster than it came in | It was closed, and nothing was lost | It is gone |
 | A field shakes once | Not like this. The words under it say why | The line is thick and red, with the words |
@@ -42,6 +43,7 @@ ADE's tests keep the interface between 110 and 240 ms, and mark the one spring t
 
 ## Rules
 
+- **A figure is whole from its first moment.** Nothing grows, fills or counts up because a page was opened: `e2e/motion.spec.ts` watches every bar, ring, petal and number of ten pages from the first frame. A figure moves when its value has changed.
 - **Nothing loops while nobody looks.** A simulation plays when it is started, and stops at its last step, when it is paused, and when it leaves the window. A scene in 3D paints when something changes and then rests.
 - **Stillness is complete.** With the system's reduced motion, or "no movement" in Settings, every duration is zero, springs jump to their end, players show whole states and 3D gives way to its photograph. Nothing is said by movement alone: each step has a sentence.
 - **Reading never waits.** What is there when a page opens is there at once; only what takes its place comes in. The code that moves things is fetched after the page is whole.
@@ -59,3 +61,13 @@ Each movement above was compared with these rules, in the running app and frame 
 | A page that filled late pushed what was being read | Every late part has its place from the start: `e2e/steady.spec.ts` |
 | The button "see it at work" came after the others and pushed them | It comes with them |
 | The great word behind a page changed its letters after it was drawn | It waits for its letters |
+
+## Looked at again, 2026-12-25
+
+| Found | Done |
+|---|---|
+| The petals of the week, the rings, the bars and the glasses grew from nothing at every visit, and percentages counted up from zero | They are there at once, and move only when their value has changed |
+| The plant opened its leaves wherever it was seen first in a visit | It opens at the end of a lesson that was finished on this page |
+| The object of Today was set down again at every return | Once in a visit |
+| Text on the panels of the spatial style was turned in perspective | Distance is a shadow and a place. What is opened comes in front, and the room steps back |
+| Light behind text that is read, in the styles of glass | It passes behind trays only |

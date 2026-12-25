@@ -22,6 +22,10 @@ export function MotionRoot({ children }: { children: ReactNode }) {
   return <LazyMotion features={features} strict><MotionConfig reducedMotion={still ? 'always' : 'never'} transition={still ? { duration: 0 } : SPRING.glide}>{children}</MotionConfig></LazyMotion>;
 }
 
+const done = new Set<string>();
+/** Whether this is the first time in a visit. What welcomes a person does so once, not each time they pass. */
+export const useOnce = (what: string) => useState(() => !done.has(what) && Boolean(done.add(what)))[0];
+
 /** The mark behind the chosen one of several things. It glides from the last choice to the next. `group` keeps two sets apart. */
 export const Glide = ({ group, className }: { group: string; className?: string }) => <m.span aria-hidden layoutId={group} className={cx('absolute inset-0 -z-10', className)} />;
 export const useGlideGroup = (name: string) => `${name}-${useId()}`;
@@ -63,14 +67,14 @@ export function Lean({ children, className, most = 7, ...rest }: { children: Rea
   );
 }
 
-/** A number that arrives. The final one is in the page from the start for whoever listens instead of looks. */
+/** A number that is there at once, and runs to the next one when it changes. Whoever listens instead of looks hears only the new one. */
 export function Count({ to, format, className }: { to: number; format?: (n: number) => string; className?: string }) {
   const { number } = useI18n();
   const { still } = useLook();
-  const [shown, setShown] = useState(still ? to : 0);
-  const from = useRef(shown);
+  const [shown, setShown] = useState(to);
+  const from = useRef(to);
   useEffect(() => {
-    if (still) { from.current = to; return; }
+    if (still || from.current === to) { from.current = to; return; }
     const start = performance.now();
     const first = from.current;
     let frame = requestAnimationFrame(function step(now) {

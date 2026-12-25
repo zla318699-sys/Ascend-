@@ -25,7 +25,7 @@ export function LevelBar({ leaves, className }: { leaves: Leaf[]; className?: st
   const count = countLevels(leaves);
   return (
     <span aria-hidden className={cx('flex gap-0.5 overflow-hidden rounded-full', className ?? 'h-2.5')}>
-      {LEVELS.filter((level) => count[level] > 0).map((level) => <span key={level} className={cx('grow-in h-full min-w-1.5', paint[level])} style={{ flexGrow: count[level], flexBasis: 0 }} />)}
+      {LEVELS.filter((level) => count[level] > 0).map((level) => <span key={level} className={cx('measured h-full min-w-1.5', paint[level])} style={{ flexGrow: count[level], flexBasis: 0 }} />)}
     </span>
   );
 }

@@ -90,7 +90,7 @@ function Strip({ home }: { home: Home }) {
   return (
     <ul aria-label={t('home.strip')} className="t-strip tile ink-room grid grid-cols-3 overflow-hidden">
       {cells.map(({ to, icon: Icon, waits, lead, note }, i) => (
-        <li key={to} className={cx('flex min-w-0', i > 0 && 'border-s border-line')}>
+        <li key={to} data-waits={waits || undefined} className={cx('flex min-w-0', i > 0 && 'border-s border-line')}>
           <Link to={to} className="flex min-w-0 flex-1 flex-col gap-x-4 gap-y-0.5 px-3 py-3 no-underline transition-colors duration-(--motion-quick) hover:bg-sunken focus-visible:-outline-offset-4 @2xl/page:flex-row @2xl/page:items-center @2xl/page:px-6 @2xl/page:py-4">
             <span aria-hidden className={cx('grid size-7 shrink-0 place-items-center rounded-full @2xl/page:size-10', waits ? 'bg-accent text-on-accent' : 'bg-primary-soft text-on-primary-soft')}><Icon size={16} strokeWidth={2} /></span>
             <span className="min-w-0"><strong className="block font-title text-heading leading-snug">{lead}</strong><span className="block text-micro text-muted @2xl/page:text-small"><bdi>{note}</bdi></span></span>
@@ -210,10 +210,9 @@ export function HomeView({ home, name, starters, onAdd, adding, ladder, morning,
   const text = first && !open ? adviceText(first, i18n) : null;
   const fresh = !home.steps.review;
   const hint = open ? t('home.continueWhy', { part: open.part, total: open.total, subject: open.subject }) : text?.why ?? t('today.emptyHint');
-  const subject = open?.subject ?? home.plant?.subject.title;
   return (
     <div className="grid grid-cols-1 gap-(--gap)">
-      <Stage thing="seed" {...(live ? { live } : {})} corner={corner} word={subject && /^[\x20-\x7e]+$/.test(subject) ? subject.split(' ')[0]! : 'ASCEND'}
+      <Stage thing="seed" {...(live ? { live } : {})} corner={corner}
         greeting={t(morning ? 'today.morning' : 'today.evening', { name })}
         title={open ? <bdi>{open.title}</bdi> : text?.title ?? t('today.emptyTitle')} hint={hint}
         action={open ? <Button size="large" busy={start.isPending} onClick={() => start.mutate({ lessonId: open.lesson_id })}>{t('study.continue')}</Button>

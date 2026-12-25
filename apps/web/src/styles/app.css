@@ -214,7 +214,8 @@
   .control { border: var(--edge) solid var(--control-line); box-shadow: var(--control-shadow); transition: transform var(--time-press) var(--spring-press), box-shadow var(--time-press) var(--spring-press), background-color var(--motion-quick), color var(--motion-quick), filter var(--motion-quick); }
   .control:active:not(:disabled) { transform: var(--press); box-shadow: none; }
 
-  .well { border-radius: var(--r-control); background: var(--well-fill); box-shadow: var(--well-shadow); }
+  /* A place inside a tile. A style whose buttons are pills would make a pill of it, and cut into what it holds. */
+  .well { border-radius: min(var(--r-control), 1.25rem); background: var(--well-fill); box-shadow: var(--well-shadow); }
   .field { border: max(1px, var(--edge)) solid var(--field-border); background: var(--field); box-shadow: var(--well-shadow); transition: border-color var(--motion-quick), box-shadow var(--motion-quick); }
   .field:hover:not(:disabled) { border-color: var(--text-muted); }
   .bento { display: grid; gap: var(--gap); }
@@ -250,16 +251,9 @@
   .stage-set::before { content: ''; position: absolute; inset: 0; background: url('/objects/leaves.avif') no-repeat 0 0 / min(46rem, 90%) auto; opacity: var(--branch); }
   .stage-set::after { content: ''; position: absolute; inset-inline: 0; bottom: 0; height: var(--table-h, 27%);
     background: linear-gradient(180deg, color-mix(in oklab, var(--text) 9%, transparent), transparent 1.1rem), linear-gradient(180deg, var(--table), var(--table-low)); }
-  /* What stands in the corner of a stage stands on glass, because the word and the branch pass behind it. */
+  /* What stands in the corner of a stage stands on glass, because the branch passes behind it. */
   .stage-corner > button, .stage-corner > a, .stage-corner > div > button, .on-glass button { border: var(--edge) solid var(--pane-line); background: var(--pane-fill); box-shadow: var(--pane-shadow); backdrop-filter: var(--pane-blur); }
-  /* What the word does on a narrow page belongs to the nearest style and is handed down, so a look that is shown inside another keeps its own. */
-  [data-style] { --word-place: 0px; --word-align: center; --word-on-stage: none; }
-  /* Behind the words of Today the great word only stands where a style is made of it. In a calm one it is noise under the title. */
-  [data-style]:is([data-style='maximal'], [data-style='brutal'], [data-style='realism']) { --word-on-stage: block; }
-  .stage-word.on-today { display: var(--word-on-stage); }
-  [data-style='realism'] { --word-place: auto -0.04em; --word-align: start; }
-  /* Above the text the object stands in the middle, and the word stands behind it. */
-  @container stage (max-width: 42rem) { .stage > .stage-word { inset-inline: var(--word-place); text-align: var(--word-align); } }
+  /* One word behind the object where a person is welcomed: signing in, and the first steps. It is an ornament. A page of the app has none. */
   .stage-word { font-family: var(--font-display); font-weight: 700; line-height: 0.9; white-space: nowrap; color: var(--text); opacity: var(--whisper); user-select: none; pointer-events: none; }
 
   .tap { min-height: 2.75rem; min-width: 2.75rem; }
@@ -321,8 +315,6 @@
 .card-face.turned { animation: turn-over var(--time-object) var(--spring-object) backwards; }
 @keyframes grow-in { from { transform: scaleX(0); } }
 .grow-in { transform-origin: 0 50%; animation: grow-in var(--motion-trace) var(--ease-enter) calc(var(--i, 0) * 45ms) backwards; }
-@keyframes rise-in { from { transform: scaleY(0); } }
-.rise-in { transform-origin: 50% 100%; animation: rise-in var(--time-object) var(--spring-object) backwards; }
 [dir='rtl'] .grow-in { transform-origin: 100% 50%; }
 /* The timeline of an explanation: a tick for each step, and what has passed is filled. */
 .timeline { appearance: none; height: 2.75rem; background: none; cursor: pointer; }
@@ -341,10 +333,8 @@
 .leaf-over { animation: leaf-0 var(--time-settle) var(--spring-settle) backwards; }
 .leaf-over[data-leaf='1'] { animation-name: leaf-1; }
 [dir='rtl'] .leaf-over { --from-left: 9deg; }
-@keyframes petal { from { transform: scale(0.2); opacity: 0; } }
-@keyframes ring-in { from { stroke-dashoffset: var(--round); } }
-.petal { animation: petal var(--time-object) var(--spring-object) calc(var(--i, 0) * 45ms) backwards; }
-.ring-in { animation: ring-in var(--motion-trace) var(--ease-enter) backwards; transition: stroke-dashoffset var(--motion-reveal) var(--ease-move); }
+/* What shows how much: a petal, a ring, a glass, a bar. It is whole when a page opens, and moves only when its value has changed. */
+.measured { transition: width var(--motion-reveal) var(--ease-move), height var(--motion-reveal) var(--ease-move), flex-grow var(--motion-reveal) var(--ease-move), inset-inline-start var(--motion-reveal) var(--ease-move), transform var(--motion-trace) var(--ease-enter), stroke-dashoffset var(--motion-reveal) var(--ease-move); }
 .daylight { animation: daylight var(--motion-reveal) var(--ease-enter) backwards; }
 .set-down { animation: set-down var(--time-object) var(--spring-object) backwards; }
 .word-in { animation: word-in var(--motion-trace) var(--ease-enter) backwards; }
@@ -384,7 +374,7 @@
 
 /* Quiet mode: no giant word, no moving shadow, and nothing that makes an entrance. What answers a press still does. */
 [data-quiet] :is(.stage-word, .leaf-shadow) { display: none; }
-[data-quiet] :is(.set-down, .petal, .grow-in, .rise-in, .ring-in, .card-face, .leaf-over) { animation: none; }
+[data-quiet] :is(.set-down, .grow-in, .card-face, .leaf-over) { animation: none; }
 @media (forced-colors: active) { .arch, [data-leaf] { forced-color-adjust: none; } }
 @media print {
   nav, [data-chrome], .backdrop, .leaf-shadow { display: none !important; }

@@ -1,5 +1,5 @@
 import { Check } from 'lucide-react';
-import type { CSSProperties, ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import type { Schemas } from '@/api/types';
 import { useI18n } from '@/i18n';
 import { cx } from '@/ui/cx';
@@ -27,7 +27,7 @@ export function WeekFlower({ days, today, goal, className, children }: { days: S
             <g key={d.day}>
               <g transform={`rotate(${angle})`}>
                 <path d={PETAL} transform="scale(0.98)" fill="none" stroke="var(--border-strong)" strokeWidth={0.9} strokeDasharray="2 2.4" />
-                {size > 0 ? <g className="petal" style={{ '--i': i } as CSSProperties}><path d={PETAL} transform={`scale(${size.toFixed(2)})`} fill={d.day === today ? 'var(--accent)' : 'var(--primary)'} fillOpacity={d.day === today ? 1 : 0.86} /></g> : null}
+                <path className="measured" d={PETAL} style={{ transform: `scale(${size.toFixed(2)})` }} fill={d.day === today ? 'var(--accent)' : 'var(--chart-1)'} fillOpacity={d.day === today ? 1 : 0.86} />
               </g>
               <text x={Math.cos(rad) * label} y={Math.sin(rad) * label + 2.6} textAnchor="middle" fontSize={7.5} fill="var(--text-muted)" fontWeight={d.day === today ? 700 : 400}>{date(`${d.day}T12:00`, { weekday: 'narrow' })}</text>
             </g>
@@ -103,7 +103,7 @@ export function Ring({ value, label, size = 44, children }: { value: number; lab
     <span role="img" aria-label={label} className="relative inline-grid shrink-0 place-items-center" style={{ width: size, height: size }}>
       <svg viewBox="0 0 40 40" aria-hidden className="absolute inset-0 size-full -rotate-90">
         <circle cx={20} cy={20} r={r} fill="none" stroke="var(--border-strong)" strokeWidth={3.5} />
-        <circle cx={20} cy={20} r={r} fill="none" stroke="var(--primary)" strokeWidth={3.5} strokeLinecap="round" strokeDasharray={round} strokeDashoffset={round * (1 - Math.min(1, value))} className="ring-in" style={{ '--round': round } as CSSProperties} />
+        <circle cx={20} cy={20} r={r} fill="none" stroke="var(--chart-1)" strokeWidth={3.5} strokeLinecap="round" strokeDasharray={round} strokeDashoffset={round * (1 - Math.min(1, value))} className="measured" />
       </svg>
       <span aria-hidden className="relative text-micro font-semibold tabular-nums">{children}</span>
     </span>

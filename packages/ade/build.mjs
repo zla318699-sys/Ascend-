@@ -187,6 +187,8 @@ const immersed = (theme, mode) => {
   const pale = luminance(ink) < luminance(feature);
   const calm = (hex) => (pale ? luminance(hex) >= 0.34 : luminance(hex) <= 0.16);
   const far = pale ? '#000000' : '#FFFFFF';
+  // What is read lies on something solid: a little below the page in a deep room, and paper in a pale one.
+  const read = pale ? over('#FFFFFF', 0.74, feature) : shift(deep, { l: -0.025 });
   const per = {};
   for (const style of styles.filter((x) => x.scheme === 'immersed')) {
     // Smoke for bright pictures, a white film for plain colour.
@@ -197,15 +199,17 @@ const immersed = (theme, mode) => {
       const a = style.id === 'spatial' ? 0.46 : 0.3;
       const t = most(0.5, (x) => { const c = mix(feature, far, x); return calm(c) && calm(over(film, a, c)); });
       const [tint, end] = [mix(feature, far, t), pale ? '#FFFFFF' : '#000000'];
-      per[style.id] = { vars: { film: triple(film), 'film-a': a, tint, blend: pale ? 'screen' : 'multiply' }, reads: [['page', tint], ['page, far end', end], ['pane', over(film, a, tint)], ['pane, far end', over(film, a, end)]] };
+      per[style.id] = { vars: { read, film: triple(film), 'film-a': a, tint, blend: pale ? 'screen' : 'multiply' }, reads: [['page', tint], ['page, far end', end], ['pane', over(film, a, tint)], ['pane, far end', over(film, a, end)]] };
     } else {
       // Thin film, so that what the ink can bear is left for the light behind it.
       const a = pale ? 0.5 : most(0.11, (x) => calm(over(film, x, feature)));
       const glow = (hue) => { const t = most(0.72, (x) => calm(over(film, a, mix(feature, hue, x))) && calm(mix(feature, hue, x))); return mix(feature, hue, t); };
       const glows = [glow(s.featureAction), glow(theme.charts[3])];
-      per[style.id] = { vars: { film: triple(film), 'film-a': a, 'glow-1': glows[0], 'glow-2': glows[1] }, reads: [feature, deep, ...glows].flatMap((hex, i) => [[`page ${i + 1}`, hex], [`pane ${i + 1}`, over(film, a, hex)]]) };
+      per[style.id] = { vars: { read, film: triple(film), 'film-a': a, 'glow-1': glows[0], 'glow-2': glows[1] }, reads: [feature, deep, ...glows].flatMap((hex, i) => [[`page ${i + 1}`, hex], [`pane ${i + 1}`, over(film, a, hex)]]) };
     }
   }
+  // The film that a control or a tray is made of also lies on that paper.
+  for (const x of Object.values(per)) x.reads.push(['paper', read], ['paper, lit', mix(read, '#FFFFFF', 0.09)]);
   const all = Object.values(per).flatMap((x) => x.reads.map(([, hex]) => hex));
   const turned = { ...s, bg: feature, surface: over('#FFFFFF', pale ? 0.45 : 0.08, feature), ink, primary: s.featureAction, secondary: mix(feature, ink, pale ? 0.3 : 0.42), feature: deep, featureInk: ink, navBg: deep };
   const as = pale ? 'light' : 'dark';
@@ -333,6 +337,9 @@ const css8 = (tokens) => {
       }
     }
   }
+  // Where a browser cannot blur what is behind glass, or somebody asked for less of it, a tray is solid.
+  const solid = `${any}[data-theme] { --pane-fill: var(--read); --pane-blur: none; --clay-fill: linear-gradient(var(--surface), var(--surface)); }`;
+  lines.push(`@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { ${solid} }`, `@media (prefers-reduced-transparency: reduce) { ${solid} }`);
   return `${lines.join('\n')}\n`;
 };
 

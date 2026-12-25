@@ -80,12 +80,20 @@ const tooPale = (page: Page, which: string, hint = false) => page.evaluate(([whi
   for (const e of document.querySelectorAll(which)) {
     const box = e.getBoundingClientRect(); const s = getComputedStyle(e, hint ? '::placeholder' : null); const words = hint ? (e as HTMLInputElement).placeholder : (e.textContent ?? '').trim() || (e as HTMLInputElement).value;
     if (box.width < 4 || !words || s.visibility === 'hidden' || Number(s.opacity) < 0.9 || (e as HTMLButtonElement).disabled || e.closest('[inert]')) continue;
-    const ink = read(s.color); const base = under(e.parentElement);
+    const ink = read(s.color);
+    // A gradient that lets something through lies on the thing's own colour first, and only then on what is behind it.
+    const base = over(read(getComputedStyle(e).backgroundColor), under(e.parentElement));
     const fills = stops(e);
     for (const fill of fills.length > 0 ? fills : [base]) { const on = over(fill, base); const [a, b] = [light(over(ink, on)), light(on)].sort((x, y) => y - x); const ratio = (a! + 0.05) / (b! + 0.05); if (ratio < 4.5) { bad.push(`${words.slice(0, 24)} ${ratio.toFixed(2)}`); break; } }
   }
   return [...new Set(bad)];
 }, [which, hint] as const);
+
+test('the measure of words on a gradient is not blind', async ({ page }) => {
+  const button = (words: string, ground: string, sheen: string) => `<button style="color:#22362B;background:radial-gradient(${sheen},transparent) ${ground}">${words}</button>`;
+  await page.setContent(`<body style="background:#fff">${button('good', '#F6F4E6', 'rgb(255 255 255 / 0.28)')}${button('dark ground', '#344E41', 'rgb(255 255 255 / 0.28)')}${button('dark sheen', '#F6F4E6', 'rgb(0 0 0 / 0.7)')}`);
+  expect((await tooPale(page, 'button')).map((found) => found.replace(/ [\d.]+$/, '')).filter((words, i, all) => all.indexOf(words) === i)).toEqual(['dark ground', 'dark sheen']);
+});
 
 test('an exam of thirty questions', async ({ browser, baseURL }) => {
   const learner = await Person.create(browser, baseURL!, { still: true });
@@ -112,7 +120,7 @@ test('what stands in a bar that stays is reached without the page moving under i
   test.skip(test.info().project.name !== 'phone', 'on a wide page these bars stand in the page');
   const { page } = people.learner;
   const moved: string[] = []; const reached: Record<string, number> = {};
-  for (const path of ['/studio/stp', people.learnerPages.session!, people.learnerPages.talk!, '/settings/look']) {
+  for (const path of ['/studio/stp', people.learnerPages.session!, people.learnerPages.talk!, '/settings']) {
     await page.goto(path);
     await expect(page.locator('main :is(button, a, input, textarea):visible').last()).toBeVisible();
     await page.waitForLoadState('networkidle');
@@ -159,46 +167,40 @@ test('the eight other styles keep every word readable, by day and by night', asy
   expect(found).toEqual([]);
 });
 
-test('no great word runs through what is written, in any style', async ({ people }) => {
-  test.setTimeout(120_000);
+test('the loud style is loud on Today and calm where somebody works, and quiet turns it off', async ({ people }) => {
+  test.setTimeout(60_000);
+  const { learner, learnerPages } = people; const { page } = learner;
+  const loud = () => page.evaluate(() => ({
+    pattern: getComputedStyle(document.querySelector('.backdrop')!).backgroundImage.includes('svg'),
+    turned: [...document.querySelectorAll('main .tile')].some((e) => !['none', '0deg'].includes(getComputedStyle(e).rotate)),
+  }));
+  await learner.patch('/me/preferences', { style: 'maximal' });
+  await open(page, '/');
+  await expect(page.locator('html')).toHaveAttribute('data-style', 'maximal');
+  expect(await loud()).toEqual({ pattern: true, turned: true });
+  for (const name of ['session', 'review', 'readiness', 'result', 'simulation', 'note', 'focus', 'plan']) { await open(page, learnerPages[name]!); expect(await loud(), name).toEqual({ pattern: false, turned: false }); }
+  await learner.patch('/me/preferences', { quiet: true });
+  await open(page, '/');
+  await expect(page.locator('html')).toHaveAttribute('data-quiet');
+  expect(await loud()).toEqual({ pattern: false, turned: false });
+  await learner.patch('/me/preferences', { quiet: false });
+  await baseLook(learner);
+});
+
+test('in the spatial style what is opened comes in front, and the room behind it steps back', async ({ people }) => {
   const { page } = people.learner;
-  await people.learner.patch('/me/preferences', { style: 'glass' });
-  const found: string[] = []; const size = page.viewportSize()!;
-  const subjects = (await people.learner.get<{ id: string }[]>('/subjects')).map((s) => `/library/${s.id}/lessons`);
-  for (const path of ['/', '/exams', '/library', ...subjects, '/review', '/studio', people.learnerPages.simulation!, '/plan', '/settings']) {
-    await open(page, path);
-    // A small laptop has the page of a large one with less room.
-    for (const width of size.width > 1100 ? [size.width, 1024] : [size.width]) {
-     await page.setViewportSize({ width, height: size.height });
-     for (const style of ['botanical', ...STYLES]) {
-      await page.evaluate((s) => { document.documentElement.dataset.style = s; }, style);
-      const hit = await page.evaluate(() => {
-        const word = document.querySelector('.stage-word'); const text = document.querySelector('.stage .stage-text');
-        if (!word || !text || getComputedStyle(word).display === 'none' || Number(getComputedStyle(word).opacity) < 0.2) return '';
-        // What stands on a ground of its own has nothing behind it.
-        if (/^rgb\(|^oklab\([^/]*\)$|^color\([^/]*\)$/.test(getComputedStyle(text).backgroundColor)) return '';
-        // Where the letters themselves are: a line's box is much higher than what is drawn in it.
-        const pen = document.createElement('canvas').getContext('2d')!;
-        const drawn = (of: Node, box: DOMRect) => {
-          const s = getComputedStyle(of.nodeType === Node.TEXT_NODE ? of.parentElement! : of as Element); const words = of.textContent ?? '';
-          pen.font = `${s.fontWeight} ${s.fontSize} ${s.fontFamily}`; const m = pen.measureText(s.textTransform === 'uppercase' ? words.toUpperCase() : words);
-          return { left: box.left, right: box.right, top: box.top + m.fontBoundingBoxAscent - m.actualBoundingBoxAscent, bottom: box.bottom - m.fontBoundingBoxDescent + m.actualBoundingBoxDescent };
-        };
-        const great = document.createRange(); great.selectNodeContents(word); const w = drawn(word, great.getBoundingClientRect());
-        const meets = (b: { left: number; right: number; top: number; bottom: number }) => b.left < w.right - 1 && b.right > w.left + 1 && b.top < w.bottom - 1 && b.bottom > w.top + 1;
-        const corner = document.querySelector('.stage .stage-corner button');
-        if (corner && meets(corner.getBoundingClientRect()) && getComputedStyle(corner).backgroundColor === 'rgba(0, 0, 0, 0)') return 'the button in the corner has no ground';
-        const walk = document.createTreeWalker(text, NodeFilter.SHOW_TEXT);
-        for (let n = walk.nextNode(); n; n = walk.nextNode()) { const r = document.createRange(); r.selectNodeContents(n); for (const box of r.getClientRects()) { const b = drawn(n, box); if (box.width > 2 && meets(b)) return `${(n.textContent ?? '').trim().slice(0, 30)} (${Math.round(b.top)}-${Math.round(b.bottom)}) on the word (${Math.round(w.top)}-${Math.round(w.bottom)})`; } }
-        return '';
-      });
-      if (hit) found.push(`${path} ${style} ${width}: ${hit}`);
-     }
-    }
-  }
-  await page.setViewportSize(size);
+  await people.learner.patch('/me/preferences', { style: 'spatial' });
+  await open(page, '/');
+  const room = () => page.evaluate(() => { const s = getComputedStyle(document.querySelector('.backdrop')!); return { dimmed: s.filter !== 'none', near: s.transform !== 'none' }; });
+  await expect.poll(room).toEqual({ dimmed: false, near: true });
+  await page.keyboard.press('ControlOrMeta+k');
+  await expect(page.getByRole('combobox')).toBeFocused();
+  await expect.poll(room).toEqual({ dimmed: true, near: false });
+  await page.keyboard.press('Escape');
+  await expect.poll(room).toEqual({ dimmed: false, near: true });
+  // Distance is never made by turning what is read.
+  expect(await page.evaluate(() => [...document.querySelectorAll('main *')].filter((e) => getComputedStyle(e).transform.startsWith('matrix3d') && e.textContent.trim()).length)).toBe(0);
   await baseLook(people.learner);
-  expect(found).toEqual([]);
 });
 
 test('in the style with a pattern, nothing written stands on the pattern', async ({ people }) => {
@@ -208,8 +210,12 @@ test('in the style with a pattern, nothing written stands on the pattern', async
   const found: string[] = [];
   for (const [name, path] of Object.entries(people.learnerPages)) {
     await open(page, path);
+    // One word behind an object is for whoever arrives: signing in, and the first steps. A page to work in has none.
+    if (await page.locator('main .stage-word').count() > 0) found.push(`${name}: a word behind what is written`);
     found.push(...(await page.evaluate(() => {
       const main = document.querySelector('main'); const bare: string[] = []; if (!main) return ['no page'];
+      // Most pages lie on a plain colour in this style as well, and there the page itself is the ground.
+      if (!getComputedStyle(document.querySelector('.backdrop')!).backgroundImage.includes('svg')) return [];
       const walk = document.createTreeWalker(main, NodeFilter.SHOW_TEXT);
       for (let n = walk.nextNode(); n; n = walk.nextNode()) {
         const range = document.createRange(); range.selectNodeContents(n); const box = range.getBoundingClientRect();

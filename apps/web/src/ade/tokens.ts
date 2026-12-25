@@ -54,7 +54,7 @@ export const THEMES: ThemeInfo[] = [
         "bg": "#1B232C",
         "surface": "#242E39",
         "feature": "#30404F",
-        "action": "#D9A6B8",
+        "action": "#EBD5DD",
         "text": "#F7F2E8",
         "nav": "#161D25"
       }
@@ -93,7 +93,7 @@ export const THEMES: ThemeInfo[] = [
         "bg": "#EFF0E8",
         "surface": "#FAFBF5",
         "feature": "#344E41",
-        "action": "#DDA15E",
+        "action": "#F6F4E6",
         "text": "#22362B",
         "nav": "#E2E6DA"
       },
@@ -101,7 +101,7 @@ export const THEMES: ThemeInfo[] = [
         "bg": "#141E19",
         "surface": "#1C2923",
         "feature": "#2B4237",
-        "action": "#DDA15E",
+        "action": "#C3D5C0",
         "text": "#EFF0E0",
         "nav": "#101813"
       }
@@ -195,7 +195,7 @@ export const THEMES: ThemeInfo[] = [
         "bg": "#241B11",
         "surface": "#30251A",
         "feature": "#5A4329",
-        "action": "#D9B98C",
+        "action": "#F0DFC2",
         "text": "#F8EDDB",
         "nav": "#1B140C"
       }
@@ -234,7 +234,7 @@ export const THEMES: ThemeInfo[] = [
         "bg": "#EFE3D5",
         "surface": "#FFF9F2",
         "feature": "#80513A",
-        "action": "#D8B28F",
+        "action": "#FFF4E8",
         "text": "#3B211A",
         "nav": "#3B211A"
       },
@@ -242,7 +242,7 @@ export const THEMES: ThemeInfo[] = [
         "bg": "#1D110D",
         "surface": "#291914",
         "feature": "#5A3526",
-        "action": "#D8B28F",
+        "action": "#EFDAC6",
         "text": "#F6E8DA",
         "nav": "#140B08"
       }
@@ -281,7 +281,7 @@ export const THEMES: ThemeInfo[] = [
         "bg": "#EEF1F1",
         "surface": "#FBFCFB",
         "feature": "#435B66",
-        "action": "#F4C2B2",
+        "action": "#F6F3F0",
         "text": "#263840",
         "nav": "#DFE6E8"
       },
@@ -289,7 +289,7 @@ export const THEMES: ThemeInfo[] = [
         "bg": "#151E23",
         "surface": "#1E2A31",
         "feature": "#33474F",
-        "action": "#F4C2B2",
+        "action": "#BFD3DA",
         "text": "#EEF2F1",
         "nav": "#10171B"
       }
@@ -357,8 +357,8 @@ export const STYLES: StyleInfo[] = [
       "en": "Glassmorphism"
     },
     "idea": {
-      "ar": "ألواح شفافة بحافة مضيئة، والضوء ماشي وراها",
-      "en": "Clear panes with a bright rim, and light that passes behind them"
+      "ar": "صواني زجاج فوق ضوء ملوّن، والقراءة على ورق معتم",
+      "en": "Glass trays over coloured light, and solid paper to read on"
     },
     "reference": "I1"
   },
@@ -369,8 +369,8 @@ export const STYLES: StyleInfo[] = [
       "en": "Spatial UI"
     },
     "idea": {
-      "ar": "لوحات على مسافات مختلفة قدام أوضة، والأدوات حوالين الشغل",
-      "en": "Panels at different distances in front of a room, with tools around the work"
+      "ar": "لوحات على مسافات مختلفة قدام أوضة: اللي بتفتحه بيقرّب، والباقي بيرجع ورا",
+      "en": "Panels at different distances in front of a room: what you open comes close, and the rest steps back"
     },
     "reference": "I2"
   },
@@ -381,8 +381,8 @@ export const STYLES: StyleInfo[] = [
       "en": "Liquid Glass"
     },
     "idea": {
-      "ar": "زجاج تخين مدوّر، والحافة بتكسر الضوء",
-      "en": "Thick round glass whose edge bends the light"
+      "ar": "الأزرار والشرايط زجاج تخين بيلمع، والقراءة على سطح ثابت",
+      "en": "Buttons and bars are thick, bright glass, and reading lies on a still surface"
     },
     "reference": "I3"
   },
@@ -393,8 +393,8 @@ export const STYLES: StyleInfo[] = [
       "en": "Bento Grid"
     },
     "idea": {
-      "ar": "مربعات مقفولة على بعض، وكل مربع بيقول حاجة واحدة بخط كبير",
-      "en": "Blocks locked together, each saying one thing in large type"
+      "ar": "مربعات بتلات مستويات: المهم كبير وغامق، والباقي أهدى",
+      "en": "Blocks in three ranks: what matters is large and dark, the rest is quieter"
     },
     "reference": "I4"
   },
@@ -417,8 +417,8 @@ export const STYLES: StyleInfo[] = [
       "en": "Maximalism"
     },
     "idea": {
-      "ar": "طاقة: كروت مايلة فوق بعض، ونقوش، وخط عالي",
-      "en": "Energy: turned cards on top of each other, pattern, loud type"
+      "ar": "طاقة في صفحة اليوم: كروت مايلة ونقوش وخط عالي. الدروس بتفضل هادية",
+      "en": "Energy on Today: turned cards, pattern and loud type. Lessons stay calm"
     },
     "reference": "I6"
   },
@@ -429,8 +429,8 @@ export const STYLES: StyleInfo[] = [
       "en": "Neo Brutalism"
     },
     "idea": {
-      "ar": "حدود سودا عريضة وألوان مسطحة، وكل حاجة واضحة فين بتخلص",
-      "en": "Thick black edges and flat colour: it is always clear where a thing ends"
+      "ar": "خط كبير وألوان مسطحة، وحد أسود حوالين اللي يستاهل بس",
+      "en": "Large type and flat colour, with a black edge only around what deserves one"
     },
     "reference": "I7"
   },
@@ -441,8 +441,8 @@ export const STYLES: StyleInfo[] = [
       "en": "3D Soft Realism"
     },
     "idea": {
-      "ar": "استوديو تصوير: مجسم واحد قدام كلمة ضخمة، وشبكة رفيعة",
-      "en": "A photo studio: one object before one enormous word, on a fine grid"
+      "ar": "استوديو تصوير: مجسم واحد في ضوء ناعم، ومساحة فاضية حواليه",
+      "en": "A photo studio: one object in soft light, with room around it"
     },
     "reference": "I8"
   }

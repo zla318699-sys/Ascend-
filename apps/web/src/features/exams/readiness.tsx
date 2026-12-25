@@ -38,7 +38,7 @@ const own = words({
   more: { one: 'And one topic that weighs less', other: 'And {count} topics that weigh less' }, other: 'Your other subjects',
 });
 
-const Bar = ({ value, tone }: { value: number; tone: string }) => <span aria-hidden className="block h-1.5 overflow-hidden rounded-full bg-line-strong/45"><span className={cx('grow-in block h-full rounded-full', tone)} style={{ width: `${Math.max(2, Math.round(value * 100))}%` }} /></span>;
+const Bar = ({ value, tone }: { value: number; tone: string }) => <span aria-hidden className="block h-1.5 overflow-hidden rounded-full bg-line-strong/45"><span className={cx('measured block h-full rounded-full', tone)} style={{ width: `${Math.max(2, Math.round(value * 100))}%` }} /></span>;
 
 /** What the number of a topic rests on: the learner's own answers, and the questions of real papers, each with its page. */
 function Evidence({ topic: x, subject, fromExams }: { topic: Topic; subject: string; fromExams: boolean }) {

@@ -49,7 +49,7 @@ function Ladder({ value, onSave }: { value: number[]; onSave: (days: number[]) =
         <figure className="grid gap-2">
           <figcaption className="text-small text-muted">{say('today')}</figcaption>
           {/* Steps of a real staircase: each review stands as far along as the days that it waits. */}
-          <ol className="flex flex-wrap items-end gap-x-1.5 gap-y-3">{typed.map((d, i) => <li key={d} className="grid min-w-fit flex-1 gap-1 text-center"><span aria-hidden className="grow-in block origin-bottom rounded-t-[0.6rem] bg-primary-soft" style={{ height: `${0.6 + (i + 1) * (3.4 / typed.length)}rem` }} /><strong className="text-small tabular-nums">{number(d)}</strong><time dateTime={day(d).toISOString().slice(0, 10)} className="text-micro text-muted">{date(day(d), { day: 'numeric', month: 'short' })}</time></li>)}</ol>
+          <ol className="flex flex-wrap items-end gap-x-1.5 gap-y-3">{typed.map((d, i) => <li key={d} className="grid min-w-fit flex-1 gap-1 text-center"><span aria-hidden className="measured block rounded-t-[0.6rem] bg-primary-soft" style={{ height: `${0.6 + (i + 1) * (3.4 / typed.length)}rem` }} /><strong className="text-small tabular-nums">{number(d)}</strong><time dateTime={day(d).toISOString().slice(0, 10)} className="text-micro text-muted">{date(day(d), { day: 'numeric', month: 'short' })}</time></li>)}</ol>
         </figure>
       ) : null}
       <div className="flex flex-wrap items-center gap-2">

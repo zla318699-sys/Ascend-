@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { contrast, over } from './color.mjs';
+import { contrast, hexToOklch, over } from './color.mjs';
 import { lowest } from './lowest.mjs';
 import { base } from './styles.mjs';
 
@@ -112,6 +112,19 @@ test('focus rings, field borders, icons and chart marks reach 3:1', () => {
   });
 });
 
+test('a colour keeps its meaning by night: the accent stays the accent, and the action is never the accent', () => {
+  const { themes } = load();
+  const far = (a, b) => { const [x, y] = [hexToOklch(a), hexToOklch(b)]; const rad = Math.PI / 180; return Math.hypot(x.l - y.l, x.c * Math.cos(x.h * rad) - y.c * Math.cos(y.h * rad), x.c * Math.sin(x.h * rad) - y.c * Math.sin(y.h * rad)); };
+  for (const theme of themes) {
+    const [day, night] = [theme.modes.light.color, theme.modes.dark.color];
+    const turned = Math.abs(((hexToOklch(day.accent).h - hexToOklch(night.accent).h + 540) % 360) - 180);
+    assert.ok(turned < 25, `${theme.id}: the accent turns by ${turned.toFixed(0)} degrees at night`);
+    for (const [mode, c] of [['light', day], ['dark', night]]) assert.ok(far(c.primary, c.accent) >= 0.07, `${theme.id}/${mode}: the action ${c.primary} looks like the accent ${c.accent}`);
+    // On velvet, and in the styles that turn a room inside out, the action is not the accent either.
+    for (const [mode, c] of [['light', day], ['dark', night]]) assert.ok(far(c['feature-action'], c.accent) >= 0.07, `${theme.id}/${mode}: the action on velvet looks like the accent`);
+  }
+});
+
 test('the plant is visible against its window', () => {
   each((theme, mode, c) => {
     for (const part of ['plant-leaf-deep', 'plant-bloom', 'plant-stem']) {
@@ -196,6 +209,14 @@ test('the numbers that the look studio shows are the lowest of each look, and no
   // What the app shows is what was built.
   const shown = readFileSync(new URL('../../apps/web/src/ade/contrast.ts', import.meta.url), 'utf8');
   assert.ok(shown.includes(JSON.stringify(told)), 'apps/web/src/ade/contrast.ts is out of date');
+});
+
+test('what is read lies on something solid, in every style', () => {
+  for (const { id, css } of load().styles) {
+    const fill = css['--tile-fill'] ?? base['--tile-fill'];
+    assert.doesNotMatch(fill, /--film|transparent|rgb\([^)]*\/ *0?\./, `${id}: the paper is see-through`);
+    assert.equal(css['--tile-blur'] ?? base['--tile-blur'], 'none', `${id}: a blur behind what is read`);
+  }
 });
 
 test('the names on a floating pane stay readable whatever passes under it', () => {

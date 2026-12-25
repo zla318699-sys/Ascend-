@@ -18,7 +18,7 @@ function Glass({ load, top, on, className }: { load: Load; top: number; on?: boo
   return (
     <span aria-hidden className={cx('flex items-end', className)}>
       <span className={cx('relative block w-full overflow-hidden rounded-t-[0.3rem] rounded-b-[0.7rem] border-2 border-t-0', on ? 'border-current/45' : 'border-line-strong')} style={{ height: `${Math.max(12, (room / top) * 100)}%` }}>
-        {load.planned > 0 ? <span className={cx('rise-in absolute inset-x-0 bottom-0 rounded-t-[0.2rem]', on ? 'bg-accent' : 'bg-primary/80')} style={{ height: `${(load.planned / room) * 100}%` }} /> : null}
+        {load.planned > 0 ? <span className={cx('measured absolute inset-x-0 bottom-0 rounded-t-[0.2rem]', on ? 'bg-accent' : 'bg-primary/80')} style={{ height: `${(load.planned / room) * 100}%` }} /> : null}
       </span>
     </span>
   );
