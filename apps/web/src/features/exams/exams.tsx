@@ -88,18 +88,18 @@ function Papers({ exams, subject, onBegin, onStart, onRemove, busy }: { exams: E
   const say = useWords(own);
   const name = (e: Exam) => e.title || t('exam.untitled', { subject: subject(e.subject_id) });
   return (
-    <section className="grid gap-3"><div className="px-1"><h2 className="text-heading">{say('practice')}</h2><p className="text-small text-muted">{say('practiceHint')}</p></div>
+    <section className="grid grid-cols-1 gap-3"><div className="px-1"><h2 className="text-heading">{say('practice')}</h2><p className="text-small text-muted">{say('practiceHint')}</p></div>
       <ul aria-label={say('practice')} className="rule tile ink-room overflow-clip">
         {exams.map((e) => (
           <li key={e.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 @3xl/page:px-5">
             {e.ratio === null ? <span aria-hidden className={cx('grid size-12 shrink-0 place-items-center rounded-full bg-sunken', e.status === 'running' ? 'text-icon-accent' : 'text-icon-muted')}><FileCheck2 size={21} /></span> : <Ring size={48} value={e.ratio!} label={percent(e.ratio!)}>{percent(e.ratio!)}</Ring>}
-            <div className="min-w-0 flex-[1_1_13rem]">
+            <div className="min-w-0 flex-[1_1_min(13rem,100%)]">
               <h3 className="flex flex-wrap items-center gap-2 font-semibold"><bdi>{name(e)}</bdi>{e.mine ? null : <Chip tone="info">{t('exam.shared')}</Chip>}</h3>
               <p className="text-small text-muted"><bdi>{subject(e.subject_id)}</bdi>{comma}{t('exam.questions', { count: e.questions })}{comma}{e.minutes ? minutes(e.minutes) : say('free')}{comma}{relativeDay(e.created_at)}</p>
               <p className="text-small text-muted">{MADE.filter((m) => e.made_of[m] > 0).map((m) => say(`made.${m}`, { count: number(e.made_of[m]) })).join(comma)}</p>
               {e.status === 'running' ? <p className="text-small font-semibold">{say(e.minutes ? 'running' : 'open')}</p> : e.ratio === null ? <p className="text-small">{say('fresh')}</p> : null}
             </div>
-            <div className="flex items-center gap-1.5">
+            <div className="flex flex-wrap items-center gap-1.5">
               {e.status === 'running' ? <Button busy={busy} onClick={() => onBegin(e.id)}>{t('exam.resume')}</Button> : <>
                 {e.attempt_id ? <LinkButton look="quiet" to={`/exams/attempt/${e.attempt_id}`}>{t('exam.result')}</LinkButton> : null}
                 <Button look={e.attempt_id ? 'plain' : 'quiet'} onClick={() => onStart(e)}>{say(e.attempt_id ? 'startAgain' : 'start')}</Button>

@@ -5964,6 +5964,52 @@
     "title": "PageOut",
     "type": "object"
    },
+   "PalaceIn": {
+    "properties": {
+     "places": {
+      "items": {
+       "$ref": "#/components/schemas/Place"
+      },
+      "maxItems": 10,
+      "title": "Places",
+      "type": "array"
+     }
+    },
+    "required": [
+     "places"
+    ],
+    "title": "PalaceIn",
+    "type": "object"
+   },
+   "PalaceOut": {
+    "properties": {
+     "places": {
+      "items": {
+       "$ref": "#/components/schemas/Place"
+      },
+      "title": "Places",
+      "type": "array"
+     },
+     "saved_at": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Saved At"
+     }
+    },
+    "required": [
+     "places",
+     "saved_at"
+    ],
+    "title": "PalaceOut",
+    "type": "object"
+   },
    "PaperQuestion": {
     "properties": {
      "id": {
@@ -6211,6 +6257,40 @@
      "name"
     ],
     "title": "PersonOut",
+    "type": "object"
+   },
+   "Place": {
+    "description": "One place on the way. It may stand empty.",
+    "properties": {
+     "card_id": {
+      "anyOf": [
+       {
+        "format": "uuid",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Card Id"
+     },
+     "name": {
+      "maxLength": 60,
+      "minLength": 1,
+      "title": "Name",
+      "type": "string"
+     },
+     "picture": {
+      "default": "",
+      "maxLength": 200,
+      "title": "Picture",
+      "type": "string"
+     }
+    },
+    "required": [
+     "name"
+    ],
+    "title": "Place",
     "type": "object"
    },
    "PlanOut": {
@@ -13651,6 +13731,101 @@
     "summary": "Read Notifications",
     "tags": [
      "notifications"
+    ]
+   }
+  },
+  "/api/v1/palaces/{subject_id}": {
+   "get": {
+    "operationId": "read_palace",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "subject_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Subject Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PalaceOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Client Error"
+     }
+    },
+    "summary": "Read Palace",
+    "tags": [
+     "memory"
+    ]
+   },
+   "put": {
+    "description": "Keeps the whole way: names, order, what stands where. All of it or nothing.",
+    "operationId": "save_palace",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "subject_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Subject Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/PalaceIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PalaceOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Client Error"
+     }
+    },
+    "summary": "Save Palace",
+    "tags": [
+     "memory"
     ]
    }
   },

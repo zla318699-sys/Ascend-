@@ -181,6 +181,8 @@
     --primary-text: var(--on-feature); --primary-soft: color-mix(in oklab, var(--on-feature) 13%, transparent); --on-primary-soft: var(--on-feature);
     --surface: color-mix(in oklab, var(--on-feature) 9%, var(--feature)); --surface-raised: color-mix(in oklab, var(--on-feature) 14%, var(--feature)); --bg-sunken: color-mix(in oklab, black 13%, var(--feature));
     --border: var(--feature-line); --border-strong: color-mix(in oklab, var(--on-feature) 34%, transparent); --icon: var(--on-feature-muted); --icon-muted: var(--on-feature-muted); --focus: var(--on-feature);
+    /* A soft button and a field are made of paper elsewhere. On velvet their paper turns over with the ink, or the words on them would be light on light. */
+    --clay-fill: linear-gradient(var(--surface-raised), var(--surface-raised)); --field: var(--surface-raised); --field-border: var(--border-strong); --control-line: var(--border-strong);
     color: var(--text);
   }
   .ink-tone {

@@ -1429,6 +1429,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/palaces/{subject_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Palace */
+        get: operations["read_palace"];
+        /**
+         * Save Palace
+         * @description Keeps the whole way: names, order, what stands where. All of it or nothing.
+         */
+        put: operations["save_palace"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/plan": {
         parameters: {
             query?: never;
@@ -4560,6 +4581,18 @@ export interface components {
             /** Text */
             text: string;
         };
+        /** PalaceIn */
+        PalaceIn: {
+            /** Places */
+            places: components["schemas"]["Place"][];
+        };
+        /** PalaceOut */
+        PalaceOut: {
+            /** Places */
+            places: components["schemas"]["Place"][];
+            /** Saved At */
+            saved_at: string | null;
+        };
         /** PaperQuestion */
         PaperQuestion: {
             /**
@@ -4656,6 +4689,21 @@ export interface components {
             id: string;
             /** Name */
             name: string;
+        };
+        /**
+         * Place
+         * @description One place on the way. It may stand empty.
+         */
+        Place: {
+            /** Card Id */
+            card_id?: string | null;
+            /** Name */
+            name: string;
+            /**
+             * Picture
+             * @default
+             */
+            picture: string;
         };
         /** PlanOut */
         PlanOut: {
@@ -9132,6 +9180,72 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    read_palace: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                subject_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PalaceOut"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    save_palace: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                subject_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PalaceIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PalaceOut"];
+                };
             };
             /** @description Client Error */
             "4XX": {

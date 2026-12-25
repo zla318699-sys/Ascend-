@@ -5,6 +5,7 @@
  "bad_signature",
  "bank_too_small",
  "cannot_claim",
+ "card_twice",
  "client_id_reused",
  "code_not_valid",
  "csrf",

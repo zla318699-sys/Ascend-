@@ -157,3 +157,28 @@ class ReviewSummary(BaseModel):
     retention: Retention | None
     # Above 1 the intervals stretch, below 1 they shrink, to suit this learner's memory.
     factor: float
+
+
+class Place(BaseModel):
+    """One place on the way. It may stand empty."""
+
+    name: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=60)]
+    card_id: uuid.UUID | None = None
+    picture: Annotated[str, StringConstraints(strip_whitespace=True, max_length=200)] = ""
+
+
+class PalaceIn(BaseModel):
+    places: list[Place] = Field(max_length=10)
+
+    @model_validator(mode="after")
+    def _each_name_once(self) -> PalaceIn:
+        names = [p.name.casefold() for p in self.places]
+        if len(set(names)) < len(names):
+            raise ValueError("two places have the same name")
+        return self
+
+
+class PalaceOut(BaseModel):
+    places: list[Place]
+    # Nothing until the first time it is kept.
+    saved_at: datetime | None

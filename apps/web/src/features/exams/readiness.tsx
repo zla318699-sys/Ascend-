@@ -150,7 +150,7 @@ export function ReadinessCentre({ first, onDate, onTry, children }: { first: str
       {children}
       <Topics key={main.subject.id} r={main} />
       {rest.length > 0 ? (
-        <section className="grid gap-3"><h2 className="px-1 text-heading">{say('other')}</h2>
+        <section className="grid grid-cols-1 gap-3"><h2 className="px-1 text-heading">{say('other')}</h2>
           <ul aria-label={say('other')} className="rule tile ink-room overflow-clip">
             {rest.map((r) => (
               <li key={r.subject.id}><button type="button" onClick={() => { setOpen(r.subject.id); window.scrollTo({ top: 0 }); }} className="grid w-full grid-cols-[2.75rem_minmax(0,1fr)] items-center gap-x-3.5 gap-y-1 px-4 py-2.5 text-start transition-colors duration-(--motion-quick) hover:bg-sunken focus-visible:-outline-offset-4 @3xl/page:grid-cols-[2.75rem_minmax(0,1fr)_minmax(0,16rem)] @3xl/page:px-5">

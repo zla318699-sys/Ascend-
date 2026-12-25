@@ -37,7 +37,7 @@ def test_going_back_a_version_keeps_every_word_of_every_note(student, owner):
     # Everything below happens in one transaction that is given up at the end, so no other test notices.
     with owner.connect() as db:
         change = db.begin()
-        for step in ("0006:0005", "0005:0004", "0004:0003"):
+        for step in ("0007:0006", "0006:0005", "0005:0004", "0004:0003"):
             for statement in as_sql(step, command.downgrade):
                 db.execute(text(statement.replace(":", r"\:")))
         rows = db.execute(text("select id\\:\\:text, body from notes where user_id = :me"), {"me": me}).all()
