@@ -5,6 +5,7 @@ import type { Schemas } from '@/api/types';
 import { SourceLine } from '@/features/study/source';
 import { useI18n } from '@/i18n';
 import { useWords, words } from '@/i18n/words';
+import { LinkButton } from '@/ui/button';
 import { cx } from '@/ui/cx';
 import { dirOf } from '@/ui/direction';
 import { Prose } from '@/ui/text';
@@ -60,7 +61,9 @@ const Pages = ({ sources, body }: { sources: Message['sources']; body: string })
 function Answer({ message, where }: { message: Message; where: string }) {
   const { t } = useI18n();
   const { method, sources, body } = message;
-  if (method === 'exam_open' || method === 'none') return <p className="text-muted">{t(method === 'none' ? 'ask.none' : 'ask.examOpen')}</p>;
+  if (method === 'exam_open') return <p className="text-muted">{t('ask.examOpen')}</p>;
+  // No answer is invented. What would help is a file that has it, and that is one press away.
+  if (method === 'none') return <div className="grid justify-items-start gap-2"><p className="text-muted">{t('ask.none')}</p><LinkButton look="quiet" to="/library" className="text-small">{t('today.emptyAction')}</LinkButton></div>;
   if (method === 'hint') return <div className="grid gap-1"><p className="text-muted">{t('ask.hintLead')}</p><p dir={dirOf(body)} className="text-lead">{body}</p><SourceLine source={sources[0]} /></div>;
   if (method === 'model') return (
     <div className="grid gap-3"><Prose text={body} /><div className="grid gap-2"><p className="text-small text-muted">{t('ask.model')}</p><Pages sources={sources} body="" /></div><How message={message} where={where} /></div>

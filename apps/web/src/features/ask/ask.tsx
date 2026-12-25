@@ -6,6 +6,9 @@ import { api } from '@/api/client';
 import { usePlant, useSubjects } from '@/api/queries';
 import type { Schemas } from '@/api/types';
 import { useI18n } from '@/i18n';
+import { useWords, words } from '@/i18n/words';
+import { fits, normalise } from '@/features/search/arabic';
+import { SearchField } from '@/ui/search-field';
 import { Button, IconButton, LinkButton } from '@/ui/button';
 import { cx } from '@/ui/cx';
 import { Confirm, Dialog } from '@/ui/dialog';
@@ -21,13 +24,30 @@ import { Riding } from '@/ui/working';
 import { Thread } from './answer';
 import { useTalk } from './talk';
 
+const own = words({
+  find: 'دوّر في محادثاتك', none: 'مفيش محادثة فيها الكلام ده', empty: 'لسه ما سألتش. أول سؤال هيتحفظ هنا.', same: 'وريني {count} زيها', fold: 'خبّي اللي زيها',
+}, {
+  find: 'Search your talks', none: 'No talk has these words', empty: 'Nothing asked yet. Your first question will be kept here.', same: 'Show {count} like it', fold: 'Hide those like it',
+});
+type Brief = Schemas['ConversationOut'];
+
+/** The same question asked again stands under the latest one, so that seven of them are one line and not seven. */
+function gathered(talks: Brief[]): Brief[][] {
+  const groups = new Map<string, Brief[]>();
+  for (const x of talks) { const key = `${x.subject_id}:${normalise(x.title).trim()}`; groups.set(key, [...(groups.get(key) ?? []), x]); }
+  return [...groups.values()];
+}
+
 function Talks({ onPick }: { onPick?: () => void }) {
-  const { t, relativeDay } = useI18n();
+  const { t, number, relativeDay } = useI18n();
+  const say = useWords(own);
   const client = useQueryClient();
   const navigate = useNavigate();
   const { talkId } = useParams();
-  const [removing, setRemoving] = useState<Schemas['ConversationOut'] | null>(null);
-  const talks = useQuery({ queryKey: ['talks'], queryFn: () => api.get<Schemas['ConversationOut'][]>('/tutor/conversations') });
+  const [removing, setRemoving] = useState<Brief | null>(null);
+  const [query, setQuery] = useState('');
+  const [open, setOpen] = useState<ReadonlySet<string>>(new Set());
+  const talks = useQuery({ queryKey: ['talks'], queryFn: () => api.get<Brief[]>('/tutor/conversations') });
   const [leaves, leave] = useLeaving(() => void client.invalidateQueries({ queryKey: ['talks'] }));
   const remove = useMutation({
     mutationFn: (id: string) => api.delete<void>(`/tutor/conversations/${id}`),
@@ -35,16 +55,32 @@ function Talks({ onPick }: { onPick?: () => void }) {
   });
   if (talks.isPending) return <LoadingBlock lines={3} />;
   if (talks.isError) return <ErrorState error={talks.error} />;
+  const all = talks.data.filter((x) => x.title);
+  if (all.length === 0) return <p className="text-small text-muted">{say('empty')}</p>;
+  const fit = fits(query);
+  const groups = gathered(all.filter((x) => fit(x.title)));
+  const row = (x: Brief) => (
+    <div className={cx('flex items-center', leaves(x.id))}>
+      <NavLink to={`/ask/${x.id}`} onClick={onPick} className={({ isActive }) => cx('tap grid min-w-0 flex-1 content-center rounded-control px-3 py-1.5 no-underline', isActive ? 'well font-semibold' : 'hover:bg-sunken')}><bdi className="truncate">{x.title}</bdi><span className="text-micro font-normal text-muted">{relativeDay(x.updated_at)}</span></NavLink>
+      <IconButton label={`${t('ask.deleteTalk')}: ${x.title}`} onClick={() => setRemoving(x)}><Trash2 size={17} aria-hidden /></IconButton>
+    </div>
+  );
   return (
     <>
-      <ul className="grid gap-0.5">
-        {talks.data.filter((x) => x.title).map((x) => (
-          <li key={x.id} className={cx('flex items-center', leaves(x.id))}>
-            <NavLink to={`/ask/${x.id}`} onClick={onPick} className={({ isActive }) => cx('tap grid min-w-0 flex-1 content-center rounded-control px-3 py-1.5 no-underline', isActive ? 'well font-semibold' : 'hover:bg-sunken')}><bdi className="truncate">{x.title}</bdi><span className="text-micro font-normal text-muted">{relativeDay(x.updated_at)}</span></NavLink>
-            <IconButton label={`${t('ask.deleteTalk')}: ${x.title}`} onClick={() => setRemoving(x)}><Trash2 size={17} aria-hidden /></IconButton>
-          </li>
-        ))}
+      {all.length > 3 ? <SearchField label={say('find')} value={query} onChange={setQuery} className="mb-3" /> : null}
+      <ul aria-label={t('ask.talks')} className="grid gap-0.5">
+        {groups.map(([latest, ...rest]) => {
+          const shown = open.has(latest!.id) || rest.some((x) => x.id === talkId);
+          return (
+            <li key={latest!.id}>
+              {row(latest!)}
+              {rest.length > 0 ? <button type="button" aria-expanded={shown} onClick={() => setOpen((x) => { const next = new Set(x); if (!next.delete(latest!.id)) next.add(latest!.id); return next; })} className="plain tap rounded-control px-3 text-micro text-muted hover:text-ink">{shown ? say('fold') : say('same', { count: number(rest.length) })}</button> : null}
+              {shown && rest.length > 0 ? <ul className="ms-3 grid gap-0.5 border-s border-line ps-1">{rest.map((x) => <li key={x.id}>{row(x)}</li>)}</ul> : null}
+            </li>
+          );
+        })}
       </ul>
+      {groups.length === 0 ? <p role="status" className="px-3 text-small text-muted">{say('none')}</p> : null}
       <p className="pt-3 text-small text-muted">{t('ask.private')}</p>
       <Confirm open={removing !== null} onClose={() => setRemoving(null)} onConfirm={() => remove.mutate(removing!.id)} busy={remove.isPending} title={t('ask.deleteTalk')} body={removing?.title ?? ''} action={t('ask.deleteTalk')} />
     </>
@@ -89,7 +125,7 @@ export function Ask() {
         <Thread messages={messages} where={about ?? t('ask.all')} waiting={waiting} />
         {send.isError ? <ErrorState error={send.error} onRetry={() => ask(text)} /> : null}
         <div ref={end} />
-        <form ref={staysBelow} className="sticky bottom-24 z-10 mt-auto pt-4 lg:bottom-3" onSubmit={(e) => { e.preventDefault(); ask(text); }}>
+        <form ref={staysBelow} data-composer className="sticky bottom-24 z-10 mt-auto pt-4 lg:bottom-3" onSubmit={(e) => { e.preventDefault(); ask(text); }}>
           <div className="pane ink-room relative grid gap-1 rounded-tile p-2 focus-within:outline-3 focus-within:outline-offset-1 focus-within:outline-focus">
             <Riding on={send.isPending} />
             {fresh && subjects.data && subjects.data.length > 1 ? <label className="flex min-w-0 flex-wrap items-center gap-2 px-3 pt-1 text-small text-muted"><span aria-hidden>{t('ask.about')}</span><InlineSelect label={t('ask.about')} value={subject} onChange={(e) => setSubject(e.target.value)}><option value="">{t('ask.all')}</option>{subjects.data.map((x) => <option key={x.id} value={x.id}>{x.title}</option>)}</InlineSelect></label> : null}

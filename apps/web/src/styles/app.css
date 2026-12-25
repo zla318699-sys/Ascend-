@@ -410,3 +410,11 @@
 
 /* The parts of a lesson, right under the bar that shows them in pieces. */
 .parts { inset: auto; top: 4.25rem; inset-inline-start: max(0.75rem, 50vw - 12rem); margin: 0; animation: appear var(--motion-base) var(--ease-enter) backwards; }
+
+/*
+ * A keyboard on the glass takes half of a phone, and the page is told (interactive-widget in index.html). What is left
+ * belongs to the field and its button: the five ways step aside while someone writes, and come back with the last word.
+ */
+@media (max-width: 63.99rem) and (max-height: 36rem) {
+  :root:has(main :is(textarea, input:not([type='radio'], [type='checkbox'], [type='range'])):focus) { [data-dock] { display: none; } [data-composer] { bottom: 0.5rem; } }
+}

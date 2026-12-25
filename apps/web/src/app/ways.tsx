@@ -143,7 +143,7 @@ export function Dock() {
   const ink = (open: boolean) => (open ? 'font-semibold text-ink' : 'text-muted');
   return (
     <>
-      <nav ref={staysBelow} aria-label={t('nav.main')} data-chrome className="pane ink-room fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-30 flex rounded-[1.75rem] px-1.5 pt-2 pb-1.5 [view-transition-name:dock] lg:hidden">
+      <nav ref={staysBelow} aria-label={t('nav.main')} data-chrome data-dock className="pane ink-room fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-30 flex rounded-[1.75rem] px-1.5 pt-2 pb-1.5 [view-transition-name:dock] lg:hidden">
         {tabs?.places.map((p) => <Link key={p.to} to={p.to} viewTransition={!still} aria-current={p.to === here ? 'page' : undefined} className={cx(DOCKED, ink(p.to === here))}><Sign icon={p.icon} open={p.to === here} />{t(p.key)}</Link>)}
         <button type="button" aria-haspopup="dialog" aria-expanded={index} data-here={more ? '' : undefined} onClick={() => setIndex(true)} className={cx(DOCKED, ink(more))}><Sign icon={Ellipsis} open={more} />{t('nav.more')}</button>
       </nav>

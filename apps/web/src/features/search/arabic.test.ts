@@ -9,6 +9,11 @@ describe('narrowing a list while someone types', () => {
     expect(fits('معالج')('المعالجات')).toBe(true);
     expect(fits('كومبيوتر')('Computer Services')).toBe(false);
   });
+  it('finds a short word behind its article', () => {
+    expect(fits('هب')('يعني إيه الهَب؟')).toBe(true);
+    expect(fits('الهب')('هَب وسويتش')).toBe(true);
+    expect(fits('هب')('الذهب')).toBe(false);
+  });
   it('looks at every text it is given, and needs all that was typed', () => {
     expect(fits('stp شبكات')('شبكات ٢', 'شجرة الامتداد STP')).toBe(true);
     expect(fits('stp قواعد')('شبكات ٢', 'شجرة الامتداد STP')).toBe(false);

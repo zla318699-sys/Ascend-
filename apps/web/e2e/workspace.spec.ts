@@ -105,3 +105,28 @@ test('someone to ask beside the lesson: about this part, and only a hint while a
   await expect.poll(() => answers.join()).toContain('"method":"hint"');
   await expect(aside.getByText('جرّب الأول، وخد أول الخيط')).toBeVisible();
 });
+
+test('with a keyboard on the glass, the field and its button are both there', async ({ people }) => {
+  test.skip(test.info().project.name !== 'phone', 'only a phone has its keyboard on the glass');
+  const { page } = people.learner;
+  // What Chrome on Android leaves of a window of 844 when the keyboard is up. The page is told so by its viewport.
+  expect(await page.request.get('/').then((r) => r.text())).toContain('interactive-widget=resizes-content');
+  const size = page.viewportSize()!;
+  for (const [path, field, button] of [['/ask', 'اسأل عن أي حاجة في موادك', 'اسأل'], ['/review', 'اكتب اللي فاكره', 'قارن إجابتي']] as const) {
+    await page.setViewportSize(size);
+    await page.goto(path);
+    const box = page.getByLabel(field);
+    if (path === '/review' && !(await box.isVisible().catch(() => false))) continue;
+    await box.fill('كلام بيتكتب');
+    await page.setViewportSize({ width: 390, height: 500 });
+    await box.focus();
+    await expect(page.getByRole('navigation', { name: 'التنقل الأساسي' }).filter({ visible: true })).toHaveCount(0);
+    await expect(box).toBeInViewport({ ratio: 0.6 });
+    await page.locator('main').getByRole('button', { name: button, exact: true }).scrollIntoViewIfNeeded();
+    await expect(box).toBeInViewport();
+    await expect(page.locator('main').getByRole('button', { name: button, exact: true })).toBeInViewport({ ratio: 1 });
+    await box.blur();
+    await expect(page.getByRole('navigation', { name: 'التنقل الأساسي' }).filter({ visible: true })).toBeVisible();
+  }
+  await page.setViewportSize(size);
+});

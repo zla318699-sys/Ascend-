@@ -24,8 +24,9 @@ export function stem(word: string): string {
   return after ? bare.slice(0, -after.length) : bare;
 }
 
+const bare = (word: string) => (/^ال[\u0621-\u064a]{2}/.test(word) ? word.slice(2) : word);
 /** Whether some texts have every word that was typed, by any form of it and from its beginning. Nothing typed fits everything. */
 export function fits(query: string): (...texts: string[]) => boolean {
-  const asked = wordsOf(query);
-  return (...texts) => { const there = texts.flatMap(wordsOf).flatMap((w) => [w, stem(w)]); return asked.every((w) => there.some((x) => x.startsWith(w) || x.startsWith(stem(w)))); };
+  const asked = wordsOf(query).map((w) => [w, stem(w), bare(w)]);
+  return (...texts) => { const there = texts.flatMap(wordsOf).flatMap((w) => [w, stem(w), bare(w)]); return asked.every((forms) => there.some((x) => forms.some((f) => x.startsWith(f)))); };
 }

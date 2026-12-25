@@ -43,3 +43,24 @@ test('while a question is open, the tutor gives only the first thread', async ({
   await expect(page.getByText('عندك سؤال مفتوح عن ده', { exact: false })).toBeVisible();
   await expect(page.getByRole('log').locator('blockquote')).toHaveCount(0);
 });
+
+test('talks are a list to find things in: the same question stands once, and a word narrows it', async ({ browser, baseURL }) => {
+  const learner = await Person.create(browser, baseURL!);
+  const { page } = learner;
+  const subject = await learner.post<{ id: string }>('/starters/switching');
+  for (const body of ['يعني إيه الهَب؟', 'يعني إيه جدول MAC؟', 'يعني إيه جدول MAC؟', 'يعني إيه جدول MAC؟']) {
+    const talk = await learner.post<{ id: string }>('/tutor/conversations', { subject_id: subject.id });
+    await learner.post(`/tutor/conversations/${talk.id}/messages`, { body });
+  }
+  await page.goto('/ask');
+  if (test.info().project.name === 'phone') await page.getByRole('button', { name: 'محادثاتك' }).click();
+  const talks = page.getByRole('list', { name: 'محادثاتك' });
+  await expect(talks.getByRole('link')).toHaveCount(2);
+  await expect(talks.getByRole('link').first()).toContainText('جدول MAC');
+  await talks.getByRole('button', { name: 'وريني ٢ زيها' }).click();
+  await expect(talks.getByRole('link')).toHaveCount(4);
+  await page.getByLabel('دوّر في محادثاتك').fill('هب');
+  await expect(talks.getByRole('link')).toHaveCount(1);
+  await page.getByLabel('دوّر في محادثاتك').fill('كيميا');
+  await expect(page.getByText('مفيش محادثة فيها الكلام ده')).toBeVisible();
+});
