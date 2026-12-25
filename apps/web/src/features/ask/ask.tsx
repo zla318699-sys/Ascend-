@@ -3,7 +3,7 @@ import { ArrowUp, MessagesSquare, Plus, Trash2 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { NavLink, useNavigate, useParams, useSearchParams } from 'react-router';
 import { api } from '@/api/client';
-import { usePlant, useSubjects } from '@/api/queries';
+import { keys, usePlant, useSubjects } from '@/api/queries';
 import type { Schemas } from '@/api/types';
 import { useI18n } from '@/i18n';
 import { useWords, words } from '@/i18n/words';
@@ -13,7 +13,7 @@ import { Button, IconButton, LinkButton } from '@/ui/button';
 import { cx } from '@/ui/cx';
 import { Confirm, Dialog } from '@/ui/dialog';
 import { PageProblem } from '@/app/problem';
-import { ErrorState, Held, LoadingBlock } from '@/ui/feedback';
+import { ErrorState, Held, LoadingBlock, Notice } from '@/ui/feedback';
 import { InlineSelect } from '@/ui/field';
 import { Sketch } from '@/ui/sketch';
 import { PageHead } from '@/ui/stage';
@@ -103,6 +103,9 @@ export function Ask() {
   const box = useRef<HTMLTextAreaElement>(null);
   const subjects = useSubjects();
   const ai = useQuery({ queryKey: ['ai'], queryFn: () => api.get<Schemas['AiStatus']>('/ai/status'), staleTime: Infinity });
+  // While a paper is open nothing is answered here. That is said before anyone writes, with the way back to the paper.
+  const exams = useQuery({ queryKey: keys.exams, queryFn: () => api.get<Schemas['ExamOut'][]>('/exams') });
+  const paper = exams.data?.find((e) => e.status === 'running');
   const plant = usePlant(talkId ? undefined : subject || subjects.data?.[0]?.id);
   const { talk, send, ask, text, setText, messages, waiting } = useTalk({ id: talkId, subject: subject || null, first: params.get('q')?.slice(0, 2000) ?? '', onMade: (id) => void navigate(`/ask/${id}`, { replace: true }) });
   const count = messages.length + (send.isPending ? 1 : 0);
@@ -117,11 +120,12 @@ export function Ask() {
           action={wide && !talkId ? undefined : <div className="flex gap-1">{talkId ? <IconButton label={t('ask.newTalk')} onClick={() => { void navigate('/ask'); box.current?.focus(); }}><Plus size={22} aria-hidden /></IconButton> : null}{wide ? null : <IconButton label={t('ask.talks')} onClick={() => setList(true)}><MessagesSquare size={22} aria-hidden /></IconButton>}</div>}>
           <p className="measure text-small text-muted">{ai.data ? (ai.data.available ? pr('aiOn', { names: ai.data.providers.map((p) => p.name).join(comma) }) : t('ask.noModel')) : ai.isError ? null : '…'}</p>
         </PageHead>
+        {paper ? <Notice tone="info" action={<LinkButton look="plain" to={`/exams/attempt/${paper.attempt_id}`}>{t('exam.resume')}</LinkButton>}>{t('ask.examOpen')}</Notice> : null}
         {fresh ? (
           <div className="my-auto grid grid-cols-1 gap-(--gap)">
             {subjects.isError ? <ErrorState error={subjects.error} onRetry={() => void subjects.refetch()} /> : null}
             {subjects.data?.length === 0 ? <Tile className="grid justify-items-start gap-3 p-6"><h2 className="text-heading">{t('ask.noFiles')}</h2><p className="measure text-muted">{t('ask.noFilesHint')}</p><LinkButton to="/library">{t('today.emptyAction')}</LinkButton></Tile> : null}
-            {plant.data && plant.data.leaves.length > 0 ? (
+            {plant.data && plant.data.leaves.length > 0 && !exams.isPending && !paper ? (
               <div className="grid grid-cols-1 justify-items-center gap-3 text-center"><Sketch name="query" show className="w-44 max-w-full" /><h2 className="text-lead font-semibold">{t('ask.starters')}</h2><ul className="flex flex-wrap justify-center gap-2.5">{plant.data.leaves.slice(0, 3).map((l) => { const q = t('ask.starter', { title: l.title }); return <li key={l.concept_id}><Button look="quiet" className="font-normal" onClick={() => ask(q)}><bdi>{q}</bdi></Button></li>; })}</ul></div>
             ) : null}
           </div>
@@ -135,10 +139,10 @@ export function Ask() {
             <Riding on={send.isPending} />
             {fresh && subjects.data && subjects.data.length > 1 ? <label className="flex min-w-0 flex-wrap items-center gap-2 px-3 pt-1 text-small text-muted"><span aria-hidden>{t('ask.about')}</span><InlineSelect label={t('ask.about')} value={subject} onChange={(e) => setSubject(e.target.value)}><option value="">{t('ask.all')}</option>{subjects.data.map((x) => <option key={x.id} value={x.id}>{x.title}</option>)}</InlineSelect></label> : null}
             <div className="flex items-end gap-2">
-            <textarea ref={box} rows={1} dir={text ? 'auto' : undefined} value={text} maxLength={2000} aria-label={t('ask.placeholder')} placeholder={t('ask.placeholder')} onChange={(e) => setText(e.target.value)}
+            <textarea ref={box} rows={1} dir={text ? 'auto' : undefined} value={text} disabled={paper !== undefined} maxLength={2000} aria-label={t('ask.placeholder')} placeholder={t('ask.placeholder')} onChange={(e) => setText(e.target.value)}
               onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); ask(text); } }}
-              className="field-sizing-content max-h-40 min-h-11 flex-1 resize-none bg-transparent px-3 py-2.5 outline-none" />
-            <Button type="submit" aria-label={t('ask.send')} disabled={!text.trim()} busy={send.isPending} className="px-3.5"><ArrowUp size={20} aria-hidden /></Button>
+              className="field-sizing-content max-h-40 min-h-11 flex-1 resize-none bg-transparent px-3 py-2.5 outline-none disabled:cursor-not-allowed" />
+            <Button type="submit" aria-label={t('ask.send')} disabled={!text.trim() || paper !== undefined} busy={send.isPending} className="px-3.5"><ArrowUp size={20} aria-hidden /></Button>
             </div>
           </div>
         </form>

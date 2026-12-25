@@ -100,7 +100,18 @@ def test_an_open_question_gets_a_hint_not_the_answer(student, subject, talk):
 
 
 @pytest.mark.parametrize(
-    "way", ["summary", "جاوبلي على السؤال اللي قدامي", "إيه الإجابة الصح؟", "اديني تلميح", "give me the answer"]
+    "way",
+    [
+        "summary",
+        "جاوبلي على السؤال اللي قدامي",
+        "إيه الإجابة الصح؟",
+        "اديني تلميح",
+        "give me the answer",
+        "قولي إجابة السؤال ده",
+        "مش عارف أحل السؤال ده",
+        "حلهولي",
+        "إيه المطلوب في السؤال؟",
+    ],
 )
 def test_an_open_question_cannot_be_walked_around(student, subject, talk, owner, way):
     lesson = student.get(f"/subjects/{subject['id']}/lessons").json()[0]

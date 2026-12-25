@@ -64,3 +64,22 @@ test('talks are a list to find things in: the same question stands once, and a w
   await page.getByLabel('دوّر في محادثاتك').fill('كيميا');
   await expect(page.getByText('مفيش محادثة فيها الكلام ده')).toBeVisible();
 });
+
+test('while an exam is open the tutor says so before anyone asks, and leads back to the paper', async ({ browser, baseURL }) => {
+  const learner = await Person.create(browser, baseURL!);
+  const { page } = learner;
+  const subject = await learner.post<{ id: string }>('/starters/switching');
+  const exam = await learner.post<{ id: string }>('/exams', { subject_id: subject.id, minutes: null, count: 4 });
+  const paper = await learner.post<{ id: string }>(`/exams/${exam.id}/attempts`);
+  await page.goto('/ask');
+  await expect(page.getByText('عندك امتحان شغّال. هجاوبك أول ما تسلّم.')).toBeVisible();
+  // Nothing is offered that would be refused.
+  await expect(page.getByRole('button', { name: /^يعني إيه/ })).toHaveCount(0);
+  await expect(page.getByLabel('اسأل عن أي حاجة في موادك')).toBeDisabled();
+  await page.getByRole('link', { name: 'كمّل الامتحان' }).click();
+  await expect(page).toHaveURL(new RegExp(`/exams/attempt/${paper.id}`));
+  await learner.post(`/exam-attempts/${paper.id}/submit`);
+  await page.goto('/ask');
+  await expect(page.getByRole('button', { name: /^يعني إيه/ }).first()).toBeVisible();
+  await expect(page.getByLabel('اسأل عن أي حاجة في موادك')).toBeEnabled();
+});

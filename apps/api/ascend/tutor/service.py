@@ -35,9 +35,11 @@ from ..library.search import search
 from .models import Conversation, Message
 
 ENOUGH = 0.4  # share of the question's words a passage must share with it
-# Someone who asks for the answer itself, or for a hint, without saying which question they are in front of.
+# Someone who asks for the answer itself, or for a hint, without saying which question they are in front of. It is held
+# against words that normalize() went over, so it is written as they come out: ؤ is و, أ is ا and ة is ه.
 ASKS_FOR_IT = re.compile(
-    r"تلميح|ساعدني|جاوب|الاجاب[هة]|الحل\b|السؤال (?:ده|دا|اللي|المفتوح)|\b(?:hint|answer|solve|solution)\b"
+    r"تلميح|ساعدني|جاوب|اجاب[هت]|الحل\b|\b[انت]?حل (?:ال)?سوال|\bحله[او]?لي\b|السوال (?:ده|دا|اللي|المفتوح|الحالي)"
+    r"|\b(?:hint|answer|solve|solution)\b"
 )
 
 
