@@ -12,11 +12,14 @@ from sqlalchemy.exc import OperationalError
 from ascend.core.config import get_settings
 from ascend.ops import backup
 from tests.conftest import OWNER_URL
+from tests.support.guard import only_test_databases
 
 TARGET = os.environ.get(
     "ASCEND_TEST_RESTORE_DATABASE_URL",
     "postgresql+psycopg://ascend_owner:ascend_owner_dev@localhost:5433/ascend_restore",
 )
+# A restore replaces what is there.
+only_test_databases(TARGET, TARGET, os.environ, None)
 
 
 @pytest.fixture(scope="module", autouse=True)
