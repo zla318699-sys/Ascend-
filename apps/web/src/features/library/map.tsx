@@ -1,13 +1,14 @@
 import { useQuery } from '@tanstack/react-query';
 import { X } from 'lucide-react';
-import { useSearchParams } from 'react-router';
+import { useNavigate, useSearchParams } from 'react-router';
 import { lazy, Suspense, useMemo, useState } from 'react';
 import { api } from '@/api/client';
-import { usePlant } from '@/api/queries';
+import { usePlant, useSubjects } from '@/api/queries';
 import type { Schemas } from '@/api/types';
 import { SourceLine } from '@/features/study/source';
 import { levelTone } from '@/features/progress/progress';
 import { useI18n } from '@/i18n';
+import { SelectField } from '@/ui/field';
 import { Button, IconButton, LinkButton } from '@/ui/button';
 import { Chip, EmptyState, ErrorState, LoadingBlock, Skeleton } from '@/ui/feedback';
 import { Sketch } from '@/ui/sketch';
@@ -27,6 +28,8 @@ const roleOf = (l: Schemas['LinkOut'], chosen: string | null): Relation | 'needs
 export function ConceptMap() {
   const { t } = useI18n();
   const { subject } = useSubject();
+  const navigate = useNavigate();
+  const others = useSubjects().data ?? [];
   // Search opens the map at the concept it found.
   const [params] = useSearchParams();
   const [chosen, setChosen] = useState<string | null>(params.get('concept'));
@@ -55,7 +58,8 @@ export function ConceptMap() {
     <div className="grid gap-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-small text-muted">{t('library.mapHint')}</p>
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap items-end gap-2">
+          {others.length > 1 ? <div className="w-56"><SelectField label={t('library.mapOf')} value={subject.id} onChange={(e) => void navigate(`/library/${e.target.value}/map`)}>{others.map((s) => <option key={s.id} value={s.id}>{s.title}</option>)}</SelectField></div> : null}
           {branches.size > 1 ? <Button look="quiet" onClick={() => { setTurned(folded.size > 0 ? new Set() : new Set(branches.keys())); if (folded.size === 0) setChosen(null); }}>{t(folded.size > 0 ? 'library.mapOpenAll' : 'library.mapFoldAll')}</Button> : null}
         {weak.length > 0 ? <Button look={onlyWeak ? 'primary' : 'quiet'} aria-pressed={onlyWeak} onClick={() => setOnlyWeak(!onlyWeak)}>{t('library.mapWeak', { count: weak.length })}</Button> : null}
         </div>

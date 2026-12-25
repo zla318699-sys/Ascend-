@@ -248,13 +248,10 @@
   /* What stands in the corner of a stage stands on glass, because the word and the branch pass behind it. */
   .stage-corner > button, .stage-corner > a, .stage-corner > div > button, .on-glass button { border: var(--edge) solid var(--pane-line); background: var(--pane-fill); box-shadow: var(--pane-shadow); backdrop-filter: var(--pane-blur); }
   /* What the word does on a narrow page belongs to the nearest style and is handed down, so a look that is shown inside another keeps its own. */
-  [data-style] { --word-place: 0px; --word-align: center; --word-in-head: none; }
-  [data-style]:is([data-style='spatial'], [data-style='liquid'], [data-style='maximal'], [data-style='brutal'], [data-style='realism']) { --word-in-head: block; }
+  [data-style] { --word-place: 0px; --word-align: center; }
   [data-style='realism'] { --word-place: auto -0.04em; --word-align: start; }
-  /* On a narrow page the head of a page is too low for the word: a part of a word is a stain. */
-  @container stage (max-width: 42rem) { .page-head .stage-word { display: var(--word-in-head); } }
   /* Above the text the object stands in the middle, and the word stands behind it. */
-  @container stage (max-width: 42rem) { .stage:not(.page-head) > .stage-word { inset-inline: var(--word-place); text-align: var(--word-align); } }
+  @container stage (max-width: 42rem) { .stage > .stage-word { inset-inline: var(--word-place); text-align: var(--word-align); } }
   .stage-word { font-family: var(--font-display); font-weight: 700; line-height: 0.9; white-space: nowrap; color: var(--text); opacity: var(--whisper); user-select: none; pointer-events: none; }
 
   .tap { min-height: 2.75rem; min-width: 2.75rem; }
@@ -404,3 +401,6 @@
 .written th { background: var(--bg-sunken); font-weight: 600; }
 .written .selectedCell { background: var(--primary-soft); }
 .written p.is-editor-empty:first-child::before { content: attr(data-placeholder); color: var(--text-subtle); float: inline-start; height: 0; pointer-events: none; }
+
+/* The name of a picture in the narrow rail. It begins where the picture's own ground ends, so a pointer goes over without a gap. */
+.rail-name { inset: auto; margin: 0; border: 0; padding: 0.375rem 0.75rem; overflow: visible; border-radius: var(--r-control); translate: 0 -50%; background: var(--text); color: var(--page); font-weight: 600; white-space: nowrap; animation: appear var(--motion-quick) var(--ease-enter) backwards; }

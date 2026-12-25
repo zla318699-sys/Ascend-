@@ -8,13 +8,13 @@ from dataclasses import replace
 from datetime import datetime
 from typing import Any
 
-from sqlalchemy import func, select
+from sqlalchemy import and_, func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from ..agents.base import Context
 from ..agents.roster import DiagnoseIn, Diagnostician, Explainer, ExplainIn, PastAnswer, Prerequisite
-from ..analytics.mastery import Belief
+from ..analytics.mastery import Belief, level
 from ..analytics.models import Mastery
 from ..analytics.service import log_event
 from ..assessment import service as assessment
@@ -24,7 +24,7 @@ from ..core.db import utcnow
 from ..core.deps import Actor
 from ..core.errors import conflict, invalid, not_found
 from ..core.events import ConceptStudied, LessonCompleted, publish
-from ..library.models import Concept, ConceptLink
+from ..library.models import Concept, ConceptLink, Document
 from ..library.schemas import SourceRef
 from ..memory.models import Card
 from . import engine
@@ -53,14 +53,18 @@ def list_lessons(db: Session, me: Actor, subject_id: uuid.UUID) -> list[s.Lesson
 def describe_lessons(db: Session, me: Actor, lessons: list[Lesson]) -> list[s.LessonOut]:
     ids = [x.id for x in lessons]
     concepts: dict[uuid.UUID, list[str]] = defaultdict(list)
+    taught: dict[uuid.UUID, set[uuid.UUID]] = defaultdict(set)
+    pages: dict[uuid.UUID, list[int]] = defaultdict(list)
     hits: dict[uuid.UUID, int] = defaultdict(int)
-    for lesson_id, title, exam_hits in db.execute(
-        select(Segment.lesson_id, Segment.title, Concept.exam_hits)
+    for lesson_id, title, sources, concept_id, exam_hits in db.execute(
+        select(Segment.lesson_id, Segment.title, Segment.sources, Concept.id, Concept.exam_hits)
         .join(Concept, Concept.id == Segment.concept_id)
         .where(Segment.lesson_id.in_(ids))
         .order_by(Segment.position)
     ):
         concepts[lesson_id].append(title)
+        taught[lesson_id].add(concept_id)
+        pages[lesson_id] += [x["page"] for x in sources if x.get("page")]
         hits[lesson_id] += exam_hits
     latest: dict[uuid.UUID, StudySession] = {}
     for session in db.scalars(
@@ -69,10 +73,13 @@ def describe_lessons(db: Session, me: Actor, lessons: list[Lesson]) -> list[s.Le
         .order_by(StudySession.created_at)
     ):
         latest[session.lesson_id] = session
+    files = {d.id: d for d in db.scalars(select(Document).where(Document.id.in_({x.document_id for x in lessons})))}
+    needs = _needs(db, me, taught)
     result = []
     for lesson in lessons:
         opened = latest.get(lesson.id)
         results = opened.state["engine"]["results"] if opened else []
+        file, on = files.get(lesson.document_id) if lesson.document_id else None, pages[lesson.id]
         result.append(
             s.LessonOut(
                 id=lesson.id, subject_id=lesson.subject_id, document_id=lesson.document_id, title=lesson.title,
@@ -80,9 +87,44 @@ def describe_lessons(db: Session, me: Actor, lessons: list[Lesson]) -> list[s.Le
                 status=opened.status if opened else "new",
                 session_id=opened.id if opened and opened.status == "active" else None,
                 done=sum(r == "passed" for r in results), parked=sum(r == "parked" for r in results),
+                source=s.LessonSource(
+                    document_id=file.id, title=file.title, kind=file.kind,
+                    first_page=min(on, default=None), last_page=max(on, default=None),
+                ) if file else None,
+                needs=needs[lesson.id],
             )
         )  # fmt: skip
     return result
+
+
+def _needs(db: Session, me: Actor, taught: dict[uuid.UUID, set[uuid.UUID]]) -> dict[uuid.UUID, list[s.NeedOut]]:
+    """For each lesson, what its concepts are built on that this learner has not met or keeps getting wrong."""
+    built_on = db.execute(
+        select(ConceptLink.to_id, Concept, Mastery)
+        .join(Concept, Concept.id == ConceptLink.from_id)
+        .outerjoin(Mastery, and_(Mastery.concept_id == Concept.id, Mastery.user_id == me.user_id))
+        .where(
+            ConceptLink.relation == "prerequisite", ConceptLink.to_id.in_({c for own in taught.values() for c in own})
+        )
+        .order_by(Concept.position, Concept.id)
+    ).all()
+    where: dict[uuid.UUID, uuid.UUID] = {}
+    for concept_id, lesson_id in db.execute(
+        select(Segment.concept_id, Segment.lesson_id)
+        .join(Lesson, Lesson.id == Segment.lesson_id)
+        .where(Segment.concept_id.in_({concept.id for _, concept, _ in built_on}))
+        .order_by(Lesson.position, Segment.position)
+    ):
+        where.setdefault(concept_id, lesson_id)
+    found: dict[uuid.UUID, list[s.NeedOut]] = defaultdict(list)
+    for lesson_id, own in taught.items():
+        for concept, mastery in {c.id: (c, m) for to, c, m in built_on if to in own and c.id not in own}.values():
+            held = level(Belief(mastery.alpha, mastery.beta, mastery.answers), 1) if mastery else "new"
+            if held in ("new", "weak"):
+                found[lesson_id].append(
+                    s.NeedOut(concept_id=concept.id, title=concept.title, level=held, lesson_id=where.get(concept.id))
+                )
+    return found
 
 
 class Study:

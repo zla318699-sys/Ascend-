@@ -93,6 +93,30 @@ export async function answerKey(...ids: string[]): Promise<Record<string, Key>> 
   return JSON.parse(stdout) as Record<string, Key>;
 }
 
+interface Sitting { id: string; version: number; step: string; question: { id: string } | null }
+
+/** Studies one lesson through the API, then lets its cards come due. */
+export async function withDueCards(learner: Person, starter = 'technical-reports') {
+  const subject = await learner.post<{ id: string }>(`/starters/${starter}`);
+  const [lesson] = await learner.get<{ id: string }[]>(`/subjects/${subject.id}/lessons`);
+  let s = await learner.post<Sitting>(`/lessons/${lesson!.id}/sessions`);
+  for (let i = 0; s.step !== 'summary'; i += 1) {
+    const kind = s.step === 'recall' ? 'answer' : s.step === 'explain' || s.step === 'repair' ? 'ready' : 'continue';
+    const answer = kind === 'answer' ? { answer: (await answerKey(s.question!.id))[s.question!.id], confidence: 3, response_ms: 9000 } : {};
+    s = await learner.post<Sitting>(`/study-sessions/${s.id}/actions`, { client_id: `step-${s.id}-${i}`.slice(-60), version: s.version, kind, ...answer });
+  }
+  const script = `
+import os, sys
+from sqlalchemy import create_engine, text
+url = os.environ.get("ASCEND_E2E_OWNER_URL", "postgresql+psycopg://ascend_owner:ascend_owner_dev@localhost:5433/ascend_e2e")
+# A test database only. The second is the one of infra/supabase/lab.
+assert "e2e" in url or "@localhost:55432/" in url
+with create_engine(url).begin() as db:
+    db.execute(text("update cards set due_at = now() - interval '1 hour', last_reviewed_at = last_reviewed_at - interval '2 days' where user_id = :u"), {"u": sys.argv[1]})
+`;
+  await promisify(execFile)(`${API_DIR}.venv/bin/python`, ['-c', script, String((learner.me.user as { id: string }).id)], { cwd: API_DIR });
+}
+
 /** Where another program finds ink on a page: a darkness for each cell of 200 by 283. */
 export async function inkOf(name: string, page: number): Promise<number[]> {
   const { stdout } = await promisify(execFile)(`${API_DIR}.venv/bin/python`, ['tests/support/ink.py', fixture(name), String(page)], { cwd: API_DIR });

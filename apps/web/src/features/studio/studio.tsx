@@ -56,7 +56,7 @@ function Shelf() {
   }, [home.data]);
   return (
     <div className="grid grid-cols-1 gap-(--gap)">
-      <PageHead thing="processor" word="Studio" title={say('title')} hint={say('hint')}><p className="text-small text-muted">{say('ours')}</p></PageHead>
+      <PageHead thing="processor" title={say('title')} hint={<>{say('hint')} {say('ours')}</>} />
       <section className="grid gap-3"><h2 className="px-1 text-heading">{say('forYou')}</h2>
         <Tile className="overflow-clip"><ul className="atlas grid @2xl/page:grid-cols-3">{home.isPending ? [0, 1, 2].map((i) => <li key={i} className="p-5"><Skeleton className="h-full min-h-28" /></li>) : wanted.map((w) => <li key={w.sim.id}><Plate sim={w.sim} {...(w.title ? { note: say('because', { title: w.title }) } : {})} /></li>)}</ul></Tile>
       </section>
@@ -86,7 +86,7 @@ function Bench({ sim }: { sim: Sim }) {
   const Back = dir === 'rtl' ? ArrowRight : ArrowLeft;
   return (
     <div className="grid grid-cols-1 gap-(--gap)">
-      <PageHead thing={field.thing} word="Studio" title={sim.title[at(locale)]} hint={sim.about[at(locale)]} action={<LinkButton look="quiet" to="/studio" icon={<Back size={18} aria-hidden />}>{say('back')}</LinkButton>} />
+      <PageHead thing={field.thing} title={sim.title[at(locale)]} hint={sim.about[at(locale)]} action={<LinkButton look="quiet" to="/studio" icon={<Back size={18} aria-hidden />}>{say('back')}</LinkButton>} />
       <div className="grid items-start gap-(--gap) @5xl/page:grid-cols-[minmax(0,1fr)_19rem]">
         <div className="min-w-0"><Suspense fallback={<Skeleton className="h-[max(28rem,92dvh)] rounded-tile" />}><Scene key={sim.id} /></Suspense></div>
         <div className="grid grid-cols-1 gap-(--gap)">

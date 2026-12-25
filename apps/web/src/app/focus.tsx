@@ -5,7 +5,7 @@ import { IconButton } from '@/ui/button';
 import { cx } from '@/ui/cx';
 import { PageBox } from '@/ui/page-box';
 import { staysBelow, staysOnTop } from '@/ui/stays';
-import { Backdrop, OfflineBanner } from './shell';
+import { Backdrop, OfflineBanner } from './backdrop';
 
 const canFill = typeof document !== 'undefined' && document.fullscreenEnabled;
 

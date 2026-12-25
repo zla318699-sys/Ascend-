@@ -20,7 +20,7 @@ export function Result({ paper }: { paper: Schemas['ExamAttemptOut'] }) {
     <div className="grid gap-(--gap) pb-14">
       <header data-tone="velvet" data-petal="" className="tile ink-velvet grid gap-2 px-7 py-8">
         <p><bdi>{paper.title || t('exam.title')}</bdi></p>
-        <h1 className="font-title text-display leading-none"><Count to={r.ratio} format={percent} /></h1>
+        <h1 className="font-title text-figure leading-none"><Count to={r.ratio} format={percent} /></h1>
         <p className="text-muted">{t('exam.score', { score: number(r.score), total: number(r.max_score) })}{comma}{t('exam.used', { time: minutes(r.minutes_used) })}{r.unanswered > 0 ? `${comma}${t('exam.unansweredCount', { count: r.unanswered })}` : ''}</p>
       </header>
       {paper.status === 'expired' ? <Notice tone="info">{t('exam.closed')}</Notice> : null}

@@ -166,7 +166,7 @@ export function Review() {
   const pieces: Piece[] = [...Array<Piece>(done.size).fill('done'), ...due.map((_, i): Piece => (i === 0 ? 'now' : 'left'))];
   return (
     <div className="grid grid-cols-1 gap-(--gap)">
-      <PageHead thing="cards" word="Recall" title={t('review.title')} hint={<Held known={!queue.isPending} lines={[1, 1]}>{card ? <Turning>{`${t('review.left', { count: due.length })}${comma}${t('review.about', { time: minutes(Math.max(1, Math.round(due.length * 0.75))) })}`}</Turning> : queue.data?.next_due_at ? t('review.nextAt', { when: relativeDay(queue.data.next_due_at) }) : t('review.methodHint')}</Held>} action={actions}>{card && pieces.length < 40 ? <Pieces pieces={pieces} label={t('review.left', { count: due.length })} className="mt-1 w-full max-w-md" /> : null}</PageHead>
+      <PageHead thing="cards" title={t('review.title')} hint={<Held known={!queue.isPending} lines={[1, 1]}>{card ? <Turning>{`${t('review.left', { count: due.length })}${comma}${t('review.about', { time: minutes(Math.max(1, Math.round(due.length * 0.75))) })}`}</Turning> : queue.data?.next_due_at ? t('review.nextAt', { when: relativeDay(queue.data.next_due_at) }) : t('review.methodHint')}</Held>} more={actions}>{card && pieces.length < 40 ? <Pieces pieces={pieces} label={t('review.left', { count: due.length })} className="mt-1 w-full max-w-md" /> : null}</PageHead>
       {!online ? <Notice tone="warning" live>{t('review.offline')}</Notice> : null}
       {waiting > 0 ? <Notice tone="info" live>{t('review.waiting', { count: waiting })}</Notice> : null}
       {queue.isPending ? <LoadingBlock lines={4} /> : queue.isError ? <ErrorState error={queue.error} onRetry={() => void queue.refetch()} />

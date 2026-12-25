@@ -29,6 +29,54 @@ def test_a_file_becomes_short_lessons(student, subject):
     assert all(x["status"] == "new" and 2 <= len(x["concepts"]) <= 5 for x in lessons)
 
 
+def test_a_lesson_names_the_file_and_the_pages_it_comes_from(student, subject):
+    guide = student.get(f"/subjects/{subject['id']}/documents").json()[0]
+    first, second = (x["source"] for x in student.get(f"/subjects/{subject['id']}/lessons").json())
+    for source in (first, second):
+        assert (source["document_id"], source["title"], source["kind"]) == (guide["id"], guide["title"], "study_guide")
+        assert 1 <= source["first_page"] <= source["last_page"] <= guide["page_count"]
+    assert first["first_page"] <= second["first_page"]
+
+
+def test_an_introduction_has_no_file_to_name(student):
+    subject = student.post("/starters/switching").json()
+    lessons = student.get(f"/subjects/{subject['id']}/lessons").json()
+    assert {x["origin"] for x in lessons} == {"starter"} and all(x["source"] is None for x in lessons)
+
+
+def test_a_lesson_names_what_it_stands_on_until_that_is_known(student, browser, owner):
+    subject = student.post("/starters/switching").json()
+
+    def needs(who):
+        lessons = who.get(f"/subjects/{subject['id']}/lessons").json()
+        return lessons, {x["id"]: x["needs"] for x in lessons}
+
+    lessons, found = needs(student)
+    # Nothing stands before the first lesson. A later one names what it is built on, and where that is taught.
+    assert found[lessons[0]["id"]] == []
+    later = next(x for x in lessons if x["needs"])
+    need = later["needs"][0]
+    assert need["level"] == "new" and need["title"] and need["lesson_id"] in found and need["lesson_id"] != later["id"]
+    # What the lesson teaches itself is not something to know before it.
+    assert not {n["title"] for x in lessons for n in x["needs"] if n["title"] in x["concepts"]}
+
+    def believe(alpha, beta, answers):
+        with owner.begin() as db:
+            db.execute(
+                text(
+                    "insert into mastery (id, tenant_id, user_id, subject_id, concept_id, alpha, beta, ability, answers, "
+                    "correct, stability_days) values (gen_random_uuid(), :t, :u, :s, :c, :a, :b, 0, :n, 0, 1) "
+                    "on conflict (user_id, concept_id) do update set alpha = :a, beta = :b, answers = :n"
+                ),
+                {"t": student.tenant_id, "u": student.me["user"]["id"], "s": subject["id"], "c": need["concept_id"], "a": alpha, "b": beta, "n": answers},
+            )  # fmt: skip
+
+    believe(1, 4, 5)
+    assert next(n for n in needs(student)[1][later["id"]] if n["concept_id"] == need["concept_id"])["level"] == "weak"
+    believe(4, 1, 5)
+    assert need["concept_id"] not in {n["concept_id"] for n in needs(student)[1][later["id"]]}
+
+
 def test_it_opens_with_an_explanation_and_its_source(study):
     now = study.now
     assert now["step"] == "explain" and now["question"] is None

@@ -53,7 +53,7 @@ function LibraryScreen() {
   const { t } = useI18n();
   return (
     <div className="grid grid-cols-1 gap-(--gap)">
-      <PageHead thing="cabinet" word="Library" title={t('library.title')} hint={t('library.hint')} action={<Button>{t('library.addSubject')}</Button>} />
+      <PageHead thing="cabinet" title={t('library.title')} hint={t('library.hint')} action={<Button>{t('library.addSubject')}</Button>} />
       <ul className="bento @2xl/page:grid-cols-2 @5xl/page:grid-cols-4">{SUBJECTS.map((s, i) => <li key={s.id} className={cx(i === 0 && '@2xl/page:col-span-2')}><SubjectCard subject={s} growth={GROWTH.get(s.id)} lead={i === 0} /></li>)}</ul>
     </div>
   );
@@ -116,7 +116,7 @@ export function StyleLab() {
   const Prev = dir === 'rtl' ? ChevronRight : ChevronLeft;
   return (
     <div className="grid grid-cols-1 gap-(--gap)">
-      <PageHead thing="swatches" word="Lab" title={say('title')} hint={say('hint')}><p className="text-small text-muted">{say('sample')}</p></PageHead>
+      <PageHead thing="swatches" title={say('title')} hint={say('hint')}><p className="text-small text-muted">{say('sample')}</p></PageHead>
       <Tile className="grid items-end gap-4 p-4 @2xl/page:grid-cols-2 @3xl/page:p-5 @5xl/page:grid-cols-4">
         <Segmented label={say('screen')} value={screen} onChange={(v) => put('screen', v)} options={SCREENS.map((s) => ({ value: s, label: say(s) }))} />
         <Segmented label={say('size')} value={phone ? 'phone' : 'desktop'} onChange={(v) => put('size', v === 'phone' ? v : null)} options={[{ value: 'desktop', label: say('desktop') }, { value: 'phone', label: say('phone') }]} />

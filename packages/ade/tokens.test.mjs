@@ -212,7 +212,9 @@ test('responsive and accessibility values are tokens too', () => {
   assert.deepEqual(Object.keys(layout.columns), ['phone', 'tablet', 'desktop']);
   assert.ok(access.target >= 44 && access.focus >= 3);
   for (const [name, s] of Object.entries(motion.spring)) assert.ok(s.settles <= 240 || s.teaches, `the spring ${name} takes ${s.settles} ms`);
-  assert.ok(type.scale.display.max > type.scale.hero.max && type.scale.figure);
+  // The name of a page is 24 to 34 px. The one line of Today is a step above it, and only a number is larger than that.
+  assert.ok(type.scale.title.min >= 1.5 && type.scale.title.max <= 2.25 && type.scale.display.max > type.scale.title.max && type.scale.display.max <= 2.5);
+  assert.ok(type.scale.figure.max > type.scale.display.max && type.scale.hero.max > type.scale.display.max);
 });
 
 test('the first visit carries the base style only', () => {

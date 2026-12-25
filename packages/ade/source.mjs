@@ -21,7 +21,7 @@ export const source = {
     code: "'Atkinson Hyperlegible Mono', 'Cascadia Mono', Consolas, monospace",
     // min/max in rem, fluid between a 360px and a 1280px viewport.
     scale: {
-      display: { min: 2.375, max: 4.5, line: 1.16 },
+      display: { min: 1.75, max: 2.5, line: 1.25 },
       figure: { min: 2.125, max: 3.5, line: 1.05 },
       hero: { min: 1.875, max: 3, line: 1.28 },
       title: { min: 1.5, max: 2.125, line: 1.35 },

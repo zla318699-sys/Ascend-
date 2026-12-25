@@ -33,7 +33,7 @@ function Estimate({ data, own, className }: { data: Insights; own: boolean; clas
       <h2 className="font-body text-lead font-normal">{t(own ? 'insights.estimate' : 'insights.estimateOther')}</h2>
       {e ? (
         <>
-          <div className="grid gap-5"><p className="font-title text-display leading-tight text-balance">{t('insights.range', { low: percent(e.low), high: percent(e.high) })}</p><RangeBar low={e.low} high={e.high} mean={e.mean} className="[--range:var(--accent)]" /></div>
+          <div className="grid gap-5"><p className="font-title text-hero text-balance">{t('insights.range', { low: percent(e.low), high: percent(e.high) })}</p><RangeBar low={e.low} high={e.high} mean={e.mean} className="[--range:var(--accent)]" /></div>
           <p className="measure text-small text-muted">{t('insights.basis', { count: e.answers })} {t(own ? 'insights.seen' : 'insights.seenOther', { value: percent(e.seen_share) })} {t(e.basis === 'past_exams' ? 'insights.fromExams' : 'insights.fromImportance')} {own ? t('insights.narrows') : ''}</p>
         </>
       ) : <><p className="measure font-title text-title text-balance">{own ? t('insights.needMore', { count: data.answers_needed }) : t('insights.needMoreOther')}</p>{own ? <LinkButton className="w-fit" to={practiceLink(data.subject.id)}>{t('study.practice')}</LinkButton> : null}</>}

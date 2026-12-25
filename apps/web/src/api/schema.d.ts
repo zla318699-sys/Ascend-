@@ -3581,6 +3581,11 @@ export interface components {
             /** Minutes */
             minutes: number;
             /**
+             * Needs
+             * @default []
+             */
+            needs: components["schemas"]["NeedOut"][];
+            /**
              * Origin
              * @enum {string}
              */
@@ -3594,6 +3599,7 @@ export interface components {
             parts: components["schemas"]["PartOut"][];
             /** Session Id */
             session_id?: string | null;
+            source?: components["schemas"]["LessonSource"] | null;
             /**
              * Status
              * @enum {string}
@@ -3628,6 +3634,11 @@ export interface components {
             /** Minutes */
             minutes: number;
             /**
+             * Needs
+             * @default []
+             */
+            needs: components["schemas"]["NeedOut"][];
+            /**
              * Origin
              * @enum {string}
              */
@@ -3639,6 +3650,7 @@ export interface components {
             parked: number;
             /** Session Id */
             session_id?: string | null;
+            source?: components["schemas"]["LessonSource"] | null;
             /**
              * Status
              * @enum {string}
@@ -3658,6 +3670,28 @@ export interface components {
             position?: number | null;
             /** Title */
             title?: string | null;
+        };
+        /**
+         * LessonSource
+         * @description The learner's own file that a lesson was made from.
+         */
+        LessonSource: {
+            /**
+             * Document Id
+             * Format: uuid
+             */
+            document_id: string;
+            /** First Page */
+            first_page: number | null;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "study_guide" | "exam" | "exam_solution";
+            /** Last Page */
+            last_page: number | null;
+            /** Title */
+            title: string;
         };
         /** LinkIn */
         LinkIn: {
@@ -3903,6 +3937,26 @@ export interface components {
             locked: boolean;
             /** Open */
             open: number;
+        };
+        /**
+         * NeedOut
+         * @description Something a lesson stands on that the learner does not hold yet. It explains an order and locks nothing.
+         */
+        NeedOut: {
+            /**
+             * Concept Id
+             * Format: uuid
+             */
+            concept_id: string;
+            /** Lesson Id */
+            lesson_id: string | null;
+            /**
+             * Level
+             * @enum {string}
+             */
+            level: "new" | "weak";
+            /** Title */
+            title: string;
         };
         /**
          * NextDays

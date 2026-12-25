@@ -42,9 +42,8 @@
       '__FONTS__'.split(' ').forEach(function (file) { if (file[0] === '/') ahead('preload', { as: 'font', type: 'font/woff2', crossOrigin: '', href: file }); });
       if (location.pathname === '/') {
         ask('/home');
-        // The home page's own code, by the name it got in this build. Nobody else needs it this early.
-        var code = '__HOME__';
-        if (code) ahead('modulepreload', { href: code });
+        // The home page's own code and the navigation around it, by the names they got in this build.
+        '__HOME__'.split(' ').forEach(function (code) { if (code[0] === '/') ahead('modulepreload', { href: code }); });
       }
     } else {
       // Whoever was never here is shown the way in. Its file would else be asked for when all the others have come.

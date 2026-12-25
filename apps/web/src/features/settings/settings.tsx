@@ -10,7 +10,7 @@ export function SettingsPage() {
   const { t } = useI18n();
   return (
     <div className="grid grid-cols-1 gap-(--gap)">
-      <PageHead thing={THING[useLocation().pathname.split('/')[2] ?? ''] ?? 'swatches'} word="Yours" title={t('settings.title')} hint={t('settings.hint')} />
+      <PageHead thing={THING[useLocation().pathname.split('/')[2] ?? ''] ?? 'swatches'} title={t('settings.title')} hint={t('settings.hint')} />
       <Tabs label={t('settings.title')} items={[{ to: '/settings', label: t('prefs.tabLook'), end: true }, { to: '/settings/study', label: t('prefs.tabStudy') }, { to: '/settings/account', label: t('prefs.tabAccount') }, { to: '/settings/data', label: t('prefs.tabData') }]} />
       <div className="grid grid-cols-1 gap-(--gap)"><Outlet /></div>
     </div>

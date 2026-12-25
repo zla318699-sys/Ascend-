@@ -1,93 +1,167 @@
-import { useQueries } from '@tanstack/react-query';
+import { useQueries, useQuery } from '@tanstack/react-query';
+import { ClipboardCheck, FlaskConical, NotebookText, RotateCcw, Shuffle } from 'lucide-react';
+import { useState } from 'react';
+import { Link } from 'react-router';
 import { api } from '@/api/client';
-import { keys, useStartLesson, useSubjects } from '@/api/queries';
+import { homeQuery, keys, useStartLesson, useSubjects } from '@/api/queries';
 import type { Schemas } from '@/api/types';
+import { useAccount } from '@/app/guard';
+import { Starters } from '@/features/library/library';
+import { fits } from '@/features/search/arabic';
+import { simsFor } from '@/features/studio/registry';
 import { useI18n } from '@/i18n';
 import { useWords, words } from '@/i18n/words';
 import { Button, LinkButton } from '@/ui/button';
 import { ErrorState, Skeleton } from '@/ui/feedback';
-import { Stage } from '@/ui/stage';
+import { Pieces } from '@/ui/progress';
+import { SearchField } from '@/ui/search-field';
+import { PageHead } from '@/ui/stage';
+import { Section } from '@/ui/text';
 import { Thing } from '@/ui/thing';
 import { thingFor } from '@/ui/things';
-import { LinkTile, Tile } from '@/ui/tile';
+import { Tile, TileHead } from '@/ui/tile';
+import { Way } from '@/ui/way';
 import { CycleDemo } from './cycle-demo';
-import { LessonRow } from './lesson-row';
+import { piecesOf } from './lesson-row';
 
 type Lesson = Schemas['LessonOut'];
+type Home = Schemas['HomeOut'];
 
-const own = words({ title: 'استوديو التعلّم', hint: 'غيّر، وتوقّع، وشوف القاعدة بتشتغل خطوة خطوة: سويتشات، معالجات، SQL، Visual Basic وغيرها.' }, { title: 'Learning Studio', hint: 'Change something, guess, and watch the rule at work: switches, processors, SQL, Visual Basic and more.' });
+const own = words({
+  ways: 'شغل تاني دلوقتي', review: { one: 'راجع بطاقة واحدة', two: 'راجع بطاقتين', few: 'راجع {count} بطاقات', many: 'راجع {count} بطاقة', other: 'راجع {count} بطاقة' }, reviewWhy: 'معادهم جه، وحوالي {time}. اللي بيتراجع في وقته بيثبت.',
+  exam: 'جرّب امتحان تجريبي', examWhy: '{title} {when}.', practice: 'أسئلة مخلوطة', weak: { one: 'مفهوم واحد محتاج شغل منك', two: 'مفهومين محتاجين شغل منك', few: '{count} مفاهيم محتاجة شغل منك', many: '{count} مفهوم محتاج شغل منك', other: '{count} مفهوم محتاج شغل منك' },
+  lab: 'محاكاة تجرّبها بإيدك', labWhy: '{title}، من «{concept}» اللي بتذاكره', labAny: 'غيّر وتوقّع، وشوف القاعدة بتشتغل خطوة خطوة.',
+  needs: 'مبني على «{title}»', needsNew: 'لسه ما ذاكرتوش', needsWeak: 'ومحتاج شغل منك', needsFirst: 'ابدأ بيه', subjects: 'موادك', find: 'دوّر في موادك', none: 'مفيش مادة أو درس بالاسم ده', done: 'خلّصت {done} من {total}', count: { one: 'درس واحد', two: 'درسين', few: '{count} دروس', many: '{count} درس', other: '{count} درس' }, next: 'الجاي: {title}', over: 'خلّصت دروسها كلها', lessons: 'كل الدروس', begin: 'ابدأ منين؟', beginHint: 'المقدمات دي كتبها فريق ASCEND، مش من ملفاتك. ضيف واحدة وجرّب، أو ارفع ملف مادتك.',
+}, {
+  ways: 'Something else to do now', review: { one: 'Review one card', other: 'Review {count} cards' }, reviewWhy: 'They are due, and take about {time}. What is reviewed on time stays.',
+  exam: 'Try a practice exam', examWhy: '{title} {when}.', practice: 'Mixed questions', weak: { one: 'One idea needs work', other: '{count} ideas need work' },
+  lab: 'A simulation to try', labWhy: '{title}, from “{concept}” that you are studying', labAny: 'Change something, guess, and watch the rule at work step by step.',
+  needs: 'Built on “{title}”', needsNew: 'not studied yet', needsWeak: 'which needs work', needsFirst: 'Start with it', subjects: 'Your subjects', find: 'Search your subjects', none: 'No subject or lesson by that name', done: '{done} of {total} done', count: { one: '1 lesson', other: '{count} lessons' }, next: 'Next: {title}', over: 'All its lessons are done', lessons: 'All lessons', begin: 'Where to start?', beginHint: 'These introductions are written by the ASCEND team, not taken from your files. Add one to try it, or upload a file of your own.',
+});
 
-/** The way into the simulations. It is open from the first day, because they need no file of the learner's. */
-function StudioTile() {
+/** The one sitting to go on with, or the lesson that comes next: how far it is, what it is built on, and one button. */
+function Now({ lesson, subject }: { lesson: Lesson; subject: Schemas['SubjectOut'] }) {
+  const { comma, t, minutes, number } = useI18n();
   const say = useWords(own);
+  const start = useStartLesson();
+  const active = lesson.status === 'active';
+  const total = lesson.concepts.length;
+  const [need] = lesson.needs;
+  const label = t(active ? 'study.continue' : 'study.start');
   return (
-    <LinkTile to="/studio" tone="velvet" petal className="grid min-h-44 grid-cols-[1fr_auto] items-center overflow-hidden ps-6 @3xl/page:ps-8">
-      <span className="grid gap-1 py-6"><span className="font-title text-title">{say('title')}</span><span className="measure text-muted">{say('hint')}</span></span>
-      <Thing name="processor" sizes="14rem" className="w-40 self-end @3xl/page:w-52" />
-    </LinkTile>
+    <Tile tone="velvet" petal className="grid content-between gap-5 p-5 @3xl/page:p-7">
+      <div className="grid gap-4">
+        <Link to={`/library/${subject.id}/lessons`} className="flex min-h-11 w-fit items-center gap-2 text-small text-muted no-underline hover:underline"><Thing name={thingFor(subject.title)} sizes="3rem" className="-ms-1 w-10" /><bdi>{subject.title}</bdi></Link>
+        <div className="grid gap-2">
+          <h2 className="max-w-[26ch] text-title text-balance"><bdi>{lesson.title}</bdi></h2>
+          <p className="text-muted">{active ? `${t('study.part', { current: Math.min(total, lesson.done + lesson.parked + 1), total })}${comma}` : ''}{t('study.about', { time: minutes(lesson.minutes) })}</p>
+          <Pieces pieces={piecesOf(lesson)} label={t('study.progress', { done: number(lesson.done), total: number(total) })} className="mt-1 max-w-sm" />
+        </div>
+      </div>
+      <div className="grid gap-3">
+        {need ? (
+          <p className="flex flex-wrap items-center gap-x-2 text-small"><span>{say('needs', { title: need.title })}{comma}{say(need.level === 'new' ? 'needsNew' : 'needsWeak')}.</span>
+            {need.lesson_id ? <Button look="plain" className="text-small" busy={start.isPending && start.variables.lessonId === need.lesson_id} aria-label={`${say('needsFirst')}: ${need.title}`} onClick={() => start.mutate({ lessonId: need.lesson_id! })}>{say('needsFirst')}</Button> : null}
+          </p>
+        ) : null}
+        <Button size="large" className="max-sm:w-full sm:w-fit" busy={start.isPending && start.variables.lessonId === lesson.id} aria-label={`${label}: ${lesson.title}`} onClick={() => start.mutate({ lessonId: lesson.id })}>{label}</Button>
+      </div>
+    </Tile>
+  );
+}
+
+/** What else there is to do, the one that cannot wait first. Each says why it is here, and none of them closes the lesson. */
+function Ways({ home, lead, studied }: { home: Home | undefined; lead: Lesson | undefined; studied: boolean }) {
+  const { t, locale, minutes, relativeDay } = useI18n();
+  const say = useWords(own);
+  const due = home?.due ?? 0;
+  const exam = home?.next_exam;
+  const weak = (home?.overview.weak ?? 0);
+  const ideas = [...(lead?.concepts ?? []), ...(home?.plant?.leaves ?? []).filter((l) => l.level === 'weak').map((l) => l.title)];
+  const concept = ideas.find((title) => simsFor(title).length > 0);
+  const sim = concept ? simsFor(concept)[0]! : null;
+  return (
+    <Tile className="grid content-start gap-1 p-3 @3xl/page:p-4">
+      <h2 className="px-3 pt-2 pb-1 text-lead font-semibold">{say('ways')}</h2>
+      <ul aria-label={say('ways')}>
+        {due > 0 ? <li><Way to="/review" icon={RotateCcw} urgent title={say('review', { count: due })} why={say('reviewWhy', { time: minutes(Math.max(1, Math.round(due * 0.75))) })} /></li> : null}
+        {exam && studied && exam.days_left <= 10 ? <li><Way to={`/exams?new&subject=${exam.subject_id}`} icon={ClipboardCheck} title={say('exam')} why={say('examWhy', { title: exam.title, when: relativeDay(`${exam.day}T12:00`) })} /></li> : null}
+        {studied ? <li><Way to="/practice" icon={Shuffle} title={say('practice')} why={weak > 0 ? say('weak', { count: weak }) : t('study.practiceHint')} /></li> : null}
+        <li><Way to={sim ? `/studio/${sim.id}` : '/studio'} icon={FlaskConical} title={say('lab')} why={sim ? say('labWhy', { title: sim.title[locale === 'ar' ? 0 : 1], concept: concept! }) : say('labAny')} /></li>
+        {studied ? <li><Way to="/mistakes" icon={NotebookText} title={t('mistakes.title')} why={t('mistakes.hint')} /></li> : null}
+      </ul>
+    </Tile>
+  );
+}
+
+/** Every subject in one line: how far it is, what comes next in it, and the way there. */
+function Shelf({ subjects, lessons, lead }: { subjects: Schemas['SubjectOut'][]; lessons: Lesson[][]; lead: Lesson | undefined }) {
+  const { comma, number, t } = useI18n();
+  const say = useWords(own);
+  const start = useStartLesson();
+  const [query, setQuery] = useState('');
+  const fit = fits(query);
+  const shown = subjects.map((s, i) => ({ s, all: lessons[i] ?? [] })).filter(({ s, all }) => all.length > 0 && fit(s.title, ...all.map((l) => l.title)));
+  return (
+    <section className="grid gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-3 px-1"><h2 className="text-heading">{say('subjects')}</h2><SearchField label={say('find')} value={query} onChange={setQuery} className="w-full sm:w-72" /></div>
+      <Tile className="px-4 @3xl/page:px-6">
+        <ul aria-label={say('subjects')} className="rule">
+          {shown.map(({ s, all }) => {
+            const next = all.find((l) => l.status === 'active') ?? all.find((l) => l.status === 'new');
+            const label = t(next?.status === 'active' ? 'study.continue' : 'study.start');
+            return (
+              <li key={s.id} className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-4 gap-y-2 py-4 sm:grid-cols-[auto_minmax(0,1fr)_auto]">
+                <Thing name={thingFor(s.title)} sizes="4rem" className="w-13" />
+                <div className="min-w-0">
+                  <Link to={`/library/${s.id}/lessons`} className="font-title text-lead text-ink no-underline hover:underline"><bdi>{s.title}</bdi></Link>
+                  <p className="text-small text-muted">{say('done', { done: number(all.filter((l) => l.status === 'completed').length), total: say('count', { count: all.length }) })}{comma}{next ? say('next', { title: next.title }) : say('over')}</p>
+                </div>
+                {/* The lesson above has its button already. One of a kind is enough. */}
+                {next && next.id !== lead?.id ? <Button look="quiet" className="max-sm:col-span-2" busy={start.isPending && start.variables.lessonId === next.id} aria-label={`${label}: ${next.title}`} onClick={() => start.mutate({ lessonId: next.id })}>{label}</Button>
+                  : <LinkButton look="quiet" className="max-sm:col-span-2" to={`/library/${s.id}/lessons`} aria-label={`${say('lessons')}: ${s.title}`}>{say('lessons')}</LinkButton>}
+              </li>
+            );
+          })}
+        </ul>
+        {shown.length === 0 ? <p role="status" className="py-5 text-muted">{say('none')}</p> : null}
+      </Tile>
+    </section>
   );
 }
 
 export function Study() {
-  const { comma, t, minutes } = useI18n();
+  const { t } = useI18n();
+  const say = useWords(own);
+  const { permissions } = useAccount();
   const subjects = useSubjects();
-  const start = useStartLesson();
+  const home = useQuery(homeQuery);
   const lessons = useQueries({ queries: (subjects.data ?? []).map((s) => ({ queryKey: keys.lessons(s.id), queryFn: () => api.get<Lesson[]>(`/subjects/${s.id}/lessons`) })) });
-  if (subjects.isPending || lessons.some((l) => l.isPending)) return <div role="status" className="grid grid-cols-1 gap-(--gap)"><Skeleton className="h-[clamp(23rem,54dvh,29rem)] rounded-panel" /><Skeleton className="h-40 rounded-tile" /></div>;
+  const head = <PageHead thing="book" title={t('study.title')} hint={t('study.hint')} />;
+  if (subjects.isPending || lessons.some((l) => l.isPending)) return <div role="status" className="grid grid-cols-1 gap-(--gap)">{head}<div className="bento @4xl/page:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]"><Skeleton className="h-80 rounded-tile" /><Skeleton className="h-80 rounded-tile" /></div></div>;
   if (subjects.isError) return <ErrorState error={subjects.error} onRetry={() => void subjects.refetch()} />;
   const all = lessons.flatMap((l) => l.data ?? []);
   if (all.length === 0) {
     return (
       <div className="grid grid-cols-1 gap-(--gap)">
-        <Stage thing="book" word="Learn" name={t('study.title')} title={t('study.empty')} hint={t('study.emptyHint')} action={<LinkButton size="large" to="/library">{t('today.emptyAction')}</LinkButton>} />
-        <StudioTile />
+        {head}
+        {permissions.includes('library.manage') ? <Section title={say('begin')} hint={say('beginHint')} action={<LinkButton look="quiet" to="/library">{t('today.emptyAction')}</LinkButton>}><Starters /></Section> : <Tile className="p-6"><TileHead title={t('study.empty')} /><p className="text-muted">{t('study.emptyHint')}</p></Tile>}
         <CycleDemo />
+        <Ways home={home.data} lead={undefined} studied={false} />
       </div>
     );
   }
-  const studied = all.some((l) => l.status === 'completed');
-  // One clear thing to do: the lesson left open, otherwise the next new one.
-  const lead = all.find((l) => l.status === 'active') ?? all.find((l) => l.status === 'new');
-  const home = subjects.data.find((s) => s.id === lead?.subject_id);
-  const active = lead?.status === 'active';
-  const place = !lead ? t('study.hint') : active
-    ? t('home.continueHint', { part: Math.min(lead.concepts.length, lead.done + lead.parked + 1), total: lead.concepts.length, subject: home?.title ?? '' })
-    : `${home?.title ?? ''}${comma}${t('study.about', { time: minutes(lead.minutes) })}`;
+  // One clear thing to do: the lesson left open last, otherwise the next new one.
+  const lead = all.find((l) => l.id === home.data?.continue_lesson?.lesson_id) ?? all.find((l) => l.status === 'active') ?? all.find((l) => l.status === 'new');
+  const place = subjects.data.find((s) => s.id === lead?.subject_id);
   return (
     <div className="grid grid-cols-1 gap-(--gap)">
-      <Stage thing={home ? thingFor(home.title) : 'book'} {...(home && /^[\x20-\x7e]+$/.test(home.title) ? { word: home.title.split(' ')[0]! } : {})} name={t('study.title')} title={lead ? <bdi>{lead.title}</bdi> : t('study.allDone')} hint={place}
-        action={lead ? <Button size="large" busy={start.isPending} onClick={() => start.mutate({ lessonId: lead.id })}>{t(active ? 'study.continue' : 'study.start')}</Button> : <LinkButton size="large" to="/practice">{t('study.practiceStart')}</LinkButton>} />
-      <StudioTile />
-      {studied ? (
-        <div className="bento @3xl/page:grid-cols-2">
-          <LinkTile to="/practice" tone="accent" className="grid min-h-40 grid-cols-[1fr_auto] items-center overflow-hidden ps-6">
-            <span className="grid gap-1 py-5"><span className="font-title text-heading">{t('study.practice')}</span><span className="text-small">{t('study.practiceHint')}</span></span>
-            <Thing name="cards" sizes="10rem" className="w-36 self-end" />
-          </LinkTile>
-          <LinkTile to="/mistakes" className="grid min-h-40 grid-cols-[1fr_auto] items-center overflow-hidden ps-6">
-            <span className="grid gap-1 py-5"><span className="font-title text-heading">{t('mistakes.title')}</span><span className="text-small text-muted">{t('mistakes.hint')}</span></span>
-            <Thing name="lens" sizes="10rem" className="w-36 self-end" />
-          </LinkTile>
-        </div>
-      ) : null}
-      <div className="bento @4xl/page:grid-cols-2">
-        {subjects.data.map((subject, i) => {
-          const own = lessons[i]?.data ?? [];
-          // Three at most. The rest, and what is finished, live on the subject page.
-          const open = own.filter((l) => l.id !== lead?.id && (l.status !== 'completed' || l.parked > 0)).sort((a, b) => Number(b.status === 'active') - Number(a.status === 'active'));
-          if (open.length === 0) return null;
-          return (
-            <Tile key={subject.id} className="grid content-start gap-1 p-5 @3xl/page:p-6">
-              <header className="flex flex-wrap items-center gap-3">
-                <Thing name={thingFor(subject.title)} sizes="5rem" className="-ms-1 w-16" />
-                <h2 className="min-w-0 flex-[1_1_6rem] text-heading"><bdi>{subject.title}</bdi></h2>
-                <LinkButton to={`/library/${subject.id}/lessons`} look="plain" className="-me-3 text-small" aria-label={`${t('library.tabLessons')}: ${subject.title}`}>{t('library.tabLessons')}</LinkButton>
-              </header>
-              <div className="rule">{open.slice(0, 3).map((l) => <LessonRow key={l.id} lesson={l} />)}</div>
-            </Tile>
-          );
-        })}
+      {head}
+      <div className="bento @4xl/page:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
+        {lead && place ? <Now lesson={lead} subject={place} /> : <Tile tone="velvet" petal className="grid content-center justify-items-start gap-4 p-6"><h2 className="text-title">{t('study.allDone')}</h2><LinkButton size="large" to="/practice">{t('study.practiceStart')}</LinkButton></Tile>}
+        <Ways home={home.data} lead={lead} studied={all.some((l) => l.status === 'completed')} />
       </div>
+      <Shelf subjects={subjects.data} lessons={lessons.map((l) => l.data ?? [])} lead={lead} />
     </div>
   );
 }

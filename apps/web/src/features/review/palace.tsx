@@ -120,8 +120,8 @@ export function Palace() {
   const chosen = at !== null ? pairs[at] : undefined;
   return (
     <div className="grid grid-cols-1 gap-(--gap)">
-      <PageHead thing="key" word="Palace" title={t('review.palace')} hint={t('review.palaceHint')}
-        action={<>{ready ? <Button icon={walking ? <DoorOpen size={18} aria-hidden /> : <Footprints size={18} aria-hidden />} onClick={() => { setWalking(!walking); setAt(walking ? null : 0); }}>{t(walking ? 'review.palaceLeave' : 'review.palaceWalk')}</Button> : subjects.isLoading || cards.isLoading ? <Button className="invisible" icon={<Footprints size={18} aria-hidden />}>{t('review.palaceWalk')}</Button> : null}<LinkButton to="/review" look="quiet">{t('nav.review')}</LinkButton></>} />
+      <PageHead thing="key" title={t('review.palace')} hint={t('review.palaceHint')}
+        action={<>{ready ? <Button icon={walking ? <DoorOpen size={18} aria-hidden /> : <Footprints size={18} aria-hidden />} onClick={() => { setWalking(!walking); setAt(walking ? null : 0); }}>{t(walking ? 'review.palaceLeave' : 'review.palaceWalk')}</Button> : subjects.isLoading || cards.isLoading ? <Button className="invisible" icon={<Footprints size={18} aria-hidden />}>{t('review.palaceWalk')}</Button> : null}</>} />
       {subjects.data?.length === 0 ? <Tile className="grid justify-items-start gap-3 p-6"><p className="text-muted">{t('review.palaceNeed')}</p><LinkButton to="/library">{t('today.emptyAction')}</LinkButton></Tile> : null}
       <div className="bento items-start @4xl/page:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
         <div ref={staysBeside} className="@4xl/page:beside-4"><Room pairs={ready ? pairs : []} at={at} onChoose={(i) => setAt(!walking && at === i ? null : i)} hideNames={walking} /></div>

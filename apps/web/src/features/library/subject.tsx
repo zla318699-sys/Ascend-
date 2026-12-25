@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Trash2 } from 'lucide-react';
-import { useState, type ReactNode } from 'react';
+import { useState } from 'react';
 import { Outlet, useNavigate, useOutletContext, useParams } from 'react-router';
 import { api } from '@/api/client';
 import { keys, useLessons, usePlant, useStartLesson } from '@/api/queries';
@@ -19,9 +19,6 @@ import { thingFor } from '@/ui/things';
 export interface SubjectContext { subject: Schemas['SubjectOut']; manage: boolean }
 export const useSubject = () => useOutletContext<SubjectContext>();
 const own = words({ practise: 'اتدرّب على المادة' }, { practise: 'Practise this subject' });
-
-/** The lesson that comes next, in full, and the button under it. A title inside a button would have to be cut. */
-const Onward = ({ title, children }: { title: string; children: ReactNode }) => <div className="grid justify-items-start gap-2"><p className="font-semibold"><bdi>{title}</bdi></p>{children}</div>;
 
 export function SubjectPage() {
   const { subjectId = '' } = useParams();
@@ -51,11 +48,13 @@ export function SubjectPage() {
   const root = `/library/${subjectId}`;
   return (
     <div className="grid gap-6">
-      <PageHead thing={thingFor(subject.data.title)} moving {...(/^[\x20-\x7e]+$/.test(subject.data.title) ? { word: subject.data.title.split(' ')[0]! } : {})} title={<bdi className="names-subject">{subject.data.title}</bdi>} hint={<Held known={!plant.isLoading && !milestones.isLoading} lines={[1, 1]}>{hint || subject.data.description || [subject.data.documents > 0 ? t('library.files', { count: subject.data.documents }) : null, subject.data.concepts > 0 ? t('study.concepts', { count: subject.data.concepts }) : null].filter(Boolean).join(comma)}</Held>}
-        action={next ? <Onward title={next.title}><Button busy={start.isPending} aria-label={`${t(next.status === 'active' ? 'study.continue' : 'study.start')}: ${next.title}`} onClick={() => start.mutate({ lessonId: next.id })}>{t(next.status === 'active' ? 'study.continue' : 'study.start')}</Button></Onward>
-          : learns && lessons.isLoading && subject.data.concepts > 0 ? <div className="invisible"><Onward title={subject.data.title}><Button>{t('study.start')}</Button></Onward></div>
-            : learns && lessons.data?.length ? <LinkButton look="quiet" to={practiceLink(subjectId, [])}>{say('practise')}</LinkButton> : null}
-        corner={manage ? <IconButton label={t('library.removeSubject')} onClick={() => setRemoving(true)}><Trash2 size={20} aria-hidden /></IconButton> : null} />
+      <PageHead thing={thingFor(subject.data.title)} moving title={<bdi className="names-subject">{subject.data.title}</bdi>} hint={<Held known={!plant.isLoading && !milestones.isLoading} lines={[1, 1]}>{hint || subject.data.description || [subject.data.documents > 0 ? t('library.files', { count: subject.data.documents }) : null, subject.data.concepts > 0 ? t('study.concepts', { count: subject.data.concepts }) : null].filter(Boolean).join(comma)}</Held>}
+        action={<div className="flex items-center gap-1">
+          {next ? <Button busy={start.isPending} aria-label={`${t(next.status === 'active' ? 'study.continue' : 'study.start')}: ${next.title}`} onClick={() => start.mutate({ lessonId: next.id })}>{t(next.status === 'active' ? 'study.continue' : 'study.start')}</Button>
+            : learns && lessons.isLoading && subject.data.concepts > 0 ? <Button className="invisible">{t('study.start')}</Button>
+              : learns && lessons.data?.length ? <LinkButton look="quiet" to={practiceLink(subjectId, [])}>{say('practise')}</LinkButton> : null}
+          {manage ? <IconButton label={t('library.removeSubject')} onClick={() => setRemoving(true)}><Trash2 size={20} aria-hidden /></IconButton> : null}
+        </div>} />
       <Tabs label={subject.data.title} items={[
         ...(subject.data.origin === 'starter' ? [] : [{ to: root, label: t('library.tabFiles'), end: true }]),
         { to: `${root}/lessons`, label: t('library.tabLessons') }, { to: `${root}/exams`, label: t('library.tabExams') }, { to: `${root}/map`, label: t('library.tabMap') },

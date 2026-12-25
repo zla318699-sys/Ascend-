@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { useLook } from '@/ade/theme';
 import { useAccount } from '@/app/guard';
-import { Backdrop } from '@/app/shell';
+import { Backdrop } from '@/app/backdrop';
 import { PageBox } from '@/ui/page-box';
 import { api } from '@/api/client';
 import { keepNewest } from '@/api/newest';

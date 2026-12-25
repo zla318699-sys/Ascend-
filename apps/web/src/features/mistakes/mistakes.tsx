@@ -107,8 +107,8 @@ export function Mistakes() {
   const waiting = all ? all.open + all.healing : 0;
   return (
     <div className="grid grid-cols-1 gap-(--gap)">
-      <PageHead thing="notebook" word="Mend" title={t('mistakes.title')} hint={say('hint')}
-        action={<>{waiting > 0 && !all?.locked ? <LinkButton to={recoveryLink(subject)}>{say('start')}</LinkButton> : null}<LinkButton look="quiet" to="/study">{t('nav.study')}</LinkButton></>} />
+      <PageHead thing="notebook" title={t('mistakes.title')} hint={say('hint')}
+        action={waiting > 0 && !all?.locked ? <LinkButton to={recoveryLink(subject)}>{say('start')}</LinkButton> : null} />
       {book.isPending ? <LoadingBlock lines={5} /> : book.isError ? <ErrorState error={book.error} onRetry={() => void book.refetch()} /> : total === 0 ? (
         <Tile className="p-2"><EmptyState drawing={<Sketch name="sieve" show />} title={say('none')} hint={say('noneHint')} action={<LinkButton to="/study">{t('nav.study')}</LinkButton>} /></Tile>
       ) : (

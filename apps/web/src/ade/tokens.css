@@ -4,8 +4,8 @@
   --font-reading: 'Alyamama', 'Vazirmatn', 'Segoe UI', Tahoma, serif;
   --font-body: 'Vazirmatn', 'Atkinson Hyperlegible Next', 'Segoe UI', Tahoma, 'Noto Sans Arabic', sans-serif;
   --font-code: 'Atkinson Hyperlegible Mono', 'Cascadia Mono', Consolas, monospace;
-  --type-display: clamp(2.375rem, 1.5435rem + 3.6957cqi, 4.5rem);
-  --line-display: 1.16;
+  --type-display: clamp(1.75rem, 1.4565rem + 1.3043cqi, 2.5rem);
+  --line-display: 1.25;
   --type-figure: clamp(2.125rem, 1.5870rem + 2.3913cqi, 3.5rem);
   --line-figure: 1.05;
   --type-hero: clamp(1.875rem, 1.4348rem + 1.9565cqi, 3rem);

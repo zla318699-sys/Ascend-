@@ -109,7 +109,7 @@ export function Library() {
   const own = [...(subjects.data ?? [])].sort((a, b) => (growth.get(a.id)?.i ?? 99) - (growth.get(b.id)?.i ?? 99));
   return (
     <div className="grid gap-8">
-      <PageHead thing="cabinet" word="Library" title={t('library.title')} hint={own.length > 0 || subjects.isPending ? t('library.hint') : t('library.emptyHint')}
+      <PageHead thing="cabinet" title={t('library.title')} hint={own.length > 0 || subjects.isPending ? t('library.hint') : t('library.emptyHint')}
         action={manage ? <Button icon={<Plus size={18} aria-hidden />} onClick={() => setAdding(true)}>{t('library.addSubject')}</Button> : null} />
       {subjects.isPending ? <div role="status" className="bento @2xl/page:grid-cols-2 @5xl/page:grid-cols-4"><Skeleton className="h-64 rounded-tile @2xl/page:col-span-2" /><Skeleton className="h-64 rounded-tile" /><Skeleton className="h-64 rounded-tile" /></div>
         : subjects.isError ? <ErrorState error={subjects.error} onRetry={() => void subjects.refetch()} /> : own.length === 0 ? null : (

@@ -3917,6 +3917,14 @@
       "title": "Minutes",
       "type": "integer"
      },
+     "needs": {
+      "default": [],
+      "items": {
+       "$ref": "#/components/schemas/NeedOut"
+      },
+      "title": "Needs",
+      "type": "array"
+     },
      "origin": {
       "enum": [
        "document",
@@ -3949,6 +3957,16 @@
        }
       ],
       "title": "Session Id"
+     },
+     "source": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/LessonSource"
+       },
+       {
+        "type": "null"
+       }
+      ]
      },
      "status": {
       "enum": [
@@ -4023,6 +4041,14 @@
       "title": "Minutes",
       "type": "integer"
      },
+     "needs": {
+      "default": [],
+      "items": {
+       "$ref": "#/components/schemas/NeedOut"
+      },
+      "title": "Needs",
+      "type": "array"
+     },
      "origin": {
       "enum": [
        "document",
@@ -4048,6 +4074,16 @@
        }
       ],
       "title": "Session Id"
+     },
+     "source": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/LessonSource"
+       },
+       {
+        "type": "null"
+       }
+      ]
      },
      "status": {
       "enum": [
@@ -4112,6 +4148,60 @@
      }
     },
     "title": "LessonPatch",
+    "type": "object"
+   },
+   "LessonSource": {
+    "description": "The learner's own file that a lesson was made from.",
+    "properties": {
+     "document_id": {
+      "format": "uuid",
+      "title": "Document Id",
+      "type": "string"
+     },
+     "first_page": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "First Page"
+     },
+     "kind": {
+      "enum": [
+       "study_guide",
+       "exam",
+       "exam_solution"
+      ],
+      "title": "Kind",
+      "type": "string"
+     },
+     "last_page": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Last Page"
+     },
+     "title": {
+      "title": "Title",
+      "type": "string"
+     }
+    },
+    "required": [
+     "document_id",
+     "title",
+     "kind",
+     "first_page",
+     "last_page"
+    ],
+    "title": "LessonSource",
     "type": "object"
    },
    "LinkIn": {
@@ -4636,6 +4726,48 @@
      "locked"
     ],
     "title": "MistakesOut",
+    "type": "object"
+   },
+   "NeedOut": {
+    "description": "Something a lesson stands on that the learner does not hold yet. It explains an order and locks nothing.",
+    "properties": {
+     "concept_id": {
+      "format": "uuid",
+      "title": "Concept Id",
+      "type": "string"
+     },
+     "lesson_id": {
+      "anyOf": [
+       {
+        "format": "uuid",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Lesson Id"
+     },
+     "level": {
+      "enum": [
+       "new",
+       "weak"
+      ],
+      "title": "Level",
+      "type": "string"
+     },
+     "title": {
+      "title": "Title",
+      "type": "string"
+     }
+    },
+    "required": [
+     "concept_id",
+     "title",
+     "level",
+     "lesson_id"
+    ],
+    "title": "NeedOut",
     "type": "object"
    },
    "NextDays": {

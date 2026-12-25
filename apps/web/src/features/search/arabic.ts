@@ -23,3 +23,9 @@ export function stem(word: string): string {
   const after = AFTER.find((x) => bare.endsWith(x) && bare.length - x.length >= 3);
   return after ? bare.slice(0, -after.length) : bare;
 }
+
+/** Whether some texts have every word that was typed, by any form of it and from its beginning. Nothing typed fits everything. */
+export function fits(query: string): (...texts: string[]) => boolean {
+  const asked = wordsOf(query);
+  return (...texts) => { const there = texts.flatMap(wordsOf).flatMap((w) => [w, stem(w)]); return asked.every((w) => there.some((x) => x.startsWith(w) || x.startsWith(stem(w)))); };
+}

@@ -169,7 +169,7 @@ export function Notes() {
   };
   const Back = dir === 'rtl' ? ArrowRight : ArrowLeft;
   const head = (
-    <PageHead thing="report" word="Notes" title={say('title')} hint={say('hint')} action={<><Button icon={<Plus size={18} aria-hidden />} onClick={() => void begin('note')}>{say('new')}</Button><Button look="quiet" icon={<FilePlus2 size={18} aria-hidden />} onClick={() => void begin('report')}>{say('newReport')}</Button></>} />
+    <PageHead thing="report" title={say('title')} hint={say('hint')} action={<Button icon={<Plus size={18} aria-hidden />} onClick={() => void begin('note')}>{say('new')}</Button>} more={<Button look="quiet" icon={<FilePlus2 size={18} aria-hidden />} onClick={() => void begin('report')}>{say('newReport')}</Button>} />
   );
   const desk = !noteId ? <Tile className="hidden place-content-center p-8 text-center text-muted lg:grid">{say('pick')}</Tile>
     : open ? <Open key={`${open.id}-${open.origin}`} note={open} carrying={state} write={write} onMoved={stay} onChanged={soon} onRemoved={() => void navigate('/notes', { replace: true })} /> : all && state !== 'busy' ? <Tile className="p-6"><p className="text-muted">{say(state === 'still' ? 'gone' : 'notHere')}</p></Tile> : <LoadingBlock lines={5} />;

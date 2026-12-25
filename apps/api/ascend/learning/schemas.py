@@ -7,11 +7,31 @@ from typing import Annotated, Any, Literal
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
 
 from ..assessment.schemas import AnswerIn, ClientId, ConceptBrief, Confidence, FeedbackOut, Milliseconds, QuestionOut
-from ..library.schemas import SourceRef
+from ..library.schemas import DocumentKind, SourceRef
 
 Step = Literal["explain", "recall", "feedback", "repair", "link", "summary"]
 Origin = Literal["document", "starter", "teacher"]
 LongText = Annotated[str, StringConstraints(strip_whitespace=True, max_length=12_000)]
+
+
+class LessonSource(BaseModel):
+    """The learner's own file that a lesson was made from."""
+
+    document_id: uuid.UUID
+    title: str
+    kind: DocumentKind
+    first_page: int | None
+    last_page: int | None
+
+
+class NeedOut(BaseModel):
+    """Something a lesson stands on that the learner does not hold yet. It explains an order and locks nothing."""
+
+    concept_id: uuid.UUID
+    title: str
+    level: Literal["new", "weak"]
+    # Where it is taught, when it is.
+    lesson_id: uuid.UUID | None
 
 
 class LessonOut(BaseModel):
@@ -27,6 +47,9 @@ class LessonOut(BaseModel):
     session_id: uuid.UUID | None = None
     done: int = 0
     parked: int = 0
+    # Nothing for an introduction, which comes from no file.
+    source: LessonSource | None = None
+    needs: list[NeedOut] = []
 
 
 class PartOut(BaseModel):

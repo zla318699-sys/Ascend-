@@ -4,7 +4,7 @@ import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router';
 import { api, url } from '@/api/client';
 import type { Schemas } from '@/api/types';
-import { Backdrop, OfflineBanner } from '@/app/shell';
+import { Backdrop, OfflineBanner } from '@/app/backdrop';
 import { useI18n } from '@/i18n';
 import { IconButton } from '@/ui/button';
 import { Segmented } from '@/ui/choice';
