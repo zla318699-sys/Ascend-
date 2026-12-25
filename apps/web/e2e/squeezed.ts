@@ -18,6 +18,9 @@ export async function squeezed(page: Page) {
       const bar = [...document.querySelectorAll('nav')].find((n) => getComputedStyle(n).position === 'fixed' && n.clientHeight > 0);
       const ways = [...(bar?.querySelectorAll('a, button') ?? [])].map((e) => { const r = document.createRange(); r.selectNodeContents(e); const at = r.getBoundingClientRect(); return { name: e.textContent.trim(), left: at.left, right: at.right }; }).sort((a, b) => a.left - b.left);
       const lost = [...off.map((e) => (e.getAttribute('aria-label') ?? e.textContent.trim()).slice(0, 30) || e.tagName), ...ways.filter((e, i) => i > 0 && e.left < ways[i - 1]!.right - 1).map((e) => e.name)];
+      // In the bar over a lesson or an exam: the way out, the pieces of the progress, the time, and the notes.
+      const on = [...document.querySelectorAll('header[data-chrome] :is(button, [role=timer], [role=img] > *)')].map((e) => ({ name: e.getAttribute('aria-label') ?? (e.textContent.trim() || 'the progress'), at: e.getBoundingClientRect() })).filter((e) => e.at.width > 0).sort((a, b) => a.at.left - b.at.left);
+      lost.push(...new Set(on.filter((e, i) => i > 0 && e.at.left < on[i - 1]!.at.right - 1).map((e) => `${e.name}, in the bar`)));
       root.style.fontSize = '';
       return [...lost.map((t) => `${w}: "${t}" has no room`), ...(over > 1 ? [`${w}: scrolls sideways by ${over}px`] : []), ...cut.map((t) => `${w}: "${t}" is cut`)];
     }, [what, letters] as const)));

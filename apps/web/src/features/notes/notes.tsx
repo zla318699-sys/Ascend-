@@ -17,6 +17,7 @@ import { EmptyState, LoadingBlock, Notice, Skeleton } from '@/ui/feedback';
 import { Sketch } from '@/ui/sketch';
 import { SelectField } from '@/ui/field';
 import { PageHead } from '@/ui/stage';
+import { staysBeside } from '@/ui/stays';
 import { Tile, TileHead } from '@/ui/tile';
 import { useWide } from '@/ui/use-wide';
 import { startNote, useCarry, useShelf, type Carrying } from './live';
@@ -178,7 +179,7 @@ export function Notes() {
       {noteId ? null : head}
       {!all ? <LoadingBlock lines={5} /> : all.length === 0 && !noteId ? <Tile className="p-2"><EmptyState drawing={<Sketch name="format" show />} title={say('nothing')} hint={say('nothingHint')} /></Tile> : (
         <div className="grid items-start gap-(--gap) lg:grid-cols-[18rem_minmax(0,1fr)]">
-          <div className="grid gap-(--gap) lg:sticky lg:top-4">{noteId ? <Button icon={<Plus size={18} aria-hidden />} onClick={() => void begin('note')}>{say('new')}</Button> : null}<List notes={all} here={noteId} /></div>
+          <div ref={staysBeside} className="grid gap-(--gap) lg:beside-4">{noteId ? <Button icon={<Plus size={18} aria-hidden />} onClick={() => void begin('note')}>{say('new')}</Button> : null}<List notes={all} here={noteId} /></div>
           {desk}
         </div>
       )}

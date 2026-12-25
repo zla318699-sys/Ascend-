@@ -18,6 +18,7 @@ import { Sketch } from '@/ui/sketch';
 import { SelectField } from '@/ui/field';
 import { Fold } from '@/ui/motion';
 import { PageHead } from '@/ui/stage';
+import { staysBeside } from '@/ui/stays';
 import { Tile, TileHead } from '@/ui/tile';
 
 type Mistake = Schemas['MistakeOut'];
@@ -112,7 +113,7 @@ export function Mistakes() {
         <Tile className="p-2"><EmptyState drawing={<Sketch name="sieve" show />} title={say('none')} hint={say('noneHint')} action={<LinkButton to="/study">{t('nav.study')}</LinkButton>} /></Tile>
       ) : (
         <div className="bento items-start @4xl/page:grid-cols-[minmax(0,1fr)_minmax(0,1.9fr)]">
-          <div className="grid gap-(--gap) @4xl/page:sticky @4xl/page:top-4">
+          <div ref={staysBeside} className="grid gap-(--gap) @4xl/page:beside-4">
             <Tile className="grid gap-4 p-5 @3xl/page:p-6">
               {subjects.data && subjects.data.length > 1 ? <SelectField label={t('classes.subject')} value={subject} onChange={(e) => put('subject', e.target.value)}><option value="">{say('all')}</option>{subjects.data.map((s) => <option key={s.id} value={s.id}>{s.title}</option>)}</SelectField> : null}
               <Segmented label={say('show')} value={state ?? 'all'} onChange={(v) => put('state', v === 'all' ? '' : v)}

@@ -16,6 +16,7 @@ import { ErrorState, Held, LoadingBlock } from '@/ui/feedback';
 import { InlineSelect } from '@/ui/field';
 import { Sketch } from '@/ui/sketch';
 import { PageHead } from '@/ui/stage';
+import { staysBelow } from '@/ui/stays';
 import { Prose } from '@/ui/text';
 import { useLeaving } from '@/ui/moves';
 import { Tile } from '@/ui/tile';
@@ -49,7 +50,7 @@ function How({ message, where }: { message: Message; where: string }) {
     message.method === 'model' ? { icon: Sparkles, text: say('phrased') } : { icon: Quote, text: say('quoted') },
   ];
   return (
-    <details className="group/how scroll-mb-48 text-small text-muted lg:scroll-mb-28" onToggle={(e) => { if (e.currentTarget.open) void shown(e.currentTarget); }}>
+    <details className="group/how text-small text-muted" onToggle={(e) => { if (e.currentTarget.open) void shown(e.currentTarget); }}>
       <summary className="tap inline-flex list-none items-center gap-1.5 [&::-webkit-details-marker]:hidden">{say('how')}<ChevronDown size={16} aria-hidden className="transition-transform duration-(--motion-calm) group-open/how:rotate-180" /></summary>
       <ol className="grid gap-0 pb-1">{steps.map(({ icon: Icon, text }, i) => (
         <li key={i} className="relative flex items-start gap-3 pb-3 not-last:before:absolute not-last:before:start-[0.84375rem] not-last:before:top-8 not-last:before:bottom-1 not-last:before:w-px not-last:before:bg-line-strong">
@@ -172,8 +173,8 @@ export function Ask() {
           {send.isPending ? <><Bubble who={t('ask.you')} quiet>{send.variables}</Bubble><p role="status" className="flex items-center gap-3 text-muted"><Working doing="searching" /><span className="sheen">{t('ask.thinking')}</span></p></> : null}
         </div>
         {send.isError ? <ErrorState error={send.error} onRetry={() => ask(text)} /> : null}
-        <div ref={end} className="scroll-mb-44" />
-        <form className="sticky bottom-24 z-10 mt-auto pt-4 lg:bottom-3" onSubmit={(e) => { e.preventDefault(); ask(text); }}>
+        <div ref={end} />
+        <form ref={staysBelow} className="sticky bottom-24 z-10 mt-auto pt-4 lg:bottom-3" onSubmit={(e) => { e.preventDefault(); ask(text); }}>
           <div className="pane ink-room relative grid gap-1 rounded-tile p-2 focus-within:outline-3 focus-within:outline-offset-1 focus-within:outline-focus">
             <Riding on={send.isPending} />
             {fresh && subjects.data && subjects.data.length > 1 ? <label className="flex min-w-0 flex-wrap items-center gap-2 px-3 pt-1 text-small text-muted"><span aria-hidden>{t('ask.about')}</span><InlineSelect label={t('ask.about')} value={subject} onChange={(e) => setSubject(e.target.value)}><option value="">{t('ask.all')}</option>{subjects.data.map((x) => <option key={x.id} value={x.id}>{x.title}</option>)}</InlineSelect></label> : null}

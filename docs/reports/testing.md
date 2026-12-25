@@ -2,14 +2,14 @@
 
 What is tested, how to run it, and what is not. All of it runs in CI on every push to a pull request.
 
-## Results on 2026-12-25, version 3
+## Results on 2026-12-25, version 0.3.1
 
 | Suite | Result | Command |
 |---|---|---|
 | API and engines, Pytest with PostgreSQL 17 | 579 passed, 10 skipped | `cd apps/api && uv run pytest` |
 | Web units, simulations and engines in the browser, Vitest | 200 passed | `cd apps/web && npm test` |
-| Journeys and every page, on a phone (Pixel 7) and a desktop, Playwright | 131 passed on the phone, 126 on the desktop | `npm run e2e` |
-| Every page on a tablet (820 x 1180) | 54 passed | `npx playwright test --project=tablet` |
+| Journeys and every page, on a phone (Pixel 7) and a desktop, Playwright | 133 passed on the phone, 128 on the desktop | `npm run e2e` |
+| Every page on a tablet (820 x 1180) | 56 passed | `npx playwright test --project=tablet` |
 | Component laboratory, Storybook | 28 stories in 228 looks: no script error, no sideways scrolling, nothing for axe | `cd apps/storybook && npm run build && npm run check` |
 | The API as on Vercel, through Supabase's own pooler and file store, on GitHub | 304 passed, 6 skipped | `infra/supabase/lab/test.sh` |
 | Signing up, files, reviews and the installed app as on Vercel, on two containers that are frozen between requests, on GitHub | 18 passed, 1 skipped. All journeys were run that way for version 1: 68 on the phone, 62 on the desktop | `infra/supabase/lab/serve.sh` |
@@ -26,6 +26,13 @@ cd apps/api && uv sync --extra semantic && ASCEND_TEST_SEMANTIC=1 uv run pytest 
 Environment: Ubuntu 24.04, 4 processors, 16 GB, Python 3.13, Node 22, PostgreSQL 17.12 with pgvector 1.0.0, Chrome 159 (153 on GitHub). Every person in a test is made up.
 
 Three of the phone's tests are skipped on purpose: pictures of the looks are compared on one size only.
+
+### New after version 0.3.0
+
+| Rule | Test |
+|---|---|
+| Whatever the Tab key reaches is on the screen and under no bar, and no bar lies over the last words of a page | `covered.ts`, for every page in `access.spec.ts`, on the desktop also in the window of a small laptop, and for a page of a file in `library.spec.ts` |
+| The marks of the progress, the time and the buttons in the bar over a lesson or an exam do not run into each other | `squeezed.ts`, and an exam of thirty questions in `access.spec.ts` |
 
 ### New with version 3
 

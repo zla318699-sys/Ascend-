@@ -15,6 +15,7 @@ import { ErrorState, LoadingBlock, Notice, Skeleton, useErrorText, useToast } fr
 import { Dialog } from '@/ui/dialog';
 import { TextArea } from '@/ui/field';
 import { Pieces, type Piece } from '@/ui/progress';
+import { staysBeside } from '@/ui/stays';
 import { Tile } from '@/ui/tile';
 import { RightMark } from '@/ui/moves';
 import { Prose } from '@/ui/text';
@@ -130,7 +131,7 @@ function Explain({ session, send, busy }: StepProps) {
           {part.mnemonic ? <Mnemonic text={part.mnemonic} /> : null}
           <SourceLine source={part.sources[0]} />
         </Tile>
-        {picture ? <div className={cx('@4xl/page:sticky @4xl/page:top-20', visualFirst && 'order-1 @4xl/page:order-2')}>{picture}</div> : null}
+        {picture ? <div ref={staysBeside} className={cx('@4xl/page:beside-20', visualFirst && 'order-1 @4xl/page:order-2')}>{picture}</div> : null}
       </div>
       {/* An idea from the learner's own file may be one that the studio can show at work. */}
       {part.visual?.kind === 'simulation' ? null : <div className="mt-(--gap)"><Suspense fallback={null}><SeeIt inline title={part.title} /></Suspense></div>}

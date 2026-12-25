@@ -12,7 +12,7 @@ What is not finished, not proven, or needs the owner. Updated 2026-12-24.
 | 4 | **Telegram, WhatsApp or mail credentials** for the last step of the n8n workflows. | The workflows run to the end and stop at a named empty step. |
 | 5 | **A try on a real phone, a real graphics card and a real Windows computer.** Installation was proven in an empty Ubuntu 24.04, which is what WSL runs. The two `.cmd` launchers and HTTPS through Tailscale were not run. | `scripts/ascend` inside Ubuntu. Every live scene has its photograph. |
 | 6 | **The seventh reference video.** The owner's notes speak of V5, and six videos arrived. | The other fifteen references ([matrix](VISUAL_REFERENCE_MATRIX.md)). |
-| 7 | **GitHub linked to the Vercel project** (Settings, Git), so that `main` publishes itself. | A sign-in to Vercel that the owner approves, once for every new version. |
+| 7 | **GitHub linked to the Vercel project** (Settings, Git), so that `main` publishes itself. | A sign-in to Vercel that the owner approves, once for every new version. The link for it lives ten minutes. |
 
 ## Limits of what exists
 

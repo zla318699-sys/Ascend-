@@ -2,6 +2,7 @@
 import { randomBytes } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
+import { covered } from './covered';
 import { fixture, inkOf, inkOn, likeness, Person } from './helpers';
 
 test('a PDF becomes searchable, cites its page and opens there', async ({ browser, baseURL }) => {
@@ -53,6 +54,7 @@ test('an Arabic page is drawn as another program draws it', async ({ browser, ba
   const wanted = await inkOf('guide.pdf', 1);
   await page.goto(`/read/${doc!.id}?page=1`);
   await expect.poll(async () => likeness(await inkOn(page.locator('canvas')), wanted), { message: 'letters in their places' }).toBeGreaterThan(0.9);
+  expect(await covered(page)).toEqual([]);
 });
 
 test('a large file arrives in parts, though the network cuts once', async ({ browser, baseURL }) => {

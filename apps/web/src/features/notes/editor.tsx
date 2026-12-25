@@ -15,6 +15,7 @@ import { Button } from '@/ui/button';
 import { cx } from '@/ui/cx';
 import { Dialog } from '@/ui/dialog';
 import { TextField } from '@/ui/field';
+import { staysOnTop } from '@/ui/stays';
 import { wordsIn } from './report';
 import { noteWords } from './words';
 
@@ -69,7 +70,7 @@ function Tools({ editor }: { editor: Tiptap }) {
   });
   const run = () => editor.chain().focus();
   return (
-    <div role="toolbar" aria-label={say('tools')} data-chrome className="pane ink-room sticky top-3 z-10 -mx-1 flex gap-0.5 overflow-x-auto rounded-tile p-1.5 [scrollbar-width:none]">
+    <div ref={staysOnTop} role="toolbar" aria-label={say('tools')} data-chrome className="pane ink-room sticky top-3 z-10 -mx-1 flex gap-0.5 overflow-x-auto rounded-tile p-1.5 [scrollbar-width:none]">
       <Tool icon={Heading2} label={say('heading')} on={now.h2} press={() => run().toggleHeading({ level: 2 }).run()} />
       <Tool icon={Heading3} label={say('subheading')} on={now.h3} press={() => run().toggleHeading({ level: 3 }).run()} />
       <Gap />

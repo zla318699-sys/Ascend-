@@ -4,6 +4,7 @@ import { useI18n } from '@/i18n';
 import { IconButton } from '@/ui/button';
 import { cx } from '@/ui/cx';
 import { PageBox } from '@/ui/page-box';
+import { staysBelow, staysOnTop } from '@/ui/stays';
 import { Backdrop, OfflineBanner } from './shell';
 
 const canFill = typeof document !== 'undefined' && document.fullscreenEnabled;
@@ -29,7 +30,7 @@ export function FocusFrame({ onLeave, leaveLabel, progress, end, side, wide, chi
       <OfflineBanner />
       <div className="flex flex-1">
         <div className="flex min-w-0 flex-1 flex-col">
-          <header data-chrome className={cx(progress ? 'pane' : 'on-glass justify-between', 'ink-room sticky top-2 z-20 mx-2 mt-2 flex items-center gap-3 rounded-full px-2 py-1 sm:top-3 sm:mx-4 sm:mt-3')}>
+          <header ref={staysOnTop} data-chrome className={cx(progress ? 'pane' : 'on-glass justify-between', 'ink-room sticky top-2 z-20 mx-2 mt-2 flex items-center gap-[min(0.75rem,3vw)] rounded-full px-2 py-1 sm:top-3 sm:mx-4 sm:mt-3 [&_.tap]:min-w-[clamp(44px,2.75rem,12vw)]')}>
             <IconButton label={leaveLabel} onClick={onLeave}><X size={24} aria-hidden /></IconButton>
             {progress}
             <div className="flex items-center gap-1">{end}<FullScreen /></div>
@@ -43,10 +44,13 @@ export function FocusFrame({ onLeave, leaveLabel, progress, end, side, wide, chi
   );
 }
 
-/** Actions stay under the thumb on a phone and follow the text on a desktop. */
+/** Actions stay under the thumb on a phone and follow the text on a desktop. At the end of the page they lie after its last words, and not on them. */
 export const Actions = ({ children, note }: { children: ReactNode; note?: ReactNode }) => (
-  <div className="safe-bottom pane ink-room sticky bottom-3 z-10 mt-auto grid gap-2 rounded-tile px-3 pt-3 sm:static sm:mt-6 sm:flex sm:flex-wrap sm:items-center sm:border-0 sm:bg-transparent sm:bg-none sm:px-1 sm:pt-0 sm:pb-12 sm:shadow-none sm:backdrop-blur-none">
+  <>
+  <div aria-hidden className="min-h-3 grow sm:hidden" />
+  <div ref={staysBelow} className="safe-bottom pane ink-room sticky bottom-3 z-10 mb-3 grid gap-2 rounded-tile px-3 pt-3 sm:static sm:mt-6 sm:mb-0 sm:flex sm:flex-wrap sm:items-center sm:border-0 sm:bg-transparent sm:bg-none sm:px-1 sm:pt-0 sm:pb-12 sm:shadow-none sm:backdrop-blur-none">
     {children}
     {note ? <p className="text-center text-small text-muted sm:basis-full sm:text-start">{note}</p> : null}
   </div>
+  </>
 );

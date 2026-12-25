@@ -1,6 +1,8 @@
 /** Every page against axe, in the six rooms by day and by night, in both directions. */
 import AxeBuilder from '@axe-core/playwright';
 import { expect, type Page } from '@playwright/test';
+import { covered } from './covered';
+import { Person } from './helpers';
 import { baseLook, test } from './pages';
 import { squeezed } from './squeezed';
 
@@ -27,6 +29,14 @@ async function problems(page: Page, path: string, rooms = ROOMS) {
   const found: string[] = [];
   const { violations } = await axe(page).withTags(TAGS).analyze();
   for (const v of violations) found.push(`${v.id} (${v.impact}): ${v.nodes.slice(0, 3).map((n) => `${n.target.join(' ')} ${n.any[0]?.message ?? ''}`).join(' | ')}`);
+  found.push(...(await covered(page)));
+  if (test.info().project.name === 'desktop') {
+    // A small laptop: the width of a desktop, and a window that much of a page is higher than.
+    const size = page.viewportSize()!;
+    await page.setViewportSize({ width: 1366, height: 650 });
+    found.push(...(await covered(page)).map((what) => `on a small laptop: ${what}`));
+    await page.setViewportSize(size);
+  }
   for (const room of rooms) for (const mode of ['light', 'dark']) {
     // Colours are attributes on <html>, so a new look needs no reload.
     await page.evaluate(([r, m]) => { document.documentElement.dataset.theme = r!; document.documentElement.dataset.mode = m!; }, [room, mode]);
@@ -76,6 +86,26 @@ const tooPale = (page: Page, which: string, hint = false) => page.evaluate(([whi
   }
   return [...new Set(bad)];
 }, [which, hint] as const);
+
+test('an exam of thirty questions', async ({ browser, baseURL }) => {
+  const learner = await Person.create(browser, baseURL!, { still: true });
+  const subject = await learner.post<{ id: string }>('/starters/switching');
+  const exam = await learner.post<{ id: string }>('/exams', { subject_id: subject.id, title: 'طويل', minutes: 60, count: 30, focus: 'balanced' });
+  const paper = await learner.post<{ id: string; questions: unknown[] }>(`/exams/${exam.id}/attempts`);
+  expect(paper.questions).toHaveLength(30);
+  expect(await problems(learner.page, `/exams/attempt/${paper.id}`)).toEqual([]);
+});
+
+test('with letters twice as large, nothing that has the focus is under a bar', async ({ people }) => {
+  const { page } = people.learner;
+  const found: string[] = [];
+  for (const name of ['today', 'session', 'computer', 'talk', 'settings', 'note', 'plan']) {
+    await open(page, people.learnerPages[name]!);
+    await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
+    found.push(...(await covered(page)).map((what) => `${name}: ${what}`));
+  }
+  expect(found).toEqual([]);
+});
 
 const STYLES = ['glass', 'spatial', 'liquid', 'bento', 'clay', 'maximal', 'brutal', 'realism'];
 test('the eight other styles keep every word readable, by day and by night', async ({ people }) => {
