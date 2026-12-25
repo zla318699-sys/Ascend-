@@ -24,7 +24,7 @@ import { blockTitle, loadOf, noon, type Block, type Day, type Place } from './bl
 import { FocusTimer } from './focus-timer';
 import { Hours } from './hours';
 import { planWords } from './plan-words';
-import { Recovery } from './recovery';
+import { offerQuery, Recovery } from './recovery';
 import { Agenda, Calendar } from './week';
 
 type Plan = Schemas['PlanOut'];
@@ -68,6 +68,7 @@ export function PlanPage() {
   const panel = useId();
   const [params, setParams] = useSearchParams();
   const plan = useQuery({ queryKey: keys.plan, queryFn: () => api.get<Plan>('/plan') });
+  const offer = useQuery(offerQuery);
   const rebuild = useMutation({ mutationFn: () => api.post<Plan>('/plan/rebuild'), onSuccess: () => { toast(t('plan.rebuilt')); refresh(); } });
   const removeExam = useMutation({ mutationFn: (id: string) => api.delete<void>(`/milestones/${id}`), onSuccess: refresh });
   const [chosen, setChosen] = useState<string | null>(null);
@@ -78,7 +79,7 @@ export function PlanPage() {
   // Home and the exams page lead straight to the form. Closing it leaves a clean address.
   const exam = params.get('add') === 'exam';
   const setExam = (on: boolean) => setParams(on ? { add: 'exam' } : {}, { replace: true });
-  if (plan.isPending) return <LoadingBlock lines={5} />;
+  if (plan.isPending || (offer.isPending && (plan.data?.behind.length ?? 0) > 0)) return <LoadingBlock lines={5} />;
   if (plan.isError) return <ErrorState error={plan.error} onRetry={() => void plan.refetch()} />;
   const p = plan.data;
   const day = p.days.find((d) => d.day === chosen) ?? p.days[0]!;

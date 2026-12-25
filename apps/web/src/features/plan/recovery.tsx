@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { queryOptions, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { CalendarClock } from 'lucide-react';
 import { useId, useState } from 'react';
 import { api } from '@/api/client';
@@ -16,6 +16,8 @@ import { planWords } from './plan-words';
 type Offer = Schemas['RecoveryOut'];
 type Saved = Schemas['RecoveredOut'];
 const FEW = 4;
+/** Where what was missed could go. The page asks for it together with the plan, because it stands above it. */
+export const offerQuery = queryOptions({ queryKey: [...keys.plan, 'recovery'], queryFn: () => api.get<Offer>('/plan/recovery') });
 
 /** What the plan asked for and did not get: where each could go, why there, and what that does to the day. Nothing moves before a yes, and a yes can be taken back. */
 export function Recovery({ behind, today, onOther, onHours, refresh }: { behind: Block[]; today: string; onOther: (block: Block, place?: Place) => void; onHours: () => void; refresh: () => void }) {
@@ -29,8 +31,7 @@ export function Recovery({ behind, today, onOther, onHours, refresh }: { behind:
   const [away, setAway] = useState(false);
   const [all, setAll] = useState(false);
   const [without, setWithout] = useState<string[]>([]);
-  const key = [...keys.plan, 'recovery'];
-  const offer = useQuery({ queryKey: key, queryFn: () => api.get<Offer>('/plan/recovery') });
+  const offer = useQuery(offerQuery);
   const chosen = offer.data?.moves.filter((m) => !without.includes(m.block.id)) ?? [];
   const byDay = new Map<string, Offer['moves']>();
   for (const m of offer.data?.moves ?? []) byDay.set(m.day, [...(byDay.get(m.day) ?? []), m]);
@@ -39,7 +40,7 @@ export function Recovery({ behind, today, onOther, onHours, refresh }: { behind:
     mutationFn: () => api.post<Saved>('/plan/recovery', { moves: chosen.map((m) => ({ block_id: m.block.id, day: m.day, start_minute: m.start_minute })) }),
     onSuccess: (saved) => { toast(say('moved', { count: saved.made.length }), 'success', { label: say('undo'), act: () => void undo(saved) }); refresh(); },
     // Somebody else, or another device, took one of the places: what is offered is looked for again.
-    onError: () => void client.invalidateQueries({ queryKey: key }),
+    onError: () => void client.invalidateQueries({ queryKey: offerQuery.queryKey }),
   });
   const was = (b: Block) => say('was', { when: b.day === today ? time(b.start_minute) : relativeDay(noon(b.day)) });
   const title = say('behind', { count: behind.length });

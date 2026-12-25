@@ -74,7 +74,7 @@ function Shelf() {
   return (
     <div className="grid grid-cols-1 gap-(--gap)">
       <PageHead thing="processor" title={say('title')} hint={<>{say('hint')} {say('ours')}</>} />
-      {asked ? null : home.isPending ? <Skeleton className="h-52 rounded-tile" /> : (
+      {asked ? null : home.isPending ? <Skeleton className="h-80 rounded-tile @3xl/page:h-67" /> : (
         <section aria-label={say('now')} data-tone="velvet" data-petal="" className="tile ink-velvet grid grid-cols-[minmax(0,1fr)_7.5rem] items-center gap-x-4 p-5 @3xl/page:grid-cols-[minmax(0,1fr)_15rem] @3xl/page:p-7">
           <div className="grid justify-items-start gap-2">
             <p className="text-small text-muted">{say('now')}</p>
