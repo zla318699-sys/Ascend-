@@ -105,7 +105,8 @@ test('the concept map can be read as a list', async ({ browser, baseURL }) => {
   const { page } = learner;
   await page.goto(`/library/${subject.id}/map`);
   await page.getByText('المفاهيم كقايمة').click();
-  await page.getByRole('button', { name: /جدول MAC/ }).last().click();
+  // In the list and not on the map, where the button that folds this branch has the name in it as well.
+  await page.locator('details', { hasText: 'المفاهيم كقايمة' }).getByRole('button', { name: /^جدول MAC/ }).click();
   await expect(page.getByRole('heading', { name: 'جدول MAC' })).toBeVisible();
 });
 
