@@ -195,6 +195,10 @@ def recover(db: Session, data: s.Recover, ip: str) -> None:
     clear_failures(db, email)
 
 
+# Days. After a longer silence there is little left of an idea to review.
+LATEST_FIRST_REVIEW = 7
+
+
 def merge_preferences(user: User, patch: dict[str, Any]) -> s.Preferences:
     current = s.Preferences.model_validate(user.preferences or {}).model_dump()
     for key, value in patch.items():
@@ -203,6 +207,9 @@ def merge_preferences(user: User, patch: dict[str, Any]) -> s.Preferences:
         else:
             current[key] = value
     merged = s.Preferences.model_validate(current)
+    # Only a new ladder is asked this, so that nobody is locked out by one that was kept before.
+    if "ladder" in patch and merged.ladder[0] > LATEST_FIRST_REVIEW:
+        raise invalid("ladder_too_late", "The first review has to come within a week")
     user.preferences = merged.model_dump()
     return merged
 

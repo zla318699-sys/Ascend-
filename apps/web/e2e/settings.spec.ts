@@ -166,17 +166,70 @@ test('quick choices of room all land, even on a slow computer', async ({ browser
   await expect.poll(async () => ((await learner.get<{ user: { preferences: { theme: string } } }>('/auth/me')).user.preferences.theme)).toBe('snow-white');
 });
 
-test('the review ladder accepts Arabic digits and refuses a broken one', async ({ browser, baseURL }) => {
+test('the review ladder is seen before it is kept, and one that would lose what was studied is refused', async ({ browser, baseURL }) => {
   const learner = await Person.create(browser, baseURL!);
   const { page } = learner;
   await page.goto('/settings/study');
   const field = page.getByLabel('مواعيد المراجعة بالأيام');
+  const keep = page.getByRole('button', { name: 'احفظ', exact: true });
   await field.fill('٧، ٣');
-  await page.getByRole('button', { name: 'احفظ' }).click();
+  await keep.click();
   await expect(page.getByText('اكتب من ٢ لـ ١٠ أرقام بتزيد')).toBeVisible();
+  await field.fill('٢٠، ٤٠');
+  await keep.click();
+  await expect(page.getByText('أول مراجعة لازم تكون خلال أسبوع')).toBeVisible();
+  expect((await prefs(learner)).ladder).toEqual([1, 4, 7, 14, 30, 60]);
+  // What was typed and not kept can be put back.
+  await page.getByRole('button', { name: 'رجّع المحفوظ' }).click();
+  await expect(field).toHaveValue('١، ٤، ٧، ١٤، ٣٠، ٦٠');
   await field.fill('١، ٣، ١٠، ٣٠');
-  await page.getByRole('button', { name: 'احفظ' }).click();
-  await expect.poll(async () => ((await learner.get<{ user: { preferences: { ladder: number[] } } }>('/auth/me')).user.preferences.ladder)).toEqual([1, 3, 10, 30]);
+  await expect(page.getByRole('figure').getByRole('listitem')).toHaveCount(4);
+  await keep.click();
+  await expect.poll(async () => (await prefs(learner)).ladder).toEqual([1, 3, 10, 30]);
+});
+
+test('every change says that it was kept, and can be taken back', async ({ browser, baseURL }) => {
+  const learner = await Person.create(browser, baseURL!);
+  const { page } = learner;
+  await page.goto('/settings/study');
+  const goal = page.getByLabel('هدف الأسبوع');
+  const status = page.getByRole('status').filter({ hasText: /اتحفظ/ });
+  await expect(status).toHaveCount(0);
+  await goal.selectOption('600');
+  await expect(status).toBeVisible();
+  expect((await prefs(learner)).weekly_goal_minutes).toBe(600);
+  await page.getByRole('button', { name: 'رجّع آخر تغيير' }).click();
+  await expect(goal).toHaveValue('360');
+  await expect.poll(async () => (await prefs(learner)).weekly_goal_minutes).toBe(360);
+  // When it could not be kept, the page does not pretend.
+  await page.route('**/me/preferences', (route) => route.fulfill({ status: 503, json: { code: 'server', title: 'x', status: 503 } }));
+  await goal.selectOption('900');
+  await expect(page.getByRole('alert')).toBeVisible();
+  await expect(goal).toHaveValue('360');
+  await page.unroute('**/me/preferences');
+  await page.getByRole('alert').getByRole('button', { name: 'جرّب تاني' }).click();
+  await expect(goal).toHaveValue('900');
+  await expect.poll(async () => (await prefs(learner)).weekly_goal_minutes).toBe(900);
+});
+
+test('each setting says what it does, and what it is not', async ({ browser, baseURL }) => {
+  const learner = await Person.create(browser, baseURL!);
+  // This device is somewhere else than the account thinks.
+  const context = await browser.newContext({ baseURL: baseURL!, timezoneId: 'Asia/Tokyo' });
+  const page = await context.newPage();
+  await signIn(page, learner.email);
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('الخير يا');
+  await page.goto('/settings/study');
+  await expect(page.getByText('مش درجة امتحان')).toBeVisible();
+  await expect(page.getByText('مش محتاجة إذن من جهازك')).toBeVisible();
+  // Reminders of one kind mean nothing while all of them are off.
+  await expect(page.getByRole('switch', { name: 'المراجعة' })).toBeDisabled();
+  await page.getByRole('switch', { name: 'افتح التذكيرات' }).click();
+  await expect(page.getByRole('switch', { name: 'المراجعة' })).toBeEnabled();
+  await page.getByRole('button', { name: /استخدم توقيت الجهاز ده.*Asia\/Tokyo/ }).click();
+  await expect(page.getByLabel('المنطقة الزمنية')).toHaveValue('Asia/Tokyo');
+  await expect(page.getByRole('button', { name: /استخدم توقيت الجهاز ده/ })).toHaveCount(0);
+  await expect.poll(async () => (await learner.get<{ user: { preferences: { timezone: string } } }>('/auth/me')).user.preferences.timezone).toBe('Asia/Tokyo');
 });
 
 test('a person downloads their data, then erases the account', async ({ browser, baseURL }) => {

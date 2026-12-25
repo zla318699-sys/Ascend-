@@ -24,6 +24,7 @@ export const en: Shape<typeof ar> = {
     invalid_credentials: 'The email or password is not right.', too_many_attempts: 'Too many attempts. Wait and try again.',
     email_taken: 'This email already has an account. Sign in with it.', wrong_password: 'The current password is not right.', weak_password: 'This password is easy to guess. Choose a harder one.',
     invalid_recovery: 'The email or recovery code is not right.',
+    ladder_too_late: 'The first review has to come within a week.',
     handed_in: 'A student has handed this in, so it cannot be deleted.',
     space_changed: 'You moved to another space in another tab, so it opens here too.',
     card_twice: 'This idea stands in two places. Leave it in one.',

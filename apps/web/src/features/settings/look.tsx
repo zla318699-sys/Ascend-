@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { useLook } from '@/ade/theme';
-import { usePreferences } from '@/api/session';
+import type { Preferences } from '@/api/types';
 import { useInstall } from '@/app/install';
 import { useWords } from '@/i18n/words';
 import { why3D } from '@/plant/can-render';
@@ -8,14 +8,16 @@ import { Button } from '@/ui/button';
 import { Segmented, Switch } from '@/ui/choice';
 import { Notice } from '@/ui/feedback';
 import { Group } from './group';
+import { useKeeping } from './keeping';
 import { Studio } from './studio';
 import { settingsWords } from './settings-words';
 
+type Change = (patch: Partial<Preferences>) => void;
+
 /** Why a scene is a picture here, in words. A learner who expects 3D should not have to guess. */
-function Scenes() {
+function Scenes({ change }: { change: Change }) {
   const st = useWords(settingsWords);
   const { scene, lean } = useLook();
-  const { change } = usePreferences();
   const why = useMemo(() => why3D(scene, lean), [scene, lean]);
   return (
     <div className="grid content-start gap-2">
@@ -25,15 +27,14 @@ function Scenes() {
   );
 }
 
-function Behaviour() {
+function Behaviour({ change }: { change: Change }) {
   const st = useWords(settingsWords);
   const look = useLook();
-  const { change } = usePreferences();
   return (
     <Group title={st('behaviour')} hint={st('behaviourHint')}>
       <div className="grid gap-5 @2xl/page:grid-cols-2">
         <Segmented label={st('motion')} value={look.motion} onChange={(motion) => change({ motion })} options={[{ value: 'system', label: st('motionSystem') }, { value: 'full', label: st('motionFull') }, { value: 'none', label: st('motionNone') }]} />
-        <Scenes />
+        <Scenes change={change} />
         <div className="grid content-start gap-2">
           <Segmented label={st('power')} value={look.power} onChange={(power) => change({ power })} options={[{ value: 'auto', label: st('powerAuto') }, { value: 'light', label: st('powerLight') }, { value: 'full', label: st('powerFull') }]} />
           <p className="text-small text-muted">{st(look.lean ? 'powerIsLight' : 'powerIsFull')}</p>
@@ -47,10 +48,9 @@ function Behaviour() {
   );
 }
 
-function Language() {
+function Language({ change }: { change: Change }) {
   const st = useWords(settingsWords);
   const look = useLook();
-  const { change } = usePreferences();
   return (
     <Group title={st('languageTitle')}>
       <div className="grid gap-5 @2xl/page:grid-cols-2">
@@ -71,4 +71,7 @@ function Install() {
   );
 }
 
-export const LookPage = () => <><Studio /><Behaviour /><Language /><Install /></>;
+export function LookPage() {
+  const { set, bar } = useKeeping();
+  return <><Studio /><Behaviour change={set} /><Language change={set} />{bar}<Install /></>;
+}

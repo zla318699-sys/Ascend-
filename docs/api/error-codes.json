@@ -22,6 +22,7 @@
  "invalid_credentials",
  "invalid_recovery",
  "key_reused",
+ "ladder_too_late",
  "last_owner",
  "no_such_part",
  "not_a_pdf",
