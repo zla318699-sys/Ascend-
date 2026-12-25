@@ -33,9 +33,9 @@ const inlineBoot = (): Plugin => ({
     order: 'post',
     async handler(html, { bundle }) {
       const file = fileURLToPath(new URL('./src/boot.js', import.meta.url));
-      const home = Object.keys(bundle ?? {}).find((name) => /\/home-[\w-]{8}\.js$/.test(name));
-      const fonts = Object.keys(bundle ?? {}).filter((name) => /\/(vazirmatn-(arabic|latin)-(400|600)|el-messiri-latin-600)-normal-[\w-]{8}\.woff2$/.test(name)).map((name) => `/${name}`);
-      const source = readFileSync(file, 'utf8').replace('__HOME__', home ? `/${home}` : '').replace('__FONTS__', fonts.join(' ')).replaceAll('__MARK__', MARK);
+      const [home, way] = ['home', 'auth'].map((part) => Object.keys(bundle ?? {}).find((name) => new RegExp(`/${part}-[\\w-]{8}\\.js$`).test(name)));
+      const fonts = Object.keys(bundle ?? {}).filter((name) => /\/(vazirmatn-arabic-(400|600)|atkinson-hyperlegible-next-latin-(400|600)|alyamama-latin-700)-normal-[\w-]{8}\.woff2$/.test(name)).map((name) => `/${name}`);
+      const source = readFileSync(file, 'utf8').replace('__HOME__', home ? `/${home}` : '').replace('__AUTH__', way ? `/${way}` : '').replace('__FONTS__', fonts.join(' ')).replaceAll('__MARK__', MARK);
       const { code } = await minify(file, source, { mangle: true, compress: true });
       return html.replace('<!-- boot -->', () => `<script>${code.trim()}</script>`)
         .replace('<!-- first -->', () => firstScreen({ title: ar.auth.signInTitle, hint: ar.auth.signInHint, waiting: ar.common.loading }));
@@ -117,7 +117,7 @@ export default defineConfig({
     tailwindcss(),
     inlineBoot(),
     pdfAssets(),
-    preloadFonts(['el-messiri-arabic-600']),
+    preloadFonts(['alyamama-arabic-700']),
     VitePWA({
       strategies: 'injectManifest',
       srcDir: 'src',
@@ -176,7 +176,9 @@ export default defineConfig({
           // each other, which broke the concept map. `npm run budget` now fails on both.
           groups: [
             { name: 'react', test: /node_modules[\\/](react|react-dom|scheduler|react-router|@tanstack|use-sync-external-store)[\\/]/, priority: 10 },
-            { name: 'core', test: /src[\\/](ade|api|app|i18n|ui|features[\\/]auth)[\\/](?!en\.ts|motion-features|styles\.css)/, priority: 5 },
+            { name: 'core', test: /src[\\/](ade|api|app|i18n|ui)[\\/](?!en\.ts|motion-features|styles\.css|figures|sketch|working|moves)/, priority: 5 },
+            // The way in. Whoever is in already does not need it.
+            { name: 'auth', test: /src[\\/]features[\\/]auth[\\/]/, priority: 5 },
             { name: 'core', test: todayIcons(), priority: 5 },
             { name: 'home', test: /src[\\/](plant[\\/](?!scene\.tsx)|features[\\/](today|advice|progress)[\\/])/, priority: 4 },
             // The icons that only other pages use: one small file instead of a file for each.

@@ -10,6 +10,7 @@ import { levelTone } from '@/features/progress/progress';
 import { useI18n } from '@/i18n';
 import { Button, IconButton, LinkButton } from '@/ui/button';
 import { Chip, EmptyState, ErrorState, LoadingBlock, Skeleton } from '@/ui/feedback';
+import { Sketch } from '@/ui/sketch';
 import { practiceLink } from '../advice/advice';
 import { foldedAtFirst, inSight, leadsTo, pathTo } from './layout';
 import { useSubject } from './subject';
@@ -40,7 +41,7 @@ export function ConceptMap() {
   const weak = useMemo(() => [...levels].filter(([, level]) => level === 'weak').map(([id]) => id), [levels]);
   if (graph.isPending) return <LoadingBlock lines={4} />;
   if (graph.isError) return <ErrorState error={graph.error} onRetry={() => void graph.refetch()} />;
-  if (graph.data.nodes.length === 0) return <EmptyState thing="lens" title={t('library.mapNone')} />;
+  if (graph.data.nodes.length === 0) return <EmptyState drawing={<Sketch name="settle" show />} title={t('library.mapNone')} />;
   // What is chosen, or looked for among the weak, is never left behind a fold.
   const wanted = [...(chosen ? [chosen] : []), ...(onlyWeak ? weak : [])];
   const above = new Set(wanted.flatMap((id) => [...pathTo(id, graph.data.links)].filter((x) => x !== id)));

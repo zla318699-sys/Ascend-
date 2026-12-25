@@ -7,7 +7,7 @@ import { Segmented, Switch as Toggle } from '@/ui/choice';
 import { cx } from '@/ui/cx';
 import { SelectField, TextField } from '@/ui/field';
 import { Player, type Guess } from '../player';
-import { box, DataTable, term, useSay } from './parts';
+import { box, DataTable, term, useSay, PICK } from './parts';
 import { DISK, effective, overNetwork, relative, RIGHTS, roundRobin, textOf, walk, type Folder, type Job, type Right, type Rule } from './windows';
 
 const HOME = ['C:', 'Users', 'Sara', 'Documents'];
@@ -18,7 +18,7 @@ function Tree({ folder, path, at, way, onPick }: { folder: Folder; path: string[
   const Icon = path.length === 1 ? HardDrive : folder.inside ? FolderIcon : File;
   return (
     <li>
-      <button type="button" aria-current={here ? 'location' : undefined} onClick={() => onPick(path)} className={cx('tap flex w-full items-center gap-2 rounded-[0.6rem] px-2 text-start text-small transition-colors duration-(--motion-calm)', here ? 'bg-accent font-semibold text-on-accent' : way.has(key(path)) ? 'bg-accent-soft text-on-accent-soft' : 'hover:bg-sunken')}><Icon size={17} aria-hidden className="shrink-0" />{folder.name}</button>
+      <button type="button" aria-current={here ? 'location' : undefined} onClick={() => onPick(path)} className={cx('tap flex w-full items-center gap-2 rounded-[0.6rem] px-2 text-start text-small transition-colors duration-(--motion-calm)', here ? 'bg-accent font-semibold text-on-accent' : way.has(key(path)) ? 'bg-accent-soft text-on-accent-soft' : 'hover:bg-sunken')}><Icon size={17} aria-hidden className="shrink-0" /><span className="whitespace-nowrap">{folder.name}</span></button>
       {folder.inside && folder.inside.length > 0 ? <ul className="ms-3.5 border-s border-line-strong ps-2">{folder.inside.map((f) => <Tree key={f.name} folder={f} path={[...path, f.name]} at={at} way={way} onPick={onPick} />)}</ul> : null}
     </li>
   );
@@ -48,9 +48,9 @@ export function PathWalk() {
       guess={(i): Guess | null => { const next = steps[i]; if (!next || next.kind === 'lost') return null; const now = place(i); const options = [...new Set([textOf(next.at), textOf(now), textOf(now.slice(0, Math.max(1, now.length - 1)))])]; return options.length < 2 ? null : { ask: say(`بعد ${term(next.word)} هنبقى فين؟`, `Where are we after ${next.word}?`), options, right: 0 }; }}
       why={() => say('المسار المطلق بيبدأ من القرص وبيشتغل من أي مكان. المسار النسبي بيبدأ من المجلد الحالي، فبيتغيّر معناه لو وقفت في مكان تاني.', 'An absolute path starts at the disk and works from anywhere. A relative one starts at the current folder, so it means something else from another place.')}
       view={(i) => (
-        <div className="grid gap-3" dir="ltr">
+        <div className="grid grid-cols-1 gap-3" dir="ltr">
           <p className="well flex min-h-12 flex-wrap items-center gap-1 px-4 py-2 font-mono text-small">{steps.map((s, n) => <span key={n} className={cx('rounded-[0.4rem] px-1.5 py-0.5 transition-colors duration-(--motion-calm)', n === i - 1 ? 'bg-accent text-on-accent' : n < i ? '' : 'text-muted')}>{s.word}{n < steps.length - 1 && !s.word.endsWith('\\') ? '\\' : ''}</span>)}</p>
-          <ul className="grid">{<Tree folder={DISK} path={['C:']} at={key(place(i))} way={new Set(Array.from({ length: i }, (_, n) => key(place(n))))} onPick={pick} />}</ul>
+          <div className="overflow-x-auto"><ul className="grid w-max min-w-full">{<Tree folder={DISK} path={['C:']} at={key(place(i))} way={new Set(Array.from({ length: i }, (_, n) => key(place(n))))} onPick={pick} />}</ul></div>
         </div>
       )}
       extra={(
@@ -138,16 +138,16 @@ export function Permissions() {
       view={(i) => (
         <div className="grid gap-4">
           <DataTable caption={<bdi>D:\Grades</bdi>} columns={[{ key: 'who', label: say('مين', 'Who') }, { key: 'kind', label: say('النوع', 'Kind') }, { key: 'right', label: say('الصلاحية', 'Right') }, { key: 'from', label: say('المصدر', 'Source') }]} rows={rules.map((r) => [r.who, r.kind === 'deny' ? 'Deny' : 'Allow', r.right, r.inherited ? say('موروثة', 'Inherited') : say('مباشرة', 'Direct')])} dim={(r) => i > 0 && !all.includes(rules[r]!.who)} hot={(r) => i > 0 && final[i - 1]!.by === rules[r]} />
-          <ul className="grid grid-cols-3 gap-2">{final.map((v, n) => { const seen = n < i; return <li key={v.right} className={cx('grid justify-items-center gap-1 rounded-control border-2 px-2 py-3 text-center text-small transition-colors duration-(--motion-calm)', !seen ? 'border-line text-muted' : v.may ? 'border-success bg-success-soft text-success-text' : 'border-error bg-error-soft text-error-text')}>{seen ? v.may ? <Check size={22} aria-hidden /> : <X size={22} aria-hidden /> : <CircleSlash size={22} aria-hidden className="opacity-40" />}<strong>{say(...names[v.right])}</strong><span className="sr-only">{seen ? (v.may ? say('مسموح', 'Allowed') : say('ممنوع', 'Refused')) : ''}</span></li>; })}</ul>
+          <ul className="grid grid-cols-[repeat(auto-fit,minmax(min(4.25rem,100%),1fr))] gap-2">{final.map((v, n) => { const seen = n < i; return <li key={v.right} className={cx('grid justify-items-center gap-1 rounded-control border-2 px-2 py-3 text-center text-small transition-colors duration-(--motion-calm)', !seen ? 'border-line text-muted' : v.may ? 'border-success bg-success-soft text-success-text' : 'border-error bg-error-soft text-error-text')}>{seen ? v.may ? <Check size={22} aria-hidden /> : <X size={22} aria-hidden /> : <CircleSlash size={22} aria-hidden className="opacity-40" />}<strong>{say(...names[v.right])}</strong><span className="sr-only">{seen ? (v.may ? say('مسموح', 'Allowed') : say('ممنوع', 'Refused')) : ''}</span></li>; })}</ul>
         </div>
       )}
       extra={(
         <div className="grid gap-4">
           <fieldset className="flex flex-wrap items-center gap-x-5 gap-y-1"><legend className="mb-1 text-small font-semibold">{say('مجموعات Sara', 'Groups of Sara')}</legend>{['Students', 'Editors'].map((g) => <label key={g} className="tap inline-flex items-center gap-2 text-small"><input type="checkbox" className="size-5 accent-(--primary)" checked={groups.includes(g)} onChange={() => setGroups((x) => (x.includes(g) ? x.filter((y) => y !== g) : [...x, g]))} /><bdi>{g}</bdi></label>)}</fieldset>
           <div className="grid gap-2">{rules.map((r, n) => (
-            <div key={r.who} className="grid grid-cols-[5rem_1fr_1fr] items-end gap-2"><bdi className="self-center font-semibold">{r.who}</bdi>
-              <SelectField label={say('النوع', 'Kind')} value={r.kind} onChange={(e) => setRules((list) => list.map((x, k) => (k === n ? { ...x, kind: e.target.value as Rule['kind'] } : x)))}><option value="allow">Allow</option><option value="deny">Deny</option></SelectField>
-              <SelectField label={say('الصلاحية', 'Right')} value={r.right} onChange={(e) => setRules((list) => list.map((x, k) => (k === n ? { ...x, right: e.target.value as Right } : x)))}>{RIGHTS.map((x) => <option key={x}>{x}</option>)}</SelectField></div>
+            <div key={r.who} className="flex flex-wrap items-end gap-2"><bdi className="w-20 self-center font-semibold">{r.who}</bdi>
+              <div className={PICK}><SelectField label={say('النوع', 'Kind')} value={r.kind} onChange={(e) => setRules((list) => list.map((x, k) => (k === n ? { ...x, kind: e.target.value as Rule['kind'] } : x)))}><option value="allow">Allow</option><option value="deny">Deny</option></SelectField></div>
+              <div className={PICK}><SelectField label={say('الصلاحية', 'Right')} value={r.right} onChange={(e) => setRules((list) => list.map((x, k) => (k === n ? { ...x, right: e.target.value as Right } : x)))}>{RIGHTS.map((x) => <option key={x}>{x}</option>)}</SelectField></div></div>
           ))}</div>
           <div className="grid items-end gap-3 sm:grid-cols-2"><Toggle label={say('داخلة من جهاز تاني على الشبكة', 'Coming in from another computer')} checked={remote} onChange={setRemote} />{remote ? <SelectField label={say('صلاحية المشاركة', 'Share permission')} value={share} onChange={(e) => setShare(e.target.value as Right)}>{RIGHTS.map((x) => <option key={x}>{x}</option>)}</SelectField> : null}</div>
         </div>

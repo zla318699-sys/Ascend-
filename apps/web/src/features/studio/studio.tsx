@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { ArrowLeft, ArrowRight, Clock3, Sprout } from 'lucide-react';
 import { Suspense, useMemo } from 'react';
-import { useParams } from 'react-router';
+import { Link, useParams } from 'react-router';
 import { homeQuery, useStartLesson } from '@/api/queries';
 import { useCatalogue } from '@/features/search/catalogue';
 import { practiceLink } from '@/features/advice/advice';
@@ -11,9 +11,10 @@ import { useWords, words } from '@/i18n/words';
 import { Button, LinkButton } from '@/ui/button';
 import { cx } from '@/ui/cx';
 import { EmptyState, LoadingBlock, Skeleton } from '@/ui/feedback';
+import { Sketch } from '@/ui/sketch';
 import { PageHead } from '@/ui/stage';
 import { Thing } from '@/ui/thing';
-import { LinkTile, Tile, TileHead } from '@/ui/tile';
+import { Tile, TileHead } from '@/ui/tile';
 import { SCENES } from './scenes';
 import { FIELDS, SIMS, simOf, simsFor, showsIdea, type Sim } from './registry';
 
@@ -26,14 +27,18 @@ const own = words({
 });
 const at = (locale: 'ar' | 'en') => (locale === 'ar' ? 0 : 1);
 
-function Card({ sim, note, className }: { sim: Sim; note?: string; className?: string }) {
+/** One plate of the atlas: a drawing of what it is about, and its name under it. On a narrow page they lie side by side. */
+function Plate({ sim, note }: { sim: Sim; note?: string }) {
   const { locale } = useI18n();
   const say = useWords(own);
   return (
-    <LinkTile to={`/studio/${sim.id}`} className={cx('grid h-full content-between gap-3 p-4', className)}>
-      <span className="grid gap-1"><strong className="font-title text-lead">{sim.title[at(locale)]}</strong><span className="text-small text-muted">{sim.about[at(locale)]}</span></span>
-      <span className="flex flex-wrap items-center gap-x-4 gap-y-1 text-micro text-muted"><span className="flex items-center gap-1"><Clock3 size={14} aria-hidden />{say('minutes', { count: sim.minutes })}</span>{note ? <span className="flex items-center gap-1"><Sprout size={14} aria-hidden /><bdi>{note}</bdi></span> : null}</span>
-    </LinkTile>
+    <Link to={`/studio/${sim.id}`} viewTransition className="grid h-full grid-cols-[minmax(0,1fr)_7.5rem] items-center gap-x-3 px-5 py-4 no-underline transition-colors duration-(--motion-quick) hover:bg-sunken focus-visible:-outline-offset-4 @2xl/page:grid-cols-1 @2xl/page:content-start @2xl/page:py-5">
+      <Sketch name={sim.sketch} className="order-last w-full @2xl/page:order-first @2xl/page:mx-auto @2xl/page:mb-3 @2xl/page:w-40" />
+      <span className="grid content-start gap-1">
+        <strong className="font-title text-lead">{sim.title[at(locale)]}</strong><span className="text-small text-muted">{sim.about[at(locale)]}</span>
+        <span className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-micro text-muted"><span className="flex items-center gap-1"><Clock3 size={14} aria-hidden />{say('minutes', { count: sim.minutes })}</span>{note ? <span className="flex items-center gap-1"><Sprout size={14} aria-hidden /><bdi>{note}</bdi></span> : null}</span>
+      </span>
+    </Link>
   );
 }
 
@@ -53,14 +58,14 @@ function Shelf() {
     <div className="grid grid-cols-1 gap-(--gap)">
       <PageHead thing="processor" word="Studio" title={say('title')} hint={say('hint')}><p className="text-small text-muted">{say('ours')}</p></PageHead>
       <section className="grid gap-3"><h2 className="px-1 text-heading">{say('forYou')}</h2>
-        <ul className="bento @2xl/page:grid-cols-3">{home.isPending ? [0, 1, 2].map((i) => <li key={i}><Skeleton className="h-full min-h-44 rounded-tile" /></li>) : wanted.map((w) => <li key={w.sim.id}><Card sim={w.sim} {...(w.title ? { note: say('because', { title: w.title }) } : {})} /></li>)}</ul>
+        <Tile className="overflow-clip"><ul className="atlas grid @2xl/page:grid-cols-3">{home.isPending ? [0, 1, 2].map((i) => <li key={i} className="p-5"><Skeleton className="h-full min-h-28" /></li>) : wanted.map((w) => <li key={w.sim.id}><Plate sim={w.sim} {...(w.title ? { note: say('because', { title: w.title }) } : {})} /></li>)}</ul></Tile>
       </section>
       {FIELDS.map((f) => {
         const sims = SIMS.filter((s) => s.field === f.id);
         return (
           <section key={f.id} className="grid gap-(--gap) @4xl/page:grid-cols-[15rem_minmax(0,1fr)]">
             <Tile tone="velvet" petal className="grid grid-cols-[1fr_auto] items-center gap-3 overflow-hidden p-5 @4xl/page:grid-cols-1 @4xl/page:content-between"><span className="grid gap-0.5"><h2 className="font-title text-heading"><bdi>{f.title[at(locale)]}</bdi></h2><span className="text-small text-muted">{say('count', { count: sims.length })}</span></span><Thing name={f.thing} sizes="10rem" className="w-24 justify-self-end @4xl/page:w-36" /></Tile>
-            <ul className="bento @2xl/page:grid-cols-2 @5xl/page:grid-cols-3">{sims.map((s) => <li key={s.id}><Card sim={s} /></li>)}</ul>
+            <Tile className="overflow-clip"><ul className={cx('atlas grid', sims.length > 1 && '@2xl/page:grid-cols-2', sims.length > 2 && '@5xl/page:grid-cols-3')}>{sims.map((s) => <li key={s.id}><Plate sim={s} /></li>)}</ul></Tile>
           </section>
         );
       })}
@@ -102,6 +107,6 @@ export function Studio() {
   const say = useWords(own);
   const sim = simId ? simOf(simId) : undefined;
   if (sim) return <Bench sim={sim} />;
-  if (simId) return <Tile className="p-2"><EmptyState level={1} thing="lens" title={say('none')} action={<LinkButton to="/studio">{say('back')}</LinkButton>} /></Tile>;
+  if (simId) return <Tile className="p-2"><EmptyState level={1} drawing={<Sketch name="loupe" show />} title={say('none')} action={<LinkButton to="/studio">{say('back')}</LinkButton>} /></Tile>;
   return <Shelf />;
 }

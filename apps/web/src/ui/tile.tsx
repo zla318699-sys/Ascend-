@@ -25,5 +25,5 @@ export function LinkTile({ tone, look, petal, className, children, ...rest }: Ma
 /** The name of a tile, small and quiet, and what can be done about it. */
 export const TileHead = ({ title, action, level = 2 }: { title: ReactNode; action?: ReactNode; level?: 2 | 3 }) => {
   const Heading = `h${level}` as 'h2';
-  return <header className="flex min-h-8 items-center justify-between gap-3"><Heading className="text-lead font-semibold">{title}</Heading>{action}</header>;
+  return <header className="flex min-h-8 flex-wrap items-center justify-between gap-x-3 gap-y-1"><Heading className="text-lead font-semibold">{title}</Heading>{action}</header>;
 };

@@ -100,7 +100,7 @@ export function Topology() {
           <div className="grid gap-4">
             {live && !still ? <Suspense fallback={<div className={SCENE} />}><NetworkScene label={say('الشبكة على الترابيزة', 'The network on a table')} stations={stations} wires={wires} packets={packets} moment={`${from}${to}${i}`} onLost={lost} className={SCENE} /></Suspense> : (
             <div className="well h-96 overflow-hidden" dir="ltr" inert={still}>
-              <ReactFlow nodes={shown} edges={edges} nodeTypes={types} edgeTypes={cables} {...(still ? {} : { onNodesChange })} onConnect={(c: Connection) => { if (c.source.startsWith('SW') && c.target.startsWith('SW') && c.source !== c.target) toggle([c.source, c.target]); }} fitView fitViewOptions={{ padding: 0.12 }} minZoom={0.4} maxZoom={1.6} zoomOnScroll={false} preventScrolling={false} nodesConnectable={!still} proOptions={{ hideAttribution: false }}><Background color="var(--border)" gap={22} /></ReactFlow>
+              <ReactFlow nodes={shown} edges={edges} nodeTypes={types} edgeTypes={cables} {...(still ? {} : { onNodesChange })} onConnect={(c: Connection) => { if (c.source.startsWith('SW') && c.target.startsWith('SW') && c.source !== c.target) toggle([c.source, c.target]); }} fitView fitViewOptions={{ padding: { x: '5%', y: '6%' } }} minZoom={0.4} maxZoom={1.6} zoomOnScroll={false} preventScrolling={false} nodesConnectable={!still} proOptions={{ hideAttribution: false }}><Background color="var(--border)" gap={22} /></ReactFlow>
             </div>
             )}
             <div className="grid gap-3 sm:grid-cols-3">{net.switches.map((s) => <DataTable key={s} caption={<bdi>{s}</bdi>} columns={[{ key: 'mac', label: say('العنوان', 'Address') }, { key: 'port', label: say('ناحية', 'Towards') }]} rows={Object.entries(known[s] ?? {})} hot={(r) => Object.keys(known[s] ?? {})[r] === from && i > 0} empty={say('فاضي', 'Empty')} />)}</div>
@@ -117,7 +117,7 @@ export function Topology() {
           </div>
           <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
             <fieldset className="flex flex-wrap gap-x-5 gap-y-1"><legend className="mb-1 text-small font-semibold">{say('الكابلات بين السويتشات', 'Cables between switches')}</legend>{WAYS.map((w) => <label key={nameOf(w)} className="tap inline-flex items-center gap-2 text-small"><input type="checkbox" className="size-5 accent-(--primary)" checked={links.some((l) => nameOf(l) === nameOf(w))} onChange={() => toggle(w)} /><bdi>{nameOf(w)}</bdi></label>)}</fieldset>
-            <div className="min-w-52"><Toggle label="STP" checked={tree} onChange={(v) => { setTree(v); setTables({}); setStep(0); }} /></div>
+            <div className="min-w-[min(13rem,100%)]"><Toggle label="STP" checked={tree} onChange={(v) => { setTree(v); setTables({}); setStep(0); }} /></div>
           </div>
           {links.length === 3 && !tree ? <Notice tone="warning">{say('عندك حلقة وSTP مقفول.', 'There is a ring, and spanning tree is off.')}</Notice> : null}
         </div>

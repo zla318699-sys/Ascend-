@@ -13,6 +13,8 @@ import { useWords, words } from '@/i18n/words';
 import { LeafGrowth } from '@/plant/growth';
 import { Button, LinkButton } from '@/ui/button';
 import { EmptyState, ErrorState, LoadingBlock } from '@/ui/feedback';
+import { RightMark } from '@/ui/moves';
+import { Sketch } from '@/ui/sketch';
 import { Pieces } from '@/ui/progress';
 
 type Result = Schemas['PracticeResult'];
@@ -46,7 +48,7 @@ const own = words({
 
 export function Practice() {
   const say = useWords(own);
-  const { t, percent, number } = useI18n();
+  const { t, percent } = useI18n();
   const navigate = useNavigate();
   const client = useQueryClient();
   const [params] = useSearchParams();
@@ -82,7 +84,7 @@ export function Practice() {
   return (
     <FocusFrame onLeave={() => { refreshProgress(client); void navigate(-1); }} leaveLabel={t('practice.finish')}
       progress={<Pieces pieces={[...results.map((r) => (r.feedback.verdict === 'correct' ? 'done' as const : 'parked' as const)), ...(ended ? [] : ['now' as const]), ...Array.from({ length: Math.max(0, 7 - results.length) }, () => 'left' as const)].slice(-10)} label={t('practice.score', { right, total: results.length })} />}
-      end={<span className="text-small text-muted">{mending ? say('recovery') : number(results.length)}</span>}>
+      end={mending ? <span className="text-small text-muted">{say('recovery')}</span> : results.length > 0 ? <span aria-hidden className="text-small text-muted">{t('practice.score', { right, total: results.length })}</span> : null}>
       <div key={stage} ref={top} tabIndex={-1} className="appear flex flex-1 flex-col outline-none">
         {ended ? (
           <div className="grid gap-7 pb-12">
@@ -91,12 +93,12 @@ export function Practice() {
             <div className="flex flex-wrap gap-2"><Button onClick={() => { setResults([]); setEnded(false); onward(); }}>{t('practice.again')}</Button>{mending ? <LinkButton to="/mistakes" look="quiet">{say('mended')}</LinkButton> : null}<LinkButton to="/" look="quiet">{t('study.toToday')}</LinkButton></div>
           </div>
         ) : next.isPending ? <LoadingBlock lines={5} /> : next.isError ? <ErrorState error={next.error} onRetry={() => void next.refetch()} />
-          : !question ? <EmptyState thing={mending ? 'notebook' : 'seed'} title={mending ? say('recoveryNone') : t('practice.none')} hint={mending ? say('recoveryNoneHint') : t('practice.noneHint')} action={results.length > 0 ? <Button onClick={finish}>{t('practice.finish')}</Button> : <LinkButton to="/study">{t('nav.study')}</LinkButton>} />
+          : !question ? <EmptyState drawing={<Sketch name={mending ? 'sieve' : 'basket'} show />} title={mending ? say('recoveryNone') : t('practice.none')} hint={mending ? say('recoveryNoneHint') : t('practice.noneHint')} action={results.length > 0 ? <Button onClick={finish}>{t('practice.finish')}</Button> : <LinkButton to="/study">{t('nav.study')}</LinkButton>} />
             : shown ? (
               <>
                 <div className="grid gap-6">
                   <header data-tone="velvet" className="grid grid-cols-[1fr_auto] items-end gap-4 overflow-hidden tile ink-velvet ps-6">
-                    <div className="grid gap-1 self-center py-5"><h1 className="text-title">{t(verdictKey(shown.feedback))}</h1><p dir="auto" className="text-small text-on-feature-muted">{t(shown.mastery.after >= shown.mastery.before ? 'practice.grew' : 'practice.fell', { title: shown.mastery.concept.title, before: percent(shown.mastery.before), after: percent(shown.mastery.after) })}</p></div>
+                    <div className="grid gap-1 self-center py-5"><h1 className="flex items-center gap-3 text-title">{shown.feedback.verdict === 'correct' ? <RightMark /> : null}{t(verdictKey(shown.feedback))}</h1><p dir="auto" className="text-small text-on-feature-muted">{t(shown.mastery.after >= shown.mastery.before ? 'practice.grew' : 'practice.fell', { title: shown.mastery.concept.title, before: percent(shown.mastery.before), after: percent(shown.mastery.after) })}</p></div>
                     <div className="arch me-5 mt-5 w-24 overflow-hidden bg-window"><LeafGrowth before={shown.mastery.before} after={shown.mastery.after} className="block w-full" /></div>
                   </header>
                   <Stem text={question.stem} level={2} />

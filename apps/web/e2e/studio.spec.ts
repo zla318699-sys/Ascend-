@@ -1,6 +1,7 @@
 /** The Learning Studio: every simulation runs to its end, and what the learner changes changes what they see. */
 import { expect, test, type Page } from '@playwright/test';
 import { Person } from './helpers';
+import { squeezed } from './squeezed';
 
 const SIMS = ['mac-learning', 'frame', 'vlan', 'stp', 'port-states', 'topology', 'cpu-cycle', 'cpu-lab', 'chip-layers', 'inside-computer', 'assembly', 'faults', 'vb-lab', 'paths', 'processes', 'permissions', 'sql-lab', 'sql-join', 'erd', 'normal-forms', 'transactions', 'report-parts'];
 const player = (page: Page) => page.locator('[data-player]');
@@ -8,7 +9,7 @@ const timeline = (page: Page) => page.getByRole('slider', { name: 'الخط ال
 const caption = (page: Page) => player(page).locator('figcaption');
 
 test('every simulation opens and goes to its last step without an error', async ({ browser, baseURL }) => {
-  test.setTimeout(90_000);
+  test.setTimeout(120_000);
   const learner = await Person.create(browser, baseURL!, { still: true });
   const { page } = learner;
   const wrong: string[] = [];
@@ -25,8 +26,10 @@ test('every simulation opens and goes to its last step without an error', async 
     const last = Number(await timeline(page).getAttribute('max'));
     if (last > 0) { await timeline(page).focus(); await page.keyboard.press('End'); await expect(timeline(page)).toHaveValue(String(last)); }
     await expect(caption(page)).not.toBeEmpty();
+    if (test.info().project.name === 'phone') wrong.push(...(await squeezed(page)).map((w) => `${id} ${w}`));
     await page.getByRole('button', { name: 'كل الخطوات' }).click();
     await expect(page.getByRole('button', { name: 'خطوة خطوة' })).toBeVisible();
+    if (test.info().project.name === 'phone') wrong.push(...(await squeezed(page)).map((w) => `${id}, all steps, ${w}`));
   }
   expect(wrong).toEqual([]);
 });

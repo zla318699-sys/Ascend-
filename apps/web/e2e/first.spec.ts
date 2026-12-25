@@ -10,6 +10,8 @@ test('a first visitor reads the welcome before the app is here, and nothing move
   const page = await context.newPage();
   const problems: string[] = [];
   page.on('console', (m) => { if (m.type() === 'error' && !/401/.test(m.text())) problems.push(m.text()); });
+  const asked: string[] = [];
+  page.on('request', (r) => asked.push(r.url()));
   let arrive = () => {};
   const held = new Promise<void>((done) => { arrive = done; });
   await page.route(CODE, async (route) => { await held; await route.continue(); });
@@ -17,6 +19,8 @@ test('a first visitor reads the welcome before the app is here, and nothing move
   const title = page.getByRole('heading', { level: 1 });
   await expect(title).toHaveText('أهلًا بيك في ASCEND');
   await expect(page.locator('form')).toHaveCount(0);
+  // The file with the form is on its way as well. Asked for by the code, it would come one round trip later.
+  await expect.poll(() => asked.some((url) => /\/assets\/auth-/.test(url))).toBe(true);
   // The object is there as well, in the room that this browser has.
   await expect.poll(() => page.locator('.first-thing').evaluate((e) => getComputedStyle(e).backgroundImage)).toContain('/objects/sage-whiskers/seed');
   await page.evaluate(() => document.fonts.ready.then(() => undefined));

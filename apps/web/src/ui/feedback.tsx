@@ -65,15 +65,19 @@ export function ErrorState({ error, onRetry, back }: { error: unknown; onRetry?:
   return <Notice tone="error" live action={action}>{text(error)}</Notice>;
 }
 
-/** Nothing here yet: an object that belongs to the place, why it is empty, and one way on. */
-export function EmptyState({ title, hint, action, thing, level = 2, className }: { title: string; hint?: ReactNode; action?: ReactNode; thing?: ThingName; level?: 1 | 2 | 3; className?: string }) {
+/**
+ * Nothing here yet: why, and one way on. Its picture is a `drawing` (ui/sketch.tsx), because the thing itself has not come;
+ * `thing`, a real object, is for a page that is empty because everything was done.
+ */
+export function EmptyState({ title, hint, action, thing, drawing, level = 2, className }: { title: string; hint?: ReactNode; action?: ReactNode; thing?: ThingName; drawing?: ReactNode; level?: 1 | 2 | 3; className?: string }) {
   const Heading = `h${level}` as 'h1';
+  const picture = drawing ? <div className="mx-auto w-40 max-w-full @xl:row-span-3 @xl:w-44">{drawing}</div> : thing ? <Thing name={thing} sizes="11rem" className="mx-auto w-36 max-w-full @xl:row-span-3 @xl:w-44" /> : null;
   return (
-    <div className={cx('grid items-center gap-x-6 gap-y-1 px-5 py-6', thing ? 'text-center @xl:grid-cols-[auto_minmax(0,1fr)] @xl:text-start' : 'justify-items-start', className)}>
-      {thing ? <Thing name={thing} sizes="11rem" className="mx-auto w-36 @xl:row-span-3 @xl:w-44" /> : null}
+    <div className={cx('grid grid-cols-1 items-center gap-x-6 gap-y-1 px-5 py-6', picture ? 'text-center @xl:grid-cols-[auto_minmax(0,1fr)] @xl:text-start' : 'justify-items-start', className)}>
+      {picture}
       <Heading className="self-end text-heading">{title}</Heading>
-      {hint ? <p className={cx('measure text-muted', thing && 'max-@xl:mx-auto')}>{hint}</p> : null}
-      {action ? <div className={cx('mt-3 flex flex-wrap gap-2 self-start', thing && 'max-@xl:justify-center')}>{action}</div> : null}
+      {hint ? <p className={cx('measure text-muted', picture && '@max-xl:mx-auto')}>{hint}</p> : null}
+      {action ? <div className={cx('mt-3 flex flex-wrap gap-2 self-start', picture && '@max-xl:justify-center')}>{action}</div> : null}
     </div>
   );
 }
@@ -89,7 +93,7 @@ export function Meter({ value, label, tone = 'primary', className }: { value: nu
   );
 }
 
-interface Toast { id: number; tone: Tone; text: string }
+interface Toast { id: number; tone: Tone; text: string; leaving?: boolean }
 const ToastContext = createContext<(text: string, tone?: Tone) => void>(() => {});
 export const useToast = () => useContext(ToastContext);
 
@@ -97,11 +101,16 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   const { t } = useI18n();
   const [toasts, setToasts] = useState<Toast[]>([]);
   const next = useRef(1);
+  /** It goes back to the edge first, and is then taken out of the page. */
+  const leave = useCallback((id: number) => {
+    setToasts((list) => list.map((x) => (x.id === id ? { ...x, leaving: true } : x)));
+    setTimeout(() => setToasts((list) => list.filter((x) => x.id !== id)), 200);
+  }, []);
   const push = useCallback((text: string, tone: Tone = 'success') => {
     const id = next.current++;
     setToasts((list) => [...list.slice(-2), { id, tone, text }]);
-    setTimeout(() => setToasts((list) => list.filter((x) => x.id !== id)), tone === 'error' ? 9000 : 5000);
-  }, []);
+    setTimeout(() => leave(id), tone === 'error' ? 9000 : 5000);
+  }, [leave]);
   const value = useMemo(() => push, [push]);
   return (
     <ToastContext value={value}>
@@ -110,10 +119,10 @@ export function ToastProvider({ children }: { children: ReactNode }) {
         {toasts.map((toast) => {
           const Icon = icons[toast.tone];
           return (
-            <div key={toast.id} className="appear pointer-events-auto flex w-full max-w-md items-center gap-3 rounded-control border border-line bg-overlay ps-4 text-small text-ink shadow-high">
+            <div key={toast.id} data-leaving={toast.leaving || undefined} className="note pointer-events-auto flex w-full max-w-md items-center gap-3 rounded-control border border-line bg-overlay ps-4 text-small text-ink shadow-high">
               <Icon size={20} aria-hidden className={toast.tone === 'error' ? 'text-error-text' : 'text-success-text'} />
               <span className="flex-1 py-3">{toast.text}</span>
-              <IconButton label={t('common.close')} onClick={() => setToasts((list) => list.filter((x) => x.id !== toast.id))}><X size={18} aria-hidden /></IconButton>
+              <IconButton label={t('common.close')} onClick={() => leave(toast.id)}><X size={18} aria-hidden /></IconButton>
             </div>
           );
         })}

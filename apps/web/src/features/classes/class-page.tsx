@@ -8,6 +8,7 @@ import { useAccount } from '@/app/guard';
 import { useI18n } from '@/i18n';
 import { Button } from '@/ui/button';
 import { Chip, EmptyState, ErrorState, LoadingBlock, Meter, Skeleton, useToast } from '@/ui/feedback';
+import { Sketch } from '@/ui/sketch';
 import { PageHead } from '@/ui/stage';
 import { Section } from '@/ui/text';
 import { thingFor } from '@/ui/things';
@@ -21,7 +22,7 @@ type Work = Schemas['AssignmentOut'];
 
 function Students({ room, report }: { room: Room; report: Schemas['ClassReport'] | undefined }) {
   const { t, number, percent, minutes, relativeDay } = useI18n();
-  if (room.students.length === 0) return <EmptyState level={3} className="px-0" title={t('classes.noStudents')} hint={t('classes.noneHint')} />;
+  if (room.students.length === 0) return <EmptyState level={3} className="px-0" drawing={<Sketch name="hub" show />} title={t('classes.noStudents')} hint={t('classes.noneHint')} />;
   if (!report) return <div role="status" className="grid gap-3 py-2 lg:pt-11"><span className="sr-only">{t('common.loading')}</span>{room.students.map((s) => <Skeleton key={s.id} className="h-28 lg:h-12" />)}</div>;
   const rows = [...report.students].sort((a, b) => (a.mastery ?? 2) - (b.mastery ?? 2));
   const cell = 'py-3 pe-4 align-middle max-lg:py-0 max-lg:pe-0';

@@ -10,6 +10,7 @@ import { Journey, WeekFlower } from '@/features/today/parts';
 import { useI18n } from '@/i18n';
 import { useWords } from '@/i18n/words';
 import { Button, IconButton, LinkButton } from '@/ui/button';
+import { cx } from '@/ui/cx';
 import { Dialog } from '@/ui/dialog';
 import { ErrorState, LoadingBlock, Notice, useToast } from '@/ui/feedback';
 import { SelectField, TextField } from '@/ui/field';
@@ -121,7 +122,7 @@ export function PlanPage() {
   const empty = p.days.every((d) => d.blocks.length === 0);
   const next = p.milestones[0];
   const action = (b: Block, now: boolean) => (
-    <span className="flex items-center">
+    <span className={cx('flex items-center', now && 'flex-wrap')}>
       {!now || b.day !== p.today ? null : b.kind === 'learn' && b.lesson_id ? <Button busy={start.isPending && start.variables.lessonId === b.lesson_id} onClick={() => start.mutate({ lessonId: b.lesson_id! })}>{t('plan.openBlock')}</Button>
         : <LinkButton to={b.kind === 'review' ? '/review' : practiceLink(b.subject_id)}>{t('plan.openBlock')}</LinkButton>}
       <IconButton label={`${t('common.edit')}: ${blockTitle(b, i18n)}`} onClick={() => setOpen(b)}><Ellipsis size={20} aria-hidden /></IconButton>
@@ -157,7 +158,7 @@ export function PlanPage() {
         </div>
         <div className="grid content-start gap-(--gap)">
           <FocusTimer />
-          <Tile className="grid gap-1 p-5"><TileHead title={t('plan.week')} /><p className="text-small text-muted">{t('plan.weekDone', { done: minutes(p.week.done_minutes), goal: minutes(p.week.goal_minutes) })}</p><WeekFlower days={p.week.days} today={p.today} goal={p.week.goal_minutes} className="mx-auto w-56" /></Tile>
+          <Tile className="grid grid-cols-1 gap-1 p-5"><TileHead title={t('plan.week')} /><p className="text-small text-muted">{t('plan.weekDone', { done: minutes(p.week.done_minutes), goal: minutes(p.week.goal_minutes) })}</p><WeekFlower days={p.week.days} today={p.today} goal={p.week.goal_minutes} className="mx-auto w-56 max-w-full" /></Tile>
           {p.milestones.length > 0 ? <Tile className="p-5"><Section title={t('plan.upcoming')} action={<LinkButton look="plain" to="/exams">{say('ready')}</LinkButton>}><ul className="rule">{p.milestones.map((m) => <li key={m.id} className="flex items-center justify-between gap-3 py-2.5"><div><bdi className="font-semibold">{m.title}</bdi><p className="text-small text-muted"><bdi>{m.subject}</bdi>{i18n.comma}{relativeDay(noon(m.day))}</p></div><Button look="plain" aria-label={`${t('plan.removeExam')}: ${m.title}`} busy={removeExam.isPending && removeExam.variables === m.id} onClick={() => removeExam.mutate(m.id)}>{t('common.delete')}</Button></li>)}</ul></Section></Tile> : null}
         </div>
       </div>

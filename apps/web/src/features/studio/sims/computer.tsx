@@ -71,7 +71,7 @@ export function Assembly() {
         return live && !still ? <Suspense fallback={picture}><ComputerScene label={seen} placed={[...placed]} marks={last ? { [last]: 'accent' } : {}} names={last ? { [last]: word(last) } : {}} running={tried === 'good' && i === done.length} onLost={lost} className={SCENE} /></Suspense> : picture;
       }}
       extra={(
-        <div className="grid gap-3">
+        <div className="grid grid-cols-1 gap-3">
           {toggle}
           <ul aria-label={say('القطع', 'The parts')} className="grid grid-cols-2 gap-2 sm:grid-cols-4">
             {PIECES.map((p) => { const { icon: Icon } = PIECE[p]; const on = done.includes(p); return <li key={p}><button type="button" disabled={on} onClick={() => place(p)} className={cx('clay flex h-full w-full items-center gap-2 rounded-control px-3 py-2.5 text-start text-small disabled:opacity-55', refused === p && 'outline-2 outline-error')}><Icon size={20} aria-hidden className="shrink-0" /><span>{word(p)}</span>{on ? <Check size={16} aria-label={say('اتركّبت', 'In place')} className="ms-auto shrink-0 text-success-text" /> : null}</button></li>; })}

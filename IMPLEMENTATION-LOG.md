@@ -121,3 +121,21 @@ Times are UTC. The whole of it is on the branch `claude/pensive-turing-r6ascv`.
 - **Models and pictures from a shop or a generator**: the objects are ASCEND's own ([decision 15](docs/adr/0015-one-photograph-then-a-live-scene.md)).
 - **A shared document that merges letter by letter** for notes ([decision 14](docs/adr/0014-notes-live-on-the-device-first.md)).
 - **Drawing the first page of a file when the list is opened**: the library that does it must never run twice at once, so it is drawn while the file is read.
+
+## What was found by running version 3
+
+| How | What | Now |
+|---|---|---|
+| Scrolling a dark sheet under the bar of the phone | Its names faded: 3.3:1 where 4.5 is asked. No test had looked, because every test measured the pane over the page | A pane is measured over every colour of every room |
+| Counting the files after the drawings came in | The first load had grown by 44 KB: a rule that gathers `src/ui` had taken the new libraries into the first file | They wait for the first drawing, and the way in has its own file, so every page is lighter than before |
+| Submitting an exam | A sheet on its way out could still be pressed while the next one was open | What leaves is inert |
+| Asking for stillness and closing a sheet | The browser kept it two frames longer, because something about it was still changing, for a hundredth of a millisecond | No change, no wait |
+| Opening every page at 320 px, and with letters twice as large | Two dates of the review ladder were cut | Day over month, and both sizes are tested on every page |
+| Setting the same title in sixteen pairs of letters | The Latin of El Messiri was half as heavy as its Arabic, and nobody had said so for two versions | One hand for both |
+
+## Choices that were turned down in version 3
+
+- **Phases that walk by themselves** while a question is on its way. The server answers in one step, so they would be invented.
+- **A face for the tutor.** It quotes pages.
+- **Liquid metal, plasma, embers, melting buttons** ([register](docs/reports/dependencies-v3.md)).
+- **A variable font file.** It is one file and 24 KB more for whoever comes first.

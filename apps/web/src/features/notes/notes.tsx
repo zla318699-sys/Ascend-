@@ -14,6 +14,7 @@ import { Segmented } from '@/ui/choice';
 import { cx } from '@/ui/cx';
 import { Confirm } from '@/ui/dialog';
 import { EmptyState, LoadingBlock, Notice, Skeleton } from '@/ui/feedback';
+import { Sketch } from '@/ui/sketch';
 import { SelectField } from '@/ui/field';
 import { PageHead } from '@/ui/stage';
 import { Tile, TileHead } from '@/ui/tile';
@@ -30,7 +31,8 @@ function Kept({ note, carrying, writing }: { note: KeptNote; carrying: Carrying;
   const say = useWords(noteWords);
   const online = useOnline();
   const [key, Icon] = writing ? ['writing', PenLine] as const : note.state === 'refused' ? ['refused', CircleAlert] as const : note.state === 'sent' ? ['sent', Check] as const : !online || carrying === 'offline' ? ['offline', CloudOff] as const : carrying === 'failed' ? ['failed', CloudOff] as const : ['waiting', Check] as const;
-  return <p role="status" className={cx('flex min-w-0 items-center gap-1.5 text-small leading-snug', key === 'refused' ? 'text-error-text' : 'text-muted')}><Icon size={16} aria-hidden className="shrink-0" /><span>{say(key)}</span></p>;
+  // Its room does not depend on its words, or every pause in writing would move the page.
+  return <p role="status" className={cx('flex min-w-0 flex-1 basis-32 items-center gap-1.5 text-small leading-snug', key === 'refused' ? 'text-error-text' : 'text-muted')}><Icon size={16} aria-hidden className="shrink-0" /><span>{say(key)}</span></p>;
 }
 
 /** What the reviewer sees: the shape of the report, and what it still lacks. */
@@ -92,7 +94,7 @@ function Open({ note, carrying, write, onChanged, onRemoved, onMoved }: { note: 
   return (
     <div className={cx('grid items-start gap-(--gap)', report && '@5xl/page:grid-cols-[minmax(0,1fr)_18rem]')}>
       <Tile className="grid min-w-0 content-start gap-4 p-4 @2xl/page:p-7">
-        <div data-chrome className="flex min-h-12 items-center justify-between gap-3">
+        <div data-chrome className="flex min-h-12 flex-wrap items-center justify-between gap-3">
           <Kept note={note} carrying={carrying} writing={writing} />
           <span className="flex shrink-0 items-center gap-1"><Button look="plain" className="text-small" onClick={() => { put({ kind: report ? 'note' : 'report' }); flush.current(); }}>{say(report ? 'asNote' : 'asReport')}</Button><IconButton label={say('remove')} onClick={() => setAsking(true)}><Trash2 size={19} aria-hidden /></IconButton></span>
         </div>
@@ -100,7 +102,7 @@ function Open({ note, carrying, write, onChanged, onRemoved, onMoved }: { note: 
         <Suspense fallback={<Skeleton className="h-[max(24rem,92dvh)]" />}>
           <NoteEditor doc={first} focused={moved} label={title || say('untitled')} onChange={put}
             onSelection={{ onCard: setCard, onAsk: (q) => void navigate(`/ask?q=${encodeURIComponent(q.slice(0, 400))}`), onSearch: openPalette }}>
-            <input value={title} dir="auto" maxLength={200} aria-label={say('name')} placeholder={say('untitled')} onChange={(e) => { setTitle(e.target.value); put({ title: e.target.value }); }} className="w-full bg-transparent font-title text-title outline-none placeholder:text-subtle" />
+            <input value={title} dir="auto" maxLength={200} aria-label={say('name')} placeholder={say('untitled')} onChange={(e) => { setTitle(e.target.value); put({ title: e.target.value }); }} className="w-full bg-transparent font-title text-title outline-none" />
           </NoteEditor>
         </Suspense>
         <div data-chrome className="max-w-xs"><SelectField label={say('subject')} value={note.subject_id ?? ''} onChange={(e) => { put({ subject_id: e.target.value || null }); flush.current(); }}><option value="">{say('noSubject')}</option>{subjects.data?.map((s) => <option key={s.id} value={s.id}>{s.title}</option>)}</SelectField></div>
@@ -174,7 +176,7 @@ export function Notes() {
   return (
     <div className="grid grid-cols-1 gap-(--gap)">
       {noteId ? null : head}
-      {!all ? <LoadingBlock lines={5} /> : all.length === 0 && !noteId ? <Tile className="p-2"><EmptyState title={say('nothing')} hint={say('nothingHint')} /></Tile> : (
+      {!all ? <LoadingBlock lines={5} /> : all.length === 0 && !noteId ? <Tile className="p-2"><EmptyState drawing={<Sketch name="format" show />} title={say('nothing')} hint={say('nothingHint')} /></Tile> : (
         <div className="grid items-start gap-(--gap) lg:grid-cols-[18rem_minmax(0,1fr)]">
           <div className="grid gap-(--gap) lg:sticky lg:top-4">{noteId ? <Button icon={<Plus size={18} aria-hidden />} onClick={() => void begin('note')}>{say('new')}</Button> : null}<List notes={all} here={noteId} /></div>
           {desk}

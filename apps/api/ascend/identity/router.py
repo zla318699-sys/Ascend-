@@ -123,6 +123,12 @@ def list_devices(me: Me, db: Db) -> list[s.DeviceOut]:
     ]  # fmt: skip
 
 
+@router.delete("/auth/sessions", status_code=204)
+def sign_out_other_devices(me: Me, db: Db) -> None:
+    """Every device but the one that asks."""
+    service.revoke_sessions(db, me.user_id, keep=me.session.id)
+
+
 @router.delete("/auth/sessions/{session_id}", status_code=204)
 def sign_out_device(session_id: uuid.UUID, me: Me, db: Db) -> None:
     row = db.get(AuthSession, session_id)

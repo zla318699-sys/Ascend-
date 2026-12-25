@@ -1,6 +1,6 @@
 # Six rooms and nine styles
 
-Taken from the running app on 2026-12-24 with a made-up learner: the same page, on a computer and on a phone. A **room** says the colours, a **style** says what things are made of ([decision 13](../adr/0013-nine-styles-over-six-rooms.md)). Any style goes with any room, by day and by night, so there are 108 looks; ADE computes the contrast of all of them.
+Taken from the running app, version 0.3.0, on 2026-12-25 with a made-up learner: the same page, on a computer and on a phone. A **room** says the colours, a **style** says what things are made of ([decision 13](../adr/0013-nine-styles-over-six-rooms.md)). Any style goes with any room, by day and by night, so there are 108 looks; ADE computes the contrast of all of them.
 
 Both are tried on one's own page in Settings before anything changes, and compared side by side in the Style Lab (`/lab`).
 

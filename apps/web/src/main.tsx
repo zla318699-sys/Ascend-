@@ -1,14 +1,19 @@
 import { StrictMode, useEffect } from 'react';
 import { createRoot } from 'react-dom/client';
 import { RouterProvider } from 'react-router/dom';
-import '@fontsource/el-messiri/arabic-600.css';
-import '@fontsource/el-messiri/latin-600.css';
+// Which letters do what is decided in packages/ade/source.mjs. A browser fetches a file here only when a page uses it:
+// 500 with the first lesson, 900 with a style that asks for it, the last one with code.
+import '@fontsource/alyamama/arabic-500.css';
+import '@fontsource/alyamama/latin-500.css';
+import '@fontsource/alyamama/arabic-700.css';
+import '@fontsource/alyamama/latin-700.css';
+import '@fontsource/alyamama/arabic-900.css';
+import '@fontsource/alyamama/latin-900.css';
 import '@fontsource/vazirmatn/arabic-400.css';
 import '@fontsource/vazirmatn/arabic-600.css';
-import '@fontsource/vazirmatn/latin-400.css';
-import '@fontsource/vazirmatn/latin-600.css';
-// Downloaded only by a page that shows code.
-import '@fontsource/ibm-plex-mono/latin-400.css';
+import '@fontsource/atkinson-hyperlegible-next/latin-400.css';
+import '@fontsource/atkinson-hyperlegible-next/latin-600.css';
+import '@fontsource/atkinson-hyperlegible-mono/latin-400.css';
 import './styles/app.css';
 import './app/install';
 import { newClient, Providers } from './app/providers';
@@ -40,9 +45,9 @@ const known = Promise.all([routed, client.prefetchQuery(meQuery).then(() => (win
 const soon = new Promise<void>((done) => setTimeout(done, 200));
 // Whoever was here before has the letters on the device. Waiting the few milliseconds they take keeps the first words from
 // changing their width right after they are drawn.
-const letters = document.documentElement.dataset.first === undefined ? Promise.allSettled(['400 1em Vazirmatn', '600 1em Vazirmatn', '600 1em "El Messiri"'].map((font) => document.fonts.load(font, 'اa1'))) : null;
+const letters = document.documentElement.dataset.first === undefined ? Promise.allSettled(['400 1em Vazirmatn', '600 1em Vazirmatn', '400 1em "Atkinson Hyperlegible Next"', '600 1em "Atkinson Hyperlegible Next"', '700 1em Alyamama'].map((font) => document.fonts.load(font, 'اa1'))) : null;
 // The great word behind a page comes in once its letters are here, and not in other letters first.
-void document.fonts.load('600 1em "El Messiri"', 'A').catch(() => undefined).then(() => { delete document.documentElement.dataset.bare; });
+void document.fonts.load('700 1em Alyamama', 'A').catch(() => undefined).then(() => { delete document.documentElement.dataset.bare; });
 // Arabic and the base style are already here. Whoever chose English or another style waits for that file instead of
 // seeing the wrong one first.
 void Promise.all([loadLocale(savedLocale()), loadStyle().catch(() => undefined)]).then(() => Promise.race([Promise.all([known, letters]), soon])).then(start, start);

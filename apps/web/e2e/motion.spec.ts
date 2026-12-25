@@ -42,5 +42,6 @@ test('with movement turned off, pages and names change at once', async ({ browse
   expect(await page.evaluate(() => window.__morphs)).toBe(0);
   await page.getByRole('link', { name: 'ذاكر' }).first().click();
   await expect(page).toHaveURL(/\/study$/);
-  expect(await page.evaluate(() => Math.max(0, ...document.getAnimations().map((a) => Number(a.effect?.getComputedTiming().duration ?? 0))))).toBeLessThan(1);
+  // What follows the hand that scrolls, such as the soft edge of the tabs, has no time of its own: its length is 100%.
+  expect(await page.evaluate(() => Math.max(0, ...document.getAnimations().filter((a) => a.timeline === document.timeline).map((a) => Number(a.effect?.getComputedTiming().duration ?? 0))))).toBeLessThan(1);
 });

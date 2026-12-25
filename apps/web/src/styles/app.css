@@ -1,5 +1,6 @@
 @import 'tailwindcss';
 @import '../ade/tokens.css';
+@import './moves.css';
 
 @custom-variant dark (&:where([data-mode='dark'], [data-mode='dark'] *));
 @custom-variant coarse (@media (pointer: coarse));
@@ -76,6 +77,7 @@
 
   --font-title: var(--font-display);
   --font-text: var(--font-body);
+  --font-read: var(--font-reading);
   --font-mono: var(--font-code);
   --text-*: initial;
   --text-display: calc(var(--type-display) * var(--display-k));
@@ -88,6 +90,8 @@
   --text-title--line-height: var(--line-title);
   --text-heading: var(--type-heading);
   --text-heading--line-height: var(--line-heading);
+  --text-reading: var(--type-reading);
+  --text-reading--line-height: var(--line-reading);
   --text-lead: var(--type-lead);
   --text-lead--line-height: var(--line-lead);
   --text-body: var(--type-body);
@@ -117,6 +121,10 @@
 }
 
 @layer base {
+  /* A name in the other script keeps its own order, and stands on the side of the page it is in. */
+  bdi { text-align: -webkit-match-parent; text-align: match-parent; }
+  /* The hint in an empty field is there to be read. Left alone, it is half as strong as the words. */
+  ::placeholder { color: var(--text-subtle); opacity: 1; }
   html {
     background: var(--bg);
     color: var(--text);
@@ -124,6 +132,8 @@
     font-size: 100%;
     -webkit-text-size-adjust: 100%;
     scrollbar-color: var(--border-strong) transparent;
+    accent-color: var(--primary);
+    caret-color: var(--primary-text);
   }
   body {
     min-height: 100dvh;
@@ -233,11 +243,29 @@
   .stage-set::before { content: ''; position: absolute; inset: 0; background: url('/objects/leaves.avif') no-repeat 0 0 / min(46rem, 90%) auto; opacity: var(--branch); }
   .stage-set::after { content: ''; position: absolute; inset-inline: 0; bottom: 0; height: var(--table-h, 27%);
     background: linear-gradient(180deg, color-mix(in oklab, var(--text) 9%, transparent), transparent 1.1rem), linear-gradient(180deg, var(--table), var(--table-low)); }
+  /* What stands in the corner of a stage stands on glass, because the word and the branch pass behind it. */
+  .stage-corner > button, .stage-corner > a, .stage-corner > div > button, .on-glass button { border: var(--edge) solid var(--pane-line); background: var(--pane-fill); box-shadow: var(--pane-shadow); backdrop-filter: var(--pane-blur); }
+  /* What the word does on a narrow page belongs to the nearest style and is handed down, so a look that is shown inside another keeps its own. */
+  [data-style] { --word-place: 0px; --word-align: center; --word-in-head: none; }
+  [data-style]:is([data-style='spatial'], [data-style='liquid'], [data-style='maximal'], [data-style='brutal'], [data-style='realism']) { --word-in-head: block; }
+  [data-style='realism'] { --word-place: auto -0.04em; --word-align: start; }
+  /* On a narrow page the head of a page is too low for the word: a part of a word is a stain. */
+  @container stage (max-width: 42rem) { .page-head .stage-word { display: var(--word-in-head); } }
+  /* Above the text the object stands in the middle, and the word stands behind it. */
+  @container stage (max-width: 42rem) { .stage:not(.page-head) > .stage-word { inset-inline: var(--word-place); text-align: var(--word-align); } }
   .stage-word { font-family: var(--font-display); font-weight: 700; line-height: 0.9; white-space: nowrap; color: var(--text); opacity: var(--whisper); user-select: none; pointer-events: none; }
 
   .tap { min-height: 2.75rem; min-width: 2.75rem; }
   .arch { border-start-start-radius: 999px; border-start-end-radius: 999px; }
+  /* Drawings in thin lines, in the inks of the room: ui/sketch.tsx. A plate hides what is behind it, so it has the colour it lies on. */
+  .sketch { --hairline-plate: var(--surface); --hairline-hi: var(--icon-accent); --hairline-edge: var(--icon); --hairline-mid: color-mix(in oklab, var(--icon-muted) 72%, var(--surface)); --hairline-lo: var(--border-strong); --hairline-stroke: 1.1; }
+  /* The plates of an atlas: cells with one thin line between them, however many stand beside each other. */
+  .atlas { overflow: clip; }
+  .atlas > * { box-shadow: 0 0 0 0.5px var(--border-strong); }
   .measure { max-width: 66ch; }
+  /* Words to be read through: a lesson, an answer, the back of a card. */
+  .reading { font-family: var(--font-reading); font-weight: var(--reading-weight); font-size: 1.1em; line-height: var(--line-reading); }
+  .reading :is(strong, b) { font-weight: var(--title-weight); }
   .safe-bottom { padding-bottom: max(0.75rem, env(safe-area-inset-bottom)); }
   .rule > * + * { border-top: 1px solid var(--border-strong); }
 }
@@ -247,7 +275,8 @@
 }
 @layer utilities {
   .sr-only-focusable:not(:focus):not(:focus-within) {
-    position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+    /* It waits above the window in its full size, so taking the focus moves it and changes nothing else. */
+    translate: 0 -200%;
   }
 }
 
@@ -312,16 +341,23 @@
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: var(--motion-base); }
 .names-subject { view-transition-name: subject; display: inline-block; }
 
+/* A device that asks for less motion: nothing moves, turns or grows. A colour that changes and a thing that fades still do
+   so in their own short time, because that is how someone sees what a press has done. */
 @media (prefers-reduced-motion: reduce) {
   *, ::before, ::after {
     animation-duration: 0.01ms !important; animation-delay: 0ms !important; animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important; scroll-behavior: auto !important;
+    transition-property: opacity, color, background-color, border-color, outline-color, fill, stroke !important; transition-delay: 0ms !important; scroll-behavior: auto !important;
   }
 }
+/* Someone who chose no movement at all in the settings has the end of everything at once. */
 [data-motion='none'] *, [data-motion='none'] ::before, [data-motion='none'] ::after {
   animation-duration: 0.01ms !important; animation-delay: 0ms !important; animation-iteration-count: 1 !important;
   transition-duration: 0.01ms !important; scroll-behavior: auto !important;
 }
+/* The name of the library that draws the maps, in a size and an ink that can be read. */
+.react-flow .react-flow__attribution { background: none; padding: 0.125rem 0.375rem; }
+.react-flow .react-flow__attribution a { color: var(--text-muted); font-size: 0.6875rem; }
+
 /* A small or tired device: no glass, no wide shadows, no pictures behind the page. Everything else is the same. */
 [data-power='light'] [data-theme], [data-power='light'][data-theme] { --tile-blur: none; --pane-blur: none; --pane-fill: var(--surface); }
 [data-power='light'] .leaf-shadow, [data-power='light'] .stage-set::before { display: none; }

@@ -8,6 +8,7 @@ import { useI18n } from '@/i18n';
 import { Button, LinkButton } from '@/ui/button';
 import { Dialog } from '@/ui/dialog';
 import { EmptyState, ErrorState, LoadingBlock, Notice, useToast } from '@/ui/feedback';
+import { Sketch } from '@/ui/sketch';
 import { TextArea } from '@/ui/field';
 import { practiceLink } from '../advice/advice';
 import { useSubject } from './subject';
@@ -48,7 +49,7 @@ export function Lessons() {
   const [editing, setEditing] = useState<string | null>(null);
   if (lessons.isPending) return <LoadingBlock lines={4} />;
   if (lessons.isError) return <ErrorState error={lessons.error} onRetry={() => void lessons.refetch()} />;
-  if (lessons.data.length === 0) return <EmptyState thing="book" title={t('library.lessonsNone')} hint={t('library.lessonsNoneHint')} />;
+  if (lessons.data.length === 0) return <EmptyState drawing={<Sketch name="stack" show />} title={t('library.lessonsNone')} hint={t('library.lessonsNoneHint')} />;
   const studied = lessons.data.some((l) => l.status === 'completed');
   return (
     <div className="grid gap-5">

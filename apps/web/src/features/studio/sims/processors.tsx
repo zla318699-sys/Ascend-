@@ -48,7 +48,7 @@ export function CpuCycle() {
         const cpu = states[i]!;
         const operation = cpu.ir.split(' ')[0];
         return (
-          <div className="grid gap-3">
+          <div className="grid grid-cols-1 gap-3">
             <ol className="grid grid-cols-3 gap-2">
               {phases.map(([id, name]) => <li key={id} aria-current={cpu.phase === id ? 'step' : undefined} className={cx(box, 'min-h-12 px-2 text-small', cpu.phase === id ? 'border-primary bg-primary font-semibold text-on-primary' : 'border-line-strong text-muted')}>{name}</li>)}
             </ol>

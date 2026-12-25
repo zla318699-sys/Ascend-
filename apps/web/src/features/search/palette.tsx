@@ -133,7 +133,7 @@ export default function Palette({ query: first, onClose }: { query: string; onCl
           <Search size={22} aria-hidden className="shrink-0 text-muted" />
           {/* eslint-disable-next-line jsx-a11y/no-autofocus -- it opens because someone asked to type */}
           <input autoFocus role="combobox" aria-expanded aria-controls={`${id}-list`} aria-activedescendant={now ? `${id}-${here}` : undefined} aria-label={say('placeholder')} aria-autocomplete="list" autoComplete="off" spellCheck={false} enterKeyHint="go" placeholder={say('placeholder')} value={query}
-            onChange={(e) => { setQuery(e.target.value); setAt(0); }} onKeyDown={press} className="min-h-16 w-full bg-transparent text-lead outline-none placeholder:text-subtle" />
+            onChange={(e) => { setQuery(e.target.value); setAt(0); }} onKeyDown={press} className="min-h-16 w-full bg-transparent text-lead outline-none" />
           <button type="button" onClick={onClose} className="tap rounded-control px-2 text-small text-muted hover:text-ink">{t('common.close')}</button>
         </div>
         <p role="status" className="sr-only">{trimmed ? say('found', { count: real }) : ''}</p>

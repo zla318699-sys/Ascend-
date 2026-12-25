@@ -73,9 +73,9 @@ export function ChipLayers() {
         return live && !flat ? <Suspense fallback={picture}><ProcessorScene label={label} apart={isLayer(part) ? apart : Math.min(apart, 0.55)} lid={isLayer(part)} marks={{ [part]: 'accent' }} names={{ [part]: name(part) }} onPick={(p) => { if (STEPS.includes(p)) pick(p); }} onLost={lost} className={SCENE} /></Suspense> : picture;
       }}
       extra={(
-        <div className="grid gap-3">
+        <div className="grid grid-cols-1 gap-3">
           <div role="group" aria-label={say('الأجزاء', 'The parts')} className="flex flex-wrap gap-2">{STEPS.map((p) => <button key={p} type="button" aria-pressed={p === STEPS[step]} onClick={() => pick(p)} className={cx('tap rounded-full border px-4 text-small', p === STEPS[step] ? 'border-accent bg-accent text-on-accent' : 'border-line-strong hover:bg-sunken')}>{name(p)}</button>)}</div>
-          <div className="flex flex-wrap items-center gap-x-5 gap-y-2">{toggle}{live ? <label className="flex min-w-56 flex-1 items-center gap-3 text-small">{say('المسافة بين الطبقات', 'Space between the layers')}<input type="range" min={0} max={1} step={0.05} value={apart} onChange={(e) => setApart(Number(e.target.value))} className="h-11 flex-1 accent-(--primary)" /></label> : null}</div>
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2">{toggle}{live ? <label className="flex min-w-[min(14rem,100%)] flex-1 items-center gap-3 text-small">{say('المسافة بين الطبقات', 'Space between the layers')}<input type="range" min={0} max={1} step={0.05} value={apart} onChange={(e) => setApart(Number(e.target.value))} className="h-11 flex-1 accent-(--primary)" /></label> : null}</div>
         </div>
       )} />
   );

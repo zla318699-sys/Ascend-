@@ -78,9 +78,9 @@ export function Study() {
           if (open.length === 0) return null;
           return (
             <Tile key={subject.id} className="grid content-start gap-1 p-5 @3xl/page:p-6">
-              <header className="flex items-center gap-3">
+              <header className="flex flex-wrap items-center gap-3">
                 <Thing name={thingFor(subject.title)} sizes="5rem" className="-ms-1 w-16" />
-                <h2 className="min-w-0 flex-1 text-heading"><bdi>{subject.title}</bdi></h2>
+                <h2 className="min-w-0 flex-[1_1_6rem] text-heading"><bdi>{subject.title}</bdi></h2>
                 <LinkButton to={`/library/${subject.id}/lessons`} look="plain" className="-me-3 text-small" aria-label={`${t('library.tabLessons')}: ${subject.title}`}>{t('library.tabLessons')}</LinkButton>
               </header>
               <div className="rule">{open.slice(0, 3).map((l) => <LessonRow key={l.id} lesson={l} />)}</div>

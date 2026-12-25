@@ -51,7 +51,7 @@ function Studio() {
   return (
     <Group title={t('settings.studio')} hint={t('settings.studioHint')}>
       <div className="grid items-start gap-x-(--gap) gap-y-6 @5xl/page:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
-        <div className="z-10 grid gap-3 max-@5xl/page:-mx-2 @5xl/page:sticky @5xl/page:top-4 @5xl/page:order-2">
+        <div className="z-10 grid gap-3 @max-5xl/page:-mx-2 @5xl/page:sticky @5xl/page:top-4 @5xl/page:order-2">
           <Preview theme={seen.theme} style={seen.style} mode={seen.mode} hour={seen.hour} name={name} />
           <div className="pane ink-room flex flex-wrap items-center justify-between gap-3 rounded-tile px-4 py-3 max-@5xl/page:sticky max-@5xl/page:bottom-24" aria-live="polite">
             <p className="min-w-0 text-small"><strong className="block text-body">{name}</strong><span className="text-muted">{t(differs ? 'settings.onlyShown' : 'settings.isMine')}</span></p>
@@ -115,7 +115,7 @@ function Install() {
   const { t } = useI18n();
   const { status, install } = useInstall();
   return (
-    <Group title={t('settings.install')} hint={t('settings.installHint')}>
+    <Group sketch="phone" title={t('settings.install')} hint={t('settings.installHint')}>
       {status === 'installed' ? <Notice tone="success">{t('settings.installed')}</Notice> : status === 'ready' ? <Button className="w-fit" onClick={() => void install()}>{t('settings.install')}</Button> : <p className="text-small">{t('settings.installManual')}</p>}
     </Group>
   );

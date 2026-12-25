@@ -167,7 +167,7 @@ export const ar = {
   },
   mistakes: { title: 'دفتر الأخطاء', hint: 'اللي غلطت فيه وليه، وتدريب يصلّحه.' },
   home: {
-    minutesToday: 'عندك {time} النهارده', freeToday: 'مفيش حاجة عليك النهارده', continueLesson: 'كمّل {title}', continueHint: 'الجزء {part} من {total} في {subject}', fading: 'أقرب حاجات للنسيان', overview: '{mastered} متقن، {growing} بيتحسّن، {new} لسه', planLink: 'الخطة كلها',
+    minutesToday: 'عندك {time} النهارده', freeToday: 'مفيش حاجة عليك النهارده', continueLesson: 'كمّل {title}', continueHint: 'الجزء {part} من {total} في {subject}', fading: 'أقرب حاجات للنسيان', overview: { mastered: '{count} متقن', growing: '{count} بيتحسّن', new: '{count} لسه' }, planLink: 'الخطة كلها',
     plantAlive: 'نبتتك تحت الزجاج: ورقة لكل مفهوم، {count} ورقة', journey: 'رحلة النهارده', focusRuns: 'جلسة تركيز شغّالة، باقي {left}', focusRests: 'جلسة تركيز واقفة، باقي {left}', focusOver: 'جلسة التركيز وصلت لوقتها', focusNone: 'مفيش جلسة تركيز دلوقتي', focusBack: 'ارجع لها', focusStart: 'ابدأ تركيز', noPlan: 'اليوم فاضي. اعمل خطة ونوزّع الدروس والمراجعة على وقتك.', first: 'أول طريقك', go: 'يلا', why: 'التفاصيل',
     stepSubject: 'ضيف مادة', stepSubjectHint: 'من ملفك، أو ابدأ بمقدمة جاهزة.', stepLesson: 'ذاكر أول درس', stepLessonHint: 'أجزاء قصيرة، وسؤال بعد كل جزء.', stepReview: 'راجع أول بطاقة', stepReviewHint: 'بتيجي لوحدها قبل ما تنسى.',
     method: 'المراجعة بتيجي في وقتها', methodHint: 'دي طريقة المراجعة بالأيام، مش مواعيد متسجّلة. مواعيدك هتبان بعد أول درس.', afterDays: 'بعد كام يوم:',

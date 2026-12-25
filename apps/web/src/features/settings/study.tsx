@@ -41,7 +41,7 @@ function Ladder({ value, onSave }: { value: number[]; onSave: (days: number[]) =
         <figure className="grid gap-2">
           <figcaption className="text-small text-muted">{say('today')}</figcaption>
           {/* Steps of a real staircase: each review stands as far along as the days that it waits. */}
-          <ol className="flex items-end gap-1.5">{typed.map((d, i) => <li key={d} className="grid min-w-0 flex-1 gap-1 text-center"><span aria-hidden className="grow-in block origin-bottom rounded-t-[0.6rem] bg-primary-soft" style={{ height: `${0.6 + (i + 1) * (3.4 / typed.length)}rem` }} /><strong className="text-small tabular-nums">{number(d)}</strong><time dateTime={day(d).toISOString().slice(0, 10)} className="truncate text-micro text-muted">{date(day(d), { day: 'numeric', month: 'short' })}</time></li>)}</ol>
+          <ol className="flex flex-wrap items-end gap-x-1.5 gap-y-3">{typed.map((d, i) => <li key={d} className="grid min-w-fit flex-1 gap-1 text-center"><span aria-hidden className="grow-in block origin-bottom rounded-t-[0.6rem] bg-primary-soft" style={{ height: `${0.6 + (i + 1) * (3.4 / typed.length)}rem` }} /><strong className="text-small tabular-nums">{number(d)}</strong><time dateTime={day(d).toISOString().slice(0, 10)} className="grid text-micro leading-snug text-muted"><span>{date(day(d), { day: 'numeric' })}</span><span>{date(day(d), { month: 'short' })}</span></time></li>)}</ol>
         </figure>
       ) : null}
       <div className="flex flex-wrap items-center gap-2">
@@ -77,7 +77,7 @@ export function StudySettings() {
         <Ladder key={p.ladder!.join()} value={p.ladder!} onSave={(ladder) => { set({ ladder }); toast(t('prefs.saved')); }} />
         <Switch label={t('prefs.personalise')} hint={t('prefs.personaliseHint')} checked={p.personalise!} onChange={(personalise) => set({ personalise })} />
       </Group>
-      <Group title={t('prefs.reminders')} hint={t('prefs.remindersHint')}>
+      <Group sketch="dish" title={t('prefs.reminders')} hint={t('prefs.remindersHint')}>
         <div>
           <Switch label={t('prefs.remindersOn')} checked={r.enabled!} onChange={(enabled) => set({ reminders: { ...r, enabled } })} />
           {([['reviews', 'remindReviews'], ['exams', 'remindExams'], ['missed', 'remindMissed']] as const).map(([k, label]) => <Switch key={k} label={t(`prefs.${label}`)} disabled={!r.enabled} checked={r[k]!} onChange={(on) => set({ reminders: { ...r, [k]: on } })} />)}

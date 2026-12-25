@@ -39,7 +39,7 @@ export function ReportParts() {
         </div>
       )}
       extra={(
-        <div className="grid gap-3">
+        <div className="grid grid-cols-1 gap-3">
           <fieldset><legend className="mb-2 text-small font-semibold">{say('الجزء', 'The part')}</legend><div className="flex flex-wrap gap-2">{PARTS.map((p) => <button key={p} type="button" aria-pressed={given[step] === p} disabled={right(step)} onClick={() => setGiven({ ...given, [step]: p })} className={cx('clay tap rounded-full px-4 text-small disabled:opacity-60', given[step] === p && (right(step) ? 'answer-chosen bg-success-soft text-success-text' : 'bg-error-soft text-error-text'))}>{said[p].title}</button>)}</div></fieldset>
           <div className="flex flex-wrap items-center justify-between gap-3"><p className="text-small text-muted">{say(`${number(count)} من ${number(LINES.length)} في مكانها. التجربة والأرقام مثال للتدريب.`, `${count} of ${LINES.length} in place. The experiment and its numbers are made up for practice.`)}</p><LinkButton look="quiet" to="/notes">{say('اكتب تقريرك', 'Write your own')}</LinkButton></div>
         </div>

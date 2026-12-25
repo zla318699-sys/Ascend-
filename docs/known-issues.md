@@ -28,11 +28,11 @@ What is not finished, not proven, or needs the owner. Updated 2026-12-24.
 
 **The exam estimate** is a range from a model of the learner's own answers. It has not been compared with real exam results, because there are none yet.
 
-**Speed.** The very first visit, on a line held to slow 4G and a processor four times slower, paints its largest element at 1.97 to 2.00 s, under the limit of 2.5 s. The sign-in form can be used at 2.7 s. No physical phone was measured. Numbers in [performance](reports/performance.md).
+**Speed.** The very first visit, on a line held to slow 4G and a processor four times slower, paints its largest element at 1.96 to 1.99 s, under the limit of 2.5 s. The sign-in form can be used at 2.6 s. No physical phone was measured. Numbers in [performance](reports/performance.md).
 
-**Room for more code.** Today needs 175 KB of the 180 KB that the directive allows, and a lesson 178. The next thing on those pages has to be fetched later, or take something out.
+**Room for more code.** Today needs 174 KB of the 180 KB that the directive allows, and a lesson 178. The next thing on those pages has to be fetched later, or take something out.
 
-**3D.** Five live scenes, seen and recorded with software drawing only, because this computer has no graphics card. Their frame rate on a real one is unknown. The photograph underneath always works, and the app says in a sentence why it shows one.
+**3D.** Five live scenes and the glass of the break, seen and recorded with software drawing only, because this computer has no graphics card. Their frame rate on a real one is unknown. The photograph underneath always works, and the app says in a sentence why it shows one.
 
 **Simulations** show generally known rules, written by ASCEND. No teacher has checked them yet. Visual Basic and SQL are small parts of the languages: what is not understood is said, with its line.
 
@@ -54,4 +54,4 @@ What is not finished, not proven, or needs the owner. Updated 2026-12-24.
 
 ## Design file
 
-The Figma file has the variables, the components, the flows, and for version 2 twenty screens on a phone and on a desktop and one in nine styles. Other pages exist in the app only ([list](design/figma.md)). Code Connect is not set up: it needs a published library, which is part of Figma's paid plans.
+The Figma file has the variables, the components, the flows, and for version 3 the same 22 screens on a phone and on a desktop and one in nine styles. Other pages exist in the app only ([list](design/figma.md)). Code Connect is not set up: it needs a published library, which is part of Figma's paid plans.

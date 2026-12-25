@@ -315,6 +315,40 @@ The tables above say for which task each was called, with what, and what proves 
 | Chrome DevTools, DeepWiki | No server in this session | | None | Playwright's own connection to the browser did the first one's work | BLOCKED |
 | Google Drive | MCP server | Not needed again: the approved folders were not there on 23 and 24 December | None | | AVAILABLE |
 
+# Version 3, 2026-12-24
+
+What the owner asked for: the libraries of a film and of a page, the skill impeccable on the whole app, and letters that suit the identity. One Claude Code session again, in turn, with no separate worker.
+
+## V3-01 Libraries and skill
+
+| | |
+|---|---|
+| Agent | Open-source reviewer, front-end engineer |
+| Invocation | The film was read frame by frame on this computer and is not in the repository. Five public repositories were cloned to read them: hairline `034f4bf`, affectUI `7d3bca6`, Transitions.dev `fbd2aee`, Libraries.dev `3ea7a87`, impeccable `58fa66e`. The free Drops of HorizonX were read from its public registry, with their licence |
+| In and out | Every free piece in; 6 used, the rest with a reason. [The register](docs/reports/dependencies-v3.md) |
+| Evidence | An empty project in which each candidate was drawn in the colours of ASCEND |
+| Result | VERIFIED: `e2e/drawings.spec.ts`, `e2e/moves.spec.ts`, `e2e/ask.spec.ts` |
+| Failure | Liquid metal, tried as a seal, looked wrong on velvet and was left out |
+
+## V3-02 impeccable
+
+| | |
+|---|---|
+| Agent | Design reviewer, accessibility reviewer |
+| Skill | impeccable 4.13.20, from its clone: `context`, `audit`, `critique`, `typeset`, `document`, the rules for interfaces and for reading, and its floor of craft. INVOKED |
+| Invocation | `impeccable detect --cdp` on 41 rendered pages, two sizes, by day and by night, before and after. Telemetry and update check off |
+| Evidence | [The report](docs/reports/impeccable.md), `PRODUCT.md`, `DESIGN.md` |
+| Result | 15 to 18 of 20 in the audit, 28 to 31 of 40 in the critique. One reader did both parts, and the report says so |
+
+## V3-03 Letters
+
+| | |
+|---|---|
+| Agent | Designer |
+| Invocation | The public catalogue of Fontsource: 63 Arabic families, their licences and files; `fonttools` for what each has a shape for |
+| Evidence | [Decision 18](docs/adr/0018-letters-for-reading-and-letters-for-use.md); sixteen pairs on real screens |
+| Result | VERIFIED: `packages/ade/type.test.mjs`, `e2e/letters.spec.ts` |
+
 ## Not used, on purpose
 
 In both versions. The libraries that were weighed and left out of version 2 are in [their own list](docs/reports/dependencies-v2.md#what-was-looked-at-and-left-out).

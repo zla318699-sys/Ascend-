@@ -92,7 +92,7 @@ export function VbLab() {
             <ol dir="ltr" aria-label={say('الكود', 'The code')} className="well overflow-x-auto py-2 font-mono text-small">
               {lines.map((text, n) => { const line = n + 1; const on = line === here; const stop = stops.has(line); return (
                 <li key={line} aria-current={on ? 'step' : undefined} className={cx('grid grid-cols-[2.75rem_1fr] items-center transition-colors duration-(--motion-base)', on && (isLast(i) ? 'bg-error-soft text-error-text' : 'bg-accent-soft text-on-accent-soft'))}>
-                  <button type="button" aria-pressed={stop} aria-label={say(`نقطة توقف عند السطر ${line}`, `Breakpoint at line ${line}`)} onClick={() => toggle(line)} className="flex h-7 items-center justify-end gap-1.5 pe-2 text-micro text-muted"><span aria-hidden className={cx('size-2.5 rounded-full', stop ? 'bg-error' : 'border border-transparent hover:border-line-strong')} />{line}</button>
+                  <button type="button" aria-pressed={stop} aria-label={say(`نقطة توقف عند السطر ${line}`, `Breakpoint at line ${line}`)} onClick={() => toggle(line)} className={cx('flex h-7 items-center justify-end gap-1.5 pe-2 text-micro', !on && 'text-muted')}><span aria-hidden className={cx('size-2.5 rounded-full', stop ? 'bg-error' : 'border border-transparent hover:border-line-strong')} />{line}</button>
                   <code className="pe-3 whitespace-pre">{text || ' '}</code>
                 </li>
               ); })}
@@ -115,7 +115,7 @@ export function VbLab() {
       extra={(
         <form className="grid gap-3" onSubmit={(e) => { e.preventDefault(); if (!wrong) { setSource(draft); setEvent(null); setStep(0); } }}>
           <div className="flex flex-wrap items-end gap-3">
-            <div className="min-w-52 flex-1"><SelectField label={say('برنامج جاهز', 'A ready program')} value={sample} onChange={(e) => load(e.target.value as Sample)}><option value="variables">{say('متغيرات وحساب', 'Variables and sums')}</option><option value="condition">{say('شرط If', 'An If condition')}</option><option value="loop">{say('حلقة For', 'A For loop')}</option><option value="form">{say('فورم وحدث Click', 'A form and a Click event')}</option><option value="bug">{say('فيه غلطة: صلّحها', 'It has a mistake: find it')}</option></SelectField></div>
+            <div className="min-w-[min(13rem,100%)] flex-1"><SelectField label={say('برنامج جاهز', 'A ready program')} value={sample} onChange={(e) => load(e.target.value as Sample)}><option value="variables">{say('متغيرات وحساب', 'Variables and sums')}</option><option value="condition">{say('شرط If', 'An If condition')}</option><option value="loop">{say('حلقة For', 'A For loop')}</option><option value="form">{say('فورم وحدث Click', 'A form and a Click event')}</option><option value="bug">{say('فيه غلطة: صلّحها', 'It has a mistake: find it')}</option></SelectField></div>
             <Button look="plain" icon={<StepForward size={18} aria-hidden className="rtl:-scale-x-100" />} disabled={nextStop < 0} onClick={() => setStep(nextStop)}>{say('كمّل لنقطة التوقف', 'Go on to the breakpoint')}</Button>
           </div>
           <TextArea label={say('الكود', 'The code')} hint={say('Dim، If، Select Case، For، Do، While، Console.WriteLine، MsgBox، وأحداث Click.', 'Dim, If, Select Case, For, Do, While, Console.WriteLine, MsgBox and Click events.')} dir="ltr" rows={9} spellCheck={false} className="font-mono text-small" value={draft} onChange={(e) => setDraft(e.target.value)} />

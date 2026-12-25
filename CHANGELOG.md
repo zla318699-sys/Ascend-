@@ -2,6 +2,45 @@
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follow [Semantic Versioning](https://semver.org/).
 
+## 0.3.0, 2026-12-25
+
+New letters, drawings, and a hand for what was left rough. [Before and after](docs/evidence/v3/README.md), and [what the critique found](docs/reports/impeccable.md).
+
+### What it looks like
+
+- Titles and lessons are set in **Alyamama**, one hand for Arabic and Latin, and a lesson reads like a page of a book. The interface keeps Vazirmatn for Arabic and takes **Atkinson Hyperlegible Next** for Latin, where 0 and O, 1, l and I cannot be taken for one another.
+- What is not here yet is **drawn**: empty pages, codes, devices and reminders have a drawing in thin lines, in the inks of the room, that answers a finger. The Learning Studio is an atlas with one drawing for each of its 22 simulations.
+- On a phone the library is one look: the subject that was studied last is large, and the others are rows. The notebook of mistakes is one sheet.
+- The great word behind a page is whole and stands behind the object. The heads of working pages do without it on a phone.
+
+### What moves
+
+- Sheets and messages go back the way they came. A wrong field says no once. A right answer has its mark drawn. A copied code says so on its own button. Rows close when they are taken away, and tabs fade at the edge that has more.
+- A device that asks for less motion keeps its colours and fades, and nothing else moves.
+
+### For learners
+
+- The tutor shows that it is looking, and **how it got to an answer**: where it looked, what it found, and whether it quoted or phrased.
+- After a sitting the focus page offers **a break**: five minutes, and a sphere of glass to breathe with.
+- The next lesson of a subject has its whole name above its button.
+
+### For everybody
+
+- Devices are listed by the names people give them ("Chrome على أندرويد"), the one in the hand first, five at a time, and one press signs every other one out.
+- An institute says its size in a sentence.
+
+### Put right
+
+- **٧ and ٨ no longer look like a zero** in the days before an exam, the cards that wait and the expected mark.
+- An English name in an Arabic page stands on the page's side. 1:N is no longer read as N:1. The menu of a planned session stays at the end of its row, and the network that a learner wires stays inside its frame.
+- Whoever asks for letters twice as large gets pages that still fit: 15 of 36 could be pushed sideways on a phone. Every page is tested that way now, and at 320 px. So are the bar at the bottom, whose last way was off the screen, and all 22 simulations.
+- The names on the bar at the bottom faded where a dark tile passed under it. The pane is now nine tenths paper, and a test holds it to 4.5:1 over every colour of every room.
+- The name of a page no longer stands over the line that matters. A file's name no longer breaks because of the badge beside it. The skip link no longer changes its size. An empty page's button stands in the middle.
+- Opening a note that ends in a table or in code no longer saves it again. It keeps its date and its place in the list, and no other device is told of a change that nobody made.
+- On a phone the words of a note stay where they are while they are being kept. The line that says so could take a second row, and pushed the page at every pause.
+- The hint in the search field of the notes was half as strong as its words. All hints follow one rule now, and are measured in every room.
+- The way in has a file of its own, so every other page is lighter than it was.
+
 ## 0.2.0, 2026-12-24
 
 The same app with another face and more to do in it. Nothing that worked was taken away. [Before and after](docs/evidence/v2/README.md), and [the directive, line by line](docs/reports/directive-v2.md).

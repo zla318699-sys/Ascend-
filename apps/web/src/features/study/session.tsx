@@ -16,6 +16,7 @@ import { Dialog } from '@/ui/dialog';
 import { TextArea } from '@/ui/field';
 import { Pieces, type Piece } from '@/ui/progress';
 import { Tile } from '@/ui/tile';
+import { RightMark } from '@/ui/moves';
 import { Prose } from '@/ui/text';
 import { cx } from '@/ui/cx';
 import { useWide } from '@/ui/use-wide';
@@ -121,9 +122,9 @@ function Explain({ session, send, busy }: StepProps) {
     <>
       <div className={cx('grid gap-(--gap)', picture && '@4xl/page:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] @4xl/page:items-start')}>
         <Tile className={cx('grid gap-6 px-5 py-6 @2xl/page:px-9 @2xl/page:py-8', visualFirst && picture && 'order-2 @4xl/page:order-1')}>
-          <header className="grid gap-1"><Phase at="explain" /><h1 className="text-title"><bdi>{part.title}</bdi></h1></header>
+          <header className="flex items-start justify-between gap-4"><h1 className="text-title"><bdi>{part.title}</bdi></h1><Phase at="explain" /></header>
           {first ? <Example text={part.example} open /> : null}
-          <Prose text={part.text} className="text-lead" />
+          <Prose text={part.text} className="text-reading" />
           {again.shown}
           {first ? null : <Example text={part.example} open={order === 'detailed'} />}
           {part.mnemonic ? <Mnemonic text={part.mnemonic} /> : null}
@@ -139,12 +140,12 @@ function Explain({ session, send, busy }: StepProps) {
 }
 
 const PHASES = ['explain', 'recall', 'feedback', 'repair', 'link'] as const;
-/** Where in the cycle this moment is: five petals, one of them open. The word says it as well. */
+/** Where in the cycle this moment is, like a stamp in the corner of the sheet: five petals, one of them open, and the word under them. */
 function Phase({ at }: { at: (typeof PHASES)[number] }) {
   const { t } = useI18n();
   return (
-    <p className="flex items-center gap-2 text-small text-muted">
-      <svg viewBox="-12 -12 24 24" aria-hidden className="size-6 shrink-0">{PHASES.map((p, i) => <path key={p} d="M0-1.5C-3.4-4.4-3.2-8.6 0-11C3.2-8.6 3.4-4.4 0-1.5Z" transform={`rotate(${i * 72})`} fill={p === at ? 'var(--accent)' : 'var(--border-strong)'} />)}</svg>
+    <p className="grid shrink-0 justify-items-center gap-0.5 text-micro text-muted">
+      <svg viewBox="-12 -12 24 24" aria-hidden className="size-8">{PHASES.map((p, i) => <path key={p} d="M0-1.5C-3.4-4.4-3.2-8.6 0-11C3.2-8.6 3.4-4.4 0-1.5Z" transform={`rotate(${i * 72})`} fill={p === at ? 'var(--accent)' : 'var(--border-strong)'} />)}</svg>
       {t(`study.phase.${at}`)}
     </p>
   );
@@ -179,7 +180,7 @@ function Recall({ session, send, busy }: StepProps) {
   return (
     <form className="flex flex-1 flex-col" onSubmit={(e) => { e.preventDefault(); if (isFilled(question.kind, value)) submit(value); }}>
       <Tile className="grid gap-6 px-5 py-6 @2xl/page:px-9 @2xl/page:py-8">
-        <div className="grid gap-1"><Phase at="recall" /><Stem text={question.stem} /></div>
+        <div className="flex items-start justify-between gap-4"><Stem text={question.stem} /><Phase at="recall" /></div>
         <AnswerForm question={question} value={answer} onChange={change} />
         <ConfidencePicker value={confidence} onChange={setConfidence} />
       </Tile>
@@ -194,10 +195,10 @@ function Recall({ session, send, busy }: StepProps) {
   );
 }
 
-function Verdict({ title, children, before, after }: { title: string; children?: ReactNode; before: number; after: number }) {
+function Verdict({ title, right, children, before, after }: { title: string; right?: boolean; children?: ReactNode; before: number; after: number }) {
   return (
     <header data-tone="velvet" className="tile ink-velvet grid grid-cols-[1fr_auto] items-end gap-4 overflow-hidden ps-6 @2xl/page:ps-9">
-      <div className="grid gap-1 self-center py-6"><h1 className="text-title">{title}</h1>{children}</div>
+      <div className="grid gap-1 self-center py-6"><h1 className="flex items-center gap-3 text-title">{right ? <RightMark /> : null}{title}</h1>{children}</div>
       <div className="arch me-5 mt-5 w-24 overflow-hidden bg-window @2xl/page:me-9 @2xl/page:w-32"><span className="block aspect-6/7"><Suspense fallback={null}><LeafGrowth before={before} after={after} className="block w-full" /></Suspense></span></div>
     </header>
   );
@@ -230,7 +231,7 @@ function Feedback({ session, send, busy }: StepProps) {
   return (
     <>
       <div className="grid grid-cols-1 gap-(--gap)">
-        <Verdict title={t(verdictKey(f, session.outcome))} before={before} after={after}>
+        <Verdict title={t(verdictKey(f, session.outcome))} right={f.verdict === 'correct'} before={before} after={after}>
           {after !== before ? <p className="text-small text-on-feature-muted">{t(after > before ? 'practice.grew' : 'practice.fell', { title, before: percent(before), after: percent(after) })}</p> : null}
         </Verdict>
         <Tile className="grid gap-6 px-5 py-5 @2xl/page:px-9 @2xl/page:py-7">
@@ -256,9 +257,9 @@ function Repair({ session, send, busy }: StepProps) {
   return (
     <>
       <Tile className="grid gap-6 px-5 py-6 @2xl/page:px-9 @2xl/page:py-8">
-        <header className="grid gap-1"><Phase at="repair" /><h1 className="text-title"><bdi>{part.title}</bdi></h1></header>
+        <header className="flex items-start justify-between gap-4"><h1 className="text-title"><bdi>{part.title}</bdi></h1><Phase at="repair" /></header>
         {part.cause ? <Notice tone="info">{tx('study.cause', part.cause.kind).replace('{title}', part.cause.concept?.title ?? '')}</Notice> : null}
-        <Prose text={part.text} className="text-lead" />
+        <Prose text={part.text} className="text-reading" />
         {again.shown}
         {part.confused_with ? <section className="well px-5 py-4"><h2 className="text-small text-muted">{t('study.notThis')}</h2><p className="font-semibold"><bdi>{part.confused_with.title}</bdi></p><p dir={dirOf(part.confused_with.summary)} className="measure">{part.confused_with.summary}</p></section> : null}
         {part.visual ? <Drawing spec={part.visual} /> : null}
@@ -285,7 +286,7 @@ function LinkStep({ session, send, busy }: StepProps) {
   return (
     <>
       <Tile className="grid gap-6 px-5 py-6 @2xl/page:px-9 @2xl/page:py-8">
-        <header className="grid gap-1"><Phase at="link" /><h1 className="text-title">{prompt}</h1></header>
+        <header className="flex items-start justify-between gap-4"><h1 className="text-title">{prompt}</h1><Phase at="link" /></header>
         <TextArea label={t('study.linkWrite')} hint={t('study.linkFree')} rows={3} maxLength={2000} value={text} onChange={(e) => setText(e.target.value)} />
         {compare && link ? (
           <dl className="appear grid gap-3 sm:grid-cols-2">

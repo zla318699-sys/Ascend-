@@ -1,10 +1,11 @@
 import { ChevronDown, Eye, EyeOff } from 'lucide-react';
 import { useId, useState, type InputHTMLAttributes, type ReactNode, type Ref, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react';
 import { useI18n } from '@/i18n';
+import { SignSwap } from './button';
 import { cx } from './cx';
 
 const control =
-  'field w-full rounded-control px-4 py-2.5 text-body text-ink placeholder:text-subtle min-h-12 aria-invalid:border-error aria-invalid:border-2 disabled:opacity-60';
+  'field w-full rounded-control px-4 py-2.5 text-body text-ink min-h-12 aria-invalid:border-error aria-invalid:border-2 disabled:opacity-60';
 
 interface Shell { label: string; hint?: ReactNode; error?: string | null; optional?: boolean }
 
@@ -47,7 +48,7 @@ export function PasswordField({ label, hint, error, optional, ...rest }: InputPr
           aria-describedby={describedBy(id, { label, hint, error })} className={cx(control, 'pe-13 text-start')} />
         <button type="button" onClick={() => setVisible((v) => !v)} aria-label={text} title={text} aria-pressed={visible}
           className="tap absolute inset-y-0.5 end-0.5 grid place-items-center rounded-control text-icon-muted hover:text-icon">
-          {visible ? <EyeOff size={20} aria-hidden /> : <Eye size={20} aria-hidden />}
+          <SignSwap on={visible}><Eye size={20} /><EyeOff size={20} /></SignSwap>
         </button>
       </div>
     </Frame>
@@ -78,8 +79,8 @@ export function SelectField({ label, hint, error, optional, className, children,
 /** A select inside a row. The row names it, so the label is only for assistive technology. */
 export function InlineSelect({ label, className, children, ...rest }: { label: string } & SelectHTMLAttributes<HTMLSelectElement>) {
   return (
-    <span className="relative inline-block">
-      <select {...rest} aria-label={label} className={cx('field min-h-11 appearance-none rounded-control ps-3 pe-9 text-small disabled:opacity-60', className)}>{children}</select>
+    <span className="relative inline-block min-w-0 max-w-full">
+      <select {...rest} aria-label={label} className={cx('field min-h-11 max-w-full appearance-none rounded-control ps-3 pe-9 text-small disabled:opacity-60', className)}>{children}</select>
       <ChevronDown size={16} aria-hidden className="pointer-events-none absolute end-2.5 top-1/2 -translate-y-1/2 text-icon-muted" />
     </span>
   );

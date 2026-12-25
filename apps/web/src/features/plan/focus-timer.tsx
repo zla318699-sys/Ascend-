@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useEffect, useState, type ReactNode } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { api } from '@/api/client';
 import { keepNewest } from '@/api/newest';
 import { keys } from '@/api/queries';
@@ -10,21 +10,12 @@ import { Button, LinkButton } from '@/ui/button';
 import { Segmented } from '@/ui/choice';
 import { cx } from '@/ui/cx';
 import { ErrorState, Meter, Skeleton, useToast } from '@/ui/feedback';
+import { Dial } from './dial';
 import { planWords } from './week-board';
 
-type Focus = Schemas['FocusOut'];
+const Rest = lazy(() => import('./rest').then((m) => ({ default: m.Rest })));
 
-/** Sixty marks around the clock. They go out one by one, so time that has passed can be seen without reading it. */
-function Dial({ share, children }: { share: number; children: ReactNode }) {
-  return (
-    <div className="relative grid aspect-square w-[min(21rem,78vw)] place-items-center">
-      <svg viewBox="-60 -60 120 120" aria-hidden className="absolute inset-0 size-full">
-        {Array.from({ length: 60 }, (_, i) => <rect key={i} x={-1} y={-57} width={2} height={i % 5 === 0 ? 9 : 6} rx={1} transform={`rotate(${i * 6})`} fill={i / 60 < share ? 'var(--border-strong)' : i % 5 === 0 ? 'var(--accent)' : 'var(--primary)'} className="transition-[fill] duration-(--motion-calm)" />)}
-      </svg>
-      <div className="relative">{children}</div>
-    </div>
-  );
-}
+type Focus = Schemas['FocusOut'];
 
 function Running({ focus, at, onMove, busy, big }: { focus: Focus; at: number; onMove: (step: 'pause' | 'resume' | 'finish' | 'cancel') => void; busy: boolean; big: boolean }) {
   const { t, clock } = useI18n();
@@ -61,6 +52,8 @@ export function FocusTimer({ big = false }: { big?: boolean }) {
   const client = useQueryClient();
   const toast = useToast();
   const [length, setLength] = useState<'25' | '40' | '50'>('25');
+  // Minutes that were just finished. On its own page the clock then offers a break; nothing about it is kept.
+  const [rested, setRested] = useState<number | null>(null);
   const focus = useQuery({ queryKey: ['focus'], queryFn: async () => ({ now: await api.get<Focus | null>('/focus/current'), at: performance.now() }), staleTime: 0 });
   // Today says whether the clock runs, so it asks again.
   const keep = (now: Focus | null) => { void client.invalidateQueries({ queryKey: keys.home }); return keepNewest(client, ['focus'], { now, at: performance.now() }); };
@@ -70,10 +63,12 @@ export function FocusTimer({ big = false }: { big?: boolean }) {
     onSuccess: (next, step) => {
       const over = step === 'finish' || step === 'cancel';
       void keep(over ? null : next);
+      if (step === 'finish' && big) setRested(Math.max(1, Math.round(next.seconds / 60)));
       if (step === 'finish') { toast(t('plan.focusDone', { time: minutes(Math.max(1, Math.round(next.seconds / 60))) })); void client.invalidateQueries({ queryKey: keys.plan }); void client.invalidateQueries({ queryKey: keys.home }); }
     },
   });
   const now = focus.data?.now;
+  if (big && rested !== null && !now) return <Suspense fallback={null}><Rest minutes={rested} onDone={() => setRested(null)} /></Suspense>;
   return (
     <section className={big ? 'grid justify-items-center gap-6' : 'tile ink-room grid gap-3 p-5'}>
       <header className="flex items-center justify-between gap-3">{big ? <h1 className="text-title">{t('plan.focus')}</h1> : <><h2 className="text-lead font-semibold">{t('plan.focus')}</h2><LinkButton look="plain" to="/focus">{say('focusOpen')}</LinkButton></>}</header>

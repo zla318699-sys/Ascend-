@@ -13,7 +13,8 @@ const ROOMS = ['snow-white', 'sage-whiskers', 'cream-fur', 'kitten-caramel', 'co
 async function lab(page: Page, query: string) {
   await page.clock.setFixedTime(new Date('2026-12-24T10:00:00+02:00'));
   await page.goto(`/lab?screen=home&size=phone&${query}`);
-  await page.getByRole('heading', { level: 1 }).waitFor();
+  // By its name, because the pages in the frames have headings as well, and may be there first.
+  await page.getByRole('heading', { level: 1, name: 'معمل الأشكال' }).waitFor();
 }
 /** One frame of the Lab, once its letters and pictures are there. */
 async function same(page: Page, at: number, name: string) {

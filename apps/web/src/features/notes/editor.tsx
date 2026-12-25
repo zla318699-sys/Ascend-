@@ -1,6 +1,7 @@
 import { Highlight } from '@tiptap/extension-highlight';
 import { TaskItem, TaskList } from '@tiptap/extension-list';
 import { TableKit } from '@tiptap/extension-table';
+import type { Node } from '@tiptap/pm/model';
 import { Placeholder } from '@tiptap/extensions';
 import { EditorContent, useEditor, useEditorState, type Editor as Tiptap } from '@tiptap/react';
 import { BubbleMenu } from '@tiptap/react/menus';
@@ -102,6 +103,10 @@ const Act = ({ icon: Icon, children, press }: { icon: LucideIcon; children: Reac
   <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={press} className="tap inline-flex items-center gap-1.5 rounded-[0.7rem] px-3 text-small whitespace-nowrap hover:bg-sunken"><Icon size={17} aria-hidden />{children}</button>
 );
 
+/** Where the words end: empty lines after them do not count. */
+const end = (doc: Node) => { let n = doc.childCount; while (n > 0 && doc.child(n - 1).type.name === 'paragraph' && doc.child(n - 1).childCount === 0) n -= 1; return n; };
+const alike = (a: Node, b: Node) => end(a) === end(b) && Array.from({ length: end(a) }, (_, i) => a.child(i).eq(b.child(i))).every(Boolean);
+
 /** Where a note is written. What is selected can become a card, a question or a search, without leaving the page. */
 export default function NoteEditor({ doc, label, focused, onChange, onSelection, children }: { doc: NoteTree; label: string; /** Goes on from the end of the words. */ focused?: boolean; onChange: (written: Written) => void; onSelection: OnSelection; children?: ReactNode }) {
   const say = useWords(noteWords);
@@ -112,7 +117,8 @@ export default function NoteEditor({ doc, label, focused, onChange, onSelection,
     immediatelyRender: true,
     autofocus: focused ? 'end' : false,
     editorProps: { attributes: { class: 'written min-h-[46dvh] outline-none', role: 'textbox', 'aria-multiline': 'true', 'aria-label': label } },
-    onUpdate: ({ editor: e }) => { const tree = e.getJSON() as NoteTree; onChange({ doc: tree, body: ((tree.content as NoteTree[] | undefined) ?? []).map(wordsIn).join('\n') }); },
+    // The editor puts an empty line under a table or a listing as soon as the note is touched. That is not a change of the writer's.
+    onUpdate: ({ editor: e, transaction }) => { if (alike(transaction.before, e.state.doc)) return; const tree = e.getJSON() as NoteTree; onChange({ doc: tree, body: ((tree.content as NoteTree[] | undefined) ?? []).map(wordsIn).join('\n') }); },
   });
   const chosen = () => editor.state.doc.textBetween(editor.state.selection.from, editor.state.selection.to, ' ').trim();
   return (
