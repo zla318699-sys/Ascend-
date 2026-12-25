@@ -67,6 +67,9 @@ It adds three steps to the tables (0005 to 0007). They only add or loosen, and [
 - With letters twice as large on a phone, the object of a page lay on its words or its buttons on two pages of three. Pictures make room there now, and no word is cut in the middle.
 - "What is the answer to this question?" was answered with "not in your files" while the question was open. It gets the hint. And while an exam is open, the tutor says so before anybody asks.
 - A passage of a file takes two lines in the search and is no longer cut.
+- The names on the floating bar are readable over the tiles of every room. In the look studio those of other rooms pass under it, and there one room fell to 4.25:1.
+- A change of look takes words and ground in one step. For somebody who had asked for stillness every word followed its ground in a time of its own, and was dark on dark for a moment.
+- An Arabic nought no longer stands alone after a name, where it looks like dust. A week that has not begun says so in words.
 
 ## 0.3.1, 2026-12-25
 
