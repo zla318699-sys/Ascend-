@@ -12,6 +12,9 @@ import { DISK, effective, overNetwork, relative, RIGHTS, roundRobin, textOf, wal
 
 const HOME = ['C:', 'Users', 'Sara', 'Documents'];
 const key = (path: string[]) => path.join('\\').toLowerCase();
+/** A path in a sentence may take a new line after a stroke, and never in the middle of a name. */
+const shown = (path: string) => path.replaceAll('\\', '\\\u200b');
+const written = (path: string[]) => shown(textOf(path));
 
 function Tree({ folder, path, at, way, onPick }: { folder: Folder; path: string[]; at: string; way: ReadonlySet<string>; onPick: (path: string[]) => void }) {
   const here = key(path) === at;
@@ -36,10 +39,10 @@ export function PathWalk() {
   const at = Math.min(step, steps.length);
   const place = (i: number) => (i === 0 ? start : steps[i - 1]!.at);
   const caption = (i: number) => {
-    if (i === 0) return say(`إحنا واقفين في ${term(textOf(start))}، والمسار المكتوب ${term(path)}.`, `We stand in ${textOf(start)}, and the path is ${path}.`);
+    if (i === 0) return say(`إحنا واقفين في ${term(written(start))}، والمسار المكتوب ${term(shown(path))}.`, `We stand in ${written(start)}, and the path is ${shown(path)}.`);
     const s = steps[i - 1]!;
-    return { root: say('المسار بادئ من أول القرص، فمكاننا الحالي مش مهم. ده مسار مطلق.', 'The path starts at the top of the disk, so where we stand does not matter. It is an absolute path.'), up: say(`${term('..')} يعني المجلد اللي فوق: ${term(textOf(s.at))}.`, `.. means the folder above: ${textOf(s.at)}.`), stay: say(`${term('.')} يعني نفس المجلد، فما اتحركناش.`, '. means this same folder, so nothing moves.'),
-      down: say(`دخلنا ${term(s.word)}.`, `We go into ${s.word}.`), lost: say(`مفيش ${term(s.word)} جوه ${term(textOf(s.at))}. ده سبب رسالة The system cannot find the path specified.`, `There is no ${s.word} inside ${textOf(s.at)}. That is what “The system cannot find the path specified” means.`), top: say('إحنا في أول القرص، ومفيش حاجة فوقه.', 'This is the top of the disk, and nothing is above it.') }[s.kind];
+    return { root: say('المسار بادئ من أول القرص، فمكاننا الحالي مش مهم. ده مسار مطلق.', 'The path starts at the top of the disk, so where we stand does not matter. It is an absolute path.'), up: say(`${term('..')} يعني المجلد اللي فوق: ${term(written(s.at))}.`, `.. means the folder above: ${written(s.at)}.`), stay: say(`${term('.')} يعني نفس المجلد، فما اتحركناش.`, '. means this same folder, so nothing moves.'),
+      down: say(`دخلنا ${term(s.word)}.`, `We go into ${s.word}.`), lost: say(`مفيش ${term(s.word)} جوه ${term(written(s.at))}. ده سبب رسالة The system cannot find the path specified.`, `There is no ${s.word} inside ${written(s.at)}. That is what “The system cannot find the path specified” means.`), top: say('إحنا في أول القرص، ومفيش حاجة فوقه.', 'This is the top of the disk, and nothing is above it.') }[s.kind];
   };
   const pick = (to: string[]) => { const way = relative(start, to); setDraft(way); setPath(way); setStep(walk(start, way).length); };
   const run = (text: string) => { setPath(text); setStep(0); };

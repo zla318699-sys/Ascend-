@@ -21,7 +21,7 @@ import { prefWords } from './settings-words';
 
 const own = words({
   code: 'معاك كود من مدرّس أو معهد؟', join: 'انضم لفصل',
-  on: '{browser} على {system}', unknown: 'جهاز مش معروف', rest: 'وريني الباقي ({count})', others: 'اخرج من كل الأجهزة التانية', othersHint: 'كل جهاز غير اللي معاك هيحتاج كلمة السر تاني.', othersDone: 'خرجت من كل الأجهزة التانية.', system: { iphone: 'آيفون', ipad: 'آيباد', android: 'أندرويد', chromebook: 'كروم بوك', windows: 'ويندوز', mac: 'ماك', linux: 'لينكس' },
+  on: '{browser} على {system}', unknown: 'جهاز مش معروف', rest: 'ورّيني الباقي ({count})', others: 'اخرج من كل الأجهزة التانية', othersHint: 'كل جهاز غير اللي معاك هيحتاج كلمة السر تاني.', othersDone: 'خرجت من كل الأجهزة التانية.', system: { iphone: 'آيفون', ipad: 'آيباد', android: 'أندرويد', chromebook: 'كروم بوك', windows: 'ويندوز', mac: 'ماك', linux: 'لينكس' },
 }, {
   code: 'Do you have a code from a teacher or an institute?', join: 'Join a class',
   on: '{browser} on {system}', unknown: 'Unknown device', rest: 'Show the rest ({count})', others: 'Sign out every other device', othersHint: 'Every device but this one will ask for the password again.', othersDone: 'Every other device is signed out.', system: { iphone: 'iPhone', ipad: 'iPad', android: 'Android', chromebook: 'Chromebook', windows: 'Windows', mac: 'Mac', linux: 'Linux' },

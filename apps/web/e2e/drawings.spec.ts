@@ -51,7 +51,7 @@ test('devices have the names people give them, and a long list begins short', as
   await expect(list.getByRole('listitem')).toHaveCount(5);
   await expect(list.getByRole('listitem').first()).toContainText(/^Chrome على /);
   await expect(list.getByRole('listitem').nth(1)).toContainText('Safari على آيفون');
-  await list.getByRole('button', { name: 'وريني الباقي (٢)' }).click();
+  await list.getByRole('button', { name: 'ورّيني الباقي (٢)' }).click();
   await expect(list.getByRole('listitem')).toHaveCount(7);
   // All of them but the one in the hand, in one go.
   await list.getByRole('button', { name: 'اخرج من كل الأجهزة التانية' }).click();

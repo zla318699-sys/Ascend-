@@ -37,10 +37,11 @@ test.describe('on a wide page', () => {
   test('it folds to a narrow rail that keeps every name, and stays as it was left', async ({ people }) => {
     const { page } = people.pupil;
     await page.goto('/plan');
-    const main = page.locator('main');
-    const before = (await main.boundingBox())!.width;
+    const wide = async () => (await page.locator('main').boundingBox())?.width ?? 0;
+    await expect.poll(wide).toBeGreaterThan(0);
+    const before = await wide();
     await nav(page).getByRole('button', { name: 'صغّر القايمة' }).click();
-    await expect.poll(async () => (await main.boundingBox())!.width).toBeGreaterThan(before + 120);
+    await expect.poll(wide).toBeGreaterThan(before + 120);
     await page.reload();
     const library = nav(page).getByRole('link', { name: 'المكتبة', exact: true });
     await expect(nav(page).getByRole('button', { name: 'وسّع القايمة' })).toHaveAttribute('aria-expanded', 'false');
@@ -57,7 +58,7 @@ test.describe('on a wide page', () => {
     await library.focus();
     await expect.poll(seen).toBe(true);
     await nav(page).getByRole('button', { name: 'وسّع القايمة' }).click();
-    await expect.poll(async () => (await main.boundingBox())!.width).toBeLessThan(before + 4);
+    await expect.poll(wide).toBeLessThan(before + 4);
   });
 });
 

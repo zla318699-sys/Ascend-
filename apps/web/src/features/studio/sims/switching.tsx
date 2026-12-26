@@ -246,9 +246,9 @@ export function FrameAnatomy() {
       )}
       view={(i) => (
         <div className="grid grid-cols-1 gap-3">
-          <ol dir="ltr" className="flex h-24 w-full gap-1">
+          <ol dir="ltr" className="flex h-24 w-full gap-1 tiny:h-auto tiny:flex-wrap">
             {fields.map((f, n) => (
-              <li key={f.id} className={cx('relative grid min-w-0 place-items-end rounded-[0.6rem] border-2 p-1 transition-[flex-grow,background-color,border-color] duration-(--time-object) ease-object', n === i ? 'border-accent bg-accent text-on-accent' : f.id === 'data' ? 'border-primary bg-primary text-on-primary' : f.id === 'tag' ? 'border-secondary bg-secondary-soft' : 'border-line-strong bg-raised')} style={{ flexGrow: Math.sqrt(f.bytes), flexBasis: 0, minWidth: '1.15rem' }}>
+              <li key={f.id} className={cx('relative grid min-w-0 place-items-end tiny:h-14 rounded-[0.6rem] border-2 p-1 transition-[flex-grow,background-color,border-color] duration-(--time-object) ease-object', n === i ? 'border-accent bg-accent text-on-accent' : f.id === 'data' ? 'border-primary bg-primary text-on-primary' : f.id === 'tag' ? 'border-secondary bg-secondary-soft' : 'border-line-strong bg-raised')} style={{ flexGrow: Math.sqrt(f.bytes), flexBasis: 0, minWidth: '1.15rem' }}>
                 <button type="button" onClick={() => setStep(n)} aria-label={`${FIELD[f.id].name}, ${f.bytes}`} aria-pressed={n === i} className="absolute inset-0 rounded-[0.5rem]" />
                 <span aria-hidden className="pointer-events-none w-full text-center text-micro tabular-nums">{f.bytes}</span>
               </li>

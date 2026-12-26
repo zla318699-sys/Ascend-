@@ -69,6 +69,7 @@ It adds three steps to the tables (0005 to 0007). They only add or loosen, and [
 - A passage of a file takes two lines in the search and is no longer cut.
 - The names on the floating bar are readable over the tiles of every room. In the look studio those of other rooms pass under it, and there one room fell to 4.25:1.
 - A change of look takes words and ground in one step. For somebody who had asked for stillness every word followed its ground in a time of its own, and was dark on dark for a moment.
+- In three simulations a field, the name of a table and a path had no room at 320 px with letters twice as large. A path takes a new line after a stroke now, and never inside a name.
 - An Arabic nought no longer stands alone after a name, where it looks like dust. A week that has not begun says so in words.
 
 ## 0.3.1, 2026-12-25

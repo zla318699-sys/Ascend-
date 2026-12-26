@@ -57,7 +57,7 @@ test('talks are a list to find things in: the same question stands once, and a w
   const talks = page.getByRole('list', { name: 'محادثاتك' });
   await expect(talks.getByRole('link')).toHaveCount(2);
   await expect(talks.getByRole('link').first()).toContainText('جدول MAC');
-  await talks.getByRole('button', { name: 'وريني ٢ زيها' }).click();
+  await talks.getByRole('button', { name: 'ورّيني ٢ زيها' }).click();
   await expect(talks.getByRole('link')).toHaveCount(4);
   await page.getByLabel('دوّر في محادثاتك').fill('هب');
   await expect(talks.getByRole('link')).toHaveCount(1);
