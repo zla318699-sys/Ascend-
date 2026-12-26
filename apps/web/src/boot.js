@@ -1,8 +1,7 @@
-/* global __ROOMS__:readonly */
 /* Applies the saved room before the first paint, so the page never flashes another theme. */
 (function () {
   var root = document.documentElement;
-  var rooms = __ROOMS__; // generated from ADE by Vite
+  var rooms = '__ROOMS__'; // generated from ADE by Vite
   var ahead = function (rel, more) { document.head.append(Object.assign(document.createElement('link'), { rel: rel }, more)); };
   var here = null;
   // The letters of the great word behind a page are not here yet. The app says when they are.

@@ -51,3 +51,20 @@ test('the welcome is not shown to someone who is signed in, nor in a language it
   await page.reload({ waitUntil: 'domcontentloaded' });
   expect(await welcome()).toBe(false);
 });
+
+
+test('a saved owner colour identity paints before the app code and preloads its existing artwork', async ({ browser, baseURL }) => {
+  const context = await browser.newContext({ baseURL: baseURL!, serviceWorkers: 'block', ignoreHTTPSErrors: true });
+  await context.addInitScript(() => localStorage.setItem('ascend.look.v1', JSON.stringify({ theme: 'midnight-platinum', mode: 'dark' })));
+  const page = await context.newPage();
+  const problems: string[] = [];
+  page.on('pageerror', (error) => problems.push(error.message));
+  await page.route(CODE, (route) => route.abort());
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'midnight-platinum');
+  await expect(page.locator('html')).toHaveAttribute('data-mode', 'dark');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('أهلًا بيك في ASCEND');
+  await expect.poll(() => page.locator('.first-thing').evaluate((node) => getComputedStyle(node).backgroundImage)).toContain('/objects/ocean-granite/seed');
+  expect(problems).toEqual([]);
+  await context.close();
+});
