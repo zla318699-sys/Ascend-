@@ -9,46 +9,7 @@ from pydantic import BaseModel, ConfigDict, EmailStr, Field, StringConstraints, 
 from ..core.clock import DEFAULT_ZONE, zone
 from .passwords import check_strength
 
-ThemeId = Literal[
-    "snow-white",
-    "sage-whiskers",
-    "cream-fur",
-    "kitten-caramel",
-    "coffee-brown",
-    "ocean-granite",
-    "antique-ultrasonic",
-    "petal-berry",
-    "almond-plum",
-    "tea-bubblegum",
-    "mint-indigo",
-    "lemon-charcoal",
-    "cream-punch",
-    "heather-ice",
-    "pistachio-beige",
-    "tomato-grape",
-    "grape-beige",
-    "ruby-lavender",
-    "eclipse-honey",
-    "river-jade",
-    "desert-teal",
-    "champagne-rose",
-    "riviera-sunburst",
-    "coffee-slate",
-    "burnt-gold",
-    "rust-biscuit",
-    "cocoa-biscuit",
-    "sunwashed-estate",
-    "galaxy-pearl",
-    "indigo-lavender",
-    "orchid-sunset",
-    "mulberry-garden",
-    "cotton-ocean",
-    "vivid-ink",
-    "sea-wisteria",
-    "midnight-platinum",
-    "forest-pearl",
-    "ink-blaze",
-]
+ThemeId = Literal["snow-white", "sage-whiskers", "cream-fur", "kitten-caramel", "coffee-brown", "ocean-granite"]
 StyleId = Literal["botanical", "glass", "spatial", "liquid", "bento", "clay", "maximal", "brutal", "realism"]
 Name = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=80)]
 Password = Annotated[str, StringConstraints(min_length=10, max_length=200)]

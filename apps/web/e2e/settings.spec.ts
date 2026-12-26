@@ -107,18 +107,3 @@ test('a person downloads their data, then erases the account', async ({ browser,
   await signIn(page, learner.email);
   await expect(page.getByRole('alert')).toContainText('مش مظبوطين');
 });
-
-
-test('an uploaded colour identity previews, saves, and stays after reload', async ({ browser, baseURL }) => {
-  const learner = await Person.create(browser, baseURL!);
-  const { page } = learner;
-  await page.goto('/settings');
-  const chosen = page.getByRole('radio', { name: /بلاتين منتصف الليل/ });
-  await chosen.click({ force: true });
-  await expect(page.locator('html')).toHaveAttribute('data-theme', 'sage-whiskers');
-  await page.getByRole('button', { name: 'استخدمه', exact: true }).click();
-  await expect(page.locator('html')).toHaveAttribute('data-theme', 'midnight-platinum');
-  await expect.poll(async () => (await learner.get<{ user: { preferences: { theme: string } } }>('/auth/me')).user.preferences.theme).toBe('midnight-platinum');
-  await page.reload();
-  await expect(page.locator('html')).toHaveAttribute('data-theme', 'midnight-platinum');
-});

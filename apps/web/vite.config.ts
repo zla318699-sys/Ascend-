@@ -9,7 +9,6 @@ import { defineConfig, minify, type Plugin } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
 import { firstScreen } from './src/features/auth/frame';
 import { ar } from './src/i18n/ar';
-import { THEMES } from './src/ade/tokens';
 
 /** Asks early for the title's font. The text font follows by itself, after the code. */
 const preloadFonts = (names: string[]): Plugin => ({
@@ -36,8 +35,7 @@ const inlineBoot = (): Plugin => ({
       const file = fileURLToPath(new URL('./src/boot.js', import.meta.url));
       const [home, way] = ['home', 'auth'].map((part) => Object.keys(bundle ?? {}).find((name) => new RegExp(`/${part}-[\\w-]{8}\\.js$`).test(name)));
       const fonts = Object.keys(bundle ?? {}).filter((name) => /\/(vazirmatn-arabic-(400|600)|atkinson-hyperlegible-next-latin-(400|600)|alyamama-latin-700)-normal-[\w-]{8}\.woff2$/.test(name)).map((name) => `/${name}`);
-      const source = readFileSync(file, 'utf8').replace('__HOME__', home ? `/${home}` : '').replace('__AUTH__', way ? `/${way}` : '').replace('__FONTS__', fonts.join(' ')).replaceAll('__MARK__', MARK).replace("'__ROOMS__'", JSON.stringify(Object.fromEntries(THEMES.map((t) => [t.id, t.assetRoom ?? t.id]))));
-      if (source.includes('__ROOMS__')) throw new Error('The ADE room allowlist was not injected into the boot script');
+      const source = readFileSync(file, 'utf8').replace('__HOME__', home ? `/${home}` : '').replace('__AUTH__', way ? `/${way}` : '').replace('__FONTS__', fonts.join(' ')).replaceAll('__MARK__', MARK);
       const { code } = await minify(file, source, { mangle: true, compress: true });
       return html.replace('<!-- boot -->', () => `<script>${code.trim()}</script>`)
         .replace('<!-- first -->', () => firstScreen({ title: ar.auth.signInTitle, hint: ar.auth.signInHint, waiting: ar.common.loading }));
