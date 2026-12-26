@@ -1,3 +1,4 @@
+/* global __ROOMS__:readonly */
 /* Applies the saved room before the first paint, so the page never flashes another theme. */
 (function () {
   var root = document.documentElement;
