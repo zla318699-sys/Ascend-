@@ -142,6 +142,8 @@ A warm grey-green room with one amber light in it.
 
 Pages follow the width they are given (container queries), not the window: 2 columns on a phone, 6 from 40 rem, 12 from 60 rem, at most 84 rem. The gutter grows from 16 to 44 px. A phone has a bar of five above the thumb, with everything else in groups behind the fifth; a wide screen has a rail with the same groups, which folds to its icons. A working page has a head of one line: the object, the name, one action. Below it, sheets of different sizes: the first is the largest. A list is one sheet with rows, not a column of cards. A choice about one thing opens beside it on a wide page and over it on a phone.
 
+**The Large Letters Rule.** Whoever asks for letters of 200% on a phone has half the page. Pictures leave, rows of buttons break, tables of a drawing stand one under the other, and no word is cut in the middle. The variant for it is `tiny` (a page under 15 rem), and every page is tested with it, at 320 px too.
+
 ## Elevation & Depth
 
 Light comes from above and in front. A sheet lies on the wall with a clear edge, the short shadow of contact and a rim of light on its upper edge; a tray is pressed in. No shadow is a halo. What floats (the bar, the head of a lesson, the field for a question) is a pane that is nine tenths paper, so its small names stay readable over whatever passes under it.
@@ -208,4 +210,6 @@ A style changes what things are made of, and how Today is composed. What a page 
 - **Don't** put a card in a card, or six equal cards where rows would do.
 - **Don't** lay small text on a pane under nine tenths paper, and never blur what is behind something that is read.
 - **Don't** let a figure grow, fill or count up because a page was opened.
+- **Don't** let words and the ground under them change at different times. A new look arrives in one step, or as the one calm movement that was asked for.
+- **Don't** write a nought or a percentage where nothing is known yet. Say so in words.
 - **Don't** put a piece of HorizonX into ADE or Storybook: its licence allows it inside the app only.

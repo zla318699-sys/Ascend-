@@ -71,3 +71,13 @@ Each movement above was compared with these rules, in the running app and frame 
 | The object of Today was set down again at every return | Once in a visit |
 | Text on the panels of the spatial style was turned in perspective | Distance is a shadow and a place. What is opened comes in front, and the room steps back |
 | Light behind text that is read, in the styles of glass | It passes behind trays only |
+
+## Looked at again, 2026-12-26
+
+Version 0.4.0 brought few movements and no loop. [They are recorded](../evidence/v4/README.md#what-moves), each with its still frames.
+
+| Found | Done |
+|---|---|
+| Whoever asked for stillness and changed the look saw words change before their ground did, dark on dark for up to 0.42 s on a slow phone | For them, and wherever the room is changed without the calm movement, everything arrives in one step: `e2e/settings.spec.ts` |
+| A plan that filled late pushed the days down when the offer for what was missed came | The page waits for the offer |
+| The new parts: a card that is turned after an attempt, a block of the plan that goes to its new day, the next place of the palace | Each says what the hand did, is under 240 ms or is the card itself, and shows its end at once for whoever asked for stillness |

@@ -62,9 +62,18 @@ export const SIMS: Sim[] = [
 export const simOf = (id: string): Sim | undefined => SIMS.find((s) => s.id === id);
 
 const plain = (text: string) => text.normalize('NFKC').toLowerCase().replace(/[\u064b-\u0652\u0640]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').trim();
-/** Whether a simulation shows this idea. Whole names only, so "VLAN" does not bring "LAN". */
+const SIGN = /[\p{L}\p{N}]/u;
+/** Whether a name stands in a text as a whole, so "VLAN" does not bring "LAN". An expression for each name would say the same, and building 140 of them kept a slow phone busy for 0.4 s. */
+function stands(want: string, text: string): boolean {
+  for (let i = text.indexOf(want); i >= 0; i = text.indexOf(want, i + 1)) if (!SIGN.test(text.charAt(i - 1)) && !SIGN.test(text.charAt(i + want.length))) return true;
+  return false;
+}
+const wanted = new WeakMap<Sim, string[]>();
+/** Whether a simulation shows this idea. */
 export function showsIdea(sim: Sim, title: string): boolean {
-  const name = plain(title);
-  return sim.shows.some((s) => { const want = plain(s); return name === want || new RegExp(`(^|[^\\p{L}\\p{N}])${want.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}($|[^\\p{L}\\p{N}])`, 'u').test(name); });
+  let names = wanted.get(sim);
+  if (!names) wanted.set(sim, names = sim.shows.map(plain));
+  const text = plain(title);
+  return names.some((name) => stands(name, text));
 }
 export const simsFor = (title: string): Sim[] => SIMS.filter((s) => showsIdea(s, title));

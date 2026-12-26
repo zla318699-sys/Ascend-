@@ -58,7 +58,9 @@ test('on a phone the steps are under the thumb in every simulation, and what can
   }
   expect(low).toEqual([]);
   await page.goto('/studio/stp');
-  await expect(page.getByLabel('SW3 priority')).toBeHidden();
+  // It is on the page and folded away: asked before the page is there, "is it hidden?" would be true of nothing at all.
+  await expect(page.getByLabel('SW3 priority')).toBeAttached();
+  await expect(page.getByLabel('SW3 priority')).not.toBeInViewport();
   await page.getByRole('button', { name: 'غيّر فيها' }).click();
   await page.getByLabel('SW3 priority').selectOption('24576');
   // The drawing is still there to be seen answering.

@@ -141,3 +141,31 @@ Times are UTC. The whole of it is on the branch `claude/pensive-turing-r6ascv`.
 - **A face for the tutor.** It quotes pages.
 - **Liquid metal, plasma, embers, melting buttons** ([register](docs/reports/dependencies-v3.md)).
 - **A variable font file.** It is one file and 24 KB more for whoever comes first.
+
+## What was found by running version 0.4.0
+
+The owner's critique was written from pictures. Each of its points was looked for in the running app first, and what it asked for is in [the report](docs/reports/critique-v4.md). These are the things that nobody had asked about.
+
+| How | What | Now |
+|---|---|---|
+| Reading where the tests of the server connect to, before the first of them was run | Without a setting of their own they took the app's own database, and emptied it | They refuse any database that was not made for tests, before they connect |
+| Reading what the server sends with a card of the day | The other side was in it, for whoever opens the browser's tools | It comes after an attempt. For a day without a network it is kept closed on the device |
+| Asking the tutor for an open answer in other words | It gave it | A hint, however it is asked |
+| Starting an exam without a clock, then opening practice and the notebook | Both explained its questions: only an exam with a clock had closed them | Any open paper closes them, and says so |
+| Writing a note and moving to the institute before it was sent | It was stored in the institute. An answer to a card was thrown away there, and a tab that stayed open went on writing in the other space | Every request says which space its page is in, and the server refuses the others |
+| Typing, and closing the page at once | What was typed in the last third of a second was lost, and with it a whole note that had just been begun | It is written down when the page goes away |
+| Breaking every request of every page, one after another | The button to try again did nothing in the palace. The focus page said that the plan was empty. The settings said nothing at all | Each part says what failed and can be asked again |
+| Setting letters twice as large and measuring what lies on what | On 19 of 29 pages of 0.3.1 a picture lay on words or on a button. No tool reports that | None does, also at 320 px, and a test looks for it |
+| Choosing every kind of priority and cutting every cable of the spanning tree | The numbers never contradicted each other in the app. They do in the design file, where the owner had seen it: every list there shows its first entry | The new pages show the chosen one, and a test holds the app |
+| Showing every room inside every other one, as the look studio does | The names on the bar at the bottom fell to 4.25:1 over a tile of another room | 93% paper, and a test over the tiles of every other room |
+| Reading the colours of each frame while the look was changed, four times slower and without movement | Words had their new colour before their ground had: dark on dark for up to 0.42 s | One step for both |
+| Taking the pictures for this version on a Saturday morning | "0%, 0 minutes" for a week that had not begun, and an Arabic nought alone after a name, where it looks like dust | Words |
+| A year of answers | The notebook of mistakes had become slower with its reasons | It reads the answers a reason looks at, and no more |
+| The whole run at the end | In three simulations a word was cut at 320 px with letters twice as large | None is |
+| Lighthouse at the end, on every page and not only on the first visit | Study kept a slow phone busy for 0.43 s, where 0.3.1 took 0.05: to find the simulation of an idea it built 140 search expressions | One, and 0.08 s |
+
+Three tests had been true by chance, and that is worth remembering. One asked whether something is hidden before the page was there: nothing at all is hidden too. One measured a list that was as long as the data of the day. One measured a page before it had its width. Each now makes sure first that the thing it speaks of exists.
+
+## Choices that were turned down in version 0.4.0
+
+They are [in the report](docs/reports/critique-v4.md#suggestions-that-were-not-followed), each with its reason: seven drawn rooms for the palace, sounds for the break, dragging sentences, a light for mastery in the palace, another icon, and a score of our own.

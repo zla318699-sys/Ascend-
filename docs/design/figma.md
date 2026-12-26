@@ -13,12 +13,17 @@ It owns layout and flows. Colours, shapes, type and motion come from `packages/a
 | Six identities | A phone and a desktop screen in the six rooms, light and dark |
 | User flows | First visit, the learning cycle, an exam, a teacher's assignment, reviewing offline |
 | Motion and accessibility | Durations, what may move, contrast, keyboard and still versions |
-| **V3 Phone screens** | 22 screens at 390 px: the fourteen of the directive (S01 to S12, a class, sign-in), the concept map, a subject, a lesson, the notebook of mistakes, the Learning Studio, a simulation, the break after a sitting and the page that does not exist |
-| **V3 Desktop screens** | The same 22 at 1280 px |
-| **V3 Nine styles** | Today in the nine styles, in one room |
+| **V4 Phone screens** | 23 screens at 390 px, one for each point of [the critique](../reports/critique-v4.md), R01 to R23, with the notes |
+| **V4 Desktop screens** | The same 23 at 1280 px |
+| V3 Phone screens | 22 screens at 390 px: the fourteen of the directive (S01 to S12, a class, sign-in), the concept map, a subject, a lesson, the notebook of mistakes, the Learning Studio, a simulation, the break after a sitting and the page that does not exist |
+| V3 Desktop screens | The same 22 at 1280 px |
+| V3 Nine styles | Today in the nine styles, in one room. Version 0.4.0 has [pictures of them](../evidence/v4/README.md#nine-styles) and no page here |
 
-Foundations and Components belong to every version. The five pages between them and the V3 pages are version 1 and stay as a record; where they differ, the V3 pages hold. How the screens looked in version 2 is in the file's history.
-Switch a room with the variable modes: `ADE Identity` has six, `ADE Appearance` has light and dark, and `ADE Style` has nine, with radius, line, gap, blur and weight. On the V3 phone and desktop screens 91% of the solid colours, and the gradients of tiles, walls and buttons, are these variables, so choosing a mode on a screen changes its room, by day and by night. This was tried with Ocean Granite and with Kitten Caramel at night. The objects are pictures in the light of Sage Whiskers; the thin lines of the drawings and a few soft glows keep their colour. The nine styles are drawn in one room and do not follow the modes.
+Foundations and Components belong to every version. The five pages between them and the V3 pages are version 1 and stay as a record, and so do the pages of version 3. Where they differ, the V4 pages hold. How the screens looked in version 2 is in the file's history.
+
+**The lists on the pages of version 3 show their first entry, not the chosen one.** So the simulation there says 32768 in the drawing and 24576 in the fields, which the owner's critique rightly called a contradiction (picture 018). The app never said that. It came from the tool that made layers of the page, and it was not noticed. Those pages were left as they are, because they are a record; on the V4 pages every list says what was chosen.
+
+Switch a room with the variable modes: `ADE Identity` has six, `ADE Appearance` has light and dark, and `ADE Style` has nine, with radius, line, gap, blur and weight. On the V3 phone and desktop screens 91% of the solid colours, on the V4 screens 87 and 90%, and the gradients of tiles, walls and buttons, are these variables, so choosing a mode on a screen changes its room, by day and by night. This was tried with Ocean Granite and with Kitten Caramel at night, in both versions. The objects are pictures in the light of Sage Whiskers; the thin lines of the drawings and a few soft glows keep their colour. The nine styles are drawn in one room and do not follow the modes.
 
 The text styles follow [decision 18](../adr/0018-letters-for-reading-and-letters-for-use.md): `Display` and `Reading` in Alyamama, `Body` in Vazirmatn for Arabic, `Latin` in Atkinson Hyperlegible Next for everything Latin beside it. `Version 1` holds the three styles of El Messiri for the pages that are a record.
 
@@ -38,7 +43,15 @@ Code Connect keeps its links in a published library, and Figma refused the reque
 | Concept row | `apps/web/src/features/progress/progress.tsx` |
 | Grade button | `apps/web/src/features/review/review.tsx` |
 
-## How the screens were made
+## How the screens of version 0.4.0 were made
+
+From the running app on 2026-12-26, with a made-up learner, as layers that can be edited. The app was finished first, and the screens were made from it. The tool that makes layers cannot read everything in a page, so what it cannot read is written down before: the chosen entry of each list, the slider of a simulation, the tick in a box, the turn of a petal, a table and a page of two columns that read from the right, the numbers of a list. What nobody sees when a page opens is taken out.
+
+Then each script got its letters, every colour that has a name in ADE was bound to it, and each text was put where it stands in the app: 940 of the 946 that could be compared on a phone, and 1,078 of 1,082 on a desktop, are within two and a half pixels; the last few were put right by hand or are three pixels off. Some 430 texts have no partner to be compared with, most of them in the small preview of the look studio, and were looked at.
+
+A screen is a picture of a state. What moves, what waits and what fails is in [the evidence](../evidence/v4/README.md) and in the app.
+
+## How the screens of version 3 were made
 
 From the running app, version 0.3.0, on 2026-12-24 and 25, as layers that can be edited: text is text, boxes are frames. So the file shows what is there, not a wish. The app was changed first where a layout was wrong, and the screen made again. A layout decided in the file goes the other way: the app follows it.
 
@@ -46,4 +59,4 @@ The tool that makes layers of a page does not know that a line begins at the rig
 
 ## Not drawn
 
-The institute's page, the report on one learner, the reader, an exam in progress, notes, the focus clock, the first steps and the Style Lab exist in the app only. The nine styles are drawn for Today alone. Pictures of all of them are in the [evidence](../evidence/v2/README.md).
+The institute's page, the report on one learner, the reader, an exam in progress, the focus clock before a break, the first steps and the Style Lab exist in the app only. The nine styles are drawn for Today alone, as they were in version 3. Pictures are in the evidence of [version 2](../evidence/v2/README.md) and [version 0.4.0](../evidence/v4/README.md).
