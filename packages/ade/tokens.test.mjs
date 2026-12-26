@@ -3,6 +3,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { contrast, over } from './color.mjs';
 import { base } from './styles.mjs';
+import { ownerPalettes } from './owner-palettes.mjs';
 
 const file = new URL('./tokens.json', import.meta.url);
 const load = () => {
@@ -48,14 +49,15 @@ const atLeast = (label, a, b, target) => {
   assert.ok(ratio >= target, `${label}: ${ratio.toFixed(2)} < ${target} (${a} on ${b})`);
 };
 
-test('there are exactly six identities and Sage Whiskers is the default', () => {
+test('all original and owner-selected identities are present and Sage Whiskers is the default', () => {
   const tokens = load();
-  assert.deepEqual(tokens.themes.map((t) => t.id).sort(), Object.keys(REFERENCES).sort());
+  assert.deepEqual(tokens.themes.map((t) => t.id).sort(), [...Object.keys(REFERENCES),...ownerPalettes.filter(p=>!p.existing).map(p=>p.id)].sort());
   assert.equal(tokens.defaultTheme, 'sage-whiskers');
 });
 
 test("the owner's three reference colours are used verbatim in every identity", () => {
   for (const theme of load().themes) {
+    if (!REFERENCES[theme.id]) continue;
     const used = new Set(Object.values(theme.modes).flatMap((m) => Object.values(m.color)));
     for (const hex of REFERENCES[theme.id]) {
       assert.ok(theme.reference.includes(hex), `${theme.id} lost ${hex} from its reference`);
@@ -119,8 +121,8 @@ test('the plant is visible against its window', () => {
   });
 });
 
-test('an identity changes shape, texture, material and plant, not only colour', () => {
-  const { themes } = load();
+test('the six original identities retain distinct shape, texture, material and plant', () => {
+  const themes = load().themes.filter(t=>!t.assetRoom);
   for (const key of ['plant', 'texture']) {
     assert.equal(new Set(themes.map((t) => t[key].kind)).size, 6, `${key} must differ in all six`);
   }
@@ -221,5 +223,41 @@ test('the first visit carries the base style only', () => {
   for (const id of STYLE_IDS.slice(1)) {
     assert.ok(!base.includes(`data-style='${id}'`), `${id} is in the first file`);
     assert.ok(extra.includes(`data-style='${id}'`), `${id} is missing from styles.css`);
+  }
+});
+
+
+test('each owner image maps to exactly one identity and literal reference swatches',()=>{
+  const {themes}=load();
+  assert.equal(new Set(ownerPalettes.map(p=>p.file)).size,ownerPalettes.length);
+  for(const p of ownerPalettes){
+    const t=themes.find(t=>t.id===p.id);
+    assert.ok(t,p.id);assert.deepEqual(t.reference,p.colors.map(c=>c.hex));
+    if(!p.existing){assert.equal(t.assetRoom,p.base);assert.deepEqual(t.displayReference,p.sampled?p.colors.map((c,i)=>i===1?p.sampled:c.hex):t.reference);}
+  }
+});
+
+
+test('client metadata and lazily loaded palette swatches preserve the canonical ADE values', () => {
+  const client = readFileSync(new URL('../../apps/web/src/ade/tokens.ts', import.meta.url), 'utf8');
+  const match = /export const THEMES: ThemeInfo\[\] = ([\s\S]*?);\nexport const MOTION/.exec(client);
+  assert.ok(match);
+  const rows = JSON.parse(match[1]);
+  const swatchSource = readFileSync(new URL('../../apps/web/src/features/settings/palette-swatches.ts', import.meta.url), 'utf8');
+  const swatchMatch = / = (\{[\s\S]*\});\n$/.exec(swatchSource);
+  assert.ok(swatchMatch);
+  const swatches = JSON.parse(swatchMatch[1]);
+  const { themes } = load();
+  assert.equal(rows.length, themes.length);
+  for (const row of rows) {
+    const theme = themes.find(t => t.id === row.id);
+    assert.ok(theme, row.id);
+    assert.equal(row.assetRoom, theme.assetRoom);
+    if (theme.assetRoom) assert.deepEqual(swatches[row.id], theme.displayReference ?? theme.reference);
+    else assert.equal(swatches[row.id], undefined);
+    assert.equal('reference' in row, false);
+    assert.deepEqual(row.preview, { light: { bg: theme.modes.light.color.bg }, dark: { bg: theme.modes.dark.color.bg } });
+    assert.deepEqual(row.plant, theme.plant);
+    assert.deepEqual(row.material, theme.material);
   }
 });

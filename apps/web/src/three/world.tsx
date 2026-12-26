@@ -7,10 +7,14 @@ import { Color, DoubleSide, MeshStandardMaterial, NeutralToneMapping, PMREMGener
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { useLook, useTheme } from '@/ade/theme';
+import type { ThemeId } from '@/ade/tokens';
 import { useWords, words } from '@/i18n/words';
 import { cx } from '@/ui/cx';
 import { media } from '@/ui/media';
 import { STUFFS } from './stuffs';
+
+// New colour identities reuse the existing material room just as their object artwork does.
+const roomMaterials: Partial<Record<ThemeId, Record<string, readonly [string, number, number, number]>>> = STUFFS;
 
 export type V3 = [number, number, number];
 export type ModelName = 'glasshouse' | 'computer' | 'processor' | 'network' | 'palace';
@@ -20,13 +24,15 @@ const own = words({ left: 'لف شمال', right: 'لف يمين', near: 'قرّ
 /** The stuffs of the photographs, in the colours of the room. One material each, shared by everything made of it. */
 export function usePaint(): (stuff: string, glow?: string | null, ghost?: boolean) => MeshStandardMaterial {
   const { theme, resolvedMode } = useLook();
-  const made = useMemo(() => ({ theme, night: resolvedMode === 'dark', all: new Map<string, MeshStandardMaterial>() }), [theme, resolvedMode]);
+  const room = useTheme();
+  const assetRoom = room.assetRoom ?? room.id;
+  const made = useMemo(() => ({ theme, materials: roomMaterials[assetRoom] ?? roomMaterials['sage-whiskers']!, night: resolvedMode === 'dark', all: new Map<string, MeshStandardMaterial>() }), [theme, assetRoom, resolvedMode]);
   useEffect(() => () => { made.all.forEach((m) => m.dispose()); made.all.clear(); }, [made]);
   return useCallback((stuff, glow = null, ghost = false) => {
     const key = `${stuff}|${glow ?? ''}|${ghost}`;
     const old = made.all.get(key);
     if (old) return old;
-    const [colour, roughness, metalness, emit] = (STUFFS[made.theme] as Record<string, readonly [string, number, number, number]>)[stuff] ?? ['#888888', 0.6, 0, 0];
+    const [colour, roughness, metalness, emit] = made.materials[stuff] ?? ['#888888', 0.6, 0, 0];
     const glass = stuff === 'glass';
     const material = new MeshStandardMaterial({ name: stuff, color: colour, roughness, metalness, side: DoubleSide, ...(emit > 0 ? { emissive: colour, emissiveIntensity: emit * 0.6 } : {}), ...(glass ? { transparent: true, depthWrite: false, envMapIntensity: 2.4 } : ghost ? { transparent: true, opacity: 0.3 } : {}) });
     if (glass) {
