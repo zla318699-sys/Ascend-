@@ -1,6 +1,7 @@
 /* Applies the saved room before the first paint, so the page never flashes another theme. */
 (function () {
   var root = document.documentElement;
+  var rooms = __ROOMS__; // generated from ADE by Vite
   var ahead = function (rel, more) { document.head.append(Object.assign(document.createElement('link'), { rel: rel }, more)); };
   var here = null;
   // The letters of the great word behind a page are not here yet. The app says when they are.
@@ -9,7 +10,7 @@
     here = localStorage.getItem('ascend.here');
     var look = JSON.parse(localStorage.getItem('ascend.look.v1') || '{}');
     var dark = look.mode === 'dark' || (look.mode !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
-    if (/^[a-z-]{3,20}$/.test(look.theme || '')) root.dataset.theme = look.theme;
+    if (Object.prototype.hasOwnProperty.call(rooms, look.theme || '')) root.dataset.theme = look.theme;
     if (/^[a-z]{3,12}$/.test(look.style || '')) root.dataset.style = look.style;
     root.dataset.mode = dark ? 'dark' : 'light';
     if (look.motion === 'none') root.dataset.motion = 'none';
@@ -20,7 +21,7 @@
     // the style that the page is written in.
     if (!here && /^\/(signin)?$/.test(location.pathname) && root.lang === 'ar' && root.dataset.style === 'botanical') {
       root.dataset.first = '';
-      var seed = '/objects/' + root.dataset.theme + '/seed';
+      var seed = '/objects/' + (rooms[root.dataset.theme] || 'sage-whiskers') + '/seed';
       // The same file that the app will choose for this screen.
       seed += (matchMedia('(min-width: 64rem)').matches || devicePixelRatio > 2.64 ? '' : '-s') + '.avif?v=__MARK__';
       root.style.setProperty('--first', 'url("' + seed + '")');

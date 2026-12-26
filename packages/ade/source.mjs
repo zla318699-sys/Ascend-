@@ -1,3 +1,5 @@
+import { ownerThemes } from './owner-palettes.mjs';
+
 /**
  * ADE source of truth.
  *
@@ -196,3 +198,6 @@ export const source = {
     },
   ],
 };
+
+// Additional owner-selected colour identities, with existing rooms unchanged.
+source.themes.push(...ownerThemes(source.themes));

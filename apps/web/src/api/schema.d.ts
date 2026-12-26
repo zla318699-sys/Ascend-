@@ -4415,7 +4415,7 @@ export interface components {
              * @default sage-whiskers
              * @enum {string}
              */
-            theme: "snow-white" | "sage-whiskers" | "cream-fur" | "kitten-caramel" | "coffee-brown" | "ocean-granite";
+            theme: "snow-white" | "sage-whiskers" | "cream-fur" | "kitten-caramel" | "coffee-brown" | "ocean-granite" | "antique-ultrasonic" | "petal-berry" | "almond-plum" | "tea-bubblegum" | "mint-indigo" | "lemon-charcoal" | "cream-punch" | "heather-ice" | "pistachio-beige" | "tomato-grape" | "grape-beige" | "ruby-lavender" | "eclipse-honey" | "river-jade" | "desert-teal" | "champagne-rose" | "riviera-sunburst" | "coffee-slate" | "burnt-gold" | "rust-biscuit" | "cocoa-biscuit" | "sunwashed-estate" | "galaxy-pearl" | "indigo-lavender" | "orchid-sunset" | "mulberry-garden" | "cotton-ocean" | "vivid-ink" | "sea-wisteria" | "midnight-platinum" | "forest-pearl" | "ink-blaze";
             /**
              * Timezone
              * @default Africa/Cairo
