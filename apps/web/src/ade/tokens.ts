@@ -5,13 +5,10 @@ export type ColourMode = 'light' | 'dark';
 export interface ThemeInfo {
   id: ThemeId;
   name: { ar: string; en: string };
-  mood: { ar: string; en: string };
-  reference: string[];
-  displayReference?: string[];
   assetRoom?: ThemeId;
   plant: { kind: PlantKind; ar: string; en: string };
   material: { roughness: number; metalness: number; clearcoat: number; sheen: number; key: number; fill: number };
-  preview: Record<ColourMode, { bg: string; surface: string; feature: string; action: string; text: string; nav: string }>;
+  preview: Record<ColourMode, { bg: string }>;
 }
 export const DEFAULT_THEME: ThemeId = 'sage-whiskers';
 export const THEMES: ThemeInfo[] = [
@@ -21,15 +18,6 @@ export const THEMES: ThemeInfo[] = [
       "ar": "أبيض ثلجي",
       "en": "Snow White"
     },
-    "mood": {
-      "ar": "نور صباح هادي على بورسلين أبيض",
-      "en": "Quiet morning light on white porcelain"
-    },
-    "reference": [
-      "#F7F2E8",
-      "#C9D5DF",
-      "#D9A6B8"
-    ],
     "plant": {
       "kind": "jasmine",
       "ar": "ياسمين",
@@ -45,20 +33,10 @@ export const THEMES: ThemeInfo[] = [
     },
     "preview": {
       "light": {
-        "bg": "#F7F2E8",
-        "surface": "#FFFCF8",
-        "feature": "#C9D5DF",
-        "action": "#99576D",
-        "text": "#2E3944",
-        "nav": "#E9EDEE"
+        "bg": "#F7F2E8"
       },
       "dark": {
-        "bg": "#1B232C",
-        "surface": "#242E39",
-        "feature": "#30404F",
-        "action": "#D9A6B8",
-        "text": "#F7F2E8",
-        "nav": "#161D25"
+        "bg": "#1B232C"
       }
     }
   },
@@ -68,15 +46,6 @@ export const THEMES: ThemeInfo[] = [
       "ar": "أخضر المريمية",
       "en": "Sage Whiskers"
     },
-    "mood": {
-      "ar": "صوبة زجاجية بين الأخضر والنحاس",
-      "en": "A conservatory of deep green and brass"
-    },
-    "reference": [
-      "#344E41",
-      "#6B705C",
-      "#DDA15E"
-    ],
     "plant": {
       "kind": "sage",
       "ar": "مريمية",
@@ -92,20 +61,10 @@ export const THEMES: ThemeInfo[] = [
     },
     "preview": {
       "light": {
-        "bg": "#EFF0E8",
-        "surface": "#FAFBF5",
-        "feature": "#344E41",
-        "action": "#DDA15E",
-        "text": "#22362B",
-        "nav": "#E2E6DA"
+        "bg": "#EFF0E8"
       },
       "dark": {
-        "bg": "#141E19",
-        "surface": "#1C2923",
-        "feature": "#2B4237",
-        "action": "#DDA15E",
-        "text": "#EFF0E0",
-        "nav": "#101813"
+        "bg": "#141E19"
       }
     }
   },
@@ -115,15 +74,6 @@ export const THEMES: ThemeInfo[] = [
       "ar": "كريمي دافي",
       "en": "Cream Fur"
     },
-    "mood": {
-      "ar": "كتّان وجلد في أتيليه كلاسيكي",
-      "en": "Linen and leather in a classic atelier"
-    },
-    "reference": [
-      "#E8D2B5",
-      "#795846",
-      "#352A29"
-    ],
     "plant": {
       "kind": "cotton",
       "ar": "قطن",
@@ -139,20 +89,10 @@ export const THEMES: ThemeInfo[] = [
     },
     "preview": {
       "light": {
-        "bg": "#F6EDE0",
-        "surface": "#FFFAF2",
-        "feature": "#E8D2B5",
-        "action": "#352A29",
-        "text": "#352A29",
-        "nav": "#EFE0CB"
+        "bg": "#F6EDE0"
       },
       "dark": {
-        "bg": "#231B1A",
-        "surface": "#2E2422",
-        "feature": "#4A3932",
-        "action": "#E8D2B5",
-        "text": "#F7EBDB",
-        "nav": "#1B1413"
+        "bg": "#231B1A"
       }
     }
   },
@@ -162,15 +102,6 @@ export const THEMES: ThemeInfo[] = [
       "ar": "كراميل",
       "en": "Kitten Caramel"
     },
-    "mood": {
-      "ar": "شمس العصر على قماش مخملي",
-      "en": "Late afternoon sun on soft suede"
-    },
-    "reference": [
-      "#9A7B5E",
-      "#D9B98C",
-      "#F3E7D3"
-    ],
     "plant": {
       "kind": "wheat",
       "ar": "قمح",
@@ -186,20 +117,10 @@ export const THEMES: ThemeInfo[] = [
     },
     "preview": {
       "light": {
-        "bg": "#F3E7D3",
-        "surface": "#FFFAF0",
-        "feature": "#D9B98C",
-        "action": "#4A361F",
-        "text": "#43321F",
-        "nav": "#EBDBC0"
+        "bg": "#F3E7D3"
       },
       "dark": {
-        "bg": "#241B11",
-        "surface": "#30251A",
-        "feature": "#5A4329",
-        "action": "#D9B98C",
-        "text": "#F8EDDB",
-        "nav": "#1B140C"
+        "bg": "#241B11"
       }
     }
   },
@@ -209,15 +130,6 @@ export const THEMES: ThemeInfo[] = [
       "ar": "بن محمّص",
       "en": "Coffee Brown"
     },
-    "mood": {
-      "ar": "مكتبة خاصة ورائحة قهوة",
-      "en": "A private library that smells of coffee"
-    },
-    "reference": [
-      "#80513A",
-      "#D8B28F",
-      "#3B211A"
-    ],
     "plant": {
       "kind": "coffee",
       "ar": "بُن",
@@ -233,20 +145,10 @@ export const THEMES: ThemeInfo[] = [
     },
     "preview": {
       "light": {
-        "bg": "#EFE3D5",
-        "surface": "#FFF9F2",
-        "feature": "#80513A",
-        "action": "#D8B28F",
-        "text": "#3B211A",
-        "nav": "#3B211A"
+        "bg": "#EFE3D5"
       },
       "dark": {
-        "bg": "#1D110D",
-        "surface": "#291914",
-        "feature": "#5A3526",
-        "action": "#D8B28F",
-        "text": "#F6E8DA",
-        "nav": "#140B08"
+        "bg": "#1D110D"
       }
     }
   },
@@ -256,15 +158,6 @@ export const THEMES: ThemeInfo[] = [
       "ar": "جرانيت المحيط",
       "en": "Ocean Granite"
     },
-    "mood": {
-      "ar": "مرسى هادي بين الحجر والوردي",
-      "en": "A calm harbour of stone and old rose"
-    },
-    "reference": [
-      "#435B66",
-      "#A76F6F",
-      "#F4C2B2"
-    ],
     "plant": {
       "kind": "eucalyptus",
       "ar": "كافور",
@@ -280,20 +173,10 @@ export const THEMES: ThemeInfo[] = [
     },
     "preview": {
       "light": {
-        "bg": "#EEF1F1",
-        "surface": "#FBFCFB",
-        "feature": "#435B66",
-        "action": "#F4C2B2",
-        "text": "#263840",
-        "nav": "#DFE6E8"
+        "bg": "#EEF1F1"
       },
       "dark": {
-        "bg": "#151E23",
-        "surface": "#1E2A31",
-        "feature": "#33474F",
-        "action": "#F4C2B2",
-        "text": "#EEF2F1",
-        "nav": "#10171B"
+        "bg": "#151E23"
       }
     }
   },
@@ -303,20 +186,6 @@ export const THEMES: ThemeInfo[] = [
       "ar": "عتّيق وأزرق نابض",
       "en": "Antique Ultrasonic"
     },
-    "mood": {
-      "ar": "هوية لونية من اختياراتك",
-      "en": "A colour identity from your selections"
-    },
-    "reference": [
-      "#F8E6D2",
-      "#D1B17C",
-      "#0C10E3"
-    ],
-    "displayReference": [
-      "#F8E6D2",
-      "#D1B17C",
-      "#0C10E3"
-    ],
     "assetRoom": "cream-fur",
     "plant": {
       "kind": "cotton",
@@ -333,20 +202,10 @@ export const THEMES: ThemeInfo[] = [
     },
     "preview": {
       "light": {
-        "bg": "#F8E6D2",
-        "surface": "#FCF4EC",
-        "feature": "#0C10E3",
-        "action": "#F8E6D2",
-        "text": "#04068C",
-        "nav": "#F3E1CF"
+        "bg": "#F8E6D2"
       },
       "dark": {
-        "bg": "#010145",
-        "surface": "#020263",
-        "feature": "#050696",
-        "action": "#F8E6D2",
-        "text": "#FEFCFA",
-        "nav": "#010032"
+        "bg": "#010145"
       }
     }
   },
@@ -356,20 +215,6 @@ export const THEMES: ThemeInfo[] = [
       "ar": "بتلات التوت",
       "en": "Petal Berry"
     },
-    "mood": {
-      "ar": "هوية لونية من اختياراتك",
-      "en": "A colour identity from your selections"
-    },
-    "reference": [
-      "#FEDDE8",
-      "#E47130",
-      "#974472"
-    ],
-    "displayReference": [
-      "#FEDDE8",
-      "#E47130",
-      "#974472"
-    ],
     "assetRoom": "snow-white",
     "plant": {
       "kind": "jasmine",
@@ -386,20 +231,10 @@ export const THEMES: ThemeInfo[] = [
     },
     "preview": {
       "light": {
-        "bg": "#FEDDE8",
-        "surface": "#FFF0F5",
-        "feature": "#974472",
-        "action": "#FEDDE8",
-        "text": "#5B2644",
-        "nav": "#F9D9E4"
+        "bg": "#FEDDE8"
       },
       "dark": {
-        "bg": "#280018",
-        "surface": "#360723",
-        "feature": "#521539",
-        "action": "#FEDDE8",
-        "text": "#FFFBFC",
-        "nav": "#1B000E"
+        "bg": "#280018"
       }
     }
   },
@@ -409,20 +244,6 @@ export const THEMES: ThemeInfo[] = [
       "ar": "لوز وبرقوق",
       "en": "Almond Plum"
     },
-    "mood": {
-      "ar": "هوية لونية من اختياراتك",
-      "en": "A colour identity from your selections"
-    },
-    "reference": [
-      "#EBD3BB",
-      "#49252F",
-      "#101211"
-    ],
-    "displayReference": [
-      "#EBD3BB",
-      "#49252F",
-      "#101211"
-    ],
     "assetRoom": "coffee-brown",
     "plant": {
       "kind": "coffee",
@@ -439,20 +260,10 @@ export const THEMES: ThemeInfo[] = [
     },
     "preview": {
       "light": {
-        "bg": "#EBD3BB",
-        "surface": "#F6EDE4",
-        "feature": "#101211",
-        "action": "#EBD3BB",
-        "text": "#060706",
-        "nav": "#E6CFB7"
+        "bg": "#EBD3BB"
       },
       "dark": {
-        "bg": "#101211",
-        "surface": "#1C1D1D",
-        "feature": "#2F3130",
-        "action": "#EBD3BB",
-        "text": "#FDFAF8",
-        "nav": "#080909"
+        "bg": "#101211"
       }
     }
   },
@@ -462,20 +273,6 @@ export const THEMES: ThemeInfo[] = [
       "ar": "شاي ووردي منعش",
       "en": "Tea Bubblegum"
     },
-    "mood": {
-      "ar": "هوية لونية من اختياراتك",
-      "en": "A colour identity from your selections"
-    },
-    "reference": [
-      "#C2F0C2",
-      "#A9D6E5",
-      "#FF5F8F"
-    ],
-    "displayReference": [
-      "#C2F0C2",
-      "#A9D6E5",
-      "#FF5F8F"
-    ],
     "assetRoom": "sage-whiskers",
     "plant": {
       "kind": "sage",
@@ -492,20 +289,10 @@ export const THEMES: ThemeInfo[] = [
     },
     "preview": {
       "light": {
-        "bg": "#C2F0C2",
-        "surface": "#E6F8E6",
-        "feature": "#540524",
-        "action": "#C2F0C2",
-        "text": "#852042",
-        "nav": "#C1EBBF"
+        "bg": "#C2F0C2"
       },
       "dark": {
-        "bg": "#2A000D",
-        "surface": "#3C0017",
-        "feature": "#5E0128",
-        "action": "#C2F0C2",
-        "text": "#F9FDF9",
-        "nav": "#1B0006"
+        "bg": "#2A000D"
       }
     }
   },
@@ -515,20 +302,6 @@ export const THEMES: ThemeInfo[] = [
       "ar": "نعناع ونيلي",
       "en": "Mint Indigo"
     },
-    "mood": {
-      "ar": "هوية لونية من اختياراتك",
-      "en": "A colour identity from your selections"
-    },
-    "reference": [
-      "#F5F5F5",
-      "#DBFFE3",
-      "#6200EA"
-    ],
-    "displayReference": [
-      "#F5F5F5",
-      "#DBFFE3",
-      "#6200EA"
-    ],
     "assetRoom": "snow-white",
     "plant": {
       "kind": "jasmine",
@@ -545,20 +318,10 @@ export const THEMES: ThemeInfo[] = [
     },
     "preview": {
       "light": {
-        "bg": "#DBFFE3",
-        "surface": "#F0FFF3",
-        "feature": "#6200EA",
-        "action": "#DBFFE3",
-        "text": "#390090",
-        "nav": "#D7FAE0"
+        "bg": "#DBFFE3"
       },
       "dark": {
-        "bg": "#13003D",
-        "surface": "#1F0254",
-        "feature": "#33077F",
-        "action": "#DBFFE3",
-        "text": "#FBFFFC",
-        "nav": "#0A0029"
+        "bg": "#13003D"
       }
     }
   },
@@ -568,20 +331,6 @@ export const THEMES: ThemeInfo[] = [
       "ar": "ليمون وفحم",
       "en": "Lemon Charcoal"
     },
-    "mood": {
-      "ar": "هوية لونية من اختياراتك",
-      "en": "A colour identity from your selections"
-    },
-    "reference": [
-      "#F1EEE7",
-      "#CFDC66",
-      "#272B2E"
-    ],
-    "displayReference": [
-      "#F1EEE7",
-      "#CFDC66",
-      "#272B2E"
-    ],
     "assetRoom": "sage-whiskers",
     "plant": {
       "kind": "sage",
@@ -598,20 +347,10 @@ export const THEMES: ThemeInfo[] = [
     },
     "preview": {
       "light": {
-        "bg": "#F1EEE7",
-        "surface": "#F9F8F5",
-        "feature": "#272B2E",
-        "action": "#F1EEE7",
-        "text": "#141618",
-        "nav": "#ECE9E2"
+        "bg": "#F1EEE7"
       },
       "dark": {
-        "bg": "#272B2E",
-        "surface": "#1B1D1F",
-        "feature": "#2E3133",
-        "action": "#F1EEE7",
-        "text": "#FDFDFC",
-        "nav": "#07090B"
+        "bg": "#272B2E"
       }
     }
   },
@@ -621,20 +360,6 @@ export const THEMES: ThemeInfo[] = [
       "ar": "كريمي وأحمر",
       "en": "Cream Punch"
     },
-    "mood": {
-      "ar": "هوية لونية من اختياراتك",
-      "en": "A colour identity from your selections"
-    },
-    "reference": [
-      "#FFFECD",
-      "#B0BC68",
-      "#EB313F"
-    ],
-    "displayReference": [
-      "#FFFECD",
-      "#B0BC68",
-      "#EB313F"
-    ],
     "assetRoom": "sage-whiskers",
     "plant": {
       "kind": "sage",
@@ -651,20 +376,10 @@ export const THEMES: ThemeInfo[] = [
     },
     "preview": {
       "light": {
-        "bg": "#FFFECD",
-        "surface": "#FFFFEA",
-        "feature": "#56040D",
-        "action": "#FFFECD",
-        "text": "#911A23",
-        "nav": "#FBF9C9"
+        "bg": "#FFFECD"
       },
       "dark": {
-        "bg": "#2A0003",
-        "surface": "#3F0005",
-        "feature": "#61000D",
-        "action": "#FFFECD",
-        "text": "#FFFFFA",
-        "nav": "#1C0001"
+        "bg": "#2A0003"
       }
     }
   },
@@ -674,18 +389,6 @@ export const THEMES: ThemeInfo[] = [
       "ar": "خلنج وجليد",
       "en": "Heather Ice"
     },
-    "mood": {
-      "ar": "هوية لونية من اختياراتك",
-      "en": "A colour identity from your selections"
-    },
-    "reference": [
-      "#9371A4",
-      "#F9E49B"
-    ],
-    "displayReference": [
-      "#9371A4",
-      "#ECF3F9"
-    ],
     "assetRoom": "snow-white",
     "plant": {
       "kind": "jasmine",
@@ -702,20 +405,10 @@ export const THEMES: ThemeInfo[] = [
     },
     "preview": {
       "light": {
-        "bg": "#ECF3F9",
-        "surface": "#F7FAFC",
-        "feature": "#3A1C48",
-        "action": "#ECF3F9",
-        "text": "#594364",
-        "nav": "#E8EEF5"
+        "bg": "#ECF3F9"
       },
       "dark": {
-        "bg": "#1B0723",
-        "surface": "#26142F",
-        "feature": "#3D2548",
-        "action": "#ECF3F9",
-        "text": "#FDFEFE",
-        "nav": "#110218"
+        "bg": "#1B0723"
       }
     }
   },
@@ -725,18 +418,6 @@ export const THEMES: ThemeInfo[] = [
       "ar": "فستق وبيج",
       "en": "Pistachio Beige"
     },
-    "mood": {
-      "ar": "هوية لونية من اختياراتك",
-      "en": "A colour identity from your selections"
-    },
-    "reference": [
-      "#685514",
-      "#C8AD86"
-    ],
-    "displayReference": [
-      "#685514",
-      "#C8AD86"
-    ],
     "assetRoom": "sage-whiskers",
     "plant": {
       "kind": "sage",
@@ -753,20 +434,10 @@ export const THEMES: ThemeInfo[] = [
     },
     "preview": {
       "light": {
-        "bg": "#F7F4F1",
-        "surface": "#FBFAF9",
-        "feature": "#685514",
-        "action": "#C8AD86",
-        "text": "#3D3108",
-        "nav": "#F2EFEC"
+        "bg": "#F7F4F1"
       },
       "dark": {
-        "bg": "#181100",
-        "surface": "#251C01",
-        "feature": "#3C2F02",
-        "action": "#C8AD86",
-        "text": "#F9F7F4",
-        "nav": "#0E0800"
+        "bg": "#181100"
       }
     }
   },
@@ -776,18 +447,6 @@ export const THEMES: ThemeInfo[] = [
       "ar": "طماطم وعنب",
       "en": "Tomato Grape"
     },
-    "mood": {
-      "ar": "هوية لونية من اختياراتك",
-      "en": "A colour identity from your selections"
-    },
-    "reference": [
-      "#F37B5E",
-      "#511827"
-    ],
-    "displayReference": [
-      "#F37B5E",
-      "#511827"
-    ],
     "assetRoom": "coffee-brown",
     "plant": {
       "kind": "coffee",
@@ -804,20 +463,10 @@ export const THEMES: ThemeInfo[] = [
     },
     "preview": {
       "light": {
-        "bg": "#FDF0EE",
-        "surface": "#FEF8F8",
-        "feature": "#511827",
-        "action": "#F37B5E",
-        "text": "#2F0A14",
-        "nav": "#F8EBE9"
+        "bg": "#FDF0EE"
       },
       "dark": {
-        "bg": "#26030D",
-        "surface": "#321018",
-        "feature": "#4D202A",
-        "action": "#F37B5E",
-        "text": "#FEF4F3",
-        "nav": "#1A0005"
+        "bg": "#26030D"
       }
     }
   },
@@ -827,18 +476,6 @@ export const THEMES: ThemeInfo[] = [
       "ar": "عنب وبيج",
       "en": "Grape Beige"
     },
-    "mood": {
-      "ar": "هوية لونية من اختياراتك",
-      "en": "A colour identity from your selections"
-    },
-    "reference": [
-      "#65172E",
-      "#C8AD86"
-    ],
-    "displayReference": [
-      "#65172E",
-      "#C8AD86"
-    ],
     "assetRoom": "cream-fur",
     "plant": {
       "kind": "cotton",
@@ -855,20 +492,10 @@ export const THEMES: ThemeInfo[] = [
     },
     "preview": {
       "light": {
-        "bg": "#F7F4F1",
-        "surface": "#FBFAF9",
-        "feature": "#65172E",
-        "action": "#C8AD86",
-        "text": "#3B0A18",
-        "nav": "#F2EFEC"
+        "bg": "#F7F4F1"
       },
       "dark": {
-        "bg": "#29000C",
-        "surface": "#370916",
-        "feature": "#531828",
-        "action": "#C8AD86",
-        "text": "#F9F7F4",
-        "nav": "#1B0005"
+        "bg": "#29000C"
       }
     }
   },
@@ -878,18 +505,6 @@ export const THEMES: ThemeInfo[] = [
       "ar": "ياقوت ولافندر",
       "en": "Ruby Lavender"
     },
-    "mood": {
-      "ar": "هوية لونية من اختياراتك",
-      "en": "A colour identity from your selections"
-    },
-    "reference": [
-      "#631F31",
-      "#CFBFCE"
-    ],
-    "displayReference": [
-      "#631F31",
-      "#CFBFCE"
-    ],
     "assetRoom": "snow-white",
     "plant": {
       "kind": "jasmine",
@@ -906,20 +521,10 @@ export const THEMES: ThemeInfo[] = [
     },
     "preview": {
       "light": {
-        "bg": "#F8F6F8",
-        "surface": "#FCFBFC",
-        "feature": "#631F31",
-        "action": "#CFBFCE",
-        "text": "#3A0F1A",
-        "nav": "#F3F1F3"
+        "bg": "#F8F6F8"
       },
       "dark": {
-        "bg": "#28010C",
-        "surface": "#350D17",
-        "feature": "#501C29",
-        "action": "#CFBFCE",
-        "text": "#FAF8FA",
-        "nav": "#1C0005"
+        "bg": "#28010C"
       }
     }
   },
@@ -929,20 +534,6 @@ export const THEMES: ThemeInfo[] = [
       "ar": "كسوف وعسل",
       "en": "Eclipse Honey"
     },
-    "mood": {
-      "ar": "هوية لونية من اختياراتك",
-      "en": "A colour identity from your selections"
-    },
-    "reference": [
-      "#213555",
-      "#4F709C",
-      "#E5D283"
-    ],
-    "displayReference": [
-      "#213555",
-      "#4F709C",
-      "#E5D283"
-    ],
     "assetRoom": "ocean-granite",
     "plant": {
       "kind": "eucalyptus",
@@ -959,20 +550,10 @@ export const THEMES: ThemeInfo[] = [
     },
     "preview": {
       "light": {
-        "bg": "#FBF9F1",
-        "surface": "#FDFCF9",
-        "feature": "#213555",
-        "action": "#E5D283",
-        "text": "#101D31",
-        "nav": "#F6F4EC"
+        "bg": "#FBF9F1"
       },
       "dark": {
-        "bg": "#061125",
-        "surface": "#111D30",
-        "feature": "#21314A",
-        "action": "#E5D283",
-        "text": "#FCFAF4",
-        "nav": "#02081A"
+        "bg": "#061125"
       }
     }
   },
@@ -982,20 +563,6 @@ export const THEMES: ThemeInfo[] = [
       "ar": "يشم النهر",
       "en": "River Jade"
     },
-    "mood": {
-      "ar": "هوية لونية من اختياراتك",
-      "en": "A colour identity from your selections"
-    },
-    "reference": [
-      "#F6F1DE",
-      "#3E3F5B",
-      "#8AB2A6"
-    ],
-    "displayReference": [
-      "#F6F1DE",
-      "#3E3F5B",
-      "#8AB2A6"
-    ],
     "assetRoom": "sage-whiskers",
     "plant": {
       "kind": "sage",
@@ -1012,20 +579,10 @@ export const THEMES: ThemeInfo[] = [
     },
     "preview": {
       "light": {
-        "bg": "#F6F1DE",
-        "surface": "#FBF9F1",
-        "feature": "#3E3F5B",
-        "action": "#F6F1DE",
-        "text": "#222335",
-        "nav": "#F1ECDA"
+        "bg": "#F6F1DE"
       },
       "dark": {
-        "bg": "#0F0F20",
-        "surface": "#1B1B2B",
-        "feature": "#2D2E43",
-        "action": "#F6F1DE",
-        "text": "#FEFDFB",
-        "nav": "#070715"
+        "bg": "#0F0F20"
       }
     }
   },
@@ -1035,20 +592,6 @@ export const THEMES: ThemeInfo[] = [
       "ar": "صحراء وفيروز",
       "en": "Desert Teal"
     },
-    "mood": {
-      "ar": "هوية لونية من اختياراتك",
-      "en": "A colour identity from your selections"
-    },
-    "reference": [
-      "#E76F51",
-      "#FDF0D5",
-      "#249D8F"
-    ],
-    "displayReference": [
-      "#E76F51",
-      "#FDF0D5",
-      "#249D8F"
-    ],
     "assetRoom": "kitten-caramel",
     "plant": {
       "kind": "wheat",
@@ -1065,20 +608,10 @@ export const THEMES: ThemeInfo[] = [
     },
     "preview": {
       "light": {
-        "bg": "#FDF0D5",
-        "surface": "#FEF8ED",
-        "feature": "#04332E",
-        "action": "#FDF0D5",
-        "text": "#00554C",
-        "nav": "#F8ECD1"
+        "bg": "#FDF0D5"
       },
       "dark": {
-        "bg": "#001613",
-        "surface": "#00231F",
-        "feature": "#013933",
-        "action": "#FDF0D5",
-        "text": "#FFFDFA",
-        "nav": "#000D0A"
+        "bg": "#001613"
       }
     }
   },
@@ -1088,20 +621,6 @@ export const THEMES: ThemeInfo[] = [
       "ar": "ورد وشمبانيا",
       "en": "Champagne Rose"
     },
-    "mood": {
-      "ar": "هوية لونية من اختياراتك",
-      "en": "A colour identity from your selections"
-    },
-    "reference": [
-      "#F4BF96",
-      "#FCF5ED",
-      "#CE5A67"
-    ],
-    "displayReference": [
-      "#F4BF96",
-      "#FCF5ED",
-      "#CE5A67"
-    ],
     "assetRoom": "snow-white",
     "plant": {
       "kind": "jasmine",
@@ -1118,20 +637,10 @@ export const THEMES: ThemeInfo[] = [
     },
     "preview": {
       "light": {
-        "bg": "#FCF5ED",
-        "surface": "#FEFBF7",
-        "feature": "#570117",
-        "action": "#FCF5ED",
-        "text": "#7E343D",
-        "nav": "#F8F0E8"
+        "bg": "#FCF5ED"
       },
       "dark": {
-        "bg": "#2A0006",
-        "surface": "#3C020E",
-        "feature": "#5E061B",
-        "action": "#FCF5ED",
-        "text": "#FFFEFD",
-        "nav": "#1C0003"
+        "bg": "#2A0006"
       }
     }
   },
@@ -1141,20 +650,6 @@ export const THEMES: ThemeInfo[] = [
       "ar": "ريفييرا وشمس",
       "en": "Riviera Sunburst"
     },
-    "mood": {
-      "ar": "هوية لونية من اختياراتك",
-      "en": "A colour identity from your selections"
-    },
-    "reference": [
-      "#FFB400",
-      "#FFFBE0",
-      "#2994B2"
-    ],
-    "displayReference": [
-      "#FFB400",
-      "#FFFBE0",
-      "#2994B2"
-    ],
     "assetRoom": "ocean-granite",
     "plant": {
       "kind": "eucalyptus",
@@ -1171,20 +666,10 @@ export const THEMES: ThemeInfo[] = [
     },
     "preview": {
       "light": {
-        "bg": "#FFFBE0",
-        "surface": "#FFFDF2",
-        "feature": "#01313E",
-        "action": "#FFFBE0",
-        "text": "#15596C",
-        "nav": "#FAF6DC"
+        "bg": "#FFFBE0"
       },
       "dark": {
-        "bg": "#00151C",
-        "surface": "#00212B",
-        "feature": "#053644",
-        "action": "#FFFBE0",
-        "text": "#FFFFFC",
-        "nav": "#000C11"
+        "bg": "#00151C"
       }
     }
   },
@@ -1194,20 +679,6 @@ export const THEMES: ThemeInfo[] = [
       "ar": "قهوة وحجر رمادي",
       "en": "Coffee Slate"
     },
-    "mood": {
-      "ar": "هوية لونية من اختياراتك",
-      "en": "A colour identity from your selections"
-    },
-    "reference": [
-      "#452829",
-      "#57595B",
-      "#E8D1C5"
-    ],
-    "displayReference": [
-      "#452829",
-      "#57595B",
-      "#E8D1C5"
-    ],
     "assetRoom": "coffee-brown",
     "plant": {
       "kind": "coffee",
@@ -1224,20 +695,10 @@ export const THEMES: ThemeInfo[] = [
     },
     "preview": {
       "light": {
-        "bg": "#E8D1C5",
-        "surface": "#F5ECE7",
-        "feature": "#452829",
-        "action": "#E8D1C5",
-        "text": "#271415",
-        "nav": "#E3CDC1"
+        "bg": "#E8D1C5"
       },
       "dark": {
-        "bg": "#1D0C0C",
-        "surface": "#291718",
-        "feature": "#40292A",
-        "action": "#E8D1C5",
-        "text": "#FCFAF9",
-        "nav": "#130505"
+        "bg": "#1D0C0C"
       }
     }
   },
@@ -1247,20 +708,6 @@ export const THEMES: ThemeInfo[] = [
       "ar": "ذهبي ونحاسي",
       "en": "Burnt Gold"
     },
-    "mood": {
-      "ar": "هوية لونية من اختياراتك",
-      "en": "A colour identity from your selections"
-    },
-    "reference": [
-      "#B85C32",
-      "#E6A65D",
-      "#5A3024"
-    ],
-    "displayReference": [
-      "#B85C32",
-      "#E6A65D",
-      "#5A3024"
-    ],
     "assetRoom": "kitten-caramel",
     "plant": {
       "kind": "wheat",
@@ -1277,20 +724,10 @@ export const THEMES: ThemeInfo[] = [
     },
     "preview": {
       "light": {
-        "bg": "#FBF4EE",
-        "surface": "#FDFAF8",
-        "feature": "#5A3024",
-        "action": "#E6A65D",
-        "text": "#341A12",
-        "nav": "#F6EFE9"
+        "bg": "#FBF4EE"
       },
       "dark": {
-        "bg": "#220904",
-        "surface": "#2E150E",
-        "feature": "#47261D",
-        "action": "#E6A65D",
-        "text": "#FCF6F3",
-        "nav": "#170301"
+        "bg": "#220904"
       }
     }
   },
@@ -1300,20 +737,6 @@ export const THEMES: ThemeInfo[] = [
       "ar": "بسكويت وصدأ",
       "en": "Rust Biscuit"
     },
-    "mood": {
-      "ar": "هوية لونية من اختياراتك",
-      "en": "A colour identity from your selections"
-    },
-    "reference": [
-      "#3B302A",
-      "#D9C3A5",
-      "#B85C38"
-    ],
-    "displayReference": [
-      "#3B302A",
-      "#D9C3A5",
-      "#B85C38"
-    ],
     "assetRoom": "coffee-brown",
     "plant": {
       "kind": "coffee",
@@ -1330,20 +753,10 @@ export const THEMES: ThemeInfo[] = [
     },
     "preview": {
       "light": {
-        "bg": "#F9F7F3",
-        "surface": "#FCFBFA",
-        "feature": "#3B302A",
-        "action": "#D9C3A5",
-        "text": "#211A16",
-        "nav": "#F4F2EE"
+        "bg": "#F9F7F3"
       },
       "dark": {
-        "bg": "#17100C",
-        "surface": "#221B18",
-        "feature": "#372E29",
-        "action": "#D9C3A5",
-        "text": "#FBF9F6",
-        "nav": "#0D0805"
+        "bg": "#17100C"
       }
     }
   },
@@ -1353,20 +766,6 @@ export const THEMES: ThemeInfo[] = [
       "ar": "كاكاو وبسكويت",
       "en": "Cocoa Biscuit"
     },
-    "mood": {
-      "ar": "هوية لونية من اختياراتك",
-      "en": "A colour identity from your selections"
-    },
-    "reference": [
-      "#3A1F1A",
-      "#6B3E2E",
-      "#E8C9A8"
-    ],
-    "displayReference": [
-      "#3A1F1A",
-      "#6B3E2E",
-      "#E8C9A8"
-    ],
     "assetRoom": "coffee-brown",
     "plant": {
       "kind": "coffee",
@@ -1383,20 +782,10 @@ export const THEMES: ThemeInfo[] = [
     },
     "preview": {
       "light": {
-        "bg": "#FCF7F4",
-        "surface": "#FEFBFA",
-        "feature": "#3A1F1A",
-        "action": "#E8C9A8",
-        "text": "#200F0C",
-        "nav": "#F7F2EF"
+        "bg": "#FCF7F4"
       },
       "dark": {
-        "bg": "#3A1F1A",
-        "surface": "#291815",
-        "feature": "#402A25",
-        "action": "#E8C9A8",
-        "text": "#FCF9F7",
-        "nav": "#130504"
+        "bg": "#3A1F1A"
       }
     }
   },
@@ -1406,20 +795,6 @@ export const THEMES: ThemeInfo[] = [
       "ar": "ورق مشمس وبنفسجي",
       "en": "Sunwashed Estate"
     },
-    "mood": {
-      "ar": "هوية لونية من اختياراتك",
-      "en": "A colour identity from your selections"
-    },
-    "reference": [
-      "#F5EDCE",
-      "#72AFCC",
-      "#58287F"
-    ],
-    "displayReference": [
-      "#F5EDCE",
-      "#72AFCC",
-      "#58287F"
-    ],
     "assetRoom": "ocean-granite",
     "plant": {
       "kind": "eucalyptus",
@@ -1436,20 +811,10 @@ export const THEMES: ThemeInfo[] = [
     },
     "preview": {
       "light": {
-        "bg": "#F5EDCE",
-        "surface": "#FBF7EB",
-        "feature": "#58287F",
-        "action": "#F5EDCE",
-        "text": "#33144C",
-        "nav": "#F0E8CA"
+        "bg": "#F5EDCE"
       },
       "dark": {
-        "bg": "#1C0030",
-        "surface": "#280B3E",
-        "feature": "#3F1B5C",
-        "action": "#F5EDCE",
-        "text": "#FEFDFA",
-        "nav": "#110022"
+        "bg": "#1C0030"
       }
     }
   },
@@ -1459,20 +824,6 @@ export const THEMES: ThemeInfo[] = [
       "ar": "مجرة ولؤلؤ",
       "en": "Galaxy Pearl"
     },
-    "mood": {
-      "ar": "هوية لونية من اختياراتك",
-      "en": "A colour identity from your selections"
-    },
-    "reference": [
-      "#2A2F4F",
-      "#917FB3",
-      "#FDE2F3"
-    ],
-    "displayReference": [
-      "#2A2F4F",
-      "#917FB3",
-      "#FDE2F3"
-    ],
     "assetRoom": "snow-white",
     "plant": {
       "kind": "jasmine",
@@ -1489,20 +840,10 @@ export const THEMES: ThemeInfo[] = [
     },
     "preview": {
       "light": {
-        "bg": "#FDE2F3",
-        "surface": "#FEF3FA",
-        "feature": "#2A2F4F",
-        "action": "#FDE2F3",
-        "text": "#16192D",
-        "nav": "#F8DDEE"
+        "bg": "#FDE2F3"
       },
       "dark": {
-        "bg": "#0D0F23",
-        "surface": "#181B2E",
-        "feature": "#2A2E48",
-        "action": "#FDE2F3",
-        "text": "#FFFCFE",
-        "nav": "#060718"
+        "bg": "#0D0F23"
       }
     }
   },
@@ -1512,20 +853,6 @@ export const THEMES: ThemeInfo[] = [
       "ar": "نيلي ولافندر",
       "en": "Indigo Lavender"
     },
-    "mood": {
-      "ar": "هوية لونية من اختياراتك",
-      "en": "A colour identity from your selections"
-    },
-    "reference": [
-      "#55449F",
-      "#9B67C8",
-      "#E69BD1"
-    ],
-    "displayReference": [
-      "#55449F",
-      "#9B67C8",
-      "#E69BD1"
-    ],
     "assetRoom": "snow-white",
     "plant": {
       "kind": "jasmine",
@@ -1542,20 +869,10 @@ export const THEMES: ThemeInfo[] = [
     },
     "preview": {
       "light": {
-        "bg": "#FBF3F8",
-        "surface": "#FDFAFC",
-        "feature": "#55449F",
-        "action": "#E69BD1",
-        "text": "#312660",
-        "nav": "#F6EEF4"
+        "bg": "#FBF3F8"
       },
       "dark": {
-        "bg": "#130139",
-        "surface": "#1D1144",
-        "feature": "#302165",
-        "action": "#E69BD1",
-        "text": "#FCF6FA",
-        "nav": "#0B0029"
+        "bg": "#130139"
       }
     }
   },
@@ -1565,20 +882,6 @@ export const THEMES: ThemeInfo[] = [
       "ar": "أوركيد وغروب",
       "en": "Orchid Sunset"
     },
-    "mood": {
-      "ar": "هوية لونية من اختياراتك",
-      "en": "A colour identity from your selections"
-    },
-    "reference": [
-      "#7356C9",
-      "#D47AC8",
-      "#F5A1C4"
-    ],
-    "displayReference": [
-      "#7356C9",
-      "#D47AC8",
-      "#F5A1C4"
-    ],
     "assetRoom": "snow-white",
     "plant": {
       "kind": "jasmine",
@@ -1595,20 +898,10 @@ export const THEMES: ThemeInfo[] = [
     },
     "preview": {
       "light": {
-        "bg": "#FDF3F7",
-        "surface": "#FEFAFB",
-        "feature": "#320471",
-        "action": "#F5A1C4",
-        "text": "#44327B",
-        "nav": "#F8EEF3"
+        "bg": "#FDF3F7"
       },
       "dark": {
-        "bg": "#150039",
-        "surface": "#21094B",
-        "feature": "#35196E",
-        "action": "#F5A1C4",
-        "text": "#FEF6F9",
-        "nav": "#0C0029"
+        "bg": "#150039"
       }
     }
   },
@@ -1618,22 +911,6 @@ export const THEMES: ThemeInfo[] = [
       "ar": "حديقة التوت",
       "en": "Mulberry Garden"
     },
-    "mood": {
-      "ar": "هوية لونية من اختياراتك",
-      "en": "A colour identity from your selections"
-    },
-    "reference": [
-      "#744577",
-      "#F0E9B6",
-      "#ACCFA3",
-      "#84C5B1"
-    ],
-    "displayReference": [
-      "#744577",
-      "#F0E9B6",
-      "#ACCFA3",
-      "#84C5B1"
-    ],
     "assetRoom": "sage-whiskers",
     "plant": {
       "kind": "sage",
@@ -1650,20 +927,10 @@ export const THEMES: ThemeInfo[] = [
     },
     "preview": {
       "light": {
-        "bg": "#F0E9B6",
-        "surface": "#F8F5E2",
-        "feature": "#744577",
-        "action": "#F0E9B6",
-        "text": "#452747",
-        "nav": "#ECE4B3"
+        "bg": "#F0E9B6"
       },
       "dark": {
-        "bg": "#1F0422",
-        "surface": "#2B112D",
-        "feature": "#432146",
-        "action": "#F0E9B6",
-        "text": "#FDFCF8",
-        "nav": "#150017"
+        "bg": "#1F0422"
       }
     }
   },
@@ -1673,22 +940,6 @@ export const THEMES: ThemeInfo[] = [
       "ar": "قطن ومحيط",
       "en": "Cotton Ocean"
     },
-    "mood": {
-      "ar": "هوية لونية من اختياراتك",
-      "en": "A colour identity from your selections"
-    },
-    "reference": [
-      "#FFCFEF",
-      "#0A97B0",
-      "#0A5EB0",
-      "#2A3335"
-    ],
-    "displayReference": [
-      "#FFCFEF",
-      "#0A97B0",
-      "#0A5EB0",
-      "#2A3335"
-    ],
     "assetRoom": "ocean-granite",
     "plant": {
       "kind": "eucalyptus",
@@ -1705,20 +956,10 @@ export const THEMES: ThemeInfo[] = [
     },
     "preview": {
       "light": {
-        "bg": "#FFCFEF",
-        "surface": "#FFEBF8",
-        "feature": "#2A3335",
-        "action": "#FFCFEF",
-        "text": "#161B1D",
-        "nav": "#FACBEA"
+        "bg": "#FFCFEF"
       },
       "dark": {
-        "bg": "#0D1314",
-        "surface": "#191E1F",
-        "feature": "#2B3233",
-        "action": "#FFCFEF",
-        "text": "#FFFAFD",
-        "nav": "#060A0B"
+        "bg": "#0D1314"
       }
     }
   },
@@ -1728,22 +969,6 @@ export const THEMES: ThemeInfo[] = [
       "ar": "برتقالي وحبر",
       "en": "Vivid Ink"
     },
-    "mood": {
-      "ar": "هوية لونية من اختياراتك",
-      "en": "A colour identity from your selections"
-    },
-    "reference": [
-      "#FE7743",
-      "#EFEEEA",
-      "#273F4F",
-      "#161616"
-    ],
-    "displayReference": [
-      "#FE7743",
-      "#EFEEEA",
-      "#273F4F",
-      "#161616"
-    ],
     "assetRoom": "ocean-granite",
     "plant": {
       "kind": "eucalyptus",
@@ -1760,20 +985,10 @@ export const THEMES: ThemeInfo[] = [
     },
     "preview": {
       "light": {
-        "bg": "#EFEEEA",
-        "surface": "#F8F8F6",
-        "feature": "#161616",
-        "action": "#EFEEEA",
-        "text": "#090909",
-        "nav": "#EAE9E5"
+        "bg": "#EFEEEA"
       },
       "dark": {
-        "bg": "#161616",
-        "surface": "#1D1D1D",
-        "feature": "#303030",
-        "action": "#EFEEEA",
-        "text": "#FDFDFD",
-        "nav": "#090909"
+        "bg": "#161616"
       }
     }
   },
@@ -1783,22 +998,6 @@ export const THEMES: ThemeInfo[] = [
       "ar": "بحر وويستريا",
       "en": "Sea Wisteria"
     },
-    "mood": {
-      "ar": "هوية لونية من اختياراتك",
-      "en": "A colour identity from your selections"
-    },
-    "reference": [
-      "#213C51",
-      "#6594B1",
-      "#DDAED3",
-      "#EEEEEE"
-    ],
-    "displayReference": [
-      "#213C51",
-      "#6594B1",
-      "#DDAED3",
-      "#EEEEEE"
-    ],
     "assetRoom": "ocean-granite",
     "plant": {
       "kind": "eucalyptus",
@@ -1815,20 +1014,10 @@ export const THEMES: ThemeInfo[] = [
     },
     "preview": {
       "light": {
-        "bg": "#EEEEEE",
-        "surface": "#F8F8F8",
-        "feature": "#213C51",
-        "action": "#EEEEEE",
-        "text": "#10212F",
-        "nav": "#E9E9E9"
+        "bg": "#EEEEEE"
       },
       "dark": {
-        "bg": "#041320",
-        "surface": "#0F1F2B",
-        "feature": "#1E3343",
-        "action": "#EEEEEE",
-        "text": "#FDFDFD",
-        "nav": "#000A15"
+        "bg": "#041320"
       }
     }
   },
@@ -1838,22 +1027,6 @@ export const THEMES: ThemeInfo[] = [
       "ar": "بلاتين منتصف الليل",
       "en": "Midnight Platinum"
     },
-    "mood": {
-      "ar": "هوية لونية من اختياراتك",
-      "en": "A colour identity from your selections"
-    },
-    "reference": [
-      "#050A18",
-      "#12284B",
-      "#94A3B8",
-      "#F1F5F9"
-    ],
-    "displayReference": [
-      "#050A18",
-      "#12284B",
-      "#94A3B8",
-      "#F1F5F9"
-    ],
     "assetRoom": "ocean-granite",
     "plant": {
       "kind": "eucalyptus",
@@ -1870,20 +1043,10 @@ export const THEMES: ThemeInfo[] = [
     },
     "preview": {
       "light": {
-        "bg": "#F1F5F9",
-        "surface": "#F9FBFC",
-        "feature": "#050A18",
-        "action": "#F1F5F9",
-        "text": "#02030A",
-        "nav": "#ECF0F4"
+        "bg": "#F1F5F9"
       },
       "dark": {
-        "bg": "#050A18",
-        "surface": "#181D27",
-        "feature": "#2A303E",
-        "action": "#F1F5F9",
-        "text": "#FDFEFE",
-        "nav": "#060912"
+        "bg": "#050A18"
       }
     }
   },
@@ -1893,22 +1056,6 @@ export const THEMES: ThemeInfo[] = [
       "ar": "غابة ولؤلؤ",
       "en": "Forest Pearl"
     },
-    "mood": {
-      "ar": "هوية لونية من اختياراتك",
-      "en": "A colour identity from your selections"
-    },
-    "reference": [
-      "#1D4533",
-      "#F7EAE0",
-      "#F9D2BA",
-      "#5E3122"
-    ],
-    "displayReference": [
-      "#1D4533",
-      "#F7EAE0",
-      "#F9D2BA",
-      "#5E3122"
-    ],
     "assetRoom": "sage-whiskers",
     "plant": {
       "kind": "sage",
@@ -1925,20 +1072,10 @@ export const THEMES: ThemeInfo[] = [
     },
     "preview": {
       "light": {
-        "bg": "#F7EAE0",
-        "surface": "#FBF6F2",
-        "feature": "#5E3122",
-        "action": "#F7EAE0",
-        "text": "#371A11",
-        "nav": "#F2E5DC"
+        "bg": "#F7EAE0"
       },
       "dark": {
-        "bg": "#230802",
-        "surface": "#2F150C",
-        "feature": "#48261A",
-        "action": "#F7EAE0",
-        "text": "#FEFDFC",
-        "nav": "#180300"
+        "bg": "#230802"
       }
     }
   },
@@ -1948,18 +1085,6 @@ export const THEMES: ThemeInfo[] = [
       "ar": "حبر وبرتقالي ناري",
       "en": "Ink Blaze"
     },
-    "mood": {
-      "ar": "هوية لونية من اختياراتك",
-      "en": "A colour identity from your selections"
-    },
-    "reference": [
-      "#1E1E1E",
-      "#E95C2B"
-    ],
-    "displayReference": [
-      "#1E1E1E",
-      "#E95C2B"
-    ],
     "assetRoom": "coffee-brown",
     "plant": {
       "kind": "coffee",
@@ -1976,20 +1101,10 @@ export const THEMES: ThemeInfo[] = [
     },
     "preview": {
       "light": {
-        "bg": "#FCEEED",
-        "surface": "#FEF8F7",
-        "feature": "#1E1E1E",
-        "action": "#E95C2B",
-        "text": "#0E0E0E",
-        "nav": "#F7E9E8"
+        "bg": "#FCEEED"
       },
       "dark": {
-        "bg": "#1E1E1E",
-        "surface": "#1D1D1D",
-        "feature": "#303030",
-        "action": "#E95C2B",
-        "text": "#FCF3F1",
-        "nav": "#090909"
+        "bg": "#1E1E1E"
       }
     }
   }

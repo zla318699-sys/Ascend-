@@ -236,3 +236,28 @@ test('each owner image maps to exactly one identity and literal reference swatch
     if(!p.existing){assert.equal(t.assetRoom,p.base);assert.deepEqual(t.displayReference,p.sampled?p.colors.map((c,i)=>i===1?p.sampled:c.hex):t.reference);}
   }
 });
+
+
+test('client metadata and lazily loaded palette swatches preserve the canonical ADE values', () => {
+  const client = readFileSync(new URL('../../apps/web/src/ade/tokens.ts', import.meta.url), 'utf8');
+  const match = /export const THEMES: ThemeInfo\[\] = ([\s\S]*?);\nexport const MOTION/.exec(client);
+  assert.ok(match);
+  const rows = JSON.parse(match[1]);
+  const swatchSource = readFileSync(new URL('../../apps/web/src/features/settings/palette-swatches.ts', import.meta.url), 'utf8');
+  const swatchMatch = / = (\{[\s\S]*\});\n$/.exec(swatchSource);
+  assert.ok(swatchMatch);
+  const swatches = JSON.parse(swatchMatch[1]);
+  const { themes } = load();
+  assert.equal(rows.length, themes.length);
+  for (const row of rows) {
+    const theme = themes.find(t => t.id === row.id);
+    assert.ok(theme, row.id);
+    assert.equal(row.assetRoom, theme.assetRoom);
+    if (theme.assetRoom) assert.deepEqual(swatches[row.id], theme.displayReference ?? theme.reference);
+    else assert.equal(swatches[row.id], undefined);
+    assert.equal('reference' in row, false);
+    assert.deepEqual(row.preview, { light: { bg: theme.modes.light.color.bg }, dark: { bg: theme.modes.dark.color.bg } });
+    assert.deepEqual(row.plant, theme.plant);
+    assert.deepEqual(row.material, theme.material);
+  }
+});
