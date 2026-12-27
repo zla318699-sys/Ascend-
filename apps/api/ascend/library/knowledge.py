@@ -15,6 +15,7 @@ from dataclasses import dataclass, field
 from ..core.arabic import STOPWORDS, keywords, normalize, sentences, words
 from .chunking import Passage
 from .extract import PageText
+from .regions import CELL, prose
 
 _TERM = r"(?P<term>[^.،:؛؟!?]{2,90}?)"
 _DEFINITIONS = [
@@ -138,7 +139,7 @@ def extract_concepts(passages: Sequence[Passage], limit: int = 60) -> list[Conce
         )
 
     for passage in passages:
-        lines = sentences(passage.text.replace("\n", " "))
+        lines = sentences(prose(passage.text).replace("\n", " "))
         for i, sentence in enumerate(lines):
             named = _NAMED.match(sentence) or _NAMED_EN.match(sentence)
             if named and i > 0:
@@ -190,7 +191,7 @@ def extract_links(
 ) -> list[tuple[ConceptDraft, ConceptDraft, str]]:
     links: dict[tuple[str, str], tuple[ConceptDraft, ConceptDraft, str]] = {}
     for passage in passages:
-        for sentence in sentences(passage.text.replace("\n", " ")):
+        for sentence in sentences(prose(passage.text).replace("\n", " ")):
             contrast = _CONTRAST.search(sentence)
             if contrast:
                 # The compared pair is what comes right after "the difference between".
@@ -226,7 +227,7 @@ def exam_questions(pages: Iterable[PageText]) -> list[ExamQuestion]:
     result: list[ExamQuestion] = []
     for page in pages:
         for raw_line in page.text.split("\n"):
-            line = raw_line.removeprefix("## ").strip()
+            line = raw_line.removeprefix("## ").replace(CELL, " ").strip()
             match = _NUMBER.match(line.translate({0x0660 + i: str(i) for i in range(10)}))
             if match and len(match["text"]) > 6:
                 original = re.sub(

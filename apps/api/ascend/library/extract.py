@@ -22,6 +22,8 @@ from typing import Any, Literal, Protocol
 import pypdfium2 as pdfium
 from pypdfium2 import raw
 
+from .regions import CELL, regions
+
 Method = Literal["text", "ocr", "unreadable"]
 COVER_SIDE = 256  # pixels
 
@@ -210,12 +212,16 @@ def _median(values: list[float]) -> float:
     return ordered[len(ordered) // 2] if ordered else 0.0
 
 
-def assemble(lines: list[Line]) -> str:
+def _body(lines: list[Line]) -> float:
+    """The size in which most of the text is set."""
+    return _median([size for line in lines for size in [line.size] * max(1, len(line.text))])
+
+
+def assemble(lines: list[Line], body: float | None = None) -> str:
     """Joins lines into paragraphs and marks headings with '## '."""
     if not lines:
         return ""
-    weights = [size for line in lines for size in [line.size] * max(1, len(line.text))]
-    body = _median(weights)
+    body = body or _body(lines)
     pitch = [a.middle - b.middle for a, b in itertools.pairwise(lines) if a.middle > b.middle]
     # Most steps down a page are between lines of one paragraph: take the lower quarter.
     usual = sorted(pitch)[len(pitch) // 4] if pitch else body * 1.6
@@ -244,6 +250,10 @@ def readable(text: str) -> bool:
     return broken / len(visible) < 0.05 and letters / len(visible) > 0.35
 
 
+# The end of a sentence, of a heading or of a row of a table.
+_ENDS = re.compile(rf"([.!?؟:؛][)\]»”\"]*|(^|\n)(## [^\n]*|[^\n]*{CELL}[^\n]*))$")
+
+
 def page_text(page: Any) -> str:
     textpage = page.get_textpage()
     try:
@@ -252,12 +262,27 @@ def page_text(page: Any) -> str:
         textpage.close()
     letters = [g.char for row in rows for g in row]
     page_is_rtl = sum(map(_is_rtl, letters)) > sum(map(_is_latin, letters))
-    lines = [
-        Line(text, _median([g.size for g in row]), _median([g.middle for g in row]))
-        for row in rows
-        if (text := order_line(row, page_is_rtl))
-    ]
-    return assemble(lines)
+
+    def line(row: list[Glyph], text: str) -> Line:
+        return Line(text, _median([g.size for g in row]), _median([g.middle for g in row]))
+
+    found = regions(rows, page_is_rtl)
+    if found is None:
+        return assemble([line(row, text) for row in rows if (text := order_line(row, page_is_rtl))])
+    read: list[tuple[bool, list[Line]]] = []
+    for region in found:
+        rows_of = ((cells, [order_line(cell, page_is_rtl) for cell in cells]) for cells in region.lines)
+        lines = [line([g for c in cells for g in c], CELL.join(filter(None, texts))) for cells, texts in rows_of]
+        read.append((region.table, [x for x in lines if x.text]))
+    body = _body([x for _, lines in read for x in lines])
+    page = ""
+    for table, lines in read:
+        # A row of a table is a block of its own, so that no sentence can run from one row into the next.
+        for block in [x.text for x in lines] if table else [assemble(lines, body)]:
+            # A sentence may begin at the foot of one column and end at the head of the next.
+            runs_on = page and not table and not _ENDS.search(page) and not block.startswith("## ")
+            page += ("\n" if runs_on else "\n\n" if page else "") + block
+    return page
 
 
 def open_pdf(path: Path) -> Any:

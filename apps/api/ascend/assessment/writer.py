@@ -17,6 +17,7 @@ from typing import Any, Protocol
 
 from ..core.arabic import alike, digits, keywords, normalize, sentences
 from ..library.knowledge import definition_body, mentions
+from ..library.regions import prose
 from .grading import grade, parse_number
 
 BLANK = "____"
@@ -115,7 +116,7 @@ def _say(sample: str, key: str, **values: Any) -> str:
 
 
 def lines_of(passage: PassageLike) -> list[str]:
-    return sentences(passage.text.replace("\n", " "))
+    return sentences(prose(passage.text).replace("\n", " "))
 
 
 def own_sentences(idea: Idea, ideas: Sequence[Idea], passage: PassageLike) -> list[str]:
@@ -269,7 +270,7 @@ def write_questions(
             )  # fmt: skip
         break
 
-    steps = steps_in(passage.text)
+    steps = steps_in(prose(passage.text))
     if steps and own and any(normalize(steps[0]) in normalize(line) for line in own):
         options = [_option(s) for s in steps]
         made.append(

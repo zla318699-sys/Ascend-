@@ -17,7 +17,7 @@ What is not finished, not proven, or needs the owner. Updated 2026-12-24.
 ## Limits of what exists
 
 **Reading files**
-- Pages with several columns or complex tables can come out in the wrong order. The page itself is always one tap away.
+- Columns of sentences are read one after the other, and a table row by row. No concept or question is made from the rows of a table. A page that mixes both closely, or has columns less than about one and a half letters apart, can still come out in the wrong order. The page itself is always one tap away.
 - Handwriting is not read.
 - Concepts and questions are taken from sentences that define, compare, list or give a reason. A text that never defines its terms gives few of them, and says so.
 

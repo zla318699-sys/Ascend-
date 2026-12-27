@@ -10,4 +10,6 @@ Every page keeps how it was read: `text`, `ocr`, or `unreadable`. The learner se
 
 **Search** joins three signals: words after Arabic normalisation, similar spelling (`pg_trgm`), and optionally meaning, with a multilingual e5-small model that runs on the CPU (about 130 MB, off by default).
 
-**Consequence.** Columns and complex tables can still come out in the wrong order; see [known issues](../known-issues.md).
+**Columns and tables** (added 2026-12-27). A page is first cut into regions from top to bottom, and inside a region into columns, by the free space between the letters. Columns of sentences are read one after the other, the right one first on an Arabic page. Short cells side by side are a table: it is read row by row, with a drawn rule between the cells, and nothing is taught from it. A page without columns is read as before.
+
+**Consequence.** Columns that nearly touch, and tables inside a column, can still come out in the wrong order; see [known issues](../known-issues.md).

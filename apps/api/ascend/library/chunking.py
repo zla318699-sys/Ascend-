@@ -10,6 +10,7 @@ from dataclasses import dataclass
 
 from ..core.arabic import keywords, normalize, sentences
 from .extract import PageText
+from .regions import CELL
 
 TARGET_WORDS = 170
 MAX_WORDS = 250
@@ -80,7 +81,8 @@ def chunk_pages(document_key: str, pages: Iterable[PageText]) -> list[Passage]:
                 close()
                 heading = title
                 continue
-            for sentence in sentences(block.replace("\n", " ")):
+            # A row of a table stays whole, so that it can be told from a sentence later.
+            for sentence in [block] if CELL in block else sentences(block.replace("\n", " ")):
                 if current is not None and (
                     current.words + len(sentence.split()) > MAX_WORDS
                     or (current.words >= TARGET_WORDS and current.page_to != page.number)
