@@ -35,10 +35,18 @@ if ! dpkg -s postgresql-17 postgresql-17-pgvector >/dev/null 2>&1; then
   root apt-get install -y -qq postgresql-17 postgresql-17-pgvector
 fi
 if ! command -v uv >/dev/null; then curl -fsSL https://astral.sh/uv/install.sh | sh; export PATH="$HOME/.local/bin:$PATH"; fi
-node_major=$(node -p 'process.versions.node.split(".")[0]' 2>/dev/null || echo 0)
-if [ "$node_major" -lt 22 ]; then
+# apps/web/package.json names the oldest Node that will do. The whole number counts: 22.4 is not 22.22.
+node_min=$(sed -n 's/.*"node": ">=\([0-9.]*\)".*/\1/p' apps/web/package.json)
+node_ok() {
+  local have
+  have=$(node -p process.versions.node 2>/dev/null) || return 1
+  [ "$(printf '%s\n' "$node_min" "$have" | sort -V | head -1)" = "$node_min" ]
+}
+if ! node_ok; then
   curl -fsSL https://deb.nodesource.com/setup_22.x | root bash - >/dev/null
   root apt-get install -y -qq nodejs
+  hash -r
+  node_ok || fail "ASCEND needs Node ${node_min} or newer, and this computer still answers with $(node -v 2>/dev/null || echo none). Another Node may stand first in PATH ($(command -v node || echo none)): update or remove it, and run this again."
 fi
 
 say "2/6 PostgreSQL 17"
