@@ -116,7 +116,8 @@ def ten_pages() -> list[PageText]:
 
 def test_ten_arabic_pages_of_two_columns_are_read_in_order(ten_pages):
     assert [p.number for p in ten_pages] == list(range(1, 11))
-    assert ["".join(re.findall(r"فكرة\s*([١-٦])", p.text)) for p in ten_pages] == ["١٢٣٤٥٦"] * 10
+    for page in ten_pages:
+        assert "".join(re.findall(r"فكرة\s*([١-٦])", page.text)) == "١٢٣٤٥٦", page.text
 
 
 def test_ten_questions_from_those_pages_name_the_page_they_came_from(ten_pages):
@@ -125,7 +126,8 @@ def test_ten_questions_from_those_pages_name_the_page_they_came_from(ten_pages):
     pages = {d.title: d.page for d in found}
     titles = ["السويتش", "الراوتر", "الكابل النحاسي", "المنفذ", "الوسم", "البث"]
     titles += ["تكلفة الوصلة", "عنوان الجهاز", "جدول التوجيه", "الجدار الناري"]
-    assert [pages.get(t) for t in titles] == list(range(1, 11))
+    for page, title in zip(ten_pages, titles, strict=True):
+        assert pages.get(title) == page.number, page.text
     ideas = [Idea(uuid.uuid4(), d.title, tuple(d.aliases), d.summary, d.page, d.passage) for d in found]
     for idea in ideas:
         others = [x for x in ideas if x is not idea]
