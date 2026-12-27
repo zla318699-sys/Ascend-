@@ -1,4 +1,4 @@
-/** Places on the pictures. They come from the scene itself (places.ts, written by art/stp), so what moves on a cable is on the cable. */
+/** Places on the pictures. They come from the scene itself (places.ts, written by art/scenes), so what moves on a cable is on the cable. */
 import { LINKS, ends, type LinkId, type SwitchId } from './net';
 import { PLACES } from './places';
 

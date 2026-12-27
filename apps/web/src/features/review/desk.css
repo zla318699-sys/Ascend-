@@ -1,0 +1,27 @@
+/*
+ * A review: one sheet of paper on a table in the sun. The table and the light cover the window. The paper is a photograph
+ * laid under the words by its nine parts, so it grows with them and keeps its edges, and it takes the colours of the room.
+ */
+/* It reaches to the edge of the page, so that the shadow of the paper ends there and nowhere before. */
+.desk { display: grid; gap: 1rem; margin-inline: calc(-1 * var(--pad, 0rem)); padding: clamp(0rem, 4dvh, 2.5rem) max(var(--pad, 0rem), (100% - 60rem) / 2) 1rem; overflow-x: clip; }
+.desk-table { position: fixed; inset: 0; z-index: -5; pointer-events: none; background: linear-gradient(100deg, color-mix(in oklab, var(--accent) 16%, transparent), transparent 62%), color-mix(in oklab, var(--bg-sunken) 82%, var(--primary)); }
+/* The shadow of the branch goes over the paper as it goes over the table, without a seam: both take it from the window. */
+.desk-table::after, .desk-paper::after { content: ''; position: absolute; inset: 0; background: var(--shade) center / cover no-repeat fixed; opacity: 0.85; }
+.desk-sheet { position: relative; isolation: isolate; display: grid; align-content: start; gap: 1.1rem; min-height: min(27rem, 56dvh); padding: 2.6rem clamp(1.5rem, 6cqw, 4.25rem) 3.4rem; }
+/* In the photograph the sheet begins 42 px from the left and 12 px from the top, and its shadow ends 118 px to the right of it. */
+.desk-paper { --u: 0.62px; position: absolute; z-index: -1; inset: calc(var(--u) * -14) calc(var(--u) * -96) calc(var(--u) * -100) calc(var(--u) * -30); border-style: solid; border-color: transparent; border-width: calc(var(--u) * 60) calc(var(--u) * 150) calc(var(--u) * 150) calc(var(--u) * 80); border-image: var(--stack) 60 150 150 80 fill stretch; }
+.desk-paper::after { inset: calc(var(--u) * -30) calc(var(--u) * -52) calc(var(--u) * -48) calc(var(--u) * -44); }
+.desk-asks { font-size: var(--type-title); line-height: var(--line-title); }
+/* Lines to write on. The field has no box: the paper is its box, and the lines show where it takes words. */
+.desk-lines { --row: 2.75rem; width: 100%; min-height: calc(var(--row) * 3); padding: 0; resize: vertical; border: 0; background: repeating-linear-gradient(transparent 0 calc(var(--row) - 1px), var(--field-border) calc(var(--row) - 1px) var(--row)) local; font-size: var(--type-lead); line-height: var(--row); }
+.desk-turn { display: grid; gap: 0.6rem; }
+@container page (min-width: 42rem) {
+  .desk-paper { --u: 0.85px; }
+  .desk-sheet { padding-top: 3.25rem; padding-bottom: 4.25rem; }
+  .desk-asks { font-size: var(--type-display); line-height: var(--line-display); }
+  .desk-turn { display: flex; }
+}
+/* At night the paper is dark. */
+[data-mode='dark'] .desk-paper { filter: brightness(0.24) saturate(1.3); }
+[data-power='light'] :is(.desk-table, .desk-paper)::after, [data-quiet] :is(.desk-table, .desk-paper)::after { display: none; }
+@media print { .desk-table, .desk-paper { display: none; } }

@@ -1,7 +1,8 @@
 /** Reviews: they work without a connection and nothing is counted twice when it returns. */
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
-import { expect, test } from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test, type Page } from '@playwright/test';
 import { answerKey, API_DIR, Person, serviceWorkerReady } from './helpers';
 
 interface Session { id: string; version: number; step: string; question: { id: string } | null }
@@ -37,12 +38,12 @@ test('cards reviewed offline are sent once when the connection returns', async (
   const { page } = learner;
   await page.goto('/review');
   await serviceWorkerReady(page);
-  await expect(page.getByRole('button', { name: 'اقلب البطاقة' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'قلتها في سري، ورّيني' })).toBeVisible();
 
   await page.context().setOffline(true);
   await page.reload();
   for (let i = 0; i < 2; i += 1) {
-    await page.getByRole('button', { name: 'اقلب البطاقة' }).click();
+    await page.getByRole('button', { name: 'قلتها في سري، ورّيني' }).click();
     await page.getByRole('button', { name: /^عارفها/ }).click();
   }
   await expect(page.getByText('مفيش نت دلوقتي')).toBeVisible();
@@ -55,4 +56,38 @@ test('cards reviewed offline are sent once when the connection returns', async (
   await page.waitForTimeout(400);
   const after = await learner.get<{ cards: { due_at: string }[] }>('/reviews/queue');
   expect(after.cards.filter((c) => new Date(c.due_at) < new Date()).length).toBe(before.cards.length - 2);
+});
+
+const wrong = async (page: Page) => (await new AxeBuilder({ page: page as never }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze()).violations.map((v) => `${v.id}: ${v.nodes.slice(0, 3).map((n) => n.target.join(' ')).join(' | ')}`);
+
+test('a card lies on its sheet: written on, turned, compared and graded, by day and by night', async ({ browser, baseURL }, info) => {
+  test.setTimeout(80_000);
+  const learner = await Person.create(browser, baseURL!, { still: true });
+  await withDueCards(learner);
+  const { cards } = await learner.get<{ cards: { back: string }[] }>('/reviews/queue');
+  const { page } = learner;
+  const shot = async (name: string) => { await page.waitForLoadState('networkidle'); await page.waitForTimeout(400); await page.screenshot({ path: `pictures/${info.project.name}-review-${name}.png` }); };
+  await page.goto('/review');
+  const answer = page.getByText(cards[0]!.back.split('\n')[0]!.slice(0, 30)).first();
+  await expect(page.getByRole('button', { name: 'مش فاكر' })).toBeVisible();
+  // Whoever recalls has only the question before them.
+  await expect(answer).toHaveCount(0);
+  await shot('1-asked');
+  expect(await wrong(page)).toEqual([]);
+  await page.getByRole('textbox', { name: 'جرّب تكتبها' }).fill('الغلاف فيه عنوان التقرير واسم اللي كتبه وتاريخه.');
+  await shot('2-written');
+  await page.getByRole('button', { name: 'قارن اللي كتبته' }).click();
+  await expect(answer).toBeVisible();
+  await shot('3-turned');
+  expect(await wrong(page)).toEqual([]);
+  await page.keyboard.press('3');
+  await expect(answer).toHaveCount(0);
+  await page.getByRole('button', { name: 'مش فاكر' }).click();
+  await expect(page.getByText('اقتراحنا: نسيتها')).toBeVisible();
+  await shot('4-forgotten');
+  await page.evaluate(() => localStorage.setItem('ascend.look.v1', JSON.stringify({ mode: 'dark' })));
+  await page.reload();
+  await expect(page.getByRole('button', { name: 'مش فاكر' })).toBeVisible();
+  await shot('5-night');
+  expect(await wrong(page)).toEqual([]);
 });

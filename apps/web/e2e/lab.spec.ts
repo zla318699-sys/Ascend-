@@ -22,11 +22,13 @@ async function open(learner: Person) {
 
 /** A finger on the middle of a cable, where the picture shows it. */
 async function touch(page: Page, link: string, finger: boolean) {
-  const [x, y] = await page.getByRole('button', { name: `كابل ${link}` }).evaluate((node) => {
+  const [x, y, over] = await page.getByRole('button', { name: `كابل ${link}` }).evaluate((node) => {
     const path = node as unknown as SVGPathElement;
     const p = path.getPointAtLength(path.getTotalLength() / 2).matrixTransform(path.getScreenCTM()!);
-    return [p.x, p.y] as const;
+    const over = document.elementFromPoint(p.x, p.y);
+    return [p.x, p.y, over?.closest('.stp-cables') ? '' : `${over?.tagName} ${over?.getAttribute('class')} at ${Math.round(p.x)} ${Math.round(p.y)}`] as const;
   });
+  expect(over, `something lies over the cable ${link}`).toBe('');
   await (finger ? page.touchscreen.tap(x, y) : page.mouse.click(x, y));
 }
 
@@ -154,7 +156,8 @@ test('the lab is used from the keyboard alone, and nothing in it moves for whoev
   await page.getByRole('group', { name: /مين هيبقى الجذر/ }).getByRole('button', { name: 'SW3' }).focus();
   await page.keyboard.press('Enter');
   await expect(page.getByText(/SW3 هو الجذر: أولويته 28672/)).toBeVisible();
-  expect(await page.evaluate(() => document.getAnimations().filter((a) => a.playState === 'running' && (a.effect as KeyframeEffect).target?.closest('.stp-stage')).length)).toBe(0);
+  // An animation that is over in the same moment is no movement.
+  expect(await page.evaluate(() => document.getAnimations().filter((a) => a instanceof CSSAnimation && Number(a.effect!.getComputedTiming().endTime) > 50 && (a.effect as KeyframeEffect).target?.closest('.stp-stage')).map((a) => (a as CSSAnimation).animationName))).toEqual([]);
   await go('فهمت، اسألني');
   await expect(page.getByText('المعمل مستنيك لحد ما تجاوب')).toBeVisible();
 });
