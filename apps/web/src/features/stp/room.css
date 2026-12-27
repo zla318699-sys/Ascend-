@@ -68,7 +68,8 @@
 /* On a tall picture there is no floor above the switches: their names stand on them. */
 .stp-set[data-shape='tall'] .stp-switch { color: var(--on-feature); align-items: center; padding-bottom: 14%; }
 .stp-set[data-shape='tall'] .stp-switch:focus-visible { outline-offset: -2px; }
-.stp-set[data-shape='tall'] .stp-name { line-height: 1.15; }
+/* A plate under the name: the light on the switch is not the same everywhere, and at night the green alone is too light for small letters. */
+.stp-set[data-shape='tall'] .stp-name { line-height: 1.15; padding: 0.05rem 0.4rem 0.1rem; border-radius: 0.4rem; background: color-mix(in oklab, var(--feature) 62%, transparent); }
 .stp-set[data-shape='tall'] .stp-name strong { font-size: 1rem; border-bottom-width: 2px; }
 .stp-set[data-shape='tall'] .stp-name code { font-size: 0.75rem; }
 .stp-set[data-shape='tall'] .stp-root { padding: 0 0.45rem; font-size: var(--type-micro); line-height: 1.35; }
@@ -106,7 +107,7 @@
 
 .stp-sheet { grid-row: 3; display: flex; flex-direction: column; outline: none; padding-bottom: 0.5rem; }
 .stp-sheet:not(.stp-sheet-open) { grid-row: 1 / -1; margin-top: calc(var(--stage) - 1.25rem); padding-top: 0.75rem; border-radius: var(--r-panel) var(--r-panel) 0 0; }
-.stp-resting { grid-row: 1; grid-column: 1; z-index: 1; margin-top: calc(var(--stage) - 3.6rem); justify-self: center; font-size: var(--type-small); font-weight: 600; }
+.stp-resting { grid-row: 1; grid-column: 1; z-index: 1; margin-top: calc(var(--stage) - 3.6rem); justify-self: center; align-self: start; padding: 0.15rem 0.85rem; border-radius: 999px; background: var(--surface-raised); box-shadow: var(--shadow-soft); font-size: var(--type-small); font-weight: 600; }
 /* The steps of a lesson lie on tiles of their own. Here they are already on a sheet. What has a colour keeps it. */
 .stp-sheet .tile:not([data-tone]) { background: none; border-color: transparent; box-shadow: none; backdrop-filter: none; padding-inline: 0; }
 

@@ -57,7 +57,7 @@ export default function Room({ onLeave, leaveLabel, progress, end, side, at, par
         <div className="flex items-center gap-1">{end}<FullScreen /></div>
       </header>
       <Scene lab={lab} act={does} resting={!open} />
-      {open ? <><Dock lab={lab} act={does} /><Table lab={lab} open={beside} /></> : <p className="stp-resting">{say('resting')}</p>}
+      {open ? <><Dock lab={lab} act={does} /><Table lab={lab} open={beside} /></> : at === 'recall' ? <p className="stp-resting">{say('resting')}</p> : null}
       <main ref={sheet} id="main" tabIndex={-1} className={cx('stp-sheet ink-room', open && 'stp-sheet-open')}><PageBox className="flex flex-1 flex-col">{children}</PageBox></main>
       {side ? <div className="stp-side">{side}</div> : null}
     </div>

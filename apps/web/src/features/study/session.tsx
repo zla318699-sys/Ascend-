@@ -9,7 +9,7 @@ import { keys, refreshProgress } from '@/api/queries';
 import type { Schemas } from '@/api/types';
 import { Actions, FocusFrame } from '@/app/focus';
 import { useAccount } from '@/app/guard';
-import { inLab } from '@/features/stp/topic';
+import { inLab, staysInLab } from '@/features/stp/topic';
 import { useI18n } from '@/i18n';
 import { Button, IconButton } from '@/ui/button';
 import { ErrorState, LoadingBlock, Notice, Skeleton, useErrorText, useToast } from '@/ui/feedback';
@@ -354,6 +354,6 @@ export function SessionPage() {
       {data && !wide ? <Dialog open={notes} onClose={() => setNotes(false)} title={t('study.notes')}><Notes lessonId={data.lesson_id} /></Dialog> : null}
     </>
   );
-  if (inLab(data?.lesson_title)) return <Suspense fallback={<LoadingBlock />}><LabRoom {...frame} at={data?.step} part={data?.explain?.title ?? data?.repair?.title} moment={version}>{page}</LabRoom></Suspense>;
+  if (staysInLab(sessionId, data?.lesson_title)) return <Suspense fallback={<LoadingBlock />}><LabRoom {...frame} at={data?.step} part={data?.explain?.title ?? data?.repair?.title} moment={version}>{page}</LabRoom></Suspense>;
   return <FocusFrame {...frame} wide={data?.step === 'explain' && Boolean(data.explain?.visual)}>{page}</FocusFrame>;
 }

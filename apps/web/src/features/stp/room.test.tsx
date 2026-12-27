@@ -4,7 +4,7 @@ import { LookProvider } from '@/ade/theme';
 import { I18nProvider } from '@/i18n';
 import { showsIdea, simOf } from '@/features/studio/registry';
 import Room, { type RoomProps } from './room';
-import { inLab, topicOf } from './topic';
+import { inLab, staysInLab, topicOf } from './topic';
 
 const frame = { onLeave: vi.fn(), leaveLabel: 'اخرج من الدرس', progress: null, end: null, side: null, moment: 1 };
 const show = (props: Partial<RoomProps> = {}) => <LookProvider><I18nProvider><Room {...frame} at="explain" part="Root Bridge" {...props}><p>شرح الجزء</p></Room></I18nProvider></LookProvider>;
@@ -58,6 +58,22 @@ describe('the lab of a lesson', () => {
 });
 
 describe('which lessons happen here', () => {
+  it('a question that does not name its lesson stays in the room of the step before it', () => {
+    expect(staysInLab('one', '')).toBe(false);
+    expect(staysInLab('one', 'منع الحلقات: STP')).toBe(true);
+    expect(staysInLab('one', '')).toBe(true);
+    expect(staysInLab('two', 'السويتش والـ MAC')).toBe(false);
+    expect(staysInLab('two', '')).toBe(false);
+    // The page was loaded again: only what the tab keeps is left.
+    sessionStorage.setItem('ascend.room.three', 'stp');
+    expect(staysInLab('three', '')).toBe(true);
+  });
+  it('the words about waiting are there while a question is open, and not after it', () => {
+    const { rerender } = render(show({ at: 'recall', part: undefined }));
+    expect(screen.getByText('المعمل مستنيك لحد ما تجاوب')).toBeInTheDocument();
+    rerender(show({ at: 'feedback', part: undefined }));
+    expect(screen.queryByText('المعمل مستنيك لحد ما تجاوب')).toBeNull();
+  });
   it('those that the studio would send to the same simulation', () => {
     for (const title of ['منع الحلقات: STP', 'Spanning Tree Protocol', 'بروتوكول شجرة الامتداد (STP)', 'السويتش والـ MAC', 'VLAN وTrunk', 'STPA']) expect(inLab(title), title).toBe(showsIdea(simOf('stp')!, title) || title === 'Spanning Tree Protocol');
     expect(inLab(undefined)).toBe(false);

@@ -1,6 +1,7 @@
 import { useMutation } from '@tanstack/react-query';
 import { useCallback, useEffect, useId, useState, type CSSProperties, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
+import { LookScope } from '@/ade/theme';
 import { api } from '@/api/client';
 import type { Schemas } from '@/api/types';
 import { useOnline } from '@/app/online';
@@ -35,7 +36,7 @@ export const stackFor = (left: number) => STACKS.find((n) => left >= n) ?? 1;
 
 const SHADE = `url(${media('/objects/review/shade.avif')})`;
 /** The table under the sheet. It covers the window, so it lies beside the page and not in it. */
-const Table = () => createPortal(<div aria-hidden className="desk-table daylight" style={{ '--shade': SHADE } as CSSProperties} />, document.getElementById('root') ?? document.body);
+const Table = () => createPortal(<LookScope style="botanical" aria-hidden className="contents"><div className="desk-table daylight" style={{ '--shade': SHADE } as CSSProperties} /></LookScope>, document.getElementById('root') ?? document.body);
 
 export interface DeskProps {
   card: Card;
@@ -54,7 +55,8 @@ export function Desk({ card, done, left, onGrade, actions, children }: DeskProps
   const { comma, t, minutes, number } = useI18n();
   const say = useWords(SAY);
   return (
-    <div className="desk">
+    // Paper is paper in every look. The inks of glass are made for what shows through it, and would be lost on this.
+    <LookScope style="botanical" className="desk text-ink">
       <Table />
       <header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
         <div><h1 className="text-heading">{t('review.title')}</h1><p className="text-small"><Turning>{`${say('of', { now: number(done + 1), all: number(done + left) })}${comma}${t('review.about', { time: minutes(Math.max(1, Math.round(left * 0.75))) })}`}</Turning></p></div>
@@ -62,7 +64,7 @@ export function Desk({ card, done, left, onGrade, actions, children }: DeskProps
       </header>
       {children}
       <Sheet key={card.id} card={card} left={left} onGrade={onGrade} />
-    </div>
+    </LookScope>
   );
 }
 

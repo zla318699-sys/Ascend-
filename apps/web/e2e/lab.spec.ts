@@ -99,6 +99,7 @@ test('the whole lesson: explanation, lab, question, marking and the days of revi
       tried.add(part);
       await press(page, 'فهمت، اسألني');
     } else if (step === 'recall') {
+      await expect(page.locator('.stp-room')).toContainText('المعمل مستنيك لحد ما تجاوب');
       await expect(page.getByRole('region', { name: 'معمل شجرة الامتداد' })).toHaveCount(0);
       if (!seen.has(step)) { await settled(page); await shot('question'); expect(await wrong(page)).toEqual([]); }
       const key = (await answerKey(now.question!.id))[now.question!.id]!;
@@ -161,6 +162,9 @@ test('the lab is used from the keyboard alone, and nothing in it moves for whoev
   // An animation that is over in the same moment is no movement.
   expect(await page.evaluate(() => document.getAnimations().filter((a) => a instanceof CSSAnimation && Number(a.effect!.getComputedTiming().endTime) > 50 && (a.effect as KeyframeEffect).target?.closest('.stp-stage')).map((a) => (a as CSSAnimation).animationName))).toEqual([]);
   await go('فهمت، اسألني');
+  await expect(page.locator('.stp-room')).toContainText('المعمل مستنيك لحد ما تجاوب');
+  // The question does not name its lesson, and still the room is the same after the page is loaded again.
+  await page.reload();
   await expect(page.locator('.stp-room')).toContainText('المعمل مستنيك لحد ما تجاوب');
 });
 
