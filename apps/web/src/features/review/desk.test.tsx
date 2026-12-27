@@ -7,7 +7,7 @@ import type { Schemas } from '@/api/types';
 import { I18nProvider } from '@/i18n';
 import { Desk, stackFor } from './desk';
 
-const card: Schemas['QueueCard'] = { id: 'c1', kind: 'concept', concept_id: 'k1', subject: 'Switching', subject_id: 's1', stage: 'new', suspended: false, front: 'الهَب', back: 'جهاز بيبعت اللي يوصله لكل المنافذ.', hint: 'بيكرر', due_at: '2026-12-27T10:00:00Z', lapses: 0, recall: 0.8, reviews: 0, sources: [], next_days: { again: 1, hard: 2, good: 4, easy: 7 } };
+const card: Schemas['QueueCard'] = { id: 'c1', kind: 'concept', concept_id: 'k1', subject: 'Switching', subject_id: 's1', stage: 1, suspended: false, front: 'الهَب', back: 'جهاز بيبعت اللي يوصله لكل المنافذ.', hint: 'بيكرر', due_at: '2026-12-27T10:00:00Z', lapses: 0, recall: 0.8, reviews: 0, sources: [], next_days: { again: 1, hard: 2, good: 4, easy: 7 } };
 const show = (onGrade = vi.fn()) => { render(<QueryClientProvider client={new QueryClient()}><MemoryRouter><LookProvider><I18nProvider><Desk card={card} done={2} left={11} onGrade={onGrade} /></I18nProvider></LookProvider></MemoryRouter></QueryClientProvider>); return onGrade; };
 
 describe('a card on its sheet', () => {
