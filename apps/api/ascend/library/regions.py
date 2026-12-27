@@ -46,6 +46,10 @@ class Piece:
     size: float
 
     @property
+    def letters(self) -> int:
+        return sum(g.char != " " for g in self.glyphs)
+
+    @property
     def words(self) -> int:
         return len("".join(g.char for g in self.glyphs).split())
 
@@ -62,23 +66,53 @@ def _middle(values: list[float]) -> float:
     return sorted(values)[len(values) // 2]
 
 
+def _right_above(row: Row, other: Row) -> bool:
+    a, b = ([g for g in r if g.char != " "] for r in (row, other))
+    if not a or not b:
+        return False
+    size = _middle([g.size for g in a])
+    step = _middle([g.middle for g in a]) - _middle([g.middle for g in b])
+    (from_a, to_a), (from_b, to_b) = ((min(g.left for g in r), max(g.right for g in r)) for r in (a, b))
+    shared = min(to_a, to_b) - max(from_a, from_b)
+    return 0.7 * size < step < 3 * size and shared > 0.5 * min(to_a - from_a, to_b - from_b)
+
+
+def downwards(rows: list[Row]) -> list[Row]:
+    """Lines that come from the bottom up, each right above the one before it, are read from the top down."""
+    runs: list[list[Row]] = []
+    for row in rows:
+        if runs and _right_above(row, runs[-1][-1]):
+            runs[-1].append(row)
+        else:
+            runs.append([row])
+    return [row for run in runs for row in reversed(run)]
+
+
+def _says(row: Row) -> bool:
+    return any(g.char.isalnum() for g in row)
+
+
 def _pieces(number: int, row: Row, wide: float) -> list[Piece]:
     drawn = sorted((g for g in row if g.char != " "), key=lambda g: g.left)
     if not drawn:
         return []
     groups: list[Row] = [[drawn[0]]]
     reach = drawn[0].right
-    for glyph in drawn[1:]:
+    for at, glyph in enumerate(drawn[1:], 1):
         if glyph.left - reach >= wide:
-            groups.append([])
+            # The sign before an item of a list is no cell, however far from its words it stands.
+            if _says(groups[-1]) and _says(drawn[at:]):
+                groups.append([])
+            else:
+                groups[-1].append(replace(glyph, char=" ", left=reach, right=glyph.left))
         groups[-1].append(glyph)
         reach = max(reach, glyph.right)
     result = []
     for group in groups:
         left, right = min(g.left for g in group), max(g.right for g in group)
-        spaces = [g for g in row if g.char == " " and left < (g.left + g.right) / 2 < right]
         # The file's own order is kept: a line needs it to count its spaces.
-        kept = [g for g in row if any(g is x for x in group) or any(g is x for x in spaces)]
+        kept = [g for g in row if (g.char == " " and left < g.centre < right) or any(g is x for x in group)]
+        kept += [g for g in group if g.char == " "]
         middle, size = _middle([g.middle for g in group]), _middle([g.size for g in group])
         result.append(Piece(number, kept, left, right, middle, size))
     return result
@@ -136,6 +170,11 @@ def _prose(side: list[Piece]) -> bool:
     return sorted(p.words for p in side)[len(side) // 2] >= _WORDS
 
 
+def _arabic(side: list[Piece]) -> bool:
+    letters = [g.char for p in side for g in p.glyphs if g.char.isalpha()]
+    return sum(c > "\u05ff" for c in letters) * 2 > len(letters)
+
+
 def _joined(pieces: list[Piece]) -> Row:
     """One line again from its pieces. The space between two of them is written down, because spaces are counted."""
     line = list(pieces[0].glyphs)
@@ -154,12 +193,12 @@ def _as_filed(pieces: list[Piece], rows: list[Row], split: set[int], rtl: bool) 
         if table:
             line = [p.glyphs for p in (reversed(parts) if rtl else parts)]
         else:
-            whole = sum(len(p.glyphs) for p in parts) == len(rows[number])
+            whole = sum(p.letters for p in parts) == sum(g.char != " " for g in rows[number])
             line = [rows[number] if whole else _joined(parts)]
         if not regions or regions[-1].table is not table:
             regions.append(Region([], table))
         regions[-1].lines.append(line)
-    return regions
+    return [r if r.table else Region([[row] for row in downwards([line[0] for line in r.lines])]) for r in regions]
 
 
 def _cut(pieces: list[Piece], rows: list[Row], rtl: bool, wide: float) -> list[Region]:
@@ -178,7 +217,8 @@ def _cut(pieces: list[Piece], rows: list[Row], rtl: bool, wide: float) -> list[R
             waiting += inside
             continue
         after, before = [p for p in inside if p.left >= gutter], [p for p in inside if p.left < gutter]
-        if not (_prose(after) and _prose(before)):
+        # Sentences beside their translation are read across, line by line.
+        if not (_prose(after) and _prose(before)) or _arabic(after) is not _arabic(before):
             waiting += inside
             split |= {p.row for p in after} & {p.row for p in before}
             continue

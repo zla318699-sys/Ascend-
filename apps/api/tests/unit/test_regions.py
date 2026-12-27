@@ -17,7 +17,7 @@ from ascend.assessment.writer import Idea, write_questions
 from ascend.library.chunking import chunk_pages
 from ascend.library.extract import Glyph, PageText, extract_pages, order_line
 from ascend.library.knowledge import extract_concepts
-from ascend.library.regions import CELL, regions
+from ascend.library.regions import CELL, downwards, regions
 
 FIXTURES = Path(__file__).resolve().parents[1] / "fixtures"
 DOCUMENT = uuid.UUID(int=7)
@@ -28,6 +28,10 @@ WIDTH = 6.0  # of one letter of size 12, the space included
 def _drawn(text: str, right: float, middle: float) -> list[Glyph]:
     """An Arabic line that begins at `right`, in the order in which it was typed."""
     return [Glyph(c, right - (i + 1) * WIDTH, right - i * WIDTH, 12.0, middle) for i, c in enumerate(text)]
+
+
+def _latin(text: str, left: float, middle: float) -> list[Glyph]:
+    return [Glyph(c, left + i * WIDTH, left + (i + 1) * WIDTH, 12.0, middle) for i, c in enumerate(text)]
 
 
 def _column(name: str, right: float, top: float, count: int = 5) -> list[list[Glyph]]:
@@ -76,11 +80,8 @@ def test_a_title_over_the_whole_width_ends_one_region_and_begins_the_next():
 
 
 def test_latin_columns_are_read_left_then_right():
-    def line(text: str, left: float, middle: float) -> list[Glyph]:
-        return [Glyph(c, left + i * WIDTH, left + (i + 1) * WIDTH, 12.0, middle) for i, c in enumerate(text)]
-
-    left = [line(f"left line number {i} of this page", 40, 700 - 18 * i) for i in range(4)]
-    right = [line(f"right line number {i} of this page", 320, 700 - 18 * i) for i in range(4)]
+    left = [_latin(f"left line number {i} of this page", 40, 700 - 18 * i) for i in range(4)]
+    right = [_latin(f"right line number {i} of this page", 320, 700 - 18 * i) for i in range(4)]
     assert [x.split()[0] for x in _read(right + left, rtl=False)] == ["left"] * 4 + ["right"] * 4
 
 
@@ -118,6 +119,32 @@ def test_ten_arabic_pages_of_two_columns_are_read_in_order(ten_pages):
     assert [p.number for p in ten_pages] == list(range(1, 11))
     for page in ten_pages:
         assert "".join(re.findall(r"فكرة\s*([١-٦])", page.text)) == "١٢٣٤٥٦", page.text
+
+
+def test_a_line_that_the_file_does_not_end_is_not_laid_into_the_one_above_it(ten_pages):
+    """The file draws these lines from the bottom up, and marks no end of a line where the next one stands higher."""
+    read = ten_pages[1].text.replace("\n", " ")
+    assert "ولو وقفت في نص الكلام ارجع للجزء اللي قبله واقرا منه تاني. لو الأرقام متساوية بص على اللي بعدها،" in read
+    assert not any("الكالم" in p.text or "ألن" in p.text for p in ten_pages)  # lam-alef is one drawing for two letters
+
+
+def test_lines_that_come_from_the_bottom_up_are_read_from_the_top_down():
+    assert downwards(RIGHT[::-1]) == RIGHT
+    assert downwards(RIGHT) == RIGHT
+    # The head of a second column stands higher too, and is not right above the foot of the first.
+    assert downwards(RIGHT + LEFT) == RIGHT + LEFT
+
+
+def test_the_sign_before_an_item_is_no_cell_and_a_translation_is_no_column():
+    items = [_drawn("نظام أول جهاز في الشبكة", 500, y) + _drawn("•", 540, y) for y in (700, 684, 668)]
+    assert regions(items, rtl=True) is None
+    pairs = [
+        _drawn("جسر جذري واحد لكل شبكة", 540, y) + _latin("One root bridge for each network", 60, y)
+        for y in (700, 684, 668)
+    ]
+    found = regions(pairs, rtl=True)
+    assert found is not None
+    assert [(r.table, len(r.lines)) for r in found] == [(True, 3)]
 
 
 def test_ten_questions_from_those_pages_name_the_page_they_came_from(ten_pages):

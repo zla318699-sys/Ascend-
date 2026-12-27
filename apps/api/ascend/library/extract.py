@@ -22,7 +22,7 @@ from typing import Any, Literal, Protocol
 import pypdfium2 as pdfium
 from pypdfium2 import raw
 
-from .regions import CELL, regions
+from .regions import CELL, downwards, regions
 
 Method = Literal["text", "ocr", "unreadable"]
 COVER_SIDE = 256  # pixels
@@ -64,6 +64,7 @@ class UnreadablePdf(Exception):
     """Encrypted, damaged or not a PDF."""
 
 
+_ALEF = set("اأإآٱ")
 _JOINERS = set(".,:/%-+_#@'’\"=&*()[]")
 
 
@@ -180,10 +181,20 @@ def order_line(glyphs: list[Glyph], page_is_rtl: bool = False) -> str:
     return _pair_brackets(unicodedata.normalize("NFKC", text).strip())
 
 
+def _whole(row: list[Glyph]) -> list[Glyph]:
+    """Lam-alef is often one drawing that stands for two letters. They come in one box, and the wrong way round."""
+    for i, (a, b) in enumerate(itertools.pairwise(row)):
+        if a.char in _ALEF and b.char == "ل" and (a.left, a.right) == (b.left, b.right):
+            row[i], row[i + 1] = b, a
+    return row
+
+
 def _rows(page: Any) -> Iterator[list[Glyph]]:
     handle = page.raw
-    left, right, bottom, top = (ctypes.c_double() for _ in range(4))
+    left, right, bottom, top, x, y = (ctypes.c_double() for _ in range(6))
     row: list[Glyph] = []
+    stood: tuple[float, float] | None = None
+    tall = 0.0
     for index in range(raw.FPDFText_CountChars(handle)):
         code = raw.FPDFText_GetUnicode(handle, index)
         if code in (0, 0xFFFE, 0xFFFF):
@@ -191,20 +202,29 @@ def _rows(page: Any) -> Iterator[list[Glyph]]:
         char = chr(code)
         if char in "\r\n":
             if row:
-                yield row
+                yield _whole(row)
                 row = []
+            stood, tall = None, 0.0
             continue
         if unicodedata.category(char) in {"Cc", "Cf"}:
             continue
         if not raw.FPDFText_GetCharBox(handle, index, left, right, bottom, top):
             continue
         size = raw.FPDFText_GetFontSize(handle, index)
+        size = size if size > 2 else top.value - bottom.value
+        letter = not char.isspace() and unicodedata.category(char) != "Mn"
+        if letter and raw.FPDFText_GetCharOrigin(handle, index, x, y):
+            # A file may draw its lines from the bottom up. The end of a line is then not always marked, and two lines
+            # would be laid into each other. What stands at another height, and not beside the last letter, is a new
+            # line.
+            if row and stood and min(abs(x.value - stood[0]), abs(y.value - stood[1])) > 0.7 * max(size, tall):
+                yield _whole(row)
+                row, tall = [], 0.0
+            stood, tall = (x.value, y.value), max(size, tall)
         middle = (top.value + bottom.value) / 2
-        # A ligature such as lam-alef is one box and stays whole while sorting.
-        shown = " " if char.isspace() else char
-        row.append(Glyph(shown, left.value, right.value, size if size > 2 else top.value - bottom.value, middle))
+        row.append(Glyph(" " if char.isspace() else char, left.value, right.value, size, middle))
     if row:
-        yield row
+        yield _whole(row)
 
 
 def _median(values: list[float]) -> float:
@@ -257,7 +277,7 @@ _ENDS = re.compile(rf"([.!?؟:؛][)\]»”\"]*|(^|\n)(## [^\n]*|[^\n]*{CELL}[^\n
 def page_text(page: Any) -> str:
     textpage = page.get_textpage()
     try:
-        rows = list(_rows(textpage))
+        rows = downwards(list(_rows(textpage)))
     finally:
         textpage.close()
     letters = [g.char for row in rows for g in row]
