@@ -102,7 +102,7 @@ def main() -> None:
         source = Path(folder) / "columns.fodt"
         source.write_text(_document(), "utf-8")
         convert = ["soffice", "--headless", "--convert-to", "pdf", "--outdir", folder, str(source)]
-        subprocess.run(convert, check=True)  # noqa: S603, S607
+        subprocess.run(convert, check=True)  # noqa: S603
         book = pymupdf.open(source.with_suffix(".pdf"))
         for page in book:
             (stream,) = page.get_contents()
