@@ -119,7 +119,8 @@
 /* Room beside the picture: the floor at its right, where the sheet covers nothing. */
 @media (min-width: 75rem) and (min-aspect-ratio: 157/100) {
   .stp-room, .stp-room[data-open], .stp-room:not([data-open]) { --stage: 100dvh; display: block; height: 100dvh; overflow: hidden; background: var(--bg-sunken); }
-  .stp-stage { position: absolute; inset: 0; height: auto; }
+  /* Taken out of the grid it keeps its place at the start, and would be as high as what it holds: nothing. */
+  .stp-stage { position: absolute; inset: 0; height: auto; align-self: stretch; }
   .stp-set[data-shape='wide'] { --k: max(100cqw / var(--w), 100cqh / var(--h)); --head: 0.5rem; }
   .stp-bar { position: absolute; top: var(--inset); right: var(--inset); z-index: 3; width: var(--sheet); margin: 0; padding: 0.75rem 1rem 0.5rem; border: 0; border-radius: var(--r-panel) var(--r-panel) 0 0; background: var(--surface); box-shadow: none; backdrop-filter: none; }
   .stp-offline { position: absolute; top: 0; right: 0; left: 0; }

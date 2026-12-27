@@ -35,13 +35,15 @@ async function touch(page: Page, link: string, finger: boolean) {
 /** What is written on the scene lies on it, and not under the bar, the words below it or the sheet. */
 const astray = (page: Page) => page.evaluate(() => {
   const box = (s: string) => document.querySelector(s)?.getBoundingClientRect();
-  const [bar, dock, sheet] = [box('.stp-bar')!, box('.stp-dock'), box('.stp-sheet')!];
+  const [bar, dock, sheet, stage] = [box('.stp-bar')!, box('.stp-dock'), box('.stp-sheet')!, box('.stp-stage')!];
   const meets = (a: DOMRect, b?: DOMRect) => Boolean(b) && a.left < b!.right - 1 && a.right > b!.left + 1 && a.top < b!.bottom - 1 && a.bottom > b!.top + 1;
-  return [...document.querySelectorAll<HTMLElement>('.stp-port, .stp-stop, .stp-cut, .stp-name')].flatMap((e) => {
+  const drawn = document.querySelector<HTMLImageElement>('.stp-picture:last-of-type');
+  const scene = stage.height < innerHeight * 0.4 || !drawn?.naturalWidth ? [`the scene is ${Math.round(stage.height)} high in a window of ${innerHeight}, and its picture ${drawn?.naturalWidth ?? 'is not there'}`] : [];
+  return [...scene, ...[...document.querySelectorAll<HTMLElement>('.stp-port, .stp-stop, .stp-cut, .stp-name')].flatMap((e) => {
     const r = e.getBoundingClientRect();
     const out = r.left < 0 || r.right > innerWidth || r.top < 0;
     return out || meets(r, bar) || meets(r, dock) || meets(r, sheet) ? [`${e.textContent} ${[r.left, r.top, r.right, r.bottom].map(Math.round).join(' ')}${meets(r, bar) ? ' under the bar' : meets(r, dock) ? ' under the dock' : meets(r, sheet) ? ' under the sheet' : ''}`] : [];
-  });
+  })];
 });
 const wrong = async (page: Page) => (await new AxeBuilder({ page: page as never }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze()).violations.map((v) => `${v.id}: ${v.nodes.slice(0, 3).map((n) => `${n.target.join(' ')} ${n.any[0]?.message ?? ''}`).join(' | ')}`);
 const press = (page: Page, name: string | RegExp) => page.getByRole('button', { name }).click();
@@ -159,7 +161,7 @@ test('the lab is used from the keyboard alone, and nothing in it moves for whoev
   // An animation that is over in the same moment is no movement.
   expect(await page.evaluate(() => document.getAnimations().filter((a) => a instanceof CSSAnimation && Number(a.effect!.getComputedTiming().endTime) > 50 && (a.effect as KeyframeEffect).target?.closest('.stp-stage')).map((a) => (a as CSSAnimation).animationName))).toEqual([]);
   await go('فهمت، اسألني');
-  await expect(page.getByText('المعمل مستنيك لحد ما تجاوب')).toBeVisible();
+  await expect(page.locator('.stp-room')).toContainText('المعمل مستنيك لحد ما تجاوب');
 });
 
 for (const [name, look, size] of [
