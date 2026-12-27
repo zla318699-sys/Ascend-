@@ -44,7 +44,11 @@ RIGHT, LEFT = _column("يمين", 540, 700), _column("شمال", 280, 700)
 BY_HEIGHT = [row for pair in zip(LEFT, RIGHT, strict=True) for row in pair]
 
 
-@pytest.mark.parametrize("rows", [RIGHT + LEFT, LEFT + RIGHT, BY_HEIGHT])
+def test_columns_that_the_file_has_in_order_are_left_to_the_file():
+    assert regions(RIGHT + LEFT, True) is None
+
+
+@pytest.mark.parametrize("rows", [LEFT + RIGHT, BY_HEIGHT])
 def test_two_arabic_columns_are_read_right_then_left_in_whatever_order_they_were_drawn(rows):
     lines = _read(rows)
     assert [("يمين" in x) for x in lines] == [True] * 5 + [False] * 5
@@ -63,7 +67,7 @@ def test_columns_whose_lines_do_not_stand_at_one_height_are_still_columns():
 
 def test_a_title_over_the_whole_width_ends_one_region_and_begins_the_next():
     title = _drawn("عنوان طويل بعرض الصفحة كلها من أول اليمين لحد آخر الشمال من غير ما يقف في النص", 540, 600)
-    rows = [*RIGHT, *LEFT, title, *_column("تحت يمين", 540, 570), *_column("تحت شمال", 280, 570)]
+    rows = [*LEFT, *RIGHT, title, *_column("تحت يمين", 540, 570), *_column("تحت شمال", 280, 570)]
     lines = _read(rows)
     assert [("تحت" in x, "شمال" in x) for x in lines] == (
         [(False, False)] * 5 + [(False, True)] * 5 + [(False, True)] + [(True, False)] * 5 + [(True, True)] * 5
@@ -82,8 +86,9 @@ def test_latin_columns_are_read_left_then_right():
 
 def test_a_table_is_read_row_by_row_and_its_cells_stay_apart():
     names, numbers = ["المحاسبة", "المبيعات", "الإدارة", "المخزن"], ["عشرة", "عشرين", "تلاتين", "أربعين"]
-    rows = [_drawn(n, 540, 700 - 20 * i) for i, n in enumerate(names)] + [
-        _drawn(n, 280, 700 - 20 * i) for i, n in enumerate(numbers)
+    rows = [
+        _drawn(a, 540, 700 - 20 * i) + _drawn(b, 280, 700 - 20 * i)
+        for i, (a, b) in enumerate(zip(names, numbers, strict=True))
     ]
     found = regions(rows, True)
     assert found is not None and [r.table for r in found] == [True]

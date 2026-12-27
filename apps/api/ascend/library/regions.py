@@ -1,19 +1,21 @@
 """Where the blocks of a page lie, and in which order they are read.
 
-A line of a page may hold a line of the left column and one of the right. So the page
-is first cut into regions from top to bottom, and only inside a region into columns:
-a title over the whole width ends one region and begins the next. Two columns of
-sentences are read one after the other, the right one first on an Arabic page. A table
-is not two columns: it is read row by row, its cells are kept apart by CELL, and nothing
-is taught from it, because a sentence that was never written could come out of it.
+A line of a file may hold a line of the left column and one of the right, or the file may draw the two in turn. So
+the page is first cut into regions from top to bottom, and only inside a region into columns: a title over the whole
+width ends one region and begins the next. Two columns of sentences are read one after the other, the right one first
+on an Arabic page.
 
-A page without columns comes back as None and is read as before.
+Short cells side by side are a table and not two columns. Where the file draws a whole row as one line, its cells are
+kept apart by CELL, and nothing is taught from it, because a sentence that was never written could come out of it.
+
+Everything else stays in the order of the file, which knows more than its places on the page tell. A page without
+columns and without such rows comes back as None and is read as before.
 """
 
 from __future__ import annotations
 
 import itertools
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
@@ -36,6 +38,7 @@ def prose(text: str) -> str:
 class Piece:
     """Letters of one line with no wide gap between them."""
 
+    row: int  # which line of the file it is from
     glyphs: Row
     left: float
     right: float
@@ -59,7 +62,7 @@ def _middle(values: list[float]) -> float:
     return sorted(values)[len(values) // 2]
 
 
-def _pieces(row: Row, wide: float) -> list[Piece]:
+def _pieces(number: int, row: Row, wide: float) -> list[Piece]:
     drawn = sorted((g for g in row if g.char != " "), key=lambda g: g.left)
     if not drawn:
         return []
@@ -76,7 +79,8 @@ def _pieces(row: Row, wide: float) -> list[Piece]:
         spaces = [g for g in row if g.char == " " and left < (g.left + g.right) / 2 < right]
         # The file's own order is kept: a line needs it to count its spaces.
         kept = [g for g in row if any(g is x for x in group) or any(g is x for x in spaces)]
-        result.append(Piece(kept, left, right, _middle([g.middle for g in group]), _middle([g.size for g in group])))
+        middle, size = _middle([g.middle for g in group]), _middle([g.size for g in group])
+        result.append(Piece(number, kept, left, right, middle, size))
     return result
 
 
@@ -132,44 +136,69 @@ def _prose(side: list[Piece]) -> bool:
     return sorted(p.words for p in side)[len(side) // 2] >= _WORDS
 
 
-def _cut(pieces: list[Piece], rtl: bool, wide: float) -> list[Region]:
-    lines = _lines(pieces)
-    left, right = min(p.left for p in pieces), max(p.right for p in pieces)
+def _joined(pieces: list[Piece]) -> Row:
+    """One line again from its pieces. The space between two of them is written down, because spaces are counted."""
+    line = list(pieces[0].glyphs)
+    for before, after in itertools.pairwise(pieces):
+        line.append(replace(after.glyphs[0], char=" ", left=before.right, right=after.left))
+        line += after.glyphs
+    return line
+
+
+def _as_filed(pieces: list[Piece], rows: list[Row], split: set[int], rtl: bool) -> list[Region]:
+    """Lines in the order of the file. Those in `split` are rows of a table."""
     regions: list[Region] = []
-    plain: list[list[Row]] = []
-
-    def close() -> None:
-        if plain:
-            regions.append(Region(list(plain)))
-            plain.clear()
-
-    at = 0
-    while at < len(lines):
-        band = _band(lines, at, left, right, wide)
-        if band is None:
-            plain.append([[g for p in lines[at] for g in p.glyphs]])
-            at += 1
-            continue
-        close()
-        end, gutter = band
-        inside = lines[at:end]
-        sides = [[p for line in inside for p in line if (p.left >= gutter) is on_right] for on_right in (rtl, not rtl)]
-        if all(_prose(side) for side in sides):
-            for side in sides:
-                regions += _cut(side, rtl, wide)
+    ordered = sorted(pieces, key=lambda p: (p.row, p.left))
+    for number, group in itertools.groupby(ordered, key=lambda p: p.row):
+        parts, table = list(group), number in split
+        if table:
+            line = [p.glyphs for p in (reversed(parts) if rtl else parts)]
         else:
-            regions.append(Region([[p.glyphs for p in (reversed(line) if rtl else line)] for line in inside], True))
-        at = end
-    close()
+            whole = sum(len(p.glyphs) for p in parts) == len(rows[number])
+            line = [rows[number] if whole else _joined(parts)]
+        if not regions or regions[-1].table is not table:
+            regions.append(Region([], table))
+        regions[-1].lines.append(line)
     return regions
 
 
+def _cut(pieces: list[Piece], rows: list[Row], rtl: bool, wide: float) -> list[Region]:
+    lines = _lines(pieces)
+    left, right = min(p.left for p in pieces), max(p.right for p in pieces)
+    regions: list[Region] = []
+    waiting: list[Piece] = []
+    split: set[int] = set()
+    at = 0
+    while at < len(lines):
+        band = _band(lines, at, left, right, wide)
+        end, gutter = band or (at + 1, None)
+        inside = [p for line in lines[at:end] for p in line]
+        at = end
+        if gutter is None:
+            waiting += inside
+            continue
+        after, before = [p for p in inside if p.left >= gutter], [p for p in inside if p.left < gutter]
+        if not (_prose(after) and _prose(before)):
+            waiting += inside
+            split |= {p.row for p in after} & {p.row for p in before}
+            continue
+        first, second = (after, before) if rtl else (before, after)
+        columns = [_cut(side, rows, rtl, wide) for side in (first, second)]
+        plain = all(len(column) == 1 and not column[0].table for column in columns)
+        if plain and max(p.row for p in first) < min(p.row for p in second):
+            waiting += inside  # the file has them in this order already
+            continue
+        regions += [*_as_filed(waiting, rows, split, rtl), *itertools.chain(*columns)]
+        waiting = []
+    return regions + _as_filed(waiting, rows, split, rtl)
+
+
 def regions(rows: list[Row], rtl: bool) -> list[Region] | None:
-    """The page in reading order, or None when it has no columns and no table."""
+    """The page in reading order, or None when it has no columns and no row of a table."""
     sizes = [g.size for row in rows for g in row if g.char != " "]
     if not sizes:
         return None
     wide = _GUTTER * _middle(sizes)
-    pieces = [p for row in rows for p in _pieces(row, wide)]
-    found = _cut(pieces, rtl, wide)
+    pieces = [p for number, row in enumerate(rows) for p in _pieces(number, row, wide)]
+    found = _cut(pieces, rows, rtl, wide)
     return found if len(found) > 1 or found[0].table else None
