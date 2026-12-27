@@ -9,6 +9,7 @@ import { keys, refreshProgress } from '@/api/queries';
 import type { Schemas } from '@/api/types';
 import { Actions, FocusFrame } from '@/app/focus';
 import { useAccount } from '@/app/guard';
+import { inLab } from '@/features/stp/topic';
 import { useI18n } from '@/i18n';
 import { Button, IconButton } from '@/ui/button';
 import { ErrorState, LoadingBlock, Notice, Skeleton, useErrorText, useToast } from '@/ui/feedback';
@@ -35,6 +36,8 @@ const visual = import('./visual/visual');
 const Visual = lazy(() => visual.then((x) => ({ default: x.Visual })));
 const seeIt = import('@/features/studio/see-it');
 const SeeIt = lazy(() => seeIt);
+/** The lesson that happens in its lab: the same steps, in a room of their own. */
+const LabRoom = lazy(() => import('@/features/stp/room'));
 // What comes after an answer is fetched while the first part is being read.
 const after = () => import('./after');
 const LeafGrowth = lazy(() => after().then((x) => ({ default: x.LeafGrowth })));
@@ -116,7 +119,9 @@ function Explain({ session, send, busy }: StepProps) {
   const { t } = useI18n();
   const { explain: order, visual_first: visualFirst } = useAccount().user.preferences;
   const part = session.explain!;
-  const picture = part.visual ? <Drawing spec={part.visual} /> : null;
+  // In the lab the picture is the room itself.
+  const lab = inLab(session.lesson_title);
+  const picture = part.visual && !lab ? <Drawing spec={part.visual} /> : null;
   const again = Rephrase({ sessionId: session.id });
   const first = order === 'example_first' && part.example;
   return (
@@ -134,7 +139,7 @@ function Explain({ session, send, busy }: StepProps) {
         {picture ? <div ref={staysBeside} className={cx('@4xl/page:beside-20', visualFirst && 'order-1 @4xl/page:order-2')}>{picture}</div> : null}
       </div>
       {/* An idea from the learner's own file may be one that the studio can show at work. */}
-      {part.visual?.kind === 'simulation' ? null : <div className="mt-(--gap)"><Suspense fallback={null}><SeeIt inline title={part.title} /></Suspense></div>}
+      {lab || part.visual?.kind === 'simulation' ? null : <div className="mt-(--gap)"><Suspense fallback={null}><SeeIt inline title={part.title} /></Suspense></div>}
       <Actions><Button className="max-sm:w-full" busy={busy} onClick={() => send('ready')}>{t('study.ready')}</Button>{again.button}</Actions>
     </>
   );
@@ -263,7 +268,7 @@ function Repair({ session, send, busy }: StepProps) {
         <Prose text={part.text} className="text-reading" />
         {again.shown}
         {part.confused_with ? <section className="well px-5 py-4"><h2 className="text-small text-muted">{t('study.notThis')}</h2><p className="font-semibold"><bdi>{part.confused_with.title}</bdi></p><p dir={dirOf(part.confused_with.summary)} className="measure">{part.confused_with.summary}</p></section> : null}
-        {part.visual ? <Drawing spec={part.visual} /> : null}
+        {part.visual && !inLab(session.lesson_title) ? <Drawing spec={part.visual} /> : null}
         {part.mnemonic ? <Mnemonic text={part.mnemonic} /> : null}
         <SourceLine source={part.sources[0]} />
       </Tile>
@@ -327,20 +332,28 @@ export function SessionPage() {
   const leave = () => { if (!finished) toast(t('study.leaveHint'), 'info'); void navigate(finished ? '/' : '/study'); };
   const pieces: Piece[] = (data?.track ?? []).map((x, i) => (x.result === 'passed' ? 'done' : x.result === 'parked' ? 'parked' : i === data?.part && !finished ? 'now' : 'left'));
   const Step = data && data.step !== 'summary' ? steps[data.step] : null;
-  return (
-    <FocusFrame onLeave={leave} leaveLabel={t('study.leave')} wide={data?.step === 'explain' && Boolean(data.explain?.visual)}
-      progress={<Pieces pieces={pieces} label={t('study.progress', { done: number(pieces.filter((p) => p === 'done').length), total: number(pieces.length) })} />}
-      end={<>
+  const frame = {
+    onLeave: leave,
+    leaveLabel: t('study.leave'),
+    progress: <Pieces pieces={pieces} label={t('study.progress', { done: number(pieces.filter((p) => p === 'done').length), total: number(pieces.length) })} />,
+    end: (
+      <>
         <span role="timer" className="min-w-14 text-center text-small tabular-nums text-muted">{clock(seconds)}</span>
         {data ? <IconButton label={t('study.notes')} aria-pressed={notes} onClick={() => setNotes((n) => !n)}><NotebookPen size={20} aria-hidden /></IconButton> : null}
-      </>}
-      side={notes && data && wide ? <aside aria-label={t('study.notes')} className="pane ink-room sticky top-3 my-3 me-3 h-[calc(100dvh-1.5rem)] w-96 shrink-0 overflow-y-auto rounded-panel p-5"><Notes lessonId={data.lesson_id} onClose={() => setNotes(false)} /></aside> : null}>
+      </>
+    ),
+    side: notes && data && wide ? <aside aria-label={t('study.notes')} className="pane ink-room sticky top-3 my-3 me-3 h-[calc(100dvh-1.5rem)] w-96 shrink-0 overflow-y-auto rounded-panel p-5"><Notes lessonId={data.lesson_id} onClose={() => setNotes(false)} /></aside> : null,
+  };
+  const page = (
+    <>
       {session.isPending ? <LoadingBlock lines={5} /> : session.isError ? <ErrorState error={session.error} onRetry={() => void session.refetch()} back="/study" /> : (
         <div key={data!.version} ref={top} tabIndex={-1} className="appear flex flex-1 flex-col outline-none">
           {Step ? <Step session={data!} send={send} busy={act.isPending} /> : <Suspense fallback={<LoadingBlock lines={4} />}><Summary session={data!} /></Suspense>}
         </div>
       )}
       {data && !wide ? <Dialog open={notes} onClose={() => setNotes(false)} title={t('study.notes')}><Notes lessonId={data.lesson_id} /></Dialog> : null}
-    </FocusFrame>
+    </>
   );
+  if (inLab(data?.lesson_title)) return <Suspense fallback={<LoadingBlock />}><LabRoom {...frame} at={data?.step} part={data?.explain?.title ?? data?.repair?.title} moment={version}>{page}</LabRoom></Suspense>;
+  return <FocusFrame {...frame} wide={data?.step === 'explain' && Boolean(data.explain?.visual)}>{page}</FocusFrame>;
 }
