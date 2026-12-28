@@ -4,6 +4,7 @@ import { covered } from './covered';
 import { dayIn, Person, serviceWorkerReady, withDueCards } from './helpers';
 import { faint, lightAt, small, wrong } from './looked';
 import { test } from './pages';
+import { squeezed } from './squeezed';
 
 const ROOMS = ['snow-white', 'sage-whiskers', 'cream-fur', 'kitten-caramel', 'coffee-brown', 'ocean-granite'];
 const phone = () => test.info().project.name === 'phone';
@@ -86,6 +87,23 @@ test('the words, the plant and the book stand in their places in windows of ever
       expect.soft(await astray(page, !usual), `${locale} ${width} x ${height}`).toEqual([]);
       if (usual) expect.soft(await late(page), `${locale} ${width} x ${height}`).toEqual([]);
     }
+  }
+});
+
+test('at 320 px and in letters twice as large every word is whole and has its room, and on a phone the button is not pushed out of the first window', async ({ browser, baseURL }) => {
+  test.setTimeout(90_000);
+  const learner = await busy(browser, baseURL!);
+  const { page } = learner;
+  for (const locale of ['ar', 'en']) {
+    await learner.patch('/me/preferences', { locale });
+    await open(page);
+    await expect(page.locator('html')).toHaveAttribute('lang', locale);
+    expect.soft(await squeezed(page), locale).toEqual([]);
+    if (!phone()) continue;
+    await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; scrollTo(0, 0); });
+    const { button, bar } = await page.evaluate(() => ({ button: document.querySelector('.sun-act > *')!.getBoundingClientRect().bottom, bar: document.querySelector('[data-dock]')!.getBoundingClientRect().top }));
+    expect.soft(button, `${locale}: the button, above the bar at ${Math.round(bar)}`).toBeLessThanOrEqual(bar);
+    await page.evaluate(() => { document.documentElement.style.fontSize = ''; });
   }
 });
 

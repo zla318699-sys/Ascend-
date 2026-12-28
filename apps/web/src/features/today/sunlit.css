@@ -124,4 +124,19 @@
 .sun[data-shape='spread'] :is(.sun-book, .sun-subjects) { margin-inline-end: clamp(0rem, 6cqi - 2rem, 3.5rem); }
 .sun[data-shape='spread'] .sun-subjects > ul { grid-template-columns: repeat(var(--n), minmax(0, 1fr)); }
 
+/*
+ * Whoever asks for letters of twice the size on a phone has half the page. The picture leaves, so that what is to be done stays
+ * in the first window, and what stood side by side stands one under the other.
+ */
+@container page (width < 15rem) {
+  .sun[data-shape='tall'] { --words: 0rem; --plant: 0rem; }
+  .sun-view img, .sun-wake, .sun-rows img { display: none; }
+  .sun .sun-top .sun-words { padding-top: 1rem; }
+  .sun[data-shape='tall'] .sun-corner { top: 0.75rem; }
+  .sun .sun-rows > li, .sun .t-week, .sun .t-advice { grid-template-columns: minmax(0, 1fr); justify-items: start; row-gap: 0.25rem; }
+  .sun .t-week > :is(p, .sun-drops) { grid-area: auto; }
+  .sun .sun-drops { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 0.15rem; justify-self: stretch; }
+  .sun .sun-drops svg { width: 100%; max-width: 1.4rem; margin-inline: auto; }
+}
+
 @media print { .sun-view, .sun-wake { display: none; } }
