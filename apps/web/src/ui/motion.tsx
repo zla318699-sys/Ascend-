@@ -23,8 +23,16 @@ export function MotionRoot({ children }: { children: ReactNode }) {
 }
 
 const done = new Set<string>();
-/** Whether this is the first time in a visit. What welcomes a person does so once, not each time they pass. */
-export const useOnce = (what: string) => useState(() => !done.has(what) && Boolean(done.add(what)))[0];
+/** Whether this is the first time in a visit. What welcomes a person does so once, not each time they pass. It counts when it has been drawn: what was replaced before that nobody saw. */
+export function useOnce(what: string): boolean {
+  const [first] = useState(() => !done.has(what));
+  useEffect(() => {
+    if (!first) return;
+    let frame = requestAnimationFrame(() => { frame = requestAnimationFrame(() => done.add(what)); });
+    return () => cancelAnimationFrame(frame);
+  }, [first, what]);
+  return first;
+}
 
 /** The mark behind the chosen one of several things. It glides from the last choice to the next. `group` keeps two sets apart. */
 export const Glide = ({ group, className }: { group: string; className?: string }) => <m.span aria-hidden layoutId={group} className={cx('absolute inset-0 -z-10', className)} />;
