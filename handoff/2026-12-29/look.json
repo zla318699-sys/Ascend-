@@ -1,0 +1,19 @@
+{
+  "about": "Proposed look, 2026-12-29. A proposal for ADE, not tokens: ADE generates and measures the colours. Sizes are CSS px at 390 x 844.",
+  "fonts": {"titles_buttons": "Baloo Bhaijaan 2 (OFL, new to the app, needs the owner's yes)", "body": "Vazirmatn + Atkinson Hyperlegible Next (already in the app)"},
+  "gold": {"face": "#FFD24F to #FFC01C", "flat": "#FFC62B", "lip": "#DE9100", "ink": "#3B2300", "off_face": "#E4E0F2", "off_lip": "#D3CEE6", "off_ink": "#645E86"},
+  "text": {"ink": "#292250", "muted": "#5D5688", "right": "#0A5F4A", "wrong_title": "#5E2C0E", "wrong": "#6E3B1B", "wrong_card": "#FFF0E0", "line": "#CFC9EA"},
+  "night_page": {"sky": ["#120F38", "#241C63", "#4D3A97", "#8A5FB4"], "label": "#1C1850 at 91%", "label_here": "#FFF7E2", "label_here_ink": "#2B2150", "here_sub": "#7A4B00", "card": "#3A358A to #2A2668", "card_edge": "#B0A8F5 at 36%", "bar": "#211D58", "ink": "#FBF8FF", "muted": "#CFC9F0"},
+  "subjects": {
+    "Switching": {"band": "#26225E", "band_light": "#343081", "accent": "#443FB0", "paper": "#F5F3FC", "soft": "#EAE7FA", "strip": "night"},
+    "Databases": {"band": "#7A3420", "band_light": "#95482B", "accent": "#95482B", "paper": "#FDF7F1", "soft": "#F8E9DC", "strip": "village"},
+    "Visual Basic": {"band": "#97145A", "band_light": "#B52070", "accent": "#A81A66", "paper": "#FFF5FA", "soft": "#FCE3EF", "strip": "candy"},
+    "Processors": {"band": "#0F513F", "band_light": "#1B6B52", "accent": "#1B6B52", "paper": "#F1FAF5", "soft": "#DDF1E7", "strip": "factory"},
+    "Windows": {"band": "#1F429F", "band_light": "#2F5BCB", "accent": "#2B55C0", "paper": "#F2F6FF", "soft": "#E0E9FF", "strip": "islands"},
+    "Reports": {"band": "#6B4700", "band_light": "#855A05", "accent": "#7E5400", "paper": "#FFFBF0", "soft": "#F8ECCB", "strip": "paper"},
+    "Computer Services": {"band": "#26405F", "band_light": "#35567C", "accent": "#34547A", "paper": "#F4F7FA", "soft": "#E3EAF2", "strip": "workshop"}
+  },
+  "station_signs": {"understood": "round check, whole ring", "fading": "lamp in a triangle, a third of the ring", "here": "double ring and the words إنت هنا", "not_yet": "lock in a square, no ring"},
+  "path_page": {"stations_bottom_to_top": [[98, 596], [294, 522], [118, 418], [268, 326]], "exam": [96, 226], "gate_example": [346, 284], "title_y": 99, "action_card": {"x": 12, "y": 632, "w": 366, "h": 122, "r": 26}, "bottom_bar_y": 767},
+  "lesson_page": {"strip_h": 118, "steps_y": 131, "gutter": 14, "tray": {"w": 362, "h": 224, "r": 24}, "example": {"w": 362, "h": 108}, "choice": {"w": 114, "h": 50, "gap": 10, "r": 16}, "button": {"y": 768, "h": 52, "r": 17, "lip": 3}}
+}
