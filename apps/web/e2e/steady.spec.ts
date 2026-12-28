@@ -80,7 +80,8 @@ test('nothing jumps while a page fills: a plan of somebody who missed three thin
   await expect(page.getByRole('region', { name: 'فاتتك ٣ جلسات' }).getByRole('listitem')).toHaveCount(3);
 });
 
-/** Opens a page while one answer of the server is held back. What stood there before it came has to stand there after it. */
+/** Opens a page while one answer of the server is held back. What stood there before it came has to stand there after it. The map is
+ * measured out of sight before it is put in its place, so only what can be seen counts. */
 async function held(page: Page, path: string, late: string) {
   let go!: () => void;
   const gate = new Promise<void>((done) => { go = done; });
@@ -88,7 +89,7 @@ async function held(page: Page, path: string, late: string) {
   await page.route('**/api/v1/**', async (route) => { if (own(route.request().url()) === late) await gate; await route.continue().catch(() => undefined); });
   await page.goto(path);
   await page.waitForTimeout(500);
-  await page.evaluate(() => document.fonts.ready.then(() => { const at = [...document.querySelectorAll('#main :is(h1, h2, h3, li, a, button, textarea, select)')].filter((e) => e.getBoundingClientRect().height > 0).map((e) => [e, e.getBoundingClientRect().top] as const); Object.assign(window, { __at: at }); }));
+  await page.evaluate(() => document.fonts.ready.then(() => { const at = [...document.querySelectorAll('#main :is(h1, h2, h3, li, a, button, textarea, select)')].filter((e) => e.getBoundingClientRect().height > 0 && e.checkVisibility({ visibilityProperty: true, opacityProperty: true })).map((e) => [e, e.getBoundingClientRect().top] as const); Object.assign(window, { __at: at }); }));
   const came = page.waitForResponse((r) => own(r.url()) === late);
   go();
   await came;

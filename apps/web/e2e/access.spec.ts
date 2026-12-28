@@ -301,8 +301,9 @@ test('in the style with a pattern, nothing written stands on the pattern', async
     if (await page.locator('main .stage-word').count() > 0) found.push(`${name}: a word behind what is written`);
     found.push(...(await page.evaluate(() => {
       const main = document.querySelector('main'); const bare: string[] = []; if (!main) return ['no page'];
-      // Most pages lie on a plain colour in this style as well, and there the page itself is the ground.
-      if (!getComputedStyle(document.querySelector('.backdrop')!).backgroundImage.includes('svg')) return [];
+      // Most pages lie on a plain colour in this style as well, and there the page itself is the ground. A lab has no wall at all.
+      const wall = document.querySelector('.backdrop') ?? document.querySelector('.stp-room')!;
+      if (!getComputedStyle(wall).backgroundImage.includes('svg')) return [];
       const walk = document.createTreeWalker(main, NodeFilter.SHOW_TEXT);
       for (let n = walk.nextNode(); n; n = walk.nextNode()) {
         const range = document.createRange(); range.selectNodeContents(n); const box = range.getBoundingClientRect();
