@@ -1,4 +1,7 @@
-/** Today: one step with its reason, and what waits, before anyone scrolls. The same page for the first day, a full one and a day without a network. */
+/**
+ * Today: one step with its reason, and what waits, before anyone scrolls. The same page for the first day, a full one and
+ * a day without a network. The house style shows it as an open book, the other eight as tiles: what holds for one holds for both.
+ */
 import { expect, type Locator, type Page } from '@playwright/test';
 import { dayIn, Person, serviceWorkerReady, withDueCards } from './helpers';
 import { test } from './pages';
@@ -16,10 +19,10 @@ async function inFirstWindow(page: Page, what: Record<string, Locator>) {
   }
   expect(low).toEqual([]);
 }
-const step = (page: Page) => page.locator('.stage');
+const step = (page: Page) => page.locator('.stage, .sun-top');
 const strip = (page: Page) => page.getByRole('list', { name: 'اللي مستنيك النهارده' }).getByRole('link');
 
-test('a full day: the step, why, one button, the cards, the exam and the time are in the first window', async ({ browser, baseURL }) => {
+for (const [arrangement, style] of [['as a book', 'botanical'], ['in tiles', 'bento']] as const) test(`a full day, ${arrangement}: the step, why, one button, the cards, the exam and the time are in the first window`, async ({ browser, baseURL }) => {
   test.setTimeout(80_000);
   const learner = await Person.create(browser, baseURL!);
   const { page } = learner;
@@ -29,9 +32,12 @@ test('a full day: the step, why, one button, the cards, the exam and the time ar
   await learner.post(`/lessons/${lessons.find((l) => l.status === 'new')!.id}/sessions`);
   await learner.post('/milestones', { subject_id: subject!.id, title: 'امتحان الشبكات', day: dayIn(8) });
   await learner.post('/plan/rebuild');
+  await learner.patch('/me/preferences', { style });
   const home = await learner.get<{ due: number; continue_lesson: { title: string }; next_exam: { days_left: number }; free_minutes: number }>('/home');
   if (test.info().project.name === 'phone') await page.setViewportSize(SMALL);
   await page.goto('/');
+  await expect(page.locator('html')).toHaveAttribute('data-style', style);
+  await expect(page.locator(style === 'botanical' ? '.sun-book' : '.home-bento')).toBeVisible();
   const cells = strip(page);
   await expect(cells).toHaveCount(3);
   await inFirstWindow(page, {
@@ -67,7 +73,7 @@ test('a week in which nothing was studied yet says so in words, with its goal', 
   await learner.post(`/lessons/${lesson!.id}/sessions`);
   for (const path of ['/', '/plan']) {
     await page.goto(path);
-    const goal = page.locator('.tile').filter({ has: page.getByRole('heading', { name: 'هدف الأسبوع' }) });
+    const goal = page.locator('section').filter({ has: page.getByRole('heading', { name: 'هدف الأسبوع' }) }).last();
     await expect(goal, path).toContainText('لسه ما بدأتش الأسبوع ده');
     // An Arabic nought alone is a dot, and a share of nothing says nothing.
     expect((await goal.locator('p').allInnerTexts()).join(' '), path).not.toMatch(/(^| )٠( |٪)/);

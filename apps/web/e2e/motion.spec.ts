@@ -150,17 +150,19 @@ test('what has changed moves from what it was', async ({ browser, baseURL }) => 
   await expect.poll(async () => (await petal.boundingBox())!.height).toBeGreaterThan(before.height * 1.3);
 });
 
-test('the light and the object welcome somebody once, not at every return', async ({ browser, baseURL }) => {
-  const { page } = await Person.create(browser, baseURL!);
+for (const [arrangement, style, top, welcome] of [['the book', 'botanical', '.sun-top', ['daylight']], ['the tiles', 'clay', '.stage-thing', ['daylight', 'set-down']]] as const) test(`the light on ${arrangement} welcomes somebody once, not at every return`, async ({ browser, baseURL }) => {
+  const learner = await Person.create(browser, baseURL!);
+  const { page } = learner;
+  await learner.patch('/me/preferences', { style });
   await page.addInitScript(() => { window.__began = []; addEventListener('animationstart', (e) => window.__began.push(e.animationName), true); });
   await page.goto('/');
-  await expect(page.locator('.stage-thing')).toBeVisible();
+  await expect(page.locator(top)).toBeVisible();
   const welcomes = () => page.evaluate(() => window.__began.filter((name) => ['set-down', 'daylight'].includes(name)).sort());
-  await expect.poll(welcomes).toEqual(['daylight', 'set-down']);
+  await expect.poll(welcomes).toEqual(welcome);
   await page.getByRole('link', { name: 'المكتبة' }).first().click();
   await expect(page).toHaveURL(/\/library$/);
   await page.getByRole('link', { name: 'اليوم' }).first().click();
-  await expect(page.locator('.stage-thing')).toBeVisible();
+  await expect(page.locator(top)).toBeVisible();
   await page.waitForTimeout(400);
-  expect(await welcomes()).toEqual(['daylight', 'set-down']);
+  expect(await welcomes()).toEqual(welcome);
 });

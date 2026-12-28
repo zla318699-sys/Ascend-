@@ -7,7 +7,7 @@ import type { Hour, StyleId, ThemeId } from '@/ade/tokens';
 import { usePreferences } from '@/api/session';
 import { Shelf, SubjectTile } from '@/features/library/subject-tile';
 import { AnswerForm, ConfidencePicker, Stem, type Answer } from '@/features/study/question';
-import { HomeView } from '@/features/today/home-view';
+import { FirstPage } from '@/features/today/first-page';
 import { useI18n } from '@/i18n';
 import { useWords, words } from '@/i18n/words';
 import { Button, IconButton } from '@/ui/button';
@@ -79,7 +79,7 @@ function ScreenOf({ screen }: { screen: Screen }): ReactNode {
   if (screen === 'question') return <QuestionScreen />;
   if (screen === 'library') return <LibraryScreen />;
   if (screen === 'parts') return <PartsScreen />;
-  return <HomeView home={HOME} name="زين" ladder={[1, 4, 7, 14, 30, 60]} morning />;
+  return <FirstPage framed home={HOME} name="زين" ladder={[1, 4, 7, 14, 30, 60]} morning />;
 }
 
 /** For whoever decides about the look: the same screen in every style, and one button that puts a style on. */

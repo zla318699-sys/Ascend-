@@ -45,8 +45,8 @@ test('from an empty day to a review on its day, with one attempt for one answer'
 
   // Today leads back to this very place with one press.
   await page.goto('/');
-  await expect(page.locator('.stage')).toContainText(lesson.title);
-  await page.locator('.stage').getByRole('button', { name: 'كمّل الدرس' }).click();
+  await expect(page.locator('.sun-top')).toContainText(lesson.title);
+  await page.locator('.sun-top').getByRole('button', { name: 'كمّل الدرس' }).click();
   await expect(page).toHaveURL(`/study/session/${s.id}`);
   await expect(page.getByRole('heading', { level: 1, name: 'Root Bridge' })).toBeVisible();
   await expect(page.locator('main')).toContainText('شرح تمهيدي كتبه فريق ASCEND');

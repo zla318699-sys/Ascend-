@@ -49,7 +49,10 @@
       if (location.pathname === '/') {
         ask('/home');
         // The home page's own code and the navigation around it, by the names they got in this build.
-        code('__HOME__');
+        var book = root.dataset.style === 'botanical';
+        code(book ? '__HOME__' : '__TILES__');
+        // The window at which the day begins. The page itself asks for the same file: features/today/sunlit.tsx.
+        if (book) ahead('preload', { as: 'image', type: 'image/avif', fetchPriority: 'high', href: '/objects/today/' + root.dataset.theme + (matchMedia('(min-width: 43.5rem)').matches ? '-wide' : '-tall') + (root.dataset.mode === 'dark' ? '-night' : '') + '.avif?v=__MARK__' });
       }
       if (lesson) { ask('/study-sessions/' + lesson[1]); code('__LESSON__'); }
     } else {
