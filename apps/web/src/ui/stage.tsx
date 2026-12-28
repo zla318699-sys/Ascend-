@@ -19,7 +19,10 @@ interface StageProps {
 }
 
 /** The wall, the table and the light on them. The light comes up once in a visit. */
-export const StageSet = ({ className }: { className?: string }) => <div aria-hidden className={cx('stage-set', useOnce('light') && 'daylight', className)} />;
+export function StageSet({ className }: { className?: string }) {
+  const light = useOnce('light');
+  return <div aria-hidden onAnimationStart={light.begun} className={cx('stage-set', light.first && 'daylight', className)} />;
+}
 
 /**
  * The top of Today: a wall in daylight, a table, one object on it, and one thing to do. The words come first and the
@@ -28,7 +31,7 @@ export const StageSet = ({ className }: { className?: string }) => <div aria-hid
  */
 export function Stage({ thing, live, greeting, title, hint, action, corner, children, className }: StageProps) {
   const Title = greeting ? 'h2' : 'h1';
-  const welcomed = !useOnce('object');
+  const object = useOnce('object');
   const picture = <Thing name={thing} first sizes="(min-width: 48rem) 19rem, 8.5rem" className="w-full" />;
   return (
     <section className={cx('stage ink-room @container/stage', className)}>
@@ -41,7 +44,7 @@ export function Stage({ thing, live, greeting, title, hint, action, corner, chil
           {action ? <div className="mt-1.5 flex flex-wrap items-center gap-3">{action}</div> : null}
           {children}
         </div>
-        <Lean className="stage-thing pe-2 tiny:hidden @2xl/stage:pe-6"><div className={cx('relative', !welcomed && 'set-down')}>{live ? live(picture) : picture}</div></Lean>
+        <Lean className="stage-thing pe-2 tiny:hidden @2xl/stage:pe-6"><div onAnimationStart={object.begun} className={cx('relative', object.first && 'set-down')}>{live ? live(picture) : picture}</div></Lean>
       </div>
       {corner ? <div className="stage-corner absolute end-3 top-3 z-10 tiny:end-1.5 tiny:top-1.5 tiny:[&_button]:size-8.5 tiny:[&_button]:min-h-0 tiny:[&_button]:min-w-0 @2xl/stage:end-5 @2xl/stage:top-5">{corner}</div> : null}
     </section>

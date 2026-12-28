@@ -1,4 +1,4 @@
-import { useEffect, useId, useLayoutEffect, useRef, useState, type HTMLAttributes, type PointerEvent, type ReactNode } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState, type AnimationEvent, type HTMLAttributes, type PointerEvent, type ReactNode } from 'react';
 import { useLook } from '@/ade/theme';
 import { MOTION } from '@/ade/tokens';
 import { useI18n } from '@/i18n';
@@ -11,15 +11,10 @@ import { cx } from './cx';
  * end state of everything, at once.
  */
 const done = new Set<string>();
-/** Whether this is the first time in a visit. What welcomes a person does so once, not each time they pass. It counts when it has been drawn: what was replaced before that nobody saw. */
-export function useOnce(what: string): boolean {
+/** Whether this is the first time in a visit. What welcomes a person does so once, not each time they pass. It counts when it has begun to move (`onAnimationStart`): what was replaced before that nobody saw. */
+export function useOnce(what: string): { first: boolean; begun: (e: AnimationEvent) => void } {
   const [first] = useState(() => !done.has(what));
-  useEffect(() => {
-    if (!first) return;
-    let frame = requestAnimationFrame(() => { frame = requestAnimationFrame(() => done.add(what)); });
-    return () => cancelAnimationFrame(frame);
-  }, [first, what]);
-  return first;
+  return { first, begun: (e) => { if (e.target === e.currentTarget) done.add(what); } };
 }
 
 /** Where a mark stood when another place took it over, by its set. */
