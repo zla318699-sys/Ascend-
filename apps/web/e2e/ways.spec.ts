@@ -174,6 +174,34 @@ test('on a phone the names in the bar are 15 px and stand whole in their places,
   }
 });
 
+test('the bar steps aside while somebody writes, and does not come back under what presses a button', async ({ browser, baseURL }, info) => {
+  test.skip(info.project.name !== 'phone', 'a phone’s keyboard');
+  const { page } = await Person.create(browser, baseURL!, { still: true });
+  const bar = page.locator('[data-dock]');
+  const join = page.getByRole('button', { name: 'انضم', exact: true });
+  for (const press of [
+    (x: number, y: number) => page.touchscreen.tap(x, y),
+    // Whoever has a mouse on a low window presses, and lets go a moment later.
+    async (x: number, y: number) => { await page.mouse.move(x, y); await page.mouse.down(); await page.waitForTimeout(250); await page.mouse.up(); },
+  ]) {
+    await page.setViewportSize({ width: 412, height: 839 });
+    await page.goto('/classes');
+    await page.getByLabel('الكود').tap();
+    await page.setViewportSize({ width: 412, height: 508 });
+    await page.keyboard.insertText('ZZZZ-ZZZZ');
+    await expect(bar).toBeHidden();
+    // On a longer page the button stands where the bar would be.
+    const from = (await join.boundingBox())!;
+    await page.locator('main').evaluate((e, by) => { e.style.marginTop = `${by}px`; }, 508 - 45 - (from.y + from.height / 2));
+    const { x, y, width, height } = (await join.boundingBox())!;
+    expect(y + height / 2).toBeGreaterThan(440);
+    await press(x + width / 2, y + height / 2);
+    await expect(page.getByRole('alert')).toBeVisible();
+    await expect(page).toHaveURL(/\/classes$/);
+    await expect(bar).toBeVisible();
+  }
+});
+
 test('classes are shown to who has them, and a learner alone finds the way in where the account is', async ({ people, browser, baseURL }) => {
   const alone = await Person.create(browser, baseURL!);
   await alone.page.goto('/settings/account');
