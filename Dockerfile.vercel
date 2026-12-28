@@ -1,7 +1,7 @@
 # ASCEND in one container: the API, the pages, and Arabic text recognition.
 # Made for Vercel with Supabase (docs/guides/cloud.ar.md). The settings come from .data/cloud/vercel.env.
 
-FROM node:24-trixie-slim AS web
+FROM node:22.22.2-trixie-slim AS web
 WORKDIR /src/apps/web
 COPY apps/web/package.json apps/web/package-lock.json ./
 RUN npm ci --no-audit --no-fund --loglevel=error

@@ -17,6 +17,7 @@ from ..core.arabic import bridge_dialect, digits, normalize, overlap, ratio, sen
 from ..learning.builder import Link, group_ideas, teaching_order
 from ..library.chunking import Passage
 from ..library.knowledge import ConceptDraft, concept_key, extract_concepts, extract_links
+from ..library.regions import prose
 from ..memory.scheduler import CardState, schedule
 from ..planner.solver import Plan, Problem, solve
 from .base import DATA_RULE, Agent, Context, Outcome, Spec
@@ -87,6 +88,7 @@ class PageStat(BaseModel):
     method: Literal["text", "ocr", "unreadable"]
     confidence: float | None = None
     characters: int = 0
+    table: bool = False
 
 
 class PagesIn(BaseModel):
@@ -100,6 +102,8 @@ class PagesOut(BaseModel):
     ocr_pages: int
     # OCR pages worth a second look by the learner.
     doubtful: list[int]
+    # Pages with a table: read row by row, searched, and not taught from.
+    tables: list[int]
 
 
 class PdfProcessor(Agent[PagesIn, PagesOut]):
@@ -114,12 +118,13 @@ class PdfProcessor(Agent[PagesIn, PagesOut]):
 
     def work(self, ctx: Context, given: PagesIn) -> Outcome[PagesOut]:
         unreadable = [p.number for p in given.pages if p.method == "unreadable"]
-        doubtful = [p.number for p in given.pages if p.method == "ocr" and (p.confidence or 0) < 70]
+        doubtful = [p.number for p in given.pages if p.method == "ocr" and (p.confidence or 0) < 0.7]
         nothing = len(unreadable) == len(given.pages)
         return Outcome(
             PagesOut(
                 status="needs_attention" if unreadable else "ready", problem="unreadable_pages" if unreadable else None,
                 unreadable=unreadable, ocr_pages=sum(p.method == "ocr" for p in given.pages), doubtful=doubtful,
+                tables=[p.number for p in given.pages if p.table],
             ),
             status="needs_review" if unreadable or doubtful else "ok", checks={"pages": len(given.pages), "empty": nothing},
         )  # fmt: skip
@@ -160,10 +165,11 @@ class KnowledgeExtractor(Agent[PassagesIn, KnowledgeOut]):
     def work(self, ctx: Context, given: PassagesIn) -> Outcome[KnowledgeOut]:
         concepts = extract_concepts(given.passages)
         covered = {c.passage for c in concepts}
-        silent = sorted((p for p in given.passages if p.stable_id not in covered), key=lambda p: -len(p.text))[:6]
+        silent = [p for p in given.passages if p.stable_id not in covered and prose(p.text)]
+        silent = sorted(silent, key=lambda p: -len(p.text))[:6]
         method, dropped = "rules", 0
         if ctx.gateway and silent:
-            text = "\n".join(f'<source id="{i}">{p.text}</source>' for i, p in enumerate(silent))
+            text = "\n".join(f'<source id="{i}">{prose(p.text)}</source>' for i, p in enumerate(silent))
             reply = ctx.ask(
                 Request(
                     "find_concepts",
@@ -174,7 +180,8 @@ class KnowledgeExtractor(Agent[PassagesIn, KnowledgeOut]):
             )  # fmt: skip
             known = {c.key for c in concepts}
             for item in reply.data.concepts if reply else []:
-                home = next((p for p in silent if normalize(item.quote) in normalize(p.text.replace("\n", " "))), None)
+                quote = normalize(item.quote)
+                home = next((p for p in silent if quote in normalize(prose(p.text).replace("\n", " "))), None)
                 key = concept_key(item.title)
                 if home is None or not key or key in known or normalize(item.title) not in normalize(item.quote):
                     dropped += 1
@@ -387,7 +394,7 @@ class QuestionWriter(Agent[WriteIn, WriteOut]):
                 f"You write exam questions. {DATA_RULE} Each question has one right answer that the source states, and plausible wrong "
                 "answers that the source does not support. Copy the sentence that proves the right answer into quote, exactly as "
                 "written. Use the language of the source.",
-                f"Write {given.extra} questions about: {given.idea.title}\n<source>{home.text}</source>", _Choices, max_tokens=1400,
+                f"Write {given.extra} questions about: {given.idea.title}\n<source>{prose(home.text)}</source>", _Choices, max_tokens=1400,
             )
         )  # fmt: skip
         made, rejected = [], 0
@@ -409,7 +416,7 @@ class QuestionWriter(Agent[WriteIn, WriteOut]):
                 Request(
                     "answer_blind",
                     f"Answer from the source only. {DATA_RULE} Reply with the text of the best option.",
-                    f"{item.stem}\nOptions: {' | '.join(sorted(o['text'] for o in options))}\n<source>{home.text}</source>",
+                    f"{item.stem}\nOptions: {' | '.join(sorted(o['text'] for o in options))}\n<source>{prose(home.text)}</source>",
                     _Answer, max_tokens=120, temperature=0,
                 )
             )  # fmt: skip

@@ -22,5 +22,5 @@
     "paths": { "@/*": ["./src/*"] }
   },
   "include": ["src"],
-  "exclude": ["src/ui/things.test.ts"]
+  "exclude": ["src/ui/things.test.ts", "src/features/stp/pictures.test.ts", "src/features/today/pictures.test.ts"]
 }

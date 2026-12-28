@@ -58,7 +58,7 @@ ADE owns colours, shapes, rules and motion. The [Figma file](https://www.figma.c
 
 ## Work on it
 
-You need Python 3.12 or newer with [uv](https://docs.astral.sh/uv/), Node 22.18 or newer, and PostgreSQL 17 with pgvector.
+You need Python 3.12 or newer with [uv](https://docs.astral.sh/uv/), Node 22.22.2 or newer, and PostgreSQL 17 with pgvector.
 
 ```bash
 scripts/dev-db.sh
