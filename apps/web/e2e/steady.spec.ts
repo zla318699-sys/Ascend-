@@ -1,13 +1,13 @@
 /** Nothing that is being read moves because something else arrived. */
 import { expect, type Browser, type Page } from '@playwright/test';
-import { passTime, Person } from './helpers';
+import { passTime, Person, withDueCards } from './helpers';
 import { test } from './pages';
 
 declare global { interface Window { __moved: { by: number; what: string }[] } }
 /** The limit of a good page: https://web.dev/articles/cls. */
 const LIMIT = 0.1;
 const GROUPS = {
-  'today and studying': ['today', 'study', 'session', 'computer', 'practice', 'focus', 'review', 'palace', 'plan', 'mistakes'],
+  'today and studying': ['today', 'study', 'session', 'in-lab', 'computer', 'practice', 'focus', 'review', 'palace', 'plan', 'mistakes'],
   'the library and the studio': ['library', 'lessons', 'patterns', 'map', 'bank', 'studio', 'simulation', 'code', 'lab'],
   'exams, notes and answers': ['exams', 'result', 'readiness', 'notes', 'note', 'report', 'ask', 'talk', 'insights'],
   'settings and classes': ['classes', 'settings', 'settings-study', 'settings-account', 'settings-data', 'missing'],
@@ -50,6 +50,16 @@ for (const [group, names] of Object.entries(GROUPS)) test(`nothing jumps while a
   test.setTimeout(90_000);
   const page = await slowly(browser, people.learner.page, baseURL!);
   expect(await jumps(page, people.learnerPages, names)).toEqual([]);
+});
+
+test('nothing jumps while a page fills: a question in the lab, and a card on its sheet', async ({ people, browser, baseURL }) => {
+  const asks = await slowly(browser, people.pupil.page, baseURL!);
+  expect(await jumps(asks, people.pupilPages, Object.keys(people.pupilPages))).toEqual([]);
+  const learner = await Person.create(browser, baseURL!, { still: true });
+  await withDueCards(learner);
+  const page = await slowly(browser, learner.page, baseURL!);
+  expect(await jumps(page, { desk: '/review' }, ['desk'])).toEqual([]);
+  await expect(page.locator('.desk-sheet')).toBeVisible();
 });
 
 test('nothing jumps while a page fills: a teacher', async ({ people, browser, baseURL }) => {

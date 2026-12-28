@@ -8,7 +8,9 @@ export async function covered(page: Page) {
     await page.keyboard.press('Tab');
     const said = await page.evaluate(() => {
       const e = document.activeElement;
-      if (!(e instanceof HTMLElement) || e === document.body) return null;
+      if (!e || e === document.body) return null;
+      // Something drawn, such as a cable in the lab, takes the focus as well. Its box says nothing about where it is seen.
+      if (!(e instanceof HTMLElement)) return '';
       if (e.closest('.react-flow')) return '';
       // A choice is a small mark, or none at all, with the words that name it around it.
       const it = (e.matches('input[type=radio], input[type=checkbox], .sr-only') && (e.closest('label') ?? (e as HTMLInputElement).labels?.[0])) || e;

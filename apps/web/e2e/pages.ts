@@ -9,7 +9,8 @@ const NOTE = { kind: 'note', title: 'من المحاضرة', base_rev: 0, doc: J
 export async function peopled(browser: Browser, baseURL: string) {
   const [learner, teacher, pupil] = await Promise.all([Person.create(browser, baseURL, { still: true }), Person.create(browser, baseURL, { still: true, kind: 'institute', name: 'سلمى تجربة' }), Person.create(browser, baseURL, { name: 'مريم تجربة' })]);
   const subject = await learner.post<{ id: string }>('/starters/switching');
-  const [lesson] = await learner.get<{ id: string }[]>(`/subjects/${subject.id}/lessons`);
+  const lessons = await learner.get<{ id: string; title: string }[]>(`/subjects/${subject.id}/lessons`);
+  const [lesson] = lessons;
   // Every question is answered "I don't know", so each page has something to show and no answer key is needed.
   type S = { id: string; version: number; step: string; question: { kind: string } | null; can_park?: boolean };
   let s = await learner.post<S>(`/lessons/${lesson!.id}/sessions`);
@@ -18,6 +19,12 @@ export async function peopled(browser: Browser, baseURL: string) {
     s = await learner.post<S>(`/study-sessions/${s.id}/actions`, { client_id: `p-${i}-${s.id}`.slice(0, 60), version: s.version, kind, ...(kind === 'answer' ? { answer: { text: 'مش عارف' }, confidence: 1, response_ms: 4000 } : {}) });
   }
   const open = await learner.post<S>(`/lessons/${lesson!.id}/sessions`);
+  // The lesson that happens in its lab, once while a part of it is explained and once while its question is open.
+  const inLab = lessons.find((l) => l.title.includes('STP'))!;
+  const stp = await learner.post<S>(`/lessons/${inLab.id}/sessions`);
+  const pupilsOwn = await pupil.post<{ id: string }>('/starters/switching');
+  const asked = await pupil.post<S>(`/lessons/${(await pupil.get<{ id: string; title: string }[]>(`/subjects/${pupilsOwn.id}/lessons`)).find((l) => l.title.includes('STP'))!.id}/sessions`);
+  await pupil.post(`/study-sessions/${asked.id}/actions`, { client_id: `q-${asked.id}`.slice(0, 60), version: asked.version, kind: 'ready' });
   const service = await learner.post<{ id: string }>('/starters/computer-services');
   const [parts] = await learner.get<{ id: string }[]>(`/subjects/${service.id}/lessons`);
   const computer = await learner.post<S>(`/lessons/${parts!.id}/sessions`);
@@ -45,12 +52,13 @@ export async function peopled(browser: Browser, baseURL: string) {
   return {
     learner, teacher, pupil,
     learnerPages: {
-      today: '/', study: '/study', session: `/study/session/${open.id}`, computer: `/study/session/${computer.id}`, practice: `/practice?subject=${subject.id}`, library: '/library',
+      today: '/', study: '/study', session: `/study/session/${open.id}`, 'in-lab': `/study/session/${stp.id}`, computer: `/study/session/${computer.id}`, practice: `/practice?subject=${subject.id}`, library: '/library',
       lessons: `/library/${subject.id}/lessons`, patterns: `/library/${subject.id}/exams`, map: `/library/${subject.id}/map`, bank: `/library/${subject.id}/questions`,
       review: '/review', palace: '/review/palace', exams: '/exams', result: `/exams/attempt/${paper.id}`, plan: '/plan', ask: '/ask', talk: `/ask/${talk.id}`, insights: '/insights',
       classes: '/classes', settings: '/settings', 'settings-study': '/settings/study', 'settings-account': '/settings/account', 'settings-data': '/settings/data', missing: '/nowhere',
       mistakes: '/mistakes', notes: '/notes', note: `/notes/${note.id}`, report: `/notes/${report.id}`, focus: '/focus', studio: '/studio', simulation: '/studio/topology', code: '/studio/vb-lab', lab: '/lab', readiness: '/exams?new',
     } as Record<string, string>,
+    pupilPages: { 'lab-asks': `/study/session/${asked.id}` } as Record<string, string>,
     teacherPages: { 'teacher-classes': '/classes', class: `/classes/${room.id}`, student: `/classes/${room.id}/students/${pupilId}`, institute: '/institute' } as Record<string, string>,
   };
 }

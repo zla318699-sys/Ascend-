@@ -1,7 +1,7 @@
 /** Reviews: they work without a connection and nothing is counted twice when it returns. */
-import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { Person, serviceWorkerReady, withDueCards } from './helpers';
+import { lightAt, small, wrong } from './looked';
 
 const SAID = 'قلتها في سري، ورّيني';
 /** Everything this device keeps for its owner, as text. */
@@ -103,19 +103,6 @@ test('cards reviewed offline are sent once when the connection returns', async (
   expect(after.cards.filter((c) => new Date(c.due_at) < new Date()).length).toBe(before.cards.length - 2);
 });
 
-const wrong = async (page: Page) => (await new AxeBuilder({ page: page as never }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze()).violations.map((v) => `${v.id}: ${v.nodes.slice(0, 3).map((n) => `${n.target.join(' ')} ${n.any[0]?.message ?? ''}`).join(' | ')}`);
-/** How light the page is in one spot, as it is drawn: 0 is black and 255 is white. */
-async function lightAt(page: Page, x: number, y: number) {
-  const shot = (await page.screenshot({ clip: { x: x - 3, y: y - 3, width: 6, height: 6 }, scale: 'css' })).toString('base64');
-  return page.evaluate(async (data) => {
-    const picture = new Image(); picture.src = `data:image/png;base64,${data}`; await picture.decode();
-    const pen = Object.assign(document.createElement('canvas'), { width: 1, height: 1 }).getContext('2d')!;
-    pen.drawImage(picture, 0, 0, 1, 1);
-    const [r, g, b] = pen.getImageData(0, 0, 1, 1).data;
-    return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!;
-  }, shot);
-}
-
 test('a card lies on its sheet: written on, compared and graded, by day and by night', async ({ browser, baseURL }, info) => {
   test.setTimeout(80_000);
   const learner = await Person.create(browser, baseURL!, { still: true });
@@ -137,13 +124,18 @@ test('a card lies on its sheet: written on, compared and graded, by day and by n
   // Whoever recalls has only the question before them.
   await expect(answer).toHaveCount(0);
   await settled(); await shot('1-asked');
+  if (info.project.name === 'phone') expect.soft(await small(page, '.desk')).toEqual([]);
   expect(await paper(), 'the paper is drawn').toBeGreaterThan(12);
+  // What is pressed lies on the table, clear of the paper and of its edge.
+  const edge = await page.locator('.desk-sheet').evaluate((e) => { const r = e.getBoundingClientRect(); const u = parseFloat(getComputedStyle(e.querySelector('.desk-paper')!).getPropertyValue('--u')); return r.bottom + 42 * u; });
+  expect((await page.getByRole('button', { name: 'قلتها في سري، ورّيني' }).boundingBox())!.y - edge, 'room between the paper and the buttons').toBeGreaterThanOrEqual(8);
   expect(await wrong(page)).toEqual([]);
   await page.getByLabel('اكتب اللي فاكره').fill('الغلاف فيه عنوان التقرير واسم اللي كتبه وتاريخه.');
   await shot('2-written');
   await page.getByRole('button', { name: 'قارن إجابتي' }).click();
   await expect(answer).toBeVisible();
   await settled(); await shot('3-turned');
+  if (info.project.name === 'phone') expect.soft(await small(page, '.desk')).toEqual([]);
   expect(await wrong(page)).toEqual([]);
   await page.keyboard.press('3');
   await expect(answer).toHaveCount(0);

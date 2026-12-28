@@ -1,9 +1,13 @@
 /** The lesson on spanning tree happens in its lab: explained, tried, asked, marked and put down for review, on a phone and on a laptop. */
-import AxeBuilder from '@axe-core/playwright';
-import { expect, test, type Page, type TestInfo } from '@playwright/test';
-import { answerInPage, answerKey, Person } from './helpers';
+import { expect, test, type Browser, type Locator, type Page, type TestInfo } from '@playwright/test';
+import { answerInPage, answerKey, Person, type Key } from './helpers';
+import { lightAt, small, wrong } from './looked';
 
-interface Session { id: string; version: number; step: string; part: number; question: Parameters<typeof answerInPage>[1] | null; explain: { title: string } | null }
+interface Session {
+  id: string; version: number; step: string; part: number; lesson_title: string; track: { title: string }[];
+  question: Parameters<typeof answerInPage>[1] | null; explain: { title: string } | null;
+  feedback: unknown; repair: unknown; growth: unknown; outcome: unknown;
+}
 
 /** Pictures of what a person would see. CI keeps them for five days, so that the lesson can be looked at without being installed. */
 const camera = (page: Page, info: TestInfo) => {
@@ -16,8 +20,27 @@ async function open(learner: Person) {
   const lessons = await learner.get<{ id: string; title: string }[]>(`/subjects/${subject.id}/lessons`);
   const session = await learner.post<Session>(`/lessons/${lessons.find((l) => l.title.includes('STP'))!.id}/sessions`);
   await learner.page.goto(`/study/session/${session.id}`);
-  await expect(learner.page.getByRole('region', { name: 'معمل شجرة الامتداد' })).toBeVisible();
+  await expect(learner.page.getByRole('region', { name: /^(معمل شجرة الامتداد|Spanning tree lab)$/ })).toBeVisible();
   return session;
+}
+
+/** The session as the server last sent it. Every answer of the server is held as well, so that a test can ask what was in it. */
+function follow(page: Page, first: Session) {
+  const at = { now: first, sent: [] as string[] };
+  page.on('response', async (r) => {
+    if (!r.url().includes('/api/v1/') || !r.ok()) return;
+    const text = await r.text().catch(() => '');
+    at.sent.push(text);
+    if (/study-sessions\/[^/]+(\/actions)?$/.test(new URL(r.url()).pathname) && text) { const next = JSON.parse(text) as Session; if (next.version >= at.now.version) at.now = next; }
+  });
+  return at;
+}
+
+/** While a question is open the server has sent the question and its choices, and nothing that answers it: not even the name of the part. */
+function closed({ now, sent }: { now: Session; sent: string[] }) {
+  expect(Object.keys(now.question!).sort()).toEqual(['id', 'kind', 'options', 'stem']);
+  expect([now.explain, now.feedback, now.repair, now.growth, now.outcome, now.lesson_title, now.track[now.part]!.title]).toEqual([null, null, null, null, null, '', '']);
+  expect(sent.filter((text) => /"(solution|feedback|answer|accept|points)":\s*[{["]/.test(text)), 'an answer that came before the attempt').toEqual([]);
 }
 
 /** A finger on the middle of a cable, where the picture shows it. */
@@ -32,23 +55,31 @@ async function touch(page: Page, link: string, finger: boolean) {
   await (finger ? page.touchscreen.tap(x, y) : page.mouse.click(x, y));
 }
 
-/** What is written on the scene lies on it, and not under the bar, the words below it or the sheet. */
+/** What is written on the scene lies on it, in the window, and not under the bar, the words below it, the sheet or the table. Every sign is in its own place. */
 const astray = (page: Page) => page.evaluate(() => {
-  const box = (s: string) => document.querySelector(s)?.getBoundingClientRect();
-  const [bar, dock, sheet, stage] = [box('.stp-bar')!, box('.stp-dock'), box('.stp-sheet')!, box('.stp-stage')!];
+  const box = (s: string) => { const e = document.querySelector(s); return e?.checkVisibility() ? e.getBoundingClientRect() : undefined; };
+  const over = { bar: box('.stp-bar'), dock: box('.stp-dock'), sheet: box('.stp-sheet'), table: box('.stp-table table') };
+  const stage = box('.stp-stage')!;
   const meets = (a: DOMRect, b?: DOMRect) => Boolean(b) && a.left < b!.right - 1 && a.right > b!.left + 1 && a.top < b!.bottom - 1 && a.bottom > b!.top + 1;
   const drawn = document.querySelector<HTMLImageElement>('.stp-picture:last-of-type');
   const scene = stage.height < innerHeight * 0.4 || !drawn?.naturalWidth ? [`the scene is ${Math.round(stage.height)} high in a window of ${innerHeight}, and its picture ${drawn?.naturalWidth ?? 'is not there'}`] : [];
-  return [...scene, ...[...document.querySelectorAll<HTMLElement>('.stp-port, .stp-stop, .stp-cut, .stp-name')].flatMap((e) => {
+  const words = [...document.querySelectorAll<HTMLElement>('.stp-port, .stp-stop, .stp-cut, .stp-name')].flatMap((e) => {
     const r = e.getBoundingClientRect();
-    const out = r.left < 0 || r.right > innerWidth || r.top < 0;
-    return out || meets(r, bar) || meets(r, dock) || meets(r, sheet) ? [`${e.textContent} ${[r.left, r.top, r.right, r.bottom].map(Math.round).join(' ')}${meets(r, bar) ? ' under the bar' : meets(r, dock) ? ' under the dock' : meets(r, sheet) ? ' under the sheet' : ''}`] : [];
-  })];
+    const what = `${e.textContent} ${[r.left, r.top, r.right, r.bottom].map(Math.round).join(' ')}`;
+    const under = Object.entries(over).filter(([, b]) => meets(r, b)).map(([name]) => `${what} meets the ${name}`);
+    return r.left < 0 || r.right > innerWidth || r.top < 0 ? [`${what} leaves the window`, ...under] : under;
+  });
+  const signs = [...document.querySelectorAll('.stp-stage .lucide')].flatMap((e) => {
+    const [r, home] = [e.getBoundingClientRect(), e.parentElement!.getBoundingClientRect()];
+    return r.left < home.left - 1 || r.right > home.right + 1 || r.top < home.top - 1 || r.bottom > home.bottom + 1 ? [`${e.getAttribute('class')} is outside its place`] : [];
+  });
+  return [...scene, ...words, ...signs];
 });
-const wrong = async (page: Page) => (await new AxeBuilder({ page: page as never }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze()).violations.map((v) => `${v.id}: ${v.nodes.slice(0, 3).map((n) => `${n.target.join(' ')} ${n.any[0]?.message ?? ''}`).join(' | ')}`);
 const press = (page: Page, name: string | RegExp) => page.getByRole('button', { name }).click();
 /** Until the picture of the new state has taken its place. */
 const settled = async (page: Page) => { await page.waitForLoadState('networkidle'); await page.waitForTimeout(700); };
+/** On a phone no letter of the lesson is smaller than 15 px. */
+const letters = async (page: Page, info: TestInfo, step: string) => { if (info.project.name === 'phone') expect.soft(await small(page, '.stp-room'), step).toEqual([]); };
 
 test('the whole lesson: explanation, lab, question, marking and the days of review', async ({ browser, baseURL }, info) => {
   test.setTimeout(150_000);
@@ -56,18 +87,18 @@ test('the whole lesson: explanation, lab, question, marking and the days of revi
   const { page } = learner;
   const finger = info.project.name === 'phone';
   const shot = camera(page, info);
-  let now = await open(learner);
-  page.on('response', async (r) => { if (/study-sessions\/[^/]+(\/actions)?$/.test(new URL(r.url()).pathname) && r.ok()) now = (await r.json()) as Session; });
+  const at = follow(page, await open(learner));
   const tried = new Set<string>();
   const seen = new Set<string>();
 
-  for (let i = 0; i < 60 && now.step !== 'summary'; i += 1) {
-    const { step, version, explain } = now;
+  for (let i = 0; i < 60 && at.now.step !== 'summary'; i += 1) {
+    const { step, version, explain } = at.now;
     if (step === 'explain') {
       const part = explain!.title;
       if (part === 'عاصفة البث' && !tried.has(part)) {
         await settled(page); await shot('storm');
         expect(await wrong(page)).toEqual([]);
+        await letters(page, info, 'the storm');
         await press(page, 'ابعت بث من SW1'); await press(page, 'ابعت بث من SW1');
         await expect(page.getByText(/إطارين بيلفوا/)).toBeVisible();
         await shot('storm-sent');
@@ -77,12 +108,14 @@ test('the whole lesson: explanation, lab, question, marking and the days of revi
         await press(page, 'المنفذ المتوقف'); await settled(page); await shot('tree-blocked');
         expect.soft(await astray(page)).toEqual([]);
         expect(await wrong(page)).toEqual([]);
+        await letters(page, info, 'the tree');
         await touch(page, 'SW1-SW3', finger);
         await expect(page.getByRole('group', { name: 'قطعت SW1-SW3. هيفضل فيه منفذ متوقف؟' })).toBeVisible();
         await shot('tree-asked');
         await press(page, 'لأ، ولا واحد');
         await expect(page.getByText('توقّعك صح.')).toBeVisible();
         await settled(page); await shot('tree-cut');
+        expect.soft(await astray(page)).toEqual([]);
         await press(page, 'ابعت بث من SW1'); await page.waitForTimeout(500); await shot('tree-broadcast');
       } else if (part === 'Root Bridge' && !tried.has(part)) {
         await settled(page); await shot('root');
@@ -97,91 +130,178 @@ test('the whole lesson: explanation, lab, question, marking and the days of revi
         expect.soft(await astray(page)).toEqual([]);
       }
       tried.add(part);
+      at.sent.length = 0;
       await press(page, 'فهمت، اسألني');
     } else if (step === 'recall') {
       await expect(page.locator('.stp-room')).toContainText('المعمل مستنيك لحد ما تجاوب');
       await expect(page.getByRole('region', { name: 'معمل شجرة الامتداد' })).toHaveCount(0);
-      if (!seen.has(step)) { await settled(page); await shot('question'); expect(await wrong(page)).toEqual([]); }
-      const key = (await answerKey(now.question!.id))[now.question!.id]!;
+      closed(at);
+      if (!seen.has(step)) { await settled(page); await shot('question'); expect(await wrong(page)).toEqual([]); await letters(page, info, 'a question'); }
+      const key = (await answerKey(at.now.question!.id))[at.now.question!.id]!;
       if (!seen.has(step)) await press(page, 'مش فاكر');
       else {
-        await answerInPage(page, now.question!, key);
+        await answerInPage(page, at.now.question!, key);
         await page.getByRole('radio', { name: 'متأكد', exact: true }).check({ force: true });
         await press(page, 'سجّل إجابتك');
       }
       seen.add(step);
     } else if (step === 'repair') {
-      if (!seen.has(step)) { await settled(page); await shot('explained-again'); }
+      if (!seen.has(step)) { await settled(page); await shot('explained-again'); await letters(page, info, 'explained again'); }
       seen.add(step);
+      at.sent.length = 0;
       await press(page, 'تمام، اسألني تاني');
     } else if (step === 'link') {
-      if (!seen.has(step)) await shot('linked');
+      if (!seen.has(step)) { await shot('linked'); await letters(page, info, 'linked'); }
       seen.add(step);
       await page.getByRole('button', { name: 'كمّل', exact: true }).click();
     } else {
       const kind = `marked-${tried.size}`;
-      if (!seen.has(kind)) { await settled(page); await shot(kind); }
+      expect(at.now.feedback, 'after the attempt the answer is there').not.toBeNull();
+      if (!seen.has(kind)) { await settled(page); await shot(kind); await letters(page, info, kind); }
       seen.add(kind);
+      at.sent.length = 0;
       await press(page, /^(كمّل|اشرحهالي تاني|جرّب سؤال تاني عليها)$/);
     }
-    await expect.poll(() => now.version, { timeout: 15_000 }).toBeGreaterThan(version);
+    await expect.poll(() => at.now.version, { timeout: 15_000 }).toBeGreaterThan(version);
   }
   await expect(page.getByRole('heading', { name: 'خلصت الدرس' })).toBeVisible();
   await expect(page.getByText('مواعيد المراجعة')).toBeVisible();
-  await settled(page); await shot('done');
+  await settled(page); await shot('done'); await letters(page, info, 'the end');
   expect([...tried]).toEqual(['عاصفة البث', 'بروتوكول شجرة الامتداد', 'Root Bridge', 'أدوار المنافذ في STP']);
 });
 
-test('the lab is used from the keyboard alone, and nothing in it moves for whoever asked for stillness', async ({ browser, baseURL }, info) => {
+/** Nothing but the keyboard. What gets the focus on the way is in the window, and nothing lies over it. */
+class Keys {
+  readonly hidden = new Set<string>();
+  constructor(private readonly page: Page) {}
+
+  async to(target: Locator) {
+    await expect(target).toBeVisible();
+    for (let i = 0; i < 90; i += 1) {
+      if (await target.evaluate((n) => n === document.activeElement)) return;
+      await this.page.keyboard.press('Tab');
+      const said = await this.page.evaluate(() => {
+        const e = document.activeElement;
+        if (!(e instanceof HTMLElement) || e === document.body) return '';
+        const it = (e.matches('input[type=radio], input[type=checkbox]') && e.closest('label')) || e;
+        const b = it.getBoundingClientRect();
+        const name = (e.getAttribute('aria-label') ?? it.textContent.trim()).slice(0, 40) || e.tagName;
+        const [x, y] = [b.left + b.width / 2, b.top + Math.min(b.height / 2, 22)];
+        if (y < 0 || y > innerHeight) return `"${name}" is off the screen`;
+        const on = document.elementFromPoint(x, y);
+        // A note that something was saved goes by itself.
+        return on && (it.contains(on) || on.contains(it) || on.closest('[aria-live] .note')) ? '' : `"${name}" is under ${on?.className.toString().slice(0, 40)}`;
+      });
+      if (said) this.hidden.add(said);
+    }
+    throw new Error(`the keyboard does not come to ${String(target)}`);
+  }
+  async press(target: Locator, key = 'Enter') { await this.to(target); await this.page.keyboard.press(key); }
+  button(name: string | RegExp, key = 'Enter') { return this.press(this.page.getByRole('button', { name }).first(), key); }
+  async write(target: Locator, words: string) { await this.to(target); await this.page.keyboard.type(words); }
+  /** One of a group that has one stop for the keyboard: the arrows go through it. */
+  async pick(group: Locator, name: string) {
+    const all = group.getByRole('radio');
+    await this.to(await all.and(this.page.locator(':checked')).count() ? all.and(this.page.locator(':checked')) : all.first());
+    const wanted = group.getByRole('radio', { name, exact: true });
+    await this.page.keyboard.press('Space');
+    for (let i = 0; i < 12 && !(await wanted.isChecked()); i += 1) await this.page.keyboard.press('ArrowDown');
+    await expect(wanted).toBeChecked();
+  }
+  async answer(question: NonNullable<Session['question']>, key: Key) {
+    const { page } = this;
+    const text = (id: string) => question.options.find((o) => o.id === id)!.text;
+    const choices = page.locator('form').getByRole('group').first();
+    switch (question.kind) {
+      case 'choice': return this.pick(choices, text(key.option!));
+      case 'boolean': return this.pick(choices, key.value ? 'أيوه' : 'لأ');
+      case 'multi': for (const id of key.options!) await this.press(page.getByRole('checkbox', { name: text(id), exact: true }), 'Space'); return;
+      case 'order': {
+        const now = question.options.map((o) => o.id);
+        for (const [target, id] of key.order!.entries()) for (let at = now.indexOf(id); at > target; at -= 1) { await this.button(`قدّم ${text(id)}`); [now[at - 1], now[at]] = [now[at]!, now[at - 1]!]; }
+        return;
+      }
+      case 'numeric': return this.write(page.getByLabel('الرقم'), key.text!);
+      default: return this.write(page.getByLabel('إجابتك'), key.text!);
+    }
+  }
+}
+
+test('the whole lesson is done from the keyboard alone, and nothing in it moves for whoever asked for stillness', async ({ browser, baseURL }, info) => {
+  test.setTimeout(150_000);
   const learner = await Person.create(browser, baseURL!, { still: true });
   const { page } = learner;
   const shot = camera(page, info);
-  await open(learner);
-  const go = async (name: string | RegExp, key = 'Enter') => {
-    const target = page.getByRole('button', { name }).first();
-    await expect(target).toBeVisible();
-    for (let i = 0; i < 40 && !(await target.evaluate((n) => n === document.activeElement)); i += 1) await page.keyboard.press('Tab');
-    await expect(target).toBeFocused();
-    await page.keyboard.press(key);
-  };
-  await go('ابعت بث من SW1');
-  await expect(page.getByText(/الإطار بيلف ومش بيقف/)).toBeVisible();
-  await go('شغّل STP');
-  await go('ابعت بث من SW1');
-  await settled(page); await shot('still-broadcast');
-  // From the top again: the scene comes before the words under it.
-  await page.evaluate(() => (document.activeElement as HTMLElement).blur());
-  await go('كابل SW1-SW3', ' ');
-  await go('لأ، ولا واحد');
-  await expect(page.getByText('توقّعك صح.')).toBeVisible();
-  await go(/^SW3/);
-  await go('قلّل أولوية SW3 بـ 4096');
-  await page.getByRole('group', { name: /مين هيبقى الجذر/ }).getByRole('button', { name: 'SW3' }).focus();
-  await page.keyboard.press('Enter');
-  await expect(page.getByText(/SW3 هو الجذر: أولويته 28672/)).toBeVisible();
-  // An animation that is over in the same moment is no movement.
-  expect(await page.evaluate(() => document.getAnimations().filter((a) => a instanceof CSSAnimation && Number(a.effect!.getComputedTiming().endTime) > 50 && (a.effect as KeyframeEffect).target?.closest('.stp-stage')).map((a) => (a as CSSAnimation).animationName))).toEqual([]);
-  await go('فهمت، اسألني');
-  await expect(page.locator('.stp-room')).toContainText('المعمل مستنيك لحد ما تجاوب');
-  // The question does not name its lesson, and still the room is the same after the page is loaded again.
-  await page.reload();
-  await expect(page.locator('.stp-room')).toContainText('المعمل مستنيك لحد ما تجاوب');
+  const at = follow(page, await open(learner));
+  const keys = new Keys(page);
+  const parts = new Set<string>();
+  for (let i = 0; i < 60 && at.now.step !== 'summary'; i += 1) {
+    const { step, version, explain, question } = at.now;
+    const part = explain?.title ?? '';
+    if (step === 'explain' && !parts.has(part)) {
+      if (part === 'عاصفة البث') {
+        await keys.button('ابعت بث من SW1');
+        await expect(page.getByText(/الإطار بيلف ومش بيقف/)).toBeVisible();
+        await keys.button('شغّل STP');
+        await keys.button('ابعت بث من SW1');
+        await settled(page); await shot('still-broadcast');
+        await keys.button('كابل SW1-SW3', ' ');
+        await keys.button('لأ، ولا واحد');
+        await expect(page.getByText('توقّعك صح.')).toBeVisible();
+        await keys.button(/^SW3/);
+        await keys.button('قلّل أولوية SW3 بـ 4096');
+        await keys.press(page.getByRole('group', { name: /مين هيبقى الجذر/ }).getByRole('button', { name: 'SW3' }));
+        await expect(page.getByText(/SW3 هو الجذر: أولويته 28672/)).toBeVisible();
+        // An animation that is over in the same moment is no movement.
+        expect(await page.evaluate(() => document.getAnimations().filter((a) => a instanceof CSSAnimation && Number(a.effect!.getComputedTiming().endTime) > 50 && (a.effect as KeyframeEffect).target?.closest('.stp-stage')).map((a) => (a as CSSAnimation).animationName))).toEqual([]);
+      } else if (part === 'بروتوكول شجرة الامتداد') {
+        // The same network, read as a table.
+        await keys.press(page.getByText('اقرا الشبكة كجدول'));
+        await expect(page.getByRole('table', { name: 'حالة الشبكة دلوقتي' })).toBeVisible();
+        await expect(page.getByRole('row', { name: /^SW1/ })).toContainText('الجذر');
+        await keys.press(page.getByText('اقرا الشبكة كجدول'));
+      }
+      parts.add(part);
+    }
+    if (step === 'explain') { at.sent.length = 0; await keys.button('فهمت، اسألني'); }
+    else if (step === 'recall') {
+      await expect(page.locator('.stp-room')).toContainText('المعمل مستنيك لحد ما تجاوب');
+      closed(at);
+      if (parts.size === 1) {
+        // The question does not name its lesson, and still the room is the same after the page is loaded again.
+        await page.reload();
+        await expect(page.locator('.stp-room')).toContainText('المعمل مستنيك لحد ما تجاوب');
+      }
+      await keys.answer(question!, (await answerKey(question!.id))[question!.id]!);
+      await keys.pick(page.getByRole('group', { name: 'متأكد قد إيه؟' }), 'متأكد');
+      await keys.button('سجّل إجابتك');
+    } else if (step === 'link') {
+      await keys.write(page.getByLabel('اكتبها بجملة من عندك'), 'الحلقة هي السبب.');
+      at.sent.length = 0;
+      await keys.button(/^كمّل$/);
+    } else { at.sent.length = 0; await keys.button(/^(كمّل|اشرحهالي تاني|تمام، اسألني تاني|جرّب سؤال تاني عليها)$/); }
+    await expect.poll(() => at.now.version, { timeout: 15_000 }).toBeGreaterThan(version);
+  }
+  await expect(page.getByRole('heading', { name: 'خلصت الدرس' })).toBeVisible();
+  expect(parts.size).toBe(4);
+  expect([...keys.hidden]).toEqual([]);
 });
+
+/** The lesson in a window of its own size, with a look that belongs to the account: what is written on the device alone is gone a moment later. */
+async function inWindow(browser: Browser, baseURL: string, size: { width: number; height: number } | null, look: Record<string, string> = {}) {
+  const learner = await Person.create(browser, baseURL, { still: true });
+  if (size) await learner.page.setViewportSize(size);
+  if (Object.keys(look).length > 0) await learner.patch('/me/preferences', look);
+  await open(learner);
+  return learner.page;
+}
 
 for (const [name, look, size] of [
   ['night', { mode: 'dark' }, null], ['english', { locale: 'en' }, null], ['caramel', { theme: 'kitten-caramel' }, null], ['tablet', {}, { width: 820, height: 1180 }], ['window', {}, { width: 1366, height: 657 }],
 ] as const) {
   test(`the lab in other rooms and windows: ${name}`, async ({ browser, baseURL }, info) => {
     test.skip(Boolean(size) && info.project.name === 'phone', 'The size is its own.');
-    const learner = await Person.create(browser, baseURL!, { still: true });
-    const { page } = learner;
-    if (size) await page.setViewportSize(size);
-    // The look belongs to the account: what is written on the device alone is gone a moment later.
-    if (Object.keys(look).length > 0) await learner.patch('/me/preferences', look);
-    const subject = await learner.post<{ id: string }>('/starters/switching');
-    const lessons = await learner.get<{ id: string; title: string }[]>(`/subjects/${subject.id}/lessons`);
-    const session = await learner.post<Session>(`/lessons/${lessons.find((l) => l.title.includes('STP'))!.id}/sessions`);
-    await page.goto(`/study/session/${session.id}`);
+    const page = await inWindow(browser, baseURL!, size, look);
     for (const [attribute, value] of [['data-mode', 'mode' in look ? look.mode : 'light'], ['data-theme', 'theme' in look ? look.theme : 'sage-whiskers'], ['lang', 'locale' in look ? look.locale : 'ar']] as const) await expect(page.locator('html')).toHaveAttribute(attribute, value);
     await press(page, /شغّل STP|Turn STP on/);
     await settled(page);
@@ -190,3 +310,58 @@ for (const [name, look, size] of [
     expect(await wrong(page)).toEqual([]);
   });
 }
+
+test('on a phone the scene, the name of the part, its first words and what can be done lie in one window', async ({ browser, baseURL }, info) => {
+  test.skip(info.project.name !== 'phone', 'on a wide window they stand side by side');
+  const learner = await Person.create(browser, baseURL!, { still: true });
+  const { page } = learner;
+  // The second part, where everything can be done in the lab that there is to do.
+  let now = await open(learner);
+  for (let i = 0; !(now.step === 'explain' && now.part === 1); i += 1) {
+    const kind = now.step === 'recall' ? 'answer' : now.step === 'explain' ? 'ready' : 'continue';
+    now = await learner.post<Session>(`/study-sessions/${now.id}/actions`, { client_id: `w-${i}-${now.id}`.slice(0, 60), version: now.version, kind, ...(kind === 'answer' ? { answer: (await answerKey(now.question!.id))[now.question!.id], confidence: 3, response_ms: 4000 } : {}) });
+  }
+  await page.reload();
+  // The phone of the chosen picture, a common one, and a small one: there the steps of the tree come after a short movement of the thumb.
+  for (const [width, height, seen] of [[390, 844, ['name', 'words', 'told', 'priority', 'steps']], [412, 839, ['name', 'words', 'told', 'priority', 'steps']], [360, 740, ['name', 'words', 'told', 'priority']]] as const) {
+    await page.setViewportSize({ width, height });
+    await settled(page);
+    const at = await page.evaluate(() => {
+      const box = (s: string) => document.querySelector(s)!.getBoundingClientRect();
+      const all = { name: box('.stp-sheet h1'), words: box('.stp-sheet .reading p'), told: box('.stp-told p'), priority: box('.stp-stepper'), steps: box('.stp-stages') };
+      const foot = box('.stp-sheet .safe-bottom').top;
+      return { order: Object.values(all).map((r) => r.top), seen: Object.entries(all).filter(([, r]) => r.bottom <= foot + 1).map(([name]) => name), scene: box('.stp-sheet').top / innerHeight };
+    });
+    expect(at.order, 'one after the other').toEqual([...at.order].sort((a, b) => a - b));
+    expect(at.seen, `${width} by ${height}`).toEqual([...seen]);
+    expect(at.scene, 'the part of the window that the scene has').toBeGreaterThan(0.42);
+  }
+});
+
+test('what is opened beside the lesson opens where it can be seen', async ({ browser, baseURL }, info) => {
+  for (const size of info.project.name === 'phone' ? [null] : [null, { width: 1180, height: 820 }, { width: 1366, height: 657 }]) {
+    const page = await inWindow(browser, baseURL!, size);
+    for (const name of ['اسأل عن الجزء ده', 'ملاحظاتك']) {
+      await press(page, name);
+      const panel = page.getByRole(info.project.name === 'phone' ? 'dialog' : 'complementary', { name });
+      await expect(panel, `${name} in ${JSON.stringify(size)}`).toBeInViewport({ ratio: 0.95 });
+      if (info.project.name === 'phone') { await page.keyboard.press('Escape'); await expect(panel).toHaveCount(0); }
+    }
+    await page.context().close();
+  }
+});
+
+test('while a question is open the lab rests, and nothing shows through its photograph', async ({ browser, baseURL }) => {
+  const page = await inWindow(browser, baseURL!, null);
+  await press(page, 'فهمت، اسألني');
+  await expect(page.locator('.stp-room')).toContainText('المعمل مستنيك لحد ما تجاوب');
+  await settled(page);
+  // Under the photograph lies a drawing for whoever cannot fetch it, a little wider than the switches. With it or without it, the page looks the same.
+  const corners = await page.locator('.stp-under rect').evaluateAll((all) => all.map((e) => { const r = e.getBoundingClientRect(); return [r.left + 5, r.top + 5] as const; }).filter(([x, y]) => x > 4 && y > 4));
+  expect(corners.length).toBeGreaterThan(0);
+  const light = async () => { const all: number[] = []; for (const [x, y] of corners) all.push(Math.round(await lightAt(page, x, y))); return all; };
+  const seen = await light();
+  await page.addStyleTag({ content: '.stp-under { visibility: hidden; }' });
+  const alone = await light();
+  expect(Math.max(...seen.map((v, i) => Math.abs(v - alone[i]!)))).toBeLessThan(3);
+});
