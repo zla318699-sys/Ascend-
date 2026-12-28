@@ -9,6 +9,8 @@ from collections.abc import Callable, Iterator
 from pathlib import Path
 from typing import Any
 
+from tests.support.guard import only_test_databases
+
 APP_URL = os.environ.get(
     "ASCEND_TEST_DATABASE_URL", "postgresql+psycopg://ascend_app:ascend_app_dev@localhost:5433/ascend_test"
 )
@@ -16,6 +18,8 @@ OWNER_URL = os.environ.get(
     "ASCEND_TEST_OWNER_DATABASE_URL",
     "postgresql+psycopg://ascend_owner:ascend_owner_dev@localhost:5433/ascend_test",
 )
+# Everything in it will be emptied. This comes before anything is imported that could connect.
+only_test_databases(APP_URL, OWNER_URL, os.environ, Path(__file__).resolve().parents[3] / ".env")
 os.environ.update(
     ASCEND_ENV="test",
     ASCEND_DATABASE_URL=APP_URL,

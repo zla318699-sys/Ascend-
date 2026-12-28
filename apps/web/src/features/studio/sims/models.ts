@@ -10,17 +10,18 @@ export const PORT: Record<Host, number> = { A: 1, B: 2, C: 3, D: 4 };
 export type MacTable = Partial<Record<Host, number>>;
 export interface Sent { table: MacTable; learned: boolean; out: number[]; flooded: boolean }
 
-/** One frame through a four-port switch. `*` is a broadcast. */
-export function sendFrame(table: MacTable, from: Host, to: Host | '*'): Sent {
+export type Vlans = Record<Host, number>;
+/** One frame through a four-port switch. `*` is a broadcast. With VLANs the switch is several: a frame stays in the one it came in on, also when the table knows the address elsewhere. */
+export function sendFrame(table: MacTable, from: Host, to: Host | '*', vlans?: Vlans): Sent {
   const learned = table[from] !== PORT[from];
   const next = { ...table, [from]: PORT[from] };
-  const known = to === '*' ? undefined : next[to];
-  const out = known === undefined ? HOSTS.map((h) => PORT[h]).filter((p) => p !== PORT[from]) : [known];
+  const same = (h: Host) => !vlans || vlans[h] === vlans[from];
+  const known = to === '*' || !same(to) ? undefined : next[to];
+  const out = known === undefined ? HOSTS.filter((h) => h !== from && same(h)).map((h) => PORT[h]) : [known];
   return { table: next, learned, out, flooded: known === undefined };
 }
 
 // --- VLAN ---
-export type Vlans = Record<Host, number>;
 export const receivers = (vlans: Vlans, from: Host): Host[] => HOSTS.filter((h) => h !== from && vlans[h] === vlans[from]);
 
 // --- spanning tree on a triangle of equal links ---

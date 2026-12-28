@@ -97,6 +97,8 @@ class PracticeOut(BaseModel):
 
     question: QuestionOut | None
     left: int
+    # Left out because a paper that is still open asks them.
+    held: int = 0
     # From the last answers of this sitting: whether the next question is meant to be easier or harder.
     level: Literal["easier", "steady", "harder"] = "steady"
 
@@ -116,18 +118,28 @@ class CauseCount(BaseModel):
     count: int
 
 
+class CauseOut(BaseModel):
+    """The likely reason for the miss, with the facts it rests on."""
+
+    kind: Literal["mix_up", "missing_base", "faded", "rushed", "too_sure", "half_known", "new_idea"]
+    concept: ConceptBrief | None
+    evidence: dict[str, Any]
+
+
 class MistakeOut(BaseModel):
-    """One idea that went wrong, with the last question that showed it. Closed while an exam is running."""
+    """One idea that went wrong, and why. What was asked and what would have been right is not here: that is asked for."""
 
     concept: ConceptBrief
     subject: SubjectName
     state: MistakeState
     times: int
     last_at: datetime
+    # What the last wrong answer looked like, and the likely reason for it with its facts.
     cause: str | None
+    why: CauseOut
     confidence: int | None
-    question: QuestionOut | None
-    feedback: FeedbackOut | None
+    # How often past exams asked about it. The ones asked most come first.
+    asked: int
 
 
 class MistakesOut(BaseModel):
@@ -136,6 +148,50 @@ class MistakesOut(BaseModel):
     fixed: int
     causes: list[CauseCount]
     items: list[MistakeOut]
+    locked: bool
+
+
+class MistakeStep(BaseModel):
+    at: datetime
+    verdict: Verdict
+    context: Literal["lesson", "practice", "exam", "review"]
+    # Which of the questions on this idea it was, counted in the order they came up.
+    question: int
+
+
+class SideOut(BaseModel):
+    """One of two ideas that get mixed up, as the lesson and the file say it."""
+
+    concept: ConceptBrief
+    example: str
+    source: SourceRef | None
+
+
+class RepairNote(BaseModel):
+    """The idea in other words, for just before it is asked again."""
+
+    text: str
+    example: str
+    mnemonic: str
+    source: SourceRef | None
+
+
+class MistakeDetail(BaseModel):
+    """Closed while a paper is open: then only the way from wrong to right is left."""
+
+    concept: ConceptBrief
+    subject: SubjectName
+    state: MistakeState
+    why: CauseOut
+    history: list[MistakeStep]
+    # The idea and the one it gets mixed up with. Empty when nothing says that they were mixed.
+    sides: list[SideOut]
+    repair: RepairNote | None
+    # The question that was missed last, how it was answered, and its solution.
+    question: QuestionOut | None
+    feedback: FeedbackOut | None
+    # Other questions on the idea. With fewer than two of them the missed one has to come back.
+    others: int
     locked: bool
 
 
@@ -230,20 +286,33 @@ Focus = Literal["balanced", "past_exams", "weak"]
 class ExamIn(BaseModel):
     subject_id: uuid.UUID
     title: Annotated[str, StringConstraints(strip_whitespace=True, max_length=200)] = ""
-    minutes: int = Field(30, ge=5, le=300)
+    # None for no clock: it waits until it is handed in.
+    minutes: int | None = Field(30, ge=5, le=300)
     count: int = Field(15, ge=3, le=80)
     focus: Focus = "balanced"
     shared: bool = False
+
+
+class MadeOf(BaseModel):
+    """Where the questions of a practice exam come from. None of them is a question of a real paper."""
+
+    # Made by rules from the learner's own files.
+    extracted: int = 0
+    # Written by a person.
+    teacher: int = 0
+    # From an introduction by ASCEND.
+    starter: int = 0
 
 
 class ExamOut(BaseModel):
     id: uuid.UUID
     subject_id: uuid.UUID
     title: str
-    minutes: int
+    minutes: int | None
     focus: Focus
     questions: int
     requested: int
+    made_of: MadeOf
     shared: bool
     mine: bool
     created_at: datetime
@@ -264,7 +333,7 @@ class SaveIn(BaseModel):
 
 class SavedOut(BaseModel):
     saved_at: datetime
-    remaining_seconds: int
+    remaining_seconds: int | None
 
 
 class ConceptResult(BaseModel):
@@ -288,7 +357,8 @@ class ExamResult(BaseModel):
     max_score: float
     ratio: float
     unanswered: int
-    minutes_used: int
+    # None for an exam without a clock: how long it lay open says nothing.
+    minutes_used: int | None
     by_concept: list[ConceptResult]
     by_error: dict[str, int]
     items: list[ExamItemResult]
@@ -301,8 +371,8 @@ class ExamAttemptOut(BaseModel):
     title: str
     status: Literal["running", "submitted", "expired"]
     started_at: datetime
-    due_at: datetime
-    remaining_seconds: int
+    due_at: datetime | None
+    remaining_seconds: int | None
     questions: list[PaperQuestion]
     answers: dict[uuid.UUID, dict[str, Any]]
     flags: list[uuid.UUID]

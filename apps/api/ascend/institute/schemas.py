@@ -23,6 +23,13 @@ class ClassPatch(BaseModel):
     archived: bool | None = None
 
 
+class InviteOut(BaseModel):
+    """A code that still lets people in. The code itself is not kept, so it cannot be told again."""
+
+    until: datetime
+    left: int
+
+
 class ClassOut(BaseModel):
     id: uuid.UUID
     name: str
@@ -32,6 +39,15 @@ class ClassOut(BaseModel):
     students: int
     mine: bool
     archived_at: datetime | None
+    # The nearest work that is still to do. For a learner, what they have not handed in.
+    next_title: str | None = None
+    next_due_at: datetime | None = None
+    # When something last happened here. A learner is told of their teacher only, never of a classmate.
+    last_active_at: datetime | None = None
+    # For whoever runs the class.
+    to_grade: int = 0
+    drafts: int = 0
+    invite: InviteOut | None = None
 
 
 class PersonOut(BaseModel):
@@ -143,13 +159,19 @@ class StudentRow(BaseModel):
     submitted: int
     late: int
     missing: int
+    # Why somebody should look at this learner. Work that is overdue, a week without studying, or too little that is right.
+    needs: list[Literal["missing", "quiet", "weak"]]
 
 
 class ConceptRow(BaseModel):
     concept_id: uuid.UUID
     title: str
-    mastery: float
+    # Nothing while so few answered that it would speak of them and not of the class.
+    mastery: float | None
     students: int
+    answers: int
+    # Where it is taught.
+    lesson_id: uuid.UUID | None
 
 
 class ClassReport(BaseModel):
@@ -157,8 +179,11 @@ class ClassReport(BaseModel):
     name: str
     subject: str
     assignments: int
+    # The class as a whole, and how many learners that rests on.
+    mastery: float | None
+    measured: int
     students: list[StudentRow]
-    # Weakest first.
+    # Weakest first, and last those that nothing can be said of yet.
     concepts: list[ConceptRow]
 
 

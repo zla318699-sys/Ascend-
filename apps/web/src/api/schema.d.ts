@@ -453,6 +453,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/cards/{card_id}/turn": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Turn Card
+         * @description The answer, after an attempt or an honest "I do not remember".
+         */
+        post: operations["turn_card"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/catalogue": {
         parameters: {
             query?: never;
@@ -561,6 +581,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/classes/{class_id}/report.csv": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Export Class Report */
+        get: operations["export_class_report"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/classes/{class_id}/students/{student_id}": {
         parameters: {
             query?: never;
@@ -611,6 +648,46 @@ export interface paths {
         head?: never;
         /** Update Concept */
         patch: operations["update_concept"];
+        trace?: never;
+    };
+    "/api/v1/concepts/{concept_id}/evidence": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read Evidence
+         * @description What the level of one idea rests on, where it is taught and what it stands on.
+         */
+        get: operations["read_evidence"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/documents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List All Documents
+         * @description The files of every subject on the shelf, the newest first.
+         */
+        get: operations["list_all_documents"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/v1/documents/{document_id}": {
@@ -1254,6 +1331,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/mistakes/{concept_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read Mistake
+         * @description One idea out of the notebook, with the question that was missed and its solution. Closed while a paper is open.
+         */
+        get: operations["read_mistake"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/notes": {
         parameters: {
             query?: never;
@@ -1349,6 +1446,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/palaces/{subject_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Palace */
+        get: operations["read_palace"];
+        /**
+         * Save Palace
+         * @description Keeps the whole way: names, order, what stands where. All of it or nothing.
+         */
+        put: operations["save_palace"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/plan": {
         parameters: {
             query?: never;
@@ -1412,6 +1530,44 @@ export interface paths {
         put?: never;
         /** Rebuild Plan */
         post: operations["rebuild_plan"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/plan/recovery": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Offer Recovery
+         * @description Where the missed blocks would go. Nothing changes until the learner says so.
+         */
+        get: operations["offer_recovery"];
+        put?: never;
+        /** Accept Recovery */
+        post: operations["accept_recovery"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/plan/recovery/undo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Undo Recovery */
+        post: operations["undo_recovery"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1583,6 +1739,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/reviews/pack": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read Pack
+         * @description What a device keeps for two days without a connection.
+         */
+        get: operations["read_pack"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/reviews/queue": {
         parameters: {
             query?: never;
@@ -1592,7 +1768,7 @@ export interface paths {
         };
         /**
          * Read Queue
-         * @description Cards due now. A horizon adds the coming days, for studying without a connection.
+         * @description Cards due now, as questions. A horizon adds the coming days.
          */
         get: operations["read_queue"];
         put?: never;
@@ -1652,6 +1828,26 @@ export interface paths {
         head?: never;
         /** Update Part */
         patch: operations["update_part"];
+        trace?: never;
+    };
+    "/api/v1/segments/{segment_id}/restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Restore Part
+         * @description Puts back what the part said before anyone changed it.
+         */
+        post: operations["restore_part"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/v1/starters": {
@@ -2107,6 +2303,35 @@ export interface components {
             /** Value */
             value?: boolean | null;
         };
+        /**
+         * AnswerSeen
+         * @description One answer as evidence. Its question is there; what would have been right is not.
+         */
+        AnswerSeen: {
+            /**
+             * At
+             * Format: date-time
+             */
+            at: string;
+            /** Cause */
+            cause: string | null;
+            /**
+             * Context
+             * @enum {string}
+             */
+            context: "lesson" | "practice" | "exam" | "review";
+            /** Guessed */
+            guessed: boolean;
+            /** Score */
+            score: number;
+            /** Stem */
+            stem: string;
+            /**
+             * Verdict
+             * @enum {string}
+             */
+            verdict: "correct" | "partial" | "incorrect" | "blank";
+        };
         /** AssignmentIn */
         AssignmentIn: {
             /** Due At */
@@ -2560,14 +2785,26 @@ export interface components {
             /** Assignments */
             assignments: components["schemas"]["AssignmentOut"][];
             /**
+             * Drafts
+             * @default 0
+             */
+            drafts: number;
+            /**
              * Id
              * Format: uuid
              */
             id: string;
+            invite?: components["schemas"]["InviteOut"] | null;
+            /** Last Active At */
+            last_active_at?: string | null;
             /** Mine */
             mine: boolean;
             /** Name */
             name: string;
+            /** Next Due At */
+            next_due_at?: string | null;
+            /** Next Title */
+            next_title?: string | null;
             /** Students */
             students: components["schemas"]["StudentOut"][];
             /** Subject */
@@ -2576,6 +2813,11 @@ export interface components {
             subject_id: string | null;
             /** Teacher */
             teacher: string;
+            /**
+             * To Grade
+             * @default 0
+             */
+            to_grade: number;
         };
         /** ClassIn */
         ClassIn: {
@@ -2589,14 +2831,26 @@ export interface components {
             /** Archived At */
             archived_at: string | null;
             /**
+             * Drafts
+             * @default 0
+             */
+            drafts: number;
+            /**
              * Id
              * Format: uuid
              */
             id: string;
+            invite?: components["schemas"]["InviteOut"] | null;
+            /** Last Active At */
+            last_active_at?: string | null;
             /** Mine */
             mine: boolean;
             /** Name */
             name: string;
+            /** Next Due At */
+            next_due_at?: string | null;
+            /** Next Title */
+            next_title?: string | null;
             /** Students */
             students: number;
             /** Subject */
@@ -2605,6 +2859,11 @@ export interface components {
             subject_id: string | null;
             /** Teacher */
             teacher: string;
+            /**
+             * To Grade
+             * @default 0
+             */
+            to_grade: number;
         };
         /** ClassPatch */
         ClassPatch: {
@@ -2624,6 +2883,10 @@ export interface components {
             class_id: string;
             /** Concepts */
             concepts: components["schemas"]["ConceptRow"][];
+            /** Mastery */
+            mastery: number | null;
+            /** Measured */
+            measured: number;
             /** Name */
             name: string;
             /** Students */
@@ -2726,13 +2989,17 @@ export interface components {
         };
         /** ConceptRow */
         ConceptRow: {
+            /** Answers */
+            answers: number;
             /**
              * Concept Id
              * Format: uuid
              */
             concept_id: string;
+            /** Lesson Id */
+            lesson_id: string | null;
             /** Mastery */
-            mastery: number;
+            mastery: number | null;
             /** Students */
             students: number;
             /** Title */
@@ -2858,6 +3125,10 @@ export interface components {
             day: string;
             /** Free Minutes */
             free_minutes: number;
+            /** Gaps */
+            gaps: components["schemas"]["Gap"][];
+            /** Outside Minutes */
+            outside_minutes: number;
             /** Planned Minutes */
             planned_minutes: number;
         };
@@ -3058,6 +3329,27 @@ export interface components {
              */
             status: "pending" | "sent" | "dead";
         };
+        /** EvidenceOut */
+        EvidenceOut: {
+            /** Answers */
+            answers: components["schemas"]["AnswerSeen"][];
+            /** Asked */
+            asked: number;
+            /** Correct */
+            correct: number;
+            leaf: components["schemas"]["LeafOut"];
+            /** Lessons */
+            lessons: components["schemas"]["TaughtIn"][];
+            /** Links */
+            links: components["schemas"]["LinkSeen"][];
+            /** Questions */
+            questions: number;
+            /** Sources */
+            sources: components["schemas"]["SourceRef"][];
+            subject: components["schemas"]["SubjectBrief"];
+            /** Summary */
+            summary: string;
+        };
         /** ExamAttemptOut */
         ExamAttemptOut: {
             /** Answers */
@@ -3066,11 +3358,8 @@ export interface components {
                     [key: string]: unknown;
                 };
             };
-            /**
-             * Due At
-             * Format: date-time
-             */
-            due_at: string;
+            /** Due At */
+            due_at: string | null;
             /**
              * Exam Id
              * Format: uuid
@@ -3086,7 +3375,7 @@ export interface components {
             /** Questions */
             questions: components["schemas"]["PaperQuestion"][];
             /** Remaining Seconds */
-            remaining_seconds: number;
+            remaining_seconds: number | null;
             result?: components["schemas"]["ExamResult"] | null;
             /**
              * Started At
@@ -3123,7 +3412,7 @@ export interface components {
              * Minutes
              * @default 30
              */
-            minutes: number;
+            minutes: number | null;
             /**
              * Shared
              * @default false
@@ -3169,10 +3458,11 @@ export interface components {
              * Format: uuid
              */
             id: string;
+            made_of: components["schemas"]["MadeOf"];
             /** Mine */
             mine: boolean;
             /** Minutes */
-            minutes: number;
+            minutes: number | null;
             /** Questions */
             questions: number;
             /** Ratio */
@@ -3210,11 +3500,15 @@ export interface components {
         };
         /** ExamPoint */
         ExamPoint: {
+            /** Answered */
+            answered: number;
             /**
              * At
              * Format: date-time
              */
             at: string;
+            /** Questions */
+            questions: number;
             /** Ratio */
             ratio: number;
             /** Title */
@@ -3233,7 +3527,7 @@ export interface components {
             /** Max Score */
             max_score: number;
             /** Minutes Used */
-            minutes_used: number;
+            minutes_used: number | null;
             /** Ratio */
             ratio: number;
             /** Score */
@@ -3243,6 +3537,11 @@ export interface components {
         };
         /** ExplainOut */
         ExplainOut: {
+            /**
+             * Contrasts
+             * @default []
+             */
+            contrasts: string[];
             /** Example */
             example: string;
             /**
@@ -3376,6 +3675,13 @@ export interface components {
             /** Recall */
             recall: number;
         };
+        /** Gap */
+        Gap: {
+            /** End Minute */
+            end_minute: number;
+            /** Start Minute */
+            start_minute: number;
+        };
         /** GradeIn */
         GradeIn: {
             /**
@@ -3439,6 +3745,11 @@ export interface components {
             /** Due */
             due: number;
             focus?: components["schemas"]["FocusOut"] | null;
+            /**
+             * Free Minutes
+             * @default 0
+             */
+            free_minutes: number;
             next_exam: components["schemas"]["MilestoneOut"] | null;
             /** Next Review At */
             next_review_at: string | null;
@@ -3486,6 +3797,9 @@ export interface components {
             hours: components["schemas"]["DayPart"][];
             /** Leaves */
             leaves: components["schemas"]["LeafOut"][];
+            /** Lessons */
+            lessons: components["schemas"]["LessonLeaves"][];
+            next?: components["schemas"]["RecommendationOut"] | null;
             retention: components["schemas"]["Retention"] | null;
             subject: components["schemas"]["SubjectBrief"];
         };
@@ -3520,6 +3834,19 @@ export interface components {
             students: number;
             /** Teachers */
             teachers: number;
+        };
+        /**
+         * InviteOut
+         * @description A code that still lets people in. The code itself is not kept, so it cannot be told again.
+         */
+        InviteOut: {
+            /** Left */
+            left: number;
+            /**
+             * Until
+             * Format: date-time
+             */
+            until: string;
         };
         /** JoinIn */
         JoinIn: {
@@ -3581,6 +3908,11 @@ export interface components {
             /** Minutes */
             minutes: number;
             /**
+             * Needs
+             * @default []
+             */
+            needs: components["schemas"]["NeedOut"][];
+            /**
              * Origin
              * @enum {string}
              */
@@ -3594,6 +3926,12 @@ export interface components {
             parts: components["schemas"]["PartOut"][];
             /** Session Id */
             session_id?: string | null;
+            source?: components["schemas"]["LessonSource"] | null;
+            /**
+             * States
+             * @default []
+             */
+            states: ("done" | "parked" | "now" | "left")[];
             /**
              * Status
              * @enum {string}
@@ -3604,6 +3942,21 @@ export interface components {
              * Format: uuid
              */
             subject_id: string;
+            /** Title */
+            title: string;
+        };
+        /**
+         * LessonLeaves
+         * @description The way from a subject to its ideas: a lesson and what it teaches, in order.
+         */
+        LessonLeaves: {
+            /** Concepts */
+            concepts: string[];
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
             /** Title */
             title: string;
         };
@@ -3628,6 +3981,11 @@ export interface components {
             /** Minutes */
             minutes: number;
             /**
+             * Needs
+             * @default []
+             */
+            needs: components["schemas"]["NeedOut"][];
+            /**
              * Origin
              * @enum {string}
              */
@@ -3639,6 +3997,12 @@ export interface components {
             parked: number;
             /** Session Id */
             session_id?: string | null;
+            source?: components["schemas"]["LessonSource"] | null;
+            /**
+             * States
+             * @default []
+             */
+            states: ("done" | "parked" | "now" | "left")[];
             /**
              * Status
              * @enum {string}
@@ -3658,6 +4022,28 @@ export interface components {
             position?: number | null;
             /** Title */
             title?: string | null;
+        };
+        /**
+         * LessonSource
+         * @description The learner's own file that a lesson was made from.
+         */
+        LessonSource: {
+            /**
+             * Document Id
+             * Format: uuid
+             */
+            document_id: string;
+            /** First Page */
+            first_page: number | null;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "study_guide" | "exam" | "exam_solution";
+            /** Last Page */
+            last_page: number | null;
+            /** Title */
+            title: string;
         };
         /** LinkIn */
         LinkIn: {
@@ -3700,6 +4086,20 @@ export interface components {
              */
             to_id: string;
         };
+        /** LinkSeen */
+        LinkSeen: {
+            concept: components["schemas"]["ConceptBrief"];
+            /**
+             * Level
+             * @enum {string}
+             */
+            level: "new" | "weak" | "growing" | "mastered";
+            /**
+             * Role
+             * @enum {string}
+             */
+            role: "needs" | "opens" | "related" | "contrasts" | "part_of" | "holds";
+        };
         /** LinkStep */
         LinkStep: {
             concept: components["schemas"]["ConceptBrief"];
@@ -3724,6 +4124,27 @@ export interface components {
             email: string;
             /** Password */
             password: string;
+        };
+        /**
+         * MadeOf
+         * @description Where the questions of a practice exam come from. None of them is a question of a real paper.
+         */
+        MadeOf: {
+            /**
+             * Extracted
+             * @default 0
+             */
+            extracted: number;
+            /**
+             * Starter
+             * @default 0
+             */
+            starter: number;
+            /**
+             * Teacher
+             * @default 0
+             */
+            teacher: number;
         };
         /** MasteryChange */
         MasteryChange: {
@@ -3864,22 +4285,47 @@ export interface components {
             weight: number;
         };
         /**
+         * MistakeDetail
+         * @description Closed while a paper is open: then only the way from wrong to right is left.
+         */
+        MistakeDetail: {
+            concept: components["schemas"]["ConceptBrief"];
+            feedback: components["schemas"]["FeedbackOut"] | null;
+            /** History */
+            history: components["schemas"]["MistakeStep"][];
+            /** Locked */
+            locked: boolean;
+            /** Others */
+            others: number;
+            question: components["schemas"]["QuestionOut"] | null;
+            repair: components["schemas"]["RepairNote"] | null;
+            /** Sides */
+            sides: components["schemas"]["SideOut"][];
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "open" | "healing" | "fixed";
+            subject: components["schemas"]["SubjectName"];
+            why: components["schemas"]["CauseOut"];
+        };
+        /**
          * MistakeOut
-         * @description One idea that went wrong, with the last question that showed it. Closed while an exam is running.
+         * @description One idea that went wrong, and why. What was asked and what would have been right is not here: that is asked for.
          */
         MistakeOut: {
+            /** Asked */
+            asked: number;
             /** Cause */
             cause: string | null;
             concept: components["schemas"]["ConceptBrief"];
             /** Confidence */
             confidence: number | null;
-            feedback: components["schemas"]["FeedbackOut"] | null;
             /**
              * Last At
              * Format: date-time
              */
             last_at: string;
-            question: components["schemas"]["QuestionOut"] | null;
             /**
              * State
              * @enum {string}
@@ -3888,6 +4334,27 @@ export interface components {
             subject: components["schemas"]["SubjectName"];
             /** Times */
             times: number;
+            why: components["schemas"]["CauseOut"];
+        };
+        /** MistakeStep */
+        MistakeStep: {
+            /**
+             * At
+             * Format: date-time
+             */
+            at: string;
+            /**
+             * Context
+             * @enum {string}
+             */
+            context: "lesson" | "practice" | "exam" | "review";
+            /** Question */
+            question: number;
+            /**
+             * Verdict
+             * @enum {string}
+             */
+            verdict: "correct" | "partial" | "incorrect" | "blank";
         };
         /** MistakesOut */
         MistakesOut: {
@@ -3903,6 +4370,26 @@ export interface components {
             locked: boolean;
             /** Open */
             open: number;
+        };
+        /**
+         * NeedOut
+         * @description Something a lesson stands on that the learner does not hold yet. It explains an order and locks nothing.
+         */
+        NeedOut: {
+            /**
+             * Concept Id
+             * Format: uuid
+             */
+            concept_id: string;
+            /** Lesson Id */
+            lesson_id: string | null;
+            /**
+             * Level
+             * @enum {string}
+             */
+            level: "new" | "weak";
+            /** Title */
+            title: string;
         };
         /**
          * NextDays
@@ -4135,6 +4622,23 @@ export interface components {
             /** Weak */
             weak: number;
         };
+        /**
+         * PackOut
+         * @description Two days of cards for a device that may lose its connection. Each back is sealed against being read by chance: a
+         *     `BackOut` in JSON, each byte joined by exclusive or with the 16 bytes of the card's id in turn, in Base64.
+         */
+        PackOut: {
+            /** Cards */
+            cards: components["schemas"]["QueueCard"][];
+            /** Due */
+            due: number;
+            /** Next Due At */
+            next_due_at: string | null;
+            /** Sealed */
+            sealed: {
+                [key: string]: string;
+            };
+        };
         /** PageOut */
         PageOut: {
             /** Confidence */
@@ -4148,6 +4652,18 @@ export interface components {
             number: number;
             /** Text */
             text: string;
+        };
+        /** PalaceIn */
+        PalaceIn: {
+            /** Places */
+            places: components["schemas"]["Place"][];
+        };
+        /** PalaceOut */
+        PalaceOut: {
+            /** Places */
+            places: components["schemas"]["Place"][];
+            /** Saved At */
+            saved_at: string | null;
         };
         /** PaperQuestion */
         PaperQuestion: {
@@ -4179,6 +4695,11 @@ export interface components {
              * Format: uuid
              */
             concept_id: string;
+            /**
+             * Edited
+             * @default false
+             */
+            edited: boolean;
             /** Example */
             example: string;
             /** Explanation */
@@ -4240,6 +4761,21 @@ export interface components {
             id: string;
             /** Name */
             name: string;
+        };
+        /**
+         * Place
+         * @description One place on the way. It may stand empty.
+         */
+        Place: {
+            /** Card Id */
+            card_id?: string | null;
+            /** Name */
+            name: string;
+            /**
+             * Picture
+             * @default
+             */
+            picture: string;
         };
         /** PlanOut */
         PlanOut: {
@@ -4313,6 +4849,11 @@ export interface components {
          * @description `question` is empty when every suitable question was asked.
          */
         PracticeOut: {
+            /**
+             * Held
+             * @default 0
+             */
+            held: number;
             /** Left */
             left: number;
             /**
@@ -4525,7 +5066,7 @@ export interface components {
         };
         /**
          * QueueCard
-         * @description Holds its back side, because turning a card must work without a connection.
+         * @description A question. Its back is empty and its sources name their page without quoting it: `/cards/{id}/turn` answers.
          */
         QueueCard: {
             /** Back */
@@ -4553,6 +5094,8 @@ export interface components {
             kind: "concept" | "own";
             /** Lapses */
             lapses: number;
+            /** Last Reviewed At */
+            last_reviewed_at: string | null;
             next_days: components["schemas"]["NextDays"];
             /** Recall */
             recall: number;
@@ -4586,6 +5129,8 @@ export interface components {
          * @description How ready a learner is for an exam in one subject: a range and its evidence, or how much is missing for one.
          */
         ReadinessOut: {
+            /** Answers */
+            answers: number;
             /** Answers Needed */
             answers_needed: number;
             /**
@@ -4609,6 +5154,10 @@ export interface components {
         };
         /** ReadinessTopic */
         ReadinessTopic: {
+            /** Answers */
+            answers: number;
+            /** Asked */
+            asked: number;
             /**
              * Concept Id
              * Format: uuid
@@ -4657,10 +5206,85 @@ export interface components {
             /** New Password */
             new_password: string;
         };
+        /**
+         * RecoveredOut
+         * @description What was changed, which is also what takes it back.
+         */
+        RecoveredOut: {
+            /** Made */
+            made: string[];
+            /** Missed */
+            missed: string[];
+        };
         /** RecoveryCodes */
         RecoveryCodes: {
             /** Codes */
             codes: string[];
+        };
+        /** RecoveryIn */
+        RecoveryIn: {
+            /** Moves */
+            moves: components["schemas"]["RecoveryStep"][];
+        };
+        /** RecoveryLeft */
+        RecoveryLeft: {
+            block: components["schemas"]["BlockOut"];
+            /**
+             * Reason
+             * @enum {string}
+             */
+            reason: "no_time_before_due" | "no_free_time";
+        };
+        /**
+         * RecoveryMove
+         * @description One missed block and the place it would get, with what that does to the day.
+         */
+        RecoveryMove: {
+            block: components["schemas"]["BlockOut"];
+            /**
+             * Day
+             * Format: date
+             */
+            day: string;
+            /** Exam */
+            exam: string | null;
+            /** Free Minutes */
+            free_minutes: number;
+            /** Planned After */
+            planned_after: number;
+            /** Planned Before */
+            planned_before: number;
+            /** Start Minute */
+            start_minute: number;
+            /**
+             * Why
+             * @enum {string}
+             */
+            why: "first_free" | "before_exam";
+        };
+        /** RecoveryOut */
+        RecoveryOut: {
+            /** Covered */
+            covered: components["schemas"]["BlockOut"][];
+            /** Left */
+            left: components["schemas"]["RecoveryLeft"][];
+            /** Moves */
+            moves: components["schemas"]["RecoveryMove"][];
+        };
+        /** RecoveryStep */
+        RecoveryStep: {
+            /**
+             * Block Id
+             * Format: uuid
+             */
+            block_id: string;
+            /**
+             * Day
+             * Format: date
+             */
+            day: string;
+            /** Start Minute */
+            start_minute: number;
         };
         /** Register */
         Register: {
@@ -4710,10 +5334,28 @@ export interface components {
              */
             reviews: boolean;
         };
+        /**
+         * RepairNote
+         * @description The idea in other words, for just before it is asked again.
+         */
+        RepairNote: {
+            /** Example */
+            example: string;
+            /** Mnemonic */
+            mnemonic: string;
+            source: components["schemas"]["SourceRef"] | null;
+            /** Text */
+            text: string;
+        };
         /** RepairOut */
         RepairOut: {
             cause: components["schemas"]["CauseOut"] | null;
             confused_with: components["schemas"]["ConceptBrief"] | null;
+            /**
+             * Contrasts
+             * @default []
+             */
+            contrasts: string[];
             /** Example */
             example: string;
             /**
@@ -4874,7 +5516,7 @@ export interface components {
         /** SavedOut */
         SavedOut: {
             /** Remaining Seconds */
-            remaining_seconds: number;
+            remaining_seconds: number | null;
             /**
              * Saved At
              * Format: date-time
@@ -4891,8 +5533,13 @@ export interface components {
              */
             mode: "words" | "meaning";
         };
-        /** SessionIn */
+        /**
+         * SessionIn
+         * @description Without a word it goes on with what is left of the lesson, or takes all of it again when nothing is.
+         */
         SessionIn: {
+            /** At */
+            at?: number | null;
             /**
              * Only Parked
              * @default false
@@ -4950,6 +5597,16 @@ export interface components {
             track: components["schemas"]["Track"][];
             /** Version */
             version: number;
+        };
+        /**
+         * SideOut
+         * @description One of two ideas that get mixed up, as the lesson and the file say it.
+         */
+        SideOut: {
+            concept: components["schemas"]["ConceptBrief"];
+            /** Example */
+            example: string;
+            source: components["schemas"]["SourceRef"] | null;
         };
         /** Solution */
         Solution: {
@@ -5060,6 +5717,8 @@ export interface components {
             minutes_week: number;
             /** Missing */
             missing: number;
+            /** Needs */
+            needs: ("missing" | "quiet" | "weak")[];
             student: components["schemas"]["PersonOut"];
             /** Studied */
             studied: number;
@@ -5235,6 +5894,18 @@ export interface components {
              */
             org_id: string;
         };
+        /** TaughtIn */
+        TaughtIn: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Part */
+            part: number;
+            /** Title */
+            title: string;
+        };
         /** TopicEvidence */
         TopicEvidence: {
             /**
@@ -5276,6 +5947,35 @@ export interface components {
             result: "" | "passed" | "parked";
             /** Title */
             title: string;
+        };
+        /**
+         * TurnIn
+         * @description What the learner did before asking for the answer. A card is never turned without one of the three.
+         */
+        TurnIn: {
+            /**
+             * How
+             * @enum {string}
+             */
+            how: "wrote" | "said" | "forgot";
+            /**
+             * Text
+             * @default
+             */
+            text: string;
+        };
+        /** TurnOut */
+        TurnOut: {
+            /**
+             * Again
+             * @default
+             */
+            again: string;
+            /** Back */
+            back: string;
+            check: components["schemas"]["CheckOut"] | null;
+            /** Sources */
+            sources: components["schemas"]["SourceRef"][];
         };
         /** UnscheduledOut */
         UnscheduledOut: {
@@ -6364,6 +7064,41 @@ export interface operations {
             };
         };
     };
+    turn_card: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                card_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TurnIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TurnOut"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
     read_catalogue: {
         parameters: {
             query?: never;
@@ -6660,6 +7395,37 @@ export interface operations {
             };
         };
     };
+    export_class_report: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                class_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
     read_student_report: {
         parameters: {
             query?: never;
@@ -6776,6 +7542,66 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ConceptOut"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    read_evidence: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                concept_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EvidenceOut"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    list_all_documents: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DocumentOut"][];
                 };
             };
             /** @description Client Error */
@@ -8158,6 +8984,37 @@ export interface operations {
             };
         };
     };
+    read_mistake: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                concept_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MistakeDetail"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
     list_notes: {
         parameters: {
             query?: {
@@ -8440,6 +9297,72 @@ export interface operations {
             };
         };
     };
+    read_palace: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                subject_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PalaceOut"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    save_palace: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                subject_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PalaceIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PalaceOut"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
     read_plan: {
         parameters: {
             query?: {
@@ -8577,6 +9500,101 @@ export interface operations {
             cookie?: never;
         };
         requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanOut"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    offer_recovery: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecoveryOut"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    accept_recovery: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RecoveryIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecoveredOut"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    undo_recovery: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RecoveredOut"];
+            };
+        };
         responses: {
             /** @description Successful Response */
             200: {
@@ -8891,6 +9909,35 @@ export interface operations {
             };
         };
     };
+    read_pack: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PackOut"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
     read_queue: {
         parameters: {
             query?: {
@@ -9001,6 +10048,37 @@ export interface operations {
                 "application/json": components["schemas"]["PartPatch"];
             };
         };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PartOut"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    restore_part: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                segment_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
         responses: {
             /** @description Successful Response */
             200: {

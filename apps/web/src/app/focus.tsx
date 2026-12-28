@@ -5,7 +5,7 @@ import { IconButton } from '@/ui/button';
 import { cx } from '@/ui/cx';
 import { PageBox } from '@/ui/page-box';
 import { staysBelow, staysOnTop } from '@/ui/stays';
-import { Backdrop, OfflineBanner } from './shell';
+import { Backdrop, OfflineBanner } from './backdrop';
 
 const canFill = typeof document !== 'undefined' && document.fullscreenEnabled;
 
@@ -48,7 +48,7 @@ export function FocusFrame({ onLeave, leaveLabel, progress, end, side, wide, chi
 export const Actions = ({ children, note }: { children: ReactNode; note?: ReactNode }) => (
   <>
   <div aria-hidden className="min-h-3 grow sm:hidden" />
-  <div ref={staysBelow} className="safe-bottom pane ink-room sticky bottom-3 z-10 mb-3 grid gap-2 rounded-tile px-3 pt-3 sm:static sm:mt-6 sm:mb-0 sm:flex sm:flex-wrap sm:items-center sm:border-0 sm:bg-transparent sm:bg-none sm:px-1 sm:pt-0 sm:pb-12 sm:shadow-none sm:backdrop-blur-none">
+  <div ref={staysBelow} data-floor className="safe-bottom pane ink-room sticky bottom-3 z-10 mb-3 grid gap-2 rounded-tile px-3 pt-3 sm:static sm:mt-6 sm:mb-0 sm:flex sm:flex-wrap sm:items-center sm:border-0 sm:bg-transparent sm:bg-none sm:px-1 sm:pt-0 sm:pb-12 sm:shadow-none sm:backdrop-blur-none">
     {children}
     {note ? <p className="text-center text-small text-muted sm:basis-full sm:text-start">{note}</p> : null}
   </div>

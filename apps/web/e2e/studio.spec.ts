@@ -1,4 +1,5 @@
 /** The Learning Studio: every simulation runs to its end, and what the learner changes changes what they see. */
+import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { Person } from './helpers';
 import { squeezed } from './squeezed';
@@ -7,6 +8,8 @@ const SIMS = ['mac-learning', 'frame', 'vlan', 'stp', 'port-states', 'topology',
 const player = (page: Page) => page.locator('[data-player]');
 const timeline = (page: Page) => page.getByRole('slider', { name: 'الخط الزمني' });
 const caption = (page: Page) => player(page).locator('figcaption');
+/** What the drawing and its words say now, without the controls. */
+const shown = (page: Page) => player(page).evaluate((it) => { const copy = it.cloneNode(true) as HTMLElement; copy.querySelectorAll('[data-chrome]').forEach((x) => x.remove()); return copy.textContent + [...copy.querySelectorAll('[aria-label]')].map((x) => x.getAttribute('aria-label')).join('|'); });
 
 test('every simulation opens and goes to its last step without an error', async ({ browser, baseURL }) => {
   test.setTimeout(120_000);
@@ -18,14 +21,25 @@ test('every simulation opens and goes to its last step without an error', async 
   page.on('console', (m) => { if (m.type() === 'error') wrong.push(`${now}: ${m.text()}`); });
   await page.goto('/studio');
   // The shelf shows every one of them, and nothing that does not open.
-  await expect(page.locator('a[href^="/studio/"]')).toHaveCount(SIMS.length);
+  await expect.poll(() => page.locator('a[href^="/studio/"]').evaluateAll((all) => new Set(all.map((a) => a.getAttribute('href'))).size)).toBe(SIMS.length);
   for (const id of SIMS) {
     now = id;
     await page.goto(`/studio/${id}`);
     await expect(player(page)).toBeVisible();
     const last = Number(await timeline(page).getAttribute('max'));
-    if (last > 0) { await timeline(page).focus(); await page.keyboard.press('End'); await expect(timeline(page)).toHaveValue(String(last)); }
+    if (last > 0) {
+      // Forward to the end and back again: a step is worked out from where it is, so the first picture is the same as before.
+      const first = await shown(page);
+      await timeline(page).focus(); await page.keyboard.press('End'); await expect(timeline(page)).toHaveValue(String(last));
+      if (await shown(page) === first) wrong.push(`${id}: its last step is its first`);
+      await page.keyboard.press('Home'); await expect(timeline(page)).toHaveValue('0');
+      if (await shown(page) !== first) wrong.push(`${id}: going back does not bring the first step back`);
+      await page.keyboard.press('End'); await expect(timeline(page)).toHaveValue(String(last));
+    }
     await expect(caption(page)).not.toBeEmpty();
+    // A colour on its way from one step to the next is neither of the two.
+    await page.evaluate(() => Promise.all(document.getAnimations().filter((a) => a.effect?.getComputedTiming().endTime !== Infinity).map((a) => a.finished.catch(() => undefined))));
+    for (const v of (await new AxeBuilder({ page: page as never }).analyze()).violations) wrong.push(`${id}: ${v.id} ${v.nodes.slice(0, 2).map((n) => n.html.slice(0, 120)).join(' | ')}`);
     if (test.info().project.name === 'phone') wrong.push(...(await squeezed(page)).map((w) => `${id} ${w}`));
     await page.getByRole('button', { name: 'كل الخطوات' }).click();
     await expect(page.getByRole('button', { name: 'خطوة خطوة' })).toBeVisible();
@@ -55,7 +69,8 @@ test('a guess comes before the step, and the answer after it', async ({ browser,
   const before = await timeline(page).inputValue();
   const question = player(page).getByRole('group', { name: 'مين عليه الدور؟' });
   await expect(question).toBeVisible();
-  await question.getByRole('button', { name: 'Chrome' }).click();
+  // Nothing has run yet: Word came first, so it is first.
+  await question.getByRole('button', { name: 'Word' }).click();
   await expect(player(page).getByText('توقّعك صح.')).toBeVisible();
   // Nothing moves on until the learner has read the answer.
   await expect(timeline(page)).toHaveValue(before);
@@ -138,10 +153,8 @@ test('an idea in a subject leads to the simulation that shows it, and back', asy
   const learner = await Person.create(browser, baseURL!, { still: true });
   const { page } = learner;
   const subject = await learner.post<{ id: string }>('/starters/switching');
-  await page.goto(`/library/${subject.id}/map`);
-  const seen = page.getByText('المفاهيم كقايمة');
-  await seen.click();
-  await page.locator('details').getByRole('button', { name: /STP|شجرة/ }).first().click();
+  await page.goto(`/library/${subject.id}/map?view=draw`);
+  await page.locator('.react-flow__node').filter({ hasText: /STP|شجرة/ }).first().click();
   await page.getByRole('link', { name: /^شوفها شغّالة/ }).click();
   await expect(page).toHaveURL(/\/studio\/stp/);
   const mine = page.locator('.tile', { has: page.getByRole('heading', { name: 'في موادك' }) });

@@ -1,6 +1,6 @@
 /** The plan follows the learner's hours and exams, and says what does not fit. */
 import { expect, test } from '@playwright/test';
-import { Person } from './helpers';
+import { dayIn, Person } from './helpers';
 
 test('hours and an exam shape the week, and a block can be moved', async ({ browser, baseURL }) => {
   const learner = await Person.create(browser, baseURL!);
@@ -19,7 +19,7 @@ test('hours and an exam shape the week, and a block can be moved', async ({ brow
 
   await page.getByRole('button', { name: 'ضيف امتحان' }).click();
   await dialog.getByLabel('اسم الامتحان').fill('امتحان الشبكات');
-  const day = new Date(Date.now() + 6 * 86_400_000).toISOString().slice(0, 10);
+  const day = dayIn(6);
   await dialog.getByLabel('يوم الامتحان').fill(day);
   await dialog.getByRole('button', { name: 'ضيف' }).click();
   await expect(page.getByText('امتحان الشبكات').first()).toBeVisible();
@@ -27,7 +27,8 @@ test('hours and an exam shape the week, and a block can be moved', async ({ brow
   const plan = await learner.get<{ days: { day: string; blocks: { id: string }[] }[] }>('/plan');
   const busy = plan.days.find((d) => d.blocks.length > 0)!;
   expect(busy).toBeTruthy();
-  await page.getByRole('tab').nth(plan.days.indexOf(busy)).click();
+  // Today is open from the start; another day opens when it is pressed.
+  if (busy !== plan.days[0]) await page.locator(`[data-day="${busy.day}"]`).click();
   await page.getByRole('button', { name: /^عدّل/ }).first().click();
   await dialog.getByLabel('الساعة').fill('07:15');
   await dialog.getByRole('button', { name: 'انقلها' }).click();
@@ -40,6 +41,7 @@ test('the focus timer survives closing the page', async ({ browser, baseURL }) =
   await learner.post('/plan/rebuild');
   const { page } = learner;
   await page.goto('/plan');
+  await page.getByRole('radio', { name: '٢٥' }).check({ force: true });
   await page.getByRole('button', { name: 'ابدأ التركيز' }).click();
   await expect(page.getByRole('timer')).toBeVisible();
   await page.waitForTimeout(1300);

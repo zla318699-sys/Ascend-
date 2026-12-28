@@ -1,4 +1,6 @@
+import base64
 import itertools
+import json
 import uuid
 from datetime import timedelta
 from zoneinfo import ZoneInfo
@@ -50,7 +52,83 @@ def test_a_finished_lesson_is_due_tomorrow_not_today(student, studied, owner):
     due = queue(student)
     assert len(due["cards"]) == len(studied["track"]) == due["due"]
     card = due["cards"][0]
-    assert card["front"] and card["back"] and card["sources"][0]["page"]
+    assert card["front"] and card["sources"][0]["page"] and card["last_reviewed_at"]
+
+
+def turn(api, card, how="said", text=""):
+    return api.post(f"/cards/{card['id']}/turn", {"how": how, "text": text})
+
+
+def summaries(owner, api):
+    """What the cards of this learner say on the other side, read behind the API."""
+    with owner.connect() as db:
+        rows = db.execute(
+            text("select c.id, k.summary from cards c join concepts k on k.id = c.concept_id where c.user_id = :u"),
+            {"u": api.user_id},
+        )
+        return {str(card): summary for card, summary in rows}
+
+
+def test_the_queue_asks_and_carries_no_answer(student, studied, owner):
+    days_pass(owner, student, 1)
+    raw = student.get("/reviews/queue").text
+    answers = summaries(owner, student)
+    assert len(answers) == len(studied["track"])
+    for summary in answers.values():
+        # Not in the back, and not in a quotation from the source either.
+        assert summary[:24] not in raw
+    assert all(c["back"] == "" and all(x["quote"] == "" for x in c["sources"]) for c in queue(student)["cards"])
+
+
+def test_a_card_is_turned_by_an_act_and_by_nothing_else(student, studied, owner, browser):
+    days_pass(owner, student, 1)
+    card = queue(student)["cards"][0]
+    answer = summaries(owner, student)[card["id"]]
+    assert student.post(f"/cards/{card['id']}/turn", {}).status_code == 422
+    assert turn(student, card, "wrote", "  ").status_code == 422
+    said = turn(student, card).json()
+    assert (said["back"], said["check"]) == (answer, None) and said["sources"][0]["quote"]
+    assert turn(browser().register(), card).status_code == 404
+
+
+def test_what_was_written_is_compared_when_the_card_is_turned(student, studied, owner):
+    days_pass(owner, student, 1)
+    card = queue(student)["cards"][0]
+    good = turn(student, card, "wrote", summaries(owner, student)[card["id"]]).json()["check"]
+    bad = turn(student, card, "wrote", "حاجة تانية خالص").json()["check"]
+    assert good["suggested_grade"] == 3 and good["matched"]
+    assert bad["suggested_grade"] == 1 and bad["missing"]
+
+
+def test_whoever_forgot_is_told_again_in_other_words(student, studied, owner):
+    days_pass(owner, student, 1)
+    cards = queue(student)["cards"]
+    told = [turn(student, card, "forgot").json() for card in cards]
+    assert all(x["back"] for x in told)
+    # Said another way than the back itself, where the lesson has another way.
+    assert any(x["again"] for x in told) and all(x["again"] != x["back"] for x in told)
+    assert turn(student, cards[0]).json()["again"] == ""
+
+
+def test_the_pack_for_a_day_without_a_network_is_sealed(student, studied, owner):
+    answers = summaries(owner, student)
+    answer = student.get("/reviews/pack")
+    pack = answer.json()
+    # Two days are ahead of the clock: nothing is due yet, and all of it is on the device.
+    assert {c["id"] for c in pack["cards"]} == set(answers) == set(pack["sealed"])
+    assert all(summary[:24] not in answer.text for summary in answers.values())
+    for card in pack["cards"]:
+        key = uuid.UUID(card["id"]).bytes
+        inside = json.loads(bytes(b ^ key[i % 16] for i, b in enumerate(base64.b64decode(pack["sealed"][card["id"]]))))
+        assert inside["back"] == answers[card["id"]] == turn(student, card).json()["back"]
+        assert inside["sources"] == turn(student, card).json()["sources"]
+
+
+def test_the_list_of_cards_shows_the_back_of_ones_own_only(student, subject, studied):
+    student.post("/cards", {"subject_id": subject["id"], "front": "رقم معيار الوسم؟", "back": "802.1Q"})
+    listed = student.get("/cards", params={"subject_id": subject["id"]}).json()
+    assert {c["back"] for c in listed} == {"", "802.1Q"}
+    assert sum(c["back"] == "" for c in listed) == len(studied["track"])
 
 
 def test_a_card_is_open_from_the_morning_of_its_day(student, studied, owner):
@@ -202,9 +280,11 @@ def test_a_miss_in_practice_brings_the_review_closer(student, subject, studied, 
 def test_a_typed_answer_is_compared_with_the_key_points(student, studied, owner):
     days_pass(owner, student, 1)
     card = queue(student)["cards"][0]
-    good = student.post(f"/cards/{card['id']}/check", {"text": card["back"]}).json()
+    good = student.post(f"/cards/{card['id']}/check", {"text": summaries(owner, student)[card["id"]]}).json()
     bad = student.post(f"/cards/{card['id']}/check", {"text": "مش فاكر"}).json()
     assert good["suggested_grade"] == 3 and bad["suggested_grade"] == 1 and bad["missing"]
+    # What is missing is the answer, so nothing at all is not a way to ask for it.
+    assert student.post(f"/cards/{card['id']}/check", {"text": "  "}).status_code == 422
 
 
 def test_subjects_are_mixed_in_one_sitting(student, subject, studied, owner):

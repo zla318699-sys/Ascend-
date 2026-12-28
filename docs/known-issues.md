@@ -1,6 +1,6 @@
 # Known issues and blockers
 
-What is not finished, not proven, or needs the owner. Updated 2026-12-24.
+What is not finished, not proven, or needs the owner. Updated 2026-12-28, for 0.4.0.
 
 ## Needs the owner
 
@@ -14,7 +14,12 @@ What is not finished, not proven, or needs the owner. Updated 2026-12-24.
 | 6 | **The seventh reference video.** The owner's notes speak of V5, and six videos arrived. | The other fifteen references ([matrix](VISUAL_REFERENCE_MATRIX.md)). |
 | 7 | **GitHub linked to the Vercel project** (Settings, Git), so that `main` publishes itself. | A sign-in to Vercel that the owner approves, once for every new version. The link for it lives ten minutes. |
 
+| 8 | **A yes to 0.4.0, one for each step.** The three steps of the tables (0005 to 0007, which only add or loosen) have to be run on the site's database **before** this version is published, after a copy of it was taken. Where Vercel is linked to GitHub, merging into `main` publishes by itself, so they come before the merge. | 0.3.1, as it is published. It runs on the new tables as well ([the way back](guides/rollback.ar.md)). |
+| 9 | **The archive of 330 pictures** that the critique was written from. Its link opens for the owner's account only. | What the critique says of each picture was held against the running app ([line by line](reports/critique-v4.md)). |
+
 ## Limits of what exists
+
+**Nobody has used 0.4.0 but the agent that wrote it.** The number of presses, the order of a page and the words were judged by rules and by looking, not by watching a learner. The most useful next step is one person with a real phone and one with a screen reader.
 
 **Reading files**
 - Pages with several columns or complex tables can come out in the wrong order. The page itself is always one tap away.
@@ -28,9 +33,11 @@ What is not finished, not proven, or needs the owner. Updated 2026-12-24.
 
 **The exam estimate** is a range from a model of the learner's own answers. It has not been compared with real exam results, because there are none yet.
 
-**Speed.** The very first visit, on a line held to slow 4G and a processor four times slower, paints its largest element at 1.96 to 1.99 s, under the limit of 2.5 s. The sign-in form can be used at 2.6 s. No physical phone was measured. Numbers in [performance](reports/performance.md).
+**Speed.** The very first visit, on a line held to slow 4G and a processor four times slower, paints its largest element at 1.9 to 2.0 s, under the limit of 2.5 s. The sign-in form can be used at 2.5 s. No physical phone was measured. Numbers in [performance](reports/performance.md).
 
-**Room for more code.** Today needs 175 KB of the 180 KB that the directive allows, and a lesson 178. The next thing on those pages has to be fetched later, or take something out.
+**The letters, once.** The first time ever that a device loads the letters for reading, the lines of a page can be set twice within 15 ms. It was seen in the notebook of mistakes. From the second page on they are there.
+
+**Room for more code.** Today needs 177 KB of the 180 KB that the directive allows, and a lesson 178. The next thing on those pages has to be fetched later, or take something out.
 
 **3D.** Five live scenes and the glass of the break, seen and recorded with software drawing only, because this computer has no graphics card. Their frame rate on a real one is unknown. The photograph underneath always works, and the app says in a sentence why it shows one.
 
@@ -54,4 +61,4 @@ What is not finished, not proven, or needs the owner. Updated 2026-12-24.
 
 ## Design file
 
-The Figma file has the variables, the components, the flows, and for version 3 the same 22 screens on a phone and on a desktop and one in nine styles. Other pages exist in the app only ([list](design/figma.md)). Code Connect is not set up: it needs a published library, which is part of Figma's paid plans.
+The Figma file has the variables, the components, the flows, and for version 0.4.0 23 screens on a phone and on a desktop. On the pages of version 3 every list shows its first entry and not the chosen one, so the simulation there contradicts itself; they were left as a record. Other pages exist in the app only ([list](design/figma.md)). Code Connect is not set up: it needs a published library, which is part of Figma's paid plans.

@@ -1,0 +1,7 @@
+{"page":"signin","perf":99,"a11y":100,"best":96,"seo":63,"LCP":2114,"FCP":910,"TBT":30,"CLS":0,"KB":331,"final":"/signin"}
+{"page":"today","perf":99,"a11y":100,"best":100,"seo":66,"LCP":1071,"FCP":916,"TBT":102,"CLS":0,"KB":402,"final":"/"}
+{"page":"study","perf":99,"a11y":100,"best":100,"seo":66,"LCP":1071,"FCP":917,"TBT":143,"CLS":0,"KB":427,"final":"/study"}
+{"page":"review","perf":100,"a11y":100,"best":100,"seo":66,"LCP":1067,"FCP":913,"TBT":88,"CLS":0,"KB":384,"final":"/review"}
+{"page":"subject","perf":100,"a11y":100,"best":100,"seo":66,"LCP":1071,"FCP":917,"TBT":88,"CLS":0,"KB":461,"final":"/library/01a2a9ed-536b-701d-919a-1a27ff5c5905"}
+{"page":"insights","perf":99,"a11y":100,"best":100,"seo":66,"LCP":1068,"FCP":914,"TBT":98,"CLS":0.001,"KB":387,"final":"/insights"}
+{"page":"plan","perf":99,"a11y":100,"best":100,"seo":66,"LCP":1070,"FCP":916,"TBT":130,"CLS":0,"KB":398,"final":"/plan"}

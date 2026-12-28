@@ -1,0 +1,346 @@
+# npx vitest run --reporter=verbose
+# commit 8dc08b0, 2026-12-28, Ubuntu 24.04, 4 processors, PostgreSQL 17, Chrome 159
+
+## web-unit
+
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - import "./src/features/auth/frame" without a file extension (vite.config.ts:10:29). Add the file extension
+  - import "./src/i18n/ar" without a file extension (vite.config.ts:11:20). Add the file extension
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.1.2 apps/web
+
+ ✓ src/features/studio/registry.test.ts > the simulations > are looked for in no time, also the first time 7ms
+ ✓ src/features/studio/registry.test.ts > the simulations > cover all seven fields, each under one name, in both languages 1ms
+ ✓ src/features/studio/registry.test.ts > the simulations > keep the names that lessons already use 0ms
+ ✓ src/features/studio/registry.test.ts > the simulations > load, every one of them 337ms
+ ✓ src/features/studio/registry.test.ts > the simulations > are found by the name of an idea, and only by its whole name 2ms
+ ✓ src/features/studio/registry.test.ts > the simulations > say what comes before them, within their own subject and never in a circle 2ms
+ ✓ src/features/notes/contract.test.ts > what the editor writes > is what the server knows 107ms
+ ✓ src/api/send-file.test.ts > a file on its way to the library > goes in one request when it is small 7ms
+ ✓ src/api/send-file.test.ts > a file on its way to the library > goes in parts when it is large, and says how far it is 420ms
+ ✓ src/api/send-file.test.ts > a file on its way to the library > sends a part again when the network or the server failed 45ms
+ ✓ src/api/send-file.test.ts > a file on its way to the library > asks again to finish when that answer was lost 47ms
+ ✓ src/api/send-file.test.ts > a file on its way to the library > gives up when the network does not come back 47ms
+ ✓ src/api/send-file.test.ts > a file on its way to the library > does not repeat what the server refused 37ms
+stderr | src/features/notes/sync.test.ts > notes between devices > writes without a connection and sends when it is back
+Another connection wants to delete database 'ascend-shelf-lina'. Closing db now to resume the delete request.
+
+stderr | src/features/notes/sync.test.ts > notes between devices > keeps both versions when two devices changed one note
+Another connection wants to delete database 'ascend-shelf-lina'. Closing db now to resume the delete request.
+
+stderr | src/features/notes/sync.test.ts > notes between devices > says where the words of an open note went, and takes its last keys there too
+Another connection wants to delete database 'ascend-shelf-lina'. Closing db now to resume the delete request.
+
+stderr | src/features/notes/sync.test.ts > notes between devices > keeps words typed on a version that has just been replaced
+Another connection wants to delete database 'ascend-shelf-lina'. Closing db now to resume the delete request.
+
+stderr | src/features/notes/sync.test.ts > notes between devices > does not take the answer to an older change for the latest one
+Another connection wants to delete database 'ascend-shelf-lina'. Closing db now to resume the delete request.
+
+stderr | src/features/notes/sync.test.ts > notes between devices > brings a deletion here, and takes one there
+Another connection wants to delete database 'ascend-shelf-lina'. Closing db now to resume the delete request.
+
+stderr | src/features/notes/sync.test.ts > notes between devices > gives a deleted note back whole, before the server has heard of it and after
+Another connection wants to delete database 'ascend-shelf-lina'. Closing db now to resume the delete request.
+
+stderr | src/features/notes/sync.test.ts > notes between devices > forgets a deleted note after thirty days, and an empty one at once
+Another connection wants to delete database 'ascend-shelf-lina'. Closing db now to resume the delete request.
+
+stderr | src/features/notes/sync.test.ts > notes between devices > saves the words of a note that was deleted elsewhere while it was being written here
+Another connection wants to delete database 'ascend-shelf-lina'. Closing db now to resume the delete request.
+
+ ✓ src/features/notes/sync.test.ts > notes between devices > writes without a connection and sends when it is back 26ms
+ ✓ src/features/notes/sync.test.ts > notes between devices > keeps both versions when two devices changed one note 11ms
+ ✓ src/features/notes/sync.test.ts > notes between devices > says where the words of an open note went, and takes its last keys there too 10ms
+ ✓ src/features/notes/sync.test.ts > notes between devices > keeps words typed on a version that has just been replaced 12ms
+ ✓ src/features/notes/sync.test.ts > notes between devices > does not take the answer to an older change for the latest one 5ms
+ ✓ src/features/notes/sync.test.ts > notes between devices > brings a deletion here, and takes one there 8ms
+ ✓ src/features/notes/sync.test.ts > notes between devices > gives a deleted note back whole, before the server has heard of it and after 13ms
+ ✓ src/features/notes/sync.test.ts > notes between devices > forgets a deleted note after thirty days, and an empty one at once 4ms
+ ✓ src/features/notes/sync.test.ts > notes between devices > saves the words of a note that was deleted elsewhere while it was being written here 9ms
+stderr | src/features/notes/sync.test.ts > notes between devices > keeps a note whose lesson is gone, without the lesson
+Another connection wants to delete database 'ascend-shelf-lina'. Closing db now to resume the delete request.
+
+stderr | src/features/notes/sync.test.ts > notes between devices > marks what the server refuses and goes on with the rest
+Another connection wants to delete database 'ascend-shelf-lina'. Closing db now to resume the delete request.
+
+stderr | src/features/notes/sync.test.ts > notes between devices > never sends a note twice when two callers ask at once
+Another connection wants to delete database 'ascend-shelf-lina'. Closing db now to resume the delete request.
+
+stderr | src/features/notes/sync.test.ts > whose words are on the device > keeps the spaces of one person apart, and both of them when the person stays
+Another connection wants to delete database 'ascend-shelf-lin'. Closing db now to resume the delete request.
+
+stderr | src/features/notes/sync.test.ts > whose words are on the device > keeps the spaces of one person apart, and both of them when the person stays
+Another connection wants to delete database 'ascend-shelf-lin'. Closing db now to resume the delete request.
+
+stderr | src/features/notes/sync.test.ts > whose words are on the device > takes a sent note that belongs to another space off the shelf, once everything has been asked for
+Another connection wants to delete database 'ascend-shelf-lina'. Closing db now to resume the delete request.
+
+stderr | src/features/notes/sync.test.ts > whose words are on the device > keeps each person apart, and signing out removes them all
+Another connection wants to delete database 'ascend-shelf-omar'. Closing db now to resume the delete request.
+
+stderr | src/features/notes/sync.test.ts > whose words are on the device > keeps each person apart, and signing out removes them all
+Another connection wants to delete database 'ascend-shelf-lina'. Closing db now to resume the delete request.
+
+ ✓ src/features/notes/sync.test.ts > notes between devices > keeps a note whose lesson is gone, without the lesson 4ms
+ ✓ src/features/notes/sync.test.ts > notes between devices > marks what the server refuses and goes on with the rest 12ms
+ ✓ src/features/notes/sync.test.ts > notes between devices > never sends a note twice when two callers ask at once 12ms
+ ✓ src/features/notes/sync.test.ts > whose words are on the device > keeps the spaces of one person apart, and both of them when the person stays 7ms
+ ✓ src/features/notes/sync.test.ts > whose words are on the device > takes a sent note that belongs to another space off the shelf, once everything has been asked for 4ms
+ ✓ src/features/notes/sync.test.ts > whose words are on the device > keeps each person apart, and signing out removes them all 4ms
+ ✓ src/three/gate.test.tsx > leaves the scene where it is until someone asks for it, when it has a name to be asked by 90ms
+ ✓ src/three/gate.test.tsx > brings it by itself where the scene is what the page is for 5ms
+ ✓ src/ui/use-slide.test.tsx > rows that change places > slides the two that changed and leaves the third alone 37ms
+ ✓ src/ui/use-slide.test.tsx > rows that change places > does nothing when movement is off 6ms
+ ✓ src/features/review/outbox.test.ts > review outbox > keeps a review until the server has it 4ms
+ ✓ src/features/review/outbox.test.ts > review outbox > never drops a review added while another is being sent 52ms
+ ✓ src/features/review/outbox.test.ts > review outbox > gives up on a batch the server refuses instead of blocking the next ones 1ms
+ ✓ src/features/review/outbox.test.ts > what is due > shows due cards that were not reviewed on this device yet 0ms
+ ✓ src/i18n/core.test.ts > translations > has the same keys in both languages 4ms
+ ✓ src/i18n/core.test.ts > translations > uses the same placeholders in both languages 30ms
+ ✓ src/i18n/core.test.ts > translations > leaves the comma between two values to the language 4ms
+ ✓ src/i18n/core.test.ts > translations > has words for every error the server can answer with 0ms
+ ✓ src/i18n/core.test.ts > translations > makes each kind of formatter once, however many values a page has 2ms
+ ✓ src/i18n/core.test.ts > translations > follows Arabic plural rules 0ms
+ ✓ src/i18n/core.test.ts > translations > writes digits the way the learner chose 1ms
+ ✓ src/i18n/core.test.ts > translations > never tracks out, shouts or decorates labels 14ms
+ ✓ src/i18n/core.test.ts > durations > speak like the rest of the app, not like a news bulletin 1ms
+stderr | src/store/last-keys.test.ts > the last keys before a page is closed > are let go once the device has them, and belong to one person in one space
+Another connection wants to delete database 'ascend-shelf-zain'. Closing db now to resume the delete request.
+
+ ✓ src/store/last-keys.test.ts > the last keys before a page is closed > are in the note before anybody reads it, and wait to be sent 23ms
+ ✓ src/store/last-keys.test.ts > the last keys before a page is closed > change nothing when the device had been told in time 9ms
+ ✓ src/store/last-keys.test.ts > the last keys before a page is closed > make the note that they were the first words of 6ms
+ ✓ src/store/last-keys.test.ts > the last keys before a page is closed > do not bring back a note that was deleted 10ms
+ ✓ src/store/last-keys.test.ts > the last keys before a page is closed > are let go once the device has them, and belong to one person in one space 3ms
+ ✓ src/store/last-keys.test.ts > the last keys before a page is closed > are nobody’s problem when they cannot be read 3ms
+ ✓ src/api/newest.test.ts > the newest answer stays on the screen > drops a question that was asked earlier and answers later 25ms
+ ✓ src/ui/once.test.tsx > a welcome that was seen is not given again 18ms
+ ✓ src/ui/once.test.tsx > a welcome whose place was taken before the page was drawn is still to come 4ms
+ ✓ src/plant/geometry.test.ts > mastery plant geometry > jasmine draws exactly one leaf per concept, in order 3ms
+ ✓ src/plant/geometry.test.ts > mastery plant geometry > sage draws exactly one leaf per concept, in order 0ms
+ ✓ src/plant/geometry.test.ts > mastery plant geometry > cotton draws exactly one leaf per concept, in order 0ms
+ ✓ src/plant/geometry.test.ts > mastery plant geometry > wheat draws exactly one leaf per concept, in order 0ms
+ ✓ src/plant/geometry.test.ts > mastery plant geometry > coffee draws exactly one leaf per concept, in order 0ms
+ ✓ src/plant/geometry.test.ts > mastery plant geometry > eucalyptus draws exactly one leaf per concept, in order 0ms
+ ✓ src/plant/geometry.test.ts > mastery plant geometry > jasmine stays inside its window 1ms
+ ✓ src/plant/geometry.test.ts > mastery plant geometry > sage stays inside its window 1ms
+ ✓ src/plant/geometry.test.ts > mastery plant geometry > cotton stays inside its window 1ms
+ ✓ src/plant/geometry.test.ts > mastery plant geometry > wheat stays inside its window 5ms
+ ✓ src/plant/geometry.test.ts > mastery plant geometry > coffee stays inside its window 1ms
+ ✓ src/plant/geometry.test.ts > mastery plant geometry > eucalyptus stays inside its window 1ms
+ ✓ src/plant/geometry.test.ts > mastery plant geometry > is deterministic, so the plant never rearranges between visits 1ms
+ ✓ src/plant/geometry.test.ts > mastery plant geometry > grows a leaf with mastery and blooms only when the concept is mastered 0ms
+ ✓ src/plant/geometry.test.ts > mastery plant geometry > lets a leaf droop towards the ground as forgetting risk rises 0ms
+ ✓ src/plant/geometry.test.ts > mastery plant geometry > is a small sprout for few concepts and reaches further for many 0ms
+ ✓ src/plant/geometry.test.ts > mastery plant geometry > draws a closed outline for every species 0ms
+ ✓ src/api/patient.test.ts > a server that has to wake up > does not keep the page waiting: what the device remembers comes first, then the answer 8ms
+ ✓ src/api/patient.test.ts > a server that has to wake up > shows only the answer when it comes in time 2ms
+ ✓ src/api/patient.test.ts > a server that has to wake up > is waited for when the device remembers nothing 1ms
+ ✓ src/api/patient.test.ts > a server that has to wake up > can say that nobody is signed in, over a remembered person, and the other way round 1ms
+ ✓ src/api/patient.test.ts > a server that has to wake up > does not bring back what was replaced while it woke 1ms
+ ✓ src/api/patient.test.ts > a server that has to wake up > keeps one page waiting, and not the next one too 2ms
+ ✓ src/api/patient.test.ts > a server that has to wake up > says so when it fails after all 2ms
+ ✓ src/api/patient.test.ts > a server that has to wake up > is not needed without a network, unless nothing is remembered 1ms
+ ✓ src/api/client.test.ts > requests that change something > ask for a new token once when theirs is old, then go through 6ms
+ ✓ src/api/client.test.ts > requests that change something > share one token request when several fail together 3ms
+ ✓ src/api/client.test.ts > requests that change something > do not try for ever 1ms
+ ✓ src/api/client.test.ts > requests that change something > report the refusal when the session itself is over 1ms
+ ✓ src/api/client.test.ts > requests that change something > say offline when the network is what failed 0ms
+ ✓ src/api/client.test.ts > where a page is > is said with every request, except on the way in and out 1ms
+ ✓ src/api/client.test.ts > where a page is > is asked again when the session is over or elsewhere, and the asking itself starts nothing 1ms
+ ✓ src/features/studio/sims/models.test.ts > MAC learning > floods an unknown address and learns where the sender is 2ms
+ ✓ src/features/studio/sims/models.test.ts > MAC learning > sends to one port once the address is known, and never back where it came from 1ms
+ ✓ src/features/studio/sims/models.test.ts > MAC learning > keeps an unknown frame inside the VLAN it came in on, and hands nothing over to another one 0ms
+ ✓ src/features/studio/sims/models.test.ts > MAC learning > sends a broadcast everywhere even when every address is known 0ms
+ ✓ src/features/studio/sims/models.test.ts > VLAN > keeps a broadcast inside the VLAN of its sender 0ms
+ ✓ src/features/studio/sims/models.test.ts > spanning tree > chooses the lowest MAC when priorities are equal 8ms
+ ✓ src/features/studio/sims/models.test.ts > spanning tree > lets a lower priority win over a lower MAC 0ms
+ ✓ src/features/studio/sims/models.test.ts > spanning tree > blocks exactly one port of the triangle, on the switch with the higher bridge ID 0ms
+ ✓ src/features/studio/sims/models.test.ts > spanning tree > opens the spare path when a cable to the root fails 1ms
+ ✓ src/features/studio/sims/models.test.ts > instruction cycle > fetches, decodes and executes one instruction at a time 0ms
+ ✓ src/features/studio/sims/models.test.ts > instruction cycle > adds 5 and 3, stores 8 and then stops 0ms
+ ✓ src/features/studio/sims/models.test.ts > join > keeps only matching rows when it is inner 0ms
+ ✓ src/features/studio/sims/models.test.ts > join > keeps every row of the first table when it is left 0ms
+ ✓ src/features/studio/sims/models.test.ts > an Ethernet frame > is never shorter than 64 bytes and never longer than 1518, or 1522 with a tag 0ms
+ ✓ src/features/studio/sims/models.test.ts > the life of a port > takes 30 seconds from plugged in to forwarding, and 50 when the way to the root is lost 0ms
+ ✓ src/features/studio/sims/models.test.ts > the life of a port > learns addresses before it carries anything 0ms
+ ✓ src/features/studio/sims/models.test.ts > a network of switches > floods the first frame everywhere and sends the answer straight back 1ms
+ ✓ src/features/studio/sims/models.test.ts > a network of switches > goes round for ever in a ring, and the tree stops it 1ms
+ ✓ src/features/studio/sims/models.test.ts > a network of switches > does not reach what is not connected 0ms
+ ✓ src/ui/things.test.ts > the pictures of the objects > are there for every room, at both widths, and small enough 9ms
+ ✓ src/ui/things.test.ts > the pictures of the objects > and nothing lies there that no page asks for 1ms
+ ✓ src/ui/things.test.ts > the pictures of the objects > models are light enough to be worth fetching 0ms
+ ✓ src/ui/things.test.ts > the object of a subject > is known by its name in either language 1ms
+ ✓ src/features/studio/sims/sql.test.ts > SELECT, part by part > works in the order a database reasons in, not in the order it is written 11ms
+ ✓ src/features/studio/sims/sql.test.ts > SELECT, part by part > keeps what a part takes away in sight, marked 1ms
+ ✓ src/features/studio/sims/sql.test.ts > SELECT, part by part > joins: INNER leaves out what has no match, LEFT fills it with NULL 1ms
+ ✓ src/features/studio/sims/sql.test.ts > SELECT, part by part > treats NULL as unknown 1ms
+ ✓ src/features/studio/sims/sql.test.ts > SELECT, part by part > knows LIKE, IN, BETWEEN, OR and brackets 1ms
+ ✓ src/features/studio/sims/sql.test.ts > SELECT, part by part > groups, and counts nothing as nought 1ms
+ ✓ src/features/studio/sims/sql.test.ts > SELECT, part by part > sorts with NULL as the lowest, as MySQL and SQL Server do, and removes repeats 0ms
+ ✓ src/features/studio/sims/sql.test.ts > SELECT, part by part > says what is wrong by its name 1ms
+ ✓ src/features/studio/sims/vb.test.ts > a small Visual Basic > keeps the type of a variable 4ms
+ ✓ src/features/studio/sims/vb.test.ts > a small Visual Basic > follows the order of signs 1ms
+ ✓ src/features/studio/sims/vb.test.ts > a small Visual Basic > takes one arm of an If, and says what each test gave 1ms
+ ✓ src/features/studio/sims/vb.test.ts > a small Visual Basic > counts with For, forwards, backwards and not at all 1ms
+ ✓ src/features/studio/sims/vb.test.ts > a small Visual Basic > repeats with While, Until, and with the test at the end 1ms
+ ✓ src/features/studio/sims/vb.test.ts > a small Visual Basic > chooses with Select Case 1ms
+ ✓ src/features/studio/sims/vb.test.ts > a small Visual Basic > runs an event with what the form holds 4ms
+ ✓ src/features/studio/sims/vb.test.ts > a small Visual Basic > asks InputBox and reads a text as numbers 1ms
+ ✓ src/features/studio/sims/vb.test.ts > a small Visual Basic > names a mistake and the line it is on 1ms
+ ✓ src/features/studio/sims/vb.test.ts > a small Visual Basic > keeps what ran before a mistake 1ms
+ ✓ src/features/studio/sims/vb.test.ts > a small Visual Basic > leaves remarks alone, but not a mark inside a text 0ms
+ ✓ src/features/notes/report.test.ts > a technical report > starts with seven parts in their order, each with its question, in both languages 4ms
+ ✓ src/features/notes/report.test.ts > a technical report > is good when it is whole 1ms
+ ✓ src/features/notes/report.test.ts > a technical report > names the parts that are missing and the ones not written yet 0ms
+ ✓ src/features/notes/report.test.ts > a technical report > sees a changed order, a long abstract, thin parts and a wall of text 2ms
+ ✓ src/features/notes/report.test.ts > a technical report > points at an opinion among the results, and only there 1ms
+ ✓ src/features/notes/report.test.ts > a technical report > wants a table to be spoken of, and the sources to be listed 2ms
+ ✓ src/features/notes/report.test.ts > a technical report > reads English headings and words inside a table 0ms
+ ✓ src/features/lab/sample.test.ts > the made-up learner > is nowhere near anyone’s own pages 6ms
+ ✓ e2e/guard.test.ts > the browser tests make people, files and answers, so they run against this computer only > http://localhost:8100 is let through 1ms
+ ✓ e2e/guard.test.ts > the browser tests make people, files and answers, so they run against this computer only > https://localhost:8443 is let through 0ms
+ ✓ e2e/guard.test.ts > the browser tests make people, files and answers, so they run against this computer only > http://127.0.0.1:8100/ is let through 0ms
+ ✓ e2e/guard.test.ts > the browser tests make people, files and answers, so they run against this computer only > postgresql+psycopg://a:b@localhost:5433/ascend_e2e is let through 0ms
+ ✓ e2e/guard.test.ts > the browser tests make people, files and answers, so they run against this computer only > https://my-ascend-study.vercel.app is refused 1ms
+ ✓ e2e/guard.test.ts > the browser tests make people, files and answers, so they run against this computer only > http://localhost.example.com is refused 0ms
+ ✓ e2e/guard.test.ts > the browser tests make people, files and answers, so they run against this computer only > https://192.168.1.4:8443 is refused 0ms
+ ✓ e2e/guard.test.ts > the browser tests make people, files and answers, so they run against this computer only > postgresql+psycopg://a:secret@db.example.com:5432/ascend_e2e is refused 0ms
+ ✓ e2e/guard.test.ts > the browser tests make people, files and answers, so they run against this computer only > postgresql://a:secret@localhost:5432/x?host=db.example.com is refused 1ms
+ ✓ e2e/guard.test.ts > the browser tests make people, files and answers, so they run against this computer only > nothing is refused 0ms
+ ✓ e2e/guard.test.ts > the browser tests make people, files and answers, so they run against this computer only >  is refused 0ms
+ ✓ src/features/review/outbox-spaces.test.ts > answers that wait for a network > wait for the space they were given in 10ms
+ ✓ src/features/review/outbox-spaces.test.ts > answers that wait for a network > from before the spaces were told apart are not forgotten 2ms
+ ✓ src/features/plan/blocks.test.ts > a day > counts what is ahead, what is done and what is left as three things 2ms
+ ✓ src/features/plan/blocks.test.ts > places for a block > takes one from every day before a second from any, and shows them in order 8ms
+ ✓ src/features/plan/blocks.test.ts > places for a block > begins on a time that people say, and only where the whole block fits 0ms
+ ✓ src/features/plan/blocks.test.ts > places for a block > knows what is outside the hours, and does not judge a day that is not shown 0ms
+ ✓ src/features/plan/blocks.test.ts > places for a block > counts the place it leaves as free for itself 0ms
+ ✓ src/features/studio/sims/cpu.test.ts > a small processor > fetches, decodes and carries out each instruction, with every trip over the buses 3ms
+ ✓ src/features/studio/sims/cpu.test.ts > a small processor > writes with the address and the data going out together 0ms
+ ✓ src/features/studio/sims/cpu.test.ts > a small processor > gives the right answers in its samples 0ms
+ ✓ src/features/studio/sims/cpu.test.ts > a small processor > needs no trip to memory for a number inside the instruction 1ms
+ ✓ src/features/studio/sims/cpu.test.ts > a small processor > jumps only when the last result was zero 0ms
+ ✓ src/features/studio/sims/cpu.test.ts > a small processor > stops a program that would never end, and one that runs off its end 0ms
+ ✓ src/features/studio/sims/cpu.test.ts > a small processor > says what is wrong with a line, and where 0ms
+ ✓ src/features/review/palace-places.test.ts > a palace > begins with the usual corners, an idea in each 2ms
+ ✓ src/features/review/palace-places.test.ts > a palace > comes back from the hints of the time before it was kept whole 1ms
+ ✓ src/features/review/palace-places.test.ts > a palace > never has an idea in two places, and loses none 0ms
+ ✓ src/features/review/palace-places.test.ts > a palace > changes its order one step at a time and stops at the ends 1ms
+ ✓ src/features/review/palace-places.test.ts > a palace > cannot be kept with a place that has no name or the name of another 0ms
+ ✓ src/features/review/palace-places.test.ts > a palace > knows an idea that is written the way people write 0ms
+ ✓ src/features/notes/export.test.ts > a note as Markdown > has its name on top, and its headings below that 2ms
+ ✓ src/features/notes/export.test.ts > a note as Markdown > writes what is marked in a line, with the spaces outside the marks 1ms
+ ✓ src/features/notes/export.test.ts > a note as Markdown > writes lists in lists, tasks, quotations and code 0ms
+ ✓ src/features/notes/export.test.ts > a note as Markdown > writes a table, and nothing in a cell ends it 0ms
+ ✓ src/features/notes/export.test.ts > a note as Markdown > does not let plain words turn into marks 0ms
+ ✓ src/features/notes/export.test.ts > a note as Markdown > loses no word of a note that has everything the editor can write 1ms
+ ✓ src/features/notes/export.test.ts > a note as Markdown > has a name that every system takes 2ms
+ ✓ src/features/insights/ticks.test.ts > minutes axis > uses round steps that cover the longest day 2ms
+ ✓ src/features/insights/ticks.test.ts > minutes axis > never needs more than five marks 5ms
+ ✓ src/features/studio/sims/windows.test.ts > a path > starts at the top when it names the disk, and from here when it does not 2ms
+ ✓ src/features/studio/sims/windows.test.ts > a path > stops where a word leads nowhere, and at the top of the disk 0ms
+ ✓ src/features/studio/sims/windows.test.ts > a path > is told from where one stands 1ms
+ ✓ src/features/studio/sims/windows.test.ts > sharing the processor > gives each a turn and sends the unfinished to the back 1ms
+ ✓ src/features/studio/sims/windows.test.ts > sharing the processor > waits when nothing has arrived, and becomes first come first served with a long turn 0ms
+ ✓ src/features/studio/sims/windows.test.ts > who may > adds up what the groups allow, and a denial wins 0ms
+ ✓ src/features/studio/sims/windows.test.ts > who may > lets a direct permission stand before an inherited denial 0ms
+ ✓ src/features/studio/sims/windows.test.ts > who may > gives nothing to whom no rule names 0ms
+ ✓ src/features/studio/sims/windows.test.ts > who may > takes the narrower of the two doors over a network 0ms
+ ✓ src/features/library/draft-question.test.ts > a question a teacher writes > keeps the right option as the key 2ms
+ ✓ src/features/library/draft-question.test.ts > a question a teacher writes > is not ready without a right option, or with more than one 0ms
+ ✓ src/features/library/draft-question.test.ts > a question a teacher writes > ignores empty rows and refuses two that say the same 1ms
+ ✓ src/features/library/draft-question.test.ts > a question a teacher writes > writes the key each kind needs 1ms
+ ✓ src/features/library/draft-question.test.ts > a question a teacher writes > hides the right order by shuffling what is shown 0ms
+ ✓ src/features/library/draft-question.test.ts > a question a teacher writes > needs a blank in a sentence to complete, and a number for a number 0ms
+ ✓ src/ui/direction.test.ts > the direction of a text > follows the sentence, not its first word 2ms
+ ✓ src/ui/direction.test.ts > the direction of a text > follows the page where there are no letters 2ms
+ ✓ src/features/search/engine.test.ts > Arabic in one spelling > takes away marks, unites letters and digits 2ms
+ ✓ src/features/search/engine.test.ts > Arabic in one spelling > brings the forms of one word together 0ms
+ ✓ src/features/search/engine.test.ts > search on the device > finds by another form of the word, by its beginning and by its English name 2ms
+ ✓ src/features/search/engine.test.ts > search on the device > forgives a slip, marks and another spelling of hamza 1ms
+ ✓ src/features/search/engine.test.ts > search on the device > puts a name before a mention 0ms
+ ✓ src/features/search/engine.test.ts > search on the device > keeps to a subject or a kind 1ms
+ ✓ src/features/search/engine.test.ts > search on the device > gives what has some of the words when nothing has them all 1ms
+ ✓ src/features/search/engine.test.ts > search on the device > answers nothing to nothing 0ms
+ ✓ src/features/search/engine.test.ts > search on the device > can be asked for what has every word only, and then has nothing to offer for words that are nowhere 1ms
+ ✓ src/features/library/layout.test.ts > concept map layout > puts each concept after everything it needs 2ms
+ ✓ src/features/library/layout.test.ts > concept map layout > never places two concepts on the same spot 0ms
+ ✓ src/features/library/layout.test.ts > concept map layout > survives a circle of prerequisites 0ms
+ ✓ src/features/library/layout.test.ts > concept map layout > keeps levels short by wrapping what stands alone 0ms
+ ✓ src/features/library/layout.test.ts > folding a branch > hides what only that branch leads to 0ms
+ ✓ src/features/library/layout.test.ts > folding a branch > keeps a circle in sight rather than losing it 1ms
+ ✓ src/features/library/layout.test.ts > folding a branch > counts what an idea leads to, not what it is compared with 0ms
+ ✓ src/features/library/layout.test.ts > folding a branch > opens a small map whole and a large one on its first steps 0ms
+ ✓ src/features/library/layout.test.ts > a large subject > lays out four hundred ideas with circles among them, each on its own spot 3ms
+ ✓ src/features/studio/sims/design.test.ts > from a drawing to tables > puts the key of the one side with the many 2ms
+ ✓ src/features/studio/sims/design.test.ts > from a drawing to tables > gives many to many a table of its own, whose key is both keys 1ms
+ ✓ src/features/studio/sims/design.test.ts > normal forms > follows what decides what 0ms
+ ✓ src/features/studio/sims/design.test.ts > normal forms > makes each cell hold one value 0ms
+ ✓ src/features/studio/sims/design.test.ts > normal forms > loses no row and says each thing fewer times 1ms
+ ✓ src/features/studio/sims/design.test.ts > transactions > moves the money whole, or not at all 1ms
+ ✓ src/features/studio/sims/design.test.ts > transactions > shows a value that never was only without isolation 0ms
+ ✓ src/features/studio/sims/design.test.ts > transactions > asks about the next moment what that moment then shows, with something else to choose 2ms
+ ✓ src/features/studio/sims/design.test.ts > transactions > loses the first change only when the second writer does not wait 0ms
+ ✓ src/ui/again.test.ts > a page that could not get something > offers to ask for it again 4ms
+ ✓ src/ade/classes.test.ts > class names > writes "narrower than" the way that makes a style 3ms
+ ✓ src/ade/classes.test.ts > class names > has a colour for quiet words, and never makes them see-through 3ms
+ ✓ src/features/studio/sims/build.test.ts > putting a computer together > asks for what a piece stands on 2ms
+ ✓ src/features/studio/sims/build.test.ts > putting a computer together > can always be finished, whatever goes in first 1ms
+ ✓ src/features/studio/sims/build.test.ts > putting a computer together > fails the way a real one does 0ms
+ ✓ src/features/studio/sims/build.test.ts > finding a fault > has one cause, one look that finds it, and a quick look that points to the way 1ms
+ ✓ src/features/exams/countdown.test.ts > exam countdown > counts from the moment the server answered, not from the clock of the device 1ms
+ ✓ src/features/exams/countdown.test.ts > exam countdown > stops at zero 0ms
+ ✓ src/features/exams/countdown.test.ts > what is said aloud while the exam runs > speaks at ten minutes and at one, and is quiet otherwise 0ms
+ ✓ src/features/exams/countdown.test.ts > what is said aloud while the exam runs > does not say ten minutes to someone who comes back with five left 0ms
+ ✓ src/features/settings/device.test.ts > the name of a device > reads Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/153.0.0.0 Mobile Safari/537.36 2ms
+ ✓ src/features/settings/device.test.ts > the name of a device > reads Mozilla/5.0 (Linux; Android 14; SM-S918B) AppleWebKit/537.36 (KHTML, like Gecko) SamsungBrowser/29.0 Chrome/140.0.0.0 Mobile Safari/537.36 0ms
+ ✓ src/features/settings/device.test.ts > the name of a device > reads Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.1 Mobile/15E148 Safari/604.1 0ms
+ ✓ src/features/settings/device.test.ts > the name of a device > reads Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/153.0.0.0 Mobile/15E148 Safari/604.1 0ms
+ ✓ src/features/settings/device.test.ts > the name of a device > reads Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/153.0.0.0 Safari/537.36 Edg/153.0.0.0 0ms
+ ✓ src/features/settings/device.test.ts > the name of a device > reads Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:148.0) Gecko/20100101 Firefox/148.0 0ms
+ ✓ src/features/settings/device.test.ts > the name of a device > reads Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.1 Safari/605.1.15 0ms
+ ✓ src/features/settings/device.test.ts > the name of a device > reads Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.0.0 Safari/537.36 0ms
+ ✓ src/features/settings/device.test.ts > the name of a device > reads Mozilla/5.0 (X11; CrOS x86_64 14541.0.0) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/153.0.0.0 Safari/537.36 0ms
+ ✓ src/features/settings/device.test.ts > the name of a device > says nothing it does not know 0ms
+ ✓ src/features/studio/sims/inside.test.ts > inside the computer > asks about every part once, in another order than the list 2ms
+ ✓ src/features/studio/sims/inside.test.ts > inside the computer > gives each part its own sign, or the question would have two answers 0ms
+ ✓ src/features/studio/sims/inside.test.ts > inside the computer > puts the parts on the board side by side, and the power supply next to it 1ms
+ ✓ src/features/studio/sims/inside.test.ts > inside the computer > keeps everything inside the picture 0ms
+ ✓ src/features/search/arabic.test.ts > narrowing a list while someone types > keeps everything until something is typed 2ms
+ ✓ src/features/search/arabic.test.ts > narrowing a list while someone types > finds a name by the beginning of any of its words, in either language 0ms
+ ✓ src/features/search/arabic.test.ts > narrowing a list while someone types > finds a short word behind its article 0ms
+ ✓ src/features/search/arabic.test.ts > narrowing a list while someone types > looks at every text it is given, and needs all that was typed 0ms
+ ✓ src/features/search/arabic.test.ts > narrowing a list while someone types > reads an address and digits of either script as they are written 0ms
+ ✓ src/plant/can-render.test.ts > when the plant is drawn in 3D > is on for an ordinary laptop with 7 GB, which reports 4 or 8 1ms
+ ✓ src/plant/can-render.test.ts > when the plant is drawn in 3D > stays a drawing when the learner chose it 0ms
+ ✓ src/plant/can-render.test.ts > when the plant is drawn in 3D > stays a drawing on weak or careful devices 0ms
+ ✓ src/plant/can-render.test.ts > when the plant is drawn in 3D > does not guess against a browser that hides its memory 0ms
+ ✓ src/plant/can-render.test.ts > why there is a picture instead of a scene > names the one reason that decides 0ms
+ ✓ src/plant/can-render.test.ts > why there is a picture instead of a scene > never says "on" where the scene would not be drawn 1ms
+ ✓ src/features/insights/weeks.test.ts > weekly accuracy > counts whole weeks from the last day back 2ms
+ ✓ src/features/insights/weeks.test.ts > weekly accuracy > has no ratio for a week without answers, which is not the same as zero 0ms
+ ✓ src/api/space.test.ts > the shelf of a space > leaves the shelf that a person already has with their own space 2ms
+ ✓ src/api/space.test.ts > the shelf of a space > gives every other space a shelf of its own 0ms
+ ✓ src/api/space.test.ts > the shelf of a space > knows a teacher whose first space is not a personal one 0ms
+ ✓ src/features/settings/ladder.test.ts > review ladder > reads Arabic or Latin digits with any comma 2ms
+ ✓ src/features/settings/ladder.test.ts > review ladder > accepts only 2 to 10 rising numbers between 1 and 365 0ms
+ ✓ src/features/settings/ladder.test.ts > review ladder > asks the first review to come within a week 0ms
+ ✓ src/features/plan/free-time.test.ts > a new time in the week > starts in the evening on an empty day 2ms
+ ✓ src/features/plan/free-time.test.ts > a new time in the week > never lands on a time that is already there 1ms
+ ✓ src/features/review/turn.test.ts > a card kept for a day without a network > opens to what the server closed in it 2ms
+ ✓ src/features/review/turn.test.ts > a card kept for a day without a network > does not show its words to whoever comes past 0ms
+ ✓ src/features/plan/rest-time.test.ts > a break > is told from its end, whatever happened in between 1ms
+ ✓ src/features/plan/rest-time.test.ts > a break > waits when asked, for as long as it takes, and goes on with what was left 0ms
+ ✓ src/features/plan/rest-time.test.ts > a break > is never longer than a break, also when the clock of the device was put back 0ms
+
+ Test Files  47 passed (47)
+      Tests  271 passed (271)
+   Start at  05:30:01
+   Duration  11.71s (environment 74%, setup 11%, tests 6%, import 5%, transform 3%, worker 1%)
+
+Environment  jsdom was created 47 times · 22.16s total, 74% of tracked time
+             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
+             learn more: https://vitest.dev/guide/improving-performance#test-environments

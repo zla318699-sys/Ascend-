@@ -60,6 +60,9 @@ await Promise.all(Array.from({ length: 4 }, async () => {
     await page.addStyleTag({ content: '*, ::before, ::after { transition: none !important; animation: none !important; }' });
     const wide = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     if (wide > 0) found.push(`${now}: scrolls sideways by ${wide}px`);
+    // All of the story is in the window, or a bar that stays at its lower edge would lie on what is still to be scrolled to.
+    const tall = await page.evaluate(() => document.documentElement.scrollHeight);
+    if (tall > job.size[1]) await page.setViewportSize({ width: job.size[0], height: Math.min(tall, 6000) });
     // A story is a part of a page, so the rules about whole pages do not apply to it.
     const axe = new AxeBuilder({ page }).include('#storybook-root').exclude('.react-flow__attribution').disableRules(['region', 'landmark-one-main', 'page-has-heading-one', 'heading-order']);
     const { violations } = job.contrast ? await axe.withRules(['color-contrast']).analyze() : await axe.withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice']).analyze();

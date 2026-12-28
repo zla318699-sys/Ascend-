@@ -41,10 +41,10 @@ export function createIndex(entries: Entry[]) {
   const seen = new Set<string>();
   index.addAll(entries.filter((e) => !seen.has(e.key) && seen.add(e.key)));
   return {
-    find(query: string, options: { kinds?: Kind[]; subject?: string | null; most?: number } = {}): Found[] {
+    find(query: string, options: { kinds?: Kind[]; subject?: string | null; most?: number; /** Nothing rather than what has some of the words. */ every?: boolean } = {}): Found[] {
       const words = wordsOf(query);
       if (words.length === 0) return [];
-      const { kinds, subject, most = 24 } = options;
+      const { kinds, subject, most = 24, every } = options;
       const search = (combineWith: 'AND' | 'OR') => index.search(query, {
         combineWith, boost: { title: 4, words: 2.5 },
         prefix: (term) => term.length > 1,
@@ -54,7 +54,7 @@ export function createIndex(entries: Entry[]) {
       });
       // Every word first. When nothing has them all, whatever has some.
       const all = search('AND');
-      return ((all.length > 0 ? all : search('OR')) as unknown as Found[]).slice(0, most);
+      return ((all.length > 0 || every ? all : search('OR')) as unknown as Found[]).slice(0, most);
     },
     size: index.documentCount,
   };

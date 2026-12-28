@@ -42,7 +42,13 @@ test('a device, a ratio and a menu are where they are read', async ({ people }) 
   const [left, right] = await ratio.evaluate((e) => { const n = [...e.childNodes].find((x) => x.textContent!.includes('N'))! as Text; const i = n.data.indexOf(':N'); const box = (from: number) => { const r = document.createRange(); r.setStart(n, from); r.setEnd(n, from + 1); return r.getBoundingClientRect().left; }; return [box(i - 1), box(i + 1)] as const; });
   expect(left, 'one to many, and not many to one').toBeLessThan(right);
   await page.goto('/plan');
-  const rows = page.locator('ol > li').filter({ has: page.getByRole('button', { name: /^عدّل/ }) });
+  // Late in the evening nothing is left of today, and early in the morning all may stand on it: whichever day has several things to do is opened.
+  const { today, days } = await people.learner.get<{ today: string; days: { day: string; blocks: unknown[] }[] }>('/plan?days=7');
+  const full = days.find((d) => d.blocks.length > 1)!;
+  // Today is open already, and on a phone a press would fold it.
+  if (full.day !== today) await page.locator(`[data-day="${full.day}"]`).click();
+  // On a phone the sessions stand inside the row of their day, and the day itself is not one of them.
+  const rows = page.locator('ol > li').filter({ has: page.getByRole('button', { name: /^عدّل/ }) }).filter({ hasNot: page.locator('li') });
   await expect(rows.first()).toBeVisible();
   // The first one has a button of its own under its text on a phone. The rest have the menu alone, at the end of the row.
   for (const row of (await rows.all()).slice(1)) {

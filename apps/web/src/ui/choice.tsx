@@ -47,7 +47,7 @@ export function OptionCards<T extends string>({ label, value, options, onChange 
 export function Switch({ label, hint, checked, onChange, disabled }: { label: string; hint?: ReactNode; checked: boolean; onChange: (value: boolean) => void; disabled?: boolean }) {
   const id = useId();
   return (
-    <div className="flex items-center justify-between gap-4 py-2">
+    <div className="flex items-center justify-between gap-4 py-2 tiny:flex-wrap">
       <div>
         <label htmlFor={id} className="text-body">{label}</label>
         {hint ? <p id={`${id}-hint`} className="text-small text-muted">{hint}</p> : null}

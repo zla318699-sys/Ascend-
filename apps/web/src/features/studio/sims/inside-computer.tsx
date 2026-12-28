@@ -63,7 +63,7 @@ export function InsideComputer() {
     : <><strong>{word(now.sign)}</strong> {picked === null ? say('أنهي قطعة؟ دوس عليها.', 'Which part? Press it.') : found ? say(`صح، ${word(now.name)}: ${word(now.job)}`, `Right, the ${word(now.name).toLowerCase()}: ${word(now.job)}`) : say(`مش ${word(partOf(picked).name)}. ${word(partOf(picked).name)}: ${word(partOf(picked).job)} جرّب تاني.`, `Not the ${word(partOf(picked).name).toLowerCase()}: it ${word(partOf(picked).job)} Try again.`)}</>; };
   const label = say(`الكمبيوتر من فوق: ${PARTS.map((p) => p.name[0]).join(comma)}`, `The computer from above: ${PARTS.map((p) => p.name[1]).join(', ')}`);
   return (
-    <Player id="inside-computer" title={say('جوه الكمبيوتر', 'Inside the computer')} step={step} total={PARTS.length} onStep={go} caption={caption} mark={(i) => (task === 'learn' ? word(PARTS[i]!.name) : say('عَرَض', 'Sign'))}
+    <Player work id="inside-computer" title={say('جوه الكمبيوتر', 'Inside the computer')} step={step} total={PARTS.length} onStep={go} caption={caption} mark={(i) => (task === 'learn' ? word(PARTS[i]!.name) : say('عَرَض', 'Sign'))}
       extra={(
         <div className="grid grid-cols-1 gap-3">
           <div role="group" aria-label={say('القطع', 'The parts')} className="flex flex-wrap gap-2">

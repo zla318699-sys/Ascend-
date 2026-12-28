@@ -93,3 +93,16 @@ export function bank(story: Story, safe: boolean): Beat[] {
   }
   return beats;
 }
+
+/** What someone is asked before the next moment, with the answer that people usually confuse it with. Null where the moment decides nothing. */
+export function askBank(beats: Beat[], i: number): { about: 'read' | 'disk'; account: 'A' | 'B'; options: number[]; right: number } | null {
+  const now = beats[i];
+  const next = beats[i + 1];
+  if (!now || !next || next.line === 'BEGIN' || next.line === 'WAIT') return null;
+  const about = next.line.startsWith('READ') ? 'read' : 'disk';
+  const account = /^(?:READ )?B/.test(next.line) ? 'B' : 'A';
+  const answer = about === 'read' ? next.read[next.who]! : next.disk[account];
+  // The two numbers there are to confuse: what is on the disk, and what a session has changed and not committed.
+  const options = [...new Set([now.disk[account], now.own[1][account], now.own[2][account], next.own[next.who][account], answer])].filter((n) => n !== undefined).sort((a, b) => a - b);
+  return options.length < 2 ? null : { about, account, options, right: options.indexOf(answer) };
+}

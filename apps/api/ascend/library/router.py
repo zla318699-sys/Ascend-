@@ -19,6 +19,7 @@ from . import ingest
 from . import schemas as s
 from .models import Concept, ConceptLink, Document, DocumentPage, Subject
 from .search import search
+from .sources import Sources
 
 router = APIRouter(tags=["library"])
 
@@ -131,6 +132,16 @@ def upload_document(
     return s.DocumentOut.model_validate(document)
 
 
+@router.get("/documents")
+def list_all_documents(me: Reader, db: Db) -> list[s.DocumentOut]:
+    """The files of every subject on the shelf, the newest first."""
+    rows = db.scalars(
+        select(Document).join(Subject, Subject.id == Document.subject_id)
+        .where(Subject.archived_at.is_(None)).order_by(Document.created_at.desc(), Document.id)
+    )  # fmt: skip
+    return [s.DocumentOut.model_validate(r) for r in rows]
+
+
 @router.get("/documents/{document_id}")
 def read_document_info(document_id: uuid.UUID, me: Reader, db: Db) -> s.DocumentOut:
     return s.DocumentOut.model_validate(document_or_404(db, document_id))
@@ -213,8 +224,10 @@ def read_graph(subject_id: uuid.UUID, me: Reader, db: Db) -> s.GraphOut:
     subject_or_404(db, subject_id)
     nodes = db.scalars(select(Concept).where(Concept.subject_id == subject_id).order_by(Concept.position))
     links = db.scalars(select(ConceptLink).where(ConceptLink.subject_id == subject_id))
+    sources = Sources(db)
     return s.GraphOut(
-        nodes=[s.ConceptOut.model_validate(n) for n in nodes], links=[s.LinkOut.model_validate(x) for x in links]
+        nodes=[s.ConceptOut.model_validate(n).model_copy(update={"sources": sources(n.sources)}) for n in nodes],
+        links=[s.LinkOut.model_validate(x) for x in links],
     )
 
 

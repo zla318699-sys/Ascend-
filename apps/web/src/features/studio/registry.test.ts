@@ -2,6 +2,12 @@ import { describe, expect, it } from 'vitest';
 import { FIELDS, SIMS, simOf, simsFor } from './registry';
 
 describe('the simulations', () => {
+  // First of all here, because only the first time is slow: Study asks this while it opens, and on a slow phone it was busy with it for four tenths of a second.
+  it('are looked for in no time, also the first time', () => {
+    const began = performance.now();
+    for (let i = 0; i < 200; i += 1) simsFor(`مفهوم رقم ${i} من غير محاكاة`);
+    expect(performance.now() - began).toBeLessThan(40);
+  });
   it('cover all seven fields, each under one name, in both languages', () => {
     expect(new Set(SIMS.map((s) => s.id)).size).toBe(SIMS.length);
     for (const f of FIELDS) expect(SIMS.some((s) => s.field === f.id), f.id).toBe(true);
@@ -15,5 +21,15 @@ describe('the simulations', () => {
     expect(simsFor('Foreign Key').map((s) => s.id)).toEqual(['erd']);
     expect(simsFor('بروتوكول شجرة الامتداد').map((s) => s.id)).toEqual(['stp']);
     expect(simsFor('LAN')).toEqual([]);
+    // A name inside a sentence, beside a sign, and written with other vowels and letters.
+    expect(simsFor('ما هو الـ MAC Table؟').map((s) => s.id)).toEqual(simsFor('MAC Table').map((s) => s.id));
+    expect(simsFor('إختيار (VLAN)').map((s) => s.id)).toContain('vlan');
+    expect(simsFor('VLANs')).toEqual([]);
+  });
+  it('say what comes before them, within their own subject and never in a circle', () => {
+    for (const s of SIMS) {
+      const seen = [s.id];
+      for (let at = s; at.after; at = simOf(at.after)!) { expect(simOf(at.after)?.field, `${at.id} after ${at.after}`).toBe(s.field); expect(seen).not.toContain(at.after); seen.push(at.after); }
+    }
   });
 });

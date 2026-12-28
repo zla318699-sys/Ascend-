@@ -1,20 +1,23 @@
 import { existsSync } from 'node:fs';
 import { defineConfig, devices } from '@playwright/test';
+import { onThisComputer } from './e2e/guard';
 
 const PORT = 8100;
 const chromium = '/opt/pw-browsers/chromium';
-const database = (role: string) => process.env[`ASCEND_E2E_${role.toUpperCase()}_URL`] ?? `postgresql+psycopg://ascend_${role}:ascend_${role}_dev@localhost:5433/ascend_e2e`;
+const database = (role: string) => { const name = `ASCEND_E2E_${role.toUpperCase()}_URL`; return onThisComputer(name, process.env[name] ?? `postgresql+psycopg://ascend_${role}:ascend_${role}_dev@localhost:5433/ascend_e2e`); };
 
 // Letters and colours are drawn the same way on every computer, or a picture from one could not be compared on another.
 const ALIKE = ['--font-render-hinting=none', '--disable-lcd-text', '--force-color-profile=srgb'];
 
-// Another server than the one below: the lab's, which signs its own certificate, or a real address, whose certificate is checked.
-const elsewhere = process.env.ASCEND_E2E_URL;
+// Another server than the one below: the lab's, on this computer as well, which signs its own certificate.
+const elsewhere = process.env.ASCEND_E2E_URL ? onThisComputer('ASCEND_E2E_URL', process.env.ASCEND_E2E_URL) : undefined;
+if (process.env.ASCEND_E2E_OWNER_URL) onThisComputer('ASCEND_E2E_OWNER_URL', process.env.ASCEND_E2E_OWNER_URL);
 const lab = Boolean(elsewhere?.startsWith('https://localhost'));
 
 /** Runs against the production build served by the real API and PostgreSQL. */
 export default defineConfig({
   testDir: './e2e',
+  testMatch: '**/*.spec.ts',
   timeout: 45_000,
   expect: { timeout: 8_000, toHaveScreenshot: { maxDiffPixelRatio: 0.01, animations: 'disabled' } },
   snapshotPathTemplate: '{testDir}/looks/{arg}{ext}',

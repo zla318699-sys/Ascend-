@@ -1,3 +1,4 @@
+import { Rotate3d } from 'lucide-react';
 import { Component, useCallback, useEffect, useState, type ReactNode } from 'react';
 import { useLook } from '@/ade/theme';
 import { canRender3D, readDeviceFor3D } from '@/plant/can-render';
@@ -24,17 +25,23 @@ const whenIdle = (run: () => void): (() => void) => {
   return () => clearTimeout(id);
 };
 
-/** The picture first, always. Then, when the page is at rest and the device can, the same thing alive in its place. */
-export function Alive({ picture, on = true, children, className }: { picture: ReactNode; on?: boolean; children: (tell: { onReady: () => void; onLost: () => void }) => ReactNode; className?: string }) {
+/**
+ * The picture first, always. Then, when the page is at rest and the device can, the same thing alive in its place. With
+ * `ask`, the words of a button, it waits to be asked for: a scene that is not what the page is for costs nothing until then.
+ */
+export function Alive({ picture, on = true, ask, children, className }: { picture: ReactNode; on?: boolean; ask?: string; children: (tell: { onReady: () => void; onLost: () => void }) => ReactNode; className?: string }) {
   const { scene } = useLook();
   const [mode, setMode] = useState<'picture' | 'loading' | 'scene'>('picture');
-  useEffect(() => whenIdle(() => setMode(on && canRender3D(readDeviceFor3D(scene)) ? 'loading' : 'picture')), [scene, on]);
+  const [can, setCan] = useState(false);
+  const waits = Boolean(ask);
+  useEffect(() => whenIdle(() => { const able = on && canRender3D(readDeviceFor3D(scene)); setCan(able); setMode(able && !waits ? 'loading' : 'picture'); }), [scene, on, waits]);
   const onReady = useCallback(() => setMode('scene'), []);
   const onLost = useCallback(() => setMode('picture'), []);
   return (
     <div className={cx('relative', className)} data-alive={mode}>
       {/* Only one of the two can be pressed or read aloud at a time. */}
       <div inert={mode === 'scene'} className={cx('transition-opacity duration-(--motion-calm)', mode === 'scene' && 'opacity-0')}>{picture}</div>
+      {ask && can && mode === 'picture' ? <button type="button" aria-label={ask} title={ask} onClick={() => setMode('loading')} className="clay ink-room tap absolute bottom-0 end-0 z-1 grid place-items-center rounded-full text-icon"><Rotate3d size={18} aria-hidden /></button> : null}
       {mode === 'picture' ? null : <div inert={mode !== 'scene'} className={cx('absolute inset-0 transition-opacity duration-(--motion-calm)', mode === 'loading' && 'opacity-0')}><Guard onError={onLost}>{children({ onReady, onLost })}</Guard></div>}
     </div>
   );

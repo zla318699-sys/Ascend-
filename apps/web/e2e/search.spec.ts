@@ -1,6 +1,6 @@
 /** Search and commands: one field, from the keyboard, with or without a connection. */
 import { expect, test, type Page } from '@playwright/test';
-import { answerKey, Person, serviceWorkerReady } from './helpers';
+import { answerKey, fixture, Person, serviceWorkerReady } from './helpers';
 
 const field = (page: Page) => page.getByRole('combobox', { name: 'دوّر على مفهوم، درس، ملاحظة، أو صفحة' });
 
@@ -18,7 +18,7 @@ test('a concept is found by part of its name, however it is spelled, and opened'
   await expect(first).toBeVisible();
   await page.keyboard.press('Enter');
   await expect(page).toHaveURL(/\/map\?concept=/);
-  await expect(page.getByRole('article').getByRole('heading')).toContainText('المفتاح الأساسي');
+  await expect(page.getByRole('group', { name: 'المفتاح الأساسي', exact: true })).toBeInViewport();
 });
 
 test('it still finds names without a connection, and says what it cannot search', async ({ browser, baseURL }) => {
@@ -54,6 +54,27 @@ test('it opens again the moment after it was closed', async ({ browser, baseURL 
   await expect(field(page)).toBeFocused();
   await page.keyboard.press('Escape');
   await expect(field(page)).toHaveCount(0);
+});
+
+test('a passage of a file can be read in the list, and leads to its page', async ({ browser, baseURL }) => {
+  const learner = await Person.create(browser, baseURL!);
+  const { page } = learner;
+  const subject = await learner.post<{ id: string }>('/subjects', { title: 'شبكات' });
+  await page.goto(`/library/${subject.id}`);
+  await page.getByRole('button', { name: 'ارفع ملف' }).first().click();
+  await page.locator('input[type=file]').setInputFiles(fixture('guide.pdf'));
+  await expect(page.getByText(/^جاهز/)).toBeVisible({ timeout: 25_000 });
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('Control+k');
+  await field(page).fill('جدول MAC');
+  const row = page.getByRole('option').filter({ hasText: /صفحة/ }).first();
+  await expect(row).toBeVisible();
+  // Two lines of it are shown. What does not fit ends in three dots, and not in the middle of a letter.
+  const words = await row.locator('.line-clamp-2').evaluate((e) => ({ over: e.scrollWidth - e.clientWidth, lines: Math.round(e.getBoundingClientRect().height / parseFloat(getComputedStyle(e).lineHeight)) }));
+  expect(words.over, 'the words end inside the row').toBeLessThanOrEqual(1);
+  expect(words.lines).toBeLessThanOrEqual(2);
+  await row.click();
+  await expect(page).toHaveURL(/\/read\/.+page=\d/);
 });
 
 test('commands act, and the key that opens it can still be typed', async ({ browser, baseURL }) => {
@@ -103,7 +124,7 @@ test('branches of the map open and fold from the keyboard', async ({ browser, ba
   const learner = await Person.create(browser, baseURL!, { still: true });
   const { page } = learner;
   const subject = await learner.post<{ id: string }>('/starters/switching');
-  await page.goto(`/library/${subject.id}/map`);
+  await page.goto(`/library/${subject.id}/map?view=draw`);
   const ideas = page.locator('.react-flow__node');
   await expect(ideas.first()).toBeVisible();
   const all = await ideas.count();

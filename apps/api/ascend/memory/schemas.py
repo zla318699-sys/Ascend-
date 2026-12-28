@@ -4,7 +4,7 @@ import uuid
 from datetime import date, datetime
 from typing import Annotated, Literal
 
-from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, StringConstraints
+from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, StringConstraints, model_validator
 
 from ..assessment.schemas import ClientId, Milliseconds, PointOut
 from ..library.schemas import SourceRef
@@ -29,6 +29,7 @@ class CardOut(BaseModel):
     subject_id: uuid.UUID
     concept_id: uuid.UUID | None
     front: str
+    # Only on a card that the learner wrote. The answer of any other comes when it is turned.
     back: str
     hint: str
     stage: int
@@ -39,20 +40,35 @@ class CardOut(BaseModel):
 
 
 class QueueCard(CardOut):
-    """Holds its back side, because turning a card must work without a connection."""
+    """A question. Its back is empty and its sources name their page without quoting it: `/cards/{id}/turn` answers."""
 
     subject: str
     kind: Literal["concept", "own"]
     sources: list[SourceRef]
     next_days: NextDays
-    # Chance of remembering now, from the last interval.
+    # Chance of remembering now, from the last interval. An order of what to ask first, not a measurement.
     recall: float
+    last_reviewed_at: datetime | None
 
 
 class QueueOut(BaseModel):
     due: int
     cards: list[QueueCard]
     next_due_at: datetime | None
+
+
+class BackOut(BaseModel):
+    back: str
+    sources: list[SourceRef]
+    # The same idea in other words, for whoever did not remember it.
+    again: str = ""
+
+
+class PackOut(QueueOut):
+    """Two days of cards for a device that may lose its connection. Each back is sealed against being read by chance: a
+    `BackOut` in JSON, each byte joined by exclusive or with the 16 bytes of the card's id in turn, in Base64."""
+
+    sealed: dict[uuid.UUID, str]
 
 
 class ReviewIn(BaseModel):
@@ -96,7 +112,20 @@ class CardPatch(BaseModel):
 
 
 class CheckIn(BaseModel):
-    text: Annotated[str, StringConstraints(max_length=6000)]
+    text: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=6000)]
+
+
+class TurnIn(BaseModel):
+    """What the learner did before asking for the answer. A card is never turned without one of the three."""
+
+    how: Literal["wrote", "said", "forgot"]
+    text: Annotated[str, StringConstraints(strip_whitespace=True, max_length=6000)] = ""
+
+    @model_validator(mode="after")
+    def something_was_written(self) -> TurnIn:
+        if self.how == "wrote" and not self.text:
+            raise ValueError("nothing was written")
+        return self
 
 
 class CheckOut(BaseModel):
@@ -104,6 +133,11 @@ class CheckOut(BaseModel):
     matched: list[PointOut]
     missing: list[PointOut]
     suggested_grade: Grade
+
+
+class TurnOut(BackOut):
+    # Nothing where nothing was written.
+    check: CheckOut | None
 
 
 class DayCount(BaseModel):
@@ -123,3 +157,28 @@ class ReviewSummary(BaseModel):
     retention: Retention | None
     # Above 1 the intervals stretch, below 1 they shrink, to suit this learner's memory.
     factor: float
+
+
+class Place(BaseModel):
+    """One place on the way. It may stand empty."""
+
+    name: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=60)]
+    card_id: uuid.UUID | None = None
+    picture: Annotated[str, StringConstraints(strip_whitespace=True, max_length=200)] = ""
+
+
+class PalaceIn(BaseModel):
+    places: list[Place] = Field(max_length=10)
+
+    @model_validator(mode="after")
+    def _each_name_once(self) -> PalaceIn:
+        names = [p.name.casefold() for p in self.places]
+        if len(set(names)) < len(names):
+            raise ValueError("two places have the same name")
+        return self
+
+
+class PalaceOut(BaseModel):
+    places: list[Place]
+    # Nothing until the first time it is kept.
+    saved_at: datetime | None

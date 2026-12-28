@@ -79,7 +79,8 @@ Before a change is offered: `uv run pytest`, `uv run mypy ascend` and `uv run ru
 - [Known issues and blockers](docs/known-issues.md): read this first
 - [The second directive](docs/reports/directive-v2.md) and [the first](docs/reports/directive.md), line by line: what was asked, where it is, what proves it, what is missing
 - [What is true about the product](PRODUCT.md) and [what its design is for](DESIGN.md), for whoever designs or writes for it
-- Before and after: [version 2](docs/evidence/v2/README.md), with recordings of what moves, and [version 3](docs/evidence/v3/README.md)
+- [The owner's critique, line by line](docs/reports/critique-v4.md), and [in Arabic, in short](docs/reports/critique-v4.ar.md): what 0.4.0 changes, what proves it, and what could not be tried
+- Before and after: [version 0.4.0](docs/evidence/v4/README.md), [version 3](docs/evidence/v3/README.md) and [version 2](docs/evidence/v2/README.md), with recordings of what moves
 - [What a review of the whole interface found](docs/reports/impeccable.md), and what became of it
 - [Testing](docs/reports/testing.md), [performance](docs/reports/performance.md), [accessibility](docs/reports/accessibility.md) and [security](docs/reports/security.md): what was measured, how, and what was not
 - [Changes](CHANGELOG.md), [how it was built](IMPLEMENTATION-LOG.md), [which tools were really used](TOOLCHAIN_USAGE_LOG.md)

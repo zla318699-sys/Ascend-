@@ -1,6 +1,6 @@
 [project]
 name = "ascend-api"
-version = "0.3.1"
+version = "0.4.0"
 description = "ASCEND STUDY API: a modular monolith for study, assessment and planning."
 requires-python = ">=3.12"
 dependencies = [

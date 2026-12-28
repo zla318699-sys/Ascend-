@@ -10,7 +10,8 @@ import { Tile } from '@/ui/tile';
 /** What a lesson shows once something was answered: a leaf that grows, and the end. The plant is drawn by a file of its own. */
 export { LeafGrowth } from '@/plant/growth';
 
-export function Summary({ session }: { session: Schemas['SessionOut'] }) {
+/** `now`: the last step was done on this page, a moment ago. */
+export function Summary({ session, now }: { session: Schemas['SessionOut']; now: boolean }) {
   const { t, relativeDay, minutes } = useI18n();
   const s = session.summary!;
   const plant = usePlant(session.subject_id);
@@ -24,7 +25,7 @@ export function Summary({ session }: { session: Schemas['SessionOut'] }) {
           <p className="text-lead"><bdi>{session.lesson_title}</bdi></p>
           <p className="text-on-feature-muted">{t('study.doneFirst', { right: s.right_first_time, total: session.track.length })} {s.seconds >= 60 ? t('study.doneTime', { time: minutes(Math.round(s.seconds / 60)) }) : ''}</p>
         </div>
-        <PlantWindow subject={plant.data?.subject.title ?? ''} concepts={toConcepts(plant.data?.leaves ?? [])} className="mx-auto w-52" />
+        <PlantWindow subject={plant.data?.subject.title ?? ''} concepts={toConcepts(plant.data?.leaves ?? [])} opening={now} className="mx-auto w-52" />
       </header>
       {parked.length > 0 ? <Tile className="px-6 py-5"><h2 className="mb-2 text-heading">{t('study.parkedTitle')}</h2><ul className="flex flex-wrap gap-2">{parked.map((r) => <li key={r.title}><Chip tone="due"><bdi>{r.title}</bdi></Chip></li>)}</ul></Tile> : null}
       <Tile className="px-6 py-5">

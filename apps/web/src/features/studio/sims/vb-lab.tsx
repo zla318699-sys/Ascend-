@@ -81,7 +81,7 @@ export function VbLab() {
   const boxes = program.controls.filter((c) => /^text/i.test(c));
   const labels = program.controls.filter((c) => !boxes.includes(c) && !buttons.includes(c));
   return (
-    <Player id="vb-lab" title={say('برنامج Visual Basic سطر بسطر', 'A Visual Basic program, line by line')} step={at} total={total} onStep={setStep} caption={caption} guess={guess}
+    <Player work id="vb-lab" title={say('برنامج Visual Basic سطر بسطر', 'A Visual Basic program, line by line')} step={at} total={total} onStep={setStep} caption={caption} guess={guess}
       mark={(i) => say(`السطر ${isLast(i) ? error!.line : moments[i]!.line}`, `line ${isLast(i) ? error!.line : moments[i]!.line}`)}
       why={(i) => (isLast(i) ? say('الخطأ وقّف البرنامج هنا. اللي قبله اتنفّذ فعلًا، وده بيساعدك تعرف وصلت لفين.', 'The mistake stops the program here. What came before did run, which tells you how far it got.') : ({ test: say('ElseIf ما بتتقيّمش أصلًا لو اللي قبلها طلع True.', 'An ElseIf is not even looked at when the one before it was True.'), loop: say('For بتزوّد العدّاد عند Next، وبعدين ترجع تسأل: لسه في الحدود؟', 'For raises the counter at Next, then goes back to ask whether it is still within bounds.'), assign: say('الطرف اليمين بيتحسب الأول كله، وبعدين الناتج يتحط في المتغير.', 'The right side is worked out completely first, and only then goes into the variable.') } as Partial<Record<Moment['what'], string>>)[moments[i]!.what] ?? null)}
       view={(i) => {
@@ -119,6 +119,7 @@ export function VbLab() {
             <Button look="plain" icon={<StepForward size={18} aria-hidden className="rtl:-scale-x-100" />} disabled={nextStop < 0} onClick={() => setStep(nextStop)}>{say('كمّل لنقطة التوقف', 'Go on to the breakpoint')}</Button>
           </div>
           <TextArea label={say('الكود', 'The code')} hint={say('Dim، If، Select Case، For، Do، While، Console.WriteLine، MsgBox، وأحداث Click.', 'Dim, If, Select Case, For, Do, While, Console.WriteLine, MsgBox and Click events.')} dir="ltr" rows={9} spellCheck={false} className="font-mono text-small" value={draft} onChange={(e) => setDraft(e.target.value)} />
+          <p className="text-micro text-muted">{say('ده جزء من اللغة، وبيتنفّذ هنا في المتصفح بس. الملفات وقواعد البيانات وباقي أدوات الفورم محتاجة Visual Studio على جهازك.', 'This is a part of the language, and it runs here in the browser only. Files, databases and the other controls of a form need Visual Studio on your computer.')}</p>
           {/inputbox/i.test(source) ? <TextField label={say('إجابة InputBox', 'Answer to InputBox')} value={answers} onChange={(e) => { setAnswers(e.target.value); setStep(0); }} /> : null}
           {wrong ? <Notice tone="warning" live>{explain(wrong)}</Notice> : null}
           <Button type="submit" look="quiet" className="w-fit" disabled={Boolean(wrong) || draft === source}>{say('شغّل الكود ده', 'Run this code')}</Button>

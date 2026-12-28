@@ -4,7 +4,9 @@ import itertools
 
 import pytest
 from helpers import study_material
-from sqlalchemy import text
+from sqlalchemy import event, text
+
+from ascend.assessment.models import Attempt
 
 
 @pytest.fixture
@@ -59,8 +61,12 @@ def test_a_mistake_is_kept_by_concept_with_its_cause_and_its_source(student, sub
     assert (found["open"], found["healing"], found["fixed"]) == (1, 0, 0)
     item = found["items"][0]
     assert item["concept"]["id"] == str(own[0].concept_id) and item["state"] == "open" and item["times"] == 1
-    assert item["question"]["id"] == str(own[0].id) and item["feedback"]["verdict"] in ("incorrect", "blank")
-    assert item["subject"]["id"] == subject["id"] and item["feedback"]["sources"]
+    assert item["subject"]["id"] == subject["id"]
+    # The list says what went wrong. The question and what would have been right come only when they are asked for.
+    assert not {"question", "feedback"} & set(item)
+    seen = student.get(f"/mistakes/{item['concept']['id']}").json()
+    assert seen["question"]["id"] == str(own[0].id) and seen["feedback"]["verdict"] in ("incorrect", "blank")
+    assert seen["feedback"]["sources"] and seen["others"] == len(own) - 1
     assert sum(c["count"] for c in found["causes"]) == 1
 
 
@@ -92,9 +98,105 @@ def test_a_recovery_session_asks_something_else_on_the_concept_first(student, su
     assert set(asked) == siblings and asked.index(str(own[0].id)) > 0
 
 
+def test_the_missed_question_waits_until_every_other_was_asked(student, subject, owner):
+    """Its solution may just have been read, so a right answer to it proves the least."""
+    own = crowded(bank(owner, student))
+    reply(student, own[1], {"text": ""}, 1)
+    ask = {"subject_id": subject["id"], "concept_ids": [str(own[1].concept_id)], "focus": "mistakes"}
+    asked = []
+    while (now := student.post("/practice/next", {**ask, "recent": asked}).json()["question"]) is not None:
+        asked.append(now["id"])
+    assert asked[-1] == str(own[1].id) and len(asked) == len(own)
+
+
+def test_a_reason_comes_with_what_it_rests_on(student, subject, owner):
+    """A mix-up names the other idea and how often, and both are put side by side with their sources."""
+    choice = next(q for q in bank(owner, student) if q.kind == "choice")
+    wrong = next(o for o in choice.options if o["id"] != choice.answer["option"])
+    for n in range(2):
+        reply(student, choice, {"option": wrong["id"]}, n)
+    [item] = student.get("/mistakes").json()["items"]
+    assert item["why"]["kind"] == "mix_up" and item["why"]["evidence"]["times"] == 2
+    seen = student.get(f"/mistakes/{item['concept']['id']}").json()
+    assert [x["concept"]["id"] for x in seen["sides"]] == [item["concept"]["id"], item["why"]["concept"]["id"]]
+    assert all(x["concept"]["summary"] and x["source"] for x in seen["sides"])
+    assert seen["repair"]["text"]
+
+
+def test_one_answer_is_not_a_reason(student, subject, owner):
+    own = crowded(bank(owner, student))
+    reply(student, own[0], {"text": ""}, 1)
+    [item] = student.get("/mistakes").json()["items"]
+    assert item["cause"] == "blank" and item["why"] == {"kind": "new_idea", "concept": None, "evidence": {"answers": 1}}
+
+
+def test_a_long_record_is_not_read_whole_to_show_a_page(student, subject, owner):
+    own = crowded(bank(owner, student))
+    reply(student, own[0], {"text": ""}, 1)
+    with owner.begin() as db:
+        # The same answer on each of sixty days before: somebody who has been here all summer.
+        db.execute(
+            text(
+                "insert into attempts select (jsonb_populate_record(null::attempts, to_jsonb(a) || jsonb_build_object("
+                "'id', gen_random_uuid(), 'client_id', 'old-' || g, 'created_at', a.created_at - make_interval(days => g)))).* "
+                "from attempts a, generate_series(1, 60) g where a.tenant_id = :t"
+            ),
+            {"t": student.tenant_id},
+        )
+    read = []
+
+    def note(*_):
+        read.append(1)
+
+    event.listen(Attempt, "load", note)
+    try:
+        [item] = student.get("/mistakes").json()["items"]
+    finally:
+        event.remove(Attempt, "load", note)
+    # The reason looks at the last eight answers, so eight are read, and not sixty-one.
+    assert item["times"] == 61 and item["why"]["evidence"] and len(read) <= 8
+
+
+def test_what_exams_ask_most_comes_first_and_says_so(student, subject, owner):
+    rows = bank(owner, student)
+    often, seldom = rows[0], next(q for q in rows if q.concept_id != rows[0].concept_id)
+    with owner.begin() as db:
+        db.execute(text("update concepts set exam_hits = 0"))
+        db.execute(text("update concepts set exam_hits = 4 where id = :c"), {"c": often.concept_id})
+    for n in range(3):
+        reply(student, seldom, {"text": ""}, n)
+    reply(student, often, {"text": ""}, 9)
+    found = student.get("/mistakes").json()["items"]
+    assert [x["concept"]["id"] for x in found] == [str(often.concept_id), str(seldom.concept_id)]
+    assert [x["asked"] for x in found] == [4, 0]
+
+
+def test_the_way_from_wrong_to_right_is_kept(student, subject, owner):
+    own = crowded(bank(owner, student))
+    reply(student, own[0], right(own[0]), 0)
+    reply(student, own[0], {"text": ""}, 1)
+    reply(student, own[1], right(own[1]), 2)
+    reply(student, own[1], right(own[1]), 3)
+    reply(student, own[2], right(own[2]), 4)
+    seen = student.get(f"/mistakes/{own[0].concept_id}").json()
+    # From the first mistake on, oldest first, each with which of the questions it was.
+    assert [(x["verdict"], x["question"]) for x in seen["history"]] == [
+        ("blank", 1), ("correct", 2), ("correct", 2), ("correct", 3)
+    ]  # fmt: skip
+    assert seen["state"] == "fixed"
+
+
+def test_an_idea_without_a_mistake_has_no_page_in_the_notebook(student, subject, owner, browser):
+    own = crowded(bank(owner, student))
+    assert student.get(f"/mistakes/{own[0].concept_id}").status_code == 404
+    reply(student, own[0], {"text": ""}, 1)
+    assert student.get(f"/mistakes/{own[0].concept_id}").status_code == 200
+    assert browser().register().get(f"/mistakes/{own[0].concept_id}").status_code == 404
+
+
 def test_a_recovery_session_without_mistakes_has_nothing_to_ask(student, subject):
     found = student.post("/practice/next", {"focus": "mistakes"}).json()
-    assert found == {"question": None, "left": 0, "level": "steady"}
+    assert found == {"question": None, "left": 0, "held": 0, "level": "steady"}
 
 
 def test_the_level_follows_the_last_answers_of_the_sitting(student, subject, owner):
@@ -110,14 +212,17 @@ def test_the_level_follows_the_last_answers_of_the_sitting(student, subject, own
     assert student.post("/practice/next", {"recent": ids}).json()["level"] == "easier"
 
 
-def test_the_notebook_keeps_its_answers_closed_while_an_exam_runs(student, subject, owner):
+@pytest.mark.parametrize("minutes", [10, None])
+def test_the_notebook_keeps_its_answers_closed_while_an_exam_runs(student, subject, owner, minutes):
     own = crowded(bank(owner, student))
     reply(student, own[0], {"text": ""}, 1)
-    exam = student.post("/exams", {"subject_id": subject["id"], "minutes": 10, "count": 5, "focus": "balanced"}).json()
+    exam = student.post("/exams", {"subject_id": subject["id"], "minutes": minutes, "count": 5, "focus": "balanced"}).json()  # fmt: skip
     assert student.post(f"/exams/{exam['id']}/attempts").status_code == 201
     found = student.get("/mistakes").json()
     assert found["locked"] is True and found["open"] == 1
-    assert all(i["feedback"] is None and i["question"] is None for i in found["items"])
+    shut = student.get(f"/mistakes/{found['items'][0]['concept']['id']}").json()
+    assert shut["locked"] is True and shut["question"] is None and shut["feedback"] is None
+    assert shut["sides"] == [] and shut["repair"] is None and shut["concept"]["summary"] == ""
 
 
 def test_nobody_reads_the_notebook_of_someone_else(student, subject, owner, browser):
@@ -131,6 +236,7 @@ def test_readiness_is_a_range_with_its_evidence_or_it_says_what_is_missing(stude
     first = student.get("/readiness").json()
     assert len(first) == 1 and first[0]["subject"]["id"] == subject["id"]
     assert first[0]["estimate"] is None and first[0]["answers_needed"] == 8 and first[0]["covered"] == 0
+    assert first[0]["answers"] == 0 and {(t["answers"], t["seen"]) for t in first[0]["topics"]} == {(0, False)}
     # The weights of the topics are shares of one whole, the heaviest first.
     weights = [t["weight"] for t in first[0]["topics"]]
     assert weights == sorted(weights, reverse=True) and sum(weights) <= 1.001
@@ -139,6 +245,8 @@ def test_readiness_is_a_range_with_its_evidence_or_it_says_what_is_missing(stude
     now = student.get("/readiness").json()[0]
     assert now["answers_needed"] == 0 and now["estimate"]["low"] < now["estimate"]["high"]
     assert 0 < now["covered"] <= 1 and any(t["seen"] for t in now["topics"])
+    # Each topic says how many answers its mastery rests on, and all of them are counted.
+    assert now["answers"] == 9 and all(t["seen"] == (t["answers"] > 0) for t in now["topics"])
 
 
 def test_readiness_counts_the_days_to_the_exam_and_puts_it_first(student, subject):
@@ -162,3 +270,69 @@ def test_insights_look_back_and_ahead(student, subject, owner):
     assert sum(h["answers"] for h in found["hours"]) == 4 and [h["part"] for h in found["hours"]] == [
         "morning", "noon", "evening", "night"
     ]  # fmt: skip
+
+
+@pytest.mark.parametrize("minutes", [10, None])
+def test_a_question_on_an_open_paper_is_not_asked_or_marked_anywhere_else(student, subject, owner, minutes):
+    """Otherwise its solution is one page away from the paper."""
+    rows = {str(q.id): q for q in bank(owner, student)}
+    exam = student.post("/exams", {"subject_id": subject["id"], "minutes": minutes, "count": 5}).json()
+    paper = student.post(f"/exams/{exam['id']}/attempts").json()
+    held = {q["id"] for q in paper["questions"]}
+    asked = []
+    while (now := student.post("/practice/next", {"subject_id": subject["id"], "recent": asked}).json())["question"]:
+        asked.append(now["question"]["id"])
+    assert set(asked) == set(rows) - held and now["held"] == len(held)
+    one = rows[next(iter(held))]
+    body = {"question_id": str(one.id), "client_id": "peek-0001", "answer": right(one)}
+    refused = student.post("/practice/answers", body)
+    assert (refused.status_code, refused.json()["code"]) == (409, "exam_open")
+    # The same in a lesson: another question on the idea where there is one, and none of the paper is marked.
+    for lesson in student.get(f"/subjects/{subject['id']}/lessons").json():
+        now = student.post(f"/lessons/{lesson['id']}/sessions", {}).json()
+        for n in range(20):
+            if now["step"] in ("recall", "summary"):
+                break
+            kind = "ready" if now["step"] in ("explain", "repair") else "continue"
+            now = student.post(f"/study-sessions/{now['id']}/actions", {"client_id": f"walk-{lesson['id'][:20]}-{n:02d}", "version": now["version"], "kind": kind}).json()  # fmt: skip
+        if now["step"] != "recall":
+            continue
+        same = {str(q.id) for q in rows.values() if q.concept_id == rows[now["question"]["id"]].concept_id}
+        if now["question"]["id"] in held:
+            assert same <= held
+            answer = {
+                "client_id": f"peek-{lesson['id'][:20]}",
+                "version": now["version"],
+                "kind": "answer",
+                "answer": {"text": "x"},
+            }
+            assert student.post(f"/study-sessions/{now['id']}/actions", answer).json()["code"] == "exam_open"
+    # Handing it in opens them again.
+    student.post(f"/exam-attempts/{paper['id']}/submit")
+    assert student.post("/practice/answers", body).status_code == 200
+
+
+@pytest.mark.parametrize("questions", [1, 2])
+def test_writing_from_memory_is_not_compared_with_the_key_of_an_open_paper(student, subject, owner, questions):
+    """Also where an idea has two questions of that kind: either key may count, until both are on the paper."""
+    of = itertools.groupby((q for q in bank(owner, student) if q.kind == "short"), key=lambda q: q.concept_id)
+    shorts = next(group for _, found in of if len(group := list(found)) == questions)
+    with owner.begin() as db:
+        db.execute(
+            text(
+                "insert into cards (id, tenant_id, user_id, subject_id, concept_id, front, back, hint, stage, interval_days, "
+                "lapses, reviews, due_at, suspended, created_at, updated_at) select gen_random_uuid(), tenant_id, :u, subject_id, "
+                "concept_id, '', '', '', 0, 1, 0, 0, now(), false, now(), now() from questions where id = :q"
+            ),
+            {"u": student.user_id, "q": shorts[0].id},
+        )
+    card = student.get("/reviews/queue").json()["cards"][0]["id"]
+    wrote = {"how": "wrote", "text": "كلام مالوش علاقة"}
+    keys = [{p["text"] for p in q.answer["points"]} for q in shorts]
+    said = student.post(f"/cards/{card}/turn", wrote).json()["check"]
+    assert {p["text"] for p in said["missing"]} in keys
+    exam = student.post("/exams", {"subject_id": subject["id"], "minutes": None, "count": 60}).json()
+    paper = student.post(f"/exams/{exam['id']}/attempts").json()
+    assert {str(q.id) for q in shorts} <= {q["id"] for q in paper["questions"]}
+    said = student.post(f"/cards/{card}/turn", wrote).json()["check"]
+    assert not {p["text"] for p in said["missing"]} & set().union(*keys)

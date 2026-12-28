@@ -21,9 +21,9 @@ export function Chip({ tone = 'neutral', children }: { tone?: Tone; children: Re
 export function Notice({ tone = 'info', children, action, live }: { tone?: Tone; children: ReactNode; action?: ReactNode; live?: boolean }) {
   const Icon = icons[tone];
   return (
-    <div role={live ? (tone === 'error' ? 'alert' : 'status') : undefined} className={cx('flex items-start gap-2.5 rounded-control px-4 py-3 text-small shadow-[var(--well-shadow)]', soft[tone])}>
+    <div role={live ? (tone === 'error' ? 'alert' : 'status') : undefined} className={cx('flex items-start gap-2.5 rounded-control px-4 py-3 text-small shadow-[var(--well-shadow)] tiny:flex-wrap', soft[tone])}>
       <Icon size={20} aria-hidden className="mt-0.5 shrink-0" />
-      <div className="min-w-0 flex-1">{children}</div>
+      <div className="min-w-0 flex-1 tiny:basis-2/3">{children}</div>
       {/* An action on a tinted notice takes the notice's own ink, which is tested on that tint. */}
       {action ? <span className="-my-1.5 shrink-0 [&_a]:text-current [&_button]:text-current">{action}</span> : null}
     </div>
@@ -34,7 +34,7 @@ export const Skeleton = ({ className, style }: { className?: string; style?: CSS
 
 /** Keeps the lines of words that are still on their way, so that nothing below them moves when they come. `lines` is on a narrow and on a wide part. */
 export const Held = ({ known, lines: [narrow, wide], children }: { known: boolean; lines: [number, number]; children: ReactNode }) => (
-  <span className="block min-h-[calc(var(--narrow)*1lh)] @2xl:min-h-[calc(var(--wide)*1lh)]" style={{ '--narrow': narrow, '--wide': wide } as CSSProperties}>{known ? children : <Skeleton className="mt-[0.2lh] h-[0.65lh] w-44 max-w-full" />}</span>
+  <span className="flow-root min-h-[calc(var(--narrow)*1lh)] @2xl:min-h-[calc(var(--wide)*1lh)]" style={{ '--narrow': narrow, '--wide': wide } as CSSProperties}>{known ? children : <Skeleton className="mt-[0.2lh] h-[0.65lh] w-44 max-w-full" />}</span>
 );
 
 export function LoadingBlock({ lines = 3 }: { lines?: number }) {
@@ -93,8 +93,10 @@ export function Meter({ value, label, tone = 'primary', className }: { value: nu
   );
 }
 
-interface Toast { id: number; tone: Tone; text: string; leaving?: boolean }
-const ToastContext = createContext<(text: string, tone?: Tone) => void>(() => {});
+/** What can still be done about what a message says: take it back, for the most part. */
+export interface Answer { label: string; act: () => void }
+interface Toast { id: number; tone: Tone; text: string; answer?: Answer | undefined; leaving?: boolean }
+const ToastContext = createContext<(text: string, tone?: Tone, answer?: Answer) => void>(() => {});
 export const useToast = () => useContext(ToastContext);
 
 export function ToastProvider({ children }: { children: ReactNode }) {
@@ -106,10 +108,10 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     setToasts((list) => list.map((x) => (x.id === id ? { ...x, leaving: true } : x)));
     setTimeout(() => setToasts((list) => list.filter((x) => x.id !== id)), 200);
   }, []);
-  const push = useCallback((text: string, tone: Tone = 'success') => {
+  const push = useCallback((text: string, tone: Tone = 'success', answer?: Answer) => {
     const id = next.current++;
-    setToasts((list) => [...list.slice(-2), { id, tone, text }]);
-    setTimeout(() => leave(id), tone === 'error' ? 9000 : 5000);
+    setToasts((list) => [...list.slice(-2), { id, tone, text, answer }]);
+    setTimeout(() => leave(id), tone === 'error' || answer ? 9000 : 5000);
   }, [leave]);
   const value = useMemo(() => push, [push]);
   return (
@@ -122,6 +124,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
             <div key={toast.id} data-leaving={toast.leaving || undefined} className="note pointer-events-auto flex w-full max-w-md items-center gap-3 rounded-control border border-line bg-overlay ps-4 text-small text-ink shadow-high">
               <Icon size={20} aria-hidden className={toast.tone === 'error' ? 'text-error-text' : 'text-success-text'} />
               <span className="flex-1 py-3">{toast.text}</span>
+              {toast.answer ? <button type="button" className="tap px-1 font-semibold underline underline-offset-4" onClick={() => { toast.answer!.act(); leave(toast.id); }}>{toast.answer.label}</button> : null}
               <IconButton label={t('common.close')} onClick={() => leave(toast.id)}><X size={18} aria-hidden /></IconButton>
             </div>
           );

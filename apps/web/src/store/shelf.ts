@@ -1,6 +1,7 @@
 import { Dexie, liveQuery, type EntityTable } from 'dexie';
 import { useEffect, useState } from 'react';
 import type { Schemas } from '@/api/types';
+import { takeIn } from './last-keys';
 import { nameOf, remember } from './names';
 
 export type NoteTree = Record<string, unknown>;
@@ -29,20 +30,30 @@ export interface KeptNote {
   copy?: boolean;
   /** The note that a copy was split from, and the version that its words were written on. */
   from?: { id: string; origin: number };
+  /** The part of a lesson that the learner linked in their own words. Nothing for a note of the whole lesson. */
+  segment_id?: string | null;
 }
+/** A note that was deleted, whole, on this device only and for thirty days. */
+export interface GoneNote extends KeptNote { gone_at: string }
 export interface Fact { key: string; value: unknown }
 
-export type Shelf = Dexie & { notes: EntityTable<KeptNote, 'id'>; facts: EntityTable<Fact, 'key'> };
+export type Shelf = Dexie & { notes: EntityTable<KeptNote, 'id'>; facts: EntityTable<Fact, 'key'>; bin: EntityTable<GoneNote, 'id'> };
 
-let open: { user: string; shelf: Shelf } | null = null;
-/** One person's words on this device. Someone else's shelf is another database, and is never open at the same time. */
-export function shelfOf(userId: string): Shelf {
-  if (open?.user === userId) return open.shelf;
+let open: { key: string; shelf: Shelf } | null = null;
+/** One person's words on this device, in one of their spaces. Any other shelf is another database, and is never open at the same time. */
+export function shelfOf(key: string): Shelf {
+  if (open?.key === key) return open.shelf;
   open?.shelf.close();
-  const shelf = new Dexie(nameOf(userId)) as Shelf;
+  const shelf = new Dexie(nameOf(key)) as Shelf;
   shelf.version(1).stores({ notes: 'id, state, updated_at, subject_id, lesson_id', facts: 'key' });
-  remember(userId);
-  open = { user: userId, shelf };
+  // Everything is asked for once more, because the first shelf did not keep which part of a lesson a note is about.
+  shelf.version(2).stores({ bin: 'id, gone_at' }).upgrade((change) => change.table('facts').delete('notes.at'));
+  // And once more, because it held the words of all of a person's spaces together: see pull() in features/notes/sync.ts.
+  shelf.version(3).stores({}).upgrade((change) => change.table('facts').clear());
+  // Every question waits for this one. No editor opens on a note without its last words.
+  shelf.on('ready', () => takeIn(shelf.notes, key));
+  remember(key);
+  open = { key, shelf };
   return shelf;
 }
 

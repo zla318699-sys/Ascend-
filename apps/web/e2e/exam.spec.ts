@@ -12,7 +12,7 @@ test('an exam keeps answers through a reload and shows the result at the end', a
   await page.getByRole('button', { name: 'اعمل امتحان' }).click();
   await page.getByLabel('عدد الأسئلة').selectOption('5');
   await page.getByRole('dialog').getByRole('button', { name: 'اعمل امتحان' }).click();
-  await page.getByRole('button', { name: 'ابدأ الوقت' }).first().click();
+  await page.getByRole('list', { name: 'امتحانات التدريب' }).getByRole('button', { name: 'ابدأ', exact: true }).click();
   const opened = page.waitForResponse((r) => r.url().endsWith('/attempts') && r.ok());
   await page.getByRole('dialog').getByRole('button', { name: 'ابدأ الوقت' }).click();
   const paper = (await (await opened).json()) as Paper;

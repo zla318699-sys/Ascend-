@@ -45,3 +45,15 @@ describe('folding a branch', () => {
     expect([...foldedAtFirst(nodes, links, 3)].sort()).toEqual(['b', 'c', 'd']);
   });
 });
+
+describe('a large subject', () => {
+  it('lays out four hundred ideas with circles among them, each on its own spot', () => {
+    const many = Array.from({ length: 400 }, (_, i) => node(`n${i}`, i));
+    // Every idea needs two earlier ones, and every fortieth points back at the start.
+    const ties = many.flatMap((_, i) => [i > 0 ? link(`n${Math.floor(i / 2)}`, `n${i}`) : null, i > 3 ? link(`n${i - 3}`, `n${i}`) : null, i % 40 === 39 ? link(`n${i}`, 'n1') : null]).filter((l) => l !== null);
+    const at = layoutGraph(many, ties);
+    expect(at.size).toBe(400);
+    expect(new Set([...at.values()].map((p) => `${p.level}:${p.row}`)).size).toBe(400);
+    expect(inSight(many, ties, foldedAtFirst(many, ties)).size).toBeLessThan(60);
+  });
+});

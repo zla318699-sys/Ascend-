@@ -15,14 +15,15 @@ from sqlalchemy.orm import Session
 
 from ..agents.base import Context
 from ..agents.roster import PersonaliseIn, Personaliser
-from ..assessment.models import Attempt, Exam, ExamAttempt, Question
+from ..assessment.models import Attempt, Exam, ExamAttempt, ExamItem, Question
 from ..assessment.schemas import ConceptBrief
 from ..core.clock import day_bounds, local_now, zone
 from ..core.db import utcnow, uuid7
 from ..core.deps import Actor
 from ..identity.schemas import Preferences
-from ..learning.models import Lesson, StudySession
+from ..learning.models import Lesson, Segment
 from ..learning.service import describe_lessons
+from ..learning.standing import standings
 from ..library.models import Concept, ConceptLink, Subject
 from ..memory.models import Card, ReviewLog
 from ..memory.scheduler import fade, recall
@@ -155,6 +156,21 @@ def forgetting(found: list[ConceptState]) -> list[s.ForgettingPoint]:
     ]
 
 
+def _lessons_of(db: Session, subject_id: uuid.UUID) -> list[s.LessonLeaves]:
+    found: dict[uuid.UUID, s.LessonLeaves] = {}
+    rows = db.execute(
+        select(Lesson.id, Lesson.title, Segment.concept_id)
+        .join(Segment, Segment.lesson_id == Lesson.id)
+        .where(Lesson.subject_id == subject_id)
+        .order_by(Lesson.position, Lesson.id, Segment.position)
+    )
+    for lesson_id, title, concept_id in rows:
+        lesson = found.setdefault(lesson_id, s.LessonLeaves(id=lesson_id, title=title, concepts=[]))
+        if concept_id not in lesson.concepts:
+            lesson.concepts.append(concept_id)
+    return list(found.values())
+
+
 def insights(db: Session, user_id: uuid.UUID, preferences: Preferences, subject: Subject) -> s.InsightsOut:
     found = states(db, user_id, subject.id)
     today = local_now(preferences.timezone).date()
@@ -180,7 +196,14 @@ def insights(db: Session, user_id: uuid.UUID, preferences: Preferences, subject:
         if attempt.error_type:
             errors[attempt.error_type] += 1
     exams = db.execute(
-        select(Exam.title, ExamAttempt.submitted_at, ExamAttempt.score, ExamAttempt.max_score)
+        select(
+            Exam.title,
+            ExamAttempt.submitted_at,
+            ExamAttempt.score,
+            ExamAttempt.max_score,
+            ExamAttempt.answers,
+            select(func.count()).where(ExamItem.exam_id == Exam.id).scalar_subquery(),
+        )
         .join(Exam, Exam.id == ExamAttempt.exam_id)
         .where(ExamAttempt.user_id == user_id, Exam.subject_id == subject.id, ExamAttempt.max_score > 0)
         .order_by(ExamAttempt.submitted_at)
@@ -201,7 +224,12 @@ def insights(db: Session, user_id: uuid.UUID, preferences: Preferences, subject:
         forgetting=forgetting(found),
         hours=[s.DayPart(part=name, answers=parts[name][0], correct=parts[name][1]) for name, _ in PARTS],
         retention=Retention(rate=round(remembered / reviews, 3), reviews=reviews) if reviews else None,
-        exams=[s.ExamPoint(title=t, at=at, ratio=round((score or 0) / (top or 1), 3)) for t, at, score, top in exams if at],
+        exams=[
+            s.ExamPoint(title=t, at=at, ratio=round((score or 0) / (top or 1), 3), answered=len(given), questions=count)
+            for t, at, score, top, given, count in exams
+            if at
+        ],
+        lessons=_lessons_of(db, subject.id),
     )  # fmt: skip
 
 
@@ -235,13 +263,14 @@ def readiness(db: Session, me: Actor) -> list[s.ReadinessOut]:
         result.append(
             s.ReadinessOut(
                 subject=s.SubjectBrief(id=subject.id, title=subject.title), exam=exams.get(subject.id), estimate=estimate(own),
-                answers_needed=max(0, ENOUGH_ANSWERS - sum(x.belief.answers for x in own)),
+                answers=(answers := sum(x.belief.answers for x in own)), answers_needed=max(0, ENOUGH_ANSWERS - answers),
                 covered=round(sum(w for w, x in ranked if x.belief.answers) / total, 3),
                 basis="past_exams" if from_exams else "importance", concepts=len(own),
                 topics=[
                     s.ReadinessTopic(
                         concept_id=x.concept.id, title=x.concept.title, weight=round(w / total, 4), seen=x.belief.answers > 0,
                         mastery=round(x.belief.mean, 3) if x.belief.answers else 0, risk=fade(x.recall) if x.belief.answers else 0,
+                        answers=x.belief.answers, asked=x.concept.exam_hits,
                     )
                     for w, x in ranked[:HEAVIEST]
                 ],
@@ -310,28 +339,22 @@ class Adviser:
             self._add(1, "reviews_due", str(self.now.date()), {"count": len(due), "oldest_days": oldest})
 
     def _lessons(self) -> None:
-        latest: dict[uuid.UUID, StudySession] = {}
-        for session in self.db.scalars(
-            select(StudySession)
-            .where(StudySession.user_id == self.me.user_id, StudySession.status != "abandoned")
-            .order_by(StudySession.created_at)
-        ):
-            latest[session.lesson_id] = session
         lessons = [
             x
             for x in self.db.scalars(select(Lesson).order_by(Lesson.position, Lesson.id))
             if x.subject_id in self.subjects
         ]
+        stand = standings(self.db, self.me.user_id, [x.id for x in lessons])
         active = max(
-            (x for x in latest.values() if x.status == "active" and any(y.id == x.lesson_id for y in lessons)),
-            key=lambda x: x.updated_at, default=None,
-        )  # fmt: skip
+            (x.session for x in stand.values() if x.session), key=lambda session: session.updated_at, default=None
+        )
         if active:
             lesson = next(x for x in lessons if x.id == active.lesson_id)
             evidence = {"title": lesson.title, "part": active.segment + 1, "total": len(active.state["segments"])}
             self._add(2, "continue_lesson", str(active.id), evidence, lesson.subject_id, lesson_id=lesson.id)
             return
-        following = next((x for x in lessons if x.id not in latest), None)
+        # The first that is not whole yet, also when some of it is done.
+        following = next((x for x in lessons if stand[x.id].status != "completed"), None)
         if following:
             evidence = {"title": following.title, "minutes": following.minutes}
             self._add(6, "start_lesson", str(following.id), evidence, following.subject_id, lesson_id=following.id)
@@ -435,6 +458,14 @@ def recommend(db: Session, me: Actor, limit: int) -> list[s.RecommendationOut]:
     return [s.RecommendationOut.model_validate(r) for r in found.recommendations]
 
 
+def next_step(db: Session, me: Actor, subject_id: uuid.UUID) -> s.RecommendationOut | None:
+    """What to do next in one subject: what its own answers say, and otherwise the lesson whose turn it is."""
+    adviser = Adviser(db, me)
+    adviser.subjects = {i: x for i, x in adviser.subjects.items() if i == subject_id}
+    # Cards that are due are of every subject. They have their own page and their own number.
+    return next((r for r in adviser.advise(limit=20) if r.subject_id == subject_id), None)
+
+
 def dismiss(db: Session, me: Actor, key: str) -> None:
     until = utcnow() + timedelta(days=HIDE_DAYS)
     db.execute(
@@ -500,7 +531,7 @@ def home(db: Session, me: Actor) -> s.HomeOut:
     ).one()
     reviewed = db.scalar(select(select(ReviewLog.id).where(ReviewLog.user_id == me.user_id).exists()))
     return s.HomeOut(
-        today=plan.today, blocks=plan.days[0].blocks,
+        today=plan.today, blocks=plan.days[0].blocks, free_minutes=plan.days[0].free_minutes,
         continue_lesson=_continue(db, me, opened) if opened else None, due=due, next_review_at=None if due else coming,
         subjects=[_growth(x, grown[x.id]) for x in subjects],
         steps=s.Steps(subject=bool(subjects), lesson=any(x.answers for row in grown.values() for x in row), review=bool(reviewed)),

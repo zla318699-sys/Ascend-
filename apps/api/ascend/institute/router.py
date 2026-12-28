@@ -3,7 +3,7 @@ from __future__ import annotations
 import uuid
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, Query, Response
 
 from ..core.db import utcnow
 from ..core.deps import Db, Learner, Manager, Me, Principal, Teacher, require
@@ -71,6 +71,16 @@ def read_class_report(class_id: uuid.UUID, me: Reporter, db: Db) -> s.ClassRepor
     return service.report(db, me, service.class_or_404(db, me, class_id, manage=True))
 
 
+@router.get("/classes/{class_id}/report.csv", dependencies=[Depends(rate_limit("report-table", 20, 3600))])
+def export_class_report(class_id: uuid.UUID, me: Reporter, db: Db) -> Response:
+    room = service.class_or_404(db, me, class_id, manage=True)
+    # The mark at the front tells a spreadsheet that the letters are not Latin ones.
+    return Response(
+        "\ufeff" + service.report_table(db, me, room), media_type="text/csv; charset=utf-8",
+        headers={"Content-Disposition": f'attachment; filename="class-{utcnow():%Y-%m-%d}.csv"', "Cache-Control": "no-store"},
+    )  # fmt: skip
+
+
 @router.get("/classes/{class_id}/students/{student_id}")
 def read_student_report(class_id: uuid.UUID, student_id: uuid.UUID, me: Reporter, db: Db) -> s.StudentReport:
     return service.student_report(db, me, service.class_or_404(db, me, class_id, manage=True), student_id)
@@ -107,7 +117,7 @@ def publish_assignment(assignment_id: uuid.UUID, me: Teacher, db: Db) -> s.Assig
 
 @router.delete("/assignments/{assignment_id}", status_code=204)
 def delete_assignment(assignment_id: uuid.UUID, me: Teacher, db: Db) -> None:
-    db.delete(service.assignment_or_404(db, me, assignment_id))
+    service.discard(db, me, service.assignment_or_404(db, me, assignment_id))
 
 
 @router.get("/assignments/{assignment_id}/submissions")

@@ -1,10 +1,14 @@
 import type { Page } from '@playwright/test';
 
-/** WCAG 1.4.10 and 1.4.4: a window of 320 px, and letters twice as large. No page is wider than its window, no name is cut, and nothing that can be pressed is off the screen. */
+/**
+ * WCAG 1.4.10 and 1.4.4: a window of 320 px, and letters twice as large. No page is wider than its window, no name is
+ * cut, no short word is broken in the middle, nothing that can be pressed is off the screen, and no picture and no
+ * button in a corner lies on what is written.
+ */
 export async function squeezed(page: Page) {
   const found: string[] = [];
   const size = page.viewportSize()!;
-  for (const [what, width, letters] of [['at 320 px', 320, '100%'], ['with letters twice as large', size.width, '200%']] as const) {
+  for (const [what, width, letters] of [['at 320 px', 320, '100%'], ['with letters twice as large', size.width, '200%'], ['at 320 px with letters twice as large', 320, '200%']] as const) {
     await page.setViewportSize({ width, height: size.height });
     found.push(...(await page.evaluate(async ([w, l]) => {
       const root = document.documentElement;
@@ -19,10 +23,27 @@ export async function squeezed(page: Page) {
       const ways = [...(bar?.querySelectorAll('a, button') ?? [])].map((e) => { const r = document.createRange(); r.selectNodeContents(e); const at = r.getBoundingClientRect(); return { name: e.textContent.trim(), left: at.left, right: at.right }; }).sort((a, b) => a.left - b.left);
       const lost = [...off.map((e) => (e.getAttribute('aria-label') ?? e.textContent.trim()).slice(0, 30) || e.tagName), ...ways.filter((e, i) => i > 0 && e.left < ways[i - 1]!.right - 1).map((e) => e.name)];
       // In the bar over a lesson or an exam: the way out, the pieces of the progress, the time, and the notes.
-      const on = [...document.querySelectorAll('header[data-chrome] :is(button, [role=timer], [role=img] > *)')].map((e) => ({ name: e.getAttribute('aria-label') ?? (e.textContent.trim() || 'the progress'), at: e.getBoundingClientRect() })).filter((e) => e.at.width > 0).sort((a, b) => a.at.left - b.at.left);
-      lost.push(...new Set(on.filter((e, i) => i > 0 && e.at.left < on[i - 1]!.at.right - 1).map((e) => `${e.name}, in the bar`)));
+      const inBar = [...document.querySelectorAll('header[data-chrome] :is(button, [role=timer], [role=img] > *)')].map((e) => ({ name: e.getAttribute('aria-label') ?? (e.textContent.trim() || 'the progress'), at: e.getBoundingClientRect() })).filter((e) => e.at.width > 0).sort((a, b) => a.at.left - b.at.left);
+      lost.push(...new Set(inBar.filter((e, i) => i > 0 && e.at.left < inBar[i - 1]!.at.right - 1).map((e) => `${e.name}, in the bar`)));
+      // What can be seen of something, after everything around it that cuts it off.
+      const seen = (e: Element, at: DOMRect) => { let [l, t, r, b] = [at.left, at.top, at.right, at.bottom]; for (let up = e.parentElement; up && up !== document.body; up = up.parentElement) if (getComputedStyle(up).overflow !== 'visible') { const u = up.getBoundingClientRect(); [l, t, r, b] = [Math.max(l, u.left), Math.max(t, u.top), Math.min(r, u.right), Math.min(b, u.bottom)]; } return { l, t, r, b }; };
+      const strong = (e: Element) => { let all = 1; for (let up: Element | null = e; up; up = up.parentElement) all *= Number(getComputedStyle(up).opacity); return all > 0.3; };
+      const pinned = (e: Element) => getComputedStyle(e).position === 'absolute' || e.closest('.absolute') !== null;
+      // A picture has air around the thing on it. A pin on a picture is meant to be there.
+      // While a dialog is open, what stands behind it is not what is read.
+      const front = document.querySelector('dialog[open]') ?? document.querySelector('main')!;
+      const lying = [...front.querySelectorAll('img, .stage-corner button')].filter((e) => e.checkVisibility({ visibilityProperty: true }) && e.clientWidth > 24 && strong(e)).map((e) => { const at = seen(e, e.getBoundingClientRect()); const air = e.matches('img') ? 0.14 : 0; const [w, h] = [at.r - at.l, at.b - at.t]; return { e, l: at.l + w * air, r: at.r - w * air, t: at.t + h * air, b: at.b - h * air }; });
+      const words = [...front.querySelectorAll('button, a, h1, h2, h3, p, strong')].filter((e) => e.checkVisibility({ visibilityProperty: true }) && !pinned(e)).flatMap((e) => { const r = document.createRange(); r.selectNodeContents(e); return [...r.getClientRects()].filter((at) => at.width > 8 && at.height > 8).map((at) => ({ e, ...seen(e, at) })); });
+      // A picture may touch the box of a line. A button covers what it lies on, if it is one letter.
+      const on = lying.flatMap((i) => words.filter((x) => { if (x.e.contains(i.e) || i.e.contains(x.e)) return false; const [w, h] = [Math.min(i.r, x.r) - Math.max(i.l, x.l), Math.min(i.b, x.b) - Math.max(i.t, x.t)]; return w > 6 && h > 6 && w * h > (i.e.matches('img') ? 0.12 * (x.r - x.l) * (x.b - x.t) : 0); }).slice(0, 1).map((x) => `${i.e.matches('img') ? 'a picture' : 'a button in the corner'} lies on "${x.e.textContent.trim().slice(0, 30)}"`));
+      // An address or a long name in code may break anywhere. A word that people read may not.
+      const broken: string[] = []; const texts = document.createTreeWalker(front, NodeFilter.SHOW_TEXT);
+      for (let node = texts.nextNode() as Text | null; node; node = texts.nextNode() as Text | null) {
+        if (!node.data.trim() || /\S@\S/.test(node.data) || !node.parentElement!.checkVisibility({ visibilityProperty: true, opacityProperty: true }) || node.parentElement!.closest('.sr-only, svg, code, pre, .react-flow')) continue;
+        for (const word of node.data.matchAll(/[\p{L}\p{M}]{2,12}/gu)) { const r = document.createRange(); r.setStart(node, word.index); r.setEnd(node, word.index + word[0].length); const lines = new Set([...r.getClientRects()].filter((at) => at.width > 1).map((at) => Math.round(at.top / 6))); if (lines.size > 1) broken.push(word[0]); }
+      }
       root.style.fontSize = '';
-      return [...lost.map((t) => `${w}: "${t}" has no room`), ...(over > 1 ? [`${w}: scrolls sideways by ${over}px`] : []), ...cut.map((t) => `${w}: "${t}" is cut`)];
+      return [...[...new Set(broken)].slice(0, 6).map((t) => `${w}: the word "${t}" is broken`), ...on.map((t) => `${w}: ${t}`), ...lost.map((t) => `${w}: "${t}" has no room`), ...(over > 1 ? [`${w}: scrolls sideways by ${over}px`] : []), ...cut.map((t) => `${w}: "${t}" is cut`)];
     }, [what, letters] as const)));
   }
   await page.setViewportSize(size);

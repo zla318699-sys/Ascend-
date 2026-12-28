@@ -2,7 +2,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, type Page } from '@playwright/test';
 import { covered } from './covered';
-import { Person } from './helpers';
+import { passTime, Person } from './helpers';
 import { baseLook, test } from './pages';
 import { squeezed } from './squeezed';
 
@@ -23,6 +23,21 @@ async function open(page: Page, path: string) {
   await page.addStyleTag({ content: '*, ::before, ::after { transition: none !important; animation: none !important; }' });
 }
 
+/** Words that are hard to read, in each of the twelve looks. */
+async function pale(page: Page, rooms = ROOMS) {
+  const found: string[] = [];
+  for (const room of rooms) for (const mode of ['light', 'dark']) {
+    // Colours are attributes on <html>, so a new look needs no reload.
+    await page.evaluate(([r, m]) => { document.documentElement.dataset.theme = r!; document.documentElement.dataset.mode = m!; }, [room, mode]);
+    // axe passes over words of one letter, which is what the numbers of lines, steps and days are.
+    const contrast = await axe(page).options({ checks: { 'color-contrast': { options: { ignoreLength: true } } } } as never).withRules(['color-contrast']).analyze();
+    for (const v of contrast.violations) for (const n of v.nodes.slice(0, 4)) found.push(`${room} ${mode}: ${n.target.join(' ')} ${n.any[0]?.message.slice(0, 150) ?? ''}`);
+    // Nor does it read the words that wait in an empty field.
+    for (const words of await tooPale(page, '[placeholder]', true)) found.push(`${room} ${mode}: the hint "${words}"`);
+  }
+  return found;
+}
+
 /** The full rule set once, because structure is the same in every room, then contrast in each of the twelve looks. */
 async function problems(page: Page, path: string, rooms = ROOMS) {
   await open(page, path);
@@ -37,15 +52,7 @@ async function problems(page: Page, path: string, rooms = ROOMS) {
     found.push(...(await covered(page)).map((what) => `on a small laptop: ${what}`));
     await page.setViewportSize(size);
   }
-  for (const room of rooms) for (const mode of ['light', 'dark']) {
-    // Colours are attributes on <html>, so a new look needs no reload.
-    await page.evaluate(([r, m]) => { document.documentElement.dataset.theme = r!; document.documentElement.dataset.mode = m!; }, [room, mode]);
-    // axe passes over words of one letter, which is what the numbers of lines, steps and days are.
-    const contrast = await axe(page).options({ checks: { 'color-contrast': { options: { ignoreLength: true } } } } as never).withRules(['color-contrast']).analyze();
-    for (const v of contrast.violations) for (const n of v.nodes.slice(0, 4)) found.push(`${room} ${mode}: ${n.target.join(' ')} ${n.any[0]?.message.slice(0, 150) ?? ''}`);
-    // Nor does it read the words that wait in an empty field.
-    for (const words of await tooPale(page, '[placeholder]', true)) found.push(`${room} ${mode}: the hint "${words}"`);
-  }
+  found.push(...(await pale(page, rooms)));
   const extra = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   if (extra > 0) found.push(`scrolls sideways by ${extra}px`);
   if (test.info().project.name === 'phone') found.push(...(await squeezed(page)));
@@ -55,6 +62,53 @@ async function problems(page: Page, path: string, rooms = ROOMS) {
 for (const name of LEARNER) test(`learner: ${name}`, async ({ people }) => { expect(await problems(people.learner.page, people.learnerPages[name]!)).toEqual([]); });
 for (const name of TEACHER) test(`teacher: ${name}`, async ({ people }) => { expect(await problems(people.teacher.page, people.teacherPages[name]!)).toEqual([]); });
 for (const path of ['/signin', '/register', '/recover']) test(`guest: ${path}`, async ({ page }) => { expect(await problems(page, path)).toEqual([]); });
+
+test('what was missed, what is done and a question on its way can be read in every look', async ({ browser, baseURL }) => {
+  test.setTimeout(120_000);
+  const learner = await Person.create(browser, baseURL!, { still: true });
+  const subject = await learner.post<{ id: string }>('/starters/switching');
+  await learner.put('/availability', { windows: Array.from({ length: 7 }, (_, weekday) => ({ weekday, start_minute: 540, end_minute: 1430 })) });
+  await learner.post('/plan/rebuild');
+  const { days } = await learner.get<{ days: { day: string; blocks: { id: string }[] }[] }>('/plan?days=14');
+  for (const [i, { id }] of days.flatMap((d) => d.blocks).slice(0, 3).entries()) await passTime(learner, 'update plan_blocks set day = current_date - cast(:back as int) where user_id = :u and id = cast(:id as uuid)', { back: i + 1, id });
+  const tomorrow = days[1]!.day;
+  for (const start_minute of [600, 690]) await learner.post('/plan/blocks', { kind: 'practice', subject_id: subject.id, day: tomorrow, start_minute, minutes: 40 });
+  await passTime(learner, "update plan_blocks set status = 'done' where user_id = :u and kind = 'practice'");
+  const { page } = learner;
+  await open(page, '/plan');
+  await expect(page.getByRole('region', { name: 'فاتتك ٣ جلسات' })).toBeVisible();
+  const found = (await pale(page)).map((what) => `plan: ${what}`);
+  const day = page.locator(`[data-day="${tomorrow}"]`);
+  await day.click();
+  // A tab of the week on a wide screen, a day that opens where it stands on a narrow one.
+  await expect.poll(() => day.evaluate((e) => e.getAttribute('aria-selected') === 'true' || e.getAttribute('aria-expanded') === 'true')).toBe(true);
+  found.push(...(await pale(page)).map((what) => `plan, a day that is done: ${what}`));
+  await open(page, '/ask');
+  await page.route('**/api/v1/**', (route) => (route.request().method() === 'POST' ? undefined : route.fallback()));
+  await page.getByLabel('اسأل عن أي حاجة في موادك').fill('يعني إيه جدول MAC؟');
+  await page.keyboard.press('Enter');
+  await expect(page.getByText('يعني إيه جدول MAC؟')).toBeVisible();
+  found.push(...(await pale(page)).map((what) => `ask: ${what}`));
+  expect(found).toEqual([]);
+});
+
+test('what comes after an answer stands in its order for whoever listens to it', async ({ browser, baseURL }) => {
+  const learner = await Person.create(browser, baseURL!, { still: true });
+  const subject = await learner.post<{ id: string }>('/starters/switching');
+  const [lesson] = await learner.get<{ id: string }[]>(`/subjects/${subject.id}/lessons`);
+  const { id } = await learner.post<{ id: string }>(`/lessons/${lesson!.id}/sessions`);
+  const { page } = learner;
+  for (const path of [`/study/session/${id}`, `/practice?subject=${subject.id}`]) {
+    await page.goto(path);
+    if (path.startsWith('/study')) await page.getByRole('button', { name: 'فهمت، اسألني' }).click();
+    await page.getByRole('button', { name: 'مش فاكر' }).click();
+    // The verdict is the page now, and what belongs to it comes one step under it.
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    await expect(page.getByRole('main').locator('h2, h3').filter({ visible: true }).first()).toBeVisible();
+    const { violations } = await axe(page).withTags(TAGS).analyze();
+    expect(violations.map((v) => `${path} ${v.id}: ${v.nodes.slice(0, 3).map((n) => n.html.slice(0, 120)).join(' | ')}`)).toEqual([]);
+  }
+});
 
 test('the same pages in English, left to right', async ({ people }) => {
   const { page } = people.pupil;
@@ -80,12 +134,20 @@ const tooPale = (page: Page, which: string, hint = false) => page.evaluate(([whi
   for (const e of document.querySelectorAll(which)) {
     const box = e.getBoundingClientRect(); const s = getComputedStyle(e, hint ? '::placeholder' : null); const words = hint ? (e as HTMLInputElement).placeholder : (e.textContent ?? '').trim() || (e as HTMLInputElement).value;
     if (box.width < 4 || !words || s.visibility === 'hidden' || Number(s.opacity) < 0.9 || (e as HTMLButtonElement).disabled || e.closest('[inert]')) continue;
-    const ink = read(s.color); const base = under(e.parentElement);
+    const ink = read(s.color);
+    // A gradient that lets something through lies on the thing's own colour first, and only then on what is behind it.
+    const base = over(read(getComputedStyle(e).backgroundColor), under(e.parentElement));
     const fills = stops(e);
     for (const fill of fills.length > 0 ? fills : [base]) { const on = over(fill, base); const [a, b] = [light(over(ink, on)), light(on)].sort((x, y) => y - x); const ratio = (a! + 0.05) / (b! + 0.05); if (ratio < 4.5) { bad.push(`${words.slice(0, 24)} ${ratio.toFixed(2)}`); break; } }
   }
   return [...new Set(bad)];
 }, [which, hint] as const);
+
+test('the measure of words on a gradient is not blind', async ({ page }) => {
+  const button = (words: string, ground: string, sheen: string) => `<button style="color:#22362B;background:radial-gradient(${sheen},transparent) ${ground}">${words}</button>`;
+  await page.setContent(`<body style="background:#fff">${button('good', '#F6F4E6', 'rgb(255 255 255 / 0.28)')}${button('dark ground', '#344E41', 'rgb(255 255 255 / 0.28)')}${button('dark sheen', '#F6F4E6', 'rgb(0 0 0 / 0.7)')}`);
+  expect((await tooPale(page, 'button')).map((found) => found.replace(/ [\d.]+$/, '')).filter((words, i, all) => all.indexOf(words) === i)).toEqual(['dark ground', 'dark sheen']);
+});
 
 test('an exam of thirty questions', async ({ browser, baseURL }) => {
   const learner = await Person.create(browser, baseURL!, { still: true });
@@ -108,6 +170,33 @@ test('with letters twice as large, nothing that has the focus is under a bar', a
 });
 
 const STYLES = ['glass', 'spatial', 'liquid', 'bento', 'clay', 'maximal', 'brutal', 'realism'];
+test('what stands in a bar that stays is reached without the page moving under it', async ({ people }) => {
+  test.skip(test.info().project.name !== 'phone', 'on a wide page these bars stand in the page');
+  const { page } = people.learner;
+  const moved: string[] = []; const reached: Record<string, number> = {};
+  for (const path of ['/studio/stp', people.learnerPages.session!, people.learnerPages.talk!, '/settings']) {
+    await page.goto(path);
+    await expect(page.locator('main :is(button, a, input, textarea):visible').last()).toBeVisible();
+    await page.waitForLoadState('networkidle');
+    const found = await page.evaluate(async () => {
+      const wrong: string[] = []; let count = 0;
+      const bars = [...document.querySelectorAll<HTMLElement>('main *')].filter((e) => { const s = getComputedStyle(e); return s.position === 'sticky' && s.bottom !== 'auto' && e.offsetHeight > 0; });
+      for (const it of bars.flatMap((bar) => [...bar.querySelectorAll<HTMLElement>('button:enabled, a[href], input, textarea, select')]).filter((e) => e.checkVisibility() && !e.closest('[inert]'))) {
+        scrollTo(0, 0); await new Promise((done) => requestAnimationFrame(done));
+        const b = it.getBoundingClientRect(); if (b.top < 0 || b.bottom > innerHeight) continue;
+        it.focus(); await new Promise((done) => requestAnimationFrame(done)); count += 1;
+        if (scrollY !== 0) wrong.push(`${it.getAttribute('aria-label') ?? it.textContent.trim().slice(0, 30)}: ${Math.round(scrollY)}`);
+      }
+      return { wrong, count };
+    });
+    moved.push(...found.wrong.map((w) => `${path} ${w}`)); reached[path] = found.count;
+  }
+  expect(moved).toEqual([]);
+  // The steps of a simulation, and the way on in a lesson: each bar was really there and reached.
+  expect(reached['/studio/stp']).toBeGreaterThanOrEqual(4);
+  expect(reached[people.learnerPages.session!]).toBeGreaterThanOrEqual(1);
+});
+
 test('the eight other styles keep every word readable, by day and by night', async ({ people }) => {
   test.setTimeout(150_000);
   const { page } = people.learner;
@@ -132,46 +221,40 @@ test('the eight other styles keep every word readable, by day and by night', asy
   expect(found).toEqual([]);
 });
 
-test('no great word runs through what is written, in any style', async ({ people }) => {
-  test.setTimeout(120_000);
+test('the loud style is loud on Today and calm where somebody works, and quiet turns it off', async ({ people }) => {
+  test.setTimeout(60_000);
+  const { learner, learnerPages } = people; const { page } = learner;
+  const loud = () => page.evaluate(() => ({
+    pattern: getComputedStyle(document.querySelector('.backdrop')!).backgroundImage.includes('svg'),
+    turned: [...document.querySelectorAll('main .tile')].some((e) => !['none', '0deg'].includes(getComputedStyle(e).rotate)),
+  }));
+  await learner.patch('/me/preferences', { style: 'maximal' });
+  await open(page, '/');
+  await expect(page.locator('html')).toHaveAttribute('data-style', 'maximal');
+  expect(await loud()).toEqual({ pattern: true, turned: true });
+  for (const name of ['session', 'review', 'readiness', 'result', 'simulation', 'note', 'focus', 'plan']) { await open(page, learnerPages[name]!); expect(await loud(), name).toEqual({ pattern: false, turned: false }); }
+  await learner.patch('/me/preferences', { quiet: true });
+  await open(page, '/');
+  await expect(page.locator('html')).toHaveAttribute('data-quiet');
+  expect(await loud()).toEqual({ pattern: false, turned: false });
+  await learner.patch('/me/preferences', { quiet: false });
+  await baseLook(learner);
+});
+
+test('in the spatial style what is opened comes in front, and the room behind it steps back', async ({ people }) => {
   const { page } = people.learner;
-  await people.learner.patch('/me/preferences', { style: 'glass' });
-  const found: string[] = []; const size = page.viewportSize()!;
-  const subjects = (await people.learner.get<{ id: string }[]>('/subjects')).map((s) => `/library/${s.id}/lessons`);
-  for (const path of ['/', '/exams', '/library', ...subjects, '/review', '/studio', people.learnerPages.simulation!, '/plan', '/settings']) {
-    await open(page, path);
-    // A small laptop has the page of a large one with less room.
-    for (const width of size.width > 1100 ? [size.width, 1024] : [size.width]) {
-     await page.setViewportSize({ width, height: size.height });
-     for (const style of ['botanical', ...STYLES]) {
-      await page.evaluate((s) => { document.documentElement.dataset.style = s; }, style);
-      const hit = await page.evaluate(() => {
-        const word = document.querySelector('.stage-word'); const text = document.querySelector('.stage .stage-text');
-        if (!word || !text || getComputedStyle(word).display === 'none' || Number(getComputedStyle(word).opacity) < 0.2) return '';
-        // What stands on a ground of its own has nothing behind it.
-        if (/^rgb\(|^oklab\([^/]*\)$|^color\([^/]*\)$/.test(getComputedStyle(text).backgroundColor)) return '';
-        // Where the letters themselves are: a line's box is much higher than what is drawn in it.
-        const pen = document.createElement('canvas').getContext('2d')!;
-        const drawn = (of: Node, box: DOMRect) => {
-          const s = getComputedStyle(of.nodeType === Node.TEXT_NODE ? of.parentElement! : of as Element); const words = of.textContent ?? '';
-          pen.font = `${s.fontWeight} ${s.fontSize} ${s.fontFamily}`; const m = pen.measureText(s.textTransform === 'uppercase' ? words.toUpperCase() : words);
-          return { left: box.left, right: box.right, top: box.top + m.fontBoundingBoxAscent - m.actualBoundingBoxAscent, bottom: box.bottom - m.fontBoundingBoxDescent + m.actualBoundingBoxDescent };
-        };
-        const great = document.createRange(); great.selectNodeContents(word); const w = drawn(word, great.getBoundingClientRect());
-        const meets = (b: { left: number; right: number; top: number; bottom: number }) => b.left < w.right - 1 && b.right > w.left + 1 && b.top < w.bottom - 1 && b.bottom > w.top + 1;
-        const corner = document.querySelector('.stage .stage-corner button');
-        if (corner && meets(corner.getBoundingClientRect()) && getComputedStyle(corner).backgroundColor === 'rgba(0, 0, 0, 0)') return 'the button in the corner has no ground';
-        const walk = document.createTreeWalker(text, NodeFilter.SHOW_TEXT);
-        for (let n = walk.nextNode(); n; n = walk.nextNode()) { const r = document.createRange(); r.selectNodeContents(n); for (const box of r.getClientRects()) { const b = drawn(n, box); if (box.width > 2 && meets(b)) return `${(n.textContent ?? '').trim().slice(0, 30)} (${Math.round(b.top)}-${Math.round(b.bottom)}) on the word (${Math.round(w.top)}-${Math.round(w.bottom)})`; } }
-        return '';
-      });
-      if (hit) found.push(`${path} ${style} ${width}: ${hit}`);
-     }
-    }
-  }
-  await page.setViewportSize(size);
+  await people.learner.patch('/me/preferences', { style: 'spatial' });
+  await open(page, '/');
+  const room = () => page.evaluate(() => { const s = getComputedStyle(document.querySelector('.backdrop')!); return { dimmed: s.filter !== 'none', near: s.transform !== 'none' }; });
+  await expect.poll(room).toEqual({ dimmed: false, near: true });
+  await page.keyboard.press('ControlOrMeta+k');
+  await expect(page.getByRole('combobox')).toBeFocused();
+  await expect.poll(room).toEqual({ dimmed: true, near: false });
+  await page.keyboard.press('Escape');
+  await expect.poll(room).toEqual({ dimmed: false, near: true });
+  // Distance is never made by turning what is read.
+  expect(await page.evaluate(() => [...document.querySelectorAll('main *')].filter((e) => getComputedStyle(e).transform.startsWith('matrix3d') && e.textContent.trim()).length)).toBe(0);
   await baseLook(people.learner);
-  expect(found).toEqual([]);
 });
 
 test('in the style with a pattern, nothing written stands on the pattern', async ({ people }) => {
@@ -181,8 +264,12 @@ test('in the style with a pattern, nothing written stands on the pattern', async
   const found: string[] = [];
   for (const [name, path] of Object.entries(people.learnerPages)) {
     await open(page, path);
+    // One word behind an object is for whoever arrives: signing in, and the first steps. A page to work in has none.
+    if (await page.locator('main .stage-word').count() > 0) found.push(`${name}: a word behind what is written`);
     found.push(...(await page.evaluate(() => {
       const main = document.querySelector('main'); const bare: string[] = []; if (!main) return ['no page'];
+      // Most pages lie on a plain colour in this style as well, and there the page itself is the ground.
+      if (!getComputedStyle(document.querySelector('.backdrop')!).backgroundImage.includes('svg')) return [];
       const walk = document.createTreeWalker(main, NodeFilter.SHOW_TEXT);
       for (let n = walk.nextNode(); n; n = walk.nextNode()) {
         const range = document.createRange(); range.selectNodeContents(n); const box = range.getBoundingClientRect();

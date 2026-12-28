@@ -31,13 +31,14 @@ FOR_TEACHERS = {
     "POST /subjects/{subject_id}/documents", "DELETE /documents/{document_id}", "POST /documents/{document_id}/reprocess",
     "PATCH /concepts/{concept_id}", "DELETE /concepts/{concept_id}", "POST /concepts/links", "GET /lessons/{lesson_id}",
     "PATCH /lessons/{lesson_id}", "DELETE /lessons/{lesson_id}", "PATCH /segments/{segment_id}",
+    "POST /segments/{segment_id}/restore",
     "GET /integrations/google-drive", "DELETE /integrations/google-drive", "POST /integrations/google-drive/connect",
     "GET /integrations/google-drive/folders", HIDDEN, "POST /subjects/{subject_id}/drive-sync",
     # The question bank: its answers are in it
     "GET /subjects/{subject_id}/questions", "POST /subjects/{subject_id}/questions", "PUT /questions/{question_id}/status",
     # Classes, work and grades
     "POST /classes", "PATCH /classes/{class_id}", "POST /classes/{class_id}/codes", "DELETE /classes/{class_id}/codes",
-    "GET /classes/{class_id}/report", "GET /classes/{class_id}/students/{student_id}", "POST /classes/{class_id}/assignments",
+    "GET /classes/{class_id}/report", "GET /classes/{class_id}/report.csv", "GET /classes/{class_id}/students/{student_id}", "POST /classes/{class_id}/assignments",
     "PATCH /assignments/{assignment_id}", "DELETE /assignments/{assignment_id}", "POST /assignments/{assignment_id}/publish",
     "GET /assignments/{assignment_id}/submissions", "PUT /submissions/{submission_id}/grade",
 }  # fmt: skip

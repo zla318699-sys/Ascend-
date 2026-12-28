@@ -108,7 +108,7 @@ export function AnswerForm({ question, value, onChange, locked = false, solution
     }
     case 'boolean':
       return (
-        <fieldset className="grid grid-cols-2 gap-2.5"><legend className="sr-only">{t('study.chooseOne')}</legend>
+        <fieldset className="grid grid-cols-2 gap-2.5 tiny:grid-cols-1"><legend className="sr-only">{t('study.chooseOne')}</legend>
           {[true, false].map((v) => <Option key={String(v)} type="radio" name={name} checked={value.value === v} locked={locked} onChange={() => onChange({ value: v })} label={t(v ? 'study.yes' : 'study.no')} state={!solution ? undefined : solution.value === v ? 'right' : value.value === v ? 'wrong' : undefined} />)}
         </fieldset>
       );

@@ -6,19 +6,33 @@ const ROOM = 16;
 /**
  * For a bar that stays at the top or the bottom of the window while the page goes on under it. The page is told how much
  * the bars take, whatever the size of their letters, so that what gets the focus stops beside them and not behind them.
+ * What stands in the bar itself is in view already: `[data-stays]` in app.css keeps the page from moving when it is reached.
  */
 const staysAt = (side: 'Top' | 'Bottom'): RefCallback<HTMLElement> => {
   const taken = new Map<HTMLElement, number>();
+  const measures = new Map<HTMLElement, () => void>();
   const tell = () => { const most = Math.max(0, ...taken.values()); document.documentElement.style[`scrollPadding${side}`] = most > 0 ? `${most + ROOM}px` : ''; };
   return (bar) => {
     if (!bar) return;
-    const watch = new ResizeObserver(() => {
+    const measure = () => {
       const s = getComputedStyle(bar);
-      taken.set(bar, bar.offsetHeight > 0 && /fixed|sticky/.test(s.position) ? bar.offsetHeight + parseFloat(side === 'Top' ? s.top : s.bottom) : 0);
+      const own = bar.offsetHeight > 0 && /fixed|sticky/.test(s.position) ? bar.offsetHeight + parseFloat(side === 'Top' ? s.top : s.bottom) : 0;
+      if (taken.get(bar) === own) return;
+      taken.set(bar, own);
+      bar.dataset.stays = side;
+      bar.style.setProperty('--stays', `${own + ROOM}px`);
+      // What floats right above the lowest bar asks where that one ends: `bottom: calc(var(--floor) + …)`. It has just been moved, without a change of its size.
+      if (bar.dataset.floor !== undefined) { document.documentElement.style.setProperty('--floor', `${own}px`); for (const [other, again] of measures) if (other !== bar) again(); }
       tell();
-    });
+    };
+    const watch = new ResizeObserver(measure);
+    measures.set(bar, measure);
     watch.observe(bar);
-    return () => { watch.disconnect(); taken.delete(bar); tell(); };
+    return () => {
+      watch.disconnect(); taken.delete(bar); measures.delete(bar);
+      if (bar.dataset.floor !== undefined) { document.documentElement.style.removeProperty('--floor'); for (const again of measures.values()) again(); }
+      tell();
+    };
   };
 };
 export const staysOnTop = staysAt('Top');

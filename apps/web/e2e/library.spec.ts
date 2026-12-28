@@ -25,11 +25,13 @@ test('a PDF becomes searchable, cites its page and opens there', async ({ browse
   await expect(page.getByRole('dialog')).toBeHidden();
   await expect(page.getByText(/^جاهز/)).toHaveCount(1);
 
-  await page.getByRole('searchbox', { name: 'دوّر جوه ملفاتك' }).fill('جدول MAC');
-  const hit = page.getByRole('link', { name: /صفحة/ }).first();
-  await expect(hit).toBeVisible();
-  const href = await hit.getAttribute('href');
-  await hit.click();
+  await page.getByRole('textbox', { name: 'دوّر جوه ملفاتك' }).fill('جدول MAC');
+  await page.getByRole('region', { name: 'جوه الملفات' }).getByRole('button').first().click();
+  // The page that says it opens beside the list, and all of the file is one press away, at the same page.
+  await expect(page.getByRole('dialog').locator('blockquote')).toContainText('MAC');
+  const whole = page.getByRole('dialog').getByRole('link', { name: 'اقراه كامل' });
+  const href = await whole.getAttribute('href');
+  await whole.click();
   await expect(page).toHaveURL(new RegExp(`${href!.split('?')[1]}$`));
   await expect(page.locator('canvas')).toBeVisible();
   await expect.poll(() => page.locator('canvas').evaluate((c: HTMLCanvasElement) => {
@@ -95,10 +97,11 @@ test('one person cannot open the files of another', async ({ browser, baseURL })
   const subject = await owner.post<{ id: string }>('/subjects', { title: 'خاص بيا' });
   expect(await stranger.refused(`/subjects/${subject.id}`)).toBe(404);
   await stranger.page.goto(`/library/${subject.id}`);
-  await expect(stranger.page.getByRole('alert')).toBeVisible();
-  await stranger.page.getByRole('link', { name: 'رجوع' }).click();
-  await expect(stranger.page).toHaveURL(/\/library$/);
+  // What is somebody else's looks like what was never there, and has a way on.
+  await expect(stranger.page.getByRole('heading', { name: 'الحاجة دي مش هنا' })).toBeVisible();
   await expect(stranger.page.getByText('خاص بيا')).toHaveCount(0);
+  await stranger.page.getByRole('link', { name: 'روح لليوم' }).click();
+  await expect(stranger.page).toHaveURL(/\/$/);
 });
 
 test('the concept map can be read as a list', async ({ browser, baseURL }) => {
@@ -106,10 +109,9 @@ test('the concept map can be read as a list', async ({ browser, baseURL }) => {
   const subject = await learner.post<{ id: string }>('/starters/switching');
   const { page } = learner;
   await page.goto(`/library/${subject.id}/map`);
-  await page.getByText('المفاهيم كقايمة').click();
-  // In the list and not on the map, where the button that folds this branch has the name in it as well.
-  await page.locator('details', { hasText: 'المفاهيم كقايمة' }).getByRole('button', { name: /^جدول MAC/ }).click();
-  await expect(page.getByRole('heading', { name: 'جدول MAC' })).toBeVisible();
+  await page.getByRole('radio', { name: 'قايمة' }).check({ force: true });
+  await page.getByRole('list', { name: 'المفاهيم بالترتيب' }).getByRole('button', { name: /^جدول MAC/ }).click();
+  await expect(page.getByRole('group', { name: 'جدول MAC' })).toContainText('بيتشرح في');
 });
 
 test('a teacher writes a question and it joins the bank', async ({ browser, baseURL }) => {

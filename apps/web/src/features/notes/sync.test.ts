@@ -4,7 +4,7 @@ import { ApiError, OfflineError } from '@/api/client';
 import type { Schemas } from '@/api/types';
 import { clearShelves } from '@/store/names';
 import { shelfOf, type KeptNote, type Shelf } from '@/store/shelf';
-import { change, createSync, removeNote, treeOf, type Remote } from './sync';
+import { change, createSync, dropOld, removeNote, restoreNote, treeOf, type Remote } from './sync';
 
 type Theirs = Schemas['NoteDetail'];
 const problem = (status: number, code: string) => new ApiError({ status, code, title: code });
@@ -125,6 +125,44 @@ describe('notes between devices', () => {
     expect(there.notes.size).toBe(0);
   });
 
+  it('gives a deleted note back whole, before the server has heard of it and after', async () => {
+    await shelf.notes.bulkAdd([note('a', { about: { kind: 'sim', id: 'stp', step: 2, page: null } }), note('new', { title: 'ما اتبعتتش' })]);
+    await sync.run();
+    await change(shelf, 'a', { body: 'جدول', doc: treeOf('جدول') });
+    await removeNote(shelf, 'a');
+    // Nothing of its words stays in what is searched and listed, and the way back is still there.
+    expect(await shelf.notes.get('a')).toMatchObject({ state: 'removed', body: '' });
+    expect(await restoreNote(shelf, 'a', newId)).toBe('a');
+    expect(await shelf.notes.get('a')).toMatchObject({ state: 'waiting', body: 'جدول', about: { id: 'stp' }, rev: 1 });
+    await sync.run();
+    expect(there.notes.get('a')?.body).toBe('جدول');
+    // Once the server has let it go, it comes back as a new note: the old id is spent.
+    await removeNote(shelf, 'a');
+    await sync.run();
+    expect(there.gone.has('a')).toBe(true);
+    const again = await restoreNote(shelf, 'a', newId);
+    expect(again).not.toBe('a');
+    await sync.run();
+    expect(there.notes.get(again!)?.body).toBe('جدول');
+    expect(await shelf.bin.count()).toBe(0);
+    // One that the server never saw comes back too.
+    await shelf.notes.add(note('b', { title: 'لسه هنا بس' }));
+    await removeNote(shelf, 'b');
+    expect(await shelf.notes.get('b')).toBeUndefined();
+    const b = await restoreNote(shelf, 'b', newId);
+    expect(await shelf.notes.get(b!)).toMatchObject({ title: 'لسه هنا بس', state: 'waiting', rev: 0 });
+    expect(await restoreNote(shelf, 'nothing', newId)).toBeNull();
+  });
+
+  it('forgets a deleted note after thirty days, and an empty one at once', async () => {
+    await shelf.notes.bulkAdd([note('old'), note('fresh'), note('empty', { title: '', body: '', doc: treeOf('') })]);
+    for (const id of ['old', 'fresh', 'empty']) await removeNote(shelf, id);
+    expect((await shelf.bin.toArray()).map((n) => n.id).sort()).toEqual(['fresh', 'old']);
+    await shelf.bin.update('old', { gone_at: new Date(Date.now() - 31 * 86_400_000).toISOString() });
+    await dropOld(shelf);
+    expect((await shelf.bin.toArray()).map((n) => n.id)).toEqual(['fresh']);
+  });
+
   it('saves the words of a note that was deleted elsewhere while it was being written here', async () => {
     await shelf.notes.add(note('a'));
     await sync.run();
@@ -166,6 +204,30 @@ describe('notes between devices', () => {
 });
 
 describe('whose words are on the device', () => {
+  it('keeps the spaces of one person apart, and both of them when the person stays', async () => {
+    await shelf.notes.add(note('home'));
+    const place = shelfOf('lina.school');
+    expect(await place.notes.count()).toBe(0);
+    await place.notes.add(note('school'));
+    await clearShelves('lina');
+    expect((await shelfOf('lina').notes.toArray()).map((n) => n.id)).toEqual(['home']);
+    expect((await shelfOf('lina.school').notes.toArray()).map((n) => n.id)).toEqual(['school']);
+    // Someone whose name begins the same is someone else.
+    await shelfOf('lin').notes.add(note('other'));
+    await clearShelves('lina');
+    expect(await shelfOf('lin').notes.count()).toBe(0);
+  });
+
+  it('takes a sent note that belongs to another space off the shelf, once everything has been asked for', async () => {
+    there.put('mine', { title: 'هنا', body: 'x' }, 1);
+    await shelf.notes.bulkAdd([note('stranger', { state: 'sent', rev: 3, origin: 3 }), note('typing')]);
+    await sync.run();
+    expect((await shelf.notes.toArray()).map((n) => n.id).sort()).toEqual(['mine', 'typing']);
+    // Later only the news is asked for, and what is not among it is simply old.
+    await sync.run();
+    expect(await shelf.notes.count()).toBe(2);
+  });
+
   it('keeps each person apart, and signing out removes them all', async () => {
     await shelfOf('lina').notes.add(note('a', { title: 'بتاع لينا' }));
     const other = shelfOf('omar');

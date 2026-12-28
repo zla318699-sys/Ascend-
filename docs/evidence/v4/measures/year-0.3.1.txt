@@ -1,0 +1,20 @@
+migrated
+concepts 56 questions 183 attempt columns {'question_id': ('NO', None), 'subject_id': ('NO', None), 'concept_id': ('NO',
+notes 300
+attempts in the table 314600 | this learner 14600
+one learner, a year of answers               p50    p95
+/auth/me                                         7      8
+/home                                           39     51
+/catalogue                                      13     14
+/readiness                                      22     24
+/mistakes                                       38     40
+/notes/changes                                  24     26
+/reviews/queue                                  12     13
+/insights                                       22     26
+/search                                         10     12
+/subjects/{id}/lessons                           8      9
+/plan                                           14     16
+POST /practice/next                              9      9
+POST /plan/rebuild                              31     35
+30 at once, 5 requests each: 150 requests in 3.0s, p50 458 ms, p95 1394 ms, slowest 1704 ms
+finished

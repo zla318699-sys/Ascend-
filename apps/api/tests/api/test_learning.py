@@ -29,10 +29,71 @@ def test_a_file_becomes_short_lessons(student, subject):
     assert all(x["status"] == "new" and 2 <= len(x["concepts"]) <= 5 for x in lessons)
 
 
+def test_a_lesson_names_the_file_and_the_pages_it_comes_from(student, subject):
+    guide = student.get(f"/subjects/{subject['id']}/documents").json()[0]
+    first, second = (x["source"] for x in student.get(f"/subjects/{subject['id']}/lessons").json())
+    for source in (first, second):
+        assert (source["document_id"], source["title"], source["kind"]) == (guide["id"], guide["title"], "study_guide")
+        assert 1 <= source["first_page"] <= source["last_page"] <= guide["page_count"]
+    assert first["first_page"] <= second["first_page"]
+
+
+def test_an_introduction_has_no_file_to_name(student):
+    subject = student.post("/starters/switching").json()
+    lessons = student.get(f"/subjects/{subject['id']}/lessons").json()
+    assert {x["origin"] for x in lessons} == {"starter"} and all(x["source"] is None for x in lessons)
+
+
+def test_a_lesson_names_what_it_stands_on_until_that_is_known(student, browser, owner):
+    subject = student.post("/starters/switching").json()
+
+    def needs(who):
+        lessons = who.get(f"/subjects/{subject['id']}/lessons").json()
+        return lessons, {x["id"]: x["needs"] for x in lessons}
+
+    lessons, found = needs(student)
+    # Nothing stands before the first lesson. A later one names what it is built on, and where that is taught.
+    assert found[lessons[0]["id"]] == []
+    later = next(x for x in lessons if x["needs"])
+    need = later["needs"][0]
+    assert need["level"] == "new" and need["title"] and need["lesson_id"] in found and need["lesson_id"] != later["id"]
+    # What the lesson teaches itself is not something to know before it.
+    assert not {n["title"] for x in lessons for n in x["needs"] if n["title"] in x["concepts"]}
+
+    def believe(alpha, beta, answers):
+        with owner.begin() as db:
+            db.execute(
+                text(
+                    "insert into mastery (id, tenant_id, user_id, subject_id, concept_id, alpha, beta, ability, answers, "
+                    "correct, stability_days) values (gen_random_uuid(), :t, :u, :s, :c, :a, :b, 0, :n, 0, 1) "
+                    "on conflict (user_id, concept_id) do update set alpha = :a, beta = :b, answers = :n"
+                ),
+                {"t": student.tenant_id, "u": student.me["user"]["id"], "s": subject["id"], "c": need["concept_id"], "a": alpha, "b": beta, "n": answers},
+            )  # fmt: skip
+
+    believe(1, 4, 5)
+    assert next(n for n in needs(student)[1][later["id"]] if n["concept_id"] == need["concept_id"])["level"] == "weak"
+    believe(4, 1, 5)
+    assert need["concept_id"] not in {n["concept_id"] for n in needs(student)[1][later["id"]]}
+
+
 def test_it_opens_with_an_explanation_and_its_source(study):
     now = study.now
     assert now["step"] == "explain" and now["question"] is None
     assert now["explain"]["text"] and now["explain"]["sources"][0]["page"] == 1
+
+
+def test_an_explanation_names_what_it_is_easily_mixed_up_with(student):
+    subject = student.post("/starters/switching").json()
+    graph = student.get(f"/subjects/{subject['id']}/graph").json()
+    names = {n["id"]: n["title"] for n in graph["nodes"]}
+    pairs = [{names[x["from_id"]], names[x["to_id"]]} for x in graph["links"] if x["relation"] == "contrasts"]
+    assert pairs
+    for lesson in student.get(f"/subjects/{subject['id']}/lessons").json():
+        explained = student.post(f"/lessons/{lesson['id']}/sessions", {}).json()["explain"]
+        assert {explained["title"], *explained["contrasts"]} == {
+            explained["title"], *(t for pair in pairs if explained["title"] in pair for t in pair)
+        }  # fmt: skip
 
 
 def test_the_question_travels_without_its_answer(study):
@@ -132,6 +193,51 @@ def test_three_failures_allow_leaving_a_part_for_tomorrow(study):
     assert (now["step"], now["part"], now["track"][0]["result"]) == ("explain", 1, "parked")
 
 
+def states(api, subject):
+    lesson = api.get(f"/subjects/{subject['id']}/lessons").json()[0]
+    assert (lesson["done"], lesson["parked"]) == (lesson["states"].count("done"), lesson["states"].count("parked"))
+    return lesson["status"], lesson["states"]
+
+
+def test_a_lesson_counts_each_part_by_its_latest_result(study, student, subject, lesson, owner):
+    parts = len(lesson["concepts"])
+    assert parts > 1
+    assert states(student, subject) == ("active", ["now", *["left"] * (parts - 1)])
+    for _ in range(3):
+        study.act("ready")
+        if study.act("answer", answer={"text": "مش عارف"}).json()["can_park"]:
+            break
+        study.act("continue")
+    study.act("park")
+    assert states(student, subject) == ("active", ["parked", "now", *["left"] * (parts - 2)])
+    study.finish(owner)
+    assert states(student, subject) == ("completed", ["parked", *["done"] * (parts - 1)])
+    # Coming back for the one that was left does not forget the others.
+    again = Study(student, student.post(f"/lessons/{lesson['id']}/sessions", {"only_parked": True}).json())
+    assert len(again.now["track"]) == 1
+    assert states(student, subject) == ("active", ["now", *["done"] * (parts - 1)])
+    again.finish(owner)
+    assert states(student, subject) == ("completed", ["done"] * parts)
+
+
+def test_a_lesson_can_begin_at_a_chosen_part_and_is_not_finished_by_it(student, subject, lesson, owner):
+    parts = len(lesson["concepts"])
+    opened = student.post(f"/lessons/{lesson['id']}/sessions", {"at": 1})
+    assert opened.status_code == 201
+    study = Study(student, opened.json())
+    assert [t["title"] for t in study.now["track"]] == lesson["concepts"][1:]
+    # The chosen part asks before it lets anyone pass, as any other.
+    assert study.act("continue").status_code == 409
+    study.finish(owner)
+    assert states(student, subject) == ("active", ["left", *["done"] * (parts - 1)])
+    # Going on takes what is left, and nothing twice.
+    rest = Study(student, student.post(f"/lessons/{lesson['id']}/sessions", {}).json())
+    assert [t["title"] for t in rest.now["track"]] == lesson["concepts"][:1]
+    rest.finish(owner)
+    assert states(student, subject) == ("completed", ["done"] * parts)
+    assert student.post(f"/lessons/{lesson['id']}/sessions", {"at": 99}).status_code == 422
+
+
 def test_finishing_a_lesson_schedules_its_reviews_and_updates_mastery(study, student, subject, owner):
     done = study.finish(owner)
     assert done["status"] == "completed"
@@ -205,6 +311,23 @@ def test_only_authors_edit_lessons(student, browser, lesson, owner):
     changed = student.patch(f"/segments/{part['id']}", {"explanation": "شرح جديد كتبه صاحب المادة."})
     assert changed.status_code == 200 and changed.json()["method"] == "authored"
     assert browser().register().patch(f"/segments/{part['id']}", {"explanation": "x"}).status_code == 404
+
+
+def test_an_edited_part_keeps_what_the_file_said(student, browser, lesson, subject):
+    def part():
+        return student.get(f"/lessons/{lesson['id']}").json()["parts"][0]
+
+    before = part()
+    assert (before["edited"], before["method"]) == (False, "extracted")
+    path = f"/segments/{before['id']}"
+    assert student.patch(path, {"explanation": "شرحي أنا"}).json()["edited"] is True
+    student.patch(path, {"explanation": "شرحي أنا، مرة تانية", "example": "مثال"})
+    assert (part()["explanation"], part()["edited"]) == ("شرحي أنا، مرة تانية", True)
+    # A stranger cannot put it back, and whoever may gets the first words again, not the first edit.
+    assert browser().register().post(f"{path}/restore").status_code == 404
+    assert student.post(f"{path}/restore").json() == before == part()
+    # There is nothing more to put back.
+    assert student.post(f"{path}/restore").status_code == 409
 
 
 def test_an_empty_character_copied_from_a_pdf_is_left_out(student, lesson):

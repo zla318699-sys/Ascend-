@@ -10,8 +10,8 @@ from ..core.deps import Db, Learner
 from ..core.errors import not_found
 from ..library.models import Concept
 from ..library.router import subject_or_404
+from . import palace, service
 from . import schemas as s
-from . import service
 from .models import Card
 
 router = APIRouter(tags=["memory"])
@@ -25,8 +25,14 @@ def read_queue(
     limit: Annotated[int, Query(ge=1, le=300)] = 60,
     horizon_days: Annotated[int, Query(ge=0, le=7)] = 0,
 ) -> s.QueueOut:
-    """Cards due now. A horizon adds the coming days, for studying without a connection."""
+    """Cards due now, as questions. A horizon adds the coming days."""
     return service.queue(db, me, subject_id, limit, horizon_days)
+
+
+@router.get("/reviews/pack")
+def read_pack(me: Learner, db: Db) -> s.PackOut:
+    """What a device keeps for two days without a connection."""
+    return service.pack(db, me)
 
 
 @router.post("/reviews")
@@ -74,6 +80,25 @@ def update_card(card_id: uuid.UUID, data: s.CardPatch, me: Learner, db: Db) -> s
 @router.delete("/cards/{card_id}", status_code=204)
 def delete_card(card_id: uuid.UUID, me: Learner, db: Db) -> None:
     db.delete(service.card_or_404(db, me, card_id))
+
+
+@router.get("/palaces/{subject_id}")
+def read_palace(subject_id: uuid.UUID, me: Learner, db: Db) -> s.PalaceOut:
+    subject_or_404(db, subject_id)
+    return palace.show(db, me, subject_id)
+
+
+@router.put("/palaces/{subject_id}")
+def save_palace(subject_id: uuid.UUID, data: s.PalaceIn, me: Learner, db: Db) -> s.PalaceOut:
+    """Keeps the whole way: names, order, what stands where. All of it or nothing."""
+    subject_or_404(db, subject_id)
+    return palace.save(db, me, subject_id, data)
+
+
+@router.post("/cards/{card_id}/turn")
+def turn_card(card_id: uuid.UUID, data: s.TurnIn, me: Learner, db: Db) -> s.TurnOut:
+    """The answer, after an attempt or an honest "I do not remember"."""
+    return service.turn(db, service.card_or_404(db, me, card_id), data)
 
 
 @router.post("/cards/{card_id}/check")

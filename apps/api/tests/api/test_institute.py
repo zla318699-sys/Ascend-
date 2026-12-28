@@ -1,41 +1,11 @@
 from datetime import timedelta
 
 import pytest
-from helpers import Study, joined, study_material
+from helpers import Study, joined
 from sqlalchemy import text
 
 from ascend.core.db import utcnow
 from ascend.core.jobs import run_due
-
-
-@pytest.fixture
-def boss(browser):
-    return browser().register("institute", name="مدير المعهد")
-
-
-@pytest.fixture
-def material(boss):
-    return study_material(boss)
-
-
-@pytest.fixture
-def teacher(boss, browser):
-    return joined(browser, boss.post("/institute/codes", {"role": "teacher"}).json()["code"], "مدرسة")
-
-
-@pytest.fixture
-def classroom(teacher, material):
-    return teacher.post("/classes", {"name": "شبكات أ", "subject_id": material["id"]}).json()
-
-
-@pytest.fixture
-def code(teacher, classroom):
-    return teacher.post(f"/classes/{classroom['id']}/codes", {}).json()["code"]
-
-
-@pytest.fixture
-def pupil(browser, code):
-    return joined(browser, code)
 
 
 def lesson_task(teacher, classroom, material, **extra):
@@ -133,6 +103,21 @@ def test_an_assignment_goes_from_draft_to_graded(teacher, pupil, classroom, mate
     assert graded.status_code == 200
     mine = pupil.get("/assignments").json()[0]["mine"]
     assert (mine["status"], mine["score"], mine["comment"]) == ("graded", 0.9, "شغل ممتاز")
+
+
+def test_a_lesson_is_handed_in_when_all_of_it_is_done(teacher, pupil, classroom, material, owner):
+    lesson = teacher.get(f"/subjects/{material['id']}/lessons").json()[0]
+    work = teacher.post(
+        f"/classes/{classroom['id']}/assignments", {"kind": "lesson", "title": "Lesson 1", "lesson_id": lesson["id"]}
+    ).json()
+    teacher.post(f"/assignments/{work['id']}/publish")
+    Study(pupil, pupil.post(f"/lessons/{lesson['id']}/sessions", {"at": len(lesson["concepts"]) - 1}).json()).finish(
+        owner
+    )
+    assert teacher.get(f"/assignments/{work['id']}/submissions").json() == []
+    Study(pupil, pupil.post(f"/lessons/{lesson['id']}/sessions", {}).json()).finish(owner)
+    handed = teacher.get(f"/assignments/{work['id']}/submissions").json()
+    assert [(h["score"], h["status"]) for h in handed] == [(1.0, "submitted")]
 
 
 def test_an_assigned_exam_is_shared_on_publishing_and_marked_by_itself(teacher, pupil, classroom, material):

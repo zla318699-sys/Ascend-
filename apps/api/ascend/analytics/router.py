@@ -3,10 +3,13 @@ from __future__ import annotations
 import uuid
 
 from fastapi import APIRouter
+from sqlalchemy import select
 
 from ..core.deps import Db, Learner
+from ..core.errors import not_found
+from ..library.models import Concept
 from ..library.router import subject_or_404
-from . import insights
+from . import evidence, insights
 from . import schemas as s
 
 router = APIRouter(tags=["insights"])
@@ -30,7 +33,18 @@ def read_plant(subject_id: uuid.UUID, me: Learner, db: Db) -> s.PlantOut:
 
 @router.get("/insights")
 def read_insights(subject_id: uuid.UUID, me: Learner, db: Db) -> s.InsightsOut:
-    return insights.insights(db, me.user_id, me.preferences, subject_or_404(db, subject_id))
+    subject = subject_or_404(db, subject_id)
+    found = insights.insights(db, me.user_id, me.preferences, subject)
+    return found.model_copy(update={"next": insights.next_step(db, me, subject.id)})
+
+
+@router.get("/concepts/{concept_id}/evidence")
+def read_evidence(concept_id: uuid.UUID, me: Learner, db: Db) -> s.EvidenceOut:
+    """What the level of one idea rests on, where it is taught and what it stands on."""
+    concept = db.scalar(select(Concept).where(Concept.id == concept_id))
+    if concept is None:
+        raise not_found("concept")
+    return evidence.evidence(db, me, concept)
 
 
 @router.get("/readiness")

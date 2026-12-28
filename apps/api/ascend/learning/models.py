@@ -5,6 +5,7 @@ from datetime import datetime
 from typing import Any
 
 from sqlalchemy import ForeignKey, Index, String, Text, UniqueConstraint
+from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
 from ..core.db import PRIVATE, Base, Identified, Owned, Tenanted, Timestamped, one_of, utcnow
@@ -41,6 +42,12 @@ class Segment(Identified, Tenanted, Base):
     sources: Mapped[list[dict[str, Any]]] = mapped_column(default=list)
     # authored | extracted | model. How the explanation was produced.
     method: Mapped[str] = mapped_column(String(12), default="extracted")
+    # What it said, and how that was produced, before the first change by hand. Nothing while it is unchanged.
+    original: Mapped[dict[str, Any] | None] = mapped_column(JSONB(none_as_null=True))
+
+    @property
+    def edited(self) -> bool:
+        return self.original is not None
 
 
 class StudySession(Identified, Owned, Timestamped, Base):

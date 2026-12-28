@@ -2,11 +2,12 @@ from __future__ import annotations
 
 import uuid
 from datetime import datetime
+from typing import Any
 
 from sqlalchemy import ForeignKey, Index, String, Text, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column
 
-from ..core.db import Base, Identified, Owned, Timestamped, utcnow
+from ..core.db import PRIVATE, Base, Identified, Owned, Timestamped, utcnow
 
 
 class Card(Identified, Owned, Timestamped, Base):
@@ -32,6 +33,15 @@ class Card(Identified, Owned, Timestamped, Base):
     last_reviewed_at: Mapped[datetime | None]
     due_at: Mapped[datetime] = mapped_column(default=utcnow)
     suspended: Mapped[bool] = mapped_column(default=False)
+
+
+class Palace(Identified, Owned, Timestamped, Base):
+    """The places of one subject in their order: a name, the card that stands there, and what it does there."""
+
+    __tablename__ = "palaces"
+    __table_args__ = (UniqueConstraint("user_id", "subject_id"), {"info": PRIVATE})
+    subject_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("subjects.id", ondelete="CASCADE"), index=True)
+    places: Mapped[list[dict[str, Any]]] = mapped_column(default=list)
 
 
 class ReviewLog(Identified, Owned, Base):

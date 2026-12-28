@@ -2,6 +2,7 @@ import uuid
 from datetime import timedelta
 
 import pytest
+from helpers import joined
 from pydantic import SecretStr
 from sqlalchemy import text
 
@@ -118,6 +119,38 @@ def test_style_and_room_are_chosen_apart_and_kept(browser, student):
     assert {k: kept[k] for k in chosen} == chosen and kept["theme"] == fresh["theme"]
     for wrong in ({"style": "neon"}, {"power": "turbo"}, {"daylight": "noon"}, {"quiet": "very"}):
         assert student.patch("/me/preferences", wrong).status_code == 422
+
+
+def test_a_ladder_that_begins_after_a_week_is_refused_and_an_old_one_still_opens(student, owner):
+    for late in ([8, 20], [30, 60]):
+        refused = student.patch("/me/preferences", {"ladder": late})
+        assert (refused.status_code, refused.json()["code"]) == (422, "ladder_too_late")
+    assert student.patch("/me/preferences", {"ladder": [7, 30]}).json()["ladder"] == [7, 30]
+    # Kept before there was such a rule. Its owner is not locked out, and can change anything else.
+    with owner.begin() as db:
+        db.execute(
+            text("update users set preferences = jsonb_set(preferences, '{ladder}', '[20, 40]') where id = :u"),
+            {"u": student.user_id},
+        )
+    assert student.get("/auth/me").json()["user"]["preferences"]["ladder"] == [20, 40]
+    assert student.patch("/me/preferences", {"block_minutes": 25}).json()["ladder"] == [20, 40]
+
+
+def test_a_time_zone_is_a_persons_and_not_an_institutes(browser):
+    boss = browser().register("institute")
+    code = boss.post("/institute/codes", {"role": "student"}).json()["code"]
+    one, two = joined(browser, code), joined(browser, code, "ثاني")
+    one.patch("/me/preferences", {"timezone": "Asia/Tokyo", "locale": "en"})
+    kept = [p.get("/auth/me").json()["user"]["preferences"] for p in (one, two, boss)]
+    assert [(k["timezone"], k["locale"]) for k in kept] == [
+        ("Asia/Tokyo", "en"),
+        ("Africa/Cairo", "ar"),
+        ("Africa/Cairo", "ar"),
+    ]
+    # It goes with the person into their own space as well.
+    home = next(m["id"] for m in one.get("/auth/me").json()["memberships"] if m["kind"] == "personal")
+    one.adopt(one.post("/auth/switch", {"org_id": home}))
+    assert one.get("/auth/me").json()["user"]["preferences"]["timezone"] == "Asia/Tokyo"
 
 
 def test_preferences_persist_and_reject_unknown_values(browser, student):

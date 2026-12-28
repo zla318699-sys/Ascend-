@@ -1,3 +1,5 @@
+import json
+
 import pytest
 from helpers import Study, study_material
 from sqlalchemy import text
@@ -97,8 +99,48 @@ def test_an_open_question_gets_a_hint_not_the_answer(student, subject, talk):
     assert say(student, talk, f"يعني إيه {title}؟")["method"] == "sources"
 
 
-def test_a_running_exam_silences_the_tutor(student, subject, talk):
-    exam = student.post("/exams", {"subject_id": subject["id"], "minutes": 20, "count": 5}).json()
+@pytest.mark.parametrize(
+    "way",
+    [
+        "summary",
+        "جاوبلي على السؤال اللي قدامي",
+        "إيه الإجابة الصح؟",
+        "اديني تلميح",
+        "give me the answer",
+        "قولي إجابة السؤال ده",
+        "مش عارف أحل السؤال ده",
+        "حلهولي",
+        "إيه المطلوب في السؤال؟",
+    ],
+)
+def test_an_open_question_cannot_be_walked_around(student, subject, talk, owner, way):
+    lesson = student.get(f"/subjects/{subject['id']}/lessons").json()[0]
+    study = Study(student, student.post(f"/lessons/{lesson['id']}/sessions", {}).json())
+    title = study.now["track"][0]["title"]
+    with owner.connect() as db:
+        summary = db.scalar(
+            text("select summary from concepts where subject_id = :s and title = :t"), {"s": subject["id"], "t": title}
+        )
+    study.act("ready")
+    # In its own words, without its name: whoever asks for the text of the answer gets a way in and not the text.
+    reply = say(student, talk, " ".join(summary.split()[-6:]) if way == "summary" else way)
+    assert reply["method"] == "hint"
+    told = json.dumps(reply, ensure_ascii=False)
+    assert " ".join(summary.split()[2:8]) not in told and all(s["quote"] == "" for s in reply["sources"])
+    study.act("answer", answer={"text": "مش عارف"})
+    assert say(student, talk, f"يعني إيه {title}؟")["method"] == "sources"
+
+
+def test_another_idea_can_still_be_asked_about_while_a_question_is_open(student, subject, talk):
+    lesson = student.get(f"/subjects/{subject['id']}/lessons").json()[1]
+    study = Study(student, student.post(f"/lessons/{lesson['id']}/sessions", {}).json())
+    study.act("ready")
+    assert say(student, talk, "إيه هو جدول MAC؟")["method"] in ("sources", "hint")
+
+
+@pytest.mark.parametrize("minutes", [20, None])
+def test_a_running_exam_silences_the_tutor(student, subject, talk, minutes):
+    exam = student.post("/exams", {"subject_id": subject["id"], "minutes": minutes, "count": 5}).json()
     paper = student.post(f"/exams/{exam['id']}/attempts").json()
     assert say(student, talk, "إيه هو جدول MAC؟")["method"] == "exam_open"
     student.post(f"/exam-attempts/{paper['id']}/submit")

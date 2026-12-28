@@ -8,10 +8,13 @@ import { cx } from '@/ui/cx';
 import { SelectField, TextField } from '@/ui/field';
 import { Player, type Guess } from '../player';
 import { box, DataTable, term, useSay, PICK } from './parts';
-import { DISK, effective, overNetwork, relative, RIGHTS, roundRobin, textOf, walk, type Folder, type Job, type Right, type Rule } from './windows';
+import { DISK, effective, overNetwork, relative, RIGHTS, roundRobin, textOf, walk, type Folder, type Job, type Right, type Rule, type Slice } from './windows';
 
 const HOME = ['C:', 'Users', 'Sara', 'Documents'];
 const key = (path: string[]) => path.join('\\').toLowerCase();
+/** A path in a sentence may take a new line after a stroke, and never in the middle of a name. */
+const shown = (path: string) => path.replaceAll('\\', '\\\u200b');
+const written = (path: string[]) => shown(textOf(path));
 
 function Tree({ folder, path, at, way, onPick }: { folder: Folder; path: string[]; at: string; way: ReadonlySet<string>; onPick: (path: string[]) => void }) {
   const here = key(path) === at;
@@ -36,10 +39,10 @@ export function PathWalk() {
   const at = Math.min(step, steps.length);
   const place = (i: number) => (i === 0 ? start : steps[i - 1]!.at);
   const caption = (i: number) => {
-    if (i === 0) return say(`إحنا واقفين في ${term(textOf(start))}، والمسار المكتوب ${term(path)}.`, `We stand in ${textOf(start)}, and the path is ${path}.`);
+    if (i === 0) return say(`إحنا واقفين في ${term(written(start))}، والمسار المكتوب ${term(shown(path))}.`, `We stand in ${written(start)}, and the path is ${shown(path)}.`);
     const s = steps[i - 1]!;
-    return { root: say('المسار بادئ من أول القرص، فمكاننا الحالي مش مهم. ده مسار مطلق.', 'The path starts at the top of the disk, so where we stand does not matter. It is an absolute path.'), up: say(`${term('..')} يعني المجلد اللي فوق: ${term(textOf(s.at))}.`, `.. means the folder above: ${textOf(s.at)}.`), stay: say(`${term('.')} يعني نفس المجلد، فما اتحركناش.`, '. means this same folder, so nothing moves.'),
-      down: say(`دخلنا ${term(s.word)}.`, `We go into ${s.word}.`), lost: say(`مفيش ${term(s.word)} جوه ${term(textOf(s.at))}. ده سبب رسالة The system cannot find the path specified.`, `There is no ${s.word} inside ${textOf(s.at)}. That is what “The system cannot find the path specified” means.`), top: say('إحنا في أول القرص، ومفيش حاجة فوقه.', 'This is the top of the disk, and nothing is above it.') }[s.kind];
+    return { root: say('المسار بادئ من أول القرص، فمكاننا الحالي مش مهم. ده مسار مطلق.', 'The path starts at the top of the disk, so where we stand does not matter. It is an absolute path.'), up: say(`${term('..')} يعني المجلد اللي فوق: ${term(written(s.at))}.`, `.. means the folder above: ${written(s.at)}.`), stay: say(`${term('.')} يعني نفس المجلد، فما اتحركناش.`, '. means this same folder, so nothing moves.'),
+      down: say(`دخلنا ${term(s.word)}.`, `We go into ${s.word}.`), lost: say(`مفيش ${term(s.word)} جوه ${term(written(s.at))}. ده سبب رسالة The system cannot find the path specified.`, `There is no ${s.word} inside ${written(s.at)}. That is what “The system cannot find the path specified” means.`), top: say('إحنا في أول القرص، ومفيش حاجة فوقه.', 'This is the top of the disk, and nothing is above it.') }[s.kind];
   };
   const pick = (to: string[]) => { const way = relative(start, to); setDraft(way); setPath(way); setStep(walk(start, way).length); };
   const run = (text: string) => { setPath(text); setStep(0); };
@@ -72,21 +75,24 @@ export function Processes() {
   const [jobs, setJobs] = useState<Job[]>([{ id: 'Word', needs: 5, arrives: 0 }, { id: 'Chrome', needs: 3, arrives: 0 }, { id: 'Zoom', needs: 4, arrives: 1 }]);
   const [step, setStep] = useState(0);
   const slices = useMemo(() => roundRobin(jobs, Number(turn)), [jobs, turn]);
-  const at = Math.min(step, slices.length - 1);
+  const at = Math.min(step, slices.length);
   const total = slices.at(-1)!.at;
+  // Before anything runs there is only the line, so whoever guesses is asked about the first turn as well.
+  const moment = (i: number): Slice => (i === 0 ? { at: 0, run: null, ready: jobs.filter((j) => j.arrives === 0).map((j) => j.id), left: Object.fromEntries(jobs.map((j) => [j.id, j.needs])), done: [] } : slices[i - 1]!);
   const caption = (i: number) => {
-    const s = slices[i]!;
-    if (i === slices.length - 1) return say(`كله خلص عند الثانية ${number(s.at)}. ترتيب الانتهاء: ${term(s.done.join(' , '))}.`, `All done at second ${s.at}. They finished in this order: ${s.done.join(', ')}.`);
+    const s = moment(i);
+    if (i === 0) return say(`${term(s.ready.join(' , '))} جاهزين ومستنيين، والمعالج لسه فاضي. اللي جه الأول بياخد أول دور.`, `${s.ready.join(', ')} are ready and wait, and the processor is still idle. Who came first has the first turn.`);
+    if (i === slices.length) return say(`كله خلص عند الثانية ${number(s.at)}. ترتيب الانتهاء: ${term(s.done.join(' , '))}.`, `All done at second ${s.at}. They finished in this order: ${s.done.join(', ')}.`);
     if (!s.run) return say('مفيش حاجة جاهزة، فالمعالج فاضي.', 'Nothing is ready, so the processor is idle.');
     const time = Math.min(Number(turn), s.left[s.run]!);
     return say(`${term(s.run)} شغّال ${number(time)} ثانية، ${s.left[s.run]! > time ? `وبعدها يرجع آخر الطابور، وباقي له ${number(s.left[s.run]! - time)}` : 'وبعدها يخلص'}. ${s.ready.length ? `مستني: ${term(s.ready.join(' , '))}.` : ''}`, `${s.run} runs for ${time} s, ${s.left[s.run]! > time ? `then goes to the back of the line with ${s.left[s.run]! - time} left` : 'then it is done'}. ${s.ready.length ? `Waiting: ${s.ready.join(', ')}.` : ''}`);
   };
   return (
-    <Player id="processes" title={say('كذا برنامج ومعالج واحد', 'Several programs, one processor')} step={at} total={slices.length} onStep={setStep} caption={caption} mark={(i) => slices[i]!.run ?? '—'}
-      guess={(i) => { const next = slices[i + 1]; if (!next?.run) return null; return { ask: say('مين عليه الدور؟', 'Whose turn is next?'), options: jobs.map((j) => j.id), right: jobs.findIndex((j) => j.id === next.run) }; }}
+    <Player id="processes" title={say('كذا برنامج ومعالج واحد', 'Several programs, one processor')} step={at} total={slices.length + 1} onStep={setStep} caption={caption} mark={(i) => (i === 0 ? say('قبل البداية', 'Before') : moment(i).run ?? '—')}
+      guess={(i) => { const next = slices[i]; if (!next?.run) return null; return { ask: say('مين عليه الدور؟', 'Whose turn is next?'), options: jobs.map((j) => j.id), right: jobs.findIndex((j) => j.id === next.run) }; }}
       why={() => say('الحالات تلاتة: Running على المعالج، وReady مستني دوره، وWaiting مستني حاجة زي القرص. الدور القصير بيخلّي كل البرامج تستجيب، بس التبديل نفسه بياخد وقت.', 'There are three states: running on the processor, ready for a turn, and waiting for something such as the disk. A short turn keeps every program answering, but switching costs time as well.')}
       view={(i) => {
-        const s = slices[i]!;
+        const s = moment(i);
         return (
           <div className="grid gap-4">
             <div className="grid grid-cols-[auto_1fr] items-center gap-3">
@@ -95,7 +101,7 @@ export function Processes() {
             </div>
             <div className="grid gap-1.5">{jobs.map((j, n) => (
               <div key={j.id} className="grid grid-cols-[4.5rem_1fr_3rem] items-center gap-3 text-small"><bdi className="font-semibold">{j.id}</bdi>
-                <span className="well relative block h-7 overflow-hidden rounded-[0.5rem]">{slices.slice(0, i).map((x, k) => (x.run === j.id ? <span key={k} className="grow-in absolute inset-y-1 rounded-[0.3rem]" style={{ insetInlineStart: `${(x.at / total) * 100}%`, width: `calc(${((slices[k + 1]!.at - x.at) / total) * 100}% - 2px)`, background: TINT[n] }} /> : null))}</span>
+                <span className="well relative block h-7 overflow-hidden rounded-[0.5rem]">{slices.slice(0, Math.max(0, i - 1)).map((x, k) => (x.run === j.id ? <span key={k} className="grow-in absolute inset-y-1 rounded-[0.3rem]" style={{ insetInlineStart: `${(x.at / total) * 100}%`, width: `calc(${((slices[k + 1]!.at - x.at) / total) * 100}% - 2px)`, background: TINT[n] }} /> : null))}</span>
                 <span className="text-end tabular-nums">{s.left[j.id] === 0 ? <Check size={18} aria-label={say('خلص', 'Done')} className="ms-auto text-success-text" /> : number(s.left[j.id]!)}</span></div>
             ))}</div>
             <p className="text-center text-small text-muted">{say(`الثانية ${number(s.at)}`, `Second ${s.at}`)}</p>
@@ -138,7 +144,7 @@ export function Permissions() {
       view={(i) => (
         <div className="grid gap-4">
           <DataTable caption={<bdi>D:\Grades</bdi>} columns={[{ key: 'who', label: say('مين', 'Who') }, { key: 'kind', label: say('النوع', 'Kind') }, { key: 'right', label: say('الصلاحية', 'Right') }, { key: 'from', label: say('المصدر', 'Source') }]} rows={rules.map((r) => [r.who, r.kind === 'deny' ? 'Deny' : 'Allow', r.right, r.inherited ? say('موروثة', 'Inherited') : say('مباشرة', 'Direct')])} dim={(r) => i > 0 && !all.includes(rules[r]!.who)} hot={(r) => i > 0 && final[i - 1]!.by === rules[r]} />
-          <ul className="grid grid-cols-[repeat(auto-fit,minmax(min(4.25rem,100%),1fr))] gap-2">{final.map((v, n) => { const seen = n < i; return <li key={v.right} className={cx('grid justify-items-center gap-1 rounded-control border-2 px-2 py-3 text-center text-small transition-colors duration-(--motion-calm)', !seen ? 'border-line text-muted' : v.may ? 'border-success bg-success-soft text-success-text' : 'border-error bg-error-soft text-error-text')}>{seen ? v.may ? <Check size={22} aria-hidden /> : <X size={22} aria-hidden /> : <CircleSlash size={22} aria-hidden className="opacity-40" />}<strong>{say(...names[v.right])}</strong><span className="sr-only">{seen ? (v.may ? say('مسموح', 'Allowed') : say('ممنوع', 'Refused')) : ''}</span></li>; })}</ul>
+          <ul className="grid grid-cols-[repeat(auto-fit,minmax(min(4.25rem,100%),1fr))] gap-2">{final.map((v, n) => { const seen = n < i; return <li key={v.right} className={cx('grid justify-items-center gap-1 rounded-control border-2 px-2 py-3 text-center text-small transition-colors duration-(--motion-calm)', !seen ? 'border-line text-muted' : v.may ? 'border-success bg-success-soft text-success-text' : 'border-error bg-error-soft text-error-text')}>{seen ? v.may ? <Check size={22} aria-hidden /> : <X size={22} aria-hidden /> : <CircleSlash size={22} aria-hidden />}<strong>{say(...names[v.right])}</strong><span className="sr-only">{seen ? (v.may ? say('مسموح', 'Allowed') : say('ممنوع', 'Refused')) : ''}</span></li>; })}</ul>
         </div>
       )}
       extra={(

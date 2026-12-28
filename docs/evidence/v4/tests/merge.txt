@@ -1,0 +1,25 @@
+# pull request 7 and then 0.4.0 on main, in a copy that was thrown away
+# commit 8dc08b0, 2026-12-28, Ubuntu 24.04, 4 processors, PostgreSQL 17, Chrome 159
+
+## merge
+
+main a6f604d, pull request 7 0bd6175, pull request 8 bd4f4b0, 0.4.0 7e4d393
+main and pull request 7: merged without a conflict
+after it main holds exactly the files of 61eb620
+0.4.0 on top: merged without a conflict
+the result holds exactly the files of 0.4.0
+
+0.4.0 straight on main, without pull request 7:
+  conflict: apps/web/e2e/settings.spec.ts
+  conflict: apps/web/src/ade/styles.css
+  conflict: apps/web/src/ade/tokens.ts
+  conflict: apps/web/src/features/settings/rooms.tsx
+  conflict: apps/web/vite.config.ts
+  conflict: packages/ade/build.mjs
+
+pull request 8 on 0.4.0, only looked at:
+  conflict: apps/web/e2e/review.spec.ts
+  conflict: apps/web/src/features/review/review.tsx
+  conflict: apps/web/src/features/study/session.tsx
+  conflict: apps/web/src/i18n/ar.ts
+  conflict: apps/web/src/i18n/en.ts

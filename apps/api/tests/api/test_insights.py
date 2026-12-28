@@ -143,6 +143,8 @@ def test_home_brings_the_day_together(student, subject, studied):
     assert home["blocks"][0]["kind"] == "practice" and home["blocks"][0]["title"] == subject["title"]
     assert home["plant"]["subject"]["id"] == subject["id"]
     assert home["week"]["goal_minutes"] == 360
+    # The time that is free today, which is what the plan is held against.
+    assert home["free_minutes"] == student.get("/plan").json()["days"][0]["free_minutes"]
     assert home["recommendations"] and all(r["evidence"] is not None for r in home["recommendations"])
     assert home["overview"]["growing"] + home["overview"]["mastered"] == len(studied["track"])
 
@@ -201,6 +203,18 @@ def test_an_open_lesson_is_offered_first(student, subject):
     home = student.get("/home").json()
     assert home["continue_lesson"]["session_id"] == session["id"]
     assert home["continue_lesson"]["total"] == len(session["track"])
+
+
+def test_a_lesson_that_was_begun_in_the_middle_is_offered_until_it_is_whole(student, subject, owner):
+    first, second = student.get(f"/subjects/{subject['id']}/lessons").json()[:2]
+    Study(student, student.post(f"/lessons/{first['id']}/sessions", {"at": 1}).json()).finish(owner)
+
+    def offered():
+        return [r["lesson_id"] for r in student.get("/home").json()["recommendations"] if r["kind"] == "start_lesson"]
+
+    assert offered() == [first["id"]]
+    Study(student, student.post(f"/lessons/{first['id']}/sessions", {}).json()).finish(owner)
+    assert offered() == [second["id"]]
 
 
 def test_insights_of_one_learner_stay_theirs(student, subject, studied, browser):

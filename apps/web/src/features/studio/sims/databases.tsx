@@ -7,7 +7,7 @@ import { cx } from '@/ui/cx';
 import { Notice } from '@/ui/feedback';
 import { SelectField, TextArea } from '@/ui/field';
 import { Player, type Guess } from '../player';
-import { bank, partial, repeats, split, toTables, transitive, type Beat, type Depends, type Entity, type Made, type Relation, type Sheet, type Story } from './design';
+import { askBank, bank, partial, repeats, split, toTables, transitive, type Beat, type Depends, type Entity, type Made, type Relation, type Sheet, type Story } from './design';
 import { join } from './models';
 import { DataTable, term, useSay } from './parts';
 import { answerOf, runSql, SqlError, type Stage, type StageId, type Table } from './sql';
@@ -95,7 +95,7 @@ export function SqlLab() {
     return { ask: say(`كام صف هيفضل بعد ${term(next.text)}؟`, `How many rows are left after ${next.text}?`), options: options.map((n) => number(n)), right: options.indexOf(right) };
   };
   return (
-    <Player id="sql-lab" title={say('استعلام خطوة بخطوة', 'A query, step by step')} step={at} total={stages.length} onStep={setStep} mark={(i) => stages[i]!.id.toUpperCase()} guess={guess}
+    <Player work id="sql-lab" title={say('استعلام خطوة بخطوة', 'A query, step by step')} step={at} total={stages.length} onStep={setStep} mark={(i) => stages[i]!.id.toUpperCase()} guess={guess}
       caption={(i) => <><code dir="ltr" className="rounded-[0.4rem] bg-sunken px-1.5 py-0.5">{stages[i]!.text}</code> {say(...names[stages[i]!.id])} {say(`باقي ${number(stages[i]!.count)} صف.`, `${stages[i]!.count} rows left.`)}</>}
       why={(i) => ({ where: say('المقارنة مع NULL نتيجتها «مش معروف»، فالصف بيخرج. علشان كده بنستخدم IS NULL.', 'A comparison with NULL is “unknown”, so the row goes. That is why there is IS NULL.'), select: say('SELECT مكتوبة في الأول، بس بتتنفّذ بعد WHERE وGROUP BY. علشان كده WHERE ما بتعرفش الأسماء اللي بعد AS.', 'SELECT is written first but works after WHERE and GROUP BY. That is why WHERE does not know the names after AS.'), having: say('WHERE بتشيل صفوف قبل التجميع، وHAVING بتشيل مجموعات بعده.', 'WHERE removes rows before the grouping, HAVING removes groups after it.') } as Partial<Record<StageId, string>>)[stages[i]!.id] ?? null}
       view={(i) => (
@@ -119,8 +119,8 @@ export function SqlLab() {
 function Made1({ table, hot }: { table: Made; hot: boolean }) {
   return (
     <div className={cx('min-w-0 overflow-hidden rounded-control border-2 transition-colors duration-(--motion-calm)', hot ? 'border-accent' : 'border-line-strong')} dir="ltr">
-      <p className="bg-primary px-3 py-1.5 font-mono text-small font-semibold text-on-primary">{table.name}</p>
-      <ul className="grid text-small">{table.columns.map((c) => <li key={c.name} className={cx('flex items-center gap-2 border-t border-line px-3 py-1.5 font-mono', c.role === 'fk' || c.role === 'both' ? 'bg-accent-soft text-on-accent-soft' : '')}>{c.role === 'pk' || c.role === 'both' ? <KeyRound size={14} aria-label="Primary Key" /> : c.role === 'fk' ? <Link2 size={14} aria-label="Foreign Key" /> : <span className="w-3.5" />}{c.name}{c.to ? <span className="ms-auto text-micro opacity-80">→ {c.to}</span> : null}</li>)}</ul>
+      <p className="bg-primary px-3 py-1.5 font-mono text-small font-semibold text-on-primary tiny:px-1 tiny:text-micro">{table.name}</p>
+      <ul className="grid text-small tiny:text-micro">{table.columns.map((c) => <li key={c.name} className={cx('flex items-center gap-2 border-t border-line px-3 py-1.5 font-mono tiny:gap-1 tiny:px-1', c.role === 'fk' || c.role === 'both' ? 'bg-accent-soft text-on-accent-soft' : '')}>{c.role === 'pk' || c.role === 'both' ? <KeyRound size={14} aria-label="Primary Key" /> : c.role === 'fk' ? <Link2 size={14} aria-label="Foreign Key" /> : <span className="w-3.5" />}{c.name}{c.to ? <span className="ms-auto text-micro">→ {c.to}</span> : null}</li>)}</ul>
     </div>
   );
 }
@@ -231,13 +231,24 @@ export function TwoSessions() {
   };
   const Session = ({ who, beat }: { who: 1 | 2; beat: Beat }) => (
     <section className={cx('grid content-start gap-2 rounded-control border-2 p-3 transition-colors duration-(--motion-calm)', beat.who === who ? 'border-accent' : 'border-line')}>
-      <h4 className="flex items-center justify-between text-small font-semibold">{say(`الجلسة ${number(who)}`, `Session ${who}`)}{beat.lock === who ? <span className="flex items-center gap-1 text-micro text-warning-text"><Lock size={13} aria-hidden />{say('ماسكة القفل', 'holds the lock')}</span> : null}</h4>
+      <h3 className="flex items-center justify-between text-small font-semibold">{say(`الجلسة ${number(who)}`, `Session ${who}`)}{beat.lock === who ? <span className="flex items-center gap-1 text-micro text-warning-text"><Lock size={13} aria-hidden />{say('ماسكة القفل', 'holds the lock')}</span> : null}</h3>
       <ol dir="ltr" className="grid gap-1 font-mono text-small">{beats.slice(0, beats.indexOf(beat) + 1).filter((b) => b.who === who).map((b, i, all) => <li key={i} className={cx('rounded-[0.5rem] px-2 py-0.5', b === beat && i === all.length - 1 ? 'bg-accent text-on-accent' : 'bg-sunken')}>{b.line}</li>)}</ol>
       <p className="text-small text-muted">{beat.read[who] !== null ? say(`قرت: ${number(beat.read[who]!)}`, `Read: ${beat.read[who]}`) : ''}</p>
     </section>
   );
   return (
     <Player id="transactions" title={say('معاملتين في نفس الوقت', 'Two transactions at once')} step={at} total={beats.length} onStep={setStep} caption={(i) => say(...(notes[beats[i]!.note] ?? ['', '']))} mark={(i) => beats[i]!.line}
+      guess={(i): Guess | null => {
+        const q = askBank(beats, i);
+        const next = beats[i + 1];
+        if (!q || !next) return null;
+        const line = term(next.line);
+        return {
+          ask: q.about === 'read' ? say(`الجلسة ${number(next.who)} هتقرا الحساب ${q.account} كام؟`, `What will session ${next.who} read in account ${q.account}?`)
+            : say(`بعد ${line}، الحساب ${q.account} هيبقى كام على القرص؟`, `After ${line}, what will account ${q.account} hold on the disk?`),
+          options: q.options.map((n) => number(n)), right: q.right,
+        };
+      }}
       why={() => ({ commit: say('الذرّية Atomicity: المعاملة بتحصل كلها أو ما تحصلش.', 'Atomicity: a transaction happens whole, or not at all.'), crash: say('الذرّية والدوام: اللي اتأكد بيفضل، واللي ما اتأكدش بيتلغي.', 'Atomicity and durability: what was committed stays, what was not is undone.'), dirty: say('العزل Isolation: كل جلسة بتشوف بيانات مؤكدة بس.', 'Isolation: each session sees committed data only.'), lost: say('القفل بيخلّي الكاتب التاني يستنى ويقرا الجديد، بدل ما يكتب فوقه.', 'The lock makes the second writer wait and read the new value, instead of writing over it.') })[story]}
       extra={(
         <div className="grid items-end gap-4 sm:grid-cols-[1.5fr_1fr]">

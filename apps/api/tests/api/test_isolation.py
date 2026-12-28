@@ -112,3 +112,29 @@ def test_every_table_has_a_policy_or_is_named_here(owner):
     with owner.connect() as db:
         rows = db.execute(query).all()
     assert {name for name, protected in rows if not protected} == WITHOUT_POLICY
+
+
+def test_a_page_opened_in_one_space_cannot_act_in_another(browser):
+    """The session is one for all tabs of a browser. A tab that was left behind says where it was, and is refused."""
+    boss = browser().register("institute")
+    person = browser().register()
+    home = person.me["organization"]["id"]
+    code = boss.post("/institute/codes", {"role": "student"}).json()["code"]
+    place = person.post("/join", {"code": code}).json()["organization"]["id"]
+    note = {"title": "من البيت", "doc": {"type": "doc", "content": []}, "kind": "note", "base_rev": 0}
+
+    def at(space):
+        return {"X-Ascend-Space": space}
+
+    assert person.call("GET", "/subjects", headers=at(home)).status_code == 200
+    person.adopt(person.post("/auth/switch", {"org_id": place}))
+    for refused in (
+        person.call("GET", "/subjects", headers=at(home)),
+        person.call("PUT", f"/notes/{uuid7()}", json=note, headers=at(home)),
+        person.call("POST", "/reviews", json={"reviews": []}, headers=at(home)),
+    ):
+        assert (refused.status_code, refused.json()["code"]) == (409, "space_changed")
+    assert person.get("/notes/changes").json()["notes"] == []
+    assert person.call("GET", "/subjects", headers=at(place)).status_code == 200
+    # A client that says nothing, such as an automation, is where its session is.
+    assert person.get("/subjects").status_code == 200

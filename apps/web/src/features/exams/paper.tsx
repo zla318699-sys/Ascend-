@@ -1,14 +1,17 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Flag, LayoutGrid } from 'lucide-react';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { Flag, Hourglass, LayoutGrid } from 'lucide-react';
+import { useCallback, useEffect, useEffectEvent, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
 import { api, ApiError } from '@/api/client';
 import { keepNewest } from '@/api/newest';
+import { dropDevice, readDevice, writeDevice } from '@/api/offline';
 import { refreshProgress } from '@/api/queries';
 import type { Schemas } from '@/api/types';
 import { Actions, FocusFrame } from '@/app/focus';
+import { PageProblem } from '@/app/problem';
 import { AnswerForm, isFilled, Stem, type Answer } from '@/features/study/question';
 import { useI18n } from '@/i18n';
+import { useWords, words } from '@/i18n/words';
 import { Button, IconButton } from '@/ui/button';
 import { cx } from '@/ui/cx';
 import { Dialog } from '@/ui/dialog';
@@ -18,12 +21,18 @@ import { secondsLeft, spokenMinutes, type Anchor } from './countdown';
 import { Result } from './result';
 
 type Paper = Schemas['ExamAttemptOut'];
+const own = words({ free: 'من غير وقت', back: 'إجابات كانت على الجهاز رجعت واتبعتت.' }, { free: 'No clock', back: 'Answers that were still on this device are back and have been sent.' });
+/** What the server has not confirmed yet. It outlives the page, and not the account on this device. */
+interface Unsent { answers: Record<string, Answer>; flags: string[] }
+const unsent = (id: string) => `exam.${id}`;
 
-function useCountdown(paper: Paper, onEnd: () => void): number {
-  const [anchor] = useState<Anchor>(() => ({ remaining: paper.remaining_seconds, at: performance.now() }));
+/** Seconds left on the server's clock, counted here without looking at the time of day. Null for a paper that has no clock. */
+function useCountdown(paper: Paper, onEnd: () => void): number | null {
+  const [anchor] = useState<Anchor | null>(() => (paper.remaining_seconds === null ? null : { remaining: paper.remaining_seconds, at: performance.now() }));
   const [left, setLeft] = useState(paper.remaining_seconds);
   const ended = useRef(false);
   useEffect(() => {
+    if (!anchor) return;
     const tick = () => {
       const now = secondsLeft(anchor, performance.now());
       setLeft(now);
@@ -38,6 +47,7 @@ function useCountdown(paper: Paper, onEnd: () => void): number {
 
 function Running({ paper }: { paper: Paper }) {
   const { comma, t, clock, number, minutes } = useI18n();
+  const say = useWords(own);
   const client = useQueryClient();
   const navigate = useNavigate();
   const toast = useToast();
@@ -62,6 +72,8 @@ function Running({ paper }: { paper: Paper }) {
     onError: (error) => { if (error instanceof ApiError && error.code === 'exam_closed') { toast(t('exam.closed'), 'info'); void client.invalidateQueries({ queryKey: key }); } },
   });
   const pending = useRef<Record<string, Answer>>({});
+  // Everything since the last answer of the server, also what is on its way.
+  const held = useRef<Record<string, Answer>>({});
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const { mutateAsync } = save;
   const latestFlags = useRef(flags);
@@ -70,8 +82,16 @@ function Running({ paper }: { paper: Paper }) {
     const change = pending.current;
     if (Object.keys(change).length === 0) return;
     pending.current = {};
-    await mutateAsync({ answers: change, flags: latestFlags.current }).catch(() => undefined);
-  }, [mutateAsync]);
+    await mutateAsync({ answers: change, flags: latestFlags.current }).then(() => { if (Object.keys(pending.current).length === 0) { held.current = {}; void dropDevice(unsent(paper.id)); } }, () => undefined);
+  }, [mutateAsync, paper.id]);
+  // A page that was closed while there was no network left its answers on the device. They come back, and go.
+  const comeBack = useEffectEvent((kept: Unsent | undefined) => {
+    if (!kept || Object.keys(kept.answers).length === 0) return;
+    setAnswers((a) => ({ ...a, ...kept.answers })); setFlags(kept.flags); latestFlags.current = kept.flags;
+    pending.current = { ...kept.answers, ...pending.current };
+    void flush().then(() => toast(say('back'), 'info'));
+  });
+  useEffect(() => { let here = true; void readDevice<Unsent>(unsent(paper.id)).then((kept) => { if (here) comeBack(kept); }); return () => { here = false; }; }, [paper.id]);
   useEffect(() => {
     const hide = () => { if (document.hidden) void flush(); };
     document.addEventListener('visibilitychange', hide);
@@ -80,13 +100,15 @@ function Running({ paper }: { paper: Paper }) {
   const end = useCallback(() => { void flush().then(() => client.invalidateQueries({ queryKey: ['paper', paper.id] })); toast(t('exam.closed'), 'info'); }, [flush, client, paper.id, toast, t]);
   const left = useCountdown(paper, end);
   const [atOpen] = useState(paper.remaining_seconds);
-  const spoken = spokenMinutes(atOpen, left);
+  const spoken = left === null || atOpen === null ? null : spokenMinutes(atOpen, left);
 
   const question = paper.questions[at]!;
   const filled = (id: string) => { const q = paper.questions.find((x) => x.id === id)!; return isFilled(q.kind, answers[id] ?? {}); };
   const change = (answer: Answer) => {
     setAnswers((a) => ({ ...a, [question.id]: answer }));
     pending.current[question.id] = answer;
+    held.current = { ...held.current, [question.id]: answer };
+    void writeDevice(unsent(paper.id), { answers: held.current, flags: latestFlags.current } satisfies Unsent);
     clearTimeout(timer.current);
     timer.current = setTimeout(() => void flush(), 600);
   };
@@ -104,7 +126,7 @@ function Running({ paper }: { paper: Paper }) {
   return (
     <FocusFrame onLeave={() => void flush().then(() => navigate('/exams'))} leaveLabel={t('study.leave')}
       progress={<Pieces pieces={paper.questions.map((q, i) => (i === at ? 'now' : filled(q.id) ? 'done' : 'left'))} label={t('study.progress', { done: number(paper.questions.length - empty), total: number(paper.questions.length) })} />}
-      end={<><span role="timer" aria-label={t('exam.timeLeft', { time: clock(left) })} className={cx('min-w-16 text-center font-semibold tabular-nums', left < 60 ? 'text-error-text' : left < 300 && 'text-warning-text')}>{clock(left)}</span><IconButton label={t('exam.map')} onClick={() => setMap(true)}><LayoutGrid size={20} aria-hidden /></IconButton></>}>
+      end={<>{left === null ? <span className="px-1 text-small text-muted">{say('free')}</span> : <span role="timer" aria-label={t('exam.timeLeft', { time: clock(left) })} className={cx('flex min-w-16 items-center justify-center gap-1.5 font-semibold tabular-nums', left < 60 ? 'text-error-text' : left < 300 && 'text-warning-text')}><Hourglass size={16} aria-hidden className="max-[26rem]:hidden" />{clock(left)}</span>}<IconButton label={t('exam.map')} onClick={() => setMap(true)}><LayoutGrid size={20} aria-hidden /></IconButton></>}>
       <p role="status" className="sr-only">{spoken ? t('exam.timeLeft', { time: minutes(spoken) }) : ''}</p>
       <div key={question.id} ref={top} tabIndex={-1} className="appear flex flex-1 flex-col outline-none">
         <div className="grid gap-6">
@@ -114,7 +136,7 @@ function Running({ paper }: { paper: Paper }) {
           <button type="button" aria-pressed={flagged} onClick={flag} className="tap inline-flex w-fit items-center gap-2 rounded-control pe-3 text-small hover:underline"><Flag size={20} aria-hidden fill={flagged ? 'var(--accent)' : 'none'} className="text-icon-accent" />{t(flagged ? 'exam.flagged' : 'exam.flag')}</button>
         </div>
         <Actions note={<span role="status">{save.isError || save.failureCount > 0 ? t('exam.notSaved') : save.isPending ? t('exam.saving') : t('exam.saved')}</span>}>
-          <div className="flex gap-2.5">
+          <div className="flex gap-2.5 tiny:flex-wrap">
             {last ? <Button className="flex-1" onClick={() => setAsking(true)}>{t('exam.submit')}</Button> : <Button className="flex-1" onClick={() => go(at + 1)}>{t('exam.next')}</Button>}
             <Button look="quiet" disabled={at === 0} onClick={() => go(at - 1)}>{t('exam.prev')}</Button>
           </div>
@@ -141,7 +163,7 @@ export function PaperPage() {
   if (paper.data?.status === 'running') return <Running key={paper.data.id} paper={paper.data} />;
   return (
     <FocusFrame onLeave={() => void navigate('/exams')} leaveLabel={t('common.close')} progress={<span className="flex-1" />}>
-      {paper.isPending ? <LoadingBlock lines={5} /> : paper.isError ? <ErrorState error={paper.error} onRetry={() => void paper.refetch()} back="/exams" /> : <Result paper={paper.data} />}
+      {paper.isPending ? <LoadingBlock lines={5} /> : paper.isError ? <PageProblem error={paper.error} onRetry={() => void paper.refetch()} /> : <Result paper={paper.data} />}
     </FocusFrame>
   );
 }

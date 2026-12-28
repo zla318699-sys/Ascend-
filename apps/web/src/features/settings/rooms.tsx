@@ -2,16 +2,19 @@ import { useId } from 'react';
 import { LookScope, useLook } from '@/ade/theme';
 import { THEMES, type ColourMode, type ThemeId } from '@/ade/tokens';
 import { useI18n } from '@/i18n';
+import { useWords } from '@/i18n/words';
 import { Thing } from '@/ui/thing';
+import { settingsWords } from './settings-words';
 
 /** Six rooms, each shown in its own colours, with the same object standing in it. */
 export function RoomPicker({ value, mode, onChoose }: { value: ThemeId; mode?: ColourMode; onChoose: (id: ThemeId) => void }) {
   const { resolvedMode, locale } = useLook();
   const { t } = useI18n();
+  const st = useWords(settingsWords);
   const name = useId();
   return (
     <fieldset>
-      <legend className="sr-only">{t('settings.room')}</legend>
+      <legend className="sr-only">{st('room')}</legend>
       <div className="grid grid-cols-2 gap-3 @2xl/page:grid-cols-3">
         {THEMES.map((room) => (
           <label key={room.id} className="relative block">

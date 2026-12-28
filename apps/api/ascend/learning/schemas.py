@@ -6,12 +6,41 @@ from typing import Annotated, Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
 
-from ..assessment.schemas import AnswerIn, ClientId, ConceptBrief, Confidence, FeedbackOut, Milliseconds, QuestionOut
-from ..library.schemas import SourceRef
+from ..assessment.schemas import (
+    AnswerIn,
+    CauseOut,
+    ClientId,
+    ConceptBrief,
+    Confidence,
+    FeedbackOut,
+    Milliseconds,
+    QuestionOut,
+)
+from ..library.schemas import DocumentKind, SourceRef
 
 Step = Literal["explain", "recall", "feedback", "repair", "link", "summary"]
 Origin = Literal["document", "starter", "teacher"]
 LongText = Annotated[str, StringConstraints(strip_whitespace=True, max_length=12_000)]
+
+
+class LessonSource(BaseModel):
+    """The learner's own file that a lesson was made from."""
+
+    document_id: uuid.UUID
+    title: str
+    kind: DocumentKind
+    first_page: int | None
+    last_page: int | None
+
+
+class NeedOut(BaseModel):
+    """Something a lesson stands on that the learner does not hold yet. It explains an order and locks nothing."""
+
+    concept_id: uuid.UUID
+    title: str
+    level: Literal["new", "weak"]
+    # Where it is taught, when it is.
+    lesson_id: uuid.UUID | None
 
 
 class LessonOut(BaseModel):
@@ -23,10 +52,16 @@ class LessonOut(BaseModel):
     origin: Origin
     concepts: list[str]
     exam_hits: int
+    # Finished when every part has been answered or left for later, in one session or in several.
     status: Literal["new", "active", "completed"]
     session_id: uuid.UUID | None = None
+    # One for each of `concepts`, as its latest try ended.
+    states: list[Literal["done", "parked", "now", "left"]] = []
     done: int = 0
     parked: int = 0
+    # Nothing for an introduction, which comes from no file.
+    source: LessonSource | None = None
+    needs: list[NeedOut] = []
 
 
 class PartOut(BaseModel):
@@ -42,6 +77,8 @@ class PartOut(BaseModel):
     visual: dict[str, Any] | None
     sources: list[SourceRef]
     method: Literal["authored", "extracted", "model"]
+    # Someone changed the words by hand. What they were can be put back.
+    edited: bool = False
     questions: int = 0
 
 
@@ -63,8 +100,12 @@ class PartPatch(BaseModel):
 
 
 class SessionIn(BaseModel):
-    # Only the parts left for later in the last session.
+    """Without a word it goes on with what is left of the lesson, or takes all of it again when nothing is."""
+
+    # Only the parts left for later.
     only_parked: bool = False
+    # From this part on, counted from 0. Those before it stay as they are.
+    at: int | None = Field(None, ge=0, le=500)
 
 
 class ActionIn(BaseModel):
@@ -99,14 +140,8 @@ class ExplainOut(BaseModel):
     visual: dict[str, Any] | None
     sources: list[SourceRef]
     method: Literal["authored", "extracted", "model"]
-
-
-class CauseOut(BaseModel):
-    """The likely reason for the miss, with the facts it rests on."""
-
-    kind: Literal["mix_up", "missing_base", "faded", "rushed", "too_sure", "half_known", "new_idea"]
-    concept: ConceptBrief | None
-    evidence: dict[str, Any]
+    # Names of the ideas that this one is easily mixed up with.
+    contrasts: list[str] = []
 
 
 class RepairOut(ExplainOut):

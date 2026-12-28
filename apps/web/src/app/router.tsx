@@ -1,7 +1,6 @@
 import { createBrowserRouter, type RouteObject } from 'react-router';
-import { NotFound, PageError, RouteError } from './error';
+import { PageError, RouteError } from './error';
 import { GuestOnly, RequireAccount, Splash } from './guard';
-import { Shell } from './shell';
 
 /** Whatever falls inside the shell falls alone. */
 const alone = (pages: RouteObject[]): RouteObject[] => [{ errorElement: <PageError />, children: pages }];
@@ -29,7 +28,8 @@ export const router = createBrowserRouter([
           { path: 'practice', lazy: async () => ({ Component: (await import('@/features/practice/practice')).Practice }) },
           { path: 'welcome', lazy: async () => ({ Component: (await import('@/features/onboarding/welcome')).Welcome }) },
           {
-            element: <Shell />,
+            // Its own file: whoever signs in, reads a lesson or sits an exam has no use for the navigation.
+            lazy: async () => ({ Component: (await import('./shell')).Shell }),
             children: alone([
               { index: true, lazy: async () => ({ Component: (await import('@/features/today/today')).Today }) },
               { path: 'study', lazy: async () => ({ Component: (await import('@/features/study/study')).Study }) },
@@ -40,6 +40,7 @@ export const router = createBrowserRouter([
               { path: 'studio/:simId?', lazy: async () => ({ Component: (await import('@/features/studio/studio')).Studio }) },
               { path: 'notes/:noteId?', lazy: async () => ({ Component: (await import('@/features/notes/notes')).Notes }) },
               { path: 'mistakes', lazy: async () => ({ Component: (await import('@/features/mistakes/mistakes')).Mistakes }) },
+              { path: 'map', lazy: async () => ({ Component: (await import('@/features/library/map-door')).MapDoor }) },
               { path: 'library', lazy: async () => ({ Component: (await import('@/features/library/library')).Library }) },
               {
                 path: 'library/:subjectId', lazy: async () => ({ Component: (await import('@/features/library/subject')).SubjectPage }),
@@ -67,7 +68,7 @@ export const router = createBrowserRouter([
                   { path: 'data', lazy: async () => ({ Component: (await import('@/features/settings/data')).DataPage }) },
                 ],
               },
-              { path: '*', element: <NotFound /> },
+              { path: '*', lazy: async () => ({ Component: (await import('./missing')).default }) },
             ]),
           },
         ],

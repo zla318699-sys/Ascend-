@@ -158,13 +158,13 @@ export function CpuLab() {
         <Register name="Output">{now.out.join(' ') || '—'}</Register>
       </div>
       <div className="well grid content-start gap-1 p-3 text-small"><span className="text-micro text-muted">Memory</span>
-        {program.map((line, n) => <code key={n} className={cx('flex justify-between gap-2 rounded-[0.5rem] px-2 py-0.5 transition-colors duration-(--motion-calm)', now.cell === n ? 'bg-accent text-on-accent' : n === now.pc && 'bg-raised')}><span className="opacity-70">{n}</span>{line.text}</code>)}
-        {data.map((c) => <code key={c} className={cx('flex justify-between gap-2 rounded-[0.5rem] px-2 py-0.5 transition-colors duration-(--motion-calm)', now.cell === c && 'bg-accent text-on-accent')}><span className="opacity-70">{c}</span>{now.memory[c] ?? '—'}</code>)}
+        {program.map((line, n) => <code key={n} className={cx('flex justify-between gap-2 rounded-[0.5rem] px-2 py-0.5 transition-colors duration-(--motion-calm)', now.cell === n ? 'bg-accent text-on-accent' : n === now.pc && 'bg-raised')}><span className={cx(now.cell !== n && 'text-muted')}>{n}</span>{line.text}</code>)}
+        {data.map((c) => <code key={c} className={cx('flex justify-between gap-2 rounded-[0.5rem] px-2 py-0.5 transition-colors duration-(--motion-calm)', now.cell === c && 'bg-accent text-on-accent')}><span className={cx(now.cell !== c && 'text-muted')}>{c}</span>{now.memory[c] ?? '—'}</code>)}
       </div>
     </div>
   );
   return (
-    <Player id="cpu-lab" title={say('معالج تبرمجه بنفسك', 'A processor to program')} step={last} total={run.length} onStep={setStep} caption={caption} guess={guess} mark={(i) => say(...names[run[i]!.phase])}
+    <Player work id="cpu-lab" title={say('معالج تبرمجه بنفسك', 'A processor to program')} step={last} total={run.length} onStep={setStep} caption={caption} guess={guess} mark={(i) => say(...names[run[i]!.phase])}
       why={(i) => ({ ask: say('ناقل العناوين في اتجاه واحد: من المعالج للذاكرة. المسجل MAR هو اللي بيشيل العنوان.', 'The address bus runs one way, from the processor to memory. The MAR holds the address.'), fetch: say('العدّاد بيزيد وقت الجلب، قبل ما المعالج يعرف التعليمة أصلًا.', 'The counter goes up during the fetch, before the processor even knows the instruction.'), read: say('ناقل البيانات في الاتجاهين، والمسجل MDR هو البوابة بينه وبين المعالج.', 'The data bus runs both ways, and the MDR is the gate between it and the processor.'), write: say('في الكتابة المعالج بيبعت العنوان والبيانات، وناقل التحكم بيفرّق بين القراءة والكتابة.', 'For a write the processor sends both address and data. The control bus tells a read from a write.'), decode: say('وحدة التحكم ما بتحسبش. بتقرر مين يشتغل: الذاكرة ولا ALU ولا العدّاد.', 'The control unit does not calculate. It decides who works: memory, the ALU or the counter.') } as Partial<Record<Phase, string>>)[run[i]!.phase] ?? null}
       view={(i, still) => (
         <div className="@container grid gap-3">

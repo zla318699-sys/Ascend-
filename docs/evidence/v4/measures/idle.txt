@@ -1,0 +1,7 @@
+Today before anybody asks: scenes 0 canvases 0
+Today, the live plant, untouched             0 drawings, 0 frames asked for, main thread busy 0.0% in 4 s
+Today, scrolled away from the plant          0 drawings, 0 frames asked for, main thread busy 0.0% in 3 s
+inside-computer, untouched                   0 drawings, 0 frames asked for, main thread busy 0.0% in 3 s
+chip-layers, untouched                       0 drawings, 0 frames asked for, main thread busy 1.3% in 3 s
+topology, untouched                          0 drawings, 0 frames asked for, main thread busy 0.0% in 3 s
+the palace, untouched                        0 drawings, 0 frames asked for, main thread busy 0.0% in 3 s

@@ -5,20 +5,31 @@ import { api, ApiError, setCsrf } from './client';
 import { keepNewest } from './newest';
 import { forgetDevice, readDevice, writeDevice } from './offline';
 import { patiently } from './patient';
+import { setSpace } from './space';
 import type { Me, Preferences } from './types';
 
 /** Tells boot.js that someone is signed in: it asks for their day early, and keeps the welcome for a visitor. Says nothing about who. */
 const here = (yes: boolean) => { try { if (yes) localStorage.setItem('ascend.here', '1'); else localStorage.removeItem('ascend.here'); } catch { /* storage blocked: only a little slower */ } };
 
+const wasHere = () => { try { return localStorage.getItem('ascend.here') !== null; } catch { return false; } };
+
 /**
  * Kept so the app can open without a connection, or before a slow server answers. No token, no CSRF value.
  * Follows what the app knows, whatever changed it: an answer, a new name, the end of the welcome.
  */
-export const rememberOwner = (client: QueryClient) => client.getQueryCache().subscribe((event) => {
-  if (event.type !== 'updated' || event.action.type !== 'success' || event.query.queryKey[0] !== 'me') return;
-  const me = event.query.state.data as Me | null;
-  if (me) void writeDevice('me', { ...me, csrf_token: '' });
-});
+export const rememberOwner = (client: QueryClient) => {
+  let before: string | null = null;
+  return client.getQueryCache().subscribe((event) => {
+    if (event.type !== 'updated' || event.action.type !== 'success' || event.query.queryKey[0] !== 'me') return;
+    const me = event.query.state.data as Me | null;
+    const now = me?.organization.id ?? null;
+    setSpace(now);
+    // Moved from another tab: nothing that was asked for in the one space is an answer in the other.
+    if (before && now !== before) client.removeQueries({ predicate: (query) => query.queryKey[0] !== 'me' });
+    before = now;
+    if (me) void writeDevice('me', { ...me, csrf_token: '' });
+  });
+};
 /** Nobody, when this device has no sign of anyone. Not known, when it says that someone is here but not who. */
 const remembered = async (): Promise<Me | null | undefined> => {
   const known = await readDevice<Me>('me');
@@ -29,11 +40,18 @@ async function askWhoIsHere(): Promise<Me | null> {
   try {
     const me = await api.get<Me>('/auth/me');
     setCsrf(me.csrf_token);
+    setSpace(me.organization.id);
     here(true);
     await forgetDevice(me.user.id);
     return me;
   } catch (error) {
-    if (error instanceof ApiError && error.status === 401) { here(false); return null; }
+    if (error instanceof ApiError && error.status === 401) {
+      // Somebody was here and did not leave. They are told why they see the way in. Several requests can find it out at
+      // once, and only the first of them still sees that somebody was here.
+      if (wasHere() && !departure.chosen) departure.expired = true;
+      here(false);
+      return null;
+    }
     throw error;
   }
 }
@@ -62,7 +80,7 @@ export function useSavedLook(me: Me | null | undefined) {
 }
 
 /** Someone who chose to leave starts at Today next time; an expired session returns to its page. */
-export const departure = { chosen: false };
+export const departure = { chosen: false, expired: false };
 
 /** Everything cached belongs to one person: drop it whenever the person changes. */
 export function useAdoptMe() {
@@ -72,13 +90,15 @@ export function useAdoptMe() {
     // Keep the 'me' query itself: mounted guards are watching it.
     client.removeQueries({ predicate: (query) => query.queryKey[0] !== 'me' });
     if (me) {
-      departure.chosen = false;
+      departure.chosen = departure.expired = false;
       setCsrf(me.csrf_token);
+      setSpace(me.organization.id);
       setLook(lookOf(me.user.preferences));
       here(true);
       await forgetDevice(me.user.id);
     } else {
       setCsrf('');
+      setSpace(null);
       here(false);
       await forgetDevice(null);
     }

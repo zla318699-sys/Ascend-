@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import csv
+import io
 import re
 import secrets
 import uuid
@@ -26,7 +28,7 @@ from ..core.jobs import enqueue, handles
 from ..core.security import keyed_digest
 from ..identity.models import AuditLog, Membership, Organization, User
 from ..identity.schemas import OrganizationOut, Preferences
-from ..learning.models import Lesson, StudySession
+from ..learning.models import Lesson, Segment, StudySession
 from ..library.models import Concept, Subject
 from ..notifications.service import notify
 from . import schemas as s
@@ -34,6 +36,10 @@ from .models import Assignment, Classroom, Enrollment, JoinCode, Submission
 
 ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"  # nothing that reads two ways
 RANK = {"student": 0, "teacher": 1, "admin": 2, "owner": 3}
+# When somebody is said to need help: a week without studying, or less than half right over enough answers.
+QUIET, WEAK, ENOUGH = timedelta(days=7), 0.5, 5
+# An average of fewer people than this says what those few know. Unless they are the whole class, it is not given.
+FEW = 3
 
 
 # --- classes ------------------------------------------------------------------------
@@ -81,14 +87,94 @@ def describe_classes(db: Session, me: Actor, rooms: list[Classroom]) -> list[s.C
     }
     names = _names(db, {r.teacher_id for r in rooms})
     subjects = {x.id: x.title for x in db.scalars(select(Subject).where(Subject.id.in_({r.subject_id for r in rooms})))}
+    more = _for_the_desk(db, me, ids) if me.can("classes.manage") else _for_a_learner(db, me, ids)
     return [
         s.ClassOut(
             id=r.id, name=r.name, subject_id=r.subject_id, subject=subjects.get(r.subject_id, "") if r.subject_id else "",
             teacher=names.get(r.teacher_id, ""), students=counts.get(r.id, 0), mine=r.teacher_id == me.user_id,
-            archived_at=r.archived_at,
+            archived_at=r.archived_at, **more[r.id],
         )
         for r in rooms
     ]  # fmt: skip
+
+
+def _nearest(given: list[Assignment]) -> dict[str, Any]:
+    first = min(given, key=lambda a: (a.due_at is None, a.due_at or utcnow()), default=None)
+    return {"next_title": first.title if first else None, "next_due_at": first.due_at if first else None}
+
+
+def _for_a_learner(db: Session, me: Actor, ids: list[uuid.UUID]) -> dict[uuid.UUID, dict[str, Any]]:
+    """What is still to hand in, and when the teacher last gave or marked something. Nothing of anybody else."""
+    given: dict[uuid.UUID, list[Assignment]] = defaultdict(list)
+    for a in db.scalars(
+        select(Assignment).where(Assignment.classroom_id.in_(ids), Assignment.published_at.is_not(None))
+    ):
+        given[a.classroom_id].append(a)
+    own = {
+        x.assignment_id: x
+        for x in db.scalars(
+            select(Submission).where(
+                Submission.user_id == me.user_id,
+                Submission.assignment_id.in_([a.id for g in given.values() for a in g]),
+            )
+        )
+    }
+
+    def line(room: uuid.UUID) -> dict[str, Any]:
+        moments = [a.published_at for a in given[room]] + [own[a.id].graded_at for a in given[room] if a.id in own]
+        return {
+            **_nearest([a for a in given[room] if a.id not in own]),
+            "last_active_at": max((at for at in moments if at), default=None),
+        }
+
+    return {i: line(i) for i in ids}
+
+
+def _for_the_desk(db: Session, me: Actor, ids: list[uuid.UUID]) -> dict[uuid.UUID, dict[str, Any]]:
+    """What waits for the teacher: marks to give, drafts to finish, and whether a code still lets people in."""
+    now = utcnow()
+    given: dict[uuid.UUID, list[Assignment]] = defaultdict(list)
+    for a in db.scalars(select(Assignment).where(Assignment.classroom_id.in_(ids))):
+        given[a.classroom_id].append(a)
+
+    def per_room(query: Any) -> dict[uuid.UUID, Any]:
+        return {row[0]: row[1] for row in db.execute(query)}
+
+    waiting = per_room(
+        select(Assignment.classroom_id, func.count())
+        .join(Submission, Submission.assignment_id == Assignment.id)
+        .where(Assignment.classroom_id.in_(ids), Submission.status == "submitted")
+        .group_by(Assignment.classroom_id)
+    )
+    seen = per_room(
+        select(Enrollment.classroom_id, func.max(LearningEvent.occurred_at))
+        .join(LearningEvent, LearningEvent.user_id == Enrollment.user_id)
+        .where(Enrollment.classroom_id.in_(ids))
+        .group_by(Enrollment.classroom_id)
+    )
+    codes: dict[uuid.UUID | None, JoinCode] = {}
+    for code in db.scalars(
+        select(JoinCode)
+        .where(
+            JoinCode.org_id == me.tenant_id, JoinCode.classroom_id.in_(ids), JoinCode.revoked_at.is_(None),
+            JoinCode.expires_at > now, JoinCode.uses_left > 0,
+        )
+        .order_by(JoinCode.expires_at)
+    ):  # fmt: skip
+        codes[code.classroom_id] = code
+
+    def line(room: uuid.UUID) -> dict[str, Any]:
+        out = [a for a in given[room] if a.published_at]
+        code = codes.get(room)
+        moments = [seen.get(room), *(a.published_at for a in out)]
+        return {
+            **_nearest([a for a in out if a.due_at and a.due_at > now]),
+            "last_active_at": max((at for at in moments if at), default=None),
+            "to_grade": waiting.get(room, 0), "drafts": len(given[room]) - len(out),
+            "invite": s.InviteOut(until=code.expires_at, left=code.uses_left) if code else None,
+        }  # fmt: skip
+
+    return {i: line(i) for i in ids}
 
 
 def _names(db: Session, ids: set[uuid.UUID]) -> dict[uuid.UUID, str]:
@@ -347,10 +433,19 @@ def grade(db: Session, me: Actor, submission_id: uuid.UUID, data: s.GradeIn) -> 
     return next(x for x in submissions(db, assignment) if x.id == row.id)
 
 
+def discard(db: Session, me: Actor, row: Assignment) -> None:
+    """A draft, or work that nobody has handed in. What somebody handed in stays, with its marks."""
+    if db.scalar(select(Submission.id).where(Submission.assignment_id == row.id).limit(1)):
+        raise conflict("handed_in", "Somebody has already handed this in")
+    if row.published_at:
+        audit(db, me.tenant_id, me.user_id, "assignment.withdrawn", row.id)
+    db.delete(row)
+
+
 # --- reports ------------------------------------------------------------------------
 
 
-def report(db: Session, me: Actor, room: Classroom) -> s.ClassReport:
+def report(db: Session, me: Actor, room: Classroom, seen_by_a_person: bool = True) -> s.ClassReport:
     """Study progress only. Notes and talks with the tutor are private and never appear."""
     students = _students(db, room.id)
     ids = [x.id for x in students]
@@ -364,10 +459,10 @@ def report(db: Session, me: Actor, room: Classroom) -> s.ClassReport:
         )
     )
     by_student: dict[uuid.UUID, list[Mastery]] = defaultdict(list)
-    by_concept: dict[uuid.UUID, list[float]] = defaultdict(list)
+    by_concept: dict[uuid.UUID, list[Mastery]] = defaultdict(list)
     for row in rows:
         by_student[row.user_id].append(row)
-        by_concept[row.concept_id].append(Belief(row.alpha, row.beta).mean)
+        by_concept[row.concept_id].append(row)
     seen = {
         row[0]: row[1]
         for row in db.execute(
@@ -384,31 +479,88 @@ def report(db: Session, me: Actor, room: Classroom) -> s.ClassReport:
         handed[x.user_id].append(x)
     now = utcnow()
     week = now - timedelta(days=7)
+    taught: dict[uuid.UUID, uuid.UUID] = {
+        row[0]: row[1]
+        for row in db.execute(
+            select(Segment.concept_id, Segment.lesson_id)
+            .join(Lesson, Lesson.id == Segment.lesson_id)
+            .where(Segment.concept_id.in_(by_concept), Lesson.status == "ready")
+            .order_by(Lesson.position.desc(), Segment.position.desc())
+        )
+    }
+
+    def average(known: list[Mastery]) -> float | None:
+        return round(sum(Belief(m.alpha, m.beta).mean for m in known) / len(known), 3) if known else None
+
+    def of_the_class(people: int, value: float | None) -> float | None:
+        return value if people >= min(FEW, len(students)) else None
 
     def line(student: s.StudentOut) -> s.StudentRow:
         known, own = by_student[student.id], handed[student.id]
         done = {x.assignment_id for x in own}
-        means = [Belief(m.alpha, m.beta).mean for m in known]
+        mastery, answers = average(known), sum(m.answers for m in known)
+        missing = sum(a.id not in done and a.due_at is not None and a.due_at < now for a in given)
+        why = {
+            "missing": missing > 0,
+            # Somebody who came this week has not been away.
+            "quiet": max(seen.get(student.id) or student.joined_at, student.joined_at) < now - QUIET,
+            "weak": mastery is not None and mastery < WEAK and answers >= ENOUGH,
+        }
         return s.StudentRow(
             student=s.PersonOut(id=student.id, name=student.name), studied=len(known), concepts=len(concepts),
-            mastery=round(sum(means) / len(means), 3) if means else None, answers=sum(m.answers for m in known),
+            mastery=mastery, answers=answers, needs=[k for k, true in why.items() if true],
             minutes_week=activity.minutes(activity.spans(db, student.id, week, now)), last_active_at=seen.get(student.id),
             submitted=len(own), late=sum(x.late for x in own),
-            missing=sum(a.id not in done and a.due_at is not None and a.due_at < now for a in given),
+            missing=missing,
         )  # fmt: skip
 
-    audit(db, me.tenant_id, me.user_id, "report.viewed", room.id, students=len(students))
+    lines = [line(x) for x in students]
+    measured = [x.mastery for x in lines if x.mastery is not None]
+    hard = [
+        s.ConceptRow(
+            concept_id=i, title=concepts[i], mastery=of_the_class(len(known), average(known)), students=len(known),
+            answers=sum(m.answers for m in known), lesson_id=taught.get(i),
+        )
+        for i, known in by_concept.items()
+    ]  # fmt: skip
+    audit(db, me.tenant_id, me.user_id, "report.viewed" if seen_by_a_person else "report.exported", room.id, students=len(students))  # fmt: skip
     return s.ClassReport(
         class_id=room.id, name=room.name, subject=subject.title if subject else "", assignments=len(given),
-        students=[line(x) for x in students],
-        concepts=sorted(
-            (
-                s.ConceptRow(concept_id=i, title=concepts[i], mastery=round(sum(v) / len(v), 3), students=len(v))
-                for i, v in by_concept.items()
-            ),
-            key=lambda c: c.mastery,
-        ),
+        mastery=of_the_class(len(measured), round(sum(measured) / len(measured), 3) if measured else None),
+        measured=len(measured), students=lines, concepts=sorted(hard, key=lambda c: (c.mastery is None, c.mastery or 0)),
     )  # fmt: skip
+
+
+HEADS = {
+    "ar": (
+        "الطالب", "الإتقان ٪", "عدد الإجابات", "مفاهيم ذاكرها", "مفاهيم المادة", "دقايق الأسبوع ده", "واجبات سلّمها",
+        "متأخر", "ناقص", "آخر نشاط",
+    ),
+    "en": (
+        "Student", "Mastery %", "Answers", "Ideas studied", "Ideas in the subject", "Minutes this week", "Handed in",
+        "Late", "Missing", "Last active",
+    ),
+}  # fmt: skip
+
+
+def _cell(value: object) -> str:
+    """A spreadsheet runs text that begins like a formula. A name is a name."""
+    told = "" if value is None else str(value)
+    return f"'{told}" if told[:1] in ("=", "+", "-", "@", "\t", "\r") else told
+
+
+def report_table(db: Session, me: Actor, room: Classroom) -> str:
+    """The same report to take along: names and numbers, and nothing that is not already on the teacher's page."""
+    told = report(db, me, room, seen_by_a_person=False)
+    out = io.StringIO()
+    table = csv.writer(out)
+    table.writerow(HEADS[me.preferences.locale])
+    for r in told.students:
+        share = None if r.mastery is None else round(r.mastery * 100)
+        day = r.last_active_at.date().isoformat() if r.last_active_at else None
+        row = (r.student.name, share, r.answers, r.studied, r.concepts, r.minutes_week, r.submitted, r.late, r.missing)
+        table.writerow([_cell(x) for x in (*row, day)])
+    return out.getvalue()
 
 
 def student_report(db: Session, me: Actor, room: Classroom, student_id: uuid.UUID) -> s.StudentReport:

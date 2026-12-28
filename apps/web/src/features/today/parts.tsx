@@ -1,5 +1,5 @@
 import { Check } from 'lucide-react';
-import type { CSSProperties, ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import type { Schemas } from '@/api/types';
 import { useI18n } from '@/i18n';
 import { cx } from '@/ui/cx';
@@ -27,7 +27,7 @@ export function WeekFlower({ days, today, goal, className, children }: { days: S
             <g key={d.day}>
               <g transform={`rotate(${angle})`}>
                 <path d={PETAL} transform="scale(0.98)" fill="none" stroke="var(--border-strong)" strokeWidth={0.9} strokeDasharray="2 2.4" />
-                {size > 0 ? <g className="petal" style={{ '--i': i } as CSSProperties}><path d={PETAL} transform={`scale(${size.toFixed(2)})`} fill={d.day === today ? 'var(--accent)' : 'var(--primary)'} fillOpacity={d.day === today ? 1 : 0.86} /></g> : null}
+                <path className="measured" d={PETAL} style={{ transform: `scale(${size.toFixed(2)})` }} fill={d.day === today ? 'var(--accent)' : 'var(--chart-1)'} fillOpacity={d.day === today ? 1 : 0.86} />
               </g>
               <text x={Math.cos(rad) * label} y={Math.sin(rad) * label + 2.6} textAnchor="middle" fontSize={7.5} fill="var(--text-muted)" fontWeight={d.day === today ? 700 : 400}>{date(`${d.day}T12:00`, { weekday: 'narrow' })}</text>
             </g>
@@ -53,10 +53,10 @@ export function Journey({ blocks, action, most = 5 }: { blocks: Block[]; action:
       {blocks.slice(from, from + most).map((b, n, all) => {
         const now = b.id === blocks[next]?.id;
         return (
-          <li key={b.id} className="relative grid grid-cols-[auto_1fr] gap-x-4 pb-5 last:pb-0">
-            {n < all.length - 1 ? <span aria-hidden className={cx('absolute start-[0.8rem] top-7 bottom-0 w-0.5 rounded-full', b.status === 'done' ? 'bg-primary' : 'bg-line-strong')} /> : null}
-            <span aria-hidden className={cx('leaf-bud relative mt-1 grid size-7 place-items-center border-2', now ? 'border-accent bg-accent text-on-accent' : mark[b.status], b.status === 'done' && 'text-on-primary')}>{b.status === 'done' ? <Check size={14} strokeWidth={3} className="-rotate-45" /> : null}</span>
-            <div className={cx('flex min-w-0 items-center justify-between gap-x-4 gap-y-2', now && 'well -mt-2 -mb-1 flex-wrap px-4 py-3')}>
+          <li key={b.id} className="relative grid grid-cols-[auto_1fr] gap-x-4 pb-5 last:pb-0 tiny:grid-cols-1">
+            {n < all.length - 1 ? <span aria-hidden className={cx('absolute start-[0.8rem] top-7 bottom-0 w-0.5 rounded-full tiny:hidden', b.status === 'done' ? 'bg-primary' : 'bg-line-strong')} /> : null}
+            <span aria-hidden className={cx('leaf-bud relative mt-1 grid size-7 place-items-center border-2 tiny:hidden', now ? 'border-accent bg-accent text-on-accent' : mark[b.status], b.status === 'done' && 'text-on-primary')}>{b.status === 'done' ? <Check size={14} strokeWidth={3} className="-rotate-45" /> : null}</span>
+            <div className={cx('flex min-w-0 items-center justify-between gap-x-4 gap-y-2 tiny:flex-wrap', now && 'well -mt-2 -mb-1 flex-wrap px-4 py-3 tiny:px-2')}>
               <div className="min-w-0">
                 <p className={cx(now && 'text-lead font-semibold', b.status !== 'planned' && 'text-muted')}><bdi>{blockTitle(b, i18n)}</bdi></p>
                 <p className="text-small text-muted"><time className="tabular-nums">{i18n.time(b.start_minute)}</time>{i18n.comma}{blockReason(b, i18n)}{b.status === 'planned' ? `${i18n.comma}${i18n.minutes(b.minutes)}` : ''}</p>
@@ -103,7 +103,7 @@ export function Ring({ value, label, size = 44, children }: { value: number; lab
     <span role="img" aria-label={label} className="relative inline-grid shrink-0 place-items-center" style={{ width: size, height: size }}>
       <svg viewBox="0 0 40 40" aria-hidden className="absolute inset-0 size-full -rotate-90">
         <circle cx={20} cy={20} r={r} fill="none" stroke="var(--border-strong)" strokeWidth={3.5} />
-        <circle cx={20} cy={20} r={r} fill="none" stroke="var(--primary)" strokeWidth={3.5} strokeLinecap="round" strokeDasharray={round} strokeDashoffset={round * (1 - Math.min(1, value))} className="ring-in" style={{ '--round': round } as CSSProperties} />
+        <circle cx={20} cy={20} r={r} fill="none" stroke="var(--chart-1)" strokeWidth={3.5} strokeLinecap="round" strokeDasharray={round} strokeDashoffset={round * (1 - Math.min(1, value))} className="measured" />
       </svg>
       <span aria-hidden className="relative text-micro font-semibold tabular-nums">{children}</span>
     </span>

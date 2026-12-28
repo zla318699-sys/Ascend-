@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseLadder } from './ladder';
+import { beginsInTime, parseLadder } from './ladder';
 
 describe('review ladder', () => {
   it('reads Arabic or Latin digits with any comma', () => {
@@ -14,5 +14,9 @@ describe('review ladder', () => {
     expect(parseLadder('1, two')).toBeNull();
     expect(parseLadder('1, 2.5')).toBeNull();
     expect(parseLadder('1,2,3,4,5,6,7,8,9,10,11')).toBeNull();
+  });
+  it('asks the first review to come within a week', () => {
+    expect(beginsInTime([7, 30])).toBe(true);
+    expect(beginsInTime([8, 30])).toBe(false);
   });
 });

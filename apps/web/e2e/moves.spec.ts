@@ -76,6 +76,6 @@ test('a finished sitting offers a break that breathes', async ({ browser, baseUR
   await expect(chest).toHaveAttribute('data-in', 'true');
   await expect(chest).not.toHaveAttribute('data-in', { timeout: 6000 });
   expect(await chest.evaluate((e) => e.getAnimations().length)).toBeGreaterThan(0);
-  await page.getByRole('button', { name: 'نكمّل' }).click();
+  await page.getByRole('button', { name: 'عدّي الراحة' }).click();
   await expect(page.getByRole('button', { name: 'ابدأ التركيز' })).toBeVisible();
 });

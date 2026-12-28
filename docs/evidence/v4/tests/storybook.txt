@@ -1,0 +1,1901 @@
+# npm run typecheck && npm run build && npm run check (apps/storybook)
+# commit 8dc08b0, 2026-12-28, Ubuntu 24.04, 4 processors, PostgreSQL 17, Chrome 159
+
+## storybook
+
+
+T  Building storybook v11.1.0
+|
+o  Cleaning outputDir: dist
+|
+o  Loading presets
+|
+o  Building manager..
+|
+•  Building open services..
+|
+•  Building preview..
+|  Vite vite v8.4.6 building client environment for production...
+transforming...
+|
+•  Copying static files: ../web/public at dist
+|
+!  Vite
+|  /objects/snow-white/spatial.avif referenced in
+|  /objects/snow-white/spatial.avif didn't resolve at build time, it will
+|  remain unchanged to be resolved at runtime
+|
+!  Vite
+|  /objects/sage-whiskers/spatial.avif referenced in
+|  /objects/sage-whiskers/spatial.avif didn't resolve at build time, it
+|  will remain unchanged to be resolved at runtime
+|
+!  Vite
+|  /objects/cream-fur/spatial.avif referenced in
+|  /objects/cream-fur/spatial.avif didn't resolve at build time, it will
+|  remain unchanged to be resolved at runtime
+|
+!  Vite
+|  /objects/kitten-caramel/spatial.avif referenced in
+|  /objects/kitten-caramel/spatial.avif didn't resolve at build time, it
+|  will remain unchanged to be resolved at runtime
+|
+!  Vite
+|  /objects/coffee-brown/spatial.avif referenced in
+|  /objects/coffee-brown/spatial.avif didn't resolve at build time, it
+|  will remain unchanged to be resolved at runtime
+|
+!  Vite
+|  /objects/ocean-granite/spatial.avif referenced in
+|  /objects/ocean-granite/spatial.avif didn't resolve at build time, it
+|  will remain unchanged to be resolved at runtime
+|
+!  Vite
+|  /objects/snow-white/liquid.avif referenced in
+|  /objects/snow-white/liquid.avif didn't resolve at build time, it will
+|  remain unchanged to be resolved at runtime
+|
+!  Vite
+|  /objects/sage-whiskers/liquid.avif referenced in
+|  /objects/sage-whiskers/liquid.avif didn't resolve at build time, it
+|  will remain unchanged to be resolved at runtime
+|
+!  Vite
+|  /objects/cream-fur/liquid.avif referenced in
+|  /objects/cream-fur/liquid.avif didn't resolve at build time, it will
+|  remain unchanged to be resolved at runtime
+|
+!  Vite
+|  /objects/kitten-caramel/liquid.avif referenced in
+|  /objects/kitten-caramel/liquid.avif didn't resolve at build time, it
+|  will remain unchanged to be resolved at runtime
+|
+!  Vite
+|  /objects/coffee-brown/liquid.avif referenced in
+|  /objects/coffee-brown/liquid.avif didn't resolve at build time, it
+|  will remain unchanged to be resolved at runtime
+|
+!  Vite
+|  /objects/ocean-granite/liquid.avif referenced in
+|  /objects/ocean-granite/liquid.avif didn't resolve at build time, it
+|  will remain unchanged to be resolved at runtime
+|
+!  Vite
+|  /objects/leaves.avif referenced in /objects/leaves.avif didn't resolve
+|  at build time, it will remain unchanged to be resolved at runtime
+✓ 4200 modules transformed.
+rendering chunks...
+computing gzip size...
+|  Vite
+|  dist/assets/atkinson-hyperlegible-mono-latin-400-normal-CmMGer93.woff2
+|  10.05 kB
+|  dist/assets/atkinson-hyperlegible-next-latin-400-normal-FfmJh7DR.woff2
+|  12.09 kB
+|  dist/assets/atkinson-hyperlegible-next-latin-600-normal-BBuhw47K.woff2
+|  12.67 kB
+|  dist/assets/atkinson-hyperlegible-mono-latin-400-normal-Cmjm2dBj.woff
+|  12.76 kB
+|  dist/assets/atkinson-hyperlegible-next-latin-400-normal-DPp7N0cD.woff
+|  14.94 kB
+|  dist/assets/atkinson-hyperlegible-next-latin-600-normal-BhgCag5w.woff
+|  15.61 kB
+|  dist/assets/alyamama-arabic-900-normal-YMeAvdPw.woff2
+|  15.93 kB
+|  dist/assets/alyamama-latin-500-normal-CWfB0crd.woff2
+|  16.05 kB
+|  dist/assets/alyamama-latin-900-normal-DrpugXKm.woff2
+|  16.08 kB
+|  dist/assets/alyamama-latin-700-normal-DUX7YHr-.woff2
+|  16.15 kB
+|  dist/assets/alyamama-arabic-500-normal-BafPJp9Z.woff2
+|  16.39 kB
+|  dist/assets/alyamama-arabic-700-normal-LTPbYCcg.woff2
+|  16.57 kB
+|  dist/iframe.html
+|  19.05 kB │ gzip:   5.34 kB
+|  dist/assets/alyamama-latin-500-normal-DPak2lNj.woff
+|  19.78 kB
+|  dist/assets/alyamama-latin-900-normal-y7r2jCOn.woff
+|  19.85 kB
+|  dist/assets/alyamama-latin-700-normal-BRnqB7So.woff
+|  19.94 kB
+|  dist/assets/alyamama-arabic-900-normal-CUv2teeI.woff
+|  20.89 kB
+|  dist/assets/vazirmatn-arabic-400-normal-DMZFCm7K.woff2
+|  21.08 kB
+|  dist/assets/alyamama-arabic-500-normal-CRnJOkam.woff
+|  21.24 kB
+|  dist/assets/alyamama-arabic-700-normal-BPEiWMQ4.woff
+|  21.40 kB
+|  dist/assets/vazirmatn-arabic-600-normal-CPKvAnd1.woff2
+|  21.79 kB
+|  dist/assets/vazirmatn-arabic-400-normal-C4W5XURk.woff
+|  27.30 kB
+|  dist/assets/vazirmatn-arabic-600-normal-CWYTfCgi.woff
+|  27.88 kB
+|  dist/assets/compositions-CBbo2cbH.css
+|  8.86 kB │ gzip:   2.23 kB
+|  dist/assets/topology-BNjmgm1_.css
+|  16.03 kB │ gzip:   2.71 kB
+|  dist/assets/styles-BzRMUlhn.css
+|  62.43 kB │ gzip:  11.07 kB
+|  dist/assets/iframe-12LCVIH1.css
+|  158.69 kB │ gzip:  32.19 kB
+|  dist/assets/iframe-BdFJachE.js
+|  0.04 kB │ gzip:   0.06 kB
+|  dist/assets/check-RwoY6rfH.js
+|  0.23 kB │ gzip:   0.21 kB
+|  dist/assets/chevron-left-CBL_l3kH.js
+|  0.24 kB │ gzip:   0.21 kB
+|  dist/assets/plus-q8uMEtAm.js
+|  0.26 kB │ gzip:   0.22 kB
+|  dist/assets/search-C3DBSt-6.js
+|  0.28 kB │ gzip:   0.24 kB
+|  dist/assets/corner-down-left-Dl_kygyv.js
+|  0.29 kB │ gzip:   0.25 kB
+|  dist/assets/rotate-ccw-C39yYrsL.js
+|  0.31 kB │ gzip:   0.25 kB
+|  dist/assets/words-DkoGowtj.js
+|  0.31 kB │ gzip:   0.24 kB
+|  dist/assets/direction-DALCjbBM.js
+|  0.33 kB │ gzip:   0.25 kB
+|  dist/assets/book-open-BFb79ep5.js
+|  0.41 kB │ gzip:   0.30 kB
+|  dist/assets/vanilla-BjTtYEjk.js
+|  0.41 kB │ gzip:   0.30 kB
+|  dist/assets/jsx-runtime-CKGfaFLx.js
+|  0.42 kB │ gzip:   0.30 kB
+|  dist/assets/trash-DeQiGoiB.js
+|  0.45 kB │ gzip:   0.30 kB
+|  dist/assets/hard-drive-BJKLY2ql.js
+|  0.49 kB │ gzip:   0.33 kB
+|  dist/assets/eye-sMlZOwZj.js
+|  0.82 kB │ gzip:   0.44 kB
+|  dist/assets/tile-Bdmw7O95.js
+|  1.07 kB │ gzip:   0.56 kB
+|  dist/assets/processor-scene-BeBn5vY7.js
+|  1.12 kB │ gzip:   0.70 kB
+|  dist/assets/sketch-DTxoGNBS.js
+|  1.17 kB │ gzip:   0.70 kB
+|  dist/assets/rolldown-runtime-Dxh6kD9_.js
+|  1.26 kB │ gzip:   0.69 kB
+|  dist/assets/with-selector-CxP0Nwf-.js
+|  1.63 kB │ gzip:   0.72 kB
+|  dist/assets/computer-scene-DWSXRD-x.js
+|  1.76 kB │ gzip:   1.06 kB
+|  dist/assets/preload-helper-Bu_r3X4m.js
+|  1.87 kB │ gzip:   0.98 kB
+|  dist/assets/report-B1DCC3Tc.js
+|  2.11 kB │ gzip:   1.14 kB
+|  dist/assets/parts-EKIZUalF.js
+|  2.25 kB │ gzip:   0.94 kB
+|  dist/assets/remarks-CV_ZJ6Dj.js
+|  2.33 kB │ gzip:   1.25 kB
+|  dist/assets/shape-DfHuRtmA.js
+|  2.66 kB │ gzip:   1.39 kB
+|  dist/assets/advice-BGxxn8YF.js
+|  2.84 kB │ gzip:   1.46 kB
+|  dist/assets/network-scene-DgEYhQEB.js
+|  2.84 kB │ gzip:   1.43 kB
+|  dist/assets/field-B8Vy-rXU.js
+|  3.54 kB │ gzip:   1.30 kB
+|  dist/assets/models-CjHzn5yc.js
+|  3.80 kB │ gzip:   1.83 kB
+|  dist/assets/react-dom-Buph5OoP.js
+|  3.89 kB │ gzip:   1.41 kB
+|  dist/assets/choice-DSHbCr1Q.js
+|  3.97 kB │ gzip:   1.50 kB
+|  dist/assets/things-BVkDvh0j.js
+|  4.05 kB │ gzip:   1.74 kB
+|  dist/assets/patient-Ba8l4EMb.js
+|  5.11 kB │ gzip:   2.18 kB
+|  dist/assets/drawings.stories-BJ7GSy2w.js
+|  5.39 kB │ gzip:   2.45 kB
+|  dist/assets/geometry-NABWN3Fp.js
+|  5.67 kB │ gzip:   2.33 kB
+|  dist/assets/reports-c2JowIE3.js
+|  5.69 kB │ gzip:   2.86 kB
+|  dist/assets/scene-DVmt-fQI.js
+|  6.33 kB │ gzip:   2.73 kB
+|  dist/assets/chip-BZFf08uj.js
+|  6.66 kB │ gzip:   3.34 kB
+|  dist/assets/inside-computer-DKDLdBlI.js
+|  7.07 kB │ gzip:   3.55 kB
+|  dist/assets/objects.stories-DV0ElkWD.js
+|  7.45 kB │ gzip:   3.13 kB
+|  dist/assets/react-CVHk_ux-.js
+|  7.85 kB │ gzip:   2.99 kB
+|  dist/assets/SwitchLayoutGroupContext-CxbGlLNP.js
+|  10.93 kB │ gzip:   4.43 kB
+|  dist/assets/registry-CSTJB3-w.js
+|  11.49 kB │ gzip:   4.62 kB
+|  dist/assets/player-xSDsggmk.js
+|  13.24 kB │ gzip:   5.48 kB
+|  dist/assets/d3-interpolate-m9sJhWG1.js
+|  15.34 kB │ gzip:   6.32 kB
+|  dist/vite-inject-mocker-entry.js
+|  17.32 kB │ gzip:   6.06 kB
+|  dist/assets/windows-lab-DA_yb_Iz.js
+|  18.32 kB │ gzip:   7.28 kB
+|  dist/assets/processors-ebHFGLgq.js
+|  18.98 kB │ gzip:   7.28 kB
+|  dist/assets/parts.stories-BSETgBFp.js
+|  19.63 kB │ gzip:   7.67 kB
+|  dist/assets/switching-GkZ5khWh.js
+|  23.71 kB │ gzip:   9.31 kB
+|  dist/assets/computer-D6udiDuy.js
+|  24.07 kB │ gzip:   9.35 kB
+|  dist/assets/vb-lab-CxvtVnvK.js
+|  24.21 kB │ gzip:  10.03 kB
+|  dist/assets/index.es-5IAmc-eQ.js
+|  25.60 kB │ gzip:  10.64 kB
+|  dist/assets/matchers-A7TNDBDQ-CKpIGl_l.js
+|  28.47 kB │ gzip:   9.58 kB
+|  dist/assets/en-BT_nA2bU.js
+|  30.09 kB │ gzip:  11.18 kB
+|  dist/assets/button-CR8MXXG-.js
+|  38.02 kB │ gzip:  13.70 kB
+|  dist/assets/databases-Dl-6poWq.js
+|  39.55 kB │ gzip:  15.12 kB
+|  dist/assets/palette-CThdqsaP.js
+|  39.72 kB │ gzip:  14.80 kB
+|  dist/assets/cx-BBSMV5Qz.js
+|  56.50 kB │ gzip:  20.62 kB
+|  dist/assets/world-B7u_Kd2U.js
+|  78.80 kB │ gzip:  24.75 kB
+|  dist/assets/index.es-BC3LvJJd.js
+|  82.65 kB │ gzip:  13.11 kB
+|  dist/assets/figures-CVC0zUab.js
+|  110.84 kB │ gzip:  45.56 kB
+|  dist/assets/live-WCDy7YOp.js
+|  124.88 kB │ gzip:  41.54 kB
+|  dist/assets/motion-features-DPp_TX5O.js
+|  139.05 kB │ gzip:  47.97 kB
+|  dist/assets/react-dom-client-CF4ABZ4W-2wfTecba.js
+|  206.37 kB │ gzip:  64.91 kB
+|  dist/assets/topology-DHjEvOl6.js
+|  241.70 kB │ gzip:  82.95 kB
+|  dist/assets/learning.stories-1tq7E5PF.js
+|  476.30 kB │ gzip: 137.65 kB
+|  dist/assets/axe-CghbhqHW.js
+|  654.57 kB │ gzip: 183.79 kB
+|  dist/assets/react-three-fiber.esm-DSzV1XV1.js
+|  933.49 kB │ gzip: 247.60 kB
+|  dist/assets/iframe-BsEjK1_c.js
+|  1,413.75 kB │ gzip: 424.30 kB
+|
+|
+!  Vite [MODULE_LEVEL_DIRECTIVE] The semantics of the module level
+|  directive "use client" in
+|  "../web/node_modules/react-router/dist/production/index.js" may not be
+|  preserved when bundling.
+|  ╭─[ ../web/node_modules/react-router/dist/production/index.js:11:1 ]
+|  │
+|  11 │ "use client";
+|  │ ──────┬──────
+|  │       ╰──────── module level directive may not be preserved
+|  │
+|  │ Help: For more information, see
+|  https://rolldown.rs/in-depth/directives#other-directives
+|  ────╯
+|
+|
+!  Vite [MODULE_LEVEL_DIRECTIVE] The semantics of the module level
+|  directive "use client" in
+|  "../web/node_modules/lucide-react/dist/esm/context.mjs" may not be
+|  preserved when bundling.
+|  ╭─[ ../web/node_modules/lucide-react/dist/esm/context.mjs:2:1 ]
+|  │
+|  2 │ "use client";
+|  │ ──────┬──────
+|  │       ╰──────── module level directive may not be preserved
+|  │
+|  │ Help: For more information, see
+|  https://rolldown.rs/in-depth/directives#other-directives
+|  ───╯
+|
+|
+!  Vite [MODULE_LEVEL_DIRECTIVE] The semantics of the module level
+|  directive "use client" in
+|  "../web/node_modules/lucide-react/dist/esm/Icon.mjs" may not be
+|  preserved when bundling.
+|  ╭─[ ../web/node_modules/lucide-react/dist/esm/Icon.mjs:2:1 ]
+|  │
+|  2 │ "use client";
+|  │ ──────┬──────
+|  │       ╰──────── module level directive may not be preserved
+|  │
+|  │ Help: For more information, see
+|  https://rolldown.rs/in-depth/directives#other-directives
+|  ───╯
+|
+|
+!  Vite [MODULE_LEVEL_DIRECTIVE] The semantics of the module level
+|  directive "use client" in
+|  "../web/node_modules/@xyflow/react/dist/index.js" may not be preserved
+|  when bundling.
+|  ╭─[ ../web/node_modules/@xyflow/react/dist/index.js:1:1 ]
+|  │
+|  1 │ "use client";
+|  │ ──────┬──────
+|  │       ╰──────── module level directive may not be preserved
+|  │
+|  │ Help: For more information, see
+|  https://rolldown.rs/in-depth/directives#other-directives
+|  ───╯
+|
+|
+!  Vite [MODULE_LEVEL_DIRECTIVE] The semantics of the module level
+|  directive "use client" in
+|  "../web/node_modules/framer-motion/dist/es/utils/use-instant-transition.mjs"
+|  may not be preserved when bundling.
+|  ╭─[
+|  ../web/node_modules/framer-motion/dist/es/utils/use-instant-transition.mjs:1:1
+|  ]
+|  │
+|  1 │ "use client";
+|  │ ──────┬──────
+|  │       ╰──────── module level directive may not be preserved
+|  │
+|  │ Help: For more information, see
+|  https://rolldown.rs/in-depth/directives#other-directives
+|  ───╯
+|
+|
+!  Vite [MODULE_LEVEL_DIRECTIVE] The semantics of the module level
+|  directive "use client" in
+|  "../web/node_modules/framer-motion/dist/es/animation/hooks/use-animate.mjs"
+|  may not be preserved when bundling.
+|  ╭─[
+|  ../web/node_modules/framer-motion/dist/es/animation/hooks/use-animate.mjs:1:1
+|  ]
+|  │
+|  1 │ "use client";
+|  │ ──────┬──────
+|  │       ╰──────── module level directive may not be preserved
+|  │
+|  │ Help: For more information, see
+|  https://rolldown.rs/in-depth/directives#other-directives
+|  ───╯
+|
+|
+!  Vite [MODULE_LEVEL_DIRECTIVE] The semantics of the module level
+|  directive "use client" in
+|  "../web/node_modules/framer-motion/dist/es/components/AnimatePresence/use-presence.mjs"
+|  may not be preserved when bundling.
+|  ╭─[
+|  ../web/node_modules/framer-motion/dist/es/components/AnimatePresence/use-presence.mjs:1:1
+|  ]
+|  │
+|  1 │ "use client";
+|  │ ──────┬──────
+|  │       ╰──────── module level directive may not be preserved
+|  │
+|  │ Help: For more information, see
+|  https://rolldown.rs/in-depth/directives#other-directives
+|  ───╯
+|
+|
+!  Vite [MODULE_LEVEL_DIRECTIVE] The semantics of the module level
+|  directive "use client" in
+|  "../web/node_modules/@tanstack/react-query/build/modern/IsRestoringProvider.js"
+|  may not be preserved when bundling.
+|  ╭─[
+|  ../web/node_modules/@tanstack/react-query/build/modern/IsRestoringProvider.js:1:1
+|  ]
+|  │
+|  1 │ "use client";
+|  │ ──────┬──────
+|  │       ╰──────── module level directive may not be preserved
+|  │
+|  │ Help: For more information, see
+|  https://rolldown.rs/in-depth/directives#other-directives
+|  ───╯
+|
+|
+!  Vite [MODULE_LEVEL_DIRECTIVE] The semantics of the module level
+|  directive "use client" in
+|  "../web/node_modules/framer-motion/dist/es/components/AnimatePresence/index.mjs"
+|  may not be preserved when bundling.
+|  ╭─[
+|  ../web/node_modules/framer-motion/dist/es/components/AnimatePresence/index.mjs:1:1
+|  ]
+|  │
+|  1 │ "use client";
+|  │ ──────┬──────
+|  │       ╰──────── module level directive may not be preserved
+|  │
+|  │ Help: For more information, see
+|  https://rolldown.rs/in-depth/directives#other-directives
+|  ───╯
+|
+|
+!  Vite [MODULE_LEVEL_DIRECTIVE] The semantics of the module level
+|  directive "use client" in
+|  "../web/node_modules/framer-motion/dist/es/components/LazyMotion/index.mjs"
+|  may not be preserved when bundling.
+|  ╭─[
+|  ../web/node_modules/framer-motion/dist/es/components/LazyMotion/index.mjs:1:1
+|  ]
+|  │
+|  1 │ "use client";
+|  │ ──────┬──────
+|  │       ╰──────── module level directive may not be preserved
+|  │
+|  │ Help: For more information, see
+|  https://rolldown.rs/in-depth/directives#other-directives
+|  ───╯
+|
+|
+!  Vite [MODULE_LEVEL_DIRECTIVE] The semantics of the module level
+|  directive "use client" in
+|  "../web/node_modules/framer-motion/dist/es/animation/hooks/use-animation.mjs"
+|  may not be preserved when bundling.
+|  ╭─[
+|  ../web/node_modules/framer-motion/dist/es/animation/hooks/use-animation.mjs:1:1
+|  ]
+|  │
+|  1 │ "use client";
+|  │ ──────┬──────
+|  │       ╰──────── module level directive may not be preserved
+|  │
+|  │ Help: For more information, see
+|  https://rolldown.rs/in-depth/directives#other-directives
+|  ───╯
+|
+|
+!  Vite [MODULE_LEVEL_DIRECTIVE] The semantics of the module level
+|  directive "use client" in
+|  "../web/node_modules/framer-motion/dist/es/render/dom/features-drag.mjs"
+|  may not be preserved when bundling.
+|  ╭─[
+|  ../web/node_modules/framer-motion/dist/es/render/dom/features-drag.mjs:1:1
+|  ]
+|  │
+|  1 │ "use client";
+|  │ ──────┬──────
+|  │       ╰──────── module level directive may not be preserved
+|  │
+|  │ Help: For more information, see
+|  https://rolldown.rs/in-depth/directives#other-directives
+|  ───╯
+|
+|
+!  Vite [MODULE_LEVEL_DIRECTIVE] The semantics of the module level
+|  directive "use client" in
+|  "../web/node_modules/framer-motion/dist/es/components/AnimatePresence/use-presence-data.mjs"
+|  may not be preserved when bundling.
+|  ╭─[
+|  ../web/node_modules/framer-motion/dist/es/components/AnimatePresence/use-presence-data.mjs:1:1
+|  ]
+|  │
+|  1 │ "use client";
+|  │ ──────┬──────
+|  │       ╰──────── module level directive may not be preserved
+|  │
+|  │ Help: For more information, see
+|  https://rolldown.rs/in-depth/directives#other-directives
+|  ───╯
+|
+|
+!  Vite [MODULE_LEVEL_DIRECTIVE] The semantics of the module level
+|  directive "use client" in
+|  "../web/node_modules/framer-motion/dist/es/motion/utils/use-visual-state.mjs"
+|  may not be preserved when bundling.
+|  ╭─[
+|  ../web/node_modules/framer-motion/dist/es/motion/utils/use-visual-state.mjs:1:1
+|  ]
+|  │
+|  1 │ "use client";
+|  │ ──────┬──────
+|  │       ╰──────── module level directive may not be preserved
+|  │
+|  │ Help: For more information, see
+|  https://rolldown.rs/in-depth/directives#other-directives
+|  ───╯
+|
+|
+!  Vite [MODULE_LEVEL_DIRECTIVE] The semantics of the module level
+|  directive "use client" in
+|  "../web/node_modules/framer-motion/dist/es/utils/use-unmount-effect.mjs"
+|  may not be preserved when bundling.
+|  ╭─[
+|  ../web/node_modules/framer-motion/dist/es/utils/use-unmount-effect.mjs:1:1
+|  ]
+|  │
+|  1 │ "use client";
+|  │ ──────┬──────
+|  │       ╰──────── module level directive may not be preserved
+|  │
+|  │ Help: For more information, see
+|  https://rolldown.rs/in-depth/directives#other-directives
+|  ───╯
+|
+|
+!  Vite [MODULE_LEVEL_DIRECTIVE] The semantics of the module level
+|  directive "use client" in
+|  "../web/node_modules/framer-motion/dist/es/animation/hooks/use-scope-motion.mjs"
+|  may not be preserved when bundling.
+|  ╭─[
+|  ../web/node_modules/framer-motion/dist/es/animation/hooks/use-scope-motion.mjs:1:1
+|  ]
+|  │
+|  1 │ "use client";
+|  │ ──────┬──────
+|  │       ╰──────── module level directive may not be preserved
+|  │
+|  │ Help: For more information, see
+|  https://rolldown.rs/in-depth/directives#other-directives
+|  ───╯
+|
+|
+!  Vite [MODULE_LEVEL_DIRECTIVE] The semantics of the module level
+|  directive "use client" in
+|  "../web/node_modules/framer-motion/dist/es/render/dom/features-layout.mjs"
+|  may not be preserved when bundling.
+|  ╭─[
+|  ../web/node_modules/framer-motion/dist/es/render/dom/features-layout.mjs:1:1
+|  ]
+|  │
+|  1 │ "use client";
+|  │ ──────┬──────
+|  │       ╰──────── module level directive may not be preserved
+|  │
+|  │ Help: For more information, see
+|  https://rolldown.rs/in-depth/directives#other-directives
+|  ───╯
+|
+|
+!  Vite [MODULE_LEVEL_DIRECTIVE] The semantics of the module level
+|  directive "use client" in
+|  "../web/node_modules/framer-motion/dist/es/events/use-dom-event.mjs"
+|  may not be preserved when bundling.
+|  ╭─[
+|  ../web/node_modules/framer-motion/dist/es/events/use-dom-event.mjs:1:1
+|  ]
+|  │
+|  1 │ "use client";
+|  │ ──────┬──────
+|  │       ╰──────── module level directive may not be preserved
+|  │
+|  │ Help: For more information, see
+|  https://rolldown.rs/in-depth/directives#other-directives
+|  ───╯
+|
+|
+!  Vite [MODULE_LEVEL_DIRECTIVE] The semantics of the module level
+|  directive "use client" in
+|  "../web/node_modules/framer-motion/dist/es/utils/use-motion-value-event.mjs"
+|  may not be preserved when bundling.
+|  ╭─[
+|  ../web/node_modules/framer-motion/dist/es/utils/use-motion-value-event.mjs:1:1
+|  ]
+|  │
+|  1 │ "use client";
+|  │ ──────┬──────
+|  │       ╰──────── module level directive may not be preserved
+|  │
+|  │ Help: For more information, see
+|  https://rolldown.rs/in-depth/directives#other-directives
+|  ───╯
+|
+|
+!  Vite [MODULE_LEVEL_DIRECTIVE] The semantics of the module level
+|  directive "use client" in
+|  "../web/node_modules/framer-motion/dist/es/value/use-motion-template.mjs"
+|  may not be preserved when bundling.
+|  ╭─[
+|  ../web/node_modules/framer-motion/dist/es/value/use-motion-template.mjs:1:1
+|  ]
+|  │
+|  1 │ "use client";
+|  │ ──────┬──────
+|  │       ╰──────── module level directive may not be preserved
+|  │
+|  │ Help: For more information, see
+|  https://rolldown.rs/in-depth/directives#other-directives
+|  ───╯
+|
+|
+!  Vite [MODULE_LEVEL_DIRECTIVE] The semantics of the module level
+|  directive "use client" in
+|  "../web/node_modules/framer-motion/dist/es/utils/use-in-view.mjs" may
+|  not be preserved when bundling.
+|  ╭─[
+|  ../web/node_modules/framer-motion/dist/es/utils/use-in-view.mjs:1:1 ]
+|  │
+|  1 │ "use client";
+|  │ ──────┬──────
+|  │       ╰──────── module level directive may not be preserved
+|  │
+|  │ Help: For more information, see
+|  https://rolldown.rs/in-depth/directives#other-directives
+|  ───╯
+|
+|
+!  Vite [MODULE_LEVEL_DIRECTIVE] The semantics of the module level
+|  directive "use client" in
+|  "../web/node_modules/@tanstack/react-query/build/modern/useSuspenseQuery.js"
+|  may not be preserved when bundling.
+|  ╭─[
+|  ../web/node_modules/@tanstack/react-query/build/modern/useSuspenseQuery.js:1:1
+|  ]
+|  │
+|  1 │ "use client";
+|  │ ──────┬──────
+|  │       ╰──────── module level directive may not be preserved
+|  │
+|  │ Help: For more information, see
+|  https://rolldown.rs/in-depth/directives#other-directives
+|  ───╯
+|
+|
+!  Vite [MODULE_LEVEL_DIRECTIVE] The semantics of the module level
+|  directive "use client" in
+|  "../web/node_modules/framer-motion/dist/es/utils/use-animation-frame.mjs"
+|  may not be preserved when bundling.
+|  ╭─[
+|  ../web/node_modules/framer-motion/dist/es/utils/use-animation-frame.mjs:1:1
+|  ]
+|  │
+|  1 │ "use client";
+|  │ ──────┬──────
+|  │       ╰──────── module level directive may not be preserved
+|  │
+|  │ Help: For more information, see
+|  https://rolldown.rs/in-depth/directives#other-directives
+|  ───╯
+|
+|
+!  Vite [MODULE_LEVEL_DIRECTIVE] The semantics of the module level
+|  directive "use client" in
+|  "../web/node_modules/framer-motion/dist/es/value/use-follow-value.mjs"
+|  may not be preserved when bundling.
+|  ╭─[
+|  ../web/node_modules/framer-motion/dist/es/value/use-follow-value.mjs:1:1
+|  ]
+|  │
+|  1 │ "use client";
+|  │ ──────┬──────
+|  │       ╰──────── module level directive may not be preserved
+|  │
+|  │ Help: For more information, see
+|  https://rolldown.rs/in-depth/directives#other-directives
+|  ───╯
+|
+|
+!  Vite [MODULE_LEVEL_DIRECTIVE] The semantics of the module level
+|  directive "use client" in
+|  "../web/node_modules/framer-motion/dist/es/render/dom/features-max.mjs"
+|  may not be preserved when bundling.
+|  ╭─[
+|  ../web/node_modules/framer-motion/dist/es/render/dom/features-max.mjs:1:1
+|  ]
+|  │
+|  1 │ "use client";
+|  │ ──────┬──────
+|  │       ╰──────── module level directive may not be preserved
+|  │
+|  │ Help: For more information, see
+|  https://rolldown.rs/in-depth/directives#other-directives
+|  ───╯
+|
+|
+!  Vite [MODULE_LEVEL_DIRECTIVE] The semantics of the module level
+|  directive "use client" in
+|  "../web/node_modules/framer-motion/dist/es/value/use-inverted-scale.mjs"
+|  may not be preserved when bundling.
+|  ╭─[
+|  ../web/node_modules/framer-motion/dist/es/value/use-inverted-scale.mjs:1:1
+|  ]
+|  │
+|  1 │ "use client";
+|  │ ──────┬──────
+|  │       ╰──────── module level directive may not be preserved
+|  │
+|  │ Help: For more information, see
+|  https://rolldown.rs/in-depth/directives#other-directives
+|  ───╯
+|
+|
+!  Vite [MODULE_LEVEL_DIRECTIVE] The semantics of the module level
+|  directive "use client" in
+|  "../web/node_modules/framer-motion/dist/es/value/use-time.mjs" may not
+|  be preserved when bundling.
+|  ╭─[ ../web/node_modules/framer-motion/dist/es/value/use-time.mjs:1:1 ]
+|  │
+|  1 │ "use client";
+|  │ ──────┬──────
+|  │       ╰──────── module level directive may not be preserved
+|  │
+|  │ Help: For more information, see
+|  https://rolldown.rs/in-depth/directives#other-directives
+|  ───╯
+|
+|
+!  Vite [MODULE_LEVEL_DIRECTIVE] The semantics of the module level
+|  directive "use client" in
+|  "../web/node_modules/@tanstack/react-query/build/modern/HydrationBoundary.js"
+|  may not be preserved when bundling.
+|  ╭─[
+|  ../web/node_modules/@tanstack/react-query/build/modern/HydrationBoundary.js:1:1
+|  ]
+|  │
+|  1 │ "use client";
+|  │ ──────┬──────
+|  │       ╰──────── module level directive may not be preserved
+|  │
+|  │ Help: For more information, see
+|  https://rolldown.rs/in-depth/directives#other-directives
+|  ───╯
+|
+|
+!  Vite [MODULE_LEVEL_DIRECTIVE] The semantics of the module level
+|  directive "use client" in
+|  "../web/node_modules/framer-motion/dist/es/animation/hooks/use-animated-state.mjs"
+|  may not be preserved when bundling.
+|  ╭─[
+|  ../web/node_modules/framer-motion/dist/es/animation/hooks/use-animated-state.mjs:1:1
+|  ]
+|  │
+|  1 │ "use client";
+|  │ ──────┬──────
+|  │       ╰──────── module level directive may not be preserved
+|  │
+|  │ Help: For more information, see
+|  https://rolldown.rs/in-depth/directives#other-directives
+|  ───╯
+|
+|
+!  Vite [MODULE_LEVEL_DIRECTIVE] The semantics of the module level
+|  directive "use client" in
+|  "../web/node_modules/framer-motion/dist/es/context/MotionConfigContext.mjs"
+|  may not be preserved when bundling.
+|  ╭─[
+|  ../web/node_modules/framer-motion/dist/es/context/MotionConfigContext.mjs:1:1
+|  ]
+|  │
+|  1 │ "use client";
+|  │ ──────┬──────
+|  │       ╰──────── module level directive may not be preserved
+|  │
+|  │ Help: For more information, see
+|  https://rolldown.rs/in-depth/directives#other-directives
+|  ───╯
+|
+|
+!  Vite [MODULE_LEVEL_DIRECTIVE] The semantics of the module level
+|  directive "use client" in
+|  "../web/node_modules/framer-motion/dist/es/components/AnimateSharedLayout.mjs"
+|  may not be preserved when bundling.
+|  ╭─[
+|  ../web/node_modules/framer-motion/dist/es/components/AnimateSharedLayout.mjs:1:1
+|  ]
+|  │
+|  1 │ "use client";
+|  │ ──────┬──────
+|  │       ╰──────── module level directive may not be preserved
+|  │
+|  │ Help: For more information, see
+|  https://rolldown.rs/in-depth/directives#other-directives
+|  ───╯
+|
+|
+!  Vite [MODULE_LEVEL_DIRECTIVE] The semantics of the module level
+|  directive "use client" in
+|  "../web/node_modules/framer-motion/dist/es/context/MotionContext/index.mjs"
+|  may not be preserved when bundling.
+|  ╭─[
+|  ../web/node_modules/framer-motion/dist/es/context/MotionContext/index.mjs:1:1
+|  ]
+|  │
+|  1 │ "use client";
+|  │ ──────┬──────
+|  │       ╰──────── module level directive may not be preserved
+|  │
+|  │ Help: For more information, see
+|  https://rolldown.rs/in-depth/directives#other-directives
+|  ───╯
+|
+|
+!  Vite [MODULE_LEVEL_DIRECTIVE] The semantics of the module level
+|  directive "use client" in
+|  "../web/node_modules/framer-motion/dist/es/utils/use-page-in-view.mjs"
+|  may not be preserved when bundling.
+|  ╭─[
+|  ../web/node_modules/framer-motion/dist/es/utils/use-page-in-view.mjs:1:1
+|  ]
+|  │
+|  1 │ "use client";
+|  │ ──────┬──────
+|  │       ╰──────── module level directive may not be preserved
+|  │
+|  │ Help: For more information, see
+|  https://rolldown.rs/in-depth/directives#other-directives
+|  ───╯
+|
+|
+!  Vite [MODULE_LEVEL_DIRECTIVE] The semantics of the module level
+|  directive "use client" in
+|  "../web/node_modules/@tanstack/react-query/build/modern/useMutationState.js"
+|  may not be preserved when bundling.
+|  ╭─[
+|  ../web/node_modules/@tanstack/react-query/build/modern/useMutationState.js:1:1
+|  ]
+|  │
+|  1 │ "use client";
+|  │ ──────┬──────
+|  │       ╰──────── module level directive may not be preserved
+|  │
+|  │ Help: For more information, see
+|  https://rolldown.rs/in-depth/directives#other-directives
+|  ───╯
+|
+|
+!  Vite [MODULE_LEVEL_DIRECTIVE] The semantics of the module level
+|  directive "use client" in
+|  "../web/node_modules/framer-motion/dist/es/value/use-will-change/index.mjs"
+|  may not be preserved when bundling.
+|  ╭─[
+|  ../web/node_modules/framer-motion/dist/es/value/use-will-change/index.mjs:1:1
+|  ]
+|  │
+|  1 │ "use client";
+|  │ ──────┬──────
+|  │       ╰──────── module level directive may not be preserved
+|  │
+|  │ Help: For more information, see
+|  https://rolldown.rs/in-depth/directives#other-directives
+|  ───╯
+|
+|
+!  Vite [MODULE_LEVEL_DIRECTIVE] The semantics of the module level
+|  directive "use client" in
+|  "../web/node_modules/framer-motion/dist/es/context/LayoutGroupContext.mjs"
+|  may not be preserved when bundling.
+|  ╭─[
+|  ../web/node_modules/framer-motion/dist/es/context/LayoutGroupContext.mjs:1:1
+|  ]
+|  │
+|  1 │ "use client";
+|  │ ──────┬──────
+|  │       ╰──────── module level directive may not be preserved
+|  │
+|  │ Help: For more information, see
+|  https://rolldown.rs/in-depth/directives#other-directives
+|  ───╯
+|
+|
+!  Vite [MODULE_LEVEL_DIRECTIVE] The semantics of the module level
+|  directive "use client" in
+|  "../web/node_modules/framer-motion/dist/es/context/SwitchLayoutGroupContext.mjs"
+|  may not be preserved when bundling.
+|  ╭─[
+|  ../web/node_modules/framer-motion/dist/es/context/SwitchLayoutGroupContext.mjs:1:1
+|  ]
+|  │
+|  1 │ "use client";
+|  │ ──────┬──────
+|  │       ╰──────── module level directive may not be preserved
+|  │
+|  │ Help: For more information, see
+|  https://rolldown.rs/in-depth/directives#other-directives
+|  ───╯
+|
+|
+!  Vite [MODULE_LEVEL_DIRECTIVE] The semantics of the module level
+|  directive "use client" in
+|  "../web/node_modules/framer-motion/dist/es/components/Reorder/m-namespace.mjs"
+|  may not be preserved when bundling.
+|  ╭─[
+|  ../web/node_modules/framer-motion/dist/es/components/Reorder/m-namespace.mjs:1:1
+|  ]
+|  │
+|  1 │ "use client";
+|  │ ──────┬──────
+|  │       ╰──────── module level directive may not be preserved
+|  │
+|  │ Help: For more information, see
+|  https://rolldown.rs/in-depth/directives#other-directives
+|  ───╯
+|
+|
+!  Vite [MODULE_LEVEL_DIRECTIVE] The semantics of the module level
+|  directive "use client" in
+|  "../web/node_modules/@tanstack/react-query/build/modern/useQuery.js"
+|  may not be preserved when bundling.
+|  ╭─[
+|  ../web/node_modules/@tanstack/react-query/build/modern/useQuery.js:1:1
+|  ]
+|  │
+|  1 │ "use client";
+|  │ ──────┬──────
+|  │       ╰──────── module level directive may not be preserved
+|  │
+|  │ Help: For more information, see
+|  https://rolldown.rs/in-depth/directives#other-directives
+|  ───╯
+|
+|
+!  Vite [MODULE_LEVEL_DIRECTIVE] The semantics of the module level
+|  directive "use client" in
+|  "../web/node_modules/framer-motion/dist/es/components/AnimatePresence/PopChild.mjs"
+|  may not be preserved when bundling.
+|  ╭─[
+|  ../web/node_modules/framer-motion/dist/es/components/AnimatePresence/PopChild.mjs:1:1
+|  ]
+|  │
+|  1 │ "use client";
+|  │ ──────┬──────
+|  │       ╰──────── module level directive may not be preserved
+|  │
+|  │ Help: For more information, see
+|  https://rolldown.rs/in-depth/directives#other-directives
+|  ───╯
+|
+|
+!  Vite [MODULE_LEVEL_DIRECTIVE] The semantics of the module level
+|  directive "use client" in
+|  "../web/node_modules/framer-motion/dist/es/value/use-transform.mjs"
+|  may not be preserved when bundling.
+|  ╭─[
+|  ../web/node_modules/framer-motion/dist/es/value/use-transform.mjs:1:1
+|  ]
+|  │
+|  1 │ "use client";
+|  │ ──────┬──────
+|  │       ╰──────── module level directive may not be preserved
+|  │
+|  │ Help: For more information, see
+|  https://rolldown.rs/in-depth/directives#other-directives
+|  ───╯
+|
+|
+!  Vite [MODULE_LEVEL_DIRECTIVE] The semantics of the module level
+|  directive "use client" in
+|  "../web/node_modules/framer-motion/dist/es/components/LayoutGroup/index.mjs"
+|  may not be preserved when bundling.
+|  ╭─[
+|  ../web/node_modules/framer-motion/dist/es/components/LayoutGroup/index.mjs:1:1
+|  ]
+|  │
+|  1 │ "use client";
+|  │ ──────┬──────
+|  │       ╰──────── module level directive may not be preserved
+|  │
+|  │ Help: For more information, see
+|  https://rolldown.rs/in-depth/directives#other-directives
+|  ───╯
+|
+|
+!  Vite [MODULE_LEVEL_DIRECTIVE] The semantics of the module level
+|  directive "use client" in
+|  "../web/node_modules/framer-motion/dist/es/components/AnimatePresence/PresenceChild.mjs"
+|  may not be preserved when bundling.
+|  ╭─[
+|  ../web/node_modules/framer-motion/dist/es/components/AnimatePresence/PresenceChild.mjs:1:1
+|  ]
+|  │
+|  1 │ "use client";
+|  │ ──────┬──────
+|  │       ╰──────── module level directive may not be preserved
+|  │
+|  │ Help: For more information, see
+|  https://rolldown.rs/in-depth/directives#other-directives
+|  ───╯
+|
+|
+!  Vite [MODULE_LEVEL_DIRECTIVE] The semantics of the module level
+|  directive "use client" in
+|  "../web/node_modules/framer-motion/dist/es/components/MotionConfig/index.mjs"
+|  may not be preserved when bundling.
+|  ╭─[
+|  ../web/node_modules/framer-motion/dist/es/components/MotionConfig/index.mjs:1:1
+|  ]
+|  │
+|  1 │ "use client";
+|  │ ──────┬──────
+|  │       ╰──────── module level directive may not be preserved
+|  │
+|  │ Help: For more information, see
+|  https://rolldown.rs/in-depth/directives#other-directives
+|  ───╯
+|
+|
+!  Vite [MODULE_LEVEL_DIRECTIVE] The semantics of the module level
+|  directive "use client" in
+|  "../web/node_modules/framer-motion/dist/es/context/DeprecatedLayoutGroupContext.mjs"
+|  may not be preserved when bundling.
+|  ╭─[
+|  ../web/node_modules/framer-motion/dist/es/context/DeprecatedLayoutGroupContext.mjs:1:1
+|  ]
+|  │
+|  1 │ "use client";
+|  │ ──────┬──────
+|  │       ╰──────── module level directive may not be preserved
+|  │
+|  │ Help: For more information, see
+|  https://rolldown.rs/in-depth/directives#other-directives
+|  ───╯
+|
+|
+!  Vite [MODULE_LEVEL_DIRECTIVE] The semantics of the module level
+|  directive "use client" in
+|  "../web/node_modules/framer-motion/dist/es/render/components/m/elements.mjs"
+|  may not be preserved when bundling.
+|  ╭─[
+|  ../web/node_modules/framer-motion/dist/es/render/components/m/elements.mjs:1:1
+|  ]
+|  │
+|  1 │ "use client";
+|  │ ──────┬──────
+|  │       ╰──────── module level directive may not be preserved
+|  │
+|  │ Help: For more information, see
+|  https://rolldown.rs/in-depth/directives#other-directives
+|  ───╯
+|
+|
+!  Vite [MODULE_LEVEL_DIRECTIVE] The semantics of the module level
+|  directive "use client" in
+|  "../web/node_modules/@tanstack/react-query/build/modern/useQueries.js"
+|  may not be preserved when bundling.
+|  ╭─[
+|  ../web/node_modules/@tanstack/react-query/build/modern/useQueries.js:1:1
+|  ]
+|  │
+|  1 │ "use client";
+|  │ ──────┬──────
+|  │       ╰──────── module level directive may not be preserved
+|  │
+|  │ Help: For more information, see
+|  https://rolldown.rs/in-depth/directives#other-directives
+|  ───╯
+|
+|
+!  Vite [MODULE_LEVEL_DIRECTIVE] The semantics of the module level
+|  directive "use client" in
+|  "../web/node_modules/framer-motion/dist/es/utils/reduced-motion/use-reduced-motion-config.mjs"
+|  may not be preserved when bundling.
+|  ╭─[
+|  ../web/node_modules/framer-motion/dist/es/utils/reduced-motion/use-reduced-motion-config.mjs:1:1
+|  ]
+|  │
+|  1 │ "use client";
+|  │ ──────┬──────
+|  │       ╰──────── module level directive may not be preserved
+|  │
+|  │ Help: For more information, see
+|  https://rolldown.rs/in-depth/directives#other-directives
+|  ───╯
+|
+|
+!  Vite [MODULE_LEVEL_DIRECTIVE] The semantics of the module level
+|  directive "use client" in
+|  "../web/node_modules/@tanstack/react-query/build/modern/QueryClientProvider.js"
+|  may not be preserved when bundling.
+|  ╭─[
+|  ../web/node_modules/@tanstack/react-query/build/modern/QueryClientProvider.js:1:1
+|  ]
+|  │
+|  1 │ "use client";
+|  │ ──────┬──────
+|  │       ╰──────── module level directive may not be preserved
+|  │
+|  │ Help: For more information, see
+|  https://rolldown.rs/in-depth/directives#other-directives
+|  ───╯
+|
+|
+!  Vite [MODULE_LEVEL_DIRECTIVE] The semantics of the module level
+|  directive "use client" in
+|  "../web/node_modules/@tanstack/react-query/build/modern/useIsFetching.js"
+|  may not be preserved when bundling.
+|  ╭─[
+|  ../web/node_modules/@tanstack/react-query/build/modern/useIsFetching.js:1:1
+|  ]
+|  │
+|  1 │ "use client";
+|  │ ──────┬──────
+|  │       ╰──────── module level directive may not be preserved
+|  │
+|  │ Help: For more information, see
+|  https://rolldown.rs/in-depth/directives#other-directives
+|  ───╯
+|
+|
+!  Vite [MODULE_LEVEL_DIRECTIVE] The semantics of the module level
+|  directive "use client" in
+|  "../web/node_modules/framer-motion/dist/es/value/use-velocity.mjs" may
+|  not be preserved when bundling.
+|  ╭─[
+|  ../web/node_modules/framer-motion/dist/es/value/use-velocity.mjs:1:1 ]
+|  │
+|  1 │ "use client";
+|  │ ──────┬──────
+|  │       ╰──────── module level directive may not be preserved
+|  │
+|  │ Help: For more information, see
+|  https://rolldown.rs/in-depth/directives#other-directives
+|  ───╯
+|
+|
+!  Vite [MODULE_LEVEL_DIRECTIVE] The semantics of the module level
+|  directive "use client" in
+|  "../web/node_modules/@tanstack/react-query/build/modern/useSuspenseQueries.js"
+|  may not be preserved when bundling.
+|  ╭─[
+|  ../web/node_modules/@tanstack/react-query/build/modern/useSuspenseQueries.js:1:1
+|  ]
+|  │
+|  1 │ "use client";
+|  │ ──────┬──────
+|  │       ╰──────── module level directive may not be preserved
+|  │
+|  │ Help: For more information, see
+|  https://rolldown.rs/in-depth/directives#other-directives
+|  ───╯
+|
+|
+!  Vite [MODULE_LEVEL_DIRECTIVE] The semantics of the module level
+|  directive "use client" in
+|  "../web/node_modules/@tanstack/react-query/build/modern/useSuspenseInfiniteQuery.js"
+|  may not be preserved when bundling.
+|  ╭─[
+|  ../web/node_modules/@tanstack/react-query/build/modern/useSuspenseInfiniteQuery.js:1:1
+|  ]
+|  │
+|  1 │ "use client";
+|  │ ──────┬──────
+|  │       ╰──────── module level directive may not be preserved
+|  │
+|  │ Help: For more information, see
+|  https://rolldown.rs/in-depth/directives#other-directives
+|  ───╯
+|
+|
+!  Vite [MODULE_LEVEL_DIRECTIVE] The semantics of the module level
+|  directive "use client" in
+|  "../web/node_modules/@tanstack/react-query/build/modern/useMutation.js"
+|  may not be preserved when bundling.
+|  ╭─[
+|  ../web/node_modules/@tanstack/react-query/build/modern/useMutation.js:1:1
+|  ]
+|  │
+|  1 │ "use client";
+|  │ ──────┬──────
+|  │       ╰──────── module level directive may not be preserved
+|  │
+|  │ Help: For more information, see
+|  https://rolldown.rs/in-depth/directives#other-directives
+|  ───╯
+|
+|
+!  Vite [MODULE_LEVEL_DIRECTIVE] The semantics of the module level
+|  directive "use client" in
+|  "../web/node_modules/@tanstack/react-query/build/modern/QueryErrorResetBoundary.js"
+|  may not be preserved when bundling.
+|  ╭─[
+|  ../web/node_modules/@tanstack/react-query/build/modern/QueryErrorResetBoundary.js:1:1
+|  ]
+|  │
+|  1 │ "use client";
+|  │ ──────┬──────
+|  │       ╰──────── module level directive may not be preserved
+|  │
+|  │ Help: For more information, see
+|  https://rolldown.rs/in-depth/directives#other-directives
+|  ───╯
+|
+|
+!  Vite [MODULE_LEVEL_DIRECTIVE] The semantics of the module level
+|  directive "use client" in
+|  "../web/node_modules/framer-motion/dist/es/utils/use-force-update.mjs"
+|  may not be preserved when bundling.
+|  ╭─[
+|  ../web/node_modules/framer-motion/dist/es/utils/use-force-update.mjs:1:1
+|  ]
+|  │
+|  1 │ "use client";
+|  │ ──────┬──────
+|  │       ╰──────── module level directive may not be preserved
+|  │
+|  │ Help: For more information, see
+|  https://rolldown.rs/in-depth/directives#other-directives
+|  ───╯
+|
+|
+!  Vite [MODULE_LEVEL_DIRECTIVE] The semantics of the module level
+|  directive "use client" in
+|  "../web/node_modules/framer-motion/dist/es/utils/use-isomorphic-effect.mjs"
+|  may not be preserved when bundling.
+|  ╭─[
+|  ../web/node_modules/framer-motion/dist/es/utils/use-isomorphic-effect.mjs:1:1
+|  ]
+|  │
+|  1 │ "use client";
+|  │ ──────┬──────
+|  │       ╰──────── module level directive may not be preserved
+|  │
+|  │ Help: For more information, see
+|  https://rolldown.rs/in-depth/directives#other-directives
+|  ───╯
+|
+|
+!  Vite [MODULE_LEVEL_DIRECTIVE] The semantics of the module level
+|  directive "use client" in
+|  "../web/node_modules/framer-motion/dist/es/render/dom/features-animation.mjs"
+|  may not be preserved when bundling.
+|  ╭─[
+|  ../web/node_modules/framer-motion/dist/es/render/dom/features-animation.mjs:1:1
+|  ]
+|  │
+|  1 │ "use client";
+|  │ ──────┬──────
+|  │       ╰──────── module level directive may not be preserved
+|  │
+|  │ Help: For more information, see
+|  https://rolldown.rs/in-depth/directives#other-directives
+|  ───╯
+|
+|
+!  Vite [MODULE_LEVEL_DIRECTIVE] The semantics of the module level
+|  directive "use client" in
+|  "../web/node_modules/framer-motion/dist/es/render/dom/features-min.mjs"
+|  may not be preserved when bundling.
+|  ╭─[
+|  ../web/node_modules/framer-motion/dist/es/render/dom/features-min.mjs:1:1
+|  ]
+|  │
+|  1 │ "use client";
+|  │ ──────┬──────
+|  │       ╰──────── module level directive may not be preserved
+|  │
+|  │ Help: For more information, see
+|  https://rolldown.rs/in-depth/directives#other-directives
+|  ───╯
+|
+|
+!  Vite [MODULE_LEVEL_DIRECTIVE] The semantics of the module level
+|  directive "use client" in
+|  "../web/node_modules/framer-motion/dist/es/render/dom/features-pinch.mjs"
+|  may not be preserved when bundling.
+|  ╭─[
+|  ../web/node_modules/framer-motion/dist/es/render/dom/features-pinch.mjs:1:1
+|  ]
+|  │
+|  1 │ "use client";
+|  │ ──────┬──────
+|  │       ╰──────── module level directive may not be preserved
+|  │
+|  │ Help: For more information, see
+|  https://rolldown.rs/in-depth/directives#other-directives
+|  ───╯
+|
+|
+!  Vite [MODULE_LEVEL_DIRECTIVE] The semantics of the module level
+|  directive "use client" in
+|  "../web/node_modules/framer-motion/dist/es/value/use-spring.mjs" may
+|  not be preserved when bundling.
+|  ╭─[ ../web/node_modules/framer-motion/dist/es/value/use-spring.mjs:1:1
+|  ]
+|  │
+|  1 │ "use client";
+|  │ ──────┬──────
+|  │       ╰──────── module level directive may not be preserved
+|  │
+|  │ Help: For more information, see
+|  https://rolldown.rs/in-depth/directives#other-directives
+|  ───╯
+|
+|
+!  Vite [MODULE_LEVEL_DIRECTIVE] The semantics of the module level
+|  directive "use client" in
+|  "../web/node_modules/framer-motion/dist/es/value/use-motion-value.mjs"
+|  may not be preserved when bundling.
+|  ╭─[
+|  ../web/node_modules/framer-motion/dist/es/value/use-motion-value.mjs:1:1
+|  ]
+|  │
+|  1 │ "use client";
+|  │ ──────┬──────
+|  │       ╰──────── module level directive may not be preserved
+|  │
+|  │ Help: For more information, see
+|  https://rolldown.rs/in-depth/directives#other-directives
+|  ───╯
+|
+|
+!  Vite [MODULE_LEVEL_DIRECTIVE] The semantics of the module level
+|  directive "use client" in
+|  "../web/node_modules/framer-motion/dist/es/utils/use-cycle.mjs" may
+|  not be preserved when bundling.
+|  ╭─[ ../web/node_modules/framer-motion/dist/es/utils/use-cycle.mjs:1:1
+|  ]
+|  │
+|  1 │ "use client";
+|  │ ──────┬──────
+|  │       ╰──────── module level directive may not be preserved
+|  │
+|  │ Help: For more information, see
+|  https://rolldown.rs/in-depth/directives#other-directives
+|  ───╯
+|
+|
+!  Vite [MODULE_LEVEL_DIRECTIVE] The semantics of the module level
+|  directive "use client" in
+|  "../web/node_modules/framer-motion/dist/es/value/use-scroll.mjs" may
+|  not be preserved when bundling.
+|  ╭─[ ../web/node_modules/framer-motion/dist/es/value/use-scroll.mjs:1:1
+|  ]
+|  │
+|  1 │ "use client";
+|  │ ──────┬──────
+|  │       ╰──────── module level directive may not be preserved
+|  │
+|  │ Help: For more information, see
+|  https://rolldown.rs/in-depth/directives#other-directives
+|  ───╯
+|
+|
+!  Vite [MODULE_LEVEL_DIRECTIVE] The semantics of the module level
+|  directive "use client" in
+|  "../web/node_modules/framer-motion/dist/es/utils/reduced-motion/use-reduced-motion.mjs"
+|  may not be preserved when bundling.
+|  ╭─[
+|  ../web/node_modules/framer-motion/dist/es/utils/reduced-motion/use-reduced-motion.mjs:1:1
+|  ]
+|  │
+|  1 │ "use client";
+|  │ ──────┬──────
+|  │       ╰──────── module level directive may not be preserved
+|  │
+|  │ Help: For more information, see
+|  https://rolldown.rs/in-depth/directives#other-directives
+|  ───╯
+|
+|
+!  Vite [MODULE_LEVEL_DIRECTIVE] The semantics of the module level
+|  directive "use client" in
+|  "../web/node_modules/framer-motion/dist/es/components/Reorder/async-namespace.mjs"
+|  may not be preserved when bundling.
+|  ╭─[
+|  ../web/node_modules/framer-motion/dist/es/components/Reorder/async-namespace.mjs:1:1
+|  ]
+|  │
+|  1 │ "use client";
+|  │ ──────┬──────
+|  │       ╰──────── module level directive may not be preserved
+|  │
+|  │ Help: For more information, see
+|  https://rolldown.rs/in-depth/directives#other-directives
+|  ───╯
+|
+|
+!  Vite [MODULE_LEVEL_DIRECTIVE] The semantics of the module level
+|  directive "use client" in
+|  "../web/node_modules/framer-motion/dist/es/components/Reorder/namespace.mjs"
+|  may not be preserved when bundling.
+|  ╭─[
+|  ../web/node_modules/framer-motion/dist/es/components/Reorder/namespace.mjs:1:1
+|  ]
+|  │
+|  1 │ "use client";
+|  │ ──────┬──────
+|  │       ╰──────── module level directive may not be preserved
+|  │
+|  │ Help: For more information, see
+|  https://rolldown.rs/in-depth/directives#other-directives
+|  ───╯
+|
+|
+!  Vite [MODULE_LEVEL_DIRECTIVE] The semantics of the module level
+|  directive "use client" in
+|  "../web/node_modules/@tanstack/react-query/build/modern/useInfiniteQuery.js"
+|  may not be preserved when bundling.
+|  ╭─[
+|  ../web/node_modules/@tanstack/react-query/build/modern/useInfiniteQuery.js:1:1
+|  ]
+|  │
+|  1 │ "use client";
+|  │ ──────┬──────
+|  │       ╰──────── module level directive may not be preserved
+|  │
+|  │ Help: For more information, see
+|  https://rolldown.rs/in-depth/directives#other-directives
+|  ───╯
+|
+|
+!  Vite [MODULE_LEVEL_DIRECTIVE] The semantics of the module level
+|  directive "use client" in
+|  "../web/node_modules/framer-motion/dist/es/animation/hooks/use-animate-style.mjs"
+|  may not be preserved when bundling.
+|  ╭─[
+|  ../web/node_modules/framer-motion/dist/es/animation/hooks/use-animate-style.mjs:1:1
+|  ]
+|  │
+|  1 │ "use client";
+|  │ ──────┬──────
+|  │       ╰──────── module level directive may not be preserved
+|  │
+|  │ Help: For more information, see
+|  https://rolldown.rs/in-depth/directives#other-directives
+|  ───╯
+|
+|
+!  Vite [MODULE_LEVEL_DIRECTIVE] The semantics of the module level
+|  directive "use no memo" in
+|  "../web/node_modules/react-compiler-runtime/dist/index.js" may not be
+|  preserved when bundling.
+|  ╭─[ ../web/node_modules/react-compiler-runtime/dist/index.js:14:1 ]
+|  │
+|  14 │ "use no memo";
+|  │ ───────┬──────
+|  │        ╰──────── module level directive may not be preserved
+|  │
+|  │ Help: For more information, see
+|  https://rolldown.rs/in-depth/directives#other-directives
+|  ────╯
+|
+|
+!  Vite [MODULE_LEVEL_DIRECTIVE] The semantics of the module level
+|  directive "use client" in
+|  "../web/node_modules/@tanstack/react-query/build/modern/useBaseQuery.js"
+|  may not be preserved when bundling.
+|  ╭─[
+|  ../web/node_modules/@tanstack/react-query/build/modern/useBaseQuery.js:1:1
+|  ]
+|  │
+|  1 │ "use client";
+|  │ ──────┬──────
+|  │       ╰──────── module level directive may not be preserved
+|  │
+|  │ Help: For more information, see
+|  https://rolldown.rs/in-depth/directives#other-directives
+|  ───╯
+|
+|
+!  Vite [MODULE_LEVEL_DIRECTIVE] The semantics of the module level
+|  directive "use client" in
+|  "../web/node_modules/framer-motion/dist/es/motion/features/layout/MeasureLayoutShell.mjs"
+|  may not be preserved when bundling.
+|  ╭─[
+|  ../web/node_modules/framer-motion/dist/es/motion/features/layout/MeasureLayoutShell.mjs:1:1
+|  ]
+|  │
+|  1 │ "use client";
+|  │ ──────┬──────
+|  │       ╰──────── module level directive may not be preserved
+|  │
+|  │ Help: For more information, see
+|  https://rolldown.rs/in-depth/directives#other-directives
+|  ───╯
+|
+|
+!  Vite [MODULE_LEVEL_DIRECTIVE] The semantics of the module level
+|  directive "use client" in
+|  "../web/node_modules/framer-motion/dist/es/value/use-computed.mjs" may
+|  not be preserved when bundling.
+|  ╭─[
+|  ../web/node_modules/framer-motion/dist/es/value/use-computed.mjs:1:1 ]
+|  │
+|  1 │ "use client";
+|  │ ──────┬──────
+|  │       ╰──────── module level directive may not be preserved
+|  │
+|  │ Help: For more information, see
+|  https://rolldown.rs/in-depth/directives#other-directives
+|  ───╯
+|
+|
+!  Vite [MODULE_LEVEL_DIRECTIVE] The semantics of the module level
+|  directive "use client" in
+|  "../web/node_modules/framer-motion/dist/es/utils/use-constant.mjs" may
+|  not be preserved when bundling.
+|  ╭─[
+|  ../web/node_modules/framer-motion/dist/es/utils/use-constant.mjs:1:1 ]
+|  │
+|  1 │ "use client";
+|  │ ──────┬──────
+|  │       ╰──────── module level directive may not be preserved
+|  │
+|  │ Help: For more information, see
+|  https://rolldown.rs/in-depth/directives#other-directives
+|  ───╯
+|
+|
+!  Vite [MODULE_LEVEL_DIRECTIVE] The semantics of the module level
+|  directive "use client" in
+|  "../web/node_modules/framer-motion/dist/es/context/PresenceContext.mjs"
+|  may not be preserved when bundling.
+|  ╭─[
+|  ../web/node_modules/framer-motion/dist/es/context/PresenceContext.mjs:1:1
+|  ]
+|  │
+|  1 │ "use client";
+|  │ ──────┬──────
+|  │       ╰──────── module level directive may not be preserved
+|  │
+|  │ Help: For more information, see
+|  https://rolldown.rs/in-depth/directives#other-directives
+|  ───╯
+|
+|
+!  Vite [MODULE_LEVEL_DIRECTIVE] The semantics of the module level
+|  directive "use client" in
+|  "../web/node_modules/framer-motion/dist/es/components/Reorder/Group.mjs"
+|  may not be preserved when bundling.
+|  ╭─[
+|  ../web/node_modules/framer-motion/dist/es/components/Reorder/Group.mjs:1:1
+|  ]
+|  │
+|  1 │ "use client";
+|  │ ──────┬──────
+|  │       ╰──────── module level directive may not be preserved
+|  │
+|  │ Help: For more information, see
+|  https://rolldown.rs/in-depth/directives#other-directives
+|  ───╯
+|
+|
+!  Vite [MODULE_LEVEL_DIRECTIVE] The semantics of the module level
+|  directive "use client" in
+|  "../web/node_modules/framer-motion/dist/es/components/Reorder/Board.mjs"
+|  may not be preserved when bundling.
+|  ╭─[
+|  ../web/node_modules/framer-motion/dist/es/components/Reorder/Board.mjs:1:1
+|  ]
+|  │
+|  1 │ "use client";
+|  │ ──────┬──────
+|  │       ╰──────── module level directive may not be preserved
+|  │
+|  │ Help: For more information, see
+|  https://rolldown.rs/in-depth/directives#other-directives
+|  ───╯
+|
+|
+!  Vite [MODULE_LEVEL_DIRECTIVE] The semantics of the module level
+|  directive "use client" in
+|  "../web/node_modules/framer-motion/dist/es/motion/features/use-async-features.mjs"
+|  may not be preserved when bundling.
+|  ╭─[
+|  ../web/node_modules/framer-motion/dist/es/motion/features/use-async-features.mjs:1:1
+|  ]
+|  │
+|  1 │ "use client";
+|  │ ──────┬──────
+|  │       ╰──────── module level directive may not be preserved
+|  │
+|  │ Help: For more information, see
+|  https://rolldown.rs/in-depth/directives#other-directives
+|  ───╯
+|
+|
+!  Vite [MODULE_LEVEL_DIRECTIVE] The semantics of the module level
+|  directive "use client" in
+|  "../web/node_modules/framer-motion/dist/es/components/Reorder/Item.mjs"
+|  may not be preserved when bundling.
+|  ╭─[
+|  ../web/node_modules/framer-motion/dist/es/components/Reorder/Item.mjs:1:1
+|  ]
+|  │
+|  1 │ "use client";
+|  │ ──────┬──────
+|  │       ╰──────── module level directive may not be preserved
+|  │
+|  │ Help: For more information, see
+|  https://rolldown.rs/in-depth/directives#other-directives
+|  ───╯
+|
+|
+!  Vite [MODULE_LEVEL_DIRECTIVE] The semantics of the module level
+|  directive "use client" in
+|  "../web/node_modules/framer-motion/dist/es/utils/use-is-mounted.mjs"
+|  may not be preserved when bundling.
+|  ╭─[
+|  ../web/node_modules/framer-motion/dist/es/utils/use-is-mounted.mjs:1:1
+|  ]
+|  │
+|  1 │ "use client";
+|  │ ──────┬──────
+|  │       ╰──────── module level directive may not be preserved
+|  │
+|  │ Help: For more information, see
+|  https://rolldown.rs/in-depth/directives#other-directives
+|  ───╯
+|
+|
+!  Vite [MODULE_LEVEL_DIRECTIVE] The semantics of the module level
+|  directive "use client" in
+|  "../web/node_modules/framer-motion/dist/es/context/LazyContext.mjs"
+|  may not be preserved when bundling.
+|  ╭─[
+|  ../web/node_modules/framer-motion/dist/es/context/LazyContext.mjs:1:1
+|  ]
+|  │
+|  1 │ "use client";
+|  │ ──────┬──────
+|  │       ╰──────── module level directive may not be preserved
+|  │
+|  │ Help: For more information, see
+|  https://rolldown.rs/in-depth/directives#other-directives
+|  ───╯
+|
+|
+!  Vite [MODULE_LEVEL_DIRECTIVE] The semantics of the module level
+|  directive "use client" in
+|  "../web/node_modules/framer-motion/dist/es/value/use-combine-values.mjs"
+|  may not be preserved when bundling.
+|  ╭─[
+|  ../web/node_modules/framer-motion/dist/es/value/use-combine-values.mjs:1:1
+|  ]
+|  │
+|  1 │ "use client";
+|  │ ──────┬──────
+|  │       ╰──────── module level directive may not be preserved
+|  │
+|  │ Help: For more information, see
+|  https://rolldown.rs/in-depth/directives#other-directives
+|  ───╯
+|
+|
+!  Vite [MODULE_LEVEL_DIRECTIVE] The semantics of the module level
+|  directive "use client" in
+|  "../web/node_modules/@tanstack/react-query/build/modern/errorBoundaryUtils.js"
+|  may not be preserved when bundling.
+|  ╭─[
+|  ../web/node_modules/@tanstack/react-query/build/modern/errorBoundaryUtils.js:1:1
+|  ]
+|  │
+|  1 │ "use client";
+|  │ ──────┬──────
+|  │       ╰──────── module level directive may not be preserved
+|  │
+|  │ Help: For more information, see
+|  https://rolldown.rs/in-depth/directives#other-directives
+|  ───╯
+|
+|
+!  Vite [MODULE_LEVEL_DIRECTIVE] The semantics of the module level
+|  directive "use client" in
+|  "../web/node_modules/framer-motion/dist/es/motion/index.mjs" may not
+|  be preserved when bundling.
+|  ╭─[ ../web/node_modules/framer-motion/dist/es/motion/index.mjs:1:1 ]
+|  │
+|  1 │ "use client";
+|  │ ──────┬──────
+|  │       ╰──────── module level directive may not be preserved
+|  │
+|  │ Help: For more information, see
+|  https://rolldown.rs/in-depth/directives#other-directives
+|  ───╯
+|
+|
+!  Vite [MODULE_LEVEL_DIRECTIVE] The semantics of the module level
+|  directive "use client" in
+|  "../web/node_modules/framer-motion/dist/es/context/ReorderContext.mjs"
+|  may not be preserved when bundling.
+|  ╭─[
+|  ../web/node_modules/framer-motion/dist/es/context/ReorderContext.mjs:1:1
+|  ]
+|  │
+|  1 │ "use client";
+|  │ ──────┬──────
+|  │       ╰──────── module level directive may not be preserved
+|  │
+|  │ Help: For more information, see
+|  https://rolldown.rs/in-depth/directives#other-directives
+|  ───╯
+|
+|
+!  Vite [MODULE_LEVEL_DIRECTIVE] The semantics of the module level
+|  directive "use client" in
+|  "../web/node_modules/framer-motion/dist/es/context/ReorderBoardContext.mjs"
+|  may not be preserved when bundling.
+|  ╭─[
+|  ../web/node_modules/framer-motion/dist/es/context/ReorderBoardContext.mjs:1:1
+|  ]
+|  │
+|  1 │ "use client";
+|  │ ──────┬──────
+|  │       ╰──────── module level directive may not be preserved
+|  │
+|  │ Help: For more information, see
+|  https://rolldown.rs/in-depth/directives#other-directives
+|  ───╯
+|
+|
+!  Vite [MODULE_LEVEL_DIRECTIVE] The semantics of the module level
+|  directive "use client" in
+|  "../web/node_modules/framer-motion/dist/es/motion/features/layout/MeasureLayout.mjs"
+|  may not be preserved when bundling.
+|  ╭─[
+|  ../web/node_modules/framer-motion/dist/es/motion/features/layout/MeasureLayout.mjs:1:1
+|  ]
+|  │
+|  1 │ "use client";
+|  │ ──────┬──────
+|  │       ╰──────── module level directive may not be preserved
+|  │
+|  │ Help: For more information, see
+|  https://rolldown.rs/in-depth/directives#other-directives
+|  ───╯
+|
+|
+!  Vite [MODULE_LEVEL_DIRECTIVE] The semantics of the module level
+|  directive "use client" in
+|  "../web/node_modules/framer-motion/dist/es/render/svg/use-svg-visual-state.mjs"
+|  may not be preserved when bundling.
+|  ╭─[
+|  ../web/node_modules/framer-motion/dist/es/render/svg/use-svg-visual-state.mjs:1:1
+|  ]
+|  │
+|  1 │ "use client";
+|  │ ──────┬──────
+|  │       ╰──────── module level directive may not be preserved
+|  │
+|  │ Help: For more information, see
+|  https://rolldown.rs/in-depth/directives#other-directives
+|  ───╯
+|
+|
+!  Vite [MODULE_LEVEL_DIRECTIVE] The semantics of the module level
+|  directive "use client" in
+|  "../web/node_modules/framer-motion/dist/es/motion/utils/use-visual-element.mjs"
+|  may not be preserved when bundling.
+|  ╭─[
+|  ../web/node_modules/framer-motion/dist/es/motion/utils/use-visual-element.mjs:1:1
+|  ]
+|  │
+|  1 │ "use client";
+|  │ ──────┬──────
+|  │       ╰──────── module level directive may not be preserved
+|  │
+|  │ Help: For more information, see
+|  https://rolldown.rs/in-depth/directives#other-directives
+|  ───╯
+|
+|
+!  Vite [MODULE_LEVEL_DIRECTIVE] The semantics of the module level
+|  directive "use client" in
+|  "../web/node_modules/framer-motion/dist/es/context/MotionContext/create.mjs"
+|  may not be preserved when bundling.
+|  ╭─[
+|  ../web/node_modules/framer-motion/dist/es/context/MotionContext/create.mjs:1:1
+|  ]
+|  │
+|  1 │ "use client";
+|  │ ──────┬──────
+|  │       ╰──────── module level directive may not be preserved
+|  │
+|  │ Help: For more information, see
+|  https://rolldown.rs/in-depth/directives#other-directives
+|  ───╯
+|
+|
+!  Vite [MODULE_LEVEL_DIRECTIVE] The semantics of the module level
+|  directive "use client" in
+|  "../web/node_modules/framer-motion/dist/es/render/dom/use-render.mjs"
+|  may not be preserved when bundling.
+|  ╭─[
+|  ../web/node_modules/framer-motion/dist/es/render/dom/use-render.mjs:1:1
+|  ]
+|  │
+|  1 │ "use client";
+|  │ ──────┬──────
+|  │       ╰──────── module level directive may not be preserved
+|  │
+|  │ Help: For more information, see
+|  https://rolldown.rs/in-depth/directives#other-directives
+|  ───╯
+|
+|
+!  Vite [MODULE_LEVEL_DIRECTIVE] The semantics of the module level
+|  directive "use client" in
+|  "../web/node_modules/framer-motion/dist/es/render/html/use-html-visual-state.mjs"
+|  may not be preserved when bundling.
+|  ╭─[
+|  ../web/node_modules/framer-motion/dist/es/render/html/use-html-visual-state.mjs:1:1
+|  ]
+|  │
+|  1 │ "use client";
+|  │ ──────┬──────
+|  │       ╰──────── module level directive may not be preserved
+|  │
+|  │ Help: For more information, see
+|  https://rolldown.rs/in-depth/directives#other-directives
+|  ───╯
+|
+|
+!  Vite [MODULE_LEVEL_DIRECTIVE] The semantics of the module level
+|  directive "use client" in
+|  "../web/node_modules/framer-motion/dist/es/motion/utils/use-motion-ref.mjs"
+|  may not be preserved when bundling.
+|  ╭─[
+|  ../web/node_modules/framer-motion/dist/es/motion/utils/use-motion-ref.mjs:1:1
+|  ]
+|  │
+|  1 │ "use client";
+|  │ ──────┬──────
+|  │       ╰──────── module level directive may not be preserved
+|  │
+|  │ Help: For more information, see
+|  https://rolldown.rs/in-depth/directives#other-directives
+|  ───╯
+|
+|
+!  Vite [MODULE_LEVEL_DIRECTIVE] The semantics of the module level
+|  directive "use client" in
+|  "../web/node_modules/framer-motion/dist/es/render/svg/use-props.mjs"
+|  may not be preserved when bundling.
+|  ╭─[
+|  ../web/node_modules/framer-motion/dist/es/render/svg/use-props.mjs:1:1
+|  ]
+|  │
+|  1 │ "use client";
+|  │ ──────┬──────
+|  │       ╰──────── module level directive may not be preserved
+|  │
+|  │ Help: For more information, see
+|  https://rolldown.rs/in-depth/directives#other-directives
+|  ───╯
+|
+|
+!  Vite [MODULE_LEVEL_DIRECTIVE] The semantics of the module level
+|  directive "use client" in
+|  "../web/node_modules/framer-motion/dist/es/render/html/use-props.mjs"
+|  may not be preserved when bundling.
+|  ╭─[
+|  ../web/node_modules/framer-motion/dist/es/render/html/use-props.mjs:1:1
+|  ]
+|  │
+|  1 │ "use client";
+|  │ ──────┬──────
+|  │       ╰──────── module level directive may not be preserved
+|  │
+|  │ Help: For more information, see
+|  https://rolldown.rs/in-depth/directives#other-directives
+|  ───╯
+|
+|
+!  Vite [INEFFECTIVE_CHUNK_OPTIMIZATION] `avoidRedundantChunkLoads`
+|  cannot fold modules into the chunks that already load them: the chunk
+|  graph it plans on has 1 import cycle(s) before any fold. A module
+|  loaded as an entry keeps every re-export, used or not, so an unused
+|  re-export still counts as an import. Break the cycle there: import the
+|  value from the module that declares it, or remove the re-export.
+|  Cycle 1:
+|  ../web/node_modules/motion-dom/dist/es/effects/style/index.mjs imports
+|  ../web/node_modules/motion-dom/dist/es/render/store.mjs
+|  ../web/node_modules/motion-utils/dist/es/easing/cubic-bezier.mjs
+|  imports ../web/node_modules/motion-utils/dist/es/noop.mjs
+|
+|  Vite ✓ built in 2.69s
+|
+o  Output directory: apps/storybook/dist
+|
+—  Storybook build completed successfully
+
+32 stories, 288 looks
+ok   no script errors, no sideways scrolling, nothing for axe to report

@@ -1,11 +1,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { api, OfflineError } from '@/api/client';
 import { newId } from '@/api/id';
+import { shelfKey } from '@/api/space';
 import type { Schemas } from '@/api/types';
 import { useAccount } from '@/app/guard';
 import { useWords } from '@/i18n/words';
 import { shelfOf, type KeptNote, type Shelf } from '@/store/shelf';
-import { createSync, treeOf, type Remote } from './sync';
+import { hold, letGo } from '@/store/last-keys';
+import { createSync, treeOf, type Patch, type Remote } from './sync';
 import { noteWords } from './words';
 
 export const remote: Remote = {
@@ -23,8 +25,8 @@ const tell = (next: Carrying) => { state = next; listeners.forEach((f) => f()); 
 const subscribe = (f: () => void) => { listeners.add(f); return () => { listeners.delete(f); }; };
 
 export function useShelf(): Shelf {
-  const { user } = useAccount();
-  return useMemo(() => shelfOf(user.id), [user.id]);
+  const key = shelfKey(useAccount());
+  return useMemo(() => shelfOf(key), [key]);
 }
 
 /** Carries notes to and from the server while a page that shows them is open: at once, when the network returns, when the tab is looked at again, and a moment after the last key. */
@@ -50,9 +52,15 @@ export function useCarry(): { state: Carrying; soon: () => void; write: ReturnTy
   return { state: useSyncExternalStore(subscribe, () => state), soon, write: sync.write, split };
 }
 
+/** Where the last keys of one note are held while a page closes. `first` is what the note begins with, if nobody has made it yet. */
+export function useLastKeys() {
+  const key = shelfKey(useAccount());
+  return (id: string) => ({ hold: (patch: Patch, first?: Parameters<typeof hold>[3]) => hold(key, id, patch, first), letGo: () => letGo(key, id) });
+}
+
 /** A new note on the shelf. It has its id before the server hears of it, so it can be opened and written at once. */
 export async function startNote(shelf: Shelf, patch: Partial<KeptNote> = {}): Promise<string> {
-  const id = newId();
+  const id = patch.id ?? newId();
   await shelf.notes.add({ id, kind: 'note', title: '', doc: treeOf(''), body: '', subject_id: null, lesson_id: null, about: null, rev: 0, origin: 0, edit: 1, updated_at: new Date().toISOString(), state: 'waiting', ...patch });
   return id;
 }

@@ -36,6 +36,8 @@ async function run<T>(mode: IDBTransactionMode, work: (store: IDBObjectStore) =>
 export const readDevice = <T>(key: string) => run<T>('readonly', (s) => s.get(key) as IDBRequest<T>).catch(() => undefined);
 export const writeDevice = (key: string, value: unknown) => run('readwrite', (s) => s.put(value, key)).then(() => undefined, () => undefined);
 
+export const dropDevice = (key: string) => run('readwrite', (s) => s.delete(key)).then(() => undefined, () => undefined);
+
 /** Keep the store only if it already belongs to this person. */
 export async function forgetDevice(userId: string | null): Promise<void> {
   const owner = await readDevice<string>('owner');

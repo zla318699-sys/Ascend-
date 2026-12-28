@@ -7,7 +7,7 @@ import { Segmented, Switch as Toggle } from '@/ui/choice';
 import { cx } from '@/ui/cx';
 import { SelectField } from '@/ui/field';
 import { Player, type Guess } from '../player';
-import { frameOf, HOSTS, LINKS, PORT, portLife, receivers, sendFrame, spanningTree, type Bridge, type Field, type Host, type PortState, type Sent, type Vlans } from './models';
+import { frameOf, HOSTS, LINKS, PORT, portLife, receivers, sendFrame, spanningTree, type Bridge, type Field, type Host, type MacTable, type PortState, type Sent, type Vlans } from './models';
 import { DataTable, Lamp, PICK, term, useSay } from './parts';
 
 const PLACE: Record<Host, [number, number]> = { A: [62, 46], B: [298, 46], C: [62, 194], D: [298, 194] };
@@ -57,44 +57,55 @@ function Switchboard({ from, out, label, tag, run, still }: { from: Host | null;
   );
 }
 
+/** Two VLANs on one switch: what comes in on one never leaves on the other. */
+const SPLIT: Vlans = { A: 10, B: 10, C: 20, D: 20 };
 export function MacLearning() {
   const say = useSay();
   const [frames, setFrames] = useState<[Host, Host][]>([['A', 'B'], ['B', 'A'], ['A', 'B']]);
   const [step, setStep] = useState(0);
   const [from, setFrom] = useState<Host>('C');
   const [to, setTo] = useState<Host>('A');
-  const history = useMemo(() => frames.reduce<Sent[]>((list, [a, b]) => [...list, sendFrame(list.at(-1)?.table ?? {}, a, b)], []), [frames]);
+  const [split, setSplit] = useState(false);
+  const history = useMemo(() => frames.reduce<Sent[]>((list, [a, b]) => [...list, sendFrame(list.at(-1)?.table ?? {}, a, b, split ? SPLIT : undefined)], []), [frames, split]);
+  // Before the first frame the table is empty, and that is a step of its own: the first guess is about the first frame.
   const caption = (i: number) => {
-    const now = history[i]!;
-    const [a, b] = frames[i]!;
+    if (i === 0) return say('جدول MAC فاضي: السويتش لسه ما شافش أي إطار.', 'The MAC table is empty: the switch has not seen a frame yet.');
+    const now = history[i - 1]!;
+    const [a, b] = frames[i - 1]!;
     const learned = now.learned ? say(`السويتش قرا عنوان المصدر واتعلّم إن ${term(a)} على المنفذ ${PORT[a]}.`, `The switch read the source address and learned that ${a} is on port ${PORT[a]}.`) : say(`مكان ${term(a)} معروف من قبل كده.`, `It already knew where ${a} is.`);
-    const sent = now.flooded ? say(`عنوان ${term(b)} مش في الجدول، فبعت الإطار لكل المنافذ ما عدا اللي جه منه.`, `${b} is not in the table, so the frame goes to every port except the one it came from.`) : say(`عنوان ${term(b)} في الجدول، فالإطار خرج من المنفذ ${now.out[0]} بس.`, `${b} is in the table, so the frame leaves through port ${now.out[0]} only.`);
+    const apart = split && SPLIT[a] !== SPLIT[b];
+    const sent = apart ? say(`${term(b)} في VLAN تانية، فالإطار ما خرجش غير جوه ${term(`VLAN ${SPLIT[a]}`)}، ومش هيوصل من غير راوتر.`, `${b} is in another VLAN, so the frame stays inside VLAN ${SPLIT[a]} and does not arrive without a router.`)
+      : now.flooded && split ? say(`عنوان ${term(b)} مش في الجدول، فبعت الإطار لباقي منافذ ${term(`VLAN ${SPLIT[a]}`)} بس.`, `${b} is not in the table, so the frame goes to the other ports of VLAN ${SPLIT[a]} only.`)
+      : now.flooded ? say(`عنوان ${term(b)} مش في الجدول، فبعت الإطار لكل المنافذ ما عدا اللي جه منه.`, `${b} is not in the table, so the frame goes to every port except the one it came from.`) : say(`عنوان ${term(b)} في الجدول، فالإطار خرج من المنفذ ${now.out[0]} بس.`, `${b} is in the table, so the frame leaves through port ${now.out[0]} only.`);
     return `${say(`${term(a)} بيبعت لـ ${term(b)}.`, `${a} sends to ${b}.`)} ${learned} ${sent}`;
   };
   const guess = (i: number): Guess | null => {
-    const next = frames[i + 1];
+    const next = frames[i];
     if (!next) return null;
     const [a, b] = next;
-    const known = history[i]!.table[b] !== undefined;
+    const then = sendFrame(history[i - 1]?.table ?? {}, a, b, split ? SPLIT : undefined);
+    if (split) { const names = then.out.map((p) => HOSTS[p - 1]!); const all = HOSTS.filter((h) => h !== a).join(', '); return { ask: say(`دلوقتي ${term(a)} هيبعت لـ ${term(b)}. مين هيوصله الإطار؟`, `Now ${a} sends to ${b}. Who gets the frame?`), options: i % 2 ? [names.join(', '), all] : [all, names.join(', ')], right: i % 2 ? 0 : 1 }; }
+    const known = !then.flooded;
     return { ask: say(`دلوقتي ${term(a)} هيبعت لـ ${term(b)}. الإطار هيخرج منين؟`, `Now ${a} sends to ${b}. Where does the frame leave?`), options: [say(`من المنفذ ${PORT[b]} بس`, `Through port ${PORT[b]} only`), say(`من كل المنافذ ما عدا المنفذ ${PORT[a]}`, `Through every port except port ${PORT[a]}`), say('مش هيخرج', 'Nowhere')], right: known ? 0 : 1 };
   };
   return (
-    <Player id="mac-learning" title={say('السويتش بيتعلّم', 'A switch learning')} step={step} total={frames.length} onStep={setStep} caption={caption} guess={guess}
-      mark={(i) => `${frames[i]![0]} → ${frames[i]![1]}`} why={() => say('السويتش بيتعلّم من عنوان المصدر، وبيقرر بعنوان الوجهة. علشان كده الرد بيروح لمكانه على طول: أول إطار علّمه مكان المرسل.', 'A switch learns from the source address and decides by the destination. That is why the answer goes straight: the first frame taught it where the sender is.')}
-      extra={(
-        <form className="flex flex-wrap items-end gap-2" onSubmit={(e) => { e.preventDefault(); setFrames((f) => [...f.slice(0, step + 1), [from, to]]); setStep(step + 1); }}>
+    <Player id="mac-learning" title={say('السويتش بيتعلّم', 'A switch learning')} step={step} total={frames.length + 1} onStep={setStep} caption={caption} guess={guess}
+      mark={(i) => (i === 0 ? say('جدول فاضي', 'Empty table') : `${frames[i - 1]![0]} → ${frames[i - 1]![1]}`)} why={() => say('السويتش بيتعلّم من عنوان المصدر، وبيقرر بعنوان الوجهة. علشان كده الرد بيروح لمكانه على طول: أول إطار علّمه مكان المرسل.', 'A switch learns from the source address and decides by the destination. That is why the answer goes straight: the first frame taught it where the sender is.')}
+      extra={(asks) => (
+        <form className="flex flex-wrap items-end gap-2" onSubmit={(e) => { e.preventDefault(); setFrames((f) => [...f.slice(0, step), [from, to]]); if (!asks) setStep(step + 1); }}>
           <div className={PICK}><SelectField label={say('من', 'From')} value={from} onChange={(e) => { const next = e.target.value as Host; setFrom(next); if (next === to) setTo(HOSTS.find((h) => h !== next)!); }}>{HOSTS.map((h) => <option key={h}>{h}</option>)}</SelectField></div>
           <div className={PICK}><SelectField label={say('لـ', 'To')} value={to} onChange={(e) => setTo(e.target.value as Host)}>{HOSTS.filter((h) => h !== from).map((h) => <option key={h}>{h}</option>)}</SelectField></div>
           <Button type="submit" look="quiet">{say('ابعت', 'Send')}</Button>
+          <div className="basis-full"><Toggle label={say('قسّمه VLANين: A وB في 10، وC وD في 20', 'Split it in two VLANs: A and B in 10, C and D in 20')} checked={split} onChange={(v) => { setSplit(v); setStep(0); }} /></div>
         </form>
       )}
       view={(i, still) => {
-        const now = history[i]!;
-        const a = frames[i]![0];
+        const now = i === 0 ? { table: {} as MacTable, learned: false, out: [], flooded: false } : history[i - 1]!;
+        const a = i === 0 ? null : frames[i - 1]![0];
         const known = HOSTS.filter((h) => now.table[h]);
         return (
           <>
-            <Switchboard still={still} run={`${i}-${a}-${now.out.join()}`} from={a} out={now.out} label={`${a} → ${now.out.map((p) => HOSTS[p - 1]).join(', ')}`} />
+            <Switchboard still={still} run={`${i}-${a}-${now.out.join()}`} from={a} out={now.out} label={a ? `${a} → ${now.out.map((p) => HOSTS[p - 1]).join(', ')}` : 'A, B, C, D'} {...(split ? { tag: (h: Host) => `VLAN ${SPLIT[h]}` } : {})} />
             <DataTable caption={say('جدول MAC دلوقتي', 'The MAC table now')} columns={[{ key: 'a', label: say('العنوان', 'Address') }, { key: 'p', label: say('المنفذ', 'Port') }]} rows={known.map((h) => [h, now.table[h]!])} hot={(r) => now.learned && known[r] === a} />
           </>
         );
@@ -108,26 +119,29 @@ export function VlanBroadcast() {
   const [vlans, setVlans] = useState<Vlans>({ A: 10, B: 10, C: 20, D: 20 });
   const [step, setStep] = useState(0);
   const caption = (i: number) => {
-    const from = HOSTS[i]!;
+    if (i === 0) return say('أربع أجهزة على سويتش واحد، وكل واحد في VLAN. لسه محدش بعت حاجة.', 'Four devices on one switch, each in a VLAN. Nobody has sent anything yet.');
+    const from = HOSTS[i - 1]!;
     const heard = receivers(vlans, from);
     return heard.length > 0 ? say(`${term(from)} في ${term(`VLAN ${vlans[from]}`)} بعت بث. وصل لـ ${heard.map(term).join(' و')} بس، لأنهم في نفس الـ VLAN.`, `${from} is in VLAN ${vlans[from]} and broadcasts. Only ${heard.join(' and ')} hear it, because they share the VLAN.`)
       : say(`${term(from)} لوحده في ${term(`VLAN ${vlans[from]}`)}، فالبث ما وصلش لحد.`, `${from} is alone in VLAN ${vlans[from]}, so nobody hears the broadcast.`);
   };
   return (
-    <Player id="vlan" title={say('بث جوه VLAN', 'A broadcast inside a VLAN')} step={step} total={HOSTS.length} onStep={setStep} caption={caption} mark={(i) => HOSTS[i]!}
+    <Player id="vlan" title={say('بث جوه VLAN', 'A broadcast inside a VLAN')} step={step} total={HOSTS.length + 1} onStep={setStep} caption={caption} mark={(i) => (i === 0 ? say('قبل الإرسال', 'Before') : HOSTS[i - 1]!)}
       why={() => say('كل VLAN بتتصرّف كأنها سويتش لوحده. البث ما بيعدّيش من واحدة للتانية إلا عن طريق راوتر.', 'Each VLAN acts like a switch of its own. A broadcast does not pass from one to another except through a router.')}
-      guess={(i) => { const next = HOSTS[i + 1]; if (!next) return null; const heard = receivers(vlans, next); const all = HOSTS.filter((h) => h !== next).join(comma); return { ask: say(`${term(next)} هيبعت بث. مين هيسمعه؟`, `${next} will broadcast. Who hears it?`), options: [heard.length ? heard.join(comma) : say('ولا حد', 'Nobody'), ...(heard.length === 3 ? [say('ولا حد', 'Nobody')] : [all])], right: 0 }; }}
+      guess={(i) => { const next = HOSTS[i]; if (!next) return null; const heard = receivers(vlans, next); const all = HOSTS.filter((h) => h !== next).join(comma); return { ask: say(`${term(next)} هيبعت بث. مين هيسمعه؟`, `${next} will broadcast. Who hears it?`), options: [heard.length ? heard.join(comma) : say('ولا حد', 'Nobody'), ...(heard.length === 3 ? [say('ولا حد', 'Nobody')] : [all])], right: 0 }; }}
       extra={(
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           {HOSTS.map((h) => <Segmented key={h} label={h} value={String(vlans[h])} onChange={(v) => setVlans((x) => ({ ...x, [h]: Number(v) }))} options={[{ value: '10', label: '10' }, { value: '20', label: '20' }]} />)}
         </div>
       )}
-      view={(i, still) => { const from = HOSTS[i]!; const heard = receivers(vlans, from); return <Switchboard still={still} run={`${i}-${heard.join()}`} from={from} out={heard.map((h) => PORT[h])} tag={(h) => `VLAN ${vlans[h]}`} label={`${from} → ${heard.join(', ') || '∅'}`} />; }} />
+      view={(i, still) => { const from = i === 0 ? null : HOSTS[i - 1]!; const heard = from ? receivers(vlans, from) : []; return <Switchboard still={still} run={`${i}-${heard.join()}`} from={from} out={heard.map((h) => PORT[h])} tag={(h) => `VLAN ${vlans[h]}`} label={from ? `${from} → ${heard.join(', ') || '∅'}` : HOSTS.map((h) => `${h} VLAN ${vlans[h]}`).join(', ')} />; }} />
   );
 }
 
 const TRIANGLE: Record<string, [number, number]> = { SW1: [180, 40], SW2: [300, 190], SW3: [60, 190] };
 const MARK = { root: 'R', designated: 'D', blocked: '✕' } as const;
+/** A priority is a multiple of 4096. 32768 is what a switch has when nobody has set one. */
+const PRIORITIES = [4096, 24576, 28672, 32768, 36864];
 export function SpanningTree() {
   const say = useSay();
   const [switches, setSwitches] = useState<Bridge[]>([{ id: 'SW1', priority: 32768, mac: '0A' }, { id: 'SW2', priority: 32768, mac: '0B' }, { id: 'SW3', priority: 32768, mac: '0C' }]);
@@ -136,40 +150,48 @@ export function SpanningTree() {
   const tree = spanningTree(switches, broken);
   const root = switches.find((s) => s.id === tree.root)!;
   const tied = switches.filter((s) => s.priority === root.priority).length > 1;
+  // One tree is worked out from what is chosen, and everything below reads it: the drawing, the words, the marks and the answers.
   const captions = [
+    say('تلات سويتشات في حلقة. كل واحد له Bridge ID: الأولوية، وبعدها عنوان MAC. لسه ما اختاروش جذر.', 'Three switches in a ring. Each has a Bridge ID: the priority, then the MAC address. They have not chosen a root yet.'),
     say(`${term(tree.root)} هو الجذر: ${tied ? 'الأولوية متساوية، فكسب بأقل عنوان MAC' : `أولويته ${term(root.priority)} هي الأقل`}.`, `${tree.root} is the root: ${tied ? 'priorities are equal, so the lowest MAC wins' : `its priority, ${root.priority}, is the lowest`}.`),
     say('كل سويتش تاني اختار منفذ واحد هو أقرب طريق للجذر. ده الـ Root Port.', 'Each other switch chose one port as its shortest way to the root. That is its Root Port.'),
     tree.blocked ? say(`وصلة ${term(tree.blocked.link)} زيادة، فالمنفذ عند ${term(tree.blocked.at)} وقف. كده مفيش حلقة، والوصلة احتياطي.`, `The link ${tree.blocked.link} is spare, so the port at ${tree.blocked.at} is blocked. No loop, and the link stays in reserve.`) : say('مفيش وصلة زيادة: المسار الاحتياطي اشتغل بدل المقطوع.', 'No link is spare: the reserve path took over from the broken one.'),
   ];
   return (
-    <Player id="stp" title={say('شجرة الامتداد', 'Spanning tree')} step={step} total={3} onStep={setStep} caption={(i) => captions[i]!} mark={(i) => [say('الجذر', 'Root'), 'Root Port', say('المنفذ المتوقف', 'Blocked port')][i]!}
-      why={(i) => [say('الـ Bridge ID هو الأولوية وبعدها عنوان MAC. الأقل هو اللي يكسب.', 'The Bridge ID is the priority followed by the MAC address. The lowest wins.'), say('أقصر طريق يعني أقل تكلفة. لو اتساووا، الجار صاحب الـ Bridge ID الأقل.', 'Shortest means the lowest cost. On a tie, the neighbour with the lower Bridge ID.'), say('الحلقة بتخلّي البث يلف للأبد. وقف منفذ واحد بيكسرها من غير ما نشيل الكابل.', 'A loop makes a broadcast go round for ever. Blocking one port breaks it without removing the cable.')][i]}
-      guess={(i) => (i === 0 ? { ask: say('كام Root Port هيبقى في الشبكة كلها؟', 'How many root ports will the whole network have?'), options: ['1', String(switches.length - 1), String(switches.length)], right: 1 } : null)}
+    <Player id="stp" title={say('شجرة الامتداد', 'Spanning tree')} step={step} total={4} onStep={setStep} caption={(i) => captions[i]!} mark={(i) => [say('قبل الاختيار', 'Before'), say('الجذر', 'Root'), 'Root Port', say('المنفذ المتوقف', 'Blocked port')][i]!}
+      why={(i) => [say('من غير شجرة، أي بث هيلف في الحلقة دي للأبد. عشان كده السويتشات بتتفق على جذر واحد الأول.', 'Without a tree a broadcast would go round this ring for ever. That is why the switches agree on one root first.'), say('الـ Bridge ID هو الأولوية وبعدها عنوان MAC. الأقل هو اللي يكسب.', 'The Bridge ID is the priority followed by the MAC address. The lowest wins.'), say('أقصر طريق يعني أقل تكلفة. لو اتساووا، الجار صاحب الـ Bridge ID الأقل.', 'Shortest means the lowest cost. On a tie, the neighbour with the lower Bridge ID.'), say('الحلقة بتخلّي البث يلف للأبد. وقف منفذ واحد بيكسرها من غير ما نشيل الكابل.', 'A loop makes a broadcast go round for ever. Blocking one port breaks it without removing the cable.')][i]}
+      guess={(i) => {
+        if (i === 0) return { ask: say('مين هيبقى الجذر؟', 'Which one becomes the root?'), options: switches.map((s) => s.id), right: switches.findIndex((s) => s.id === tree.root) };
+        if (i === 1) return { ask: say('كام Root Port هيبقى في الشبكة كلها؟', 'How many root ports will the whole network have?'), options: ['1', String(switches.length - 1), String(switches.length)], right: 1 };
+        const none = say('ولا واحدة', 'None');
+        return { ask: say('أنهي وصلة هتقف احتياطي؟', 'Which link is kept in reserve?'), options: [...LINKS, none], right: tree.blocked ? LINKS.findIndex((l) => l === tree.blocked!.link) : LINKS.length };
+      }}
       extra={(
         <div className="grid grid-cols-1 gap-3">
-          <div className="grid gap-3 sm:grid-cols-3">
-            {switches.map((s) => <SelectField key={s.id} label={`${s.id} priority`} value={s.priority} onChange={(e) => setSwitches((list) => list.map((x) => (x.id === s.id ? { ...x, priority: Number(e.target.value) } : x)))}>{[24576, 28672, 32768].map((p) => <option key={p} value={p}>{p}</option>)}</SelectField>)}
+          <div className="grid grid-cols-[repeat(auto-fit,minmax(min(6rem,100%),1fr))] gap-2 sm:gap-3">
+            {switches.map((s) => <SelectField key={s.id} label={`${s.id} priority`} value={s.priority} onChange={(e) => setSwitches((list) => list.map((x) => (x.id === s.id ? { ...x, priority: Number(e.target.value) } : x)))}>{PRIORITIES.map((p) => <option key={p} value={p}>{p}</option>)}</SelectField>)}
           </div>
           <fieldset className="flex flex-wrap gap-x-5 gap-y-1"><legend className="mb-1 text-small font-semibold">{say('اقطع كابل', 'Cut a cable')}</legend>
             {LINKS.map((l) => <label key={l} className="tap inline-flex items-center gap-2 text-small"><input type="checkbox" className="size-5 accent-(--primary)" checked={broken.includes(l)} onChange={() => setBroken((b) => (b.includes(l) ? [] : [l]))} /><bdi>{l}</bdi></label>)}
           </fieldset>
+          <p className="text-micro text-muted">{say('ده STP الكلاسيكي (802.1D)، والوصلات كلها بنفس التكلفة. RSTP أسرع، وليه أدوار منافذ زيادة مش مرسومة هنا.', 'This is classic STP (802.1D) with links of equal cost. RSTP is faster and has further port roles that are not drawn here.')}</p>
         </div>
       )}
       view={(i) => (
         <>
-          <svg viewBox="0 0 360 236" role="img" aria-label={`root ${tree.root}${tree.blocked ? `, blocked ${tree.blocked.link} at ${tree.blocked.at}` : ''}`} className="mx-auto block w-full max-w-md" style={{ direction: 'ltr' }}>
+          <svg viewBox="0 0 360 236" role="img" aria-label={i === 0 ? `no root yet: ${switches.map((s) => `${s.id} ${s.priority}:${s.mac}`).join(', ')}` : `root ${tree.root}${i === 3 && tree.blocked ? `, blocked ${tree.blocked.link} at ${tree.blocked.at}` : ''}`} className="mx-auto block w-full max-w-md" style={{ direction: 'ltr' }}>
             {LINKS.map((l) => {
               const [a, b] = l.split('-') as [string, string];
               const [x1, y1] = TRIANGLE[a]!;
               const [x2, y2] = TRIANGLE[b]!;
               const cut = broken.includes(l);
-              const spare = i === 2 && tree.blocked?.link === l;
+              const spare = i === 3 && tree.blocked?.link === l;
               return (
                 <g key={l}>
-                  <line x1={x1} y1={y1} x2={x2} y2={y2} stroke={cut ? 'var(--error)' : spare ? 'var(--border-strong)' : i > 0 ? 'var(--primary)' : 'var(--text-muted)'} strokeWidth={spare || cut ? 2 : 4} strokeDasharray={spare ? '3 8' : cut ? '2 12' : undefined} className="transition-[stroke,stroke-width] duration-(--motion-calm)" />
-                  {!cut && i > 0 ? [a, b].map((end) => {
+                  <line x1={x1} y1={y1} x2={x2} y2={y2} stroke={cut ? 'var(--error)' : spare ? 'var(--border-strong)' : i > 1 ? 'var(--primary)' : 'var(--text-muted)'} strokeWidth={spare || cut ? 2 : 4} strokeDasharray={spare ? '3 8' : cut ? '2 12' : undefined} className="transition-[stroke,stroke-width] duration-(--motion-calm)" />
+                  {!cut && i > 1 ? [a, b].map((end) => {
                     const role = tree.ports[l]?.[end];
-                    if (!role || (i === 1 && role !== 'root')) return null;
+                    if (!role || (i === 2 && role !== 'root')) return null;
                     const [ex, ey] = TRIANGLE[end]!;
                     const [ox, oy] = TRIANGLE[end === a ? b : a]!;
                     const cx1 = ex + (ox - ex) * 0.31;
@@ -181,7 +203,7 @@ export function SpanningTree() {
             })}
             {switches.map((s) => {
               const [x, y] = TRIANGLE[s.id]!;
-              const top = s.id === tree.root;
+              const top = i > 0 && s.id === tree.root;
               return <g key={s.id}><rect x={x - 48} y={y - 26} width={96} height={52} rx={10} fill={top ? 'var(--feature)' : 'var(--surface-raised)'} stroke={top ? 'var(--feature)' : 'var(--border-strong)'} /><text x={x} y={y - 4} textAnchor="middle" fontSize={15} fontWeight={700} fill={top ? 'var(--on-feature)' : 'var(--text)'}>{s.id}{top ? ' ★' : ''}</text><text x={x} y={y + 14} textAnchor="middle" fontSize={11} fill={top ? 'var(--on-feature-muted)' : 'var(--text-muted)'}>{s.priority}:{s.mac}</text></g>;
             })}
           </svg>
@@ -224,9 +246,9 @@ export function FrameAnatomy() {
       )}
       view={(i) => (
         <div className="grid grid-cols-1 gap-3">
-          <ol dir="ltr" className="flex h-24 w-full gap-1">
+          <ol dir="ltr" className="flex h-24 w-full gap-1 tiny:h-auto tiny:flex-wrap">
             {fields.map((f, n) => (
-              <li key={f.id} className={cx('relative grid min-w-0 place-items-end rounded-[0.6rem] border-2 p-1 transition-[flex-grow,background-color,border-color] duration-(--time-object) ease-object', n === i ? 'border-accent bg-accent text-on-accent' : f.id === 'data' ? 'border-primary bg-primary text-on-primary' : f.id === 'tag' ? 'border-secondary bg-secondary-soft' : 'border-line-strong bg-raised')} style={{ flexGrow: Math.sqrt(f.bytes), flexBasis: 0, minWidth: '1.15rem' }}>
+              <li key={f.id} className={cx('relative grid min-w-0 place-items-end tiny:h-14 rounded-[0.6rem] border-2 p-1 transition-[flex-grow,background-color,border-color] duration-(--time-object) ease-object', n === i ? 'border-accent bg-accent text-on-accent' : f.id === 'data' ? 'border-primary bg-primary text-on-primary' : f.id === 'tag' ? 'border-secondary bg-secondary-soft' : 'border-line-strong bg-raised')} style={{ flexGrow: Math.sqrt(f.bytes), flexBasis: 0, minWidth: '1.15rem' }}>
                 <button type="button" onClick={() => setStep(n)} aria-label={`${FIELD[f.id].name}, ${f.bytes}`} aria-pressed={n === i} className="absolute inset-0 rounded-[0.5rem]" />
                 <span aria-hidden className="pointer-events-none w-full text-center text-micro tabular-nums">{f.bytes}</span>
               </li>

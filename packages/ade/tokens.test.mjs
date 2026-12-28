@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { contrast, over } from './color.mjs';
+import { contrast, hexToOklch, over } from './color.mjs';
+import { lowest } from './lowest.mjs';
 import { base } from './styles.mjs';
 
 const file = new URL('./tokens.json', import.meta.url);
@@ -111,6 +112,19 @@ test('focus rings, field borders, icons and chart marks reach 3:1', () => {
   });
 });
 
+test('a colour keeps its meaning by night: the accent stays the accent, and the action is never the accent', () => {
+  const { themes } = load();
+  const far = (a, b) => { const [x, y] = [hexToOklch(a), hexToOklch(b)]; const rad = Math.PI / 180; return Math.hypot(x.l - y.l, x.c * Math.cos(x.h * rad) - y.c * Math.cos(y.h * rad), x.c * Math.sin(x.h * rad) - y.c * Math.sin(y.h * rad)); };
+  for (const theme of themes) {
+    const [day, night] = [theme.modes.light.color, theme.modes.dark.color];
+    const turned = Math.abs(((hexToOklch(day.accent).h - hexToOklch(night.accent).h + 540) % 360) - 180);
+    assert.ok(turned < 25, `${theme.id}: the accent turns by ${turned.toFixed(0)} degrees at night`);
+    for (const [mode, c] of [['light', day], ['dark', night]]) assert.ok(far(c.primary, c.accent) >= 0.07, `${theme.id}/${mode}: the action ${c.primary} looks like the accent ${c.accent}`);
+    // On velvet, and in the styles that turn a room inside out, the action is not the accent either.
+    for (const [mode, c] of [['light', day], ['dark', night]]) assert.ok(far(c['feature-action'], c.accent) >= 0.07, `${theme.id}/${mode}: the action on velvet looks like the accent`);
+  }
+});
+
 test('the plant is visible against its window', () => {
   each((theme, mode, c) => {
     for (const part of ['plant-leaf-deep', 'plant-bloom', 'plant-stem']) {
@@ -180,6 +194,31 @@ test('text is readable on every material of every style, in every room, by day a
   assert.ok(count >= 108, `only ${count} surfaces were checked`);
 });
 
+test('the numbers that the look studio shows are the lowest of each look, and none is under the limit', () => {
+  const told = lowest(load());
+  let count = 0;
+  looks((style, theme, mode, look) => {
+    const c = { ...theme.modes[mode].color, ...look.color };
+    const [text, muted, filled] = told[style.id][theme.id][mode];
+    const at = `${style.id}/${theme.id}/${mode}`;
+    for (const [where, hex] of look.reads) { assert.ok(contrast(c.text, hex) >= text, `${at} text on ${where}`); assert.ok(contrast(c['text-muted'], hex) >= muted, `${at} muted on ${where}`); }
+    for (const n of [text, muted, filled]) assert.ok(n >= 4.5 && n <= 21, `${at}: ${n}`);
+    count += 1;
+  });
+  assert.equal(count, 108);
+  // What the app shows is what was built.
+  const shown = readFileSync(new URL('../../apps/web/src/ade/contrast.ts', import.meta.url), 'utf8');
+  assert.ok(shown.includes(JSON.stringify(told)), 'apps/web/src/ade/contrast.ts is out of date');
+});
+
+test('what is read lies on something solid, in every style', () => {
+  for (const { id, css } of load().styles) {
+    const fill = css['--tile-fill'] ?? base['--tile-fill'];
+    assert.doesNotMatch(fill, /--film|transparent|rgb\([^)]*\/ *0?\./, `${id}: the paper is see-through`);
+    assert.equal(css['--tile-blur'] ?? base['--tile-blur'], 'none', `${id}: a blur behind what is read`);
+  }
+});
+
 test('the names on a floating pane stay readable whatever passes under it', () => {
   const share = Number(/surface\) (\d+)%/.exec(base['--pane-fill'])?.[1]) / 100;
   assert.ok(share > 0 && share < 1, 'the pane is still glass');
@@ -187,6 +226,12 @@ test('the names on a floating pane stay readable whatever passes under it', () =
     // A blur mixes what is under the pane. The worst that can be there is one wide tile in one full colour.
     for (const under of ['feature', 'feature-deep', 'primary', 'accent', 'accent-soft', 'bg']) for (const ink of ['text', 'text-muted']) atLeast(`${theme.id}/${mode} ${ink} on a pane over ${under}`, c[ink], over(c.surface, share, c[under]), 4.5);
   });
+  // In the look studio and the style lab the tiles of any other room pass under it as well, by day and by night.
+  const others = [];
+  each((theme, mode, c) => { for (const under of ['feature', 'feature-deep', 'bg']) others.push([`${under} of ${theme.id}/${mode}`, c[under]]); });
+  const low = [];
+  each((theme, mode, c) => { for (const [name, under] of others) { const got = contrast(c['text-muted'], over(c.surface, share, under)); if (got < 4.5) low.push(`${theme.id}/${mode} over ${name}: ${got.toFixed(2)}`); } });
+  assert.deepEqual(low, []);
 });
 
 test('the base style keeps body text at 7:1 on paper, on the wall and on the table of the stage', () => {
@@ -212,7 +257,9 @@ test('responsive and accessibility values are tokens too', () => {
   assert.deepEqual(Object.keys(layout.columns), ['phone', 'tablet', 'desktop']);
   assert.ok(access.target >= 44 && access.focus >= 3);
   for (const [name, s] of Object.entries(motion.spring)) assert.ok(s.settles <= 240 || s.teaches, `the spring ${name} takes ${s.settles} ms`);
-  assert.ok(type.scale.display.max > type.scale.hero.max && type.scale.figure);
+  // The name of a page is 24 to 34 px. The one line of Today is a step above it, and only a number is larger than that.
+  assert.ok(type.scale.title.min >= 1.5 && type.scale.title.max <= 2.25 && type.scale.display.max > type.scale.title.max && type.scale.display.max <= 2.5);
+  assert.ok(type.scale.figure.max > type.scale.display.max && type.scale.hero.max > type.scale.display.max);
 });
 
 test('the first visit carries the base style only', () => {

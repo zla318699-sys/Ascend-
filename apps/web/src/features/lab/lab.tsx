@@ -4,7 +4,7 @@ import { useSearchParams } from 'react-router';
 import { useLook } from '@/ade/theme';
 import { LIGHT, STYLES, THEMES, type Hour, type StyleId, type ThemeId } from '@/ade/tokens';
 import { usePreferences } from '@/api/session';
-import { SubjectCard } from '@/features/library/library';
+import { Shelf, SubjectTile } from '@/features/library/subject-tile';
 import { AnswerForm, ConfidencePicker, Stem, type Answer } from '@/features/study/question';
 import { HomeView } from '@/features/today/home-view';
 import { useI18n } from '@/i18n';
@@ -21,6 +21,7 @@ import { WhenSeen } from '@/ui/when-seen';
 import { Frame, type Shown } from './frame';
 import { GROWTH, HOME, QUESTION, SUBJECTS } from './sample';
 import { useStyles } from './styles';
+import { settingsWords } from '@/features/settings/settings-words';
 
 const own = words({
   title: 'معمل الأشكال', hint: 'نفس الشاشة، ونفس المحتوى، ونفس الوظايف، في تسع ستايلات. بيختلف الشكل بس.', sample: 'البيانات هنا طالب وهمي ثابت، مش بياناتك.',
@@ -42,7 +43,7 @@ function QuestionScreen() {
   const [answer, setAnswer] = useState<Answer>({ option: 'o0' });
   return (
     <div className="mx-auto grid max-w-3xl gap-(--gap)">
-      <div className="pane ink-room flex items-center gap-4 rounded-full px-5 py-3"><Pieces pieces={['done', 'done', 'now', 'left', 'left']} label="" /></div>
+      <div className="pane ink-room flex items-center gap-4 rounded-full px-5 py-3"><Pieces pieces={['done', 'done', 'now', 'left', 'left']} /></div>
       <Tile className="grid gap-6 p-5 @2xl/page:p-8"><Stem text={QUESTION.stem} level={2} /><AnswerForm question={QUESTION} value={answer} onChange={setAnswer} /><ConfidencePicker value={2} onChange={() => undefined} /></Tile>
       <div className="flex gap-3"><Button size="large">{t('study.submit')}</Button><Button size="large" look="plain">{t('study.dontKnow')}</Button></div>
     </div>
@@ -53,8 +54,8 @@ function LibraryScreen() {
   const { t } = useI18n();
   return (
     <div className="grid grid-cols-1 gap-(--gap)">
-      <PageHead thing="cabinet" word="Library" title={t('library.title')} hint={t('library.hint')} action={<Button>{t('library.addSubject')}</Button>} />
-      <ul className="bento @2xl/page:grid-cols-2 @5xl/page:grid-cols-4">{SUBJECTS.map((s, i) => <li key={s.id} className={cx(i === 0 && '@2xl/page:col-span-2')}><SubjectCard subject={s} growth={GROWTH.get(s.id)} lead={i === 0} /></li>)}</ul>
+      <PageHead thing="cabinet" title={t('library.title')} hint={t('library.hint')} action={<Button>{t('library.addSubject')}</Button>} />
+      <Shelf shape="grid">{SUBJECTS.map((s) => <li key={s.id}><SubjectTile subject={s} growth={GROWTH.get(s.id)} /></li>)}</Shelf>
     </div>
   );
 }
@@ -83,7 +84,8 @@ function ScreenOf({ screen }: { screen: Screen }): ReactNode {
 /** For whoever decides about the look: the same screen in every style, and one button that puts a style on. */
 export function StyleLab() {
   const say = useWords(own);
-  const { t, locale, dir, number } = useI18n();
+  const { locale, dir, number } = useI18n();
+  const st = useWords(settingsWords);
   const look = useLook();
   const toast = useToast();
   const { change } = usePreferences();
@@ -116,14 +118,14 @@ export function StyleLab() {
   const Prev = dir === 'rtl' ? ChevronRight : ChevronLeft;
   return (
     <div className="grid grid-cols-1 gap-(--gap)">
-      <PageHead thing="swatches" word="Lab" title={say('title')} hint={say('hint')}><p className="text-small text-muted">{say('sample')}</p></PageHead>
+      <PageHead thing="swatches" title={say('title')} hint={say('hint')}><p className="text-small text-muted">{say('sample')}</p></PageHead>
       <Tile className="grid items-end gap-4 p-4 @2xl/page:grid-cols-2 @3xl/page:p-5 @5xl/page:grid-cols-4">
         <Segmented label={say('screen')} value={screen} onChange={(v) => put('screen', v)} options={SCREENS.map((s) => ({ value: s, label: say(s) }))} />
         <Segmented label={say('size')} value={phone ? 'phone' : 'desktop'} onChange={(v) => put('size', v === 'phone' ? v : null)} options={[{ value: 'desktop', label: say('desktop') }, { value: 'phone', label: say('phone') }]} />
-        <Segmented label={t('settings.light')} value={mode} onChange={setMode} options={[{ value: 'light', label: t('settings.modeLight') }, { value: 'dark', label: t('settings.modeDark') }]} />
+        <Segmented label={st('light')} value={mode} onChange={setMode} options={[{ value: 'light', label: st('modeLight') }, { value: 'dark', label: st('modeDark') }]} />
         <Segmented label={say('view')} value={at < 0 ? 'all' : 'one'} onChange={(v) => put('style', v === 'one' ? look.style : null)} options={[{ value: 'all', label: say('all') }, { value: 'one', label: say('one') }]} />
         <SelectField label={say('room')} value={room} onChange={(e) => setRoom(e.target.value as ThemeId)}>{THEMES.map((x) => <option key={x.id} value={x.id}>{x.name[locale]}</option>)}</SelectField>
-        <div className="@2xl/page:col-span-1 @5xl/page:col-span-2"><Segmented label={t('settings.previewHour')} value={hour} onChange={setHour} options={HOURS.map((h) => ({ value: h, label: t(`settings.hour.${h}`) }))} /></div>
+        <div className="@2xl/page:col-span-1 @5xl/page:col-span-2"><Segmented label={st('previewHour')} value={hour} onChange={setHour} options={HOURS.map((h) => ({ value: h, label: st(`hour.${h}`) }))} /></div>
       </Tile>
       {!ready ? <Skeleton className="aspect-8/5 rounded-tile" /> : at >= 0 ? (
         <section className="grid gap-4" aria-live="polite">

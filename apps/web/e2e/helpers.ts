@@ -1,5 +1,6 @@
 import { execFile } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
+import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 import { expect, type APIResponse, type Browser, type Locator, type Page } from '@playwright/test';
@@ -9,13 +10,16 @@ export const newEmail = () => `e2e-${randomUUID().slice(0, 12)}@example.com`;
 export const API_DIR = fileURLToPath(new URL('../../api/', import.meta.url));
 export const fixture = (name: string) => `${API_DIR}tests/fixtures/${name}`;
 
+/** The day so many days from now where the people of these tests live. Around midnight it is not the day of London. */
+export const dayIn = (days: number) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo' }).format(Date.now() + days * 86_400_000);
+
 /** Set where signing up needs a code. */
 export const CODE = process.env.ASCEND_E2E_CODE ?? '';
 
 /** Creates a fictional account through the real form. */
 export async function register(page: Page, email = newEmail(), kind: 'طالب' | 'مدرّس' | 'معهد' = 'طالب') {
   await page.goto('/register');
-  await page.getByRole('radio', { name: kind }).check({ force: true });
+  await page.getByRole('radio', { name: new RegExp(`^${kind}`) }).check({ force: true });
   if (CODE) await page.getByLabel('كود التسجيل').fill(CODE);
   await page.getByLabel('اسمك').fill('زين تجربة');
   if (kind !== 'طالب') await page.getByLabel('اسم المعهد أو المجموعة').fill('معهد تجريبي');
@@ -80,6 +84,12 @@ export class Person {
   async post<T = Json>(path: string, data: unknown = {}) { return this.read<T>(await this.page.request.post(`/api/v1${path}`, { headers: this.headers, data: data as Json })); }
   async put<T = Json>(path: string, data: unknown) { return this.read<T>(await this.page.request.put(`/api/v1${path}`, { headers: this.headers, data: data as Json })); }
   async patch<T = Json>(path: string, data: unknown) { return this.read<T>(await this.page.request.patch(`/api/v1${path}`, { headers: this.headers, data: data as Json })); }
+  /** A file of the tests, read to the end: what the library page is about begins after that. */
+  async upload(subjectId: string, name: string, kind: 'study_guide' | 'exam' | 'exam_solution' = 'study_guide', title?: string) {
+    const doc = await this.read<{ id: string }>(await this.page.request.post(`/api/v1/subjects/${subjectId}/documents`, { headers: this.headers, multipart: { kind, ...(title ? { title } : {}), file: { name, mimeType: 'application/pdf', buffer: await readFile(fixture(name)) } } }));
+    await expect.poll(async () => (await this.get<{ status: string }>(`/documents/${doc.id}`)).status, { timeout: 40_000 }).toMatch(/ready|needs_attention|failed/);
+    return doc.id;
+  }
   /** What the server says when it refuses. */
   async refused(path: string) { return (await this.page.request.get(`/api/v1${path}`)).status(); }
 }
@@ -91,6 +101,36 @@ export type Key = { option?: string; options?: string[]; value?: boolean; text?:
 export async function answerKey(...ids: string[]): Promise<Record<string, Key>> {
   const { stdout } = await promisify(execFile)(`${API_DIR}.venv/bin/python`, ['tests/support/answer_key.py', ...ids], { cwd: API_DIR });
   return JSON.parse(stdout) as Record<string, Key>;
+}
+
+interface Sitting { id: string; version: number; step: string; question: { id: string } | null }
+
+/** Studies one lesson through the API, then lets its cards come due. */
+export async function withDueCards(learner: Person, starter = 'technical-reports') {
+  const subject = await learner.post<{ id: string }>(`/starters/${starter}`);
+  const [lesson] = await learner.get<{ id: string }[]>(`/subjects/${subject.id}/lessons`);
+  let s = await learner.post<Sitting>(`/lessons/${lesson!.id}/sessions`);
+  for (let i = 0; s.step !== 'summary'; i += 1) {
+    const kind = s.step === 'recall' ? 'answer' : s.step === 'explain' || s.step === 'repair' ? 'ready' : 'continue';
+    const answer = kind === 'answer' ? { answer: (await answerKey(s.question!.id))[s.question!.id], confidence: 3, response_ms: 9000 } : {};
+    s = await learner.post<Sitting>(`/study-sessions/${s.id}/actions`, { client_id: `step-${s.id}-${i}`.slice(-60), version: s.version, kind, ...answer });
+  }
+  await passTime(learner, "update cards set due_at = now() - interval '1 hour', last_reviewed_at = last_reviewed_at - interval '2 days' where user_id = :u");
+}
+
+const SQL = `
+import json, os, sys
+from sqlalchemy import create_engine, text
+url = os.environ.get("ASCEND_E2E_OWNER_URL", "postgresql+psycopg://ascend_owner:ascend_owner_dev@localhost:5433/ascend_e2e")
+# A test database only. The second is the one of infra/supabase/lab.
+assert "e2e" in url or "@localhost:55432/" in url
+with create_engine(url).begin() as db:
+    db.execute(text(sys.argv[1]), json.loads(sys.argv[2]))
+`;
+/** Days go by for one person: what no route can do, done to their own rows of the test database. `:u` is that person. */
+export async function passTime(learner: Person, statement: string, values: Json = {}) {
+  expect(statement, 'only this person').toContain('user_id = :u');
+  await promisify(execFile)(`${API_DIR}.venv/bin/python`, ['-c', SQL, statement, JSON.stringify({ u: (learner.me.user as { id: string }).id, ...values })], { cwd: API_DIR });
 }
 
 /** Where another program finds ink on a page: a darkness for each cell of 200 by 283. */

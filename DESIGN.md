@@ -20,9 +20,9 @@ colors:
 typography:
   display:
     fontFamily: "Alyamama, Vazirmatn, Tahoma, serif"
-    fontSize: "clamp(2.375rem, 1.5435rem + 3.6957cqi, 4.5rem)"
+    fontSize: "clamp(1.75rem, 1.4565rem + 1.3043cqi, 2.5rem)"
     fontWeight: 700
-    lineHeight: 1.16
+    lineHeight: 1.25
   title:
     fontFamily: "Alyamama, Vazirmatn, Tahoma, serif"
     fontSize: "clamp(1.5rem, 1.2554rem + 1.087cqi, 2.125rem)"
@@ -97,7 +97,8 @@ It is not a dashboard, a game or a marketing page. There are no trophies, no wal
 
 **Key Characteristics:**
 
-- One object, one next step, and much air at the top of a page.
+- One object, one next step, and much air at the top of Today. A page to work in has a small object beside its name, and begins at once.
+- Three layers, in every style: a quiet canvas, solid paper to read on, and what can be pressed.
 - Real materials: paper, velvet, clay, one pane of glass. A style changes what things are made of, never what they are.
 - An object is what the learner has. A drawing in thin lines is what is not here yet, or how something works.
 - Letters with a hand in them for what is read, and letters that cannot be mistaken for what is used.
@@ -110,7 +111,7 @@ A warm grey-green room with one amber light in it.
 - **Deep sage** (#344E41): the one action of a page, the place that is open in the navigation, and the velvet tile that carries what matters most. Never two of them side by side.
 
 ### Secondary
-- **Amber** (#DDA15E): light and heat. The part a learner is in, the hour marks of a clock, the action on velvet.
+- **Amber** (#DDA15E): light and heat. What waits today, the part a learner is in, the hour marks of a clock. Never a button.
 
 ### Neutral
 - **Page** (#EFF0E8), **paper** (#FAFBF5) and **sunken** (#EBECE4): the wall, the sheet and the tray.
@@ -120,13 +121,14 @@ A warm grey-green room with one amber light in it.
 ### Named Rules
 **The One Velvet Rule.** A page has one velvet tile, and it holds the answer to why someone opened it.
 **The Meaning Rule.** Red, amber and green mean the same in every room and are always said in words as well.
+**The Night Rule.** A colour keeps its job in the dark. The action is a light tint of the room's own colour there, and the accent is the accent that it has by day. A test of ADE keeps the two apart in all twelve looks.
 
 ## Typography
 
 **Display, titles and reading:** Alyamama (Mestaratype), one hand for both scripts, cut with a broad pen: Arabic with the weight of a printed book, and a Latin that belongs to it. **Interface:** Vazirmatn for Arabic, Atkinson Hyperlegible Next for Latin and its digits, where 0 and O, 1, l and I cannot be taken for one another: subnets, commands and codes are half of the material. **Code:** Atkinson Hyperlegible Mono. All are under the SIL Open Font License 1.1 and served from the app itself. [Why these](docs/adr/0018-letters-for-reading-and-letters-for-use.md).
 
 ### Hierarchy
-- **Display** (700, 38 to 72 px, 1.16): the line that matters now. At most 18 characters wide, balanced.
+- **Display** (700, 28 to 40 px, 1.25): the line that matters now. At most 20 characters wide, balanced.
 - **Title** (700, 24 to 34 px, 1.35) and **heading** (700, 19 to 23 px, 1.45): pages and sheets.
 - **Reading** (500, 19 to 21 px, 1.9): lessons, answers, the back of a card. At most 66 ch.
 - **Body** (400, 16 px, 1.8) and **small** (400, 14 px, 1.65): the interface. **Micro** (13 px) is for names under icons and nothing smaller exists.
@@ -138,14 +140,16 @@ A warm grey-green room with one amber light in it.
 
 ## Layout
 
-Pages follow the width they are given (container queries), not the window: 2 columns on a phone, 6 from 40 rem, 12 from 60 rem, at most 84 rem. The gutter grows from 16 to 44 px. A phone has a bar of five above the thumb, a wide screen a rail beside the page. Below the head of a page, sheets of different sizes: the first is the largest. A list is one sheet with rows, not a column of cards.
+Pages follow the width they are given (container queries), not the window: 2 columns on a phone, 6 from 40 rem, 12 from 60 rem, at most 84 rem. The gutter grows from 16 to 44 px. A phone has a bar of five above the thumb, with everything else in groups behind the fifth; a wide screen has a rail with the same groups, which folds to its icons. A working page has a head of one line: the object, the name, one action. Below it, sheets of different sizes: the first is the largest. A list is one sheet with rows, not a column of cards. A choice about one thing opens beside it on a wide page and over it on a phone.
+
+**The Large Letters Rule.** Whoever asks for letters of 200% on a phone has half the page. Pictures leave, rows of buttons break, tables of a drawing stand one under the other, and no word is cut in the middle. The variant for it is `tiny` (a page under 15 rem), and every page is tested with it, at 320 px too.
 
 ## Elevation & Depth
 
-Light comes from above and in front. A sheet lies on the wall with a long soft shadow and a rim of light on its upper edge; a tray is pressed in. What floats (the bar, the head of a lesson, the field for a question) is a pane that is nine tenths paper, so its small names stay readable over whatever passes under it.
+Light comes from above and in front. A sheet lies on the wall with a clear edge, the short shadow of contact and a rim of light on its upper edge; a tray is pressed in. No shadow is a halo. What floats (the bar, the head of a lesson, the field for a question) is a pane that is nine tenths paper, so its small names stay readable over whatever passes under it.
 
 ### Shadow Vocabulary
-- **Tile** (`--tile-shadow`): inset rim, 1 px contact, 22 px throw at -30 px spread.
+- **Tile** (`--tile-shadow`): inset rim, 1 px contact, 10 px throw at -16 px spread.
 - **Control** (`--control-shadow`): a rim and a short throw. It gives 1 px under the finger.
 - **Well** (`--well-shadow`): inset, for trays, tracks and fields.
 
@@ -159,7 +163,7 @@ Three radii per room, from a control to a tile to a panel; the panes of navigati
 Primary: deep sage, 12 px, at least 44 px high. Quiet: clay on paper. Plain: ink with a tint on hover. Busy: a light passes along the words, and the button keeps its size. Disabled: 45% and no shadow of a press.
 
 ### Sheets and rows
-Paper, 20 px, no border under the shadow. A tray inside a sheet is for a control or a list that is separate; a card in a card does not exist.
+Paper, 20 px, with one thin line around it. A tray inside a sheet is for a control or a list that is separate; a card in a card does not exist.
 
 ### Inputs
 Paper, a line that reaches 3:1, 48 px high, the name above. An error shakes the field once, thickens the line and says what to do under it.
@@ -168,10 +172,29 @@ Paper, a line that reaches 3:1, 48 px high, the name above. An error shakes the 
 The open place has a filled mark that glides to the next. A row of tabs that runs past its edge fades there and keeps the open one in view.
 
 ### Signature: the stage
-The top of a page: a wall in the light of the hour, a table, one object that leans a little towards the pointer, and one enormous quiet word behind it. On a phone the head of a working page has no word: a part of a word is a stain.
+The top of Today: a wall in the light of the hour, a table, and one object that leans a little towards the pointer, beside the one thing to do. One large quiet word stands behind the object only where a person arrives: signing in, and the first steps. Behind the words of a page it is a stain.
+
+### Signature: the measure
+A bar, a ring, a glass or a petal shows how much of something there is. It is whole when a page opens, and moves only when its value has changed. What is not certain is a band with its reasons, and never one number.
 
 ### Signature: the drawing
 Thin isometric lines (hairline, MIT) in the inks of the room, with one part in amber. For empty pages, for settings about a thing, and as the plates of the studio, where each of the 22 simulations has its own.
+
+## The nine styles
+
+A style changes what things are made of, and how Today is composed. What a page does, its words and the order of its parts are the same in all nine. ADE holds the materials (`packages/ade/styles.mjs`), and `apps/web/src/styles/compositions.css` moves the parts.
+
+| Style | Canvas | Paper to read on | What is pressed |
+|---|---|---|---|
+| Botanical, the base | The room's paper, daylight, the shadow of a branch | A sheet with a clear edge | Velvet and clay |
+| Glass | Coloured light: two spheres at the edges | Solid | On trays of glass: the stage, the three numbers of the day, the bars |
+| Spatial | A photograph of a room, out of focus | Solid, at three distances | What is opened stands in front, and the room steps back |
+| Liquid | A photograph of leaves | Solid and still | Thick glass whose light runs to the pointer |
+| Bento | Plain | Three ranks: the step, the work, what is good to know | One amber block: what waits |
+| Clay | Plain | Flat | Puffed, and really pressed in when it is touched |
+| Maximal | Marks and turned cards on Today only. Off in Quiet | A black edge, straight | A hard shadow |
+| Brutal | A flat colour | A black edge around a page's own blocks | A black edge around the one button that goes on |
+| Realism | An empty studio | Quiet paper | One object holds all the depth |
 
 ## Do's and Don'ts
 
@@ -185,5 +208,8 @@ Thin isometric lines (hairline, MIT) in the inks of the room, with one part in a
 - **Don't** put a label, a kicker or the name of the page over a title.
 - **Don't** cut a title inside a button. Give it its own line.
 - **Don't** put a card in a card, or six equal cards where rows would do.
-- **Don't** lay small text on a pane under nine tenths paper.
+- **Don't** lay small text on a pane under nine tenths paper, and never blur what is behind something that is read.
+- **Don't** let a figure grow, fill or count up because a page was opened.
+- **Don't** let words and the ground under them change at different times. A new look arrives in one step, or as the one calm movement that was asked for.
+- **Don't** write a nought or a percentage where nothing is known yet. Say so in words.
 - **Don't** put a piece of HorizonX into ADE or Storybook: its licence allows it inside the app only.

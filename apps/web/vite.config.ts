@@ -33,9 +33,9 @@ const inlineBoot = (): Plugin => ({
     order: 'post',
     async handler(html, { bundle }) {
       const file = fileURLToPath(new URL('./src/boot.js', import.meta.url));
-      const [home, way] = ['home', 'auth'].map((part) => Object.keys(bundle ?? {}).find((name) => new RegExp(`/${part}-[\\w-]{8}\\.js$`).test(name)));
+      const [home, shell, way] = ['home', 'shell', 'auth'].map((part) => Object.keys(bundle ?? {}).find((name) => new RegExp(`/${part}-[\\w-]{8}\\.js$`).test(name)));
       const fonts = Object.keys(bundle ?? {}).filter((name) => /\/(vazirmatn-arabic-(400|600)|atkinson-hyperlegible-next-latin-(400|600)|alyamama-latin-700)-normal-[\w-]{8}\.woff2$/.test(name)).map((name) => `/${name}`);
-      const source = readFileSync(file, 'utf8').replace('__HOME__', home ? `/${home}` : '').replace('__AUTH__', way ? `/${way}` : '').replace('__FONTS__', fonts.join(' ')).replaceAll('__MARK__', MARK);
+      const source = readFileSync(file, 'utf8').replace('__HOME__', [home, shell].filter(Boolean).map((name) => `/${name}`).join(' ')).replace('__AUTH__', way ? `/${way}` : '').replace('__FONTS__', fonts.join(' ')).replaceAll('__MARK__', MARK);
       const { code } = await minify(file, source, { mangle: true, compress: true });
       return html.replace('<!-- boot -->', () => `<script>${code.trim()}</script>`)
         .replace('<!-- first -->', () => firstScreen({ title: ar.auth.signInTitle, hint: ar.auth.signInHint, waiting: ar.common.loading }));
@@ -53,11 +53,11 @@ const markOf = (...folders: string[]): string => {
 const MARK = markOf('objects', 'models');
 
 /**
- * The icons that Today draws. They go with the core: inside the file of Today they would make every page that shares one
- * of them, a lesson for example, fetch all of Today.
+ * The icons that Today draws, and those that the navigation shares with a page that has none. They go with the core:
+ * inside the file of Today, or of the navigation, they would make a lesson fetch all of it.
  */
-const todayIcons = (): RegExp => {
-  const names = new Set<string>();
+const sharedIcons = (): RegExp => {
+  const names = new Set<string>(['notebook-pen', 'rotate-ccw', 'message-circle-question-mark']);
   for (const folder of ['plant', 'features/today', 'features/advice', 'features/progress']) for (const file of readdirSync(new URL(`./src/${folder}/`, import.meta.url), { recursive: true, encoding: 'utf8' })) {
     if (!file.endsWith('.tsx')) continue;
     const from = /import \{([^}]*)\} from 'lucide-react'/.exec(readFileSync(new URL(`./src/${folder}/${file}`, import.meta.url), 'utf8'));
@@ -176,10 +176,13 @@ export default defineConfig({
           // each other, which broke the concept map. `npm run budget` now fails on both.
           groups: [
             { name: 'react', test: /node_modules[\\/](react|react-dom|scheduler|react-router|@tanstack|use-sync-external-store)[\\/]/, priority: 10 },
-            { name: 'core', test: /src[\\/](ade|api|app|i18n|ui)[\\/](?!en\.ts|motion-features|styles\.css|figures|sketch|working|moves)/, priority: 5 },
+            { name: 'core', test: /src[\\/](ade|api|app|i18n|ui)[\\/](?!en\.ts|motion-features|styles\.css|figures|sketch|working|moves|shell|ways?\.|search-field|panes)/, priority: 5 },
+            // The navigation around a page. After the core, or it would take along whatever it is made of.
+            { name: 'shell', test: /src[\\/](app[\\/](shell|ways)\.tsx|features[\\/]search[\\/]host\.tsx)/, priority: 4 },
             // The way in. Whoever is in already does not need it.
             { name: 'auth', test: /src[\\/]features[\\/]auth[\\/]/, priority: 5 },
-            { name: 'core', test: todayIcons(), priority: 5 },
+            { name: 'core', test: sharedIcons(), priority: 5 },
+            // Whatever lies in these folders goes to Today, with all that it imports. What only other pages show lives elsewhere.
             { name: 'home', test: /src[\\/](plant[\\/](?!scene\.tsx)|features[\\/](today|advice|progress)[\\/])/, priority: 4 },
             // The icons that only other pages use: one small file instead of a file for each.
             { name: 'icons', test: /lucide-react/, priority: 1 },
@@ -192,7 +195,7 @@ export default defineConfig({
     environment: 'jsdom',
     globals: true,
     setupFiles: ['./src/test-setup.ts'],
-    include: ['src/**/*.test.{ts,tsx}'],
+    include: ['src/**/*.test.{ts,tsx}', 'e2e/guard.test.ts'],
     css: false,
   },
 } as Parameters<typeof defineConfig>[0]);

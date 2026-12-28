@@ -17,6 +17,7 @@ import { Dialog } from '@/ui/dialog';
 import { TextField } from '@/ui/field';
 import { staysOnTop } from '@/ui/stays';
 import { wordsIn } from './report';
+import { Sides } from './sides';
 import { noteWords } from './words';
 
 export const parts = (placeholder: string, task = (words: string) => words) => [
@@ -25,11 +26,12 @@ export const parts = (placeholder: string, task = (words: string) => words) => [
   TaskList,
   TaskItem.configure({ nested: true, a11y: { checkboxLabel: (node) => task(node.firstChild?.textContent ?? '') } }),
   Highlight,
+  Sides,
   Placeholder.configure({ placeholder }),
 ];
 
 export interface Written { doc: NoteTree; body: string }
-export interface OnSelection { onCard: (text: string) => void; onAsk: (text: string) => void; onSearch: (text: string) => void }
+export interface OnSelection { onCard?: (text: string) => void; onAsk: (text: string) => void; onSearch: (text: string) => void }
 
 const Tool = ({ icon: Icon, label, on, disabled, press }: { icon: LucideIcon; label: string; on?: boolean; disabled?: boolean; press: () => void }) => (
   <button type="button" title={label} aria-label={label} aria-pressed={on} disabled={disabled} onMouseDown={(e) => e.preventDefault()} onClick={press}
@@ -109,7 +111,7 @@ const end = (doc: Node) => { let n = doc.childCount; while (n > 0 && doc.child(n
 const alike = (a: Node, b: Node) => end(a) === end(b) && Array.from({ length: end(a) }, (_, i) => a.child(i).eq(b.child(i))).every(Boolean);
 
 /** Where a note is written. What is selected can become a card, a question or a search, without leaving the page. */
-export default function NoteEditor({ doc, label, focused, onChange, onSelection, children }: { doc: NoteTree; label: string; /** Goes on from the end of the words. */ focused?: boolean; onChange: (written: Written) => void; onSelection: OnSelection; children?: ReactNode }) {
+export default function NoteEditor({ doc, label, focused, small, onChange, onSelection, children }: { doc: NoteTree; label: string; /** Goes on from the end of the words. */ focused?: boolean; /** Beside something else, where it begins with less room. */ small?: boolean; onChange: (written: Written) => void; onSelection: OnSelection; children?: ReactNode }) {
   const say = useWords(noteWords);
   const editor = useEditor({
     extensions: parts(say('write'), (words) => say('done', { words })),
@@ -117,16 +119,16 @@ export default function NoteEditor({ doc, label, focused, onChange, onSelection,
     textDirection: 'auto',
     immediatelyRender: true,
     autofocus: focused ? 'end' : false,
-    editorProps: { attributes: { class: 'written min-h-[46dvh] outline-none', role: 'textbox', 'aria-multiline': 'true', 'aria-label': label } },
+    editorProps: { attributes: { class: cx('written outline-none', small ? 'min-h-[30dvh]' : 'min-h-[46dvh]'), role: 'textbox', 'aria-multiline': 'true', 'aria-label': label } },
     // The editor puts an empty line under a table or a listing as soon as the note is touched. That is not a change of the writer's.
     onUpdate: ({ editor: e, transaction }) => { if (alike(transaction.before, e.state.doc)) return; const tree = e.getJSON() as NoteTree; onChange({ doc: tree, body: ((tree.content as NoteTree[] | undefined) ?? []).map(wordsIn).join('\n') }); },
   });
   const chosen = () => editor.state.doc.textBetween(editor.state.selection.from, editor.state.selection.to, ' ').trim();
   return (
-    <div className="grid content-start gap-4">
+    <div className="grid grid-cols-1 content-start gap-4">
       <Tools editor={editor} />
       <BubbleMenu editor={editor} shouldShow={({ editor: e, state }) => !state.selection.empty && !e.isActive('codeBlock') && chosen().length > 1} className="pane ink-room z-20 flex rounded-tile p-1">
-        <Act icon={Layers} press={() => onSelection.onCard(chosen())}>{say('toCard')}</Act>
+        {onSelection.onCard ? <Act icon={Layers} press={() => onSelection.onCard!(chosen())}>{say('toCard')}</Act> : null}
         <Act icon={MessageCircleQuestionMark} press={() => onSelection.onAsk(chosen())}>{say('toAsk')}</Act>
         <Act icon={Search} press={() => onSelection.onSearch(chosen())}>{say('toSearch')}</Act>
       </BubbleMenu>
