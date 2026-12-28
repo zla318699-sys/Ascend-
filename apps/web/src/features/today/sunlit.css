@@ -91,8 +91,10 @@
 .sun :is(.t-journey, .t-steps, .t-contents, .t-method, .sun-subjects) h2 { font-family: var(--font-display); font-size: var(--type-title); line-height: var(--line-title); font-weight: var(--title-weight); }
 .sun .t-method h2 { font-size: var(--type-heading); }
 .sun .t-advice h2, .sun .t-fading h2 { font-size: var(--type-small); font-weight: 400; color: var(--text-muted); }
-.sun .t-advice { grid-template-columns: minmax(0, 1fr) auto; align-items: end; column-gap: 1rem; }
-.sun .t-advice > header { grid-column: 1 / -1; }
+/* What to do stands beside its reason where the reason still has room for its words, and under it where it has not. */
+.sun .t-advice { display: flex; flex-wrap: wrap; align-items: end; column-gap: 1rem; }
+.sun .t-advice > header { flex: 1 0 100%; }
+.sun .t-advice > header + div { flex: 1 1 9rem; }
 .sun .t-week { grid-template-columns: minmax(0, 1fr) auto; column-gap: 1rem; align-items: center; row-gap: 0; }
 .sun .t-week > header { align-self: end; }
 .sun .t-week > p { grid-area: 2 / 1; align-self: start; }
@@ -136,7 +138,7 @@
   .sun-view img, .sun-wake, .sun-rows img { display: none; }
   .sun .sun-top .sun-words { padding-top: 1rem; }
   .sun[data-shape='tall'] .sun-corner { top: 0.75rem; }
-  .sun .sun-rows > li, .sun .t-week, .sun .t-advice { grid-template-columns: minmax(0, 1fr); justify-items: start; row-gap: 0.25rem; }
+  .sun .sun-rows > li, .sun .t-week { grid-template-columns: minmax(0, 1fr); justify-items: start; row-gap: 0.25rem; }
   .sun .t-week > :is(p, .sun-drops) { grid-area: auto; }
   .sun .sun-drops { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 0.15rem; justify-self: stretch; }
   .sun .sun-drops svg { width: 100%; max-width: 1.4rem; margin-inline: auto; }

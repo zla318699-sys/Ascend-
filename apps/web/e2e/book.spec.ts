@@ -65,10 +65,10 @@ const late = (page: Page) => page.evaluate(() => {
 });
 
 const WINDOWS = {
-  phone: [[390, 844], [390, 664], [412, 732], [375, 667], [360, 640], [360, 800], [430, 932]],
+  phone: [[390, 844], [390, 664], [412, 732], [375, 667], [360, 640], [360, 800], [430, 932], [320, 640]],
   desktop: [[1440, 900], [1366, 650], [1366, 768], [1536, 730], [1280, 720], [1920, 950], [2560, 1300], [1024, 768]],
 } as const;
-const ODD = { phone: [[320, 568], [320, 640], [600, 960], [740, 360]], desktop: [[3440, 1300], [1024, 1366], [1360, 420], [1120, 2000]] } as const;
+const ODD = { phone: [[320, 568], [600, 960], [740, 360]], desktop: [[3440, 1300], [1024, 1366], [1360, 420], [1120, 2000]] } as const;
 
 test('the words, the plant and the book stand in their places in windows of every shape, and what waits is in the first one', async ({ browser, baseURL }) => {
   test.setTimeout(90_000);
