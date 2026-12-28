@@ -23,7 +23,7 @@ Then open <http://localhost:8000>. `scripts/ascend` also does `stop`, `status`, 
 | Module | In one sentence |
 |---|---|
 | Home | What is on today, why, and a plant whose leaves are your concepts |
-| Study | Fifteen steps for each part: explain, hide, ask, mark, repair, ask again, move on |
+| Study | Fifteen steps for each part: explain, hide, ask, mark, repair, ask again, move on. The lesson on spanning tree happens in its lab |
 | Library | Reads Arabic PDFs and scans, finds the concepts, and cites the page for everything it says |
 | Learning Studio | 22 simulations to play, step and guess: switching, processors, taking a computer apart, Windows, SQL, Visual Basic and reports |
 | Practice and exams | Seven kinds of question, timed exams on the server's clock, partial marks, which mistake it was, and how ready you are |
@@ -80,7 +80,7 @@ Before a change is offered: `uv run pytest`, `uv run mypy ascend` and `uv run ru
 - [The second directive](docs/reports/directive-v2.md) and [the first](docs/reports/directive.md), line by line: what was asked, where it is, what proves it, what is missing
 - [What is true about the product](PRODUCT.md) and [what its design is for](DESIGN.md), for whoever designs or writes for it
 - [The owner's critique, line by line](docs/reports/critique-v4.md), and [in Arabic, in short](docs/reports/critique-v4.ar.md): what 0.4.0 changes, what proves it, and what could not be tried
-- Before and after: [version 0.4.0](docs/evidence/v4/README.md), [version 3](docs/evidence/v3/README.md) and [version 2](docs/evidence/v2/README.md), with recordings of what moves
+- Before and after: [the lab and the paper](docs/evidence/lab/README.md), [version 0.4.0](docs/evidence/v4/README.md), [version 3](docs/evidence/v3/README.md) and [version 2](docs/evidence/v2/README.md), with recordings of what moves
 - [What a review of the whole interface found](docs/reports/impeccable.md), and what became of it
 - [Testing](docs/reports/testing.md), [performance](docs/reports/performance.md), [accessibility](docs/reports/accessibility.md) and [security](docs/reports/security.md): what was measured, how, and what was not
 - [Changes](CHANGELOG.md), [how it was built](IMPLEMENTATION-LOG.md), [which tools were really used](TOOLCHAIN_USAGE_LOG.md)

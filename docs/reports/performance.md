@@ -102,6 +102,28 @@ Script in gzip, as the directive counts it, and what is really sent with Brotli,
 
 `npm run budget` fails in CI above the limit, when Three.js, charts, the map, the editor or PDF.js slip in, and when two files import each other. Until version 2 the script counted Brotli, which flatters by a tenth; counted in gzip, a lesson stood at 198 KB, so its drawings and its end are now fetched after its words. Three kilobytes are left on Today and two in a lesson.
 
+**On top of 0.4.0** ([decision 21](../adr/0021-a-page-weighs-what-it-is-made-of.md)). The check had not counted the review, nor what the lab of a lesson is made of. It counts five pages now.
+
+| Page | 0.4.0 | Now | Limit |
+|---|---|---|---|
+| Sign-in, with its form | 160 KB | 137 KB | 180 |
+| Today | 177 KB | 155 KB | 165 |
+| A lesson | 178 KB | 151 KB | 165 |
+| A lesson in its lab | 192 KB when it was put on 0.4.0 | 164 KB | 165 |
+| Review | 191 KB | 157 KB | 180 |
+
+And what that is worth on a phone with a slow line (the Pixel 7 of the first table: a processor four times slower, 563 ms for each request, 1.4 Mbit/s), with nothing kept on it. The middle of three, 0.4.0 and this version one after the other on one computer.
+
+| Page | Can be used: 0.4.0 | now | Moved while it filled: 0.4.0 | now | Fetched: 0.4.0 | now |
+|---|---|---|---|---|---|---|
+| Sign-in | 2.49 s | 2.36 s | 0 | 0 | 322 KB | 266 KB |
+| Today | 3.46 s | 3.33 s | 0 | 0 | 371 KB | 315 KB |
+| A lesson | 4.61 s | 3.77 s | 0.142 | 0 | 403 KB | 341 KB |
+| The lesson on spanning tree, now in its lab | 4.60 s | 4.55 s | 0.002 | 0 | 403 KB | 363 KB, the first photograph among them |
+| Review | 3.88 s | 3.61 s | 0 | 0 | 366 KB | 309 KB |
+
+The lines of a lesson were set twice in 0.4.0, once in the letters of the device and again when the letters for reading had come. They are asked for by the page itself now.
+
 Pictures: 264 files that weighed 8.8 MB as WebP weigh 3.6 MB as AVIF. The plant is 14 KB on a phone, where it was 78.
 
 ## What version 3 fetches later

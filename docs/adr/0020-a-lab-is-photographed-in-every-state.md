@@ -12,4 +12,12 @@
 - A change waits until the learner has said what they expect.
 - While a photograph is on its way, or cannot be fetched, the cables and switches are drawn in the same places.
 
+**Seen while it ran** (added 2026-12-28, on top of 0.4.0). A photograph shows how a lab looks, and not how it is met:
+
+- On a phone the scene, the name of the part, its first words and what can be done are in one window. The lesson leaves a place for what the lab puts in the hand after its first short paragraph.
+- The network as a table is asked for, and then stays through the lesson. Open from the start it lay on a switch.
+- While a question is open, nothing of the scene speaks, and nothing drawn shows through it.
+- What is written on the photograph has the inks of the room that was photographed, whatever look the app wears. It is measured against what is really behind it, because axe cannot read a picture.
+- What the keyboard reaches on the scene brings the scene back from under the page.
+
 **Consequences.** Every lab needs a scene of its own, an hour of rendering and its files, so a lab with many states has to be cut into parts or stay drawn. After a change of the scene the photographs and `places.ts` are made again together, as [`art/README.md`](../../art/README.md) says, and a test fails when a state has no photograph. The room of the lab keeps its own colours in every theme.
