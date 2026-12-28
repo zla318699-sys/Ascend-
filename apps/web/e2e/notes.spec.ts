@@ -74,6 +74,21 @@ test('the last keys are kept, however soon the page is left, and so is whoever w
   await expect.poll(body, { timeout: 15_000 }).toBe('الكلمة الأخيرة كلمة ورا كلمة ورا كلمة ورا كلمة ورا كلمة ورا كلمة ورا كلمة');
 });
 
+test('whoever writes in short bursts has the first of them in the account before the last is written', async ({ browser, baseURL }) => {
+  const learner = await Person.create(browser, baseURL!);
+  const { page } = learner;
+  await begin(page, 'على مهل');
+  await writing(page).click();
+  const body = async () => (await learner.get<Changes>('/notes/changes')).notes.find((n) => n.title === 'على مهل')?.body ?? '';
+  let done = false;
+  // A word, and a breath of less than a second: long enough for the device, and never long enough for "nobody is writing".
+  const typing = (async () => { for (let i = 1; i <= 9; i += 1) { await page.keyboard.type(`كلمة${i} `); await page.waitForTimeout(800); } done = true; })();
+  await expect.poll(body, { timeout: 7000, intervals: [250] }).toContain('كلمة2');
+  expect(done).toBe(false);
+  await typing;
+  await expect.poll(body, { timeout: 15_000 }).toContain('كلمة9');
+});
+
 test('lists, tables and tasks reach the account as they were written', async ({ browser, baseURL }) => {
   const learner = await Person.create(browser, baseURL!);
   const { page } = learner;
