@@ -28,8 +28,11 @@ const lit = (hex, inks) => {
   return best;
 };
 
-/** Every colour of a room by day or by night. `more` are further surfaces that its text must be readable on. */
-const colours = (theme, mode, more = []) => {
+/** A quiet ink as the owner measures it, on whatever it may lie. */
+const clear = (hex, under, text) => ensure(mix(ensure(hex, under, 4.5), text, 0.25), under, 5.5);
+
+/** Every colour of a room by day or by night. `more` are further surfaces that its text must be readable on, and `written` is what a page that is drawn anew writes on. */
+const colours = (theme, mode, more = [], written) => {
   const s = theme[mode];
   const dark = mode === 'dark';
   const paper = dark ? '#FFFFFF' : s.surface;
@@ -106,6 +109,9 @@ const colours = (theme, mode, more = []) => {
     text: more.length ? ensure(text, reading, 4.5) : text,
     'text-muted': ensure(mix(s.ink, s.bg, dark ? 0.3 : 0.24), quiet, 4.5),
     'text-subtle': ensure(mix(s.ink, s.bg, dark ? 0.42 : 0.36), quiet, 4.5),
+    // The same two on a page that is drawn anew: a quarter nearer to the ink, and held to the owner's 5.5.
+    'text-muted-clear': clear(mix(s.ink, s.bg, dark ? 0.3 : 0.24), written ?? quiet, text),
+    'text-subtle-clear': clear(mix(s.ink, s.bg, dark ? 0.42 : 0.36), written ?? quiet, text),
     primary: primary.base,
     'primary-hover': primary.hover,
     'primary-active': primary.active,
@@ -213,7 +219,8 @@ const immersed = (theme, mode) => {
   const all = Object.values(per).flatMap((x) => x.reads.map(([, hex]) => hex));
   const turned = { ...s, bg: feature, surface: over('#FFFFFF', pale ? 0.45 : 0.08, feature), ink, primary: s.featureAction, secondary: mix(feature, ink, pale ? 0.3 : 0.42), feature: deep, featureInk: ink, navBg: deep };
   const as = pale ? 'light' : 'dark';
-  return { as, color: { ...colours({ ...theme, [as]: turned }, as, all), deep }, per };
+  // The far end of a photograph leaves no ink but white. A page that is drawn anew writes on the paper, and its quiet words stay quiet.
+  return { as, color: { ...colours({ ...theme, [as]: turned }, as, all, [read]), deep }, per };
 };
 
 const GREY = { light: '#DADBDC', dark: '#1D1F21' };
@@ -337,9 +344,9 @@ const css8 = (tokens) => {
       }
     }
   }
-  // Where a browser cannot blur what is behind glass, or somebody asked for less of it, a tray is solid.
-  const solid = `${any}[data-theme] { --pane-fill: var(--read); --pane-blur: none; --clay-fill: linear-gradient(var(--surface), var(--surface)); }`;
-  lines.push(`@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { ${solid} }`, `@media (prefers-reduced-transparency: reduce) { ${solid} }`);
+  // Where a browser cannot blur what is behind glass, somebody asked for less of it, or a page lies on a photograph of its own, a tray is solid.
+  const solid = (when = '') => `${any}[data-theme]${when} { --pane-fill: var(--read); --pane-blur: none; --clay-fill: linear-gradient(var(--surface), var(--surface)); }`;
+  lines.push(solid(':has([data-photograph])'), `@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { ${solid()} }`, `@media (prefers-reduced-transparency: reduce) { ${solid()} }`);
   return `${lines.join('\n')}\n`;
 };
 
@@ -361,8 +368,10 @@ const css = (tokens) => {
   lines.push(`  --gutter: ${fluid(tokens.layout.gutter)};`, `  --page-max: ${tokens.layout.page}rem;`, `  --target: ${tokens.access.target}px;`, `  --focus-width: ${tokens.access.focus}px;`, `  --focus-gap: ${tokens.access.focusGap}px;`);
   lines.push('}');
   const { under, least } = tokens.type.phone;
-  const clear = Object.entries(tokens.type.scale).filter(([, step]) => step.min < least).map(([name]) => `--type-${name}: ${least}rem;`);
-  lines.push('/* On a phone no letter is under 15 px, on every page that has been drawn anew. */', `@media (width < ${under}rem) { [data-letters='clear'] { ${clear.join(' ')} } }`);
+  const small = Object.entries(tokens.type.scale).filter(([, step]) => step.min < least).map(([name]) => `--type-${name}: ${least}rem;`);
+  const quiet = ['text-muted', 'text-subtle'].map((name) => `--${name}: var(--${name}-clear); --room-${name}: var(--${name}-clear);`);
+  lines.push('/* A page that has been drawn anew: its quiet words are held to 5.5, and on a phone no letter is under 15 px. */',
+    `[data-clear], [data-theme][data-mode][data-clear] { ${quiet.join(' ')} }`, `@media (width < ${under}rem) { [data-clear] { ${small.join(' ')} } }`);
   // Where the sun stands on the wall, and how warm it is, at four hours of the day.
   for (const [hour, l] of Object.entries(tokens.light)) lines.push(`${hour === 'day' ? ':root, ' : ''}[data-hour='${hour}'] { --sun: ${l.sun}; --sun-x: ${l.x}%; --sun-y: ${l.y}%; --sun-glow: ${l.glow}; }`);
   for (const theme of tokens.themes) {
@@ -454,7 +463,7 @@ const figma = (tokens) => ({
     identity: { modes: tokens.themes.map((t) => t.name.en) },
     appearance: { modes: ['Light', 'Dark'] },
   },
-  names: Object.keys(tokens.themes[0].modes.light.color).filter((n) => !['glass', 'scrim', 'feature-line'].includes(n)),
+  names: Object.keys(tokens.themes[0].modes.light.color).filter((n) => !['glass', 'scrim', 'feature-line'].includes(n) && !n.endsWith('-clear')),
   values: Object.fromEntries(tokens.themes.map((t) => [t.name.en, { light: t.modes.light.color, dark: t.modes.dark.color, shape: t.shape }])),
 });
 

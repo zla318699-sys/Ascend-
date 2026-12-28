@@ -37,7 +37,7 @@ export const stackFor = (left: number) => STACKS.find((n) => left >= n) ?? 1;
 
 const SHADE = `url(${media('/objects/review/shade.avif')})`;
 /** The table under the sheet. It covers the window, so it lies beside the page and not in it. */
-const Table = () => createPortal(<LookScope style="botanical" aria-hidden className="contents"><div className="desk-table daylight" style={{ '--shade': SHADE } as CSSProperties} /></LookScope>, document.getElementById('root') ?? document.body);
+const Table = () => createPortal(<LookScope style="botanical" aria-hidden className="contents"><div className="desk-table daylight" data-photograph style={{ '--shade': SHADE } as CSSProperties} /></LookScope>, document.getElementById('root') ?? document.body);
 
 interface SheetProps {
   card: Card;
@@ -50,7 +50,7 @@ interface SheetProps {
 export function Desk({ card, left, onGrade, children }: SheetProps & { children?: ReactNode }) {
   return (
     // Paper is paper in every look. The inks of glass are made for what shows through it, and would be lost on this.
-    <LookScope style="botanical" className="desk text-ink">
+    <LookScope style="botanical" className="desk text-ink" data-clear>
       <Table />
       {children}
       <Sheet key={card.id} card={card} left={left} onGrade={onGrade} />

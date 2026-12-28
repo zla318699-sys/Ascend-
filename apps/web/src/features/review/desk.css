@@ -3,14 +3,17 @@
  * laid under the words by its nine parts, so it grows with them and keeps its edges, and it takes the colours of the room.
  */
 /* It reaches to the edge of the page, so that the shadow of the paper ends there and nowhere before. */
-.desk { display: grid; gap: 1rem; margin-inline: calc(-1 * var(--pad, 0rem)); padding: clamp(0rem, 4dvh, 2.5rem) max(var(--pad, 0rem), (100% - 60rem) / 2) 1rem; overflow-x: clip; }
-.desk-table { position: fixed; inset: 0; z-index: -5; pointer-events: none; background: linear-gradient(100deg, color-mix(in oklab, var(--accent) 16%, transparent), transparent 62%), color-mix(in oklab, var(--bg-sunken) 82%, var(--primary)); }
+/* axe looks for what lies behind words in the boxes around them, and the table is none of those. A clear layer tells it that there is a picture; e2e/photograph.spec.ts measures the words on it. */
+.desk { background: linear-gradient(transparent, transparent); display: grid; gap: 1rem; margin-inline: calc(-1 * var(--pad, 0rem)); padding: clamp(0rem, 4dvh, 2.5rem) max(var(--pad, 0rem), (100% - 60rem) / 2) 1rem; overflow-x: clip; }
+.desk-table { position: fixed; inset: 0; z-index: -5; background: linear-gradient(100deg, color-mix(in oklab, var(--accent) 16%, transparent), transparent 62%), color-mix(in oklab, var(--bg-sunken) 82%, var(--primary)); }
 /* The shadow of the branch goes over the paper as it goes over the table, without a seam: both take it from the window. */
 .desk-table::after, .desk-paper::after { content: ''; position: absolute; inset: 0; background: var(--shade) center / cover no-repeat fixed; opacity: 0.85; }
 .desk-sheet { position: relative; isolation: isolate; display: grid; align-content: start; gap: 1.1rem; min-height: min(27rem, 56dvh); padding: 2.6rem clamp(1.5rem, 6cqw, 4.25rem) 3.4rem; }
 /* In the photograph the sheet begins 42 px from the left and 12 px from the top, and its shadow ends 118 px to the right of it. */
 .desk-paper { --u: 0.62px; position: absolute; z-index: -1; pointer-events: none; inset: calc(var(--u) * -14) calc(var(--u) * -96) calc(var(--u) * -100) calc(var(--u) * -30); border-style: solid; border-color: transparent; border-width: calc(var(--u) * 60) calc(var(--u) * 150) calc(var(--u) * 150) calc(var(--u) * 80); border-image: var(--stack) 60 150 150 80 fill stretch; }
 .desk-paper::after { inset: calc(var(--u) * -30) calc(var(--u) * -52) calc(var(--u) * -48) calc(var(--u) * -44); }
+/* The table is darker than any wall of the app. What is written on it is written in the full ink. */
+.desk > header { --text-muted: var(--text); }
 /* The shadow of the paper falls on the table, and what is pressed lies on it. */
 .desk > :is(header, fieldset, .desk-turn) { position: relative; z-index: 1; }
 .desk-asks { font-size: var(--type-title); line-height: var(--line-title); }

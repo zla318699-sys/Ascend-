@@ -48,8 +48,9 @@
   --focus-width: 3px;
   --focus-gap: 3px;
 }
-/* On a phone no letter is under 15 px, on every page that has been drawn anew. */
-@media (width < 40rem) { [data-letters='clear'] { --type-small: 0.9375rem; --type-micro: 0.9375rem; } }
+/* A page that has been drawn anew: its quiet words are held to 5.5, and on a phone no letter is under 15 px. */
+[data-clear], [data-theme][data-mode][data-clear] { --text-muted: var(--text-muted-clear); --room-text-muted: var(--text-muted-clear); --text-subtle: var(--text-subtle-clear); --room-text-subtle: var(--text-subtle-clear); }
+@media (width < 40rem) { [data-clear] { --type-small: 0.9375rem; --type-micro: 0.9375rem; } }
 [data-hour='dawn'] { --sun: #FFD3A6; --sun-x: 10%; --sun-y: 34%; --sun-glow: 0.62; }
 :root, [data-hour='day'] { --sun: #FFF3DC; --sun-x: 20%; --sun-y: -6%; --sun-glow: 0.85; }
 [data-hour='dusk'] { --sun: #FFB88A; --sun-x: 88%; --sun-y: 30%; --sun-glow: 0.58; }
@@ -75,6 +76,8 @@
   --text: #2E3944;
   --text-muted: #6B6B6A;
   --text-subtle: #6D6C69;
+  --text-muted-clear: #5D5E5F;
+  --text-subtle-clear: #5F5F5E;
   --primary: #99576D;
   --primary-hover: #8E4D63;
   --primary-active: #85455B;
@@ -167,6 +170,8 @@
   --text: #F7F2E8;
   --text-muted: #D3CFC7;
   --text-subtle: #C3BFB8;
+  --text-muted-clear: #DDD8D0;
+  --text-subtle-clear: #D2CDC5;
   --primary: #EBD5DD;
   --primary-hover: #F7E0E9;
   --primary-active: #FEEBF2;
@@ -264,6 +269,8 @@
   --text: #22362B;
   --text-muted: #636761;
   --text-subtle: #656861;
+  --text-muted-clear: #555B54;
+  --text-subtle-clear: #575B54;
   --primary: #344E41;
   --primary-hover: #2B4538;
   --primary-active: #233D30;
@@ -356,6 +363,8 @@
   --text: #EFF0E0;
   --text-muted: #CCCEC0;
   --text-subtle: #BCBDB0;
+  --text-muted-clear: #D5D7C9;
+  --text-subtle-clear: #CACBBE;
   --primary: #C3D5C0;
   --primary-hover: #CEE0CB;
   --primary-active: #D8EAD5;
@@ -453,6 +462,8 @@
   --text: #352A29;
   --text-muted: #706862;
   --text-subtle: #706861;
+  --text-muted-clear: #625A55;
+  --text-subtle-clear: #625A54;
   --primary: #795846;
   --primary-hover: #6F4E3D;
   --primary-active: #664635;
@@ -545,6 +556,8 @@
   --text: #F7EBDB;
   --text-muted: #D4C9BB;
   --text-subtle: #C3B9AC;
+  --text-muted-clear: #DDD2C4;
+  --text-subtle-clear: #D2C7B9;
   --primary: #E8D2B5;
   --primary-hover: #F4DDC0;
   --primary-active: #FEE7CA;
@@ -642,6 +655,8 @@
   --text: #43321F;
   --text-muted: #6C6254;
   --text-subtle: #6B6253;
+  --text-muted-clear: #5E5346;
+  --text-subtle-clear: #5F5546;
   --primary: #80603F;
   --primary-hover: #765635;
   --primary-active: #6D4E2D;
@@ -734,6 +749,8 @@
   --text: #F8EDDB;
   --text-muted: #D5CBBB;
   --text-subtle: #C4BBAC;
+  --text-muted-clear: #DED4C4;
+  --text-subtle-clear: #D3C9B9;
   --primary: #F0DFC2;
   --primary-hover: #FCEBCD;
   --primary-active: #FEF6E7;
@@ -831,6 +848,8 @@
   --text: #3B211A;
   --text-muted: #6D6058;
   --text-subtle: #6C6258;
+  --text-muted-clear: #62544D;
+  --text-subtle-clear: #5F544B;
   --primary: #80513A;
   --primary-hover: #754731;
   --primary-active: #6C3F28;
@@ -923,6 +942,8 @@
   --text: #F6E8DA;
   --text-muted: #D3C6BA;
   --text-subtle: #C2B6AB;
+  --text-muted-clear: #DCCFC3;
+  --text-subtle-clear: #D1C4B8;
   --primary: #EFDAC6;
   --primary-hover: #FBE5D1;
   --primary-active: #FFF1E3;
@@ -1020,6 +1041,8 @@
   --text: #263840;
   --text-muted: #63686A;
   --text-subtle: #64696A;
+  --text-muted-clear: #555C5F;
+  --text-subtle-clear: #555C5E;
   --primary: #435B66;
   --primary-hover: #3A515C;
   --primary-active: #324954;
@@ -1112,6 +1135,8 @@
   --text: #EEF2F1;
   --text-muted: #CCCFCF;
   --text-subtle: #BBBFBE;
+  --text-muted-clear: #D5D8D8;
+  --text-subtle-clear: #C9CDCC;
   --primary: #BFD3DA;
   --primary-hover: #CADEE5;
   --primary-active: #D4E8EF;
@@ -1263,6 +1288,8 @@
 @property --text { syntax: '<color>'; inherits: true; initial-value: #22362B; }
 @property --text-muted { syntax: '<color>'; inherits: true; initial-value: #636761; }
 @property --text-subtle { syntax: '<color>'; inherits: true; initial-value: #656861; }
+@property --text-muted-clear { syntax: '<color>'; inherits: true; initial-value: #555B54; }
+@property --text-subtle-clear { syntax: '<color>'; inherits: true; initial-value: #575B54; }
 @property --primary { syntax: '<color>'; inherits: true; initial-value: #344E41; }
 @property --primary-hover { syntax: '<color>'; inherits: true; initial-value: #2B4538; }
 @property --primary-active { syntax: '<color>'; inherits: true; initial-value: #233D30; }
@@ -1334,7 +1361,7 @@
 @property --shape-tile { syntax: '<length>'; inherits: true; initial-value: 20px; }
 @property --shape-panel { syntax: '<length>'; inherits: true; initial-value: 28px; }
 :root[data-changing=''] {
-  transition-property: --bg, --bg-sunken, --surface, --surface-raised, --overlay, --glass, --scrim, --wall, --wall-low, --table, --table-low, --text, --text-muted, --text-subtle, --primary, --primary-hover, --primary-active, --on-primary, --primary-soft, --on-primary-soft, --primary-text, --secondary, --secondary-hover, --on-secondary, --secondary-soft, --on-secondary-soft, --accent, --accent-hover, --on-accent, --accent-soft, --on-accent-soft, --accent-text, --feature, --feature-deep, --velvet-hi, --on-feature, --on-feature-muted, --feature-line, --feature-action, --on-feature-action, --border, --border-strong, --focus, --field, --field-border, --success, --on-success, --success-soft, --success-text, --warning, --on-warning, --warning-soft, --warning-text, --error, --on-error, --error-soft, --error-text, --icon, --icon-muted, --icon-accent, --nav-bg, --nav-text, --nav-active-bg, --nav-active-text, --nav-border, --chart-1, --chart-2, --chart-3, --chart-4, --chart-5, --chart-6, --chart-grid, --chart-axis, --window, --plant-stem, --plant-leaf, --plant-leaf-deep, --plant-bloom, --plant-core, --plant-dry, --plant-ground, --shape-control, --shape-tile, --shape-panel;
+  transition-property: --bg, --bg-sunken, --surface, --surface-raised, --overlay, --glass, --scrim, --wall, --wall-low, --table, --table-low, --text, --text-muted, --text-subtle, --text-muted-clear, --text-subtle-clear, --primary, --primary-hover, --primary-active, --on-primary, --primary-soft, --on-primary-soft, --primary-text, --secondary, --secondary-hover, --on-secondary, --secondary-soft, --on-secondary-soft, --accent, --accent-hover, --on-accent, --accent-soft, --on-accent-soft, --accent-text, --feature, --feature-deep, --velvet-hi, --on-feature, --on-feature-muted, --feature-line, --feature-action, --on-feature-action, --border, --border-strong, --focus, --field, --field-border, --success, --on-success, --success-soft, --success-text, --warning, --on-warning, --warning-soft, --warning-text, --error, --on-error, --error-soft, --error-text, --icon, --icon-muted, --icon-accent, --nav-bg, --nav-text, --nav-active-bg, --nav-active-text, --nav-border, --chart-1, --chart-2, --chart-3, --chart-4, --chart-5, --chart-6, --chart-grid, --chart-axis, --window, --plant-stem, --plant-leaf, --plant-leaf-deep, --plant-bloom, --plant-core, --plant-dry, --plant-ground, --shape-control, --shape-tile, --shape-panel;
   transition-duration: var(--motion-calm); transition-timing-function: var(--ease-move);
 }
 :root[data-changing] *, :root[data-changing] ::before, :root[data-changing] ::after { transition: none !important; }

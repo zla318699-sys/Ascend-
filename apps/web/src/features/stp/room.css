@@ -55,7 +55,7 @@
 .stp-port { direction: ltr; padding: 0.05rem 0.4rem; border-radius: 0.4rem; background: color-mix(in oklab, var(--surface-raised) 88%, transparent); color: var(--text); }
 .stp-port[data-side='before'] { translate: calc(-100% - 0.85rem) -50%; }
 .stp-port[data-side='after'] { translate: 0.85rem -50%; }
-.stp-stop { direction: ltr; color: var(--error-text); font-size: var(--type-small); }
+.stp-stop { direction: ltr; color: var(--text); font-size: var(--type-small); }
 .stp-stop[data-side='before'] { flex-direction: row-reverse; translate: calc(-100% + 0.8rem) -50%; }
 .stp-stop[data-side='after'] { translate: -0.8rem -50%; }
 /* Inside the ring it lies on what the picture shows there, so it has a plate like the names of the ports. */
@@ -68,6 +68,8 @@
 .stp-switch { position: absolute; display: flex; align-items: flex-start; justify-content: center; color: var(--text); border-radius: 0.75rem; }
 .stp-switch:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 .stp-name { display: grid; grid-template-columns: auto auto; align-items: center; justify-content: center; gap: 0 0.5rem; direction: ltr; line-height: 1.35; }
+/* The brass ring runs behind a name. It pales there, so that the name is read and not the ring. */
+.stp-set[data-shape='wide'] .stp-name { margin: -0.4rem -1.25rem; padding: 0.4rem 1.25rem; background: radial-gradient(closest-side, color-mix(in oklab, var(--bg-sunken) 82%, transparent) 55%, transparent); }
 .stp-name strong { font-size: var(--type-lead); border-bottom: 3px solid transparent; }
 .stp-switch[aria-pressed='true'] .stp-name strong { border-bottom-color: var(--accent); }
 .stp-name code { grid-column: 1 / -1; font-size: 0.9rem; }
@@ -77,9 +79,9 @@
 .stp-set[data-shape='tall'] .stp-switch { color: var(--on-feature); align-items: center; padding-bottom: calc(var(--k) * 20); }
 .stp-set[data-shape='tall'] .stp-switch:focus-visible { outline-offset: -2px; }
 /* A plate under the name: the light on the switch is not the same everywhere, and at night the green alone is too light for small letters. */
-.stp-set[data-shape='tall'] .stp-name { line-height: 1.15; padding: 0.05rem 0.4rem 0.1rem; border-radius: 0.4rem; background: color-mix(in oklab, var(--feature) 62%, transparent); }
+.stp-set[data-shape='tall'] .stp-name { line-height: 1.15; padding: 0.05rem 0.4rem 0.1rem; border-radius: 0.4rem; background: color-mix(in oklab, var(--feature) 88%, transparent); }
 .stp-set[data-shape='tall'] .stp-name strong { font-size: 1rem; border-bottom-width: 2px; }
-.stp-set[data-shape='tall'] .stp-name code { font-size: 0.75rem; }
+.stp-set[data-shape='tall'] .stp-name code { font-size: var(--type-micro); }
 .stp-set[data-shape='tall'] .stp-root { padding: 0 0.45rem; font-size: var(--type-micro); line-height: 1.35; }
 
 /* What it says, and what can be changed. On the sheet it is a part of the lesson, between two lines. */

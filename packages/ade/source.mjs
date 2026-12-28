@@ -34,7 +34,7 @@ export const source = {
       micro: { min: 0.8125, max: 0.8125, line: 1.55 },
     },
     // On a phone no letter is under 15 px (the owner, 28 December 2026). A page that has been drawn anew says so with
-    // data-letters="clear". The lesson in its lab and the review are the first; when the last page has come over, this is the scale.
+    // data-clear. The lesson in its lab and the review are the first; when the last page has come over, this is the scale.
     phone: { under: 40, least: 0.9375 },
     measure: '66ch',
   },

@@ -39,7 +39,7 @@ test('every family is one that may be shipped with the app', { skip: !existsSync
 
 test('on a phone no letter is under 15 px, on every page that was drawn anew', () => {
   const css = readFileSync(new URL('src/ade/tokens.css', web), 'utf8');
-  const [, under, set = ''] = css.match(/@media \(width < ([\d.]+)rem\) \{ \[data-letters='clear'\] \{ ([^}]+)\} \}/) ?? [];
+  const [, under, set = ''] = css.match(/@media \(width < ([\d.]+)rem\) \{ \[data-clear\] \{ ([^}]+)\} \}/) ?? [];
   assert.equal(under, '40');
   for (const [name, step] of Object.entries(source.type.scale)) {
     const here = Number(set.match(new RegExp(`--type-${name}: ([\\d.]+)rem`))?.[1] ?? step.min);

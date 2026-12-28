@@ -51,7 +51,7 @@ export default function Room({ onLeave, leaveLabel, progress, end, side, at, par
   const open = at === 'explain' || at === 'repair';
   const hands = open ? <><Dock lab={lab} act={does} /><Table lab={lab} open={asTable} onToggle={setAsTable} /></> : null;
   return (
-    <div className="stp-room" data-open={open || undefined}>
+    <div className="stp-room" data-clear data-open={open || undefined}>
       <div className="stp-offline"><OfflineBanner /></div>
       <header ref={staysOnTop} data-chrome className="stp-bar pane ink-room">
         <IconButton label={leaveLabel} onClick={onLeave}><X size={24} aria-hidden /></IconButton>

@@ -159,8 +159,9 @@ export function Scene({ lab, act, resting }: { lab: Lab; act: Dispatch<Deed>; re
   const middle = (link: LinkId) => along(from(plan, link, link.slice(0, 3) as SwitchId), 0.5);
   const cutting = lab.next && lab.next.cut !== lab.net.cut ? (lab.next.cut ?? null) : lab.net.cut;
   return (
-    <div ref={box} className="stp-stage" data-resting={resting || undefined} onFocus={comeBack}>
-      <LookScope theme="sage-whiskers" className="stp-light"><div className="stp-set" data-shape={drawn.shape} style={{ '--w': w, '--h': h } as CSSProperties}>
+    <div ref={box} className="stp-stage" data-photograph data-resting={resting || undefined} onFocus={comeBack}>
+      {/* What is written on the photograph takes its inks from the room that was photographed, and not from a look made of glass. */}
+      <LookScope theme="sage-whiskers" style="botanical" className="stp-light"><div className="stp-set" data-shape={drawn.shape} style={{ '--w': w, '--h': h } as CSSProperties}>
         <svg viewBox={`0 0 ${w} ${h}`} aria-hidden className="stp-under">{LINKS.map((l) => <path key={l} d={draw(from(plan, l, l.slice(0, 3) as SwitchId))} />)}{SWITCHES.map((s) => { const { left, right, back } = plan.switches[s]; return <rect key={s} x={left[0]} y={back[1]} width={right[0]! - left[0]!} height={left[1]! - back[1]! + 12} rx={8} />; })}</svg>
         {drawn.before ? <img key={drawn.before} src={drawn.before} alt="" draggable={false} className="stp-picture" /> : null}
         <img key={drawn.src} src={drawn.src} alt="" draggable={false} fetchPriority="high" className={cx('stp-picture', drawn.before && 'stp-in')} />

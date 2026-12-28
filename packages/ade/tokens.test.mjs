@@ -23,7 +23,7 @@ const REFERENCES = {
 
 const REQUIRED = [
   'bg', 'bg-sunken', 'surface', 'surface-raised', 'overlay', 'glass', 'scrim',
-  'text', 'text-muted', 'text-subtle',
+  'text', 'text-muted', 'text-subtle', 'text-muted-clear', 'text-subtle-clear',
   'primary', 'primary-hover', 'primary-active', 'on-primary', 'primary-soft', 'on-primary-soft', 'primary-text',
   'secondary', 'secondary-hover', 'on-secondary', 'secondary-soft', 'on-secondary-soft',
   'accent', 'accent-hover', 'on-accent', 'accent-soft', 'on-accent-soft', 'accent-text',
@@ -269,4 +269,26 @@ test('the first visit carries the base style only', () => {
     assert.ok(!base.includes(`data-style='${id}'`), `${id} is in the first file`);
     assert.ok(extra.includes(`data-style='${id}'`), `${id} is missing from styles.css`);
   }
+});
+
+test('on a page that is drawn anew the quiet words are held to 5.5, on every surface that is read in every look', () => {
+  const low = [];
+  looks((style, theme, mode, look) => {
+    const c = { ...theme.modes[mode].color, ...look.color };
+    // In a style of glass what is read lies on its paper, and over a photograph its trays are made of the same.
+    const read = style.scheme === 'immersed' ? look.reads.filter(([where]) => where === 'paper') : [...look.reads, ...['bg-sunken', 'table'].map((n) => [n, c[n]])];
+    assert.ok(read.length >= 1);
+    for (const name of ['text-muted', 'text-subtle']) for (const [where, hex] of read) {
+      const got = contrast(c[`${name}-clear`], hex);
+      // On glass the ordinary ink is nearly white, because it also has to hold on a bright picture. On paper it may be quiet again.
+      if (!(got >= 5.5 && (style.scheme === 'immersed' || got >= contrast(c[name], hex) - 0.01))) low.push(`${style.id}/${theme.id}/${mode} ${name} on ${where}: ${got.toFixed(2)}`);
+    }
+  });
+  assert.deepEqual(low, []);
+});
+
+test('over a photograph the trays of glass are solid, and a page that is drawn anew takes its own inks', () => {
+  const [plain, eight] = ['tokens', 'styles'].map((name) => readFileSync(new URL(`../../apps/web/src/ade/${name}.css`, import.meta.url), 'utf8'));
+  assert.match(eight, /\[data-theme\]:has\(\[data-photograph\]\) \{ --pane-fill: var\(--read\); --pane-blur: none;/);
+  assert.match(plain, /\[data-clear\], \[data-theme\]\[data-mode\]\[data-clear\] \{ --text-muted: var\(--text-muted-clear\); --room-text-muted: var\(--text-muted-clear\);/);
 });
