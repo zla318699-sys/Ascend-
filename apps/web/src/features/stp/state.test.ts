@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { LAST, act, begin, pictureOf, question, viewOf, type Deed, type Lab } from './state';
+import { firstOf } from './topic';
 
 const after = (lab: Lab, ...deeds: Deed[]) => deeds.reduce(act, lab);
 
@@ -58,4 +59,8 @@ describe('where each part begins', () => {
     const asked = act(lab, { do: 'cut', link: 'SW1-SW2' });
     expect(act(asked, { do: 'send' })).toBe(asked);
   });
+});
+
+it('the photograph that is asked for before the lab has come is the one that the lab begins with', () => {
+  for (const topic of ['storm', 'tree', 'root', 'ports'] as const) expect(firstOf(topic), topic).toBe(pictureOf(begin(topic)));
 });

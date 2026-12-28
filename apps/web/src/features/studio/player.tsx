@@ -1,5 +1,5 @@
 import { ChevronLeft, ChevronRight, Lightbulb, ListVideo, MessageSquarePlus, Pause, Play, RotateCcw, SlidersHorizontal, Undo2 } from 'lucide-react';
-import { createContext, lazy, Suspense, useContext, useEffect, useEffectEvent, useId, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { lazy, Suspense, useContext, useEffect, useEffectEvent, useId, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { useLook } from '@/ade/theme';
 import { useI18n } from '@/i18n';
 import { useWords, words } from '@/i18n/words';
@@ -8,6 +8,7 @@ import { cx } from '@/ui/cx';
 import { Fold, MotionRoot } from '@/ui/fold';
 import { staysBelow } from '@/ui/stays';
 import { useWide } from '@/ui/use-wide';
+import { Begin, Restart } from './begin';
 
 const Remarks = lazy(() => import('./remarks'));
 
@@ -43,10 +44,6 @@ const own = words({
   play: 'Play', pause: 'Pause', speed: 'Speed', slow: 'Slow', normal: 'Normal', fast: 'Fast', timeline: 'Timeline', all: 'All steps', one: 'Step by step', why: 'Why?', change: 'Change it', done: 'Done changing', restart: 'Put it back',
   guess: 'Guess first', guessHint: 'Before each step you will be asked what happens next.', right: 'You guessed right.', wrong: 'No. It is: {answer}. Watch the next step.', skip: 'Show me without a guess', remark: 'Remark on this step',
 });
-/** Puts a simulation back to how it opened. Given by whoever holds it: see scenes.tsx. */
-export const Restart = createContext<(() => void) | null>(null);
-/** The step that whoever came here was sent to, counted from 0. */
-export const Begin = createContext(0);
 const PACE = { slow: 1.9, normal: 1, fast: 0.55 } as const;
 type Pace = keyof typeof PACE;
 /** Long enough to read the caption, then a moment to look. */

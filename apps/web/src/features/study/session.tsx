@@ -1,7 +1,9 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Check, MessageCircleQuestionMark, NotebookPen } from 'lucide-react';
 import { useContext, useEffect, useId, useRef, useState, type ReactNode, lazy, Suspense } from 'react';
+import { preload } from 'react-dom';
 import { useNavigate, useParams } from 'react-router';
+import { useLook } from '@/ade/theme';
 import { api, ApiError, OfflineError } from '@/api/client';
 import { keepNewest } from '@/api/newest';
 import { newId } from '@/api/id';
@@ -11,7 +13,7 @@ import { Actions, FocusFrame } from '@/app/focus';
 import { useAccount } from '@/app/guard';
 import { PageProblem } from '@/app/problem';
 import { LabHands } from '@/features/stp/place';
-import { inLab, staysInLab } from '@/features/stp/topic';
+import { firstOf, inLab, photograph, shapeOfWindow, staysInLab, topicOf } from '@/features/stp/topic';
 import { useI18n } from '@/i18n';
 import { useWords, words } from '@/i18n/words';
 import { Button, IconButton } from '@/ui/button';
@@ -31,17 +33,17 @@ import { SourceLine } from './source';
 import { useElapsed } from './use-elapsed';
 import { dirOf } from '@/ui/direction';
 
-// The words of a lesson do not wait for its drawings. Both are asked for with this page, so they are there when the
-// lesson arrives, and nothing is pushed away later.
-const visual = import('./visual/visual');
-const Visual = lazy(() => visual.then((x) => ({ default: x.Visual })));
-const seeIt = import('@/features/studio/see-it');
-let known: Awaited<typeof seeIt> | null = null;
-void seeIt.then((x) => { known = x; }, () => undefined);
+// The words of a lesson do not wait for its drawings. Which ideas have a simulation is asked for with this page
+// (vite.config.ts asks for it earlier still), so it is known when the lesson arrives, and nothing is pushed away later.
+const visual = () => import('./visual/visual');
+const Visual = lazy(() => visual().then((x) => ({ default: x.Visual })));
+const scenes = import('@/features/studio/scene-for');
+let known: Awaited<typeof scenes> | null = null;
+void scenes.then((x) => { known = x; }, () => undefined);
 /** The simulation of an idea. Which there are is known before the lesson's first word on most days, and the text never waits for it. */
 function useScene(title: string, wanted: boolean) {
   const [here, setHere] = useState(known);
-  useEffect(() => { if (!here) void seeIt.then(setHere, () => undefined); }, [here]);
+  useEffect(() => { if (!here) void scenes.then(setHere, () => undefined); }, [here]);
   return wanted ? here?.sceneFor(title) ?? null : null;
 }
 /** The lesson that happens in its lab: the same steps, in a room of their own. */
@@ -110,6 +112,8 @@ function Desk({ part, lesson, start, children }: { part: Schemas['ExplainOut']; 
   useEffect(() => { const show = () => setAsked((n) => n + 1); toSource.addEventListener('show', show); return () => toSource.removeEventListener('show', show); }, []);
   // In the lab the experiment is the room itself.
   const room = inLab(lesson);
+  // A drawing of a later part is there when that part comes. The lab draws nothing beside itself.
+  useEffect(() => { if (!room) void visual().catch(() => undefined); }, [room]);
   const scene = useScene(part.title, !part.visual && !room);
   const lab = room ? null : part.visual ? <Drawing spec={part.visual} /> : scene;
   const source = part.sources.find((x) => x.document_id);
@@ -407,6 +411,7 @@ export function SessionPage() {
   const pieces: Piece[] = (data?.track ?? []).map((x, i) => (x.result === 'passed' ? 'done' : x.result === 'parked' ? 'parked' : i === data?.part && !finished ? 'now' : 'left'));
   const Step = data && data.step !== 'summary' ? steps[data.step] : null;
   const asking = data?.step === 'recall';
+  const { resolvedMode } = useLook();
   const askName = say(asking ? 'askQuestion' : 'askPart');
   const part = data?.explain ?? data?.repair ?? null;
   const close = () => setSide(null);
@@ -439,6 +444,10 @@ export function SessionPage() {
       {data && !wide ? <Dialog open={panel !== null} onClose={close} title={side === 'notes' ? t('study.notes') : askName}>{panel}</Dialog> : null}
     </>
   );
-  if (staysInLab(sessionId, data?.lesson_title)) return <Suspense fallback={<LoadingBlock />}><LabRoom {...frame} at={data?.step} part={part?.title} moment={version}>{page}</LabRoom></Suspense>;
+  if (staysInLab(sessionId, data?.lesson_title)) {
+    // The photograph that this part begins with is asked for together with the code of the lab, and not after it.
+    if (data) preload(photograph(shapeOfWindow(), firstOf(topicOf(part?.title)), resolvedMode === 'dark'), { as: 'image', fetchPriority: 'high' });
+    return <Suspense fallback={<LoadingBlock />}><LabRoom {...frame} at={data?.step} part={part?.title} moment={version}>{page}</LabRoom></Suspense>;
+  }
   return <FocusFrame {...frame} wide={Boolean(part)}>{page}</FocusFrame>;
 }

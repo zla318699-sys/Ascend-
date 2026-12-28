@@ -25,6 +25,15 @@ const preloadFonts = (names: string[]): Plugin => ({
   },
 });
 
+type Bundle = Record<string, { type: string; isEntry?: boolean; imports?: string[]; moduleIds?: string[] }>;
+/** The files that these parts of the app are made of, without those that every page has. Two files may have one name, so a part is found by its source. */
+const filesOf = (bundle: Bundle, parts: string[]): string[] => {
+  const all = (from: string[], seen = new Set<string>()): Set<string> => { for (const file of from) if (!seen.has(file)) { seen.add(file); all(bundle[file]?.imports ?? [], seen); } return seen; };
+  const find = (is: (chunk: Bundle[string]) => boolean | undefined) => Object.keys(bundle).filter((file) => is(bundle[file]!));
+  const entry = all(find((chunk) => chunk.isEntry));
+  return [...all(parts.flatMap((part) => find((chunk) => chunk.moduleIds?.some((id) => id.endsWith(`/src/${part}`)))))].filter((file) => !entry.has(file));
+};
+
 /**
  * Puts src/boot.js inside the page. It paints the saved room and asks for the first answers one round trip
  * earlier than a separate file could. The server allows exactly this script by its hash.
@@ -35,9 +44,11 @@ const inlineBoot = (): Plugin => ({
     order: 'post',
     async handler(html, { bundle }) {
       const file = fileURLToPath(new URL('./src/boot.js', import.meta.url));
-      const named = (...parts: string[]) => parts.map((part) => Object.keys(bundle ?? {}).find((name) => new RegExp(`/${part}-[\\w-]{8}\\.js$`).test(name))).filter(Boolean).map((name) => `/${name}`).join(' ');
-      const fonts = Object.keys(bundle ?? {}).filter((name) => /\/(vazirmatn-arabic-(400|600)|atkinson-hyperlegible-next-latin-(400|600)|alyamama-latin-700)-normal-[\w-]{8}\.woff2$/.test(name)).map((name) => `/${name}`);
-      const source = readFileSync(file, 'utf8').replace('__HOME__', named('home', 'shell')).replace('__AUTH__', named('auth', 'field')).replace('__FONTS__', fonts.join(' ')).replaceAll('__MARK__', MARK);
+      const letters = (which: RegExp) => Object.keys(bundle ?? {}).filter((name) => name.endsWith('.woff2') && which.test(name)).map((name) => `/${name}`).join(' ');
+      const files = (...parts: string[]) => filesOf(bundle ?? {}, parts).map((name) => `/${name}`).join(' ');
+      const source = readFileSync(file, 'utf8')
+        .replace('__HOME__', files('app/shell.tsx', 'features/today/today.tsx')).replace('__AUTH__', files('features/auth/sign-in.tsx')).replace('__LESSON__', files('features/study/session.tsx', 'features/studio/scene-for.tsx'))
+        .replace('__FONTS__', letters(/\/(vazirmatn-arabic-(400|600)|atkinson-hyperlegible-next-latin-(400|600)|alyamama-latin-700)-normal-/)).replace('__READING__', letters(/\/alyamama-(arabic|latin)-500-normal-/)).replaceAll('__MARK__', MARK);
       const { code } = await minify(file, source, { mangle: true, compress: true });
       return html.replace('<!-- boot -->', () => `<script>${code.trim()}</script>`)
         .replace('<!-- first -->', () => firstScreen({ title: ar.auth.signInTitle, hint: ar.auth.signInHint, waiting: ar.common.loading }));
@@ -202,7 +213,7 @@ export default defineConfig({
             // The navigation around a page, and what only pages inside it show. After the core, or it would take along whatever it is made of.
             { name: 'shell', test: /src[\\/](app[\\/](shell|ways)\.tsx|features[\\/]search[\\/]host\.tsx|ui[\\/](stage|sketch)\.tsx|features[\\/]review[\\/]ladder\.tsx)/, priority: 4 },
             // What a page for one piece of work is made of: a lesson, a sitting, an exam, a card. Today has none of it.
-            { name: 'work', test: /src[\\/](app[\\/](focus|problem)\.tsx|ui[\\/](text|progress|direction|moves|use-slide|use-wide)\.tsx?|features[\\/]study[\\/](question|feedback|source)\.tsx)/, priority: 4 },
+            { name: 'task', test: /src[\\/](app[\\/](focus|problem)\.tsx|ui[\\/](text|progress|direction|moves|use-slide|use-wide)\.tsx?|features[\\/]study[\\/](question|feedback|source)\.tsx)/, priority: 4 },
             // The way in. Whoever is in already does not need it.
             { name: 'auth', test: /src[\\/]features[\\/]auth[\\/]/, priority: 5 },
             // The icons that Today draws, and those that the navigation shares with a page that has none: inside the file of

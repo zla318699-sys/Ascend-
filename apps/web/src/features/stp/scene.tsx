@@ -4,19 +4,17 @@ import { LookScope, useLook } from '@/ade/theme';
 import { useI18n } from '@/i18n';
 import { useWords } from '@/i18n/words';
 import { cx } from '@/ui/cx';
-import { media } from '@/ui/media';
 import { LINKS, SWITCHES, away, bridgeId, flood, type LinkId, type Port, type SwitchId } from './net';
 import { SAY } from './say';
 import { LAST, pictureOf, viewOf, type Deed, type Lab } from './state';
+import { photograph, REST, shapeOfWindow } from './topic';
 import { SIZE, along, draw, from, nearest, planOf, round, socket, type Base, type Shape } from './way';
 
-const REST = 'none-whole';
-const addressOf = (shape: Shape, name: string, night: boolean) => media(`/objects/stp/${shape}-${name}${night ? '-night' : ''}.avif`);
 const baseOf = (name: string) => name.split('-')[0] as Base;
 
 /** The picture that is on the page, and the one it came from. The next one takes its place when it has been read, so nothing flashes. */
 function useDrawn(shape: Shape, name: string, night: boolean) {
-  const src = addressOf(shape, name, night);
+  const src = photograph(shape, name, night);
   const [drawn, setDrawn] = useState<{ src: string; shape: Shape; base: Base; before?: string }>({ src, shape, base: baseOf(name) });
   useEffect(() => {
     if (drawn.src === src) return;
@@ -36,7 +34,7 @@ function useAhead(shape: Shape, night: boolean, off: boolean) {
   useEffect(() => {
     if (off) return;
     const soon = setTimeout(() => {
-      for (const root of SWITCHES) for (const state of ['whole', 'open', ...LINKS]) { const image = new Image(); image.fetchPriority = 'low'; image.src = addressOf(shape, `${root}-${state}`, night); }
+      for (const root of SWITCHES) for (const state of ['whole', 'open', ...LINKS]) { const image = new Image(); image.fetchPriority = 'low'; image.src = photograph(shape, `${root}-${state}`, night); }
     }, 1800);
     return () => clearTimeout(soon);
   }, [shape, night, off]);
@@ -44,7 +42,7 @@ function useAhead(shape: Shape, night: boolean, off: boolean) {
 
 /** A tall picture for a tall stage. */
 function useShape(ref: { current: HTMLElement | null }): Shape {
-  const [shape, setShape] = useState<Shape>(() => (matchMedia('(min-width: 44rem)').matches ? 'wide' : 'tall'));
+  const [shape, setShape] = useState<Shape>(shapeOfWindow);
   useEffect(() => {
     if (!ref.current || typeof ResizeObserver === 'undefined') return;
     const watch = new ResizeObserver(([entry]) => { const { width, height } = entry!.contentRect; if (width > 0) setShape(width > 600 || width > height * 1.25 ? 'wide' : 'tall'); });
