@@ -1,5 +1,5 @@
 import { Scissors, X } from 'lucide-react';
-import { useEffect, useRef, useState, type CSSProperties, type Dispatch, type PointerEvent } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type Dispatch, type PointerEvent } from 'react';
 import { LookScope, useLook } from '@/ade/theme';
 import { useI18n } from '@/i18n';
 import { useWords } from '@/i18n/words';
@@ -99,6 +99,20 @@ function Traffic({ lab, shape, base, still }: { lab: Lab; shape: Shape; base: Ba
 
 const spot = (shape: Shape, [x, y]: readonly number[]): CSSProperties => ({ left: `${((x! / SIZE[shape][0]) * 100).toFixed(2)}%`, top: `${((y! / SIZE[shape][1]) * 100).toFixed(2)}%` });
 
+/** The port that has stopped: a cross on its cable, and the word outside the ring. Where the window ends before the word does, the word stands inside. */
+function Stopped({ side, style, hit }: { side: 'before' | 'after'; style: CSSProperties; hit: number | undefined }) {
+  const say = useWords(SAY);
+  const box = useRef<HTMLSpanElement>(null);
+  const [inside, setInside] = useState(false);
+  useLayoutEffect(() => {
+    const [all, sign, stage] = [box.current!, box.current!.firstElementChild!, box.current!.closest('.stp-stage')!].map((e) => e.getBoundingClientRect());
+    const word = all!.width - sign!.width;
+    setInside(side === 'before' ? sign!.left - word < stage!.left + 2 : sign!.right + word > stage!.right - 2);
+    // It stands elsewhere, or in another language: then it is measured again.
+  }, [side, style.left, style.top, say]);
+  return <span ref={box} className="stp-stop" data-side={inside ? (side === 'before' ? 'after' : 'before') : side} data-inside={inside || undefined} style={style} data-hit={hit}><span className="stp-sign"><X size={16} strokeWidth={3} aria-hidden /></span><span>{say('stopped')}</span></span>;
+}
+
 /** What a port does, beside its socket. The one that has stopped has a sign of its own on its cable. */
 function PortSign({ port, lab, shape, base }: { port: Port; lab: Lab; shape: Shape; base: Base }) {
   const say = useWords(SAY);
@@ -108,7 +122,7 @@ function PortSign({ port, lab, shape, base }: { port: Port; lab: Lab; shape: Sha
   if (port.role === 'blocked') {
     if (lab.stage < LAST) return null;
     const line = from(plan, port.link, port.at);
-    return <span className="stp-stop" data-side={side} style={{ ...spot(shape, along(line, shape === 'wide' ? 0.1 : 0.12)), '--after': `${HOP * 1.9}s` } as CSSProperties} data-hit={lab.sent ? lab.sent.n : undefined} key={lab.sent?.n}><span className="stp-sign"><X size={16} strokeWidth={3} aria-hidden /></span>{say('stopped')}</span>;
+    return <Stopped key={lab.sent?.n} side={side} style={{ ...spot(shape, along(line, shape === 'wide' ? 0.1 : 0.12)), '--after': `${HOP * 1.9}s` } as CSSProperties} hit={lab.sent?.n} />;
   }
   if (lab.stage === 0 || (port.role === 'designated' && (lab.topic !== 'ports' || lab.stage < LAST))) return null;
   const [x, y] = plan.switches[port.at][key] as [number, number];

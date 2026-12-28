@@ -16,7 +16,7 @@
 .stp-set { --k: max(100cqw / var(--w), 100cqh / var(--h)); --head: 5rem; --first: 98;
   position: absolute; left: 0; top: clamp(100cqh - var(--h) * var(--k), var(--head) - var(--first) * var(--k), 0px); width: calc(var(--w) * var(--k)); height: calc(var(--h) * var(--k)); }
 .stp-set[data-shape='wide'] { --k: max(100cqw / var(--w), min((100cqh - 5.75rem) / 507, 100cqw / 1000)); --first: 146; }
-.stp-set svg, .stp-picture { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+.stp-set > svg, .stp-picture { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
 .stp-picture { user-select: none; max-width: none; }
 .stp-in { animation: appear var(--motion-reveal) var(--ease-enter) backwards; }
 .stp-stage[data-resting] .stp-picture { opacity: 0.62; }
@@ -53,6 +53,8 @@
 .stp-stop { direction: ltr; color: var(--error-text); font-size: var(--type-small); }
 .stp-stop[data-side='before'] { flex-direction: row-reverse; translate: calc(-100% + 0.8rem) -50%; }
 .stp-stop[data-side='after'] { translate: -0.8rem -50%; }
+/* Inside the ring it lies on what the picture shows there, so it has a plate like the names of the ports. */
+.stp-stop[data-inside] > :last-child { padding: 0.05rem 0.4rem; border-radius: 0.4rem; background: color-mix(in oklab, var(--surface-raised) 88%, transparent); }
 .stp-sign { display: grid; place-items: center; width: 1.6rem; height: 1.6rem; border-radius: 50%; background: var(--error); color: var(--on-error); box-shadow: 0 0 0 2px var(--surface-raised), var(--shadow-soft); }
 @keyframes stp-hit { 40% { scale: 1.45; } }
 .stp-stop[data-hit] .stp-sign { animation: stp-hit 0.45s var(--ease-enter) var(--after) both; }
