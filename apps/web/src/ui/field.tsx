@@ -3,6 +3,7 @@ import { useId, useState, type InputHTMLAttributes, type ReactNode, type Ref, ty
 import { useI18n } from '@/i18n';
 import { SignSwap } from './button';
 import { cx } from './cx';
+import { dirWritten } from './direction';
 
 const control =
   'field w-full rounded-control px-4 py-2.5 text-body text-ink min-h-12 aria-invalid:border-error aria-invalid:border-2 disabled:opacity-60';
@@ -23,8 +24,8 @@ function Frame({ id, label, hint, error, optional, children }: Shell & { id: str
 }
 const describedBy = (id: string, { error, hint }: Shell) => (error ? `${id}-error` : hint ? `${id}-hint` : undefined);
 
-/** `dir="auto"` reads the first letter. An empty field has none, so it follows the page and the caret starts on the right side. */
-const flow = (dir: string | undefined, value: unknown) => (dir === 'auto' && !value ? undefined : dir);
+/** `auto` is what is written, and not its first letter alone. */
+const flow = (dir: string | undefined, value: unknown) => (dir === 'auto' ? dirWritten(value) : dir);
 
 type InputProps = Shell & InputHTMLAttributes<HTMLInputElement> & { ref?: Ref<HTMLInputElement> };
 export function TextField({ label, hint, error, optional, className, ...rest }: InputProps) {

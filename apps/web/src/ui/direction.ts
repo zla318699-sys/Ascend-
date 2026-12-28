@@ -9,3 +9,6 @@ export function dirOf(text: string | null | undefined): 'rtl' | 'ltr' {
   if (arabic + latin === 0) return document.documentElement.dir === 'ltr' ? 'ltr' : 'rtl';
   return arabic / (arabic + latin) >= 0.25 ? 'rtl' : 'ltr';
 }
+
+/** The same for a field, while somebody writes in it. An empty one has no letters: it follows the page, and the caret starts on the right side. */
+export const dirWritten = (value: unknown) => (typeof value === 'string' && value !== '' ? dirOf(value) : undefined);

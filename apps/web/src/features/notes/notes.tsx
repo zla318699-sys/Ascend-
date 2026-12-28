@@ -15,7 +15,7 @@ import { Button, IconButton } from '@/ui/button';
 import { Segmented } from '@/ui/choice';
 import { cx } from '@/ui/cx';
 import { Dialog } from '@/ui/dialog';
-import { dirOf } from '@/ui/direction';
+import { dirOf, dirWritten } from '@/ui/direction';
 import { EmptyState, LoadingBlock, Notice, Skeleton, useToast } from '@/ui/feedback';
 import { SelectField } from '@/ui/field';
 import { Sketch } from '@/ui/sketch';
@@ -102,7 +102,7 @@ function Open({ note, carrying, write, onChanged, onRemoved, onMoved }: { note: 
           <NoteEditor doc={first} focused={moved} label={title || say('untitled')} onChange={put}
             onSelection={{ onCard: setCard, onAsk: (q) => void navigate(`/ask?q=${encodeURIComponent(q.slice(0, 400))}`), onSearch: openPalette }}>
             <div className="grid gap-1">
-              <input value={title} dir="auto" maxLength={200} aria-label={say('name')} placeholder={say('untitled')} onChange={(e) => { setTitle(e.target.value); put({ title: e.target.value }); }} className="w-full bg-transparent font-title text-title outline-none" />
+              <input value={title} dir={dirWritten(title)} maxLength={200} aria-label={say('name')} placeholder={say('untitled')} onChange={(e) => { setTitle(e.target.value); put({ title: e.target.value }); }} className="w-full bg-transparent font-title text-title outline-none" />
               <div data-chrome className="-ms-1"><Beside note={note} onTie={(patch) => put(patch, true)} /></div>
             </div>
           </NoteEditor>

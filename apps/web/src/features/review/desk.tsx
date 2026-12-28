@@ -7,7 +7,7 @@ import { useI18n } from '@/i18n';
 import { useWords, words } from '@/i18n/words';
 import { Button } from '@/ui/button';
 import { cx } from '@/ui/cx';
-import { dirOf } from '@/ui/direction';
+import { dirOf, dirWritten } from '@/ui/direction';
 import { Chip, ErrorState, Notice } from '@/ui/feedback';
 import { media } from '@/ui/media';
 import { staysBelow } from '@/ui/stays';
@@ -138,7 +138,7 @@ function Sheet({ card, stacks, onGrade }: SheetProps) {
           </div>
         ) : (
           <>
-            <textarea aria-label={say('write')} aria-describedby={`${id}q ${id}h`} placeholder={say('write')} rows={4} maxLength={4000} dir={text ? 'auto' : undefined} value={text} onChange={(e) => setText(e.target.value)} className="desk-lines" />
+            <textarea aria-label={say('write')} aria-describedby={`${id}q ${id}h`} placeholder={say('write')} rows={4} maxLength={4000} dir={dirWritten(text)} value={text} onChange={(e) => setText(e.target.value)} className="desk-lines" />
             <p id={`${id}h`} className="sr-only">{say('writeHint')}</p>
           </>
         )}

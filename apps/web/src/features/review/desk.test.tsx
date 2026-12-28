@@ -56,6 +56,13 @@ describe('a card on its sheet', () => {
     expect(screen.getByText('من غير ما يقرا العنوان')).toBeInTheDocument();
     expect(screen.getByText('اقتراحنا: صعبة')).toBeInTheDocument();
   });
+  it('runs from the right while an Arabic answer that opens with an English word is written', () => {
+    show();
+    const field = screen.getByLabelText('اكتب اللي فاكره');
+    expect(field).not.toHaveAttribute('dir');
+    fireEvent.change(field, { target: { value: 'Hub بيبعت الإطار لكل المنافذ' } });
+    expect(field).toHaveAttribute('dir', 'rtl');
+  });
   it('does not call an answer forgotten because it was said in other words', async () => {
     server({ check: { score: 0, suggested_grade: 1, matched: [], missing: [{ id: '1', text: 'يكرر الإشارة على كل المنافذ' }] } as unknown as Turned['check'] });
     const onGrade = show();

@@ -11,6 +11,7 @@ import { fits, normalise } from '@/features/search/arabic';
 import { SearchField } from '@/ui/search-field';
 import { Button, IconButton, LinkButton } from '@/ui/button';
 import { cx } from '@/ui/cx';
+import { dirWritten } from '@/ui/direction';
 import { Confirm, Dialog } from '@/ui/dialog';
 import { PageProblem } from '@/app/problem';
 import { ErrorState, Held, LoadingBlock, Notice } from '@/ui/feedback';
@@ -140,7 +141,7 @@ export function Ask() {
             {/* The line for the subject keeps its place until the subjects are here, so the field stays under the finger. */}
             {fresh && (subjects.isPending || (subjects.data?.length ?? 0) > 1) ? <label className={cx(subjects.isPending && 'invisible', "flex min-w-0 flex-wrap items-center gap-2 px-3 pt-1 text-small text-muted")}><span aria-hidden>{t('ask.about')}</span><InlineSelect label={t('ask.about')} value={subject} onChange={(e) => setSubject(e.target.value)}><option value="">{t('ask.all')}</option>{subjects.data?.map((x) => <option key={x.id} value={x.id}>{x.title}</option>)}</InlineSelect></label> : null}
             <div className="flex items-end gap-2">
-            <textarea ref={box} rows={1} dir={text ? 'auto' : undefined} value={text} disabled={paper !== undefined} maxLength={2000} aria-label={t('ask.placeholder')} placeholder={t('ask.placeholder')} onChange={(e) => setText(e.target.value)}
+            <textarea ref={box} rows={1} dir={dirWritten(text)} value={text} disabled={paper !== undefined} maxLength={2000} aria-label={t('ask.placeholder')} placeholder={t('ask.placeholder')} onChange={(e) => setText(e.target.value)}
               onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); ask(text); } }}
               className="field-sizing-content max-h-40 min-h-11 flex-1 resize-none bg-transparent px-3 py-2.5 outline-none disabled:cursor-not-allowed" />
             <Button type="submit" aria-label={t('ask.send')} disabled={!text.trim() || paper !== undefined} busy={send.isPending} className="px-3.5"><ArrowUp size={20} aria-hidden /></Button>

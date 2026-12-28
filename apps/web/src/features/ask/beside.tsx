@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useI18n } from '@/i18n';
 import { useWords, words } from '@/i18n/words';
 import { Button, IconButton } from '@/ui/button';
+import { dirWritten } from '@/ui/direction';
 import { ErrorState, LoadingBlock } from '@/ui/feedback';
 import { Riding } from '@/ui/working';
 import { Thread } from './answer';
@@ -49,7 +50,7 @@ export default function Beside({ session, subject, part, contrasts, open, title,
         </div>
         <form className="field relative flex items-end gap-2 rounded-control p-1" onSubmit={(e) => { e.preventDefault(); ask(text); }}>
           <Riding on={send.isPending} />
-          <textarea rows={1} dir={text ? 'auto' : undefined} value={text} maxLength={2000} aria-label={say('placeholder')} placeholder={say('placeholder')} onChange={(e) => setText(e.target.value)}
+          <textarea rows={1} dir={dirWritten(text)} value={text} maxLength={2000} aria-label={say('placeholder')} placeholder={say('placeholder')} onChange={(e) => setText(e.target.value)}
             onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); ask(text); } }}
             className="field-sizing-content max-h-32 min-h-11 flex-1 resize-none bg-transparent px-3 py-2.5 outline-none" />
           <Button type="submit" aria-label={t('ask.send')} disabled={!text.trim()} busy={send.isPending} className="px-3.5"><ArrowUp size={20} aria-hidden /></Button>
