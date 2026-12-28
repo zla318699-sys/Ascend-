@@ -1,7 +1,7 @@
 /** Reviews: they work without a connection and nothing is counted twice when it returns. */
 import { expect, test, type Page } from '@playwright/test';
 import { Person, serviceWorkerReady, withDueCards } from './helpers';
-import { lightAt, small, wrong } from './looked';
+import { faint, lightAt, small, wrong } from './looked';
 
 const SAID = 'قلتها في سري، ورّيني';
 /** Everything this device keeps for its owner, as text. */
@@ -147,6 +147,22 @@ test('the paper stays under the words while the photograph of a thinner stack is
   expect(await stack()).toBe('stack-2');
   arrive();
   await expect.poll(stack).toBe('stack-1');
+});
+
+test('without the photograph of the paper the words still lie on a sheet that they can be read on', async ({ browser, baseURL }) => {
+  const learner = await Person.create(browser, baseURL!, { still: true });
+  await withDueCards(learner);
+  const { page } = learner;
+  await page.context().route('**/objects/review/**', (route) => route.abort());
+  for (const mode of ['light', 'dark']) {
+    await learner.patch('/me/preferences', { mode });
+    await page.goto('/review');
+    await expect(page.locator('html')).toHaveAttribute('data-mode', mode);
+    expect(await faint(page, '.desk', 4.5), mode).toEqual([]);
+    await page.getByRole('button', { name: 'مش فاكر' }).click();
+    await expect(page.getByRole('button', { name: 'تمام، رجّعهالي بكرة' })).toBeVisible();
+    expect(await faint(page, '.desk', 4.5), `${mode}, turned`).toEqual([]);
+  }
 });
 
 test('a card lies on its sheet: written on, compared and graded, by day and by night', async ({ browser, baseURL }, info) => {
