@@ -56,6 +56,18 @@ describe('a card on its sheet', () => {
     expect(screen.getByText('من غير ما يقرا العنوان')).toBeInTheDocument();
     expect(screen.getByText('اقتراحنا: صعبة')).toBeInTheDocument();
   });
+  it('does not call an answer forgotten because it was said in other words', async () => {
+    server({ check: { score: 0, suggested_grade: 1, matched: [], missing: [{ id: '1', text: 'يكرر الإشارة على كل المنافذ' }] } as unknown as Turned['check'] });
+    const onGrade = show();
+    fireEvent.change(screen.getByLabelText('اكتب اللي فاكره'), { target: { value: 'بينادي على الكل' } });
+    press('قارن إجابتي');
+    expect(await screen.findByText('يكرر الإشارة على كل المنافذ')).toBeInTheDocument();
+    // Words were compared and none was found. That is no ground for a grade, and the page says so.
+    expect(screen.queryByText(/اقتراحنا/)).toBeNull();
+    expect(screen.getByText('المقارنة بالكلمات بس، فاحكم إنت.')).toBeInTheDocument();
+    press(/^عارفها/);
+    expect(onGrade).toHaveBeenCalledWith(3, expect.any(Number));
+  });
   it('has one way on for whoever forgot: the idea in other words, and the card again tomorrow', async () => {
     server({ again: AGAIN });
     const onGrade = show();

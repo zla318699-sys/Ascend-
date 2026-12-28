@@ -18,10 +18,10 @@ export type Grade = 1 | 2 | 3 | 4;
 
 const own = words({
   explain: 'اشرح «{title}» بكلامك', write: 'اكتب اللي فاكره', writeHint: 'المحاولة نفسها بتثبّت، حتى لو الكلام ناقص.', said: 'قلتها في سري، ورّيني', compare: 'قارن إجابتي',
-  first: 'أول مراجعة ليها', seen: 'راجعتها {times}، وآخرها {when}', back: 'الإجابة', right: 'اللي قلته صح', again: 'نفس الفكرة بكلام تاني', tomorrow: 'تمام، رجّعهالي بكرة',
+  first: 'أول مراجعة ليها', seen: 'راجعتها {times}، وآخرها {when}', back: 'الإجابة', right: 'اللي قلته صح', again: 'نفس الفكرة بكلام تاني', tomorrow: 'تمام، رجّعهالي بكرة', judge: 'المقارنة بالكلمات بس، فاحكم إنت.',
 }, {
   explain: 'Explain “{title}” in your own words', write: 'Write what you remember', writeHint: 'Trying is what makes it last, even when it is incomplete.', said: 'I said it to myself, show me', compare: 'Compare my answer',
-  first: 'Its first review', seen: 'Reviewed {times}, last {when}', back: 'The answer', right: 'What you got right', again: 'The same idea in other words', tomorrow: 'Got it, bring it back tomorrow',
+  first: 'Its first review', seen: 'Reviewed {times}, last {when}', back: 'The answer', right: 'What you got right', again: 'The same idea in other words', tomorrow: 'Got it, bring it back tomorrow', judge: 'Only words were compared, so you decide.',
 });
 
 const GRADES = [
@@ -114,6 +114,8 @@ function Sheet({ card, stacks, onGrade }: SheetProps) {
   useEffect(() => { const key = (e: KeyboardEvent) => press(e); window.addEventListener('keydown', key); return () => window.removeEventListener('keydown', key); }, []);
   const days = (n: number) => (n < 1.5 ? t('review.tomorrow') : number(Math.round(n), { style: 'unit', unit: 'day', unitDisplay: 'long' }));
   const [source] = card.sources;
+  // Words are compared, and an answer can be right in other words. Where none was found there is no ground for a grade.
+  const suggested = back?.check && back.check.score > 0 ? back.check.suggested_grade : undefined;
   return (
     <>
       <article className="desk-sheet" style={{ '--shade': SHADE } as CSSProperties}>
@@ -148,10 +150,10 @@ function Sheet({ card, stacks, onGrade }: SheetProps) {
         </div>
       ) : forgot ? <div className="desk-turn"><Button size="large" onClick={() => grade(1)}>{say('tomorrow')}</Button></div> : (
         <fieldset className="appear">
-          <legend className="mb-2 text-small font-semibold">{t('review.question')}{back.check ? <span className="font-normal"> {t('review.suggest', { grade: t(`review.${GRADES[back.check.suggested_grade - 1]!.key}`) })}</span> : null}</legend>
+          <legend className="mb-2 text-small font-semibold">{t('review.question')}{back.check ? <span className="font-normal"> {suggested ? t('review.suggest', { grade: t(`review.${GRADES[suggested - 1]!.key}`) }) : say('judge')}</span> : null}</legend>
           <div className="grid grid-cols-4 gap-2">
             {GRADES.map(({ grade: value, key, look }) => (
-              <button key={key} type="button" onClick={() => grade(value)} className={cx('tap clay grid justify-items-center gap-0.5 rounded-control px-1 py-3', look, back.check?.suggested_grade === value && 'outline-2 outline-offset-2 outline-current')}>
+              <button key={key} type="button" onClick={() => grade(value)} className={cx('tap clay grid justify-items-center gap-0.5 rounded-control px-1 py-3', look, suggested === value && 'outline-2 outline-offset-2 outline-current')}>
                 <span className="font-semibold">{t(`review.${key}`)}</span><span className="text-micro text-ink">{days(card.next_days[key])}</span>
               </button>
             ))}
