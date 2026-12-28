@@ -53,7 +53,7 @@
         var book = root.dataset.style === 'botanical';
         code(book ? '__HOME__' : '__TILES__');
         // The window at which the day begins, after the code that says the words. The page itself asks for the same file: features/today/sunlit.tsx.
-        if (book) ahead('preload', { as: 'image', type: 'image/avif', fetchPriority: 'low', href: '/objects/today/' + root.dataset.theme + (matchMedia('(min-width: 43.5rem)').matches ? '-wide' : '-tall') + (root.dataset.mode === 'dark' ? '-night' : '') + '.avif?v=__MARK__' });
+        if (book) ahead('preload', { as: 'image', type: 'image/avif', fetchPriority: 'low', href: '/objects/today/' + root.dataset.theme + (matchMedia('(min-width: 43.25rem)').matches ? '-wide' : '-tall') + (root.dataset.mode === 'dark' ? '-night' : '') + '.avif?v=__MARK__' });
       }
       if (lesson) { ask('/study-sessions/' + lesson[1]); code('__LESSON__'); }
     } else {

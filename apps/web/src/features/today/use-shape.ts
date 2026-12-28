@@ -5,6 +5,8 @@ export type Shape = 'tall' | 'wide' | 'spread';
 /** In rem, so that a page in letters of twice the size is composed for half the room. */
 const shapeOf = (width: number): Shape => (width >= 54 ? 'spread' : width >= 40 ? 'wide' : 'tall');
 const letters = () => parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+/** Before the page is there to be measured: a window of 43.25rem leaves it 40 between its margins. src/boot.js asks for the photograph by the same rule. */
+const guess = (window: number): Shape => (window < 43.25 ? 'tall' : shapeOf(Math.max(40, window - 4)));
 
 /**
  * The shape for the room that a part of the page has, known before the first paint. It also tells the style sheet how far
@@ -12,7 +14,7 @@ const letters = () => parseFloat(getComputedStyle(document.documentElement).font
  * In a frame of its own the edges are the frame's, and the style sheet knows them.
  */
 export function useShape(ref: RefObject<HTMLElement | null>, framed = false): Shape {
-  const [shape, setShape] = useState(() => shapeOf(window.innerWidth / letters()));
+  const [shape, setShape] = useState(() => guess(window.innerWidth / letters()));
   useLayoutEffect(() => {
     const el = ref.current;
     if (!el || typeof ResizeObserver === 'undefined') return;

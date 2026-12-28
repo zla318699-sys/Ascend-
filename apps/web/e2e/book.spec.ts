@@ -177,6 +177,26 @@ test('what Today is made of is asked for before the app is here, and once: the c
   await context.close();
 });
 
+test('at every width the photograph that is asked for early is the one that the page shows, and no other', async ({ browser, baseURL }) => {
+  test.skip(phone(), 'the windows between a phone and a tablet are set here');
+  const learner = await Person.create(browser, baseURL!, { still: true });
+  await learner.post('/starters/switching');
+  await open(learner.page);
+  const storageState = await learner.page.context().storageState();
+  const seen: Record<number, string[]> = {};
+  // A phone that is opened like a book has 673, and at 692 the page has room for both side by side.
+  for (const width of [600, 640, 673, 691, 692, 768, 1024]) {
+    const context = await browser.newContext({ baseURL: baseURL!, storageState, serviceWorkers: 'block', reducedMotion: 'reduce', viewport: { width, height: 900 } });
+    const page = await context.newPage();
+    const asked = seen[width] = [] as string[];
+    page.on('request', (r) => { const name = /\/objects\/today\/[a-z-]+?-(tall|wide)/.exec(r.url()); if (name) asked.push(name[1]!); });
+    await open(page);
+    await page.waitForLoadState('networkidle');
+    await context.close();
+  }
+  expect(seen).toEqual({ 600: ['tall'], 640: ['tall'], 673: ['tall'], 691: ['tall'], 692: ['wide'], 768: ['wide'], 1024: ['wide'] });
+});
+
 /** Every word of Today that is too faint for what is drawn behind it, one window of the page after the other. */
 const faintBelow = async (page: Page) => {
   const found = new Set<string>();
