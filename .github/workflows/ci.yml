@@ -99,12 +99,20 @@ jobs:
 
   browser:
     # Every journey on a phone and on a desktop, and every page on a tablet as well: axe in twelve looks, and nothing jumps.
+    # The phone and the desktop in three parts each: whole, each would come to its limit of twenty minutes.
     runs-on: ubuntu-latest
     timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
-        project: [phone, desktop, tablet]
+        include:
+          - { project: phone, part: 1/3 }
+          - { project: phone, part: 2/3 }
+          - { project: phone, part: 3/3 }
+          - { project: desktop, part: 1/3 }
+          - { project: desktop, part: 2/3 }
+          - { project: desktop, part: 3/3 }
+          - { project: tablet, part: 1/1 }
     services:
       db:
         image: pgvector/pgvector:pg17
@@ -136,13 +144,13 @@ jobs:
         working-directory: apps/api
       - run: npm ci --no-audit --no-fund && npm run build && npx playwright install --with-deps chromium
         working-directory: apps/web
-      - run: npx playwright test --project=${{ matrix.project }} --trace off
+      - run: npx playwright test --project=${{ matrix.project }} --shard=${{ matrix.part }} --trace off
         working-directory: apps/web
       - name: Keep the screenshots of what failed
         if: failure()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: failed-${{ matrix.project }}
+          name: failed-${{ matrix.project }}-${{ strategy.job-index }}
           path: apps/web/test-results
           retention-days: 5
 
