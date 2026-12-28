@@ -124,6 +124,31 @@ test('on a phone what was said, the answer, and the four ways to grade it stand 
   expect(low).toEqual([]);
 });
 
+test('the paper stays under the words while the photograph of a thinner stack is on its way', async ({ browser, baseURL }) => {
+  const learner = await Person.create(browser, baseURL!, { still: true });
+  const subject = await learner.post<{ id: string }>('/subjects', { title: 'Switching' });
+  for (const n of [1, 2]) await learner.post('/cards', { subject_id: subject.id, front: `سؤال ${n}`, back: `إجابة ${n}`, hint: '' });
+  const { page } = learner;
+  let arrive = () => {};
+  const held = new Promise<void>((done) => { arrive = done; });
+  const thinner = page.waitForRequest(/\/objects\/review\/stack-1\.avif/);
+  await page.context().route('**/objects/review/stack-1.avif*', async (route) => { await held; await route.continue(); });
+  const stack = () => page.locator('.desk-paper').evaluateAll((all) => all.map((e) => /stack-\d/.exec(getComputedStyle(e).getPropertyValue('--stack'))![0]).join());
+  await page.goto('/review');
+  await expect(page.getByRole('button', { name: 'مش فاكر' })).toBeVisible();
+  // It is asked for while the card before it is being read.
+  await thinner;
+  await page.getByRole('button', { name: 'مش فاكر' }).click();
+  await page.getByRole('button', { name: 'تمام، رجّعهالي بكرة' }).click();
+  await expect(page.getByRole('button', { name: 'مش فاكر' })).toBeVisible();
+  await page.waitForTimeout(400);
+  const box = (await page.locator('.desk-sheet').boundingBox())!;
+  expect(await lightAt(page, box.x + 12, box.y + box.height / 2) - await lightAt(page, box.x + box.width / 2, box.y - 24), 'the words lie on paper').toBeGreaterThan(12);
+  expect(await stack()).toBe('stack-2');
+  arrive();
+  await expect.poll(stack).toBe('stack-1');
+});
+
 test('a card lies on its sheet: written on, compared and graded, by day and by night', async ({ browser, baseURL }, info) => {
   test.setTimeout(80_000);
   const learner = await Person.create(browser, baseURL!, { still: true });

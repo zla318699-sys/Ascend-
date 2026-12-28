@@ -34,6 +34,36 @@ const GRADES = [
 /** How thick the stack is. It thins out as the day's cards are done. */
 const STACKS = [7, 4, 2, 1] as const;
 export const stackFor = (left: number) => STACKS.find((n) => left >= n) ?? 1;
+const photographOf = (stack: number) => media(`/objects/review/stack-${stack}.avif`);
+/** The photographs that were asked for, held so that the style sheet finds them. One that did not come is asked for again. */
+const held = new Map<number, HTMLImageElement>();
+async function read(stack: number): Promise<void> {
+  const image = held.get(stack) ?? new Image();
+  if (!held.has(stack)) { image.src = photographOf(stack); held.set(stack, image); }
+  await image.decode?.().catch((e: unknown) => { held.delete(stack); throw e; });
+}
+/**
+ * The stack that lies under the sheet. A thinner one is fetched while the card before it is being read, and is laid over
+ * the old one when it is here. The old one goes a moment later, and stays where no other comes, as without a network:
+ * words never lie on the bare table.
+ */
+function useStacks(left: number): number[] {
+  const now = stackFor(left);
+  const [lying, setLying] = useState([now]);
+  const top = lying.at(-1);
+  useEffect(() => { void read(stackFor(left - 1)).catch(() => undefined); }, [left]);
+  useEffect(() => {
+    let wanted = true;
+    if (top !== now) void read(now).then(() => { if (wanted) setLying((old) => [...old.slice(-1), now]); }, () => undefined);
+    return () => { wanted = false; };
+  }, [now, top, left]);
+  useEffect(() => {
+    if (lying.length < 2) return;
+    const covered = setTimeout(() => setLying((old) => old.slice(-1)), 160);
+    return () => clearTimeout(covered);
+  }, [lying]);
+  return lying;
+}
 
 const SHADE = `url(${media('/objects/review/shade.avif')})`;
 /** The table under the sheet. It covers the window, so it lies beside the page and not in it. */
@@ -41,19 +71,19 @@ const Table = () => createPortal(<LookScope style="botanical" aria-hidden classN
 
 interface SheetProps {
   card: Card;
-  /** How many of today's cards are left, with this one. */
-  left: number;
+  stacks: number[];
   onGrade: (grade: Grade, ms: number) => void;
 }
 
 /** One card of today, on a sheet of paper in the light of the window. What the page has to say stands above it. */
-export function Desk({ card, left, onGrade, children }: SheetProps & { children?: ReactNode }) {
+export function Desk({ card, left, onGrade, children }: Omit<SheetProps, 'stacks'> & { /** How many of today's cards are left, with this one. */ left: number; children?: ReactNode }) {
+  const stacks = useStacks(left);
   return (
     // Paper is paper in every look. The inks of glass are made for what shows through it, and would be lost on this.
     <LookScope style="botanical" className="desk text-ink" data-clear>
       <Table />
       {children}
-      <Sheet key={card.id} card={card} left={left} onGrade={onGrade} />
+      <Sheet key={card.id} card={card} stacks={stacks} onGrade={onGrade} />
     </LookScope>
   );
 }
@@ -62,7 +92,7 @@ export function Desk({ card, left, onGrade, children }: SheetProps & { children?
  * One question. The answer is not in the page and has not left the server until the learner has written something, has
  * said it to themselves, or admits that it is gone. How well it went is asked only after that.
  */
-function Sheet({ card, left, onGrade }: SheetProps) {
+function Sheet({ card, stacks, onGrade }: SheetProps) {
   const { comma, t, number, relativeDay } = useI18n();
   const say = useWords(own);
   const id = useId();
@@ -86,8 +116,8 @@ function Sheet({ card, left, onGrade }: SheetProps) {
   const [source] = card.sources;
   return (
     <>
-      <article className="desk-sheet" style={{ '--shade': SHADE, '--stack': `url(${media(`/objects/review/stack-${stackFor(left)}.avif`)})` } as CSSProperties}>
-        <div aria-hidden className="desk-paper" />
+      <article className="desk-sheet" style={{ '--shade': SHADE } as CSSProperties}>
+        {stacks.map((stack) => <div key={stack} aria-hidden className="desk-paper" style={{ '--stack': `url(${photographOf(stack)})` } as CSSProperties} />)}
         <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-small">
           <span className="font-semibold"><bdi>{card.subject}</bdi>{source?.document_id && source.title ? <span className="font-normal">{comma}<bdi>{source.title}</bdi></span> : null}</span>
           {card.kind === 'own' ? <Chip>{t('review.own')}</Chip> : <span className="text-muted">{card.reviews > 0 && card.last_reviewed_at ? say('seen', { times: t('common.times', { count: card.reviews }), when: relativeDay(card.last_reviewed_at) }) : say('first')}</span>}
