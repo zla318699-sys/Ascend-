@@ -226,12 +226,23 @@ test('at every width the photograph that is asked for early is the one that the 
 
 /** Every word of Today that is too faint for what is drawn behind it, one window of the page after the other. */
 const faintBelow = async (page: Page) => {
-  const found = new Set<string>();
+  const [found, looked] = [new Set<string>(), [] as number[]];
   const [page_, window_] = await page.evaluate(() => [document.documentElement.scrollHeight, innerHeight]);
   for (let top = 0; top < page_!; top += window_! * 0.7) {
-    await page.evaluate((top) => scrollTo({ top, behavior: 'instant' }), top);
+    looked.push(await page.evaluate((top) => { scrollTo({ top, behavior: 'instant' }); return scrollY; }, top));
     for (const words of await faint(page, '.sun')) found.add(words);
   }
+  // And none was left out: each line stood above the bar in one of these windows.
+  for (const words of await page.evaluate((looked) => {
+    const foot = [...document.querySelectorAll('[data-dock]')].find((e) => e.checkVisibility())?.getBoundingClientRect().top ?? innerHeight;
+    const [walk, out] = [document.createTreeWalker(document.querySelector('.sun')!, NodeFilter.SHOW_TEXT), [] as string[]];
+    for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+      if (!n.textContent?.trim() || n.parentElement!.closest('.sr-only') || !n.parentElement!.checkVisibility()) continue;
+      const range = document.createRange(); range.selectNodeContents(n);
+      for (const r of range.getClientRects()) if (!looked.some((at) => r.top + scrollY >= at && r.bottom + scrollY <= at + foot)) out.push(`never looked at: "${n.textContent.trim().slice(0, 32)}"`);
+    }
+    return out;
+  }, looked)) found.add(words);
   await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
   return [...found];
 };

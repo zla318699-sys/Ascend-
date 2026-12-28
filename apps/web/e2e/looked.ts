@@ -42,6 +42,8 @@ export async function faint(page: Page, which: string, least = 5.5, large = 4.5)
     const pen = Object.assign(document.createElement('canvas'), { width: 1, height: 1 }).getContext('2d', { willReadFrequently: true })!;
     const read = (c: string) => { pen.clearRect(0, 0, 1, 1); pen.fillStyle = c; pen.fillRect(0, 0, 1, 1); return [...pen.getImageData(0, 0, 1, 1).data]; };
     const found = new Map<string, { text: string; box: number[]; ink: number[]; size: number }>();
+    // The bar at the foot of a phone floats a little above the edge. What shows in that gap is on its way, in the shadow of the bar. It is read, and measured, above it.
+    const bar = [...document.querySelectorAll('[data-dock]')].find((e) => e.checkVisibility())?.getBoundingClientRect().top ?? Infinity;
     for (const root of document.querySelectorAll(which)) {
       const walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
       for (let n = walk.nextNode(); n; n = walk.nextNode()) {
@@ -52,7 +54,7 @@ export async function faint(page: Page, which: string, least = 5.5, large = 4.5)
           // The letters stand in the middle of their line. Above and below them is only the line.
           const [top, foot] = [r.top + r.height * 0.24, r.bottom - r.height * 0.2];
           const [x, y, w, h] = [Math.max(0, r.left), Math.max(0, top), Math.min(innerWidth, r.right) - Math.max(0, r.left), Math.min(innerHeight, foot) - Math.max(0, top)];
-          if (w < 3 || h < 6) continue;
+          if (w < 3 || h < 6 || (r.top >= bar && !e.closest('[data-dock]'))) continue;
           // Only what is seen: nothing else lies over the middle of it.
           const over = document.elementsFromPoint(x + w / 2, y + h / 2).find((at) => getComputedStyle(at).pointerEvents !== 'none' && at.checkVisibility());
           if (getComputedStyle(e).pointerEvents !== 'none' && over && !over.contains(e) && !e.contains(over)) continue;
