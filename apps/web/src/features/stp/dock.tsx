@@ -27,7 +27,7 @@ function Asked({ lab, act }: Props) {
   );
 }
 
-function Stages({ lab, act }: Props) {
+function Stages({ lab, act, hand }: Props & { /** The same, for what is pressed and does not run by itself. */ hand: Dispatch<Deed> }) {
   const say = useWords(SAY);
   const { still } = useLook();
   const [playing, setPlaying] = useState(false);
@@ -37,12 +37,12 @@ function Stages({ lab, act }: Props) {
     const timer = setTimeout(() => act({ do: 'stage', to: lab.stage + 1 }), 3200);
     return () => clearTimeout(timer);
   }, [running, lab.stage, act]);
-  const go = (to: number) => { setPlaying(false); act({ do: 'stage', to }); };
+  const go = (to: number) => { setPlaying(false); hand({ do: 'stage', to }); };
   const press = () => {
-    if (lab.stage === LAST) { act({ do: 'stage', to: 0 }); setPlaying(!still); return; }
+    if (lab.stage === LAST) { hand({ do: 'stage', to: 0 }); setPlaying(!still); return; }
     // Without movement nothing runs by itself: the same button goes on by one.
-    if (still) { act({ do: 'stage', to: lab.stage + 1 }); return; }
-    if (!running) act({ do: 'stage', to: lab.stage + 1 });
+    if (still) { hand({ do: 'stage', to: lab.stage + 1 }); return; }
+    if (!running) hand({ do: 'stage', to: lab.stage + 1 });
     setPlaying(!running);
   };
   const Sign = running ? Pause : lab.stage === LAST ? RotateCcw : Play;
@@ -80,19 +80,25 @@ function Priority({ lab, act }: Props) {
 /** What is to be seen, in words, and under it what the learner can change. */
 export function Dock({ lab, act }: Props) {
   const say = useWords(SAY);
+  const { still } = useLook();
+  // Where the sheet has been drawn over the scene, what is pressed on it would happen unseen. A key stays with what has the focus.
+  const hand = (deed: Deed) => {
+    act(deed);
+    if (window.scrollY > 0 && !document.activeElement?.matches(':focus-visible')) window.scrollTo({ top: 0, behavior: still ? 'auto' : 'smooth' });
+  };
   const told = tell(lab);
   const words = say(told.key, told.values);
   return (
     <section aria-label={say('lab')} className="stp-dock pane ink-room">
       <div className="stp-told">
-        <div aria-live="polite" className="min-w-0 flex-1">{lab.next ? <Asked lab={lab} act={act} /> : <p>{lab.said ? <strong className={cx('stp-verdict', lab.said.right ? 'text-success-text' : 'text-error-text')}>{say(lab.said.right ? 'right' : 'wrong')} </strong> : null}{words}</p>}</div>
+        <div aria-live="polite" className="min-w-0 flex-1">{lab.next ? <Asked lab={lab} act={hand} /> : <p>{lab.said ? <strong className={cx('stp-verdict', lab.said.right ? 'text-success-text' : 'text-error-text')}>{say(lab.said.right ? 'right' : 'wrong')} </strong> : null}{words}</p>}</div>
         {lab.next ? null : <p className="stp-hint text-small text-muted">{say(lab.net.on ? 'hint' : 'hintRing')}</p>}
       </div>
       <div className="stp-tools">
-        {lab.net.on ? <><Priority lab={lab} act={act} /><Stages lab={lab} act={act} /></> : null}
+        {lab.net.on ? <><Priority lab={lab} act={hand} /><Stages lab={lab} act={act} hand={hand} /></> : null}
         <span className="flex flex-wrap gap-2">
-          <Button look={lab.net.on ? 'quiet' : 'primary'} aria-disabled={Boolean(lab.next)} icon={<Send size={18} aria-hidden className="rtl:-scale-x-100" />} onClick={() => act({ do: 'send' })}>{say('send', { id: lab.chosen })}</Button>
-          {lab.topic === 'storm' ? <Button look="quiet" onClick={() => act({ do: 'power' })}>{say(lab.net.on ? 'turnOff' : 'turnOn')}</Button> : null}
+          <Button look={lab.net.on ? 'quiet' : 'primary'} aria-disabled={Boolean(lab.next)} icon={<Send size={18} aria-hidden className="rtl:-scale-x-100" />} onClick={() => hand({ do: 'send' })}>{say('send', { id: lab.chosen })}</Button>
+          {lab.topic === 'storm' ? <Button look="quiet" onClick={() => hand({ do: 'power' })}>{say(lab.net.on ? 'turnOff' : 'turnOn')}</Button> : null}
         </span>
       </div>
     </section>

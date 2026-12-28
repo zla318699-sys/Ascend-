@@ -311,17 +311,45 @@ for (const [name, look, size] of [
   });
 }
 
-test('on a phone the scene, the name of the part, its first words and what can be done lie in one window', async ({ browser, baseURL }, info) => {
-  test.skip(info.project.name !== 'phone', 'on a wide window they stand side by side');
-  const learner = await Person.create(browser, baseURL!, { still: true });
-  const { page } = learner;
-  // The second part, where everything can be done in the lab that there is to do.
+/** The second part, where everything can be done in the lab that there is to do. */
+async function openAtTheTree(learner: Person) {
   let now = await open(learner);
   for (let i = 0; !(now.step === 'explain' && now.part === 1); i += 1) {
     const kind = now.step === 'recall' ? 'answer' : now.step === 'explain' ? 'ready' : 'continue';
     now = await learner.post<Session>(`/study-sessions/${now.id}/actions`, { client_id: `w-${i}-${now.id}`.slice(0, 60), version: now.version, kind, ...(kind === 'answer' ? { answer: (await answerKey(now.question!.id))[now.question!.id], confidence: 3, response_ms: 4000 } : {}) });
   }
-  await page.reload();
+  await learner.page.reload();
+  await expect(learner.page.getByRole('heading', { level: 1, name: 'بروتوكول شجرة الامتداد' })).toBeVisible();
+}
+
+test('on a phone the lab comes back into view when something is pressed below it, and a key keeps its place', async ({ browser, baseURL }, info) => {
+  test.skip(info.project.name !== 'phone', 'on a wide window nothing lies over the scene');
+  const learner = await Person.create(browser, baseURL!);
+  const { page } = learner;
+  await openAtTheTree(learner);
+  await settled(page);
+  const send = page.getByRole('button', { name: 'ابعت بث من SW1' });
+  // The thumb brings the button up, and with it the sheet goes over the scene.
+  await page.evaluate(() => window.scrollTo(0, 260));
+  await expect(send).toBeInViewport({ ratio: 1 });
+  expect((await astray(page)).join(), 'the scene lies under the sheet').toContain('meets the sheet');
+  await send.tap();
+  // What was pressed happens on the scene, and the first switch is reached after a second.
+  await expect.poll(() => astray(page), { timeout: 900, intervals: [100] }).toEqual([]);
+  await expect(page.getByText(/البث وصل كل سويتش مرة واحدة/)).toBeInViewport();
+
+  // With a key the page stays, or what has the focus would be gone from the window.
+  await new Keys(page).button('ابعت بث من SW1');
+  await page.waitForTimeout(500);
+  await expect(send).toBeFocused();
+  await expect(send).toBeInViewport({ ratio: 1 });
+});
+
+test('on a phone the scene, the name of the part, its first words and what can be done lie in one window', async ({ browser, baseURL }, info) => {
+  test.skip(info.project.name !== 'phone', 'on a wide window they stand side by side');
+  const learner = await Person.create(browser, baseURL!, { still: true });
+  const { page } = learner;
+  await openAtTheTree(learner);
   // The phone of the chosen picture, a common one, and a small one: there the steps of the tree come after a short movement of the thumb.
   for (const [width, height, seen] of [[390, 844, ['name', 'words', 'told', 'priority', 'steps']], [412, 839, ['name', 'words', 'told', 'priority', 'steps']], [360, 740, ['name', 'words', 'told', 'priority']]] as const) {
     await page.setViewportSize({ width, height });
