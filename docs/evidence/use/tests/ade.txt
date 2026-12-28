@@ -3,187 +3,187 @@ TAP version 13
 # Subtest: there are exactly six identities and Sage Whiskers is the default
 ok 1 - there are exactly six identities and Sage Whiskers is the default
   ---
-  duration_ms: 5.274332
+  duration_ms: 5.604476
   type: 'test'
   ...
 # Subtest: the owner's three reference colours are used verbatim in every identity
 ok 2 - the owner's three reference colours are used verbatim in every identity
   ---
-  duration_ms: 3.516815
+  duration_ms: 3.569859
   type: 'test'
   ...
 # Subtest: every identity defines every semantic colour in both modes
 ok 3 - every identity defines every semantic colour in both modes
   ---
-  duration_ms: 2.801127
+  duration_ms: 2.824687
   type: 'test'
   ...
 # Subtest: body text reaches 7:1 and secondary text 4.5:1 on every reading surface
 ok 4 - body text reaches 7:1 and secondary text 4.5:1 on every reading surface
   ---
-  duration_ms: 4.977395
+  duration_ms: 5.057272
   type: 'test'
   ...
 # Subtest: text on every filled colour reaches 4.5:1, including hover and pressed
 ok 5 - text on every filled colour reaches 4.5:1, including hover and pressed
   ---
-  duration_ms: 4.206576
+  duration_ms: 4.15127
   type: 'test'
   ...
 # Subtest: focus rings, field borders, icons and chart marks reach 3:1
 ok 6 - focus rings, field borders, icons and chart marks reach 3:1
   ---
-  duration_ms: 4.124565
+  duration_ms: 4.187763
   type: 'test'
   ...
 # Subtest: a colour keeps its meaning by night: the accent stays the accent, and the action is never the accent
 ok 7 - a colour keeps its meaning by night: the accent stays the accent, and the action is never the accent
   ---
-  duration_ms: 3.234633
+  duration_ms: 3.009264
   type: 'test'
   ...
 # Subtest: the plant is visible against its window
 ok 8 - the plant is visible against its window
   ---
-  duration_ms: 2.961895
+  duration_ms: 2.831625
   type: 'test'
   ...
 # Subtest: an identity changes shape, texture, material and plant, not only colour
 ok 9 - an identity changes shape, texture, material and plant, not only colour
   ---
-  duration_ms: 2.939384
+  duration_ms: 2.953562
   type: 'test'
   ...
 # Subtest: interface motion stays within 110-240 ms and teaching motion is named separately
 ok 10 - interface motion stays within 110-240 ms and teaching motion is named separately
   ---
-  duration_ms: 2.966753
+  duration_ms: 2.857556
   type: 'test'
   ...
 # Subtest: there are nine styles: the base and one for each of the eight references
 ok 11 - there are nine styles: the base and one for each of the eight references
   ---
-  duration_ms: 3.201952
+  duration_ms: 3.367808
   type: 'test'
   ...
 # Subtest: a style and a room are independent: a style never changes which room it is, nor what red, amber and green mean
 ok 12 - a style and a room are independent: a style never changes which room it is, nor what red, amber and green mean
   ---
-  duration_ms: 2.868093
+  duration_ms: 2.850946
   type: 'test'
   ...
 # Subtest: text is readable on every material of every style, in every room, by day and by night, as it is composited
 ok 13 - text is readable on every material of every style, in every room, by day and by night, as it is composited
   ---
-  duration_ms: 16.237681
+  duration_ms: 16.182195
   type: 'test'
   ...
 # Subtest: the numbers that the look studio shows are the lowest of each look, and none is under the limit
 ok 14 - the numbers that the look studio shows are the lowest of each look, and none is under the limit
   ---
-  duration_ms: 14.120974
+  duration_ms: 12.651053
   type: 'test'
   ...
 # Subtest: what is read lies on something solid, in every style
 ok 15 - what is read lies on something solid, in every style
   ---
-  duration_ms: 2.682897
+  duration_ms: 2.465877
   type: 'test'
   ...
 # Subtest: the names on a floating pane stay readable whatever passes under it
 ok 16 - the names on a floating pane stay readable whatever passes under it
   ---
-  duration_ms: 10.009804
+  duration_ms: 10.168192
   type: 'test'
   ...
 # Subtest: the base style keeps body text at 7:1 on paper, on the wall and on the table of the stage
 ok 17 - the base style keeps body text at 7:1 on paper, on the wall and on the table of the stage
   ---
-  duration_ms: 2.691996
+  duration_ms: 2.612383
   type: 'test'
   ...
 # Subtest: the day has four hours of light, for the page and for the scenes alike
 ok 18 - the day has four hours of light, for the page and for the scenes alike
   ---
-  duration_ms: 2.4589
+  duration_ms: 2.303772
   type: 'test'
   ...
 # Subtest: responsive and accessibility values are tokens too
 ok 19 - responsive and accessibility values are tokens too
   ---
-  duration_ms: 2.411017
+  duration_ms: 3.376642
   type: 'test'
   ...
 # Subtest: the first visit carries the base style only
 ok 20 - the first visit carries the base style only
   ---
-  duration_ms: 1.457926
+  duration_ms: 0.503892
   type: 'test'
   ...
 # Subtest: on a page that is drawn anew the quiet words are held to 5.5, on every surface that is read in every look
 ok 21 - on a page that is drawn anew the quiet words are held to 5.5, on every surface that is read in every look
   ---
-  duration_ms: 5.670832
+  duration_ms: 5.593747
   type: 'test'
   ...
 # Subtest: and so are its coloured words: a link, the time of what comes next, and the words on the one button
 ok 22 - and so are its coloured words: a link, the time of what comes next, and the words on the one button
   ---
-  duration_ms: 6.712985
+  duration_ms: 6.976759
   type: 'test'
   ...
 # Subtest: a page that is drawn anew keeps the colours of its room: what could be read before is not touched
 ok 23 - a page that is drawn anew keeps the colours of its room: what could be read before is not touched
   ---
-  duration_ms: 2.473633
+  duration_ms: 2.483593
   type: 'test'
   ...
 # Subtest: over a photograph the trays of glass are solid, and a page that is drawn anew takes its own inks
 ok 24 - over a photograph the trays of glass are solid, and a page that is drawn anew takes its own inks
   ---
-  duration_ms: 0.415682
+  duration_ms: 0.471215
   type: 'test'
   ...
 # Subtest: the list for Figma holds the colours that Figma has, and none that only a page drawn anew uses
 ok 25 - the list for Figma holds the colours that Figma has, and none that only a page drawn anew uses
   ---
-  duration_ms: 0.839254
+  duration_ms: 0.767267
   type: 'test'
   ...
 # Subtest: titles and lessons are set in one family that has both scripts
 ok 26 - titles and lessons are set in one family that has both scripts
   ---
-  duration_ms: 0.82653
+  duration_ms: 0.787825
   type: 'test'
   ...
 # Subtest: the interface has one family for each script
 ok 27 - the interface has one family for each script
   ---
-  duration_ms: 0.662944
+  duration_ms: 0.683028
   type: 'test'
   ...
 # Subtest: every weight that a style asks for is there, in both scripts
 ok 28 - every weight that a style asks for is there, in both scripts
   ---
-  duration_ms: 0.326745
+  duration_ms: 0.356043
   type: 'test'
   ...
 # Subtest: the interface brings each script from its own family, and nothing that nobody reads
 ok 29 - the interface brings each script from its own family, and nothing that nobody reads
   ---
-  duration_ms: 0.130621
+  duration_ms: 0.143024
   type: 'test'
   ...
 # Subtest: every family is one that may be shipped with the app
 ok 30 - every family is one that may be shipped with the app
   ---
-  duration_ms: 0.452395
+  duration_ms: 0.423024
   type: 'test'
   ...
 # Subtest: on a phone no letter is under 15 px, on every page that was drawn anew
 ok 31 - on a phone no letter is under 15 px, on every page that was drawn anew
   ---
-  duration_ms: 0.41393
+  duration_ms: 0.467145
   type: 'test'
   ...
 1..31
@@ -194,4 +194,4 @@ ok 31 - on a phone no letter is under 15 px, on every page that was drawn anew
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 192.831864
+# duration_ms 184.982799

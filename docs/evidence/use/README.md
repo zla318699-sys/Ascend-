@@ -1,6 +1,6 @@
 # The three screens in use: before and after, and ten minutes on a phone
 
-**Before** is commit `54f381d`, version 0.4.0 as a whole. **After** is this branch, on commit `d017ae3`. Each ran with its own server on the same tables. Every walk had a made-up learner of its own, all with the same day: seven cards due, a lesson on spanning tree half way through, an exam in a week. A finger was sent to the page as a phone sends it, and the browser gave out every frame that it drew, about sixty in a second.
+**Before** is commit `54f381d`, version 0.4.0 as a whole. **After** is this branch, on commit `9e6508d`. The walks were recorded on `d017ae3` and walked again on `9e6508d`: each of the 40 moments shows the same, apart from the hours in the plan and where a frame was on its way. The corrections between the two show in other moments: opening the app anew without a network, an exam of a long name, a paper that is still open, and notes. Each ran with its own server on the same tables. Every walk had a made-up learner of its own, all with the same day: seven cards due, a lesson on spanning tree half way through, an exam in a week. A finger was sent to the page as a phone sends it, and the browser gave out every frame that it drew, about sixty in a second.
 
 The recordings are not kept in the repository. The owner has them: one for each screen on a phone, and one on a computer. The pictures here are moments of the same walks, as the browser drew them. On the last one, which puts four corrections side by side, a grey box stands where the keyboard would be. In the recordings the round mark shows where the finger was, and the strip above says what is happening. Neither is a part of the app.
 
@@ -33,7 +33,7 @@ The browser drew without a graphics card. That a movement is smooth here does no
 
 ## What was corrected on the way
 
-Using them found twelve things that no test had said. [Each with how it was found and what was wrong](../../../IMPLEMENTATION-LOG.md#what-was-found-by-using-the-three-screens-for-ten-minutes). Each has a test that failed first.
+Using them, and running every check once more in the evening, found sixteen things that no test had said before. [Each with how it was found and what was wrong](../../../IMPLEMENTATION-LOG.md#what-was-found-by-using-the-three-screens-for-ten-minutes). Each has a test that failed first.
 
 Before is here the state after Today was opened as a book, commit `57406d2`.
 
@@ -47,11 +47,13 @@ The owner will do this on a real phone. This is what a browser said that is set 
 |---|---|---|
 | Install | Chromium was asked whether the app can be installed, and the button in the settings was looked for | It can, and the button is there. The icon on a real home screen was not seen |
 | Write in Arabic | Letter by letter, as a keyboard composes them: in the answer of a lesson, on a card, to the tutor, and in the title and the text of a note. On a card also with the window as low as a keyboard leaves it | Every letter arrived once. The button is in the window, and one press is enough |
-| Turn the network off and on | In the middle of a step of the lesson, of a card, and of a cold start | The lab and the cards go on. Today opens. What was given meanwhile is sent once: one answer took the attempts from nine to ten, two cards the reviews from one to three. A step of the lesson that is pressed without a network waits about 18 seconds, says so, and keeps what was written |
+| Turn the network off and on | In the middle of a step of the lesson, of a card, and of a cold start | The lab and the cards go on. Today opens. A card that was graded is not asked again when the app is closed and opened. What was given meanwhile is sent once: one answer took the attempts from nine to ten, two cards the reviews from one to three. A step of the lesson that is pressed without a network waits about 18 seconds, says so, and keeps what was written |
 | Change the account | Out and in as somebody else on the same device, with reviews still waiting | The second person sees nothing of the first. The reviews were sent before, or named |
 | Update | An app that was opened with 0.3.1 while this version took its place | It goes on, says that there is a newer one, and changes with one press. Still signed in, and a review that waited arrives |
 
 ## What was measured
+
+On `9e6508d`, and on `54f381d` where it says before. The cards were asked through the same request that the app sends.
 
 | | |
 |---|---|
@@ -62,17 +64,17 @@ The owner will do this on a real phone. This is what a browser said that is set 
 
 ## The last run
 
-Every check of CI, on commit `d017ae3`, on 2026-12-28. The databases were made for this run and were empty. The commits after it change documents only.
+Every check of CI, on commit `9e6508d`, on 2026-12-28. The databases were made for this run and were empty. The commits after it change documents only.
 
 | What | Command | Result | Record |
 |---|---|---|---|
 | The server, all of it, on new and empty databases | `uv run pytest` | **734 passed**, 10 skipped, 0 failed | [server.txt](tests/server.txt) |
-| Every journey and every page on a phone | `npx playwright test --project=phone` | **317 passed**, 14 skipped, 0 failed | [phone.txt](tests/phone.txt) |
-| The same on a desktop | `npx playwright test --project=desktop` | **305 passed**, 18 skipped, 0 failed | [desktop.txt](tests/desktop.txt) |
+| Every journey and every page on a phone | `npx playwright test --project=phone` | **322 passed**, 14 skipped, 0 failed | [phone.txt](tests/phone.txt) |
+| The same on a desktop | `npx playwright test --project=desktop` | **309 passed**, 19 skipped, 0 failed | [desktop.txt](tests/desktop.txt) |
 | Every page on a tablet | `npx playwright test --project=tablet` | **68 passed**, 2 skipped, 0 failed | [tablet.txt](tests/tablet.txt) |
 | Units and engines in the browser | `npx vitest run` | **377 passed** | [web-unit.txt](tests/web-unit.txt) |
 | The server as on Supabase: its own database, pooler and file store | `infra/supabase/lab/test.sh` | **400 passed**, 6 skipped, 0 failed | [lab-server.txt](tests/lab-server.txt) |
-| Signing up, files, reviews and the installed app as on Vercel, on two containers that are frozen between requests | `infra/supabase/lab/serve.sh` | **29 passed**, 1 skipped, 0 failed | [lab-served.txt](tests/lab-served.txt) |
+| Signing up, files, reviews and the installed app as on Vercel, on two containers that are frozen between requests | `infra/supabase/lab/serve.sh` | **30 passed**, 1 skipped, 0 failed | [lab-served.txt](tests/lab-served.txt) |
 | Every component, in both languages, nine styles, day and night | `npm run build && npm run check` in `apps/storybook` | 32 stories in 288 looks, nothing found | [storybook.txt](tests/storybook.txt) |
 | Design tokens are the generated ones, and every contrast holds | `node build.mjs && node --test` | **31 passed** | [ade.txt](tests/ade.txt) |
 | Script before the first word of a page | `npm run budget` | 137 KB to sign in, 158 for Today as a book and 161 in tiles, 152 for a lesson, 164.6 for a lesson in its lab, 159 for the review | [budget.txt](tests/budget.txt) |

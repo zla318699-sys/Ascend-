@@ -46,9 +46,11 @@ What is not finished, not proven, or needs the owner. Updated 2026-12-28, for 0.
 
 **Signing out in the middle of an exam without a network.** Reviews and notes that have not been sent are sent first, or named. Answers of an exam that is still open are not named: the exam and what had been sent go on, and an answer given since the network went is lost with the device's memory.
 
+**Today without a network** shows the numbers that it had while there was one. Cards that were reviewed since then are still counted there until it is back. The review itself leaves them out.
+
 **Room for more code.** Today needs 158 KB of its 165 as a book and 161 in tiles, a lesson 152, and a lesson in its lab 164.6. The next thing in the lab has to be fetched later, or take something out ([decision 21](adr/0021-a-page-weighs-what-it-is-made-of.md)).
 
-**Today on a very small or a very low window.** In a window of 320 px and more in width and 640 and more in height, what waits today is seen before anyone scrolls. In a lower one, such as 320 x 568, the last of the three lines is half under the bar, and on a phone that lies on its side all three are reached by moving the page up.
+**Today on a very small or a very low window.** In a window of 320 px and more in width and 640 and more in height, what waits today is seen before anyone scrolls. Where the lesson, the exam and the time all need a second line at 320 px, the last line is half under the bar, and so it is in a lower window such as 320 x 568, and on a phone that lies on its side all three are reached by moving the page up.
 
 **The open book belongs to the house style.** The other eight styles show Today in the tiles that they were made with. They say the same.
 

@@ -150,7 +150,7 @@ tests/api/test_backup.py::test_a_damaged_backup_is_refused_before_anything_is_wr
 tests/api/test_backup.py::test_a_database_in_use_is_never_overwritten PASSED [ 99%]
 tests/api/test_backup.py::test_the_manifest_holds_no_password PASSED     [100%]
 
-============================= 148 passed in 56.04s =============================
+============================= 148 passed in 56.19s =============================
 ============================= test session starts ==============================
 collecting ... collected 135 items
 
@@ -290,7 +290,7 @@ tests/api/test_privacy.py::test_the_only_owner_of_a_shared_space_must_hand_it_ov
 tests/api/test_way_back.py::test_going_back_a_version_keeps_every_word_of_every_note PASSED [ 99%]
 tests/api/test_way_back.py::test_going_back_gives_an_exam_without_a_clock_three_hours_and_keeps_its_answers PASSED [100%]
 
-============================= 135 passed in 43.72s =============================
+============================= 135 passed in 44.55s =============================
 ============================= test session starts ==============================
 collecting ... collected 123 items
 
@@ -425,7 +425,7 @@ SKIPPED [1] tests/api/test_supabase.py:52: needs infra/supabase/lab
 SKIPPED [1] tests/api/test_supabase.py:60: needs infra/supabase/lab
 SKIPPED [1] tests/api/test_supabase.py:72: needs infra/supabase/lab
 SKIPPED [2] tests/api/test_supabase.py:93: needs infra/supabase/lab
-======================= 114 passed, 9 skipped in 28.84s ========================
+======================= 114 passed, 9 skipped in 29.57s ========================
 ============================= test session starts ==============================
 collecting ... collected 338 items
 
@@ -770,4 +770,4 @@ tests/unit/test_web.py::test_whoever_only_asks_for_the_headers_gets_them PASSED 
 
 =========================== short test summary info ============================
 SKIPPED [1] tests/unit/test_semantic.py:57: needs the local model
-======================= 337 passed, 1 skipped in 17.20s ========================
+======================= 337 passed, 1 skipped in 19.16s ========================

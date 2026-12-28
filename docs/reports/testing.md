@@ -31,7 +31,7 @@ Seven tests are skipped on the phone, seven on the desktop and one on the tablet
 
 ### New on top of 0.4.0: the three screens in use
 
-The last run, on commit `d017ae3`: 734 tests of the server, 317 in the browser on a phone, 305 on a desktop and 68 on a tablet, 377 units, 400 in the Supabase lab, and none failed ([its records](../evidence/use/README.md#the-last-run)).
+The last run, on commit `9e6508d`: 734 tests of the server, 322 in the browser on a phone, 309 on a desktop and 68 on a tablet, 377 units, 400 in the Supabase lab, and none failed ([its records](../evidence/use/README.md#the-last-run)).
 
 | Rule | Test |
 |---|---|
@@ -45,7 +45,13 @@ The last run, on commit `d017ae3`: 734 tests of the server, 317 in the browser o
 | Whoever writes the very words of a card is told that it is known, for all 48 ideas, and a wrong answer is not | `test_memory.py` |
 | Nothing is suggested and nothing is called missing where no word was found. Of an answer that says a part, both parts are named | `review.spec.ts`, `desk.test.tsx`, `access.spec.ts` |
 | Reviews that wait go out from any page, once, and signing out sends them first or names them | `review.spec.ts` |
+| A card that was reviewed without a network is not asked again, on another visit and when the app is opened anew | `review.spec.ts` |
 | What is being written runs the way of all its letters | `field.test.tsx` |
+| With an exam of a long name, or with no time left today, what waits stays above the bar on eight phones, in both languages | `book.spec.ts` |
+| Every line of Today is measured above the bar once, and none is left out | `book.spec.ts` |
+| A note is said to be in the account when its last words are there, and not before, in the notebook and beside a lesson | `notebook.spec.ts` |
+| Whoever writes with short pauses has the first words in the account before the last are written | `notes.spec.ts` |
+| While a paper is open nothing that a card says is missing is a point of its key, for every idea on it | `test_mistakes.py` |
 
 ### New on top of 0.4.0: Today as an open book, and the rail
 

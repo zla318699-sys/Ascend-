@@ -25,9 +25,13 @@ On top of 0.4.0. No table changes and no library was added. Before and after: [t
 - **A press arrives while the keyboard of a phone is open.** The bar at the foot came back under the finger and took the press for itself, in 0.4.0 as well. While somebody writes, the two buttons of a card stand above the keyboard.
 - **A card is compared with its own answer.** It was held against the points of another question on the same idea, in 0.4.0 as well: whoever wrote the very words of the card was told that something was missing in 31 of 48 ideas, and "forgotten" or "hard" in 24 of them. Where no word is found, nothing is suggested and nothing is called missing.
 - **Reviews given without a network are sent as soon as it is back**, whatever page is open. Signing out sends them first, and names those that it cannot send. They were lost without a word.
+- **A card that was reviewed without a network is not asked again** after another page, or when the app is closed and opened, and how many answers wait is said from the start. It was asked twice and counted twice, in 0.4.0 as well.
 - What says that there is no network covers nothing of the lab, and beside it a card keeps its buttons in the window.
 - On a phone the lab comes back into view when something is pressed below it. No word in it lies on another, and it stays where it is when a cable gets the focus.
 - An Arabic answer that opens with an English word runs from the right while it is written, in every field.
+- On a phone the last line of what waits today stays above the bar when an exam has a long name, or when no time is left in the evening.
+- A note is not said to be in the account before its last words are, in the notebook and beside a lesson. It was said for an instant after every pause in writing, in 0.4.0 as well.
+- What is written in a note with short pauses reaches the account while it is written. It waited for a pause of a second and a half, in 0.4.0 as well, and until then it was on the device alone.
 
 ### Corrected
 
