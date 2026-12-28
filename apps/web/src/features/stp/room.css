@@ -103,8 +103,8 @@
 .stp-stages li[data-now] .stp-dot { border-color: var(--accent); border-width: 5px; }
 .stp-stages li[data-now] { font-weight: 700; }
 
-.stp-table { grid-row: 2; font-size: var(--type-small); }
-.stp-table summary { min-height: 2.75rem; display: flex; align-items: center; color: var(--primary-text); font-weight: 600; }
+.stp-table { font-size: var(--type-small); overflow-x: auto; }
+.stp-table summary { min-height: 2.75rem; width: fit-content; display: flex; align-items: center; color: var(--text); font-weight: 600; }
 .stp-table table { width: 100%; margin-bottom: 0.75rem; }
 .stp-table caption { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .stp-table :is(th, td) { padding: 0.35rem 0; text-align: start; vertical-align: top; }
@@ -156,11 +156,14 @@
   .stp-dock { position: absolute; left: var(--inset); right: calc(var(--sheet) + 2 * var(--inset)); bottom: var(--inset); padding: 1rem 1.5rem; border-radius: var(--r-panel); }
   .stp-told { min-height: 0; }
   .stp-asked { grid-template-columns: 1fr auto; align-items: center; }
-  .stp-tools { justify-content: space-between; border-top: 1px solid var(--border-strong); padding-top: 0.75rem; flex-wrap: nowrap; }
-  .stp-table { position: absolute; left: var(--inset); top: var(--inset); width: auto; padding: 0; background: none; font-size: var(--type-micro); }
-  .stp-table summary { display: none; }
-  .stp-table caption { position: static; width: auto; height: auto; clip-path: none; margin-bottom: 0.25rem; text-align: start; font-family: var(--font-display); font-weight: var(--title-weight); font-size: var(--type-lead); }
-  .stp-table :is(th, td) { padding: 0.25rem 0; padding-inline-end: 1rem; }
+  .stp-tools { justify-content: space-between; flex-wrap: nowrap; }
+  /* The table is asked for, and lies on the scene until it is put away. Open from the start it would lie on a switch. */
+  .stp-table { position: absolute; left: var(--inset); top: var(--inset); overflow: visible; }
+  .stp-table summary { margin-inline-start: auto; padding-inline: 1.1rem; border-radius: 999px; background: var(--surface-raised); box-shadow: var(--shadow-soft); }
+  .stp-table table { width: auto; margin: 0.5rem 0 0; border-spacing: 0; border-collapse: separate; padding: 0.75rem 1.25rem 0.9rem; border-radius: var(--r-tile); background: var(--paper); box-shadow: var(--shadow-high); }
+  .stp-table :is(th, td) { padding: 0.35rem 0; padding-inline-end: 1.25rem; }
+  .stp-table :is(th, td):last-child { padding-inline-end: 0; }
+  .stp-table tbody :is(th, td) { border-top: 1px solid var(--border-strong); }
   .stp-table ul { display: flex; gap: 0 0.9rem; }
   .stp-resting { position: absolute; left: var(--inset); bottom: var(--inset); margin: 0; }
   .stp-sheet .safe-bottom { padding: 0.75rem var(--side) 1.5rem; }

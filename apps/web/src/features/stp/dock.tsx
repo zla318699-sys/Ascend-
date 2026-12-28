@@ -100,10 +100,10 @@ export function Dock({ lab, act }: Props) {
 }
 
 /** The same network as a table: for whoever would rather read it, and for whoever cannot see it. */
-export function Table({ lab, open }: { lab: Lab; /** Beside the scene there is room for it. */ open: boolean }) {
+export function Table({ lab, open, onToggle }: { lab: Lab; /** Whoever reads the network as a table reads it so in every part of the lesson. */ open: boolean; onToggle: (open: boolean) => void }) {
   const say = useWords(SAY);
   return (
-    <details className="stp-table" open={open}>
+    <details className="stp-table" open={open} onToggle={(e) => onToggle(e.currentTarget.open)}>
       <summary>{say('asTable')}</summary>
       <table>
         <caption>{say('table')}</caption>

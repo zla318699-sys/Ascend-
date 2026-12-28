@@ -1,5 +1,5 @@
 import { X } from 'lucide-react';
-import { useEffect, useReducer, useRef, useSyncExternalStore, type ReactNode } from 'react';
+import { useEffect, useReducer, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { FullScreen } from '@/app/focus';
 import { OfflineBanner } from '@/app/backdrop';
 import { useWords } from '@/i18n/words';
@@ -42,13 +42,14 @@ export default function Room({ onLeave, leaveLabel, progress, end, side, at, par
   const say = useWords(SAY);
   const topic = topicOf(part);
   const [lab, does] = useReducer(act, topic ?? 'tree', begin);
+  const [asTable, setAsTable] = useState(false);
   const beside = useBeside();
   const sheet = useRef<HTMLElement>(null);
   // A question hides the name of its part. The lab stays with the last one that was explained.
   useEffect(() => { if (topic) does({ do: 'topic', is: topic }); }, [topic]);
   useEffect(() => { if (sheet.current) sheet.current.scrollTop = 0; }, [moment]);
   const open = at === 'explain' || at === 'repair';
-  const hands = open ? <><Dock lab={lab} act={does} /><Table lab={lab} open={beside} /></> : null;
+  const hands = open ? <><Dock lab={lab} act={does} /><Table lab={lab} open={asTable} onToggle={setAsTable} /></> : null;
   return (
     <div className="stp-room" data-open={open || undefined}>
       <div className="stp-offline"><OfflineBanner /></div>
