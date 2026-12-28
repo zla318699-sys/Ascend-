@@ -1,13 +1,17 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
+import { useContext } from 'react';
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { LookProvider } from '@/ade/theme';
 import { I18nProvider } from '@/i18n';
 import { showsIdea, simOf } from '@/features/studio/registry';
+import { LabHands } from './place';
 import Room, { type RoomProps } from './room';
 import { inLab, staysInLab, topicOf } from './topic';
 
 const frame = { onLeave: vi.fn(), leaveLabel: 'اخرج من الدرس', progress: null, end: null, side: null, moment: 1 };
-const show = (props: Partial<RoomProps> = {}) => <LookProvider><I18nProvider><Room {...frame} at="explain" part="Root Bridge" {...props}><p>شرح الجزء</p></Room></I18nProvider></LookProvider>;
+/** What a lesson does with what the lab puts in the hand: it has a place among its words. */
+const Lesson = () => <><p>شرح الجزء</p>{useContext(LabHands)}<p>بقية الشرح</p></>;
+const show = (props: Partial<RoomProps> = {}) => <LookProvider><I18nProvider><Room {...frame} at="explain" part="Root Bridge" {...props}><Lesson /></Room></I18nProvider></LookProvider>;
 const press = (name: string | RegExp) => fireEvent.click(screen.getByRole('button', { name }));
 const rows = () => within(screen.getByRole('table', { hidden: true })).getAllByRole('row', { hidden: true }).slice(1).map((r) => r.textContent);
 

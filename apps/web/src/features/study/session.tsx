@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Check, MessageCircleQuestionMark, NotebookPen } from 'lucide-react';
-import { useEffect, useId, useRef, useState, type ReactNode, lazy, Suspense } from 'react';
+import { useContext, useEffect, useId, useRef, useState, type ReactNode, lazy, Suspense } from 'react';
 import { useNavigate, useParams } from 'react-router';
 import { api, ApiError, OfflineError } from '@/api/client';
 import { keepNewest } from '@/api/newest';
@@ -10,6 +10,7 @@ import type { Schemas } from '@/api/types';
 import { Actions, FocusFrame } from '@/app/focus';
 import { useAccount } from '@/app/guard';
 import { PageProblem } from '@/app/problem';
+import { LabHands } from '@/features/stp/place';
 import { inLab, staysInLab } from '@/features/stp/topic';
 import { useI18n } from '@/i18n';
 import { useWords, words } from '@/i18n/words';
@@ -127,6 +128,15 @@ function Example({ text, open }: { text: string; open: boolean }) {
     : <details className="well px-5 tiny:px-3"><summary className="tap flex items-center font-semibold">{t('study.example')}</summary><div className="pb-4">{body}</div></details>;
 }
 
+/** The words of a part, with the example before them for whoever learns that way. What the lab puts in the hand comes after the first of them, if they are few. */
+function Words({ text, example }: { text: string; example?: ReactNode }) {
+  const hands = useContext(LabHands);
+  const [first = '', ...more] = text.split('\n').filter((line) => line.trim());
+  const lead = hands && !example && first.length <= 160 ? first : '';
+  const rest = lead ? more.join('\n') : text;
+  return <>{lead ? <Prose text={lead} className="text-reading" /> : null}{hands}{example}{rest ? <Prose text={rest} className="text-reading" /> : null}</>;
+}
+
 const STYLES = ['simple', 'example', 'analogy', 'steps'] as const;
 const styleKey = { simple: 'study.styleSimple', example: 'study.styleExample', analogy: 'study.styleAnalogy', steps: 'study.styleSteps' } as const;
 
@@ -164,8 +174,7 @@ function Explain({ session, send, busy }: StepProps) {
       <Desk part={part} lesson={session.lesson_title} start={visualFirst ? 'lab' : undefined}>
         <Tile className="grid grid-cols-1 gap-5 px-5 py-5 tiny:px-4 @2xl/page:px-8 @2xl/page:py-7">
           <header className="flex items-start justify-between gap-4 tiny:flex-wrap"><h1 className="text-title"><bdi>{part.title}</bdi></h1><Phase at="explain" /></header>
-          {first ? <Example text={part.example} open /> : null}
-          <Prose text={part.text} className="text-reading" />
+          <Words text={part.text} example={first ? <Example text={part.example} open /> : null} />
           {again.shown}
           {/* A short example is part of the explanation. A long one waits until it is wanted. */}
           {first ? null : <Example text={part.example} open={order === 'detailed' || part.example.length < 260} />}
@@ -183,7 +192,7 @@ const PHASES = ['explain', 'recall', 'feedback', 'repair', 'link'] as const;
 function Phase({ at }: { at: (typeof PHASES)[number] }) {
   const { t } = useI18n();
   return (
-    <p className="grid shrink-0 justify-items-center gap-0.5 text-micro text-muted">
+    <p className="phase grid shrink-0 justify-items-center gap-0.5 text-micro text-muted">
       <svg viewBox="-12 -12 24 24" aria-hidden className="size-8">{PHASES.map((p, i) => <path key={p} d="M0-1.5C-3.4-4.4-3.2-8.6 0-11C3.2-8.6 3.4-4.4 0-1.5Z" transform={`rotate(${i * 72})`} fill={p === at ? 'var(--accent)' : 'var(--border-strong)'} />)}</svg>
       {t(`study.phase.${at}`)}
     </p>
@@ -299,7 +308,7 @@ function Repair({ session, send, busy }: StepProps) {
         <Tile className="grid grid-cols-1 gap-5 px-5 py-5 tiny:px-4 @2xl/page:px-8 @2xl/page:py-7">
           <header className="flex items-start justify-between gap-4 tiny:flex-wrap"><h1 className="text-title"><bdi>{part.title}</bdi></h1><Phase at="repair" /></header>
           {part.cause ? <Notice tone="info">{tx('study.cause', part.cause.kind).replace('{title}', part.cause.concept?.title ?? '')}</Notice> : null}
-          <Prose text={part.text} className="text-reading" />
+          <Words text={part.text} />
           {again.shown}
           {part.confused_with ? <section className="well px-5 py-4 tiny:px-3"><h2 className="text-small text-muted">{t('study.notThis')}</h2><p className="font-semibold"><bdi>{part.confused_with.title}</bdi></p><p dir={dirOf(part.confused_with.summary)} className="measure">{part.confused_with.summary}</p></section> : null}
           {part.mnemonic ? <Mnemonic text={part.mnemonic} /> : null}

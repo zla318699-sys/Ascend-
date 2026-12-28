@@ -4,17 +4,17 @@ import { FullScreen } from '@/app/focus';
 import { OfflineBanner } from '@/app/backdrop';
 import { useWords } from '@/i18n/words';
 import { IconButton } from '@/ui/button';
-import { cx } from '@/ui/cx';
 import { PageBox } from '@/ui/page-box';
 import { staysOnTop } from '@/ui/stays';
 import { Dock, Table } from './dock';
+import { LabHands } from './place';
 import { SAY } from './say';
 import { Scene } from './scene';
 import { act, begin } from './state';
 import { topicOf } from './topic';
 import './room.css';
 
-/** The same question that room.css asks: whether the sheet stands beside the scene. */
+/** The same question that room.css asks: whether the sheet stands beside the scene, and what can be done lies on it. */
 const BESIDE = '(min-width: 75rem) and (min-aspect-ratio: 157/100)';
 const watch = (changed: () => void) => { const media = matchMedia(BESIDE); media.addEventListener('change', changed); return () => media.removeEventListener('change', changed); };
 const useBeside = () => useSyncExternalStore(watch, () => matchMedia(BESIDE).matches, () => false);
@@ -48,6 +48,7 @@ export default function Room({ onLeave, leaveLabel, progress, end, side, at, par
   useEffect(() => { if (topic) does({ do: 'topic', is: topic }); }, [topic]);
   useEffect(() => { if (sheet.current) sheet.current.scrollTop = 0; }, [moment]);
   const open = at === 'explain' || at === 'repair';
+  const hands = open ? <><Dock lab={lab} act={does} /><Table lab={lab} open={beside} /></> : null;
   return (
     <div className="stp-room" data-open={open || undefined}>
       <div className="stp-offline"><OfflineBanner /></div>
@@ -57,8 +58,9 @@ export default function Room({ onLeave, leaveLabel, progress, end, side, at, par
         <div className="flex items-center gap-1">{end}<FullScreen /></div>
       </header>
       <Scene lab={lab} act={does} resting={!open} />
-      {open ? <><Dock lab={lab} act={does} /><Table lab={lab} open={beside} /></> : at === 'recall' ? <p className="stp-resting">{say('resting')}</p> : null}
-      <main ref={sheet} id="main" tabIndex={-1} className={cx('stp-sheet ink-room', open && 'stp-sheet-open')}><PageBox className="flex flex-1 flex-col">{children}</PageBox></main>
+      {beside ? hands : null}
+      {at === 'recall' ? <p className="stp-resting">{say('resting')}</p> : null}
+      <main ref={sheet} id="main" tabIndex={-1} className="stp-sheet ink-room"><PageBox className="flex flex-1 flex-col"><LabHands value={beside ? null : hands}>{children}</LabHands></PageBox></main>
       {side ? <div className="stp-side">{side}</div> : null}
     </div>
   );

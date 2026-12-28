@@ -1,21 +1,25 @@
 /*
  * The room of a lesson that happens in its lab. The scene fills the window. Where there is room beside it, one sheet
- * stands at the right of it, on the empty floor that the picture leaves for it in both languages. Where there is none,
- * the sheet lies under the scene and slides over it.
+ * stands at the right of it, on the empty floor that the picture leaves for it in both languages, and what can be done
+ * lies on the floor. Where there is none, one sheet lies under the scene and slides over it, with all of that on it.
  */
-.stp-room { --inset: 1.5rem; --sheet: clamp(21.25rem, 27.8vw, 27.5rem); --stage: calc(82vw + 6.5rem);
-  position: relative; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr); min-height: 100dvh; background: var(--surface); }
+.stp-room { --inset: 1.5rem; --sheet: clamp(21.25rem, 27.8vw, 27.5rem); 
+  /* On a phone the whole ring is seen, and what else fits below it is worth more than floor. */
+  --stage: clamp(82vw + 4.75rem, 49dvh, 82vw + 5.75rem);
+  position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; min-height: 100dvh; background: var(--paper);
+  /* What is read lies on paper. In a look of glass that is a colour of its own. */
+  --paper: var(--read, var(--surface)); }
 .stp-room:not([data-open]) { --stage: 11rem; }
-.stp-bar { grid-row: 1 / -1; grid-column: 1; align-self: start; position: sticky; top: 0.5rem; z-index: 20; display: flex; align-items: center; gap: min(0.75rem, 3vw); margin: 0.5rem 0.5rem 0; padding: 0.25rem 0.5rem; border-radius: 999px; }
+.stp-bar { grid-row: 1; grid-column: 1; align-self: start; position: sticky; top: 0.5rem; z-index: 20; display: flex; align-items: center; gap: min(0.75rem, 3vw); margin: 0.5rem 0.5rem 0; padding: 0.25rem 0.5rem; border-radius: 999px; }
 .stp-bar .tap { min-width: clamp(44px, 2.75rem, 12vw); }
-.stp-offline { grid-row: 1 / -1; grid-column: 1; align-self: start; position: sticky; top: 4.5rem; z-index: 19; }
+.stp-offline { grid-row: 1; grid-column: 1; align-self: start; position: sticky; top: 4.5rem; z-index: 19; }
 
-.stp-stage { grid-row: 1 / -1; grid-column: 1; align-self: start; position: sticky; top: 0; height: var(--stage); container-type: size; overflow: hidden; background: var(--bg-sunken); }
+.stp-stage { grid-row: 1; grid-column: 1; align-self: start; position: sticky; top: 0; height: var(--stage); container-type: size; overflow: hidden; background: var(--bg-sunken); }
 .stp-light { position: absolute; inset: 0; color: var(--text); }
 /* One unit of the picture. The picture covers the stage, and what matters on it keeps clear of the bar and of the sheet. */
-.stp-set { --k: max(100cqw / var(--w), 100cqh / var(--h)); --head: 5rem; --first: 98;
+.stp-set { --k: max(100cqw / var(--w), 100cqh / var(--h)); --head: 4.5rem; --first: 98;
   position: absolute; left: 0; top: clamp(100cqh - var(--h) * var(--k), var(--head) - var(--first) * var(--k), 0px); width: calc(var(--w) * var(--k)); height: calc(var(--h) * var(--k)); }
-.stp-set[data-shape='wide'] { --k: max(100cqw / var(--w), min((100cqh - 5.75rem) / 507, 100cqw / 1000)); --first: 146; }
+.stp-set[data-shape='wide'] { --k: max(100cqw / var(--w), min((100cqh - 5.75rem) / 507, 100cqw / 1000)); --head: 5rem; --first: 146; }
 .stp-set > svg, .stp-picture { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
 .stp-picture { user-select: none; max-width: none; }
 .stp-in { animation: appear var(--motion-reveal) var(--ease-enter) backwards; }
@@ -69,7 +73,8 @@
 .stp-name code { grid-column: 1 / -1; font-size: 0.9rem; }
 .stp-root { padding: 0 0.6rem; border-radius: 999px; background: var(--accent); color: var(--on-accent); font-size: var(--type-small); font-weight: 700; line-height: 1.6; }
 /* On a tall picture there is no floor above the switches: their names stand on them. */
-.stp-set[data-shape='tall'] .stp-switch { color: var(--on-feature); align-items: center; padding-bottom: 14%; }
+/* A switch shows its top to whoever looks down on it, and its front below: 20 of the picture's own units. */
+.stp-set[data-shape='tall'] .stp-switch { color: var(--on-feature); align-items: center; padding-bottom: calc(var(--k) * 20); }
 .stp-set[data-shape='tall'] .stp-switch:focus-visible { outline-offset: -2px; }
 /* A plate under the name: the light on the switch is not the same everywhere, and at night the green alone is too light for small letters. */
 .stp-set[data-shape='tall'] .stp-name { line-height: 1.15; padding: 0.05rem 0.4rem 0.1rem; border-radius: 0.4rem; background: color-mix(in oklab, var(--feature) 62%, transparent); }
@@ -77,13 +82,13 @@
 .stp-set[data-shape='tall'] .stp-name code { font-size: 0.75rem; }
 .stp-set[data-shape='tall'] .stp-root { padding: 0 0.45rem; font-size: var(--type-micro); line-height: 1.35; }
 
-/* Under the scene: what it says, what can be changed, and then the lesson, all on one sheet. */
-.stp-dock, .stp-sheet, .stp-table { position: relative; z-index: 1; grid-column: 1; background: var(--surface); padding-inline: max(1.15rem, (100% - 54rem) / 2); }
-.stp-dock { grid-row: 1; margin-top: calc(var(--stage) - 1.25rem); display: grid; gap: 0.75rem; padding-block: 1.1rem 0.9rem; border-width: 0; border-radius: var(--r-panel) var(--r-panel) 0 0; box-shadow: 0 -14px 30px -18px rgb(var(--shade) / 0.4); backdrop-filter: none; }
+/* What it says, and what can be changed. On the sheet it is a part of the lesson, between two lines. */
+.stp-dock { display: grid; gap: 0.75rem; }
+.stp-sheet .stp-dock { padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; backdrop-filter: none; }
 .stp-told { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.25rem 1.25rem; min-height: 3.2em; }
 .stp-told > div { flex: 1 1 16rem; font-weight: 500; }
 .stp-asked { display: grid; gap: 0.6rem; }
-.stp-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.5rem; }
+.stp-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.5rem; border-top: 1px solid var(--border-strong); padding-top: 0.75rem; }
 .stp-priority { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.75rem; }
 .stp-stepper { display: inline-flex; align-items: center; border-radius: 999px; padding-inline: 0.15rem; }
 .stp-stepper [aria-disabled='true'], .stp-tools [aria-disabled='true'] { opacity: 0.45; }
@@ -108,16 +113,35 @@
 .stp-table th .stp-root { margin-inline-start: 0.4rem; }
 .stp-table li[data-role='blocked'] { color: var(--error-text); font-weight: 600; }
 
-.stp-sheet { grid-row: 3; display: flex; flex-direction: column; outline: none; padding-bottom: 0.5rem; }
-.stp-sheet:not(.stp-sheet-open) { grid-row: 1 / -1; margin-top: calc(var(--stage) - 1.25rem); padding-top: 0.75rem; border-radius: var(--r-panel) var(--r-panel) 0 0; }
+.stp-sheet { grid-row: 1; grid-column: 1; position: relative; z-index: 1; display: flex; flex-direction: column; --side: max(1.15rem, (100% - 54rem) / 2); margin-top: calc(var(--stage) - 1.25rem); padding: 0.25rem var(--side) 0; background: var(--paper); border-radius: var(--r-panel) var(--r-panel) 0 0; box-shadow: 0 -14px 30px -18px rgb(var(--shade) / 0.4); outline: none; }
 .stp-resting { grid-row: 1; grid-column: 1; z-index: 1; margin-top: calc(var(--stage) - 3.6rem); justify-self: center; align-self: start; padding: 0.15rem 0.85rem; border-radius: 999px; background: var(--surface-raised); box-shadow: var(--shadow-soft); font-size: var(--type-small); font-weight: 600; }
 /* The steps of a lesson lie on tiles of their own. Here they are already on a sheet. What has a colour keeps it. */
 .stp-sheet .tile:not([data-tone]) { background: none; border-color: transparent; box-shadow: none; backdrop-filter: none; padding-inline: 0; }
+/* The one button of a step stands at the foot of the sheet, on the sheet and not on a tray of its own. What is read goes out of sight above it. */
+.stp-sheet .safe-bottom { position: sticky; bottom: 0; display: flex; flex-wrap: wrap; gap: 0.6rem; margin: auto calc(-1 * var(--side)) 0; padding: 0.5rem var(--side) max(1rem, env(safe-area-inset-bottom)); border: 0; border-radius: 0; background: var(--paper); box-shadow: 0 -0.75rem 0.75rem var(--paper); backdrop-filter: none; }
+.stp-sheet .safe-bottom > div { flex: 1 1 100%; }
+.stp-sheet .safe-bottom > button { flex: 0 1 auto; }
+.stp-sheet .safe-bottom > button:first-of-type { flex: 1 1 12rem; }
+
+/* A narrow window has the scene, the name, the first words and what can be done in it at once, so they stand close. */
+@media (max-width: 40rem) {
+  .stp-sheet .tile:not([data-tone]) { gap: 0.75rem; padding-top: 1rem; }
+  /* Where in the cycle this is: beside a short name, and above a long question, which then has the whole width. */
+  .stp-sheet .phase { display: flex; align-items: center; gap: 0.4rem; }
+  .stp-sheet :has(> .phase) { flex-wrap: wrap-reverse; align-items: center; row-gap: 0.25rem; }
+  .stp-sheet .phase svg { width: 1.5rem; height: 1.5rem; }
+  .stp-dock { gap: 0.6rem; }
+  /* What gets the focus stops a little above the foot of the sheet. The row after it begins further away than that, or a strip of it would show. */
+  .stp-tools > :nth-child(3) { margin-top: 0.6rem; }
+}
 
 /* A wide picture shows its switches across the window, and below them the floor. */
 @media (min-width: 44rem) {
   .stp-room[data-open] { --stage: max(56dvh, 35.2vw + 6rem); }
-  .stp-room:not([data-open]) { --stage: max(14rem, 26dvh); }
+  /* At rest it shows no names, so the switches themselves begin below the bar, and all three of them are seen. */
+  .stp-room:not([data-open]) { --stage: 19rem; }
+  .stp-room:not([data-open]) .stp-set[data-shape='wide'] { --first: 262; }
+  .stp-sheet .safe-bottom > button:first-of-type { flex: 0 1 22rem; }
 }
 
 /* Room beside the picture: the floor at its right, where the sheet covers nothing. */
@@ -126,10 +150,10 @@
   /* Taken out of the grid it keeps its place at the start, and would be as high as what it holds: nothing. */
   .stp-stage { position: absolute; inset: 0; height: auto; align-self: stretch; }
   .stp-set[data-shape='wide'] { --k: max(100cqw / var(--w), 100cqh / var(--h)); --head: 0.5rem; }
-  .stp-bar { position: absolute; top: var(--inset); right: var(--inset); z-index: 3; width: var(--sheet); margin: 0; padding: 0.75rem 1rem 0.5rem; border: 0; border-radius: var(--r-panel) var(--r-panel) 0 0; background: var(--surface); box-shadow: none; backdrop-filter: none; }
+  .stp-bar { position: absolute; top: var(--inset); right: var(--inset); z-index: 3; width: var(--sheet); margin: 0; padding: 0.75rem 1rem 0.5rem; border: 0; border-radius: var(--r-panel) var(--r-panel) 0 0; background: var(--paper); box-shadow: none; backdrop-filter: none; }
   .stp-offline { position: absolute; top: 0; right: 0; left: 0; }
-  .stp-sheet, .stp-sheet:not(.stp-sheet-open) { position: absolute; z-index: 2; top: var(--inset); right: var(--inset); bottom: var(--inset); width: var(--sheet); margin: 0; padding: 4rem 1.75rem 0; overflow-y: auto; overscroll-behavior: contain; border-radius: var(--r-panel); box-shadow: var(--shadow-high); scrollbar-width: thin; }
-  .stp-dock { position: absolute; left: var(--inset); right: calc(var(--sheet) + 2 * var(--inset)); bottom: var(--inset); margin: 0; padding: 1rem 1.5rem; border-width: var(--edge); border-radius: var(--r-panel); background: var(--pane-fill); box-shadow: var(--pane-shadow); backdrop-filter: var(--pane-blur); }
+  .stp-sheet { position: absolute; z-index: 2; top: var(--inset); right: var(--inset); bottom: var(--inset); width: var(--sheet); margin: 0; --side: 1.75rem; padding: 4rem var(--side) 0; scroll-padding-block: 4.5rem 10rem; overflow-y: auto; overscroll-behavior: contain; border-radius: var(--r-panel); box-shadow: var(--shadow-high); scrollbar-width: thin; }
+  .stp-dock { position: absolute; left: var(--inset); right: calc(var(--sheet) + 2 * var(--inset)); bottom: var(--inset); padding: 1rem 1.5rem; border-radius: var(--r-panel); }
   .stp-told { min-height: 0; }
   .stp-asked { grid-template-columns: 1fr auto; align-items: center; }
   .stp-tools { justify-content: space-between; border-top: 1px solid var(--border-strong); padding-top: 0.75rem; flex-wrap: nowrap; }
@@ -138,9 +162,8 @@
   .stp-table caption { position: static; width: auto; height: auto; clip-path: none; margin-bottom: 0.25rem; text-align: start; font-family: var(--font-display); font-weight: var(--title-weight); font-size: var(--type-lead); }
   .stp-table :is(th, td) { padding: 0.25rem 0; padding-inline-end: 1rem; }
   .stp-table ul { display: flex; gap: 0 0.9rem; }
-  .stp-table thead th { color: var(--text); }
   .stp-resting { position: absolute; left: var(--inset); bottom: var(--inset); margin: 0; }
-  /* The one button of a step stands at the foot of the sheet, wherever the words end. */
-  .stp-sheet .safe-bottom { position: sticky; bottom: 0; display: grid; margin: auto -1.75rem 0; padding: 0.75rem 1.75rem 1.5rem; background: var(--surface); border-radius: 0; }
+  .stp-sheet .safe-bottom { padding: 0.75rem var(--side) 1.5rem; }
+  .stp-sheet .safe-bottom > button:first-of-type { flex: 1 1 10rem; }
   .stp-side { position: absolute; z-index: 4; left: var(--inset); top: 0; bottom: 0; }
 }
