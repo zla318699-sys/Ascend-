@@ -80,4 +80,5 @@ Version 0.4.0 brought few movements and no loop. [They are recorded](../evidence
 |---|---|
 | Whoever asked for stillness and changed the look saw words change before their ground did, dark on dark for up to 0.42 s on a slow phone | For them, and wherever the room is changed without the calm movement, everything arrives in one step: `e2e/settings.spec.ts` |
 | A plan that filled late pushed the days down when the offer for what was missed came | The page waits for the offer |
+| When one certain answer came last, seven pages moved by up to 167 px, and Study changed the lesson that stands first | Each waits for what decides its shape. A test holds back every answer of eight pages, one at a time: `e2e/steady.spec.ts` |
 | The new parts: a card that is turned after an attempt, a block of the plan that goes to its new day, the next place of the palace | Each says what the hand did, is under 240 ms or is the card itself, and shows its end at once for whoever asked for stillness |
