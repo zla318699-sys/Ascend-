@@ -190,6 +190,27 @@ Pull request 8 was made on 0.3.1, as pictures first and then as pages. These are
 | Looking at the list of what is asked for early | One file of two with the same name was the wrong one | A file is found by its source |
 | Running every browser test on a busy computer | One test counted ideas of the map while they were still out of sight | It counts what can be seen, and still finds a page that is pushed on purpose |
 
+## What was found by opening Today as a book
+
+| How it was found | What was wrong | Now |
+|---|---|---|
+| Opening the page in windows of twenty-three shapes, in both languages | The photograph had been taken for one shape. On a low phone and on a wide laptop it ended before the window did | The film is wider, and the scene, the camera and the light are the same. All 24 were taken again |
+| The same, with the words of what waits measured against the bar | The plant kept its size on a low phone and pushed the third line under the bar, which is what 0.4.0 had corrected | The words have their room first and the plant has the rest |
+| Changing the language while the page is open | The page changes sides and is as wide as before, so nothing measured it again: the window ended 120 px beside it | It is measured when the page turns |
+| Looking at the pictures at their full size | Single specks of light: a white dot in the glass by day, some three hundred like stars by night | `take.py` takes them out, and nothing else of the picture changes |
+| Counting how often the light comes on | The tiles of the other eight styles had become a file of their own. React shows a late part a third of a second later, and the light came on twice | The file is asked for by the page and kept, and the light comes on once |
+| Letting the size check count the other pages | Cutting Today in two had put 9 KB on the review | What two pages share lies by itself |
+| Holding a drop of the week against its number | The water stood beside its glass when the day was half full | It fills it from side to side, and a test measures the drop |
+| Scrolling through the whole page while the contrast is measured, not only the first window | On a phone quiet words were 13 and 14 px, and had a contrast of 4.5 to 5.2. In four rooms links, the time of what comes next or the button were under 5.5 | The page follows the rule of ADE for pages that are drawn anew, and the rule holds coloured words too. Every word has 5.5 or more, in six rooms, by day and by night |
+| Setting the letters to 200% for somebody with a full day | A session was one letter wide on a phone, and the search lay on the names in the rail. The check of every page had passed: its learner has nothing planned for today | One column, without the picture. The rail can be moved. The check has a learner with a full day |
+| Giving the lessons and the subjects long names | A subject of sixty letters made the page 132 px wider than a small phone. A lesson of sixty pushed the third line under the bar | The first goes on two lines, and for the second the plant gives way |
+| Asking every page while the server says no | The bell stands beside every wide page now, and a list that did not come was counted as the page's own silence | The bell says so when it is opened, and has its own test |
+| Measuring over HTTP/2, which the published site speaks | Today had become 0.7 seconds slower on a slow phone. The style of the book was asked for when the code had run, and asked for twice when it was asked for early, because one request said "crossorigin" and the other did not | It comes with the code, once. What is left is a fifth of a second, for the photograph |
+| Opening Today at every width between a phone and a tablet | From 640 to 695 px, such as a phone that is opened like a book, two photographs were fetched and one was shown | The page that asks early and the app follow one rule |
+| Reading the last file once more | In the eight other styles Today would have stayed blank if the file of the tiles came between drawing the page and looking after it. 78 tries in a browser did not meet that moment | The page listens for the file, and a test lets it come in exactly that moment |
+| Running the owner's test for the pictures | It failed because the list of rooms had moved to another file, not because pictures were missing | It fails for a missing picture, and saw one |
+| Reading the pages of both arrangements word for word | The two could have come apart with the next change, because each had its own sentences | What Today says stands in one file, and a test compares the two for twenty kinds of day |
+
 ## Choices that were turned down in version 0.4.0
 
 They are [in the report](docs/reports/critique-v4.md#suggestions-that-were-not-followed), each with its reason: seven drawn rooms for the palace, sounds for the break, dragging sentences, a light for mastery in the palace, another icon, and a score of our own.

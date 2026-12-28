@@ -59,4 +59,4 @@ The tool that makes layers of a page does not know that a line begins at the rig
 
 ## Not drawn
 
-The institute's page, the report on one learner, the reader, an exam in progress, the focus clock before a break, the first steps and the Style Lab exist in the app only. The nine styles are drawn for Today alone, as they were in version 3. Pictures are in the evidence of [version 2](../evidence/v2/README.md) and [version 0.4.0](../evidence/v4/README.md).
+The institute's page, the report on one learner, the reader, an exam in progress, the focus clock before a break, the first steps and the Style Lab exist in the app only. Today as an open book and the rail with a name under each picture came after version 0.4.0 and are not in the file: there Today still stands in tiles ([pictures](../evidence/today/README.md)). The nine styles are drawn for Today alone, as they were in version 3. Pictures are in the evidence of [version 2](../evidence/v2/README.md) and [version 0.4.0](../evidence/v4/README.md).

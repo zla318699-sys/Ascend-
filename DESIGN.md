@@ -140,7 +140,7 @@ A warm grey-green room with one amber light in it.
 
 ## Layout
 
-Pages follow the width they are given (container queries), not the window: 2 columns on a phone, 6 from 40 rem, 12 from 60 rem, at most 84 rem. The gutter grows from 16 to 44 px. A phone has a bar of five above the thumb, with everything else in groups behind the fifth; a wide screen has a rail with the same groups, which folds to its icons. A working page has a head of one line: the object, the name, one action. Below it, sheets of different sizes: the first is the largest. A list is one sheet with rows, not a column of cards. A choice about one thing opens beside it on a wide page and over it on a phone.
+Pages follow the width they are given (container queries), not the window: 2 columns on a phone, 6 from 40 rem, 12 from 60 rem, at most 84 rem. The gutter grows from 16 to 44 px. A phone has a bar of five above the thumb, with everything else in groups behind the fifth; a wide screen has a rail of seven, each a picture with its name under it, always, and everything else in the same groups behind the last. A working page has a head of one line: the object, the name, one action. Below it, sheets of different sizes: the first is the largest. A list is one sheet with rows, not a column of cards. A choice about one thing opens beside it on a wide page and over it on a phone.
 
 **The Large Letters Rule.** Whoever asks for letters of 200% on a phone has half the page. Pictures leave, rows of buttons break, tables of a drawing stand one under the other, and no word is cut in the middle. The variant for it is `tiny` (a page under 15 rem), and every page is tested with it, at 320 px too.
 
@@ -171,8 +171,11 @@ Paper, a line that reaches 3:1, 48 px high, the name above. An error shakes the 
 ### Navigation
 The open place has a filled mark that glides to the next. A row of tabs that runs past its edge fades there and keeps the open one in view.
 
+### Signature: the open book
+Today in the house style. One photograph carries the light: a plant under glass on a table at the window, with the words on the wall beside it, or above it on a phone. A book lies open in front of it. The first leaf holds what is to be done, the other one what is worth knowing, and parts are kept apart by a line and never by a box. The plant takes what the words leave, so the step and what waits today are in the first window of every device. [Why it is so](docs/adr/0022-today-is-an-open-book.md).
+
 ### Signature: the stage
-The top of Today: a wall in the light of the hour, a table, and one object that leans a little towards the pointer, beside the one thing to do. One large quiet word stands behind the object only where a person arrives: signing in, and the first steps. Behind the words of a page it is a stain.
+The top of Today in the other styles: a wall in the light of the hour, a table, and one object that leans a little towards the pointer, beside the one thing to do. One large quiet word stands behind the object only where a person arrives: signing in, and the first steps. Behind the words of a page it is a stain.
 
 ### Signature: the measure
 A bar, a ring, a glass or a petal shows how much of something there is. It is whole when a page opens, and moves only when its value has changed. What is not certain is a band with its reasons, and never one number.

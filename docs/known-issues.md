@@ -39,7 +39,11 @@ What is not finished, not proven, or needs the owner. Updated 2026-12-28, for 0.
 
 **A card on a small phone.** On a window of 390 x 844 or 412 x 839 a short answer and the four ways to grade it are seen together. On 360 x 740 and lower, or with a longer answer, the grades are reached by moving the page up.
 
-**Room for more code.** Today needs 155 KB of its 165, a lesson 151, and a lesson in its lab 164. The next thing in the lab has to be fetched later, or take something out ([decision 21](adr/0021-a-page-weighs-what-it-is-made-of.md)).
+**Room for more code.** Today needs 158 KB of its 165 as a book and 161 in tiles, a lesson 152, and a lesson in its lab 164. The next thing in the lab has to be fetched later, or take something out ([decision 21](adr/0021-a-page-weighs-what-it-is-made-of.md)).
+
+**Today on a very small or a very low window.** In a window of 320 px and more in width and 640 and more in height, what waits today is seen before anyone scrolls. In a lower one, such as 320 x 568, the last of the three lines is half under the bar, and on a phone that lies on its side all three are reached by moving the page up.
+
+**The open book belongs to the house style.** The other eight styles show Today in the tiles that they were made with. They say the same.
 
 **3D.** Five live scenes and the glass of the break, seen and recorded with software drawing only, because this computer has no graphics card. Their frame rate on a real one is unknown. The photograph underneath always works, and the app says in a sentence why it shows one.
 
