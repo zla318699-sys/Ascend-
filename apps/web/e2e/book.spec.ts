@@ -90,6 +90,33 @@ test('the words, the plant and the book stand in their places in windows of ever
   }
 });
 
+test('a line of what waits that needs two, in the evening or for an exam of a long name, takes its room from the plant', async ({ browser, baseURL }) => {
+  test.setTimeout(90_000);
+  test.skip(!phone(), 'beside the plant there is room for every line');
+  const learner = await busy(browser, baseURL!);
+  const { page } = learner;
+  const [subject] = await learner.get<{ id: string }[]>('/subjects');
+  // No hour of today is free any more, as on every evening.
+  await learner.put('/availability', { windows: [] });
+  await learner.post('/plan/rebuild');
+  for (const exam of [null, 'امتحان Computer Services النهائي']) {
+    if (exam) await learner.post('/milestones', { subject_id: subject!.id, title: exam, day: dayIn(3) });
+    for (const locale of ['ar', 'en']) {
+      await learner.patch('/me/preferences', { locale });
+      await open(page);
+      await expect(page.locator('html')).toHaveAttribute('lang', locale);
+      await expect(page.locator('.sun-waits')).toContainText(locale === 'ar' ? 'مفيش خطة' : 'Nothing planned');
+      if (exam) await expect(page.locator('.sun-waits')).toContainText(exam);
+      for (const [width, height] of WINDOWS.phone) {
+        await page.setViewportSize({ width, height });
+        await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
+        expect.soft(await astray(page), `${locale} ${width} x ${height} ${exam ?? ''}`).toEqual([]);
+        expect.soft(await late(page), `${locale} ${width} x ${height} ${exam ?? ''}`).toEqual([]);
+      }
+    }
+  }
+});
+
 test('a long name takes its room from the plant, and not from what waits', async ({ browser, baseURL }) => {
   test.skip(!phone(), 'on a wide page the words stand beside the plant');
   const learner = await busy(browser, baseURL!);

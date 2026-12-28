@@ -33,12 +33,12 @@
 
 /*
  * On a phone: the words on the wall, the plant under them, and the paper from its slab to the end of the page. The button,
- * three lines and the bar at the foot of the window need 18rem. The plant has what is left, from the knob of its glass
+ * three lines and the bar at the foot of the window need 18rem, and a line that is set in two needs `--more`. The plant has what is left, from the knob of its glass
  * (`--plant`): in a low window it is smaller, and then the paper lies over the front of its tray, as the book does.
  */
 .sun[data-shape='tall'] {
   --words: clamp(10rem, var(--high) - 33rem, 12.25rem);
-  --left: calc(var(--high) - var(--words) - 18rem);
+  --left: calc(var(--high) - var(--words) - 18rem - var(--more, 0px));
   --view: max(var(--win) / 1.8, min(var(--win), var(--left) / 0.925));
   --plant: clamp(var(--view) * 0.829, var(--left), var(--view) * 0.925);
 }
@@ -105,6 +105,8 @@
 
 .sun-waits { display: grid; font-family: var(--font-display); font-size: var(--type-heading); line-height: 1.4; }
 .sun-waits a { display: block; padding-block: 0.3rem; min-height: 2.5rem; text-decoration: none; }
+/* On the narrowest phones they are set one size smaller, so that most of them stay on one line. */
+@container page (width < 21.5rem) { .sun-waits { font-size: var(--type-lead); } }
 .sun-waits strong { font-weight: 700; }
 .sun-waits a:hover bdi { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.3em; }
 .sun-waits + :is(.sun-part, .sun-leaf) { margin-top: 0.75rem; border-top: 1px solid var(--border-strong); }
