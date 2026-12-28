@@ -114,6 +114,8 @@
 .stp-table li[data-role='blocked'] { color: var(--error-text); font-weight: 600; }
 
 .stp-sheet { grid-row: 1; grid-column: 1; position: relative; z-index: 1; display: flex; flex-direction: column; --side: max(1.15rem, (100% - 54rem) / 2); margin-top: calc(var(--stage) - 1.25rem); padding: 0.25rem var(--side) 0; background: var(--paper); border-radius: var(--r-panel) var(--r-panel) 0 0; box-shadow: 0 -14px 30px -18px rgb(var(--shade) / 0.4); outline: none; }
+/* What is opened beside the lesson takes a column of its own. */
+.stp-side { grid-row: 1; grid-column: 2; z-index: 21; }
 .stp-resting { grid-row: 1; grid-column: 1; z-index: 1; margin-top: calc(var(--stage) - 3.6rem); justify-self: center; align-self: start; padding: 0.15rem 0.85rem; border-radius: 999px; background: var(--surface-raised); box-shadow: var(--shadow-soft); font-size: var(--type-small); font-weight: 600; }
 /* The steps of a lesson lie on tiles of their own. Here they are already on a sheet. What has a colour keeps it. */
 .stp-sheet .tile:not([data-tone]) { background: none; border-color: transparent; box-shadow: none; backdrop-filter: none; padding-inline: 0; }
@@ -168,5 +170,5 @@
   .stp-resting { position: absolute; left: var(--inset); bottom: var(--inset); margin: 0; }
   .stp-sheet .safe-bottom { padding: 0.75rem var(--side) 1.5rem; }
   .stp-sheet .safe-bottom > button:first-of-type { flex: 1 1 10rem; }
-  .stp-side { position: absolute; z-index: 4; left: var(--inset); top: 0; bottom: 0; }
+  .stp-side { position: absolute; z-index: 4; left: 0.75rem; top: 0; bottom: 0; }
 }
