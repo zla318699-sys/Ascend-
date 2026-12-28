@@ -13,7 +13,8 @@
 .stp-bar { grid-row: 1; grid-column: 1; align-self: start; position: sticky; top: 0.5rem; z-index: 20; display: flex; align-items: center; gap: min(0.75rem, 3vw); margin: 0.5rem 0.5rem 0; padding: 0.25rem 0.5rem; border-radius: 999px; }
 .stp-bar .tap { min-width: clamp(44px, 2.75rem, 12vw); }
 
-.stp-stage { grid-row: 1; grid-column: 1; align-self: start; position: sticky; top: 0; height: var(--stage); container-type: size; overflow: hidden; background: var(--bg-sunken); }
+/* Clipped and not hidden: what the keyboard reaches near its foot would else move the whole scene up, and it would stay there. */
+.stp-stage { grid-row: 1; grid-column: 1; align-self: start; position: sticky; top: 0; height: var(--stage); container-type: size; overflow: clip; background: var(--bg-sunken); }
 .stp-light { position: absolute; inset: 0; color: var(--text); }
 /* One unit of the picture. The picture covers the stage, and what matters on it keeps clear of the bar and of the sheet. */
 .stp-set { --k: max(100cqw / var(--w), 100cqh / var(--h)); --head: 4.5rem; --first: 98;

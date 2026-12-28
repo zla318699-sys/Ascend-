@@ -379,6 +379,22 @@ test('what is opened beside the lesson opens where it can be seen', async ({ bro
   }
 });
 
+test('the scene stays where it is when its lowest cable gets the focus', async ({ browser, baseURL }, info) => {
+  test.skip(info.project.name !== 'phone', 'on a wide window the whole scene is in it');
+  const learner = await Person.create(browser, baseURL!, { still: true });
+  const { page } = learner;
+  await page.setViewportSize({ width: 360, height: 740 });
+  await openAtTheTree(learner);
+  await settled(page);
+  const top = () => page.locator('.stp-name').first().evaluate((e) => Math.round(e.getBoundingClientRect().top));
+  const before = await top();
+  // From something on the sheet to the cable that lies half under its edge.
+  await press(page, 'المنفذ المتوقف');
+  await page.getByRole('button', { name: 'كابل SW2-SW3' }).focus();
+  await page.waitForTimeout(250);
+  expect(await top(), 'the name of the first switch').toBe(before);
+});
+
 test('without a network the lab goes on, and what says so covers nothing of it', async ({ browser, baseURL }) => {
   const learner = await Person.create(browser, baseURL!, { still: true });
   const { page } = learner;
