@@ -1,6 +1,6 @@
 /** Reviews: they work without a connection and nothing is counted twice when it returns. */
 import { expect, test, type Page } from '@playwright/test';
-import { Person, serviceWorkerReady, withDueCards } from './helpers';
+import { PASSWORD, Person, serviceWorkerReady, withDueCards } from './helpers';
 import { faint, lightAt, small, wrong } from './looked';
 
 const SAID = 'قلتها في سري، ورّيني';
@@ -101,6 +101,58 @@ test('cards reviewed offline are sent once when the connection returns', async (
   await page.waitForTimeout(400);
   const after = await learner.get<{ cards: { due_at: string }[] }>('/reviews/queue');
   expect(after.cards.filter((c) => new Date(c.due_at) < new Date()).length).toBe(before.cards.length - 2);
+});
+
+/** One card is answered while nothing gets through, and waits on the device. */
+async function oneWaits(learner: Person) {
+  const { page } = learner;
+  await withDueCards(learner);
+  await page.goto('/review');
+  await serviceWorkerReady(page);
+  await expect.poll(() => kept(page)).toContain('sealed');
+  await page.context().setOffline(true);
+  await page.getByRole('button', { name: 'مش فاكر' }).click();
+  await page.getByRole('button', { name: 'تمام، رجّعهالي بكرة' }).click();
+  await expect(page.getByText('إجابة واحدة مستنية النت')).toBeVisible();
+}
+const due = async (learner: Person) => (await learner.get<{ cards: { due_at: string }[] }>('/reviews/queue')).cards.filter((c) => new Date(c.due_at) < new Date()).length;
+
+test('what was reviewed without a network is sent as soon as it is back, whatever page is open then', async ({ browser, baseURL }) => {
+  test.setTimeout(80_000);
+  const learner = await Person.create(browser, baseURL!);
+  const { page } = learner;
+  await oneWaits(learner);
+  await page.goto('/settings/account');
+  await expect(page.getByRole('button', { name: 'اخرج', exact: true })).toBeVisible();
+  const before = await due(learner);
+  await page.context().setOffline(false);
+  await expect.poll(() => due(learner), { timeout: 10_000 }).toBe(before - 1);
+  await page.goto('/review');
+  await expect(page.getByRole('button', { name: 'مش فاكر' })).toBeVisible();
+  await expect(page.getByText('مستنية النت')).toHaveCount(0);
+});
+
+test('signing out names the reviews that would be lost, and takes them along once they can be sent', async ({ browser, baseURL }) => {
+  test.setTimeout(80_000);
+  const learner = await Person.create(browser, baseURL!);
+  const { page } = learner;
+  await oneWaits(learner);
+  await page.route('**/api/v1/reviews', (route) => (route.request().method() === 'POST' ? route.abort() : route.continue()));
+  await page.context().setOffline(false);
+  await page.goto('/settings/account');
+  const before = await due(learner);
+  const out = page.getByRole('button', { name: 'اخرج', exact: true });
+  await out.click();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog).toContainText('مراجعة واحدة');
+  await dialog.getByRole('button', { name: 'إلغاء' }).click();
+  await expect(dialog).toHaveCount(0);
+  await page.unroute('**/api/v1/reviews');
+  await out.click();
+  await expect(page).toHaveURL(/signin/);
+  const again = await page.context().request.post('/api/v1/auth/login', { headers: { Origin: baseURL! }, data: { email: learner.email, password: PASSWORD } });
+  expect(again.ok()).toBe(true);
+  expect(await due(learner)).toBe(before - 1);
 });
 
 test('on a phone what was said, the answer, and the four ways to grade it stand in one window', async ({ browser, baseURL }, info) => {

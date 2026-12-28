@@ -12,7 +12,10 @@ export const setSpace = (id: string | null) => { now = id; };
 export const spaceNow = () => now;
 
 /** The name under which the device keeps something of this space. */
-export const inSpace = (key: string) => `${now ?? 'nobody'}/${key}`;
+export const inSpaceOf = (id: string, key: string) => `${id}/${key}`;
+export const inSpace = (key: string) => inSpaceOf(now ?? 'nobody', key);
+/** Under it the reviews wait that the server has not confirmed: features/review/outbox.ts. */
+export const WAITING = 'reviews.waiting';
 
 /**
  * The shelf of a person's own words in the space that they are in. Until spaces were told apart a person had one shelf,

@@ -211,11 +211,11 @@ export default defineConfig({
           // each other, which broke the concept map. `npm run budget` now fails on both.
           groups: [
             { name: 'react', test: /node_modules[\\/](react|react-dom|scheduler|react-router|@tanstack|use-sync-external-store)[\\/]/, priority: 10 },
-            { name: 'core', test: /src[\\/]((ade|api|app|i18n|ui)[\\/](?!en\.ts|contrast|rooms|motion-features|fold|styles\.css|figures|sketch|working|moves|shell|ways?\.|search-field|panes|stage|field|choice|text|progress|direction|use-(?!wide)|focus|problem|missing|update\.|send-file|when-seen)|features[\\/]practice[\\/]links)/, priority: 5 },
+            { name: 'core', test: /src[\\/]((ade|api|app|i18n|ui)[\\/](?!en\.ts|contrast|rooms|motion-features|fold|styles\.css|figures|sketch|working|moves|shell|ways?\.|writing|waiting|search-field|panes|stage|field|choice|text|progress|direction|use-(?!wide)|focus|problem|missing|update\.|send-file|when-seen)|features[\\/]practice[\\/]links)/, priority: 5 },
             // The fields, which signing in needs as well.
             { name: 'field', test: /src[\\/]ui[\\/](field|choice)\.tsx/, priority: 5 },
             // The navigation around a page, and what only pages inside it show. After the core, or it would take along whatever it is made of.
-            { name: 'shell', test: /src[\\/](app[\\/](shell|ways)\.tsx|features[\\/]search[\\/]host\.tsx|features[\\/]today[\\/]notices\.tsx|ui[\\/](stage|sketch)\.tsx|features[\\/]review[\\/]ladder\.tsx)/, priority: 4 },
+            { name: 'shell', test: /src[\\/](app[\\/](shell|ways|writing)\.tsx?|features[\\/]search[\\/]host\.tsx|features[\\/]today[\\/]notices\.tsx|ui[\\/](stage|sketch)\.tsx|features[\\/]review[\\/]ladder\.tsx)/, priority: 4 },
             // What a page for one piece of work is made of: a lesson, a sitting, an exam, a card. Today has none of it.
             { name: 'task', test: /src[\\/](app[\\/](focus|problem)\.tsx|ui[\\/](text|progress|direction|moves|use-slide)\.tsx?|features[\\/]study[\\/](question|feedback|source)\.tsx)/, priority: 4 },
             // The way in. Whoever is in already does not need it.

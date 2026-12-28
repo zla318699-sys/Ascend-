@@ -1,6 +1,6 @@
 import { api, OfflineError } from '@/api/client';
 import { dropDevice, readDevice, writeDevice } from '@/api/offline';
-import { inSpace } from '@/api/space';
+import { inSpace, inSpaceOf, WAITING as KEY } from '@/api/space';
 import type { Schemas } from '@/api/types';
 
 export type Review = Schemas['ReviewIn'];
@@ -39,7 +39,6 @@ export function createOutbox(store: Store, send: (batch: Review[]) => Promise<un
   };
 }
 
-const KEY = 'reviews.waiting';
 async function read(): Promise<Review[]> {
   const own = (await readDevice<Review[]>(inSpace(KEY))) ?? [];
   // Before spaces were told apart there was one list. What still waits there goes with the first space that asks.
@@ -54,6 +53,16 @@ export const outbox = createOutbox(
   { read, write: (list) => writeDevice(inSpace(KEY), list) },
   (reviews) => api.post('/reviews', { reviews }),
 );
+
+/**
+ * Sends what waits in this space, for as long as somebody would wait for it, and then says how many answers would be lost
+ * if this device were cleared now. Those of another space can only be sent from there.
+ */
+export async function settle(spaces: readonly string[]): Promise<number> {
+  if ((await outbox.waiting()) > 0) await Promise.race([outbox.flush().catch(() => undefined), new Promise((done) => setTimeout(done, 6000))]);
+  const left = await Promise.all(spaces.map((id) => readDevice<Review[]>(inSpaceOf(id, KEY))));
+  return left.reduce((sum, list) => sum + (list?.length ?? 0), 0);
+}
 
 export const dueNow = <T extends { id: string; due_at: string }>(cards: T[], done: ReadonlySet<string>, now: Date): T[] =>
   cards.filter((c) => !done.has(c.id) && new Date(c.due_at) <= now);

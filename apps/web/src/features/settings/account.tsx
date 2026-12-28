@@ -105,13 +105,16 @@ function Devices() {
   const others = useMutation({ mutationFn: () => api.delete<void>('/auth/sessions'), onSuccess: () => { setSure(false); setAll(false); toast(say('othersDone')); void client.invalidateQueries({ queryKey: ['devices'] }); } });
   const me = useAccount();
   const [asking, setAsking] = useState(false);
-  const [unsent, setUnsent] = useState(0);
-  // Signing out clears this device. Notes that only this device has are sent first, or named before they go.
+  const [unsent, setUnsent] = useState({ notes: 0, reviews: 0 });
+  // Signing out clears this device. Notes and reviews that only this device has are sent first, or named before they go.
   const leave = async () => {
     setAsking(true);
-    const left = await import('@/features/notes/leave').then((m) => m.settle(me), () => 0);
+    const [notes, reviews] = await Promise.all([
+      import('@/features/notes/leave').then((m) => m.settle(me)).catch(() => 0),
+      import('@/features/review/outbox').then((m) => m.settle(me.memberships.map((space) => space.id))).catch(() => 0),
+    ]);
     setAsking(false);
-    if (left > 0) setUnsent(left); else signOut.mutate();
+    if (notes + reviews > 0) setUnsent({ notes, reviews }); else signOut.mutate();
   };
   const name = (ua: string) => { const { browser, system } = deviceOf(ua); return browser && system ? say('on', { browser, system: say(`system.${system}`) }) : browser ?? (system ? say(`system.${system}`) : say('unknown')); };
   // The device in the hand comes first, then the others from the last one used.
@@ -134,7 +137,8 @@ function Devices() {
         {list.length > 1 ? <Button look="plain" onClick={() => setSure(true)}>{say('others')}</Button> : null}
       </div>
       <Confirm open={sure} onClose={() => setSure(false)} onConfirm={() => others.mutate()} busy={others.isPending} title={say('others')} body={say('othersHint')} action={say('others')} />
-      <Confirm open={unsent > 0} onClose={() => setUnsent(0)} onConfirm={() => signOut.mutate()} busy={signOut.isPending} title={st('unsentTitle')} body={st('unsentHint', { count: unsent })} action={st('unsentGo')} />
+      <Confirm open={unsent.notes + unsent.reviews > 0} onClose={() => setUnsent({ notes: 0, reviews: 0 })} onConfirm={() => signOut.mutate()} busy={signOut.isPending} title={st(unsent.reviews === 0 ? 'unsentTitle' : unsent.notes === 0 ? 'unsentReviewsTitle' : 'unsentBothTitle')}
+        body={<>{unsent.notes > 0 ? <span className="block">{st('unsentHint', { count: unsent.notes })}</span> : null}{unsent.reviews > 0 ? <span className="block">{st('unsentReviews', { count: unsent.reviews })}</span> : null}</>} action={st('unsentGo')} />
     </Group>
   );
 }
