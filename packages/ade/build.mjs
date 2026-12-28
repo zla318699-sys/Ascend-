@@ -360,6 +360,9 @@ const css = (tokens) => {
   for (const [name, s] of Object.entries(tokens.motion.spring)) lines.push(`  --spring-${name}: linear(${s.points.join(', ')});`, `  --time-${name}: ${s.settles}ms;`);
   lines.push(`  --gutter: ${fluid(tokens.layout.gutter)};`, `  --page-max: ${tokens.layout.page}rem;`, `  --target: ${tokens.access.target}px;`, `  --focus-width: ${tokens.access.focus}px;`, `  --focus-gap: ${tokens.access.focusGap}px;`);
   lines.push('}');
+  const { under, least } = tokens.type.phone;
+  const clear = Object.entries(tokens.type.scale).filter(([, step]) => step.min < least).map(([name]) => `--type-${name}: ${least}rem;`);
+  lines.push('/* On a phone no letter is under 15 px, on every page that has been drawn anew. */', `@media (width < ${under}rem) { [data-letters='clear'] { ${clear.join(' ')} } }`);
   // Where the sun stands on the wall, and how warm it is, at four hours of the day.
   for (const [hour, l] of Object.entries(tokens.light)) lines.push(`${hour === 'day' ? ':root, ' : ''}[data-hour='${hour}'] { --sun: ${l.sun}; --sun-x: ${l.x}%; --sun-y: ${l.y}%; --sun-glow: ${l.glow}; }`);
   for (const theme of tokens.themes) {

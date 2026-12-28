@@ -48,6 +48,8 @@
   --focus-width: 3px;
   --focus-gap: 3px;
 }
+/* On a phone no letter is under 15 px, on every page that has been drawn anew. */
+@media (width < 40rem) { [data-letters='clear'] { --type-small: 0.9375rem; --type-micro: 0.9375rem; } }
 [data-hour='dawn'] { --sun: #FFD3A6; --sun-x: 10%; --sun-y: 34%; --sun-glow: 0.62; }
 :root, [data-hour='day'] { --sun: #FFF3DC; --sun-x: 20%; --sun-y: -6%; --sun-glow: 0.85; }
 [data-hour='dusk'] { --sun: #FFB88A; --sun-x: 88%; --sun-y: 30%; --sun-glow: 0.58; }
