@@ -90,6 +90,23 @@ test('the words, the plant and the book stand in their places in windows of ever
   }
 });
 
+test('a long name takes its room from the plant, and not from what waits', async ({ browser, baseURL }) => {
+  test.skip(!phone(), 'on a wide page the words stand beside the plant');
+  const learner = await busy(browser, baseURL!);
+  const { page } = learner;
+  for (const name of ['مقدمة في تنظيم الحاسبات ومعمارية المعالجات الدقيقة والذاكرة', 'Introduction to Spanning Tree Protocol and Redundant Links']) {
+    await page.route('**/api/v1/home', async (route) => { const response = await route.fetch(); await route.fulfill({ response, body: (await response.text()).replaceAll('منع الحلقات: STP', name) }); });
+    await open(page);
+    await expect(page.getByRole('heading', { name })).toBeVisible();
+    for (const [width, height] of [[390, 844], [412, 915], [430, 932]] as const) {
+      await page.setViewportSize({ width, height });
+      await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
+      expect.soft([...await astray(page), ...await late(page)], `${name.slice(0, 12)} ${width} x ${height}`).toEqual([]);
+    }
+    await page.unroute('**/api/v1/home');
+  }
+});
+
 test('at 320 px and in letters twice as large every word is whole and has its room, and on a phone the button is not pushed out of the first window', async ({ browser, baseURL }) => {
   test.setTimeout(90_000);
   const learner = await busy(browser, baseURL!);
