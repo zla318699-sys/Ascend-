@@ -48,8 +48,8 @@
   --focus-width: 3px;
   --focus-gap: 3px;
 }
-/* A page that has been drawn anew: its quiet words are held to 5.5, and on a phone no letter is under 15 px. */
-[data-clear], [data-theme][data-mode][data-clear] { --text-muted: var(--text-muted-clear); --room-text-muted: var(--text-muted-clear); --text-subtle: var(--text-subtle-clear); --room-text-subtle: var(--text-subtle-clear); }
+/* A page that has been drawn anew: its quiet and its coloured words are held to 5.5, and on a phone no letter is under 15 px. */
+[data-clear], [data-theme][data-mode][data-clear] { --text-muted: var(--text-muted-clear); --room-text-muted: var(--text-muted-clear); --text-subtle: var(--text-subtle-clear); --room-text-subtle: var(--text-subtle-clear); --primary: var(--primary-clear); --room-primary: var(--primary-clear); --primary-hover: var(--primary-hover-clear); --room-primary-hover: var(--primary-hover-clear); --primary-active: var(--primary-active-clear); --room-primary-active: var(--primary-active-clear); --primary-text: var(--primary-text-clear); --room-primary-text: var(--primary-text-clear); --accent-text: var(--accent-text-clear); }
 @media (width < 40rem) { [data-clear] { --type-small: 0.9375rem; --type-micro: 0.9375rem; } }
 [data-hour='dawn'] { --sun: #FFD3A6; --sun-x: 10%; --sun-y: 34%; --sun-glow: 0.62; }
 :root, [data-hour='day'] { --sun: #FFF3DC; --sun-x: 20%; --sun-y: -6%; --sun-glow: 0.85; }
@@ -79,6 +79,11 @@
   --text-muted-clear: #5D5E5F;
   --text-subtle-clear: #5F5F5E;
   --primary: #99576D;
+  --primary-clear: #945369;
+  --primary-hover-clear: #89495F;
+  --primary-active-clear: #804157;
+  --primary-text-clear: #8B4A60;
+  --accent-text-clear: #7E5162;
   --primary-hover: #8E4D63;
   --primary-active: #85455B;
   --on-primary: #FFFCF8;
@@ -173,6 +178,11 @@
   --text-muted-clear: #DDD8D0;
   --text-subtle-clear: #D2CDC5;
   --primary: #EBD5DD;
+  --primary-clear: #EBD5DD;
+  --primary-hover-clear: #F7E0E9;
+  --primary-active-clear: #FEEBF2;
+  --primary-text-clear: #EBD5DD;
+  --accent-text-clear: #E0ACBE;
   --primary-hover: #F7E0E9;
   --primary-active: #FEEBF2;
   --on-primary: #1B232C;
@@ -272,6 +282,11 @@
   --text-muted-clear: #555B54;
   --text-subtle-clear: #575B54;
   --primary: #344E41;
+  --primary-clear: #344E41;
+  --primary-hover-clear: #2B4538;
+  --primary-active-clear: #233D30;
+  --primary-text-clear: #344E41;
+  --accent-text-clear: #7F4D03;
   --primary-hover: #2B4538;
   --primary-active: #233D30;
   --on-primary: #FAFBF5;
@@ -366,6 +381,11 @@
   --text-muted-clear: #D5D7C9;
   --text-subtle-clear: #CACBBE;
   --primary: #C3D5C0;
+  --primary-clear: #C3D5C0;
+  --primary-hover-clear: #CEE0CB;
+  --primary-active-clear: #D8EAD5;
+  --primary-text-clear: #C3D5C0;
+  --accent-text-clear: #E9AC69;
   --primary-hover: #CEE0CB;
   --primary-active: #D8EAD5;
   --on-primary: #141E19;
@@ -465,6 +485,11 @@
   --text-muted-clear: #625A55;
   --text-subtle-clear: #625A54;
   --primary: #795846;
+  --primary-clear: #795846;
+  --primary-hover-clear: #6F4E3D;
+  --primary-active-clear: #664635;
+  --primary-text-clear: #765543;
+  --accent-text-clear: #7D5426;
   --primary-hover: #6F4E3D;
   --primary-active: #664635;
   --on-primary: #FFFAF2;
@@ -559,6 +584,11 @@
   --text-muted-clear: #DDD2C4;
   --text-subtle-clear: #D2C7B9;
   --primary: #E8D2B5;
+  --primary-clear: #E8D2B5;
+  --primary-hover-clear: #F4DDC0;
+  --primary-active-clear: #FEE7CA;
+  --primary-text-clear: #E8D2B5;
+  --accent-text-clear: #DDAF80;
   --primary-hover: #F4DDC0;
   --primary-active: #FEE7CA;
   --on-primary: #231B1A;
@@ -658,6 +688,11 @@
   --text-muted-clear: #5E5346;
   --text-subtle-clear: #5F5546;
   --primary: #80603F;
+  --primary-clear: #80603F;
+  --primary-hover-clear: #765635;
+  --primary-active-clear: #6D4E2D;
+  --primary-text-clear: #6E4F2E;
+  --accent-text-clear: #6E5127;
   --primary-hover: #765635;
   --primary-active: #6D4E2D;
   --on-primary: #FFFAF0;
@@ -752,6 +787,11 @@
   --text-muted-clear: #DED4C4;
   --text-subtle-clear: #D3C9B9;
   --primary: #F0DFC2;
+  --primary-clear: #F0DFC2;
+  --primary-hover-clear: #FCEBCD;
+  --primary-active-clear: #FEF6E7;
+  --primary-text-clear: #F0DFC2;
+  --accent-text-clear: #E1C194;
   --primary-hover: #FCEBCD;
   --primary-active: #FEF6E7;
   --on-primary: #241B11;
@@ -851,6 +891,11 @@
   --text-muted-clear: #62544D;
   --text-subtle-clear: #5F544B;
   --primary: #80513A;
+  --primary-clear: #80513A;
+  --primary-hover-clear: #754731;
+  --primary-active-clear: #6C3F28;
+  --primary-text-clear: #7A4B35;
+  --accent-text-clear: #714F30;
   --primary-hover: #754731;
   --primary-active: #6C3F28;
   --on-primary: #FFF9F2;
@@ -945,6 +990,11 @@
   --text-muted-clear: #DCCFC3;
   --text-subtle-clear: #D1C4B8;
   --primary: #EFDAC6;
+  --primary-clear: #EFDAC6;
+  --primary-hover-clear: #FBE5D1;
+  --primary-active-clear: #FFF1E3;
+  --primary-text-clear: #EFDAC6;
+  --accent-text-clear: #D8B28F;
   --primary-hover: #FBE5D1;
   --primary-active: #FFF1E3;
   --on-primary: #1D110D;
@@ -1044,6 +1094,11 @@
   --text-muted-clear: #555C5F;
   --text-subtle-clear: #555C5E;
   --primary: #435B66;
+  --primary-clear: #435B66;
+  --primary-hover-clear: #3A515C;
+  --primary-active-clear: #324954;
+  --primary-text-clear: #435B66;
+  --accent-text-clear: #7A4F42;
   --primary-hover: #3A515C;
   --primary-active: #324954;
   --on-primary: #FBFCFB;
@@ -1138,6 +1193,11 @@
   --text-muted-clear: #D5D8D8;
   --text-subtle-clear: #C9CDCC;
   --primary: #BFD3DA;
+  --primary-clear: #BFD3DA;
+  --primary-hover-clear: #CADEE5;
+  --primary-active-clear: #D4E8EF;
+  --primary-text-clear: #BFD3DA;
+  --accent-text-clear: #F4C2B2;
   --primary-hover: #CADEE5;
   --primary-active: #D4E8EF;
   --on-primary: #151E23;
@@ -1291,6 +1351,11 @@
 @property --text-muted-clear { syntax: '<color>'; inherits: true; initial-value: #555B54; }
 @property --text-subtle-clear { syntax: '<color>'; inherits: true; initial-value: #575B54; }
 @property --primary { syntax: '<color>'; inherits: true; initial-value: #344E41; }
+@property --primary-clear { syntax: '<color>'; inherits: true; initial-value: #344E41; }
+@property --primary-hover-clear { syntax: '<color>'; inherits: true; initial-value: #2B4538; }
+@property --primary-active-clear { syntax: '<color>'; inherits: true; initial-value: #233D30; }
+@property --primary-text-clear { syntax: '<color>'; inherits: true; initial-value: #344E41; }
+@property --accent-text-clear { syntax: '<color>'; inherits: true; initial-value: #7F4D03; }
 @property --primary-hover { syntax: '<color>'; inherits: true; initial-value: #2B4538; }
 @property --primary-active { syntax: '<color>'; inherits: true; initial-value: #233D30; }
 @property --on-primary { syntax: '<color>'; inherits: true; initial-value: #FAFBF5; }
@@ -1361,7 +1426,7 @@
 @property --shape-tile { syntax: '<length>'; inherits: true; initial-value: 20px; }
 @property --shape-panel { syntax: '<length>'; inherits: true; initial-value: 28px; }
 :root[data-changing=''] {
-  transition-property: --bg, --bg-sunken, --surface, --surface-raised, --overlay, --glass, --scrim, --wall, --wall-low, --table, --table-low, --text, --text-muted, --text-subtle, --text-muted-clear, --text-subtle-clear, --primary, --primary-hover, --primary-active, --on-primary, --primary-soft, --on-primary-soft, --primary-text, --secondary, --secondary-hover, --on-secondary, --secondary-soft, --on-secondary-soft, --accent, --accent-hover, --on-accent, --accent-soft, --on-accent-soft, --accent-text, --feature, --feature-deep, --velvet-hi, --on-feature, --on-feature-muted, --feature-line, --feature-action, --on-feature-action, --border, --border-strong, --focus, --field, --field-border, --success, --on-success, --success-soft, --success-text, --warning, --on-warning, --warning-soft, --warning-text, --error, --on-error, --error-soft, --error-text, --icon, --icon-muted, --icon-accent, --nav-bg, --nav-text, --nav-active-bg, --nav-active-text, --nav-border, --chart-1, --chart-2, --chart-3, --chart-4, --chart-5, --chart-6, --chart-grid, --chart-axis, --window, --plant-stem, --plant-leaf, --plant-leaf-deep, --plant-bloom, --plant-core, --plant-dry, --plant-ground, --shape-control, --shape-tile, --shape-panel;
+  transition-property: --bg, --bg-sunken, --surface, --surface-raised, --overlay, --glass, --scrim, --wall, --wall-low, --table, --table-low, --text, --text-muted, --text-subtle, --text-muted-clear, --text-subtle-clear, --primary, --primary-clear, --primary-hover-clear, --primary-active-clear, --primary-text-clear, --accent-text-clear, --primary-hover, --primary-active, --on-primary, --primary-soft, --on-primary-soft, --primary-text, --secondary, --secondary-hover, --on-secondary, --secondary-soft, --on-secondary-soft, --accent, --accent-hover, --on-accent, --accent-soft, --on-accent-soft, --accent-text, --feature, --feature-deep, --velvet-hi, --on-feature, --on-feature-muted, --feature-line, --feature-action, --on-feature-action, --border, --border-strong, --focus, --field, --field-border, --success, --on-success, --success-soft, --success-text, --warning, --on-warning, --warning-soft, --warning-text, --error, --on-error, --error-soft, --error-text, --icon, --icon-muted, --icon-accent, --nav-bg, --nav-text, --nav-active-bg, --nav-active-text, --nav-border, --chart-1, --chart-2, --chart-3, --chart-4, --chart-5, --chart-6, --chart-grid, --chart-axis, --window, --plant-stem, --plant-leaf, --plant-leaf-deep, --plant-bloom, --plant-core, --plant-dry, --plant-ground, --shape-control, --shape-tile, --shape-panel;
   transition-duration: var(--motion-calm); transition-timing-function: var(--ease-move);
 }
 :root[data-changing] *, :root[data-changing] ::before, :root[data-changing] ::after { transition: none !important; }

@@ -46,10 +46,10 @@ const colours = (theme, mode, more = [], written) => {
   const reading = [s.bg, s.surface, raised, sunken, ...more];
 
   // Hover and pressed move away from the label colour, so contrast only improves.
-  const fill = (hex, darkInk = deep, lightInk = paper) => {
+  const fill = (hex, darkInk = deep, lightInk = paper, least = 4.5) => {
     const on = inkOn(hex, darkInk, lightInk);
     const away = luminance(on) > luminance(hex) ? -1 : 1;
-    const base = ensure(hex, on, 4.5);
+    const base = ensure(hex, on, least);
     return { base, hover: shift(base, { l: away * 0.035 }), active: shift(base, { l: away * 0.065 }), on };
   };
   const soft = (hex, amount) => {
@@ -58,6 +58,7 @@ const colours = (theme, mode, more = [], written) => {
   };
 
   const primary = fill(s.primary);
+  const firm = fill(s.primary, deep, paper, 5.5);
   const secondary = fill(s.secondary);
   const accent = fill(s.accent);
   const primarySoft = soft(s.primary, dark ? 0.16 : 0.2);
@@ -113,6 +114,12 @@ const colours = (theme, mode, more = [], written) => {
     'text-muted-clear': clear(mix(s.ink, s.bg, dark ? 0.3 : 0.24), written ?? quiet, text),
     'text-subtle-clear': clear(mix(s.ink, s.bg, dark ? 0.42 : 0.36), written ?? quiet, text),
     primary: primary.base,
+    // The words on it, and words in the colours of the room, are held to the same 5.5 there. A colour that has it already stays.
+    'primary-clear': firm.base,
+    'primary-hover-clear': firm.hover,
+    'primary-active-clear': firm.active,
+    'primary-text-clear': ensure(ensure(s.primary, quiet, 4.5), written ?? quiet, 5.5),
+    'accent-text-clear': ensure(ensure(s.accent, quiet, 4.5), written ?? quiet, 5.5),
     'primary-hover': primary.hover,
     'primary-active': primary.active,
     'on-primary': primary.on,
@@ -369,8 +376,8 @@ const css = (tokens) => {
   lines.push('}');
   const { under, least } = tokens.type.phone;
   const small = Object.entries(tokens.type.scale).filter(([, step]) => step.min < least).map(([name]) => `--type-${name}: ${least}rem;`);
-  const quiet = ['text-muted', 'text-subtle'].map((name) => `--${name}: var(--${name}-clear); --room-${name}: var(--${name}-clear);`);
-  lines.push('/* A page that has been drawn anew: its quiet words are held to 5.5, and on a phone no letter is under 15 px. */',
+  const quiet = ['text-muted', 'text-subtle', 'primary', 'primary-hover', 'primary-active', 'primary-text', 'accent-text'].map((name) => `--${name}: var(--${name}-clear);${ROOM_INKS.includes(name) ? ` --room-${name}: var(--${name}-clear);` : ''}`);
+  lines.push('/* A page that has been drawn anew: its quiet and its coloured words are held to 5.5, and on a phone no letter is under 15 px. */',
     `[data-clear], [data-theme][data-mode][data-clear] { ${quiet.join(' ')} }`, `@media (width < ${under}rem) { [data-clear] { ${small.join(' ')} } }`);
   // Where the sun stands on the wall, and how warm it is, at four hours of the day.
   for (const [hour, l] of Object.entries(tokens.light)) lines.push(`${hour === 'day' ? ':root, ' : ''}[data-hour='${hour}'] { --sun: ${l.sun}; --sun-x: ${l.x}%; --sun-y: ${l.y}%; --sun-glow: ${l.glow}; }`);
@@ -477,7 +484,7 @@ export const LIGHT: Record<Hour, { from: number; name: { ar: string; en: string 
 `;
 };
 
-/** The quiet words of a page that is drawn anew are not in the Figma file yet. */
+/** The inks of a page that is drawn anew are not in the Figma file yet. */
 const inFigma = (colours) => Object.fromEntries(Object.entries(colours).filter(([name]) => !name.endsWith('-clear')));
 /** Two-axis variables for Figma: identity (six modes) x appearance (light, dark). */
 const figma = (tokens) => ({

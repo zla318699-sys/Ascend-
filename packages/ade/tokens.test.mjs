@@ -24,6 +24,7 @@ const REFERENCES = {
 const REQUIRED = [
   'bg', 'bg-sunken', 'surface', 'surface-raised', 'overlay', 'glass', 'scrim',
   'text', 'text-muted', 'text-subtle', 'text-muted-clear', 'text-subtle-clear',
+  'primary-clear', 'primary-hover-clear', 'primary-active-clear', 'primary-text-clear', 'accent-text-clear',
   'primary', 'primary-hover', 'primary-active', 'on-primary', 'primary-soft', 'on-primary-soft', 'primary-text',
   'secondary', 'secondary-hover', 'on-secondary', 'secondary-soft', 'on-secondary-soft',
   'accent', 'accent-hover', 'on-accent', 'accent-soft', 'on-accent-soft', 'accent-text',
@@ -287,10 +288,31 @@ test('on a page that is drawn anew the quiet words are held to 5.5, on every sur
   assert.deepEqual(low, []);
 });
 
+test('and so are its coloured words: a link, the time of what comes next, and the words on the one button', () => {
+  const low = [];
+  looks((style, theme, mode, look) => {
+    const c = { ...theme.modes[mode].color, ...look.color };
+    const read = style.scheme === 'immersed' ? look.reads.filter(([where]) => where === 'paper') : [...look.reads, ...['bg-sunken', 'table'].map((n) => [n, c[n]])];
+    for (const name of ['primary-text', 'accent-text']) for (const [where, hex] of read) if (contrast(c[`${name}-clear`], hex) < 5.5) low.push(`${style.id}/${theme.id}/${mode} ${name} on ${where}: ${contrast(c[`${name}-clear`], hex).toFixed(2)}`);
+    // Under a pointer and under a finger the button moves away from its words, never towards them.
+    const [rest, hover, active] = ['primary-clear', 'primary-hover-clear', 'primary-active-clear'].map((n) => contrast(c['on-primary'], c[n]));
+    if (rest < 5.5 || hover < rest || active < hover) low.push(`${style.id}/${theme.id}/${mode} button: ${[rest, hover, active].map((n) => n.toFixed(2)).join(', ')}`);
+  });
+  assert.deepEqual(low, []);
+});
+
+test('a page that is drawn anew keeps the colours of its room: what could be read before is not touched', () => {
+  for (const theme of load().themes) for (const mode of ['light', 'dark']) {
+    const c = theme.modes[mode].color;
+    if (contrast(c['on-primary'], c.primary) >= 5.5) assert.equal(c['primary-clear'], c.primary, `${theme.id} ${mode}`);
+  }
+});
+
 test('over a photograph the trays of glass are solid, and a page that is drawn anew takes its own inks', () => {
   const [plain, eight] = ['tokens', 'styles'].map((name) => readFileSync(new URL(`../../apps/web/src/ade/${name}.css`, import.meta.url), 'utf8'));
   assert.match(eight, /\[data-theme\]:has\(\[data-photograph\]\) \{ --pane-fill: var\(--read\); --pane-blur: none;/);
   assert.match(plain, /\[data-clear\], \[data-theme\]\[data-mode\]\[data-clear\] \{ --text-muted: var\(--text-muted-clear\); --room-text-muted: var\(--text-muted-clear\);/);
+  for (const name of ['primary', 'primary-hover', 'primary-active', 'primary-text', 'accent-text']) assert.match(plain, new RegExp(`\\[data-clear\\] \\{[^}]* --${name}: var\\(--${name}-clear\\);`), name);
 });
 
 test('the list for Figma holds the colours that Figma has, and none that only a page drawn anew uses', () => {
