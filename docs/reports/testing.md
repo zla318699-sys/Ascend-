@@ -2,22 +2,24 @@
 
 What is tested, how to run it, and what is not. All of it runs in CI on every push to a pull request.
 
-## Results on 2026-12-25, version 0.3.1
+## Results on 2026-12-28, version 0.4.0
 
 | Suite | Result | Command |
 |---|---|---|
-| API and engines, Pytest with PostgreSQL 17 | 579 passed, 10 skipped | `cd apps/api && uv run pytest` |
-| Web units, simulations and engines in the browser, Vitest | 200 passed | `cd apps/web && npm test` |
-| Journeys and every page, on a phone (Pixel 7) and a desktop, Playwright | 133 passed on the phone, 128 on the desktop | `npm run e2e` |
-| Every page on a tablet (820 x 1180) | 56 passed | `npx playwright test --project=tablet` |
-| Component laboratory, Storybook | 28 stories in 228 looks: no script error, no sideways scrolling, nothing for axe | `cd apps/storybook && npm run build && npm run check` |
-| The API as on Vercel, through Supabase's own pooler and file store, on GitHub | 304 passed, 6 skipped | `infra/supabase/lab/test.sh` |
-| Signing up, files, reviews and the installed app as on Vercel, on two containers that are frozen between requests, on GitHub | 18 passed, 1 skipped. All journeys were run that way for version 1: 68 on the phone, 62 on the desktop | `infra/supabase/lab/serve.sh` |
-| Design tokens, Node | 22 passed | `cd packages/ade && node --test` |
+| API and engines, Pytest with PostgreSQL 17 | 706 passed, 10 skipped | `cd apps/api && uv run pytest` |
+| Web units, simulations and engines in the browser, Vitest | 271 passed | `cd apps/web && npm test` |
+| Journeys and every page, on a phone (Pixel 7) and a desktop, Playwright | 267 passed on the phone, 259 on the desktop | `npm run e2e` |
+| Every page on a tablet (820 x 1180) | 62 passed | `npx playwright test --project=tablet` |
+| Component laboratory, Storybook | 32 stories in 288 looks: no script error, no sideways scrolling, nothing for axe | `cd apps/storybook && npm run build && npm run check` |
+| The API as on Vercel, through Supabase's own pooler and file store | 398 passed, 6 skipped, and the tables were brought from 0004 to 0007 as the owner will do it | `infra/supabase/lab/test.sh` |
+| Signing up, files, reviews and the installed app as on Vercel, on two containers that are frozen between requests | 20 passed, 1 skipped | `infra/supabase/lab/serve.sh` |
+| Design tokens, Node | 25 passed | `cd packages/ade && node --test` |
 | Types | no error | `uv run mypy ascend`, `npm run typecheck` |
 | Style | no finding | `uv run ruff check .`, `npm run lint` |
 
-Nine of the skipped tests need the lab in the next section. The tenth asks the real model of the optional search by meaning. It needs a package and a 130 MB model, so it runs only when asked. On 2026-12-23 the first hit was right for 6 of 6 questions in Modern Standard Arabic, 5 of 6 in English and 4 of 6 in Egyptian Arabic. The way from an uploaded file to such a hit is in the suite, with a stand-in for the model.
+[The last run, with its commit, its commands and the raw record of every test](../evidence/v4/tests/README.md). The databases were made for that run and were empty.
+
+Nine of the skipped tests of the server need the lab in the next section. The tenth asks the real model of the optional search by meaning. It needs a package and a 130 MB model, so it runs only when asked. On 2026-12-23 the first hit was right for 6 of 6 questions in Modern Standard Arabic, 5 of 6 in English and 4 of 6 in Egyptian Arabic. The way from an uploaded file to such a hit is in the suite, with a stand-in for the model.
 
 ```bash
 cd apps/api && uv sync --extra semantic && ASCEND_TEST_SEMANTIC=1 uv run pytest tests/unit/test_semantic.py
@@ -25,7 +27,26 @@ cd apps/api && uv sync --extra semantic && ASCEND_TEST_SEMANTIC=1 uv run pytest 
 
 Environment: Ubuntu 24.04, 4 processors, 16 GB, Python 3.13, Node 22, PostgreSQL 17.12 with pgvector 1.0.0, Chrome 159 (153 on GitHub). Every person in a test is made up.
 
-Three of the phone's tests are skipped on purpose: pictures of the looks are compared on one size only.
+Seven tests are skipped on the phone, seven on the desktop and one on the tablet, on purpose: a rule about a wide page is not tested on a narrow one, and the other way round, and pictures of the looks are compared on one size only.
+
+### New with version 0.4.0
+
+| Rule | Test |
+|---|---|
+| Tests of the server touch only a database that was made for them | `test_guard.py`, before anybody connects |
+| The other side of a card and the answer of an open question are nowhere before an attempt: not on the page, not in what the server sends, not from the tutor | `review.spec.ts`, `test_memory.py`, `test_tutor.py` |
+| A question on an open paper is asked, marked and explained nowhere else | `centre.spec.ts`, `test_assessment.py`, `test_mistakes.py` |
+| Two spaces of one person never mix, also without a network and in a tab that stayed open | `spaces.spec.ts`, `space.test.ts`, `outbox-spaces.test.ts` |
+| The words of the last moment are kept | `last-keys.test.ts`, `sync.test.ts` |
+| Nothing that was missed moves before a yes, and it can go back | `week.spec.ts`, `test_planner.py` |
+| A page keeps its name while it waits, says what failed, and can be asked again | `states.spec.ts` |
+| A number that rests on too little is not shown as a number | `level.spec.ts`, `test_evidence.py`, `test_class_desk.py` |
+| The drawing, the fields, the marks and the words of a simulation say the same | `truth.spec.ts` |
+| On a phone the steps of every simulation stand above the bar | `launcher.spec.ts` |
+| No page is wider than its window in nine windows, and with letters twice as large no picture lies on words and no word is cut | `widths.spec.ts`, `squeezed.ts` |
+| A figure is whole from its first moment | `motion.spec.ts` |
+| A change of look takes words and ground in one step | `settings.spec.ts` |
+| The way back from 0007 to 0004 keeps every person and every note | `test_way_back.py` |
 
 ### New after version 0.3.0
 

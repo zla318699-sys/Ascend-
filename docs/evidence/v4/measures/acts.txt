@@ -1,0 +1,15 @@
+{"name":"today: open the search","slowest":24,"interactions":1}
+{"name":"search: type a word","slowest":0,"interactions":0}
+{"name":"lesson: the experiment beside the text","slowest":72,"interactions":1}
+{"name":"lesson: “I understand, ask me”","slowest":40,"interactions":1}
+{"name":"lesson: write an answer","slowest":16,"interactions":1}
+{"name":"plan: open another day","slowest":56,"interactions":1}
+{"name":"plan: open the hours","slowest":80,"interactions":1}
+{"name":"simulation: the next step","slowest":32,"interactions":1}
+{"name":"simulation: play","slowest":24,"interactions":1}
+{"name":"map: find an idea","slowest":24,"interactions":1}
+{"name":"library: find a subject","slowest":56,"interactions":4}
+{"name":"notes: a new note","slowest":24,"interactions":1}
+{"name":"note: write","slowest":40,"interactions":4}
+{"name":"look: another room","slowest":80,"interactions":1}
+{"name":"look: another style","slowest":48,"interactions":1}

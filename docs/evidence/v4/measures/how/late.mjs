@@ -1,0 +1,19 @@
+// Every main page, with one answer of the server late at a time: what moves then? node late.mjs <width> <from> <of> : one part of the pages.
+import { createRequire } from 'node:module'; const { chromium } = createRequire(new URL('../../../../../apps/web/', import.meta.url))('@playwright/test');
+const [width = '1350', part = '0', of = '1'] = process.argv.slice(2), B = 'http://localhost:8100'; const browser = await chromium.launch({ executablePath: process.env.CHROMIUM });
+const first = await browser.newContext({ baseURL: B }); await first.request.post('/api/v1/auth/login', { headers: { Origin: B }, data: { email: process.env.ASCEND_EMAIL, password: process.env.ASCEND_PASSWORD } }); const storageState = await first.storageState();
+const get = async (p) => (await first.request.get(`/api/v1${p}`)).json(); const sw = (await get('/subjects')).find((s) => /Switching/.test(s.title)); const open = (await get(`/subjects/${sw.id}/lessons`)).find((l) => l.status === 'active' && l.session_id);
+const pages = Object.entries({ today: '/', study: '/study', library: '/library', files: `/library/${sw.id}`, lessons: `/library/${sw.id}/lessons`, 'past exams': `/library/${sw.id}/exams`, map: `/library/${sw.id}/map`, review: '/review', palace: '/review/palace', plan: '/plan', exams: '/exams', level: '/insights', mistakes: '/mistakes', studio: '/studio', simulation: '/studio/stp', ask: '/ask', notes: '/notes', settings: '/settings', look: '/settings/appearance', 'study settings': '/settings/study', account: '/settings/account', data: '/settings/data', classes: '/classes', lesson: `/study/session/${open?.session_id}`, practice: '/practice' }).filter((_, i) => i % Number(of) === Number(part));
+const short = (u) => new URL(u).pathname.replace('/api/v1', '').replace(/[0-9a-f-]{36}/g, '{id}');
+const kept = {}; // One window for a part, so its letters are there after the first page, as they are for whoever has used the app before.
+const visit = async (path, late) => {
+  const c = kept.c ??= await browser.newContext({ viewport: { width: Number(width), height: Number(width) < 600 ? 780 : 900 }, locale: 'ar-EG', timezoneId: 'Africa/Cairo', baseURL: B, storageState, serviceWorkers: 'block', reducedMotion: 'reduce' }); const seen = new Set();
+  if (!kept.ready) { kept.ready = true; await c.addInitScript(() => { window.__s = []; new PerformanceObserver((l) => { for (const e of l.getEntries()) if (!e.hadRecentInput) window.__s.push({ v: e.value, who: e.sources.slice(0, 2).map((s) => `${s.node?.nodeName ?? 'gone'} "${(s.node?.textContent ?? '').trim().slice(0, 26)}" ${Math.round(s.previousRect.y)}->${Math.round(s.currentRect.y)}`).join(' | ') }); }).observe({ type: 'layout-shift', buffered: true }); }); }
+  const page = await c.newPage(); await page.route('**/api/v1/**', async (r) => { const s = short(r.request().url()); if (r.request().method() === 'GET') seen.add(s); if (s === late) await new Promise((d) => setTimeout(d, 900)); await r.continue().catch(() => {}); });
+  await page.goto(path); await page.waitForTimeout(late ? 1700 : 1100); const s = await page.evaluate(() => window.__s); await page.close(); return { s, seen: [...seen] };
+};
+for (const [name, path] of pages) {
+  await visit(path, null); const { seen, s: calm } = await visit(path, null); const base = calm.reduce((a, x) => a + x.v, 0); if (base > 0.004) console.log(`${width} ${name.padEnd(14)} ${'(nothing late)'.padEnd(30)} ${base.toFixed(3)}  ${calm.filter((x) => x.v > 0.004).map((x) => x.who).join(' || ')}`);
+  for (const late of seen.filter((s) => !['/auth/me', '/me/preferences', '/notifications'].includes(s))) { const { s } = await visit(path, late); const sum = s.reduce((a, x) => a + x.v, 0); if (sum > 0.004) console.log(`${width} ${name.padEnd(14)} ${late.padEnd(30)} ${sum.toFixed(3)}  ${s.filter((x) => x.v > 0.004).map((x) => x.who).join(' || ')}`); }
+}
+await browser.close();

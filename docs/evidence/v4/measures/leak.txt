@@ -1,0 +1,6 @@
+start 5.8 MB, 1696 nodes, 306 listeners, contexts 0 opened 0 closed, 0 canvas now
+ 1 times 12.0 MB, 1967 nodes, 365 listeners, contexts 2 opened 2 closed, 0 canvas now
+ 2 times 12.7 MB, 1967 nodes, 365 listeners, contexts 3 opened 3 closed, 0 canvas now
+ 4 times 13.6 MB, 1967 nodes, 365 listeners, contexts 5 opened 5 closed, 0 canvas now
+ 8 times 14.4 MB, 1967 nodes, 365 listeners, contexts 9 opened 9 closed, 0 canvas now
+12 times 15.2 MB, 1967 nodes, 365 listeners, contexts 13 opened 13 closed, 0 canvas now

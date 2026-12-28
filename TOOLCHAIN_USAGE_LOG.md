@@ -1,6 +1,6 @@
 # Toolchain usage log
 
-Which tools were really called while ASCEND was built, for what, and with what result. Written from the session's own record of calls between 2026-12-23 and 26 (times are UTC). [Version 2](#version-2-2026-12-24), [version 3](#version-3-2026-12-24) and [version 0.4.0](#version-040-2026-12-25-and-26) come after the first. The state of all 72 tools in the owner's toolkit is in that repository, in `docs/TOOLCHAIN_AUDIT.md`.
+Which tools were really called while ASCEND was built, for what, and with what result. Written from the session's own record of calls between 2026-12-23 and 28 (times are UTC). [Version 2](#version-2-2026-12-24), [version 3](#version-3-2026-12-24) and [version 0.4.0](#version-040-2026-12-25-to-28) come after the first. The state of all 72 tools in the owner's toolkit is in that repository, in `docs/TOOLCHAIN_AUDIT.md`.
 
 **Agent.** One Claude Code session did the work and took the roles in the toolkit's `agents/engineering` in turn. The column names the role. No separate worker was started, except one that read web pages in T07.
 
@@ -349,11 +349,11 @@ What the owner asked for: the libraries of a film and of a page, the skill impec
 | Evidence | [Decision 18](docs/adr/0018-letters-for-reading-and-letters-for-use.md); sixteen pairs on real screens |
 | Result | VERIFIED: `packages/ade/type.test.mjs`, `e2e/letters.spec.ts` |
 
-# Version 0.4.0, 2026-12-25 and 26
+# Version 0.4.0, 2026-12-25 to 28
 
 What the owner asked for: [a critique of every screen](docs/reports/critique-v4.md), carried out on a branch without pushing, merging or publishing. One Claude Code session, in turn. No separate worker and no other model was asked.
 
-The numbers are from the session's own record: some 1,060 commands in the shell, 118 files and pictures opened, 45 calls to Figma. There was **no call** to Context7, GitHub, Supabase, Vercel, Google Drive or any other server for this version.
+The numbers are from the session's own record: some 1,370 commands in the shell, 130 files and pictures opened, 45 calls to Figma. On GitHub the state of the pull requests was read ten times with `gh`, and nothing was written. There was **no call** to Context7, Supabase, Vercel, Google Drive or any other server for this version.
 
 ## V4-01 and V4-02 Baseline, and tests that cannot reach real data
 
@@ -390,7 +390,7 @@ The numbers are from the session's own record: some 1,060 commands in the shell,
 | | |
 |---|---|
 | Agent | QA, performance, accessibility and security engineer, designer |
-| Repository reference | Playwright 1.63 with Chrome 159, axe-core 4.14, Vitest, Pytest with PostgreSQL 17, Storybook 11.1, Gitleaks, Semgrep, Bandit, pip-audit, npm audit |
+| Repository reference | Playwright 1.63 with Chrome 159, axe-core 4.14, Lighthouse 13.9.1, Vitest, Pytest with PostgreSQL 17, Storybook 11.1, Gitleaks, Semgrep, Bandit, pip-audit, npm audit. Docker 29.10 with supabase/postgres 17.12, supavisor 2.10.6 and storage-api 1.112.43 |
 | MCP server | Figma: `html_to_figma` 12 times, `use_figma` some 30 times, `get_screenshot`, `save_file_version`. Skills `figma-use` and `figma-generate-design` as opened before |
 | Invocation | The commands in [testing](docs/reports/testing.md), [performance](docs/reports/performance.md) and [security](docs/reports/security.md) |
 | Evidence | [The pictures, the raw records of the tests and the measurements](docs/evidence/v4/README.md), [the design file](docs/design/figma.md) |

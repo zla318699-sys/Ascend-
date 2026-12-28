@@ -1,0 +1,33 @@
+# infra/supabase/lab/serve.sh, then the four journeys of cloud.yml
+# commit 8dc08b0, 2026-12-28, Ubuntu 24.04, 4 processors, PostgreSQL 17, Chrome 159
+
+## lab-browser
+
+
+Running 21 tests using 1 worker
+
+  ✓   1 [phone] › e2e/closed.spec.ts:6:1 › the page asks for the code, says when it is wrong, and sends what was typed (1.8s)
+  -   2 [phone] › e2e/closed.spec.ts:32:1 › a computer of one’s own asks for no code
+  ✓   3 [phone] › e2e/gate.spec.ts:5:1 › a new learner registers, chooses a room, signs out and comes back to it (2.3s)
+  ✓   4 [phone] › e2e/gate.spec.ts:21:1 › an expired session returns to the page it interrupted (2.1s)
+  ✓   5 [phone] › e2e/gate.spec.ts:31:1 › a page opened by its address begins at its top, and is found again where it was left (2.9s)
+  ✓   6 [phone] › e2e/gate.spec.ts:49:1 › a wrong password explains itself and keeps the email (957ms)
+  ✓   7 [phone] › e2e/gate.spec.ts:55:1 › Chromium accepts the app as installable (1.7s)
+  ✓   8 [phone] › e2e/gate.spec.ts:74:1 › the app opens offline for its owner and caches nothing personal (2.1s)
+  ✓   9 [phone] › e2e/gate.spec.ts:95:1 › a server that has to wake up keeps nobody waiting (8.8s)
+  ✓  10 [phone] › e2e/gate.spec.ts:117:1 › signing out removes what the device remembered (2.5s)
+  ✓  11 [phone] › e2e/library.spec.ts:8:1 › a PDF becomes searchable, cites its page and opens there (6.2s)
+  ✓  12 [phone] › e2e/library.spec.ts:47:1 › an Arabic page is drawn as another program draws it (4.3s)
+  ✓  13 [phone] › e2e/library.spec.ts:62:1 › a large file arrives in parts, though the network cuts once (5.3s)
+  ✓  14 [phone] › e2e/library.spec.ts:84:1 › a file that is not a PDF is refused with a reason (816ms)
+  ✓  15 [phone] › e2e/library.spec.ts:95:1 › one person cannot open the files of another (694ms)
+  ✓  16 [phone] › e2e/library.spec.ts:107:1 › the concept map can be read as a list (1.1s)
+  ✓  17 [phone] › e2e/library.spec.ts:117:1 › a teacher writes a question and it joins the bank (1.7s)
+  ✓  18 [phone] › e2e/library.spec.ts:143:1 › a folder is chosen in Google Drive, read, and let go again (3.4s)
+  ✓  19 [phone] › e2e/review.spec.ts:16:1 › the answer is nowhere to be found until the learner has tried or said that it is gone (5.2s)
+  ✓  20 [phone] › e2e/review.spec.ts:44:1 › what is written is compared, rated only afterwards, and what fell out comes back as other questions (5.0s)
+  ✓  21 [phone] › e2e/review.spec.ts:69:1 › cards reviewed offline are sent once when the connection returns (6.3s)
+
+  1 skipped
+  20 passed (1.1m)
+3701 requests in 60 s, 0 too large, 0 failed, longest 2.0 s | ascend-app-1: frozen 43% in 71 naps | ascend-app-2: frozen 41% in 80 naps

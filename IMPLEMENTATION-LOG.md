@@ -169,7 +169,7 @@ The owner's critique was written from pictures. Each of its points was looked fo
 | Reading every simulation at every step with axe, and a lesson after every answer | An empty value on an amber cell was pale, and headings went down two steps at once after an answer and in one simulation | Both are right, and every simulation is read at its last step now |
 | Working out how long GitHub needs for twice as many tests | The phone and the desktop would each have come to their limit of twenty minutes, and a check would have fallen with nothing wrong | Each runs in three parts |
 
-Four tests had been true by chance, and that is worth remembering. One asked whether something is hidden before the page was there: nothing at all is hidden too. One measured a list that was as long as the data of the day. One measured a page before it had its width. One counted the rows behind a filter, and two filters may hold as many. Each now makes sure first that the thing it speaks of exists.
+Six tests had been true by chance, and that is worth remembering. One asked whether something is hidden before the page was there: nothing at all is hidden too. One measured a list that was as long as the data of the day. One measured a page before it had its width. One counted the rows behind a filter, and two filters may hold as many. Two took the first idea of a list whose order is chance. For one of them two of the 22 questions it could have taken made it fall, for the other an idea with two questions of one kind. The first showed itself when the server's tests ran on Supabase's own database, the second when they were run again and again. Each now makes sure first that the thing it speaks of exists.
 
 ## Choices that were turned down in version 0.4.0
 

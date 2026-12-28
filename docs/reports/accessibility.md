@@ -1,6 +1,6 @@
 # Accessibility
 
-The target is WCAG 2.2 AA, in Arabic first. Checked on 2026-12-26, on the working version of 0.4.0.
+The target is WCAG 2.2 AA, in Arabic first. Checked on 2026-12-28, on version 0.4.0.
 
 ## Measured on every page
 
@@ -10,7 +10,10 @@ The target is WCAG 2.2 AA, in Arabic first. Checked on 2026-12-26, on the workin
 - contrast again in each of the twelve looks, six rooms by day and by night, also of words of one letter, which axe passes over by itself;
 - no sideways scrolling, and on the phone none in a window of 320 px (1.4.10), nor with letters twice as large (1.4.4), nor with both at once; no name that is cut, no word that is broken in the middle, no picture and no button in a corner that lies on what is written, and nothing to press or to write in that is off the screen;
 - every stop of the Tab key: what has the focus is on the screen, and no bar that stays in its place lies over any part of it (2.4.11), on the desktop also in the window of a small laptop, 1366 by 650, and on seven pages with letters twice as large. At the end of a page no bar lies over its last words;
-- seven main pages again in English, left to right.
+- seven main pages again in English, left to right;
+- what a page shows only sometimes: sessions that were missed or are done, a question on its way to the tutor, what comes after an answer, and every simulation at its last step.
+
+On 2026-12-28 axe also read, once and by hand, in the twelve looks: 27 more states of pages, a lesson after each of its answers, the 22 simulations at their first and last step, and 21 pages of a learner with a fuller record. The other steps of the simulations it read in one room, by day and by night, and ten of the states in the eight other styles as well. What it found is in the table of version 0.4.0 below. One thing was left as it is: beside a lesson, at one place of scrolling, the choice of speed lies half under the bar with the steps. Scrolling frees it.
 
 Result: no violation. The first run found six kinds, all fixed: a plain button on a tinted notice, a skipped heading level, a page without a main heading, and labels that did not match what is seen.
 
@@ -30,6 +33,8 @@ Before any page is drawn, `packages/ade` refuses to build when text has less tha
 
 | Found | Now |
 |---|---|
+| Words that were made quiet by making them half see-through were too pale by day, 2.7 to 4.5:1: a sentence about what was missed, a finished session on the chosen day, a question on its way to the tutor, the addresses in the processor. And an empty value on an amber cell. The test reads every page, but nobody in it had missed anything. Lighthouse saw it, with another learner | They take ADE’s quiet colour, which is measured in every room. A test forbids the old way, and one reads those states |
+| After an answer, the parts of the feedback stood two steps under the verdict, and so did the two sessions of a simulation | One step |
 | With letters twice as large on a phone, the object of a page lay on its words or its buttons on 19 of 29 pages of 0.3.1. Nothing tested for it: no rule of axe does, and the pages were not too wide | On none. Pictures make room on such a phone, and the test of large letters looks for whatever lies on words |
 | With such letters, words were cut in the middle: on two pages of 0.3.1, and in the new heads and rows on the way to this version | None on any page, also in a window of 320 px |
 | Today, Study and the plan had no heading while they waited, or when the server refused them | A page keeps its name in every state, held by `states.spec.ts` |

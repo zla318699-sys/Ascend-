@@ -1,0 +1,14 @@
+# 0.3.1 on the tables of 0.4.0
+# commit 8dc08b0, 2026-12-28, Ubuntu 24.04, 4 processors, PostgreSQL 17, Chrome 159
+
+## old-on-new
+
+ascend_test_7 is new and holds 0 tables
+ascend_test_9 is new and holds 0 tables
+ascend_test_8 is new and holds 0 tables
+brought to 0007
+brought to 0007
+brought to 0007
+[8] 93 passed, 9 skipped in 21.46s
+[9] 105 passed in 30.10s
+[7] 103 passed in 54.33s

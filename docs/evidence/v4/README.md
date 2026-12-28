@@ -1,8 +1,8 @@
 # Version 0.4.0: before, after, and what moves
 
-Every picture here was taken by a browser from the running app, with made-up people and introductory content. **Before** is 0.3.1, commit `61eb620`, which is what is published. **After** is the working version. Both ran on one computer at the same time, over copies of one database, for the same made-up learner, with the browser’s clock at ten past ten in the morning, so that both stand in the same light. Each picture shows a desktop (1280 x 832) and a phone (390 x 844) as somebody sees them when the page opens.
+Every picture here was taken by a browser from the running app, with made-up people and introductory content. **Before** is 0.3.1, commit `61eb620`, which is what is published. **After** is the working version. Both ran on one computer at the same time, over copies of one database, for the same made-up learner, with the browser’s clock at ten past ten in the morning, so that both stand in the same light. Each picture shows a desktop (1280 x 832) and a phone (390 x 844) as somebody sees them when the page opens. They were taken on 2026-12-26. What was put right after that keeps things from moving and makes some quiet words a little darker; the pages look the same.
 
-What was changed and why: [the critique, line by line](../../reports/critique-v4.md), [بالعربي](../../reports/critique-v4.ar.md). Every point with its test: [acceptance.csv](acceptance.csv).
+What was changed and why: [the critique, line by line](../../reports/critique-v4.md), [بالعربي](../../reports/critique-v4.ar.md). Every point with its test: [acceptance.csv](acceptance.csv). The last run, test by test: [tests](tests/README.md). What was measured, as it came out: [measures](measures/README.md). [Every file that changed](files.txt).
 
 ## Every screen
 

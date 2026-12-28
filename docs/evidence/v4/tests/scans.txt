@@ -1,0 +1,31 @@
+# the five scans of CI
+# commit 8dc08b0, 2026-12-28, Ubuntu 24.04, 4 processors, PostgreSQL 17, Chrome 159
+
+## scans
+
+## gitleaks
+5:36AM INF 135 commits scanned.
+5:36AM INF scanned ~8557680 bytes (8.56 MB) in 4.13s
+5:36AM INF no leaks found
+gitleaks exit 0
+
+## semgrep
+semgrep exit 0
+
+## bandit
+[tester]	WARNING	nosec encountered (B608), but no failed test on file ascend/ops/backup.py:71
+[tester]	WARNING	nosec encountered (B608), but no failed test on file ascend/ops/cloud.py:72
+[tester]	WARNING	nosec encountered (B608), but no failed test on file ascend/ops/cloud.py:74
+bandit exit 0
+
+## pip
+No known vulnerabilities found, 1 ignored
+pip-audit exit 0
+
+## npm-web
+found 0 vulnerabilities
+npm audit, web: exit 0
+
+## npm-storybook
+found 0 vulnerabilities
+npm audit, storybook: exit 0

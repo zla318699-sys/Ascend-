@@ -1,0 +1,12 @@
+// Blocking time of every main page while it opens, phone, processor four times slower, middle of three. node busy-all.mjs <port>
+import { createRequire } from 'node:module'; const { chromium, devices } = createRequire(new URL('../../../../../apps/web/', import.meta.url))('@playwright/test');
+const [port] = process.argv.slice(2), B = `http://localhost:${port}`; const browser = await chromium.launch({ executablePath: process.env.CHROMIUM });
+const c = await browser.newContext({ ...devices['Pixel 7'], locale: 'ar-EG', timezoneId: 'Africa/Cairo', baseURL: B, serviceWorkers: 'block' }); await c.request.post('/api/v1/auth/login', { headers: { Origin: B }, data: { email: process.env.ASCEND_EMAIL, password: process.env.ASCEND_PASSWORD } });
+await c.addInitScript(() => { window.__long = []; new PerformanceObserver((l) => { for (const e of l.getEntries()) window.__long.push([Math.round(e.startTime), Math.round(e.duration)]); }).observe({ type: 'longtask', buffered: true }); });
+const get = async (p) => (await c.request.get(`/api/v1${p}`)).json(); const sw = (await get('/subjects')).find((s) => /Switching/.test(s.title)); const open = (await get(`/subjects/${sw.id}/lessons`)).find((l) => l.status === 'active' && l.session_id);
+const pages = { today: '/', study: '/study', library: '/library', files: `/library/${sw.id}`, lessons: `/library/${sw.id}/lessons`, 'past exams': `/library/${sw.id}/exams`, map: `/library/${sw.id}/map`, review: '/review', palace: '/review/palace', plan: '/plan', exams: '/exams', level: '/insights', mistakes: '/mistakes', studio: '/studio', simulation: '/studio/stp', ask: '/ask', notes: '/notes', settings: '/settings', look: '/settings/appearance', 'study settings': '/settings/study', lab: '/settings/lab', classes: '/classes', lesson: `/study/session/${open?.session_id}`, practice: '/practice' };
+for (const [name, path] of Object.entries(pages)) {
+  const all = []; for (let i = 0; i < 3; i += 1) { const page = await c.newPage(); const cdp = await c.newCDPSession(page); await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 }); await page.goto(path).catch(() => {}); await page.waitForTimeout(2600); const long = await page.evaluate(() => window.__long); all.push({ block: long.reduce((s, [, d]) => s + Math.max(0, d - 50), 0), most: Math.max(0, ...long.map(([, d]) => d)) }); await page.close(); }
+  all.sort((a, b) => a.block - b.block); console.log(JSON.stringify({ port, name, ...all[1] }));
+}
+await browser.close();

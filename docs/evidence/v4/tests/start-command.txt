@@ -1,0 +1,13 @@
+# scripts/ascend start, status, stop, with one process and with two
+# commit 8dc08b0, 2026-12-28, Ubuntu 24.04, 4 processors, PostgreSQL 17, Chrome 159
+
+## start-command
+
+ASCEND is ready: http://localhost:8000
+Running at http://localhost:8000, using 139 MB
+{"status":"ok","version":"0.4.0"}
+ASCEND is stopped. The database keeps running.
+ASCEND is ready: http://localhost:8000
+Running at http://localhost:8000, using 288 MB
+{"status":"ok","version":"0.4.0"}
+ASCEND is stopped. The database keeps running.
