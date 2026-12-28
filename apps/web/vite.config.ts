@@ -9,6 +9,8 @@ import { defineConfig, minify, type Plugin } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
 import { firstScreen } from './src/features/auth/frame';
 import { ar } from './src/i18n/ar';
+import type { Tree } from './src/i18n/core';
+import { saidBy } from './src/i18n/said';
 
 /** Asks early for the title's font. The text font follows by itself, after the code. */
 const preloadFonts = (names: string[]): Plugin => ({
@@ -39,6 +41,25 @@ const inlineBoot = (): Plugin => ({
       const { code } = await minify(file, source, { mangle: true, compress: true });
       return html.replace('<!-- boot -->', () => `<script>${code.trim()}</script>`)
         .replace('<!-- first -->', () => firstScreen({ title: ar.auth.signInTitle, hint: ar.auth.signInHint, waiting: ar.common.loading }));
+    },
+  },
+});
+
+/**
+ * src/i18n/ar.ts is the one list of Arabic words. In a build every file gets the words that it says, and the list itself
+ * is left out: it weighed 14 of the 177 kilobytes of every page, and no page says more than a fifth of it.
+ */
+const ownWords = (): Plugin => ({
+  name: 'ascend-own-words',
+  apply: 'build',
+  enforce: 'pre',
+  transform: {
+    filter: { id: { include: /[\\/]src[\\/].*\.tsx?$/, exclude: /[\\/]node_modules[\\/]|\.test\.tsx?$/ } },
+    handler(code, id) {
+      if (/[\\/]i18n[\\/]ar\.ts$/.test(id)) return { code: 'export const ar = {};', map: null };
+      if (/[\\/]i18n[\\/]/.test(id)) return null;
+      const said = saidBy(code, ar as unknown as Tree);
+      return said && { code: `${code}\nimport { learn as learnWords } from '@/i18n/learn';\nlearnWords(${JSON.stringify(said)});\n`, map: null };
     },
   },
 });
@@ -115,6 +136,7 @@ export default defineConfig({
   plugins: [
     react(),
     tailwindcss(),
+    ownWords(),
     inlineBoot(),
     pdfAssets(),
     preloadFonts(['alyamama-arabic-700']),
