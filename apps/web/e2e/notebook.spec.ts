@@ -120,6 +120,51 @@ test('a keyboard that composes and corrects words writes each of them once', asy
   await expect(page).toHaveURL(/\/ask$/);
 });
 
+test('a note is not said to be in the account before its last words are', async ({ browser, baseURL }) => {
+  const learner = await Person.create(browser, baseURL!);
+  const { page } = learner;
+  await begin(page, 'STP');
+  await expect(kept(page)).toBeVisible({ timeout: 15_000 });
+  await page.getByRole('status').filter({ hasText: 'محفوظة' }).evaluate((e) => {
+    const told = [e.textContent]; Object.assign(window, { told });
+    new MutationObserver(() => { if (told.at(-1) !== e.textContent) told.push(e.textContent); }).observe(e, { childList: true, characterData: true, subtree: true });
+  });
+  for (const word of ['الجذر', ' هو', ' الأقل']) {
+    await writing(page).click();
+    await page.keyboard.press('ControlOrMeta+End');
+    await page.keyboard.type(word);
+    await expect.poll(async () => (await learner.get<Changes>('/notes/changes')).notes[0]?.body ?? '', { timeout: 15_000 }).toContain(word.trim());
+    await expect(kept(page)).toBeVisible();
+  }
+  // Each time it was being written, then on this device, then in the account. Never in the account in between.
+  const told = await page.evaluate(() => (window as unknown as { told: string[] }).told);
+  expect(told.filter((words) => words.includes('في حسابك')).length, told.join(' > ')).toBe(4);
+});
+
+test('beside a lesson as well a note is not said to be in the account before its words are', async ({ browser, baseURL }) => {
+  const learner = await Person.create(browser, baseURL!);
+  const { page } = learner;
+  const subject = await learner.post<{ id: string }>('/starters/switching');
+  const [lesson] = await learner.get<{ id: string }[]>(`/subjects/${subject.id}/lessons`);
+  const { id } = await learner.post<{ id: string }>(`/lessons/${lesson!.id}/sessions`);
+  await page.goto(`/study/session/${id}`);
+  await page.getByRole('button', { name: 'ملاحظاتك' }).click();
+  await writing(page).click();
+  await page.keyboard.type('أول سطر');
+  await expect(kept(page)).toBeVisible({ timeout: 15_000 });
+  await page.getByRole('status').filter({ hasText: 'محفوظة' }).evaluate((e) => {
+    const told = [e.textContent]; Object.assign(window, { told });
+    new MutationObserver(() => { if (told.at(-1) !== e.textContent) told.push(e.textContent); }).observe(e, { childList: true, characterData: true, subtree: true });
+  });
+  await writing(page).click();
+  await page.keyboard.press('ControlOrMeta+End');
+  await page.keyboard.type(' وكمان');
+  await expect.poll(async () => (await learner.get<Changes>('/notes/changes')).notes[0]?.body ?? '', { timeout: 15_000 }).toContain('وكمان');
+  await expect(kept(page)).toBeVisible();
+  const told = await page.evaluate(() => (window as unknown as { told: string[] }).told);
+  expect(told.filter((words) => words.includes('في حسابك')).length, told.join(' > ')).toBe(2);
+});
+
 test('a note says what it was written beside, and leads there', async ({ browser, baseURL }) => {
   test.setTimeout(90_000);
   const learner = await Person.create(browser, baseURL!, { still: true });

@@ -33,7 +33,7 @@ function Page({ lesson, note }: { lesson: { id: string; subject: string; title: 
     if (made.current) id.current = await write(id.current, patch, seen.current);
     else { made.current = true; await startNote(shelf, { id: id.current, ...first, segment_id: null, ...patch }); }
     soon();
-  }, { hold: (patch) => keys(id.current).hold(patch, made.current ? undefined : first), letGo: () => keys(id.current).letGo() });
+  }, { hold: (patch) => keys(id.current).hold(patch, made.current ? undefined : first), letGo: () => keys(id.current).letGo() }, note?.edit);
   return (
     <div className="grid grid-cols-1 content-start gap-2">
       <div className="flex min-h-11 flex-wrap items-center justify-between gap-x-3"><Kept note={note} carrying={state} writing={writing} />{note ? <Link to={`/notes/${note.id}`} aria-label={say('whole')} title={say('whole')} className="tap grid place-items-center text-icon-muted hover:text-icon"><ExternalLink size={18} aria-hidden /></Link> : null}</div>

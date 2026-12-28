@@ -82,7 +82,7 @@ function Open({ note, carrying, write, onChanged, onRemoved, onMoved }: { note: 
   const [first] = useState(note.doc);
   const [seen] = useState(note.origin);
   const moved = Boolean((useLocation().state as { moved?: boolean } | null)?.moved);
-  const { put, writing, settle } = useWriting((patch) => write(note.id, patch, seen).then((id) => { onChanged(); if (id !== note.id) onMoved(id); }), useLastKeys()(note.id));
+  const { put, writing, settle } = useWriting((patch) => write(note.id, patch, seen).then((id) => { onChanged(); if (id !== note.id) onMoved(id); }), useLastKeys()(note.id), note.edit);
   const remove = async () => {
     await settle();
     await removeNote(shelf, note.id);
