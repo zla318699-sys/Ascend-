@@ -79,8 +79,9 @@ test('a filter shows what the answers say, in words and not by colour alone', as
     const those = leaves.filter((l) => l.level === level);
     if (those.length === 0) continue;
     await page.getByRole('group', { name: 'ورّيني' }).getByRole('button', { name: `${LEVEL[level]} ${digits(those.length)}` }).click();
+    // Two states may hold as many ideas, so the number alone would be true of the list before the press as well.
+    await expect.poll(async () => (await list(page).getByRole('button').allInnerTexts()).filter((row) => !row.includes(LEVEL[level]!))).toEqual([]);
     await expect(list(page).getByRole('button', { expanded: false })).toHaveCount(those.length);
-    for (const row of await list(page).getByRole('button').allInnerTexts()) expect(row).toContain(LEVEL[level]);
   }
   // On the drawing the others step back and stay where they are.
   await view(page, 'رسم');
