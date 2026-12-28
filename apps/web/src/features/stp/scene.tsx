@@ -1,5 +1,5 @@
 import { Scissors, X } from 'lucide-react';
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type Dispatch, type PointerEvent } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type Dispatch, type FocusEvent, type PointerEvent } from 'react';
 import { LookScope, useLook } from '@/ade/theme';
 import { useI18n } from '@/i18n';
 import { useWords } from '@/i18n/words';
@@ -129,6 +129,9 @@ function PortSign({ port, lab, shape, base }: { port: Port; lab: Lab; shape: Sha
   return <span className="stp-port" data-side={side} style={spot(shape, [x, y + (shape === 'wide' ? 26 : 17)])}>{shape === 'wide' ? say(`rolePort.${port.role}`) : port.role === 'root' ? 'RP' : 'DP'}</span>;
 }
 
+/** The sheet slides over the scene as the page is read. What the keyboard reaches on the scene brings the scene back. */
+const comeBack = (e: FocusEvent) => { if (window.scrollY > 0 && e.target.matches(':focus-visible')) window.scrollTo({ top: 0 }); };
+
 /**
  * The scene of the lab: photographs of the network in each state it can be in, with everything that moves or can be
  * touched laid on top of them. Nothing is decided here. While a question of the lesson is open the lab rests.
@@ -156,7 +159,7 @@ export function Scene({ lab, act, resting }: { lab: Lab; act: Dispatch<Deed>; re
   const middle = (link: LinkId) => along(from(plan, link, link.slice(0, 3) as SwitchId), 0.5);
   const cutting = lab.next && lab.next.cut !== lab.net.cut ? (lab.next.cut ?? null) : lab.net.cut;
   return (
-    <div ref={box} className="stp-stage" data-resting={resting || undefined}>
+    <div ref={box} className="stp-stage" data-resting={resting || undefined} onFocus={comeBack}>
       <LookScope theme="sage-whiskers" className="stp-light"><div className="stp-set" data-shape={drawn.shape} style={{ '--w': w, '--h': h } as CSSProperties}>
         <svg viewBox={`0 0 ${w} ${h}`} aria-hidden className="stp-under">{LINKS.map((l) => <path key={l} d={draw(from(plan, l, l.slice(0, 3) as SwitchId))} />)}{SWITCHES.map((s) => { const { left, right, back } = plan.switches[s]; return <rect key={s} x={left[0]} y={back[1]} width={right[0]! - left[0]!} height={left[1]! - back[1]! + 12} rx={8} />; })}</svg>
         {drawn.before ? <img key={drawn.before} src={drawn.before} alt="" draggable={false} className="stp-picture" /> : null}
