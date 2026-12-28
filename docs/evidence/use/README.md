@@ -55,7 +55,7 @@ The owner will do this on a real phone. This is what a browser said that is set 
 
 | | |
 |---|---|
-| The very words of a card, written back, for 48 ideas | called known in 48, and in 17 before |
+| The very words of a card, written back, for 48 ideas | "known" is suggested for 48, and was for 24. Something is called missing in none, and was in 31 |
 | A press on a button with the keyboard open, in five sizes of a phone | arrives in five, and in one before |
 | Script before the first word: Today, a lesson, a lesson in its lab, the review | 158, 152, 164.6 and 159 KB, of 165 and of 180 for the review |
 | Words that lie on others in the lab, for three switches as the root, three cables asked about and cut, and three sizes | none |
