@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { THEMES } from '@/ade/tokens';
+import { THEMES } from '@/ade/rooms';
 import { Plant } from '@/plant/plant';
 import { Button } from '@/ui/button';
 import { Fold, Swap } from '@/ui/fold';

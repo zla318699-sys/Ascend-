@@ -15,7 +15,8 @@ import '../../web/node_modules/@fontsource/atkinson-hyperlegible-next/latin-600.
 import '../../web/node_modules/@fontsource/atkinson-hyperlegible-mono/latin-400.css';
 import './lab.css';
 import { useLook } from '@/ade/theme';
-import { STYLES, THEMES, type StyleId, type ThemeId } from '@/ade/tokens';
+import { STYLES, THEMES } from '@/ade/rooms';
+import type { StyleId, ThemeId } from '@/ade/tokens';
 import { newClient, Providers } from '@/app/providers';
 import { loadLocale } from '@/i18n';
 
