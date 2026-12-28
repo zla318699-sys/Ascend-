@@ -125,13 +125,22 @@ def test_the_next_step_is_of_this_subject_and_says_why(student, subject, owner):
         assert (step["kind"], step["subject_id"], step["lesson_id"]) == ("start_lesson", one["id"], first["id"])
     lesson = student.get(f"/subjects/{subject['id']}/lessons").json()[0]
     Study(student, student.post(f"/lessons/{lesson['id']}/sessions", {}).json()).finish(owner)
-    own = crowded([q for q in bank(owner, student) if q.kind != "choice"])
-    wrong = {"boolean": {"value": not own[0].answer.get("value")}}.get(own[0].kind, {"text": "كلام تاني"})
+    # A question that is answered in words. A wrong "true or false" names another idea, and that is the next test.
+    own = next(q for q in bank(owner, student) if q.kind in ("short", "cloze"))
     for n in range(6):
-        reply(student, own[0], wrong, 20 + n)
+        reply(student, own, {"text": "كلام تاني"}, 20 + n)
     step = student.get("/insights", params={"subject_id": subject["id"]}).json()["next"]
-    assert step["kind"] in ("weak_concept", "weak_prerequisite") and step["concepts"][0]["id"] == str(own[0].concept_id)
+    assert step["kind"] in ("weak_concept", "weak_prerequisite") and step["concepts"][0]["id"] == str(own.concept_id)
     assert step["evidence"]["answers"] >= 6 and step["evidence"]["mastery"] < 0.5
+
+
+def test_two_ideas_that_were_taken_for_each_other_are_the_next_step(student, subject, owner):
+    mixed = next(q for q in bank(owner, student) if q.kind == "boolean")
+    for n in range(2):
+        reply(student, mixed, {"value": not mixed.answer["value"]}, 40 + n)
+    step = student.get("/insights", params={"subject_id": subject["id"]}).json()["next"]
+    assert (step["kind"], step["evidence"]) == ("fix_confusion", {"times": 2})
+    assert len(step["concepts"]) == 2 and step["concepts"][0]["id"] == str(mixed.concept_id)
 
 
 def test_an_exam_that_was_handed_in_empty_says_so(student, subject):
