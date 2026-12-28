@@ -379,6 +379,26 @@ test('what is opened beside the lesson opens where it can be seen', async ({ bro
   }
 });
 
+test('without a network the lab goes on, and what says so covers nothing of it', async ({ browser, baseURL }) => {
+  const learner = await Person.create(browser, baseURL!, { still: true });
+  const { page } = learner;
+  await openAtTheTree(learner);
+  await settled(page);
+  await page.context().setOffline(true);
+  const strip = page.getByText('مفيش نت دلوقتي');
+  await expect(strip).toBeVisible();
+  const { x, y, width, height } = (await strip.boundingBox())!;
+  const covered = await page.evaluate((s) => [...document.querySelectorAll('.stp-name, .stp-bar, .stp-table summary, .stp-sheet h1')].filter((e) => {
+    const r = e.getBoundingClientRect();
+    return e.checkVisibility() && r.left < s.right - 1 && r.right > s.left + 1 && r.top < s.bottom - 1 && r.bottom > s.top + 1;
+  }).map((e) => `${e.className} ${e.textContent!.slice(0, 20)}`), { left: x, right: x + width, top: y, bottom: y + height });
+  expect(covered).toEqual([]);
+  // The whole room is still in the window, down to its one button.
+  await expect(page.getByRole('button', { name: 'فهمت، اسألني' })).toBeInViewport({ ratio: 1 });
+  await press(page, 'المنفذ المتوقف');
+  await expect(page.getByText(/وصلة SW2-SW3 زيادة/)).toBeVisible();
+});
+
 test('while a question is open the lab rests, and nothing shows through its photograph', async ({ browser, baseURL }) => {
   const page = await inWindow(browser, baseURL!, null);
   await press(page, 'فهمت، اسألني');

@@ -51,18 +51,20 @@ export default function Room({ onLeave, leaveLabel, progress, end, side, at, par
   const open = at === 'explain' || at === 'repair';
   const hands = open ? <><Dock lab={lab} act={does} /><Table lab={lab} open={asTable} onToggle={setAsTable} /></> : null;
   return (
-    <div className="stp-room" data-clear data-open={open || undefined}>
-      <div className="stp-offline"><OfflineBanner /></div>
-      <header ref={staysOnTop} data-chrome className="stp-bar pane ink-room">
-        <IconButton label={leaveLabel} onClick={onLeave}><X size={24} aria-hidden /></IconButton>
-        {progress}
-        <div className="flex items-center gap-1">{end}<FullScreen /></div>
-      </header>
-      <Scene lab={lab} act={does} resting={!open} />
-      {beside ? hands : null}
-      {at === 'recall' ? <p className="stp-resting">{say('resting')}</p> : null}
-      <main ref={sheet} id="main" tabIndex={-1} className="stp-sheet ink-room"><PageBox className="flex flex-1 flex-col"><LabHands value={beside ? null : hands}>{children}</LabHands></PageBox></main>
-      {side ? <div className="stp-side">{side}</div> : null}
+    <div className="stp-page">
+      <OfflineBanner />
+      <div className="stp-room" data-clear data-open={open || undefined}>
+        <header ref={staysOnTop} data-chrome className="stp-bar pane ink-room">
+          <IconButton label={leaveLabel} onClick={onLeave}><X size={24} aria-hidden /></IconButton>
+          {progress}
+          <div className="flex items-center gap-1">{end}<FullScreen /></div>
+        </header>
+        <Scene lab={lab} act={does} resting={!open} />
+        {beside ? hands : null}
+        {at === 'recall' ? <p className="stp-resting">{say('resting')}</p> : null}
+        <main ref={sheet} id="main" tabIndex={-1} className="stp-sheet ink-room"><PageBox className="flex flex-1 flex-col"><LabHands value={beside ? null : hands}>{children}</LabHands></PageBox></main>
+        {side ? <div className="stp-side">{side}</div> : null}
+      </div>
     </div>
   );
 }

@@ -12,7 +12,6 @@
 .stp-room:not([data-open]) { --stage: 11rem; }
 .stp-bar { grid-row: 1; grid-column: 1; align-self: start; position: sticky; top: 0.5rem; z-index: 20; display: flex; align-items: center; gap: min(0.75rem, 3vw); margin: 0.5rem 0.5rem 0; padding: 0.25rem 0.5rem; border-radius: 999px; }
 .stp-bar .tap { min-width: clamp(44px, 2.75rem, 12vw); }
-.stp-offline { grid-row: 1; grid-column: 1; align-self: start; position: sticky; top: 4.5rem; z-index: 19; }
 
 .stp-stage { grid-row: 1; grid-column: 1; align-self: start; position: sticky; top: 0; height: var(--stage); container-type: size; overflow: hidden; background: var(--bg-sunken); }
 .stp-light { position: absolute; inset: 0; color: var(--text); }
@@ -150,12 +149,13 @@
 
 /* Room beside the picture: the floor at its right, where the sheet covers nothing. */
 @media (min-width: 75rem) and (min-aspect-ratio: 157/100) {
-  .stp-room, .stp-room[data-open], .stp-room:not([data-open]) { --stage: 100dvh; display: block; height: 100dvh; overflow: hidden; background: var(--bg-sunken); }
+  /* What says that there is no network has a line of its own above the room, and the room takes what is left of the window. */
+  .stp-page { display: flex; flex-direction: column; height: 100dvh; }
+  .stp-room, .stp-room[data-open], .stp-room:not([data-open]) { --stage: 100dvh; display: block; flex: 1 1 0; min-height: 0; overflow: hidden; background: var(--bg-sunken); }
   /* Taken out of the grid it keeps its place at the start, and would be as high as what it holds: nothing. */
   .stp-stage { position: absolute; inset: 0; height: auto; align-self: stretch; }
   .stp-set[data-shape='wide'] { --k: max(100cqw / var(--w), 100cqh / var(--h)); --head: 0.5rem; }
   .stp-bar { position: absolute; top: var(--inset); right: var(--inset); z-index: 3; width: var(--sheet); margin: 0; padding: 0.75rem 1rem 0.5rem; border: 0; border-radius: var(--r-panel) var(--r-panel) 0 0; background: var(--paper); box-shadow: none; backdrop-filter: none; }
-  .stp-offline { position: absolute; top: 0; right: 0; left: 0; }
   .stp-sheet { position: absolute; z-index: 2; top: var(--inset); right: var(--inset); bottom: var(--inset); width: var(--sheet); margin: 0; --side: 1.75rem; padding: 4rem var(--side) 0; scroll-padding-block: 4.5rem 10rem; overflow-y: auto; overscroll-behavior: contain; border-radius: var(--r-panel); box-shadow: var(--shadow-high); scrollbar-width: thin; }
   .stp-dock { position: absolute; left: var(--inset); right: calc(var(--sheet) + 2 * var(--inset)); bottom: var(--inset); padding: 1rem 1.5rem; border-radius: var(--r-panel); }
   .stp-told { min-height: 0; }
