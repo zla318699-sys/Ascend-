@@ -36,7 +36,7 @@ from .privacy.router import router as privacy
 from .tutor.router import router as tutor
 from .web import mount
 
-VERSION = "0.3.1"
+VERSION = "0.4.0"
 
 
 def _check_role() -> None:

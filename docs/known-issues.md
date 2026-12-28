@@ -1,6 +1,6 @@
 # Known issues and blockers
 
-What is not finished, not proven, or needs the owner. Updated 2026-12-26, for the working version of 0.4.0. What is published is 0.3.1.
+What is not finished, not proven, or needs the owner. Updated 2026-12-28, for 0.4.0.
 
 ## Needs the owner
 
@@ -14,7 +14,7 @@ What is not finished, not proven, or needs the owner. Updated 2026-12-26, for th
 | 6 | **The seventh reference video.** The owner's notes speak of V5, and six videos arrived. | The other fifteen references ([matrix](VISUAL_REFERENCE_MATRIX.md)). |
 | 7 | **GitHub linked to the Vercel project** (Settings, Git), so that `main` publishes itself. | A sign-in to Vercel that the owner approves, once for every new version. The link for it lives ten minutes. |
 
-| 8 | **A yes to 0.4.0.** The version is finished on a branch and is not pushed, merged or published. Publishing it adds three steps to the tables (0005 to 0007), which only add or loosen. | 0.3.1, as it is published. |
+| 8 | **A yes to 0.4.0, one for each step.** Merging into `main` publishes the site by itself. So the three steps of the tables (0005 to 0007, which only add or loosen) have to be run on the site's database **before** that, after a copy of it was taken. | 0.3.1, as it is published. It runs on the new tables as well ([the way back](guides/rollback.ar.md)). |
 | 9 | **The archive of 330 pictures** that the critique was written from. Its link opens for the owner's account only. | What the critique says of each picture was held against the running app ([line by line](reports/critique-v4.md)). |
 
 ## Limits of what exists
