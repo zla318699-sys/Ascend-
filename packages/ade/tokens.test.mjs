@@ -292,3 +292,11 @@ test('over a photograph the trays of glass are solid, and a page that is drawn a
   assert.match(eight, /\[data-theme\]:has\(\[data-photograph\]\) \{ --pane-fill: var\(--read\); --pane-blur: none;/);
   assert.match(plain, /\[data-clear\], \[data-theme\]\[data-mode\]\[data-clear\] \{ --text-muted: var\(--text-muted-clear\); --room-text-muted: var\(--text-muted-clear\);/);
 });
+
+test('the list for Figma holds the colours that Figma has, and none that only a page drawn anew uses', () => {
+  const list = JSON.parse(readFileSync(new URL('./figma-variables.json', import.meta.url), 'utf8'));
+  for (const [room, modes] of Object.entries(list.values)) for (const mode of ['light', 'dark']) {
+    assert.deepEqual(list.names.filter((name) => !(name in modes[mode])), [], `${room} ${mode}`);
+    assert.deepEqual(Object.keys(modes[mode]).filter((name) => name.endsWith('-clear')), [], `${room} ${mode}`);
+  }
+});

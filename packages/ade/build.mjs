@@ -475,14 +475,16 @@ export const LIGHT: Record<Hour, { from: number; name: { ar: string; en: string 
 `;
 };
 
+/** The quiet words of a page that is drawn anew are not in the Figma file yet. */
+const inFigma = (colours) => Object.fromEntries(Object.entries(colours).filter(([name]) => !name.endsWith('-clear')));
 /** Two-axis variables for Figma: identity (six modes) x appearance (light, dark). */
 const figma = (tokens) => ({
   collections: {
     identity: { modes: tokens.themes.map((t) => t.name.en) },
     appearance: { modes: ['Light', 'Dark'] },
   },
-  names: Object.keys(tokens.themes[0].modes.light.color).filter((n) => !['glass', 'scrim', 'feature-line'].includes(n) && !n.endsWith('-clear')),
-  values: Object.fromEntries(tokens.themes.map((t) => [t.name.en, { light: t.modes.light.color, dark: t.modes.dark.color, shape: t.shape }])),
+  names: Object.keys(inFigma(tokens.themes[0].modes.light.color)).filter((n) => !['glass', 'scrim', 'feature-line'].includes(n)),
+  values: Object.fromEntries(tokens.themes.map((t) => [t.name.en, { light: inFigma(t.modes.light.color), dark: inFigma(t.modes.dark.color), shape: t.shape }])),
 });
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
