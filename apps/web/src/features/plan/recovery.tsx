@@ -59,7 +59,7 @@ export function Recovery({ behind, today, onOther, onHours, refresh }: { behind:
             return (
               <div key={day} className={cx('grid gap-1', n > 0 && 'border-t border-current/20 pt-4')}>
                 <h3 className="font-semibold">{say('onDay', { count: moves.length, day: date(noon(day)) })}</h3>
-                <p className="text-small opacity-85">{exam ? say('whyExam', { exam }) : say('whyFree')}{comma}{say('dayAfter', { planned: brief(first.planned_after, i18n), free: brief(first.free_minutes, i18n) })}.</p>
+                <p className="text-small">{exam ? say('whyExam', { exam }) : say('whyFree')}{comma}{say('dayAfter', { planned: brief(first.planned_after, i18n), free: brief(first.free_minutes, i18n) })}.</p>
                 <ul className="grid gap-x-8 @4xl/page:grid-cols-2">
                   {list.map((m) => {
                     const name = blockTitle(m.block, i18n);

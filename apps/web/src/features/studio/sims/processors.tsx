@@ -158,8 +158,8 @@ export function CpuLab() {
         <Register name="Output">{now.out.join(' ') || '—'}</Register>
       </div>
       <div className="well grid content-start gap-1 p-3 text-small"><span className="text-micro text-muted">Memory</span>
-        {program.map((line, n) => <code key={n} className={cx('flex justify-between gap-2 rounded-[0.5rem] px-2 py-0.5 transition-colors duration-(--motion-calm)', now.cell === n ? 'bg-accent text-on-accent' : n === now.pc && 'bg-raised')}><span className="opacity-70">{n}</span>{line.text}</code>)}
-        {data.map((c) => <code key={c} className={cx('flex justify-between gap-2 rounded-[0.5rem] px-2 py-0.5 transition-colors duration-(--motion-calm)', now.cell === c && 'bg-accent text-on-accent')}><span className="opacity-70">{c}</span>{now.memory[c] ?? '—'}</code>)}
+        {program.map((line, n) => <code key={n} className={cx('flex justify-between gap-2 rounded-[0.5rem] px-2 py-0.5 transition-colors duration-(--motion-calm)', now.cell === n ? 'bg-accent text-on-accent' : n === now.pc && 'bg-raised')}><span className={cx(now.cell !== n && 'text-muted')}>{n}</span>{line.text}</code>)}
+        {data.map((c) => <code key={c} className={cx('flex justify-between gap-2 rounded-[0.5rem] px-2 py-0.5 transition-colors duration-(--motion-calm)', now.cell === c && 'bg-accent text-on-accent')}><span className={cx(now.cell !== c && 'text-muted')}>{c}</span>{now.memory[c] ?? '—'}</code>)}
       </div>
     </div>
   );

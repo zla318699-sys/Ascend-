@@ -6,7 +6,6 @@ import { SourceLine } from '@/features/study/source';
 import { useI18n } from '@/i18n';
 import { useWords, words } from '@/i18n/words';
 import { LinkButton } from '@/ui/button';
-import { cx } from '@/ui/cx';
 import { dirOf } from '@/ui/direction';
 import { Prose } from '@/ui/text';
 import { Working } from '@/ui/working';
@@ -71,8 +70,8 @@ function Answer({ message, where }: { message: Message; where: string }) {
   return <div className="grid gap-3"><p className="text-small text-muted">{t('ask.sources')}</p><Pages sources={sources} body={body} /><How message={message} where={where} /></div>;
 }
 
-function Bubble({ who, children, quiet }: { who: string; children: ReactNode; quiet?: boolean }) {
-  return <p className={cx('w-fit max-w-[88%] justify-self-start rounded-tile rounded-ss-[6px] bg-primary px-5 py-3 text-on-primary shadow-[var(--control-shadow)]', quiet && 'opacity-75')} dir="auto"><span className="sr-only">{who}: </span>{children}</p>;
+function Bubble({ who, children }: { who: string; children: ReactNode }) {
+  return <p className="w-fit max-w-[88%] justify-self-start rounded-tile rounded-ss-[6px] bg-primary px-5 py-3 text-on-primary shadow-[var(--control-shadow)]" dir="auto"><span className="sr-only">{who}: </span>{children}</p>;
 }
 
 /** A talk as it is: what was asked, what was found, and the question that is on its way. */
@@ -81,7 +80,7 @@ export function Thread({ messages, where, waiting }: { messages: Message[]; wher
   return (
     <div role="log" aria-label={t('ask.title')} className="grid gap-6">
       {messages.map((m) => (m.role === 'learner' ? <Bubble key={m.id} who={t('ask.you')}>{m.body}</Bubble> : <article key={m.id} className="appear"><span className="sr-only">{t('ask.tutor')}: </span><Answer message={m} where={where} /></article>))}
-      {waiting !== undefined ? <><Bubble who={t('ask.you')} quiet>{waiting}</Bubble><p role="status" className="flex items-center gap-3 text-muted"><Working doing="searching" /><span className="sheen">{t('ask.thinking')}</span></p></> : null}
+      {waiting !== undefined ? <><Bubble who={t('ask.you')}>{waiting}</Bubble><p role="status" className="flex items-center gap-3 text-muted"><Working doing="searching" /><span className="sheen">{t('ask.thinking')}</span></p></> : null}
     </div>
   );
 }

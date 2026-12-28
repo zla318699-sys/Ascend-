@@ -2,7 +2,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, type Page } from '@playwright/test';
 import { covered } from './covered';
-import { Person } from './helpers';
+import { passTime, Person } from './helpers';
 import { baseLook, test } from './pages';
 import { squeezed } from './squeezed';
 
@@ -23,6 +23,21 @@ async function open(page: Page, path: string) {
   await page.addStyleTag({ content: '*, ::before, ::after { transition: none !important; animation: none !important; }' });
 }
 
+/** Words that are hard to read, in each of the twelve looks. */
+async function pale(page: Page, rooms = ROOMS) {
+  const found: string[] = [];
+  for (const room of rooms) for (const mode of ['light', 'dark']) {
+    // Colours are attributes on <html>, so a new look needs no reload.
+    await page.evaluate(([r, m]) => { document.documentElement.dataset.theme = r!; document.documentElement.dataset.mode = m!; }, [room, mode]);
+    // axe passes over words of one letter, which is what the numbers of lines, steps and days are.
+    const contrast = await axe(page).options({ checks: { 'color-contrast': { options: { ignoreLength: true } } } } as never).withRules(['color-contrast']).analyze();
+    for (const v of contrast.violations) for (const n of v.nodes.slice(0, 4)) found.push(`${room} ${mode}: ${n.target.join(' ')} ${n.any[0]?.message.slice(0, 150) ?? ''}`);
+    // Nor does it read the words that wait in an empty field.
+    for (const words of await tooPale(page, '[placeholder]', true)) found.push(`${room} ${mode}: the hint "${words}"`);
+  }
+  return found;
+}
+
 /** The full rule set once, because structure is the same in every room, then contrast in each of the twelve looks. */
 async function problems(page: Page, path: string, rooms = ROOMS) {
   await open(page, path);
@@ -37,15 +52,7 @@ async function problems(page: Page, path: string, rooms = ROOMS) {
     found.push(...(await covered(page)).map((what) => `on a small laptop: ${what}`));
     await page.setViewportSize(size);
   }
-  for (const room of rooms) for (const mode of ['light', 'dark']) {
-    // Colours are attributes on <html>, so a new look needs no reload.
-    await page.evaluate(([r, m]) => { document.documentElement.dataset.theme = r!; document.documentElement.dataset.mode = m!; }, [room, mode]);
-    // axe passes over words of one letter, which is what the numbers of lines, steps and days are.
-    const contrast = await axe(page).options({ checks: { 'color-contrast': { options: { ignoreLength: true } } } } as never).withRules(['color-contrast']).analyze();
-    for (const v of contrast.violations) for (const n of v.nodes.slice(0, 4)) found.push(`${room} ${mode}: ${n.target.join(' ')} ${n.any[0]?.message.slice(0, 150) ?? ''}`);
-    // Nor does it read the words that wait in an empty field.
-    for (const words of await tooPale(page, '[placeholder]', true)) found.push(`${room} ${mode}: the hint "${words}"`);
-  }
+  found.push(...(await pale(page, rooms)));
   const extra = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   if (extra > 0) found.push(`scrolls sideways by ${extra}px`);
   if (test.info().project.name === 'phone') found.push(...(await squeezed(page)));
@@ -55,6 +62,35 @@ async function problems(page: Page, path: string, rooms = ROOMS) {
 for (const name of LEARNER) test(`learner: ${name}`, async ({ people }) => { expect(await problems(people.learner.page, people.learnerPages[name]!)).toEqual([]); });
 for (const name of TEACHER) test(`teacher: ${name}`, async ({ people }) => { expect(await problems(people.teacher.page, people.teacherPages[name]!)).toEqual([]); });
 for (const path of ['/signin', '/register', '/recover']) test(`guest: ${path}`, async ({ page }) => { expect(await problems(page, path)).toEqual([]); });
+
+test('what was missed, what is done and a question on its way can be read in every look', async ({ browser, baseURL }) => {
+  test.setTimeout(120_000);
+  const learner = await Person.create(browser, baseURL!, { still: true });
+  const subject = await learner.post<{ id: string }>('/starters/switching');
+  await learner.put('/availability', { windows: Array.from({ length: 7 }, (_, weekday) => ({ weekday, start_minute: 540, end_minute: 1430 })) });
+  await learner.post('/plan/rebuild');
+  const { days } = await learner.get<{ days: { day: string; blocks: { id: string }[] }[] }>('/plan?days=14');
+  for (const [i, { id }] of days.flatMap((d) => d.blocks).slice(0, 3).entries()) await passTime(learner, 'update plan_blocks set day = current_date - cast(:back as int) where user_id = :u and id = cast(:id as uuid)', { back: i + 1, id });
+  const tomorrow = days[1]!.day;
+  for (const start_minute of [600, 690]) await learner.post('/plan/blocks', { kind: 'practice', subject_id: subject.id, day: tomorrow, start_minute, minutes: 40 });
+  await passTime(learner, "update plan_blocks set status = 'done' where user_id = :u and kind = 'practice'");
+  const { page } = learner;
+  await open(page, '/plan');
+  await expect(page.getByRole('region', { name: 'فاتتك ٣ جلسات' })).toBeVisible();
+  const found = (await pale(page)).map((what) => `plan: ${what}`);
+  const day = page.locator(`[data-day="${tomorrow}"]`);
+  await day.click();
+  // A tab of the week on a wide screen, a day that opens where it stands on a narrow one.
+  await expect.poll(() => day.evaluate((e) => e.getAttribute('aria-selected') === 'true' || e.getAttribute('aria-expanded') === 'true')).toBe(true);
+  found.push(...(await pale(page)).map((what) => `plan, a day that is done: ${what}`));
+  await open(page, '/ask');
+  await page.route('**/api/v1/**', (route) => (route.request().method() === 'POST' ? undefined : route.fallback()));
+  await page.getByLabel('اسأل عن أي حاجة في موادك').fill('يعني إيه جدول MAC؟');
+  await page.keyboard.press('Enter');
+  await expect(page.getByText('يعني إيه جدول MAC؟')).toBeVisible();
+  found.push(...(await pale(page)).map((what) => `ask: ${what}`));
+  expect(found).toEqual([]);
+});
 
 test('the same pages in English, left to right', async ({ people }) => {
   const { page } = people.pupil;

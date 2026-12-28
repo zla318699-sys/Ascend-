@@ -120,7 +120,7 @@ function Made1({ table, hot }: { table: Made; hot: boolean }) {
   return (
     <div className={cx('min-w-0 overflow-hidden rounded-control border-2 transition-colors duration-(--motion-calm)', hot ? 'border-accent' : 'border-line-strong')} dir="ltr">
       <p className="bg-primary px-3 py-1.5 font-mono text-small font-semibold text-on-primary tiny:px-1 tiny:text-micro">{table.name}</p>
-      <ul className="grid text-small tiny:text-micro">{table.columns.map((c) => <li key={c.name} className={cx('flex items-center gap-2 border-t border-line px-3 py-1.5 font-mono tiny:gap-1 tiny:px-1', c.role === 'fk' || c.role === 'both' ? 'bg-accent-soft text-on-accent-soft' : '')}>{c.role === 'pk' || c.role === 'both' ? <KeyRound size={14} aria-label="Primary Key" /> : c.role === 'fk' ? <Link2 size={14} aria-label="Foreign Key" /> : <span className="w-3.5" />}{c.name}{c.to ? <span className="ms-auto text-micro opacity-80">→ {c.to}</span> : null}</li>)}</ul>
+      <ul className="grid text-small tiny:text-micro">{table.columns.map((c) => <li key={c.name} className={cx('flex items-center gap-2 border-t border-line px-3 py-1.5 font-mono tiny:gap-1 tiny:px-1', c.role === 'fk' || c.role === 'both' ? 'bg-accent-soft text-on-accent-soft' : '')}>{c.role === 'pk' || c.role === 'both' ? <KeyRound size={14} aria-label="Primary Key" /> : c.role === 'fk' ? <Link2 size={14} aria-label="Foreign Key" /> : <span className="w-3.5" />}{c.name}{c.to ? <span className="ms-auto text-micro">→ {c.to}</span> : null}</li>)}</ul>
     </div>
   );
 }

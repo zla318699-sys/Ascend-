@@ -67,7 +67,7 @@ export function Calendar({ days, behind, exams, today, chosen, panel, onChoose }
             <span className="grid text-small leading-snug">{facts.map((f, n) => <span key={f} className={cx(n === 0 && facts.length > 1 ? 'font-semibold' : !now && 'text-muted')}>{f}</span>)}</span>
             {due.map((x) => <span key={x.id} className={cx('flex items-start gap-1.5 text-small font-semibold', !now && 'text-warning-text')}><Flag size={15} aria-hidden className="mt-1 shrink-0" /><bdi className="line-clamp-2">{x.title}</bdi></span>)}
             {open.slice(0, 3).map((b) => (
-              <span key={b.id} className={cx('grid min-w-0 rounded-lg px-2 py-1 text-micro leading-snug', now ? 'bg-current/12' : 'well', (b.status === 'done' || b.status === 'skipped') && 'line-through opacity-75')}>
+              <span key={b.id} className={cx('grid min-w-0 rounded-lg px-2 py-1 text-micro leading-snug', now ? 'bg-current/12' : 'well', (b.status === 'done' || b.status === 'skipped') && (now ? 'line-through' : 'text-muted line-through'))}>
                 <span className="tabular-nums">{time(b.start_minute)}<span className="sr-only">{comma}</span></span><bdi className="truncate font-semibold">{blockTitle(b, i18n)}</bdi>
               </span>
             ))}

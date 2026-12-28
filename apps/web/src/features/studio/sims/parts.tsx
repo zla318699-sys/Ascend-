@@ -30,8 +30,8 @@ export function DataTable({ caption, columns, rows, hot, dim, empty, className }
         <thead><tr className="text-muted">{columns.map((c) => <th key={c.key} scope="col" className="px-2 py-1 text-start font-normal"><bdi>{c.label ?? c.key}</bdi></th>)}</tr></thead>
         <tbody>
           {rows.length === 0 ? <tr><td colSpan={columns.length} className="border-t border-line px-2 py-1.5 text-muted">{empty ?? '—'}</td></tr> : rows.map((r, i) => (
-            <tr key={i} className={cx('transition-opacity duration-(--motion-calm)', dim?.(i) && 'line-through opacity-45')}>
-              {r.map((v, n) => <td key={n} className={cx('border-t border-line px-2 py-1.5 transition-colors duration-(--motion-calm)', hot?.(i, n) && 'bg-accent-soft text-on-accent-soft')}>{v === null ? <code className="text-muted">NULL</code> : <bdi>{v}</bdi>}</td>)}
+            <tr key={i} className={cx('transition-colors duration-(--motion-calm)', dim?.(i) && 'text-muted line-through')}>
+              {r.map((v, n) => <td key={n} className={cx('border-t border-line px-2 py-1.5 transition-colors duration-(--motion-calm)', hot?.(i, n) && 'bg-accent-soft text-on-accent-soft')}>{v === null ? <code className={cx(!hot?.(i, n) && 'text-muted')}>NULL</code> : <bdi>{v}</bdi>}</td>)}
             </tr>
           ))}
         </tbody>
