@@ -12,5 +12,5 @@
     "emitDeclarationOnly": true,
     "types": ["node"]
   },
-  "include": ["vite.config.ts", "playwright.config.ts", "e2e", "src/features/auth/frame.ts", "src/i18n/ar.ts", "src/ade/tokens.ts"]
+  "include": ["vite.config.ts", "playwright.config.ts", "e2e", "src/features/auth/frame.ts", "src/i18n/ar.ts"]
 }
