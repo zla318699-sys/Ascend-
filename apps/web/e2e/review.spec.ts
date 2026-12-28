@@ -124,6 +124,35 @@ test('on a phone what was said, the answer, and the four ways to grade it stand 
   expect(low).toEqual([]);
 });
 
+test('with a keyboard in the way, what is written and the button are in the window, and one press is enough', async ({ browser, baseURL }, info) => {
+  test.skip(info.project.name !== 'phone', 'a phone’s keyboard');
+  const learner = await Person.create(browser, baseURL!, { still: true });
+  await withDueCards(learner);
+  const { page } = learner;
+  const field = page.getByLabel('اكتب اللي فاكره');
+  const compare = page.getByRole('button', { name: 'قارن إجابتي' });
+  // What common phones have left above a keyboard, with the bars of their browser taken away as well.
+  for (const [width, height] of [[360, 392], [390, 508], [412, 480]] as const) {
+    const size = `${width}x${height}`;
+    await page.setViewportSize({ width, height: height + 336 });
+    await page.goto('/review');
+    await field.tap();
+    await page.setViewportSize({ width, height });
+    for (const row of [1, 2, 3, 4]) {
+      await page.keyboard.insertText(row === 1 ? 'أول سطر' : `\nسطر ${row}`);
+      await expect(compare, size).toBeInViewport({ ratio: 1 });
+      const at = await field.evaluate((e, n) => { const r = e.getBoundingClientRect(); return r.top + (n - 0.5) * parseFloat(getComputedStyle(e).lineHeight); }, row);
+      expect(at, `${size}: row ${row} is above the button`).toBeLessThan((await compare.boundingBox())!.y);
+      expect(at, `${size}: row ${row} is in the window`).toBeGreaterThan(0);
+    }
+    const { x, y, width: w, height: h } = (await compare.boundingBox())!;
+    await page.touchscreen.tap(x + w / 2, y + h / 2);
+    await expect(page.getByRole('heading', { name: 'الإجابة' }), size).toBeVisible();
+    // The five ways are back when nobody writes any more.
+    await expect(page.locator('[data-dock]')).toBeVisible();
+  }
+});
+
 test('the paper stays under the words while the photograph of a thinner stack is on its way', async ({ browser, baseURL }) => {
   const learner = await Person.create(browser, baseURL!, { still: true });
   const subject = await learner.post<{ id: string }>('/subjects', { title: 'Switching' });

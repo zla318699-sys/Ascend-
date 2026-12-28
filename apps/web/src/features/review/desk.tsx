@@ -10,6 +10,7 @@ import { cx } from '@/ui/cx';
 import { dirOf } from '@/ui/direction';
 import { Chip, ErrorState, Notice } from '@/ui/feedback';
 import { media } from '@/ui/media';
+import { staysBelow } from '@/ui/stays';
 import { Prose } from '@/ui/text';
 import { turnCard, type How, type QueueCard as Card } from './turn';
 import './desk.css';
@@ -144,7 +145,7 @@ function Sheet({ card, stacks, onGrade }: SheetProps) {
         {turn.isError ? <ErrorState error={turn.error} /> : null}
       </article>
       {!turned ? (
-        <div className="desk-turn">
+        <div ref={staysBelow} className="desk-turn">
           <Button size="large" busy={turn.isPending && !forgot} onClick={() => turn.mutate(text.trim() ? 'wrote' : 'said')}>{say(text.trim() ? 'compare' : 'said')}</Button>
           <Button size="large" look="quiet" busy={turn.isPending && forgot} onClick={() => turn.mutate('forgot')}>{t('study.dontKnow')}</Button>
         </div>

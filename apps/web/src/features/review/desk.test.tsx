@@ -20,7 +20,7 @@ const server = (answer: Partial<Turned>) => vi.stubGlobal('fetch', vi.fn(async (
 const show = (onGrade = vi.fn()) => { render(<QueryClientProvider client={new QueryClient()}><MemoryRouter><LookProvider><I18nProvider><Desk card={card} left={11} onGrade={onGrade}><p>السؤال ٣ من ١٣</p></Desk></I18nProvider></LookProvider></MemoryRouter></QueryClientProvider>); return onGrade; };
 const press = (name: string | RegExp) => fireEvent.click(screen.getByRole('button', { name }));
 
-beforeEach(() => { asked.length = 0; server({}); });
+beforeEach(() => { asked.length = 0; server({}); vi.stubGlobal('ResizeObserver', class { observe() {} disconnect() {} }); });
 afterEach(() => { vi.unstubAllGlobals(); });
 
 describe('a card on its sheet', () => {

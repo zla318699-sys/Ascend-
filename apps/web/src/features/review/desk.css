@@ -5,7 +5,8 @@
 /* It reaches to the edge of the page, so that the shadow of the paper ends there and nowhere before. */
 /* axe looks for what lies behind words in the boxes around them, and the table is none of those. A clear layer tells it that there is a picture; e2e/photograph.spec.ts measures the words on it. */
 .desk { background: linear-gradient(transparent, transparent); display: grid; gap: 1rem; margin-inline: calc(-1 * var(--pad, 0rem)); padding: clamp(0rem, 4dvh, 2.5rem) max(var(--pad, 0rem), (100% - 60rem) / 2) 1rem; overflow-x: clip; }
-.desk-table { position: fixed; inset: 0; z-index: -5; background: linear-gradient(100deg, color-mix(in oklab, var(--accent) 16%, transparent), transparent 62%), color-mix(in oklab, var(--bg-sunken) 82%, var(--primary)); }
+:is(.desk, .desk-table) { --tabletop: color-mix(in oklab, var(--bg-sunken) 82%, var(--primary)); }
+.desk-table { position: fixed; inset: 0; z-index: -5; background: linear-gradient(100deg, color-mix(in oklab, var(--accent) 16%, transparent), transparent 62%), var(--tabletop); }
 /* The shadow of the branch goes over the paper as it goes over the table, without a seam: both take it from the window. */
 .desk-table::after, .desk-paper::after { content: ''; position: absolute; inset: 0; background: var(--shade) center / cover no-repeat fixed; opacity: 0.85; }
 /* The stack ends some way below the sheet. What is pressed lies on the table, clear of it. */
@@ -28,6 +29,10 @@
 /* On a short phone the two ways on share a row, so that both are seen with the question. */
 @media (max-height: 50rem) { .desk-turn { display: flex; } .desk-turn > :first-child { flex: 1; } .desk-sheet { min-height: min(27rem, 48dvh); } }
 @container page (max-width: 42rem) { @media (max-height: 50rem) { .desk-sheet { gap: 0.7rem; margin-bottom: 1.3rem; padding-block: 1.5rem 2.1rem; } } }
+/* While somebody writes on a phone its keyboard takes half of the window (app/writing.ts). The two ways on stand at the foot of what is left, on a strip of the table, and what is written goes on above them. */
+@media (max-width: 63.99rem) and (max-height: 36rem) {
+  [data-writing] .desk > .desk-turn { position: sticky; bottom: 0; z-index: 2; margin-inline: calc(-1 * var(--pad, 0rem)); padding: 1rem var(--pad, 0rem) 0.6rem; background: linear-gradient(transparent, var(--tabletop) 1rem); }
+}
 @container page (min-width: 42rem) {
   .desk-sheet { --u: 0.85px; margin-bottom: 3.25rem; padding-top: 3.25rem; padding-bottom: 4.25rem; }
   .desk-sheet::before { top: calc(var(--u) * 56); }
