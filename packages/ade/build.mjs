@@ -435,6 +435,8 @@ export const ROOMS: Room[] = ${JSON.stringify(tokens.themes.map((t) => ({ id: t.
 export const MOTION = ${JSON.stringify({ ...tokens.motion, spring: undefined }, null, 2)} as const;
 /** Springs for Motion. The same ones are in the style sheet as --spring-*. */
 export const SPRING = ${JSON.stringify(Object.fromEntries(Object.entries(tokens.motion.spring).map(([name, { stiffness, damping, mass }]) => [name, { type: 'spring', stiffness, damping, mass }])))} as const;
+/** The one of a mark that glides to the next choice, for the browser to follow by itself. */
+export const GLIDE = { duration: ${tokens.motion.spring.glide.settles}, easing: 'linear(${tokens.motion.spring.glide.points.join(', ')})' } as const;
 
 export type StyleId = ${tokens.styles.map((s) => `'${s.id}'`).join(' | ')};
 export const DEFAULT_STYLE: StyleId = '${tokens.defaultStyle}';

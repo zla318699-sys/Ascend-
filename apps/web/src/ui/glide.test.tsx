@@ -20,8 +20,8 @@ it('a mark begins where the last one was, and ends behind the thing that was cho
   const { rerender } = render(<Row at={0} />);
   expect(animate).not.toHaveBeenCalled();
   rerender(<Row at={2} />);
-  // 160 to the left of its place, whichever way the page is read.
-  expect(animate).toHaveBeenCalledExactlyOnceWith([{ inset: '0px 160px 0px -160px' }, { inset: '0px' }], expect.objectContaining({ duration: 200 }));
+  // 160 to the left of its place, whichever way the page is read, and by the spring that ADE has for it.
+  expect(animate).toHaveBeenCalledExactlyOnceWith([{ inset: '0px 160px 0px -160px' }, { inset: '0px' }], { duration: 181, easing: expect.stringMatching(/^linear\(0, .*1\)$/) });
 });
 
 it('nothing glides for whoever asked for stillness', () => {

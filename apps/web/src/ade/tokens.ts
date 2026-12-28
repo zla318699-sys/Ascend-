@@ -169,6 +169,8 @@ export const MOTION = {
 } as const;
 /** Springs for Motion. The same ones are in the style sheet as --spring-*. */
 export const SPRING = {"press":{"type":"spring","stiffness":900,"damping":50,"mass":1},"glide":{"type":"spring","stiffness":760,"damping":48,"mass":1},"settle":{"type":"spring","stiffness":640,"damping":46,"mass":1},"object":{"type":"spring","stiffness":130,"damping":19,"mass":1}} as const;
+/** The one of a mark that glides to the next choice, for the browser to follow by itself. */
+export const GLIDE = { duration: 181, easing: 'linear(0, 0.027, 0.094, 0.182, 0.28, 0.38, 0.475, 0.563, 0.642, 0.711, 0.776, 0.825, 0.865, 0.898, 0.924, 0.945, 0.961, 0.974, 0.983, 0.99, 1)' } as const;
 
 export type StyleId = 'botanical' | 'glass' | 'spatial' | 'liquid' | 'bento' | 'clay' | 'maximal' | 'brutal' | 'realism';
 export const DEFAULT_STYLE: StyleId = 'botanical';

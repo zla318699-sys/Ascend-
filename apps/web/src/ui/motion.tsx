@@ -1,6 +1,6 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, type AnimationEvent, type HTMLAttributes, type PointerEvent, type ReactNode } from 'react';
 import { useLook } from '@/ade/theme';
-import { MOTION } from '@/ade/tokens';
+import { GLIDE } from '@/ade/tokens';
 import { useI18n } from '@/i18n';
 import { cx } from './cx';
 
@@ -29,8 +29,8 @@ export function Glide({ group, className }: { group: string; className?: string 
     if (from && !still && el.animate) {
       const to = el.getBoundingClientRect();
       const away = [from.top - to.top, to.right - from.right, to.bottom - from.bottom, from.left - to.left];
-      // Of the two navigations one is not shown, and has no place to come from.
-      if (away.some(Boolean)) el.animate([{ inset: away.map((n) => `${n}px`).join(' ') }, { inset: '0px' }], { duration: MOTION.ui.gentle, easing: `cubic-bezier(${MOTION.ease.move.join()})` });
+      // Of the two navigations one is not shown, and has no place to come from. A browser that cannot follow a spring leaves the mark where it is.
+      if (away.some(Boolean)) try { el.animate([{ inset: away.map((n) => `${n}px`).join(' ') }, { inset: '0px' }], GLIDE); } catch { /* it is there */ }
     }
     return () => {
       left.set(group, el.getBoundingClientRect());
