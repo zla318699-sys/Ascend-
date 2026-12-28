@@ -6,7 +6,7 @@ import type { Schemas } from '@/api/types';
 import { useAccount } from '@/app/guard';
 import { HOME } from '@/features/lab/sample';
 import { Scene } from '@/features/studio/scenes';
-import { HomeView } from '@/features/today/home-view';
+import { FirstPage } from '@/features/today/first-page';
 import { useWords, words } from '@/i18n/words';
 import { Button } from '@/ui/button';
 import { Segmented, Switch } from '@/ui/choice';
@@ -39,7 +39,7 @@ const still = () => undefined;
 function Today() {
   const me = useAccount();
   const home = useQuery(homeQuery);
-  return home.data ? <HomeView home={home.data} name={me.user.display_name.split(' ')[0] ?? ''} ladder={me.user.preferences.ladder ?? []} morning /> : <Skeleton className="h-96 rounded-tile" />;
+  return home.data ? <FirstPage framed home={home.data} name={me.user.display_name.split(' ')[0] ?? ''} ladder={me.user.preferences.ladder ?? []} morning /> : <Skeleton className="h-96 rounded-tile" />;
 }
 
 /** The words are about the page itself. A made-up lesson would look like one from the learner's files. */

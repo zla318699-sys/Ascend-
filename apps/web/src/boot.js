@@ -3,7 +3,7 @@
   var root = document.documentElement;
   var ahead = function (rel, more) { document.head.append(Object.assign(document.createElement('link'), { rel: rel }, more)); };
   var each = function (files, then) { files.split(' ').forEach(function (href) { if (href[0] === '/') then(href); }); };
-  var code = function (files) { each(files, function (href) { ahead('modulepreload', { href: href }); }); };
+  var code = function (files) { each(files, function (href) { if (/css$/.test(href)) ahead('preload', { as: 'style', crossOrigin: '', href: href }); else ahead('modulepreload', { href: href }); }); };
   var letters = function (files) { each(files, function (href) { ahead('preload', { as: 'font', type: 'font/woff2', crossOrigin: '', href: href }); }); };
   var here = null;
   // The letters of the great word behind a page are not here yet. The app says when they are.
@@ -18,7 +18,8 @@
     if (look.motion === 'none') root.dataset.motion = 'none';
     if (look.locale === 'en') { root.lang = 'en'; root.dir = 'ltr'; }
     // The shadow on the wall lies over the whole window. Four kilobytes now, before the code, and it is there with the first word.
-    if (root.dataset.style === 'botanical' && look.quiet !== true) ahead('preload', { as: 'image', type: 'image/avif', fetchPriority: 'high', href: '/objects/leaves.avif' });
+    // Today has a photograph instead.
+    if (root.dataset.style === 'botanical' && look.quiet !== true && !(here && location.pathname === '/')) ahead('preload', { as: 'image', type: 'image/avif', fetchPriority: 'high', href: '/objects/leaves.avif' });
     // A visitor reads the welcome while the app's code is on its way: it is in the page itself. Only in the language and
     // the style that the page is written in.
     if (!here && /^\/(signin)?$/.test(location.pathname) && root.lang === 'ar' && root.dataset.style === 'botanical') {
@@ -49,7 +50,10 @@
       if (location.pathname === '/') {
         ask('/home');
         // The home page's own code and the navigation around it, by the names they got in this build.
-        code('__HOME__');
+        var book = root.dataset.style === 'botanical';
+        code(book ? '__HOME__' : '__TILES__');
+        // The window at which the day begins, after the code that says the words. The page itself asks for the same file: features/today/sunlit.tsx.
+        if (book) ahead('preload', { as: 'image', type: 'image/avif', fetchPriority: 'low', href: '/objects/today/' + root.dataset.theme + (matchMedia('(min-width: 43.25rem)').matches ? '-wide' : '-tall') + (root.dataset.mode === 'dark' ? '-night' : '') + '.avif?v=__MARK__' });
       }
       if (lesson) { ask('/study-sessions/' + lesson[1]); code('__LESSON__'); }
     } else {

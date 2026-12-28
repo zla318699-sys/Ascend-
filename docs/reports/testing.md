@@ -29,6 +29,28 @@ Environment: Ubuntu 24.04, 4 processors, 16 GB, Python 3.13, Node 22, PostgreSQL
 
 Seven tests are skipped on the phone, seven on the desktop and one on the tablet, on purpose: a rule about a wide page is not tested on a narrow one, and the other way round, and pictures of the looks are compared on one size only.
 
+### New on top of 0.4.0: Today as an open book, and the rail
+
+The last run, on commit `67189d7`: 733 tests of the server, 306 in the browser on a phone, 300 on a desktop and 68 on a tablet, 372 units, and none failed ([its records](../evidence/today/README.md#the-last-run)).
+
+| Rule | Test |
+|---|---|
+| The open book and the tiles say the same, word for word, with the same ways and headings, on twenty kinds of day and in both languages | `arrangements.test.tsx` |
+| In twenty-three windows, from 320 to 3440 px wide, the words stand on the wall, the plant beside or under them, and the book on its table. The photograph fills the window from edge to edge, also after the language was changed | `book.spec.ts` |
+| In sixteen of them, the usual phones and laptops, the cards, the exam and the time are in the first window, above the bar | `book.spec.ts`, `today.spec.ts` |
+| The photograph is really drawn: a leaf is dark where the camera has a leaf, and the wall is light | `book.spec.ts` |
+| What Today is made of, the code, its style and the photograph, is asked for before the app is here and once, and at every width it is the photograph that is shown | `book.spec.ts` |
+| Without the photograph, and without a network, every word can be read | `book.spec.ts` |
+| The tiles of the other eight styles come up whenever their file comes | `first-page.test.tsx` |
+| Every word on the photograph and on the paper, down to the end of the page, is measured against what is drawn behind it, in six rooms, by day and by night: 5.5 or more | `book.spec.ts`, and `tokens.test.mjs` for the colours themselves |
+| At 320 px and in letters twice as large, with a full day and long names, no word is broken, nothing is wider than the window, and the button stays in the first one | `book.spec.ts` |
+| A drop of the week is as full as that day was | `book.spec.ts` |
+| The 24 photographs are there, small, and all in the frame that the page counts with | `pictures.test.ts` |
+| Nothing of the living plant is fetched before its button is pressed, and a device that cannot carry it is not offered it | `living.test.tsx` |
+| The names in the rail stand under their pictures in every window, all places are in sight in a low one, one is marked, and everything else is behind "more" | `ways.spec.ts` |
+| The names of the ways can be read in nine styles, by day and by night, and those in a phone's bar are 15 px and whole, on 320 px too | `ways.spec.ts` |
+| The bell says that its list did not come when it is opened, and asks again | `states.spec.ts` |
+
 ### New on top of 0.4.0: the lab, the paper, and what a page weighs
 
 The last run, on commit `5067088`: 733 tests of the server, 292 in the browser on a phone, 284 on a desktop and 68 on a tablet, 322 units, 399 in the Supabase lab, and none failed ([its records](../evidence/lab/README.md#the-last-run)).

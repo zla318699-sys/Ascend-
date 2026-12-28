@@ -6,7 +6,7 @@ import { RangeBar } from '@/features/insights/range';
 import { Scene } from '@/features/studio/scenes';
 import { useState } from 'react';
 import { AnswerForm, ConfidencePicker, Stem } from '@/features/study/question';
-import { HomeView } from '@/features/today/home-view';
+import { FirstPage } from '@/features/today/first-page';
 import { PageBox } from '@/ui/page-box';
 import { Tile } from '@/ui/tile';
 import preview from '../.storybook/preview';
@@ -37,8 +37,8 @@ function Answering() {
   return <Tile className="mx-auto grid max-w-2xl gap-5 p-6"><Stem text={QUESTION.stem} level={2} /><AnswerForm question={QUESTION} value={value} onChange={setValue} /><ConfidencePicker value={sure} onChange={setSure} /></Tile>;
 }
 export const Question = meta.story({ render: () => <Answering /> });
-export const Today = meta.story({ name: 'Page: today', render: () => <PageBox><HomeView home={HOME} name="زين" ladder={[1, 4, 7, 14, 30, 60]} morning /></PageBox> });
-export const FirstDay = meta.story({ name: 'Page: the first day', render: () => <PageBox><HomeView home={FIRST_DAY} name="زين" ladder={[1, 4, 7, 14, 30, 60]} morning /></PageBox> });
+export const Today = meta.story({ name: 'Page: today', render: () => <PageBox><FirstPage home={HOME} name="زين" ladder={[1, 4, 7, 14, 30, 60]} morning /></PageBox> });
+export const FirstDay = meta.story({ name: 'Page: the first day', render: () => <PageBox><FirstPage home={FIRST_DAY} name="زين" ladder={[1, 4, 7, 14, 30, 60]} morning /></PageBox> });
 export const Mac = meta.story({ name: 'Simulation: mac-learning', render: () => <Sim id="mac-learning" /> });
 export const Chip = meta.story({ name: 'Simulation: chip-layers', render: () => <Sim id="chip-layers" /> });
 export const Sql = meta.story({ name: 'Simulation: sql-lab', render: () => <Sim id="sql-lab" /> });

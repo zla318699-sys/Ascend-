@@ -4,10 +4,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## Unreleased
 
-On top of 0.4.0. No table changes and no library was added. [Before and after](docs/evidence/lab/README.md).
+On top of 0.4.0. No table changes and no library was added. Before and after: [the lesson and the review](docs/evidence/lab/README.md), [Today and the rail](docs/evidence/today/README.md).
 
 ### For learners
 
+- **Today is an open book under a plant at the window**, in the house style. It says what it said before, word for word, and the other eight styles keep their tiles. On a phone the plant takes what the words leave, so the step, its button, the cards, the exam and the time are seen before anyone scrolls, also where the browser takes a part of the window.
+- **The rail on a wide page is a picture with its name under it**, always. Seven places stand there with the bell and the search, and the rest is behind "more" in its groups, as on a phone.
 - **The lesson on spanning tree happens in its lab.** Three switches on a table are the page. A priority is changed or a cable is cut, one says first what will happen, and the lab answers. The names, the table and the sentences are read from the same state as the picture. It works without the picture, without movement, and with the keyboard alone.
 - **A card lies on paper, on a table**, with a stack beneath it as thick as what is left of today. What a card shows, and when, is as in 0.4.0: its other side comes after an attempt.
 - **A source says what is known.** A page that is not known is not called page 1.
@@ -15,14 +17,15 @@ On top of 0.4.0. No table changes and no library was added. [Before and after](d
 
 ### Faster
 
-- Today is 22 KB of script lighter, a lesson 27, the review 34, and the way in 23 ([how](docs/adr/0021-a-page-weighs-what-it-is-made-of.md)).
+- Today is 19 KB of script lighter, a lesson 26, the review 33, and the way in 23 ([how](docs/adr/0021-a-page-weighs-what-it-is-made-of.md)). The photograph of Today costs a fifth of a second on a slow phone.
 - On a slow phone a lesson can be read after 3.8 seconds and not after 4.6 ([measured](docs/reports/performance.md)), and its lines are no longer set twice while it opens.
 
 ### Corrected
 
 - Words on a photograph can be read in all nine styles. In the three of glass some had a contrast of 1.0 to 3 by day, and no tool says so.
-- On the two new screens no letter is under 15 px on a phone, and quiet words are a quarter nearer to the ink.
+- On the three new screens no letter is under 15 px on a phone, nor in the bar at its foot. Quiet words are a quarter nearer to the ink, and coloured ones have a contrast of 5.5 or more.
 - Two buttons go on two lines where a window of 320 px with letters twice as large has no room for them side by side. The question scrolled sideways, in 0.4.0 as well.
+- What is chosen over the preview of a look is in sight when a keyboard reaches it, in a low window and in letters twice as large too.
 - The review and a lesson in its lab were over the limit of 180 KB, and the check did not count them.
 
 ## 0.4.0, 2026-12-28

@@ -38,10 +38,17 @@ const staysAt = (side: 'Top' | 'Bottom'): RefCallback<HTMLElement> => {
 export const staysOnTop = staysAt('Top');
 export const staysBelow = staysAt('Bottom');
 
-/** For what stays beside the text, with the class `beside-*`, which has to know how high it is. */
+/**
+ * For what stays beside the text, with the class `beside-*`, which has to know how high it is. What is higher than the
+ * window stays by its lower edge. While something near its upper edge has the focus, it stays by that one, or nobody would see it.
+ */
 export const staysBeside: RefCallback<HTMLElement> = (it) => {
   if (!it) return;
   const watch = new ResizeObserver(() => it.style.setProperty('--own', `${it.offsetHeight}px`));
   watch.observe(it);
-  return () => watch.disconnect();
+  const show = (e: FocusEvent) => { const above = (e.target as Element).getBoundingClientRect().top - it.getBoundingClientRect().top; it.toggleAttribute('data-upper', above < it.offsetHeight - innerHeight + 2 * ROOM); };
+  const leave = () => it.removeAttribute('data-upper');
+  it.addEventListener('focusin', show);
+  it.addEventListener('focusout', leave);
+  return () => { watch.disconnect(); it.removeEventListener('focusin', show); it.removeEventListener('focusout', leave); };
 };

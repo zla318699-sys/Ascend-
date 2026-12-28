@@ -124,6 +124,20 @@ And what that is worth on a phone with a slow line (the Pixel 7 of the first tab
 
 The lines of a lesson were set twice in 0.4.0, once in the letters of the device and again when the letters for reading had come. They are asked for by the page itself now.
 
+**Today as an open book** ([decision 22](../adr/0022-today-is-an-open-book.md)). The same phone and the same made-up person, on the commit before the book and on this one. The published site speaks HTTP/2 and the server on this computer HTTP/1.1, so both were measured.
+
+| Page | Can be used: before | now | Over HTTP/2: before | now | Fetched before it: before | now |
+|---|---|---|---|---|---|---|
+| Today in the house style | 3.37 s | 3.58 s | 3.15 s | 3.34 s | 315 KB | 337 KB, the photograph among them |
+| Today in one of the other styles | | | 3.70 s | 3.73 s | 337 KB | 345 KB |
+| A lesson in its lab | 4.56 s | 4.56 s | 4.12 s | 4.11 s | 363 KB | 363 KB |
+
+A lesson, the review and signing in are as they were, to a hundredth of a second. Nothing moves while a page fills. The fifth of a second on Today is what the photograph costs, 16 KB: it is there with the first words. On the whole Today fetches 338 KB on a phone, where it was 398, because the small objects of the tiles are gone.
+
+The first build of the book was half a second slower than that. Its style was asked for when the code had run, and nothing is drawn before a style has come. The page asks for it with the code now. The eight other styles still ask for theirs that late, as in 0.4.0, on every page: half a second could be won there.
+
+Script in gzip: 158 KB for the book and 161 for the tiles, of 165. The other pages are as in the table above, or one more.
+
 Pictures: 264 files that weighed 8.8 MB as WebP weigh 3.6 MB as AVIF. The plant is 14 KB on a phone, where it was 78.
 
 ## What version 3 fetches later

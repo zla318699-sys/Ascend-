@@ -3,10 +3,10 @@ import { expect, type Browser, type Page } from '@playwright/test';
 import { serviceWorkerReady } from './helpers';
 import { test } from './pages';
 
-/** What the frame around every page asks for by itself. It may fail in silence, because the page is not made of it. */
 /** The look studio draws Today as an example. Without the learner's own it takes a made-up one, and says so. */
 const SPARE: Record<string, RegExp> = { settings: /^\/home$/ };
-const FRAME = /\/(auth\/me|notices|health|notes\/changes|reviews\/(pack|waiting)|search\/names|plan\/focus|focus)(\?|$)/;
+/** What the frame around every page asks for by itself. It may fail in silence, because the page is not made of it. The bell says it when it is opened. */
+const FRAME = /\/(auth\/me|notifications|health|notes\/changes|reviews\/(pack|waiting)|search\/names|plan\/focus|focus)(\?|$)/;
 const UNNAMED = ['session', 'result', 'talk', 'note', 'lessons', 'patterns', 'map', 'bank', 'class', 'student'];
 const said = (page: Page) => page.locator('#main [role=alert]').first();
 const again = (page: Page, where = '#main') => page.locator(where).getByRole('button', { name: /جرّب تاني|حاول تاني/ }).filter({ visible: true }).first();
@@ -62,6 +62,28 @@ for (const [i, names] of PARTS.entries()) test(`a refusal is said in words, and 
   }
   await page.context().close();
   expect(wrong).toEqual([]);
+});
+
+test('the bell keeps quiet about a list that did not come, says so when it is opened, and asks again', async ({ people, browser, baseURL }) => {
+  const page = await without(browser, people.learner.page, baseURL!);
+  let [down, refused] = [true, 0];
+  await page.route('**/api/v1/notifications', async (route) => {
+    if (!down) { await route.continue(); return; }
+    refused += 1;
+    await route.fulfill({ status: 503, contentType: 'application/problem+json', body: JSON.stringify({ type: 'about:blank', title: 'Down', status: 503, code: 'internal' }) });
+  });
+  await page.goto('/');
+  // The app asks by itself again before it takes no for an answer.
+  await expect.poll(() => refused, { timeout: 15_000 }).toBeGreaterThan(2);
+  await expect(page.getByRole('alert')).toHaveCount(0);
+  await page.getByRole('button', { name: 'التنبيهات' }).filter({ visible: true }).click();
+  const list = page.getByRole('dialog', { name: 'التنبيهات' });
+  await expect(list.getByRole('alert')).toBeVisible({ timeout: 15_000 });
+  down = false;
+  await list.getByRole('button', { name: /جرّب تاني|حاول تاني/ }).click();
+  await expect(list).toContainText('مفيش تنبيهات');
+  await expect(list.getByRole('alert')).toHaveCount(0);
+  await page.context().close();
 });
 
 test('while nothing has come yet a page says that it waits, and never that there is nothing', async ({ people, browser, baseURL }) => {

@@ -1,0 +1,150 @@
+/*
+ * Today as an open book under the plant at the window. One photograph carries the light, from edge to edge of the window,
+ * and everything that has to meet it is counted from `--view`, the width of the camera's view (art/scenes/plant.py). The
+ * photograph itself is wider than that, so that a window of any shape is filled with real wall and table.
+ *
+ * The plant takes what the words leave: the step, its button and what waits today stand in the first window, on a phone
+ * whose browser takes a part of its height as on a low laptop.
+ */
+.sun {
+  --win: 100vw; --high: 100svh;
+  /* Both are said by use-shape.ts on the page itself. In a frame the edges are as far away as the page's margin. */
+  --at-left: var(--pad, 0rem); --at-right: var(--pad, 0rem);
+  display: grid; grid-template-columns: minmax(0, 1fr);
+}
+.sun[data-framed] { --win: calc(100cqw + 2 * var(--pad, 0rem)); --high: calc(var(--win) * 3); }
+
+/* The window. */
+.sun-top { position: relative; isolation: isolate; display: grid; grid-template-columns: minmax(0, 1fr); }
+.sun-view { z-index: -1; overflow: hidden; pointer-events: none; user-select: none; background: linear-gradient(var(--wall), var(--wall-low)); }
+.sun-view img { position: absolute; display: block; max-width: none; height: auto; }
+.sun-view img:not([data-here]) { opacity: 0; }
+.sun-view img[data-here='late'] { transition: opacity var(--motion-calm) var(--ease-enter); }
+/* The photograph has shadows of its own, and paper lies under it. */
+:root:has(.sun:not([data-framed])) .backdrop.fixed { display: none; }
+.sun-words { display: grid; align-content: start; }
+.sun-words h1 { font-family: var(--font-body); font-size: var(--type-lead); line-height: var(--line-lead); font-weight: 400; }
+.sun-words h2 { font-size: var(--type-hero); line-height: var(--line-hero); font-weight: var(--display-weight); }
+.sun-words[data-long] h2 { font-size: var(--type-display); line-height: var(--line-display); }
+.sun-words p { max-width: 36ch; line-height: 1.65; }
+.sun-corner { position: absolute; inset-inline-end: 0; top: 0; z-index: 1; }
+.sun-corner button { color: var(--text); }
+.sun-wake { position: absolute; z-index: 1; }
+
+/*
+ * On a phone: the words on the wall, the plant under them, and the paper from its slab to the end of the page. The button,
+ * three lines and the bar at the foot of the window need 18rem. The plant has what is left, from the knob of its glass
+ * (`--plant`): in a low window it is smaller, and then the paper lies over the front of its tray, as the book does.
+ */
+.sun[data-shape='tall'] {
+  --words: clamp(10rem, var(--high) - 33rem, 12.25rem);
+  --left: calc(var(--high) - var(--words) - 18rem);
+  --view: max(var(--win) / 1.8, min(var(--win), var(--left) / 0.925));
+  --plant: clamp(var(--view) * 0.829, var(--left), var(--view) * 0.925);
+}
+/* A long name is set smaller and has three lines, and the plant gives the third. */
+.sun[data-shape='tall']:has([data-long]) { --words: 14.5rem; }
+.sun[data-shape='tall'] .sun-top { grid-template-rows: auto var(--plant) auto; margin-top: -1rem; }
+.sun[data-shape='tall'] .sun-view { position: relative; grid-area: 1 / 1 / 3 / 2; margin-left: calc(-1 * var(--at-left)); margin-right: calc(-1 * var(--at-right)); }
+.sun[data-shape='tall'] .sun-view img { width: calc(var(--view) * 1.8); left: calc(50% - var(--view) * 0.9); bottom: calc(var(--plant) - var(--view) * 1.028); mask-image: linear-gradient(transparent, #000 2.5rem); }
+.sun[data-shape='tall'] .sun-words { grid-area: 1 / 1; min-height: var(--words); padding: 1.75rem 0.5rem 0.5rem; gap: 0.15rem; }
+.sun[data-shape='tall'] .sun-words h1 { padding-inline-end: 3rem; }
+.sun[data-shape='tall'] .sun-corner { top: 1.35rem; }
+.sun[data-shape='tall'] .sun-act { grid-area: 3 / 1; }
+.sun[data-shape='tall'] .sun-act > * { width: 100%; }
+.sun[data-shape='tall'] .sun-wake { bottom: 6rem; left: calc(50% + var(--view) * 0.36); }
+/* One sheet of paper, however many parts lie on it. It goes on under the bar at the foot of the window. */
+.sun[data-shape='tall'] :is(.sun-act, .sun-book, .sun-subjects) { margin-left: calc(-1 * var(--at-left)); margin-right: calc(-1 * var(--at-right)); padding-left: calc(var(--at-left) + 0.5rem); padding-right: calc(var(--at-right) + 0.5rem); background: var(--surface); }
+.sun[data-shape='tall'] .sun-act { padding-block: 1rem 0; box-shadow: 0 -1px 0 var(--border-strong), 0 -0.9rem 1.2rem -1rem rgb(var(--shade) / 0.35); }
+.sun[data-shape='tall'] .sun-book { padding-block: 0.5rem 1.25rem; }
+.sun[data-shape='tall'] .sun-subjects { padding-block: 0 1.5rem; }
+.sun[data-shape='tall'] > :last-child { box-shadow: 0 4rem 0 0 var(--surface), 0 8rem 0 0 var(--surface); }
+
+/* On a wide page: the words stand beside the plant, and the book lies on the table in front of it. */
+.sun:not([data-shape='tall']) { --view: max(var(--win) / 1.4583, min(var(--win), (var(--high) - 12rem) / 0.469)); }
+.sun:not([data-shape='tall']) .sun-top { grid-template-rows: auto auto; align-content: center; min-height: calc(var(--view) * 0.469 - 1rem); padding-block: 1.5rem 2rem; }
+.sun:not([data-shape='tall']) .sun-view { position: absolute; top: -1rem; left: calc(-1 * var(--at-left)); right: calc(-1 * var(--at-right)); height: calc(var(--view) * 0.75); mask-image: linear-gradient(#000 66%, transparent); }
+.sun:not([data-shape='tall']) .sun-view img { width: calc(var(--view) * 1.4583); top: 0; left: 0; }
+.sun:not([data-shape='tall']) :is(.sun-words, .sun-act) { margin-inline-end: max(0rem, calc(var(--view) * 0.41 - var(--end))); }
+.sun:not([data-shape='tall']) .sun-words { gap: 0.6rem; }
+.sun:not([data-shape='tall']) .sun-words p { max-width: 58ch; font-size: var(--type-lead); }
+.sun:not([data-shape='tall']) .sun-act { padding-top: 1.5rem; }
+.sun:not([data-shape='tall']) .sun-wake { bottom: 1rem; left: calc(var(--view) * 0.37 - var(--at-left)); }
+/* Reading begins at the other side in English, so there the same window is seen from the other side. */
+[dir='rtl'] .sun { --end: var(--at-left); }
+[dir='ltr'] .sun { --end: var(--at-right); }
+[dir='ltr'] .sun:not([data-shape='tall']) .sun-view img { left: auto; right: 0; scale: -1 1; }
+[dir='ltr'] .sun:not([data-shape='tall']) .sun-wake { left: auto; right: calc(var(--view) * 0.37 - var(--at-right)); }
+
+/* The book: its pages, the edges of those under them, and where it is open the shade of the fold. */
+.sun-book { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); }
+.sun-leaf { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; min-width: 0; }
+.sun:not([data-shape='tall']) .sun-book { padding: 1.75rem 2rem 2rem; border-radius: 0.35rem; background: var(--surface); box-shadow: 0 1px 0 var(--border-strong), 0 3px 0 -1px var(--surface-raised), 0 4px 0 -1px var(--border-strong), 0 7px 0 -3px var(--surface-raised), 0 8px 0 -3px var(--border-strong), 0 1.6rem 2.5rem -1.1rem rgb(var(--shade) / 0.38); }
+.sun .sun-book[data-open] { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); padding: 0; background: linear-gradient(90deg, transparent 43%, rgb(var(--shade) / 0.04) 47%, rgb(var(--shade) / 0.16) 50%, rgb(var(--shade) / 0.03) 52.5%, transparent 56%), var(--surface); }
+.sun-book[data-open] .sun-leaf { padding: 1.75rem 2.5rem 2.25rem; }
+.sun-blank { min-height: 26rem; }
+.sun:not([data-shape='tall']) .sun-book:not([data-open]) .sun-leaf + .sun-leaf, .sun[data-shape='tall'] .sun-leaf + .sun-leaf { border-top: 1px solid var(--border-strong); }
+
+/* What stands on the pages. Parts are kept apart by a line, as in print, and never by a box. */
+.sun-part { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.5rem; padding-block: 1.15rem; border-top: 1px solid var(--border-strong); }
+.sun-leaf > .sun-part:first-child { border-top: 0; }
+.sun-book[data-open] .sun-leaf > .sun-part:first-child { padding-top: 0; }
+.sun-part > header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; column-gap: 0.75rem; }
+.sun-part h2 { font-family: var(--font-body); font-size: var(--type-body); line-height: 1.6; font-weight: 600; }
+.sun :is(.t-journey, .t-steps, .t-contents, .t-method, .sun-subjects) h2 { font-family: var(--font-display); font-size: var(--type-title); line-height: var(--line-title); font-weight: var(--title-weight); }
+.sun .t-method h2 { font-size: var(--type-heading); }
+.sun .t-advice h2, .sun .t-fading h2 { font-size: var(--type-small); font-weight: 400; color: var(--text-muted); }
+/* What to do stands beside its reason where the reason still has room for its words, and under it where it has not. */
+.sun .t-advice { display: flex; flex-wrap: wrap; align-items: end; column-gap: 1rem; }
+.sun .t-advice > header { flex: 1 0 100%; }
+.sun .t-advice > header + div { flex: 1 1 9rem; }
+.sun .t-week { grid-template-columns: minmax(0, 1fr) auto; column-gap: 1rem; align-items: center; row-gap: 0; }
+.sun .t-week > header { align-self: end; }
+.sun .t-week > p { grid-area: 2 / 1; align-self: start; }
+.sun .t-week > .sun-drops { grid-area: 1 / 2 / 3 / 3; }
+
+.sun-waits { display: grid; font-family: var(--font-display); font-size: var(--type-heading); line-height: 1.4; }
+.sun-waits a { display: block; padding-block: 0.3rem; min-height: 2.5rem; text-decoration: none; }
+.sun-waits strong { font-weight: 700; }
+.sun-waits a:hover bdi { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.3em; }
+.sun-waits + :is(.sun-part, .sun-leaf) { margin-top: 0.75rem; border-top: 1px solid var(--border-strong); }
+
+.sun-rows > li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; column-gap: 0.75rem; padding-block: 0.75rem; }
+.sun-rows > li + li { border-top: 1px solid var(--border-strong); }
+.t-journey .sun-rows > li { grid-template-columns: 5rem minmax(0, 1fr) auto; }
+.sun-rows time { align-self: start; display: flex; align-items: center; gap: 0.35rem; font-family: var(--font-display); font-size: var(--type-lead); line-height: 1.6; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.sun-rows > [data-now] time { color: var(--accent-text); }
+
+.sun-drops { display: flex; gap: 0.3rem; text-align: center; font-size: var(--type-micro); line-height: 1.4; }
+.sun-drops svg { display: block; width: 1.2rem; }
+.sun-drops .measured { transform-origin: 0 100%; transform-box: fill-box; }
+
+.sun-subjects { border-top: 0; }
+.sun-subjects > ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 9.5rem), 1fr)); gap: 0.25rem 1.5rem; }
+.sun-subjects li { display: grid; }
+.sun-subjects a { display: grid; grid-template-columns: minmax(0, 1fr); align-content: end; gap: 0.4rem; min-height: 3rem; padding-block: 0.4rem; text-decoration: none; }
+.sun-bar { display: block; height: 0.25rem; border-radius: 1rem; background: var(--border-strong); overflow: hidden; }
+.sun-bar > span { display: block; height: 100%; border-radius: inherit; background: var(--chart-1); }
+.sun:not([data-shape='tall']) .sun-drops { gap: 0.45rem; }
+.sun:not([data-shape='tall']) .sun-drops svg { width: 1.4rem; }
+.sun:not([data-shape='tall']) .sun-subjects { padding-top: 2rem; }
+/* Where the book lies open, a corner of the slab looks out from behind it, and the subjects stand in one row under it. */
+.sun[data-shape='spread'] :is(.sun-book, .sun-subjects) { margin-inline-end: clamp(0rem, 6cqi - 2rem, 3.5rem); }
+.sun[data-shape='spread'] .sun-subjects > ul { grid-template-columns: repeat(var(--n), minmax(0, 1fr)); }
+
+/*
+ * Whoever asks for letters of twice the size on a phone has half the page. The picture leaves, so that what is to be done stays
+ * in the first window, and what stood side by side stands one under the other.
+ */
+@container page (width < 15rem) {
+  .sun[data-shape='tall'] { --words: 0rem; --plant: 0rem; }
+  .sun-view img, .sun-wake, .sun-rows img { display: none; }
+  .sun .sun-top .sun-words { padding-top: 1rem; }
+  .sun[data-shape='tall'] .sun-corner { top: 0.75rem; }
+  .sun .sun-rows > li, .sun .t-week { grid-template-columns: minmax(0, 1fr); justify-items: start; row-gap: 0.25rem; }
+  .sun .t-week > :is(p, .sun-drops) { grid-area: auto; }
+  .sun .sun-drops { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 0.15rem; justify-self: stretch; }
+  .sun .sun-drops svg { width: 100%; max-width: 1.4rem; margin-inline: auto; }
+}
+
+@media print { .sun-view, .sun-wake { display: none; } }

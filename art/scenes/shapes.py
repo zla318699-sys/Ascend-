@@ -181,10 +181,16 @@ def metal(h, rough=0.25):
     return {"type": "twosided", "b": {"type": "principled", "base_color": rgb(h), "roughness": rough, "metallic": 1.0, "specular": 0.5}}
 
 
-def camera(origin, target, fov, w, h, cy, lens=0.0, sharp=None):
-    """`cy` is the height in the picture where the camera looks, so a picture can have more floor below than wall above."""
+def camera(origin, target, fov, w, h, cy, lens=0.0, sharp=None, more=(0, 0)):
+    """
+    `cy` is the height in the picture where the camera looks, so a picture can have more floor below than wall above.
+    `more` is how much of the scene is taken along at the left and at the right of a view that itself stays what it was.
+    """
     full = round(2 * max(cy, h - cy))
-    film = {"type": "hdrfilm", "width": w, "height": full, "crop_offset_x": 0, "crop_offset_y": round(full / 2 - cy), "crop_width": w, "crop_height": h, "rfilter": {"type": "gaussian"}, "pixel_format": "rgb"}
+    left, right = more
+    across = w + 2 * max(left, right)
+    fov = float(np.degrees(2 * np.arctan(np.tan(np.radians(fov) / 2) * across / w)))
+    film = {"type": "hdrfilm", "width": across, "height": full, "crop_offset_x": max(left, right) - left, "crop_offset_y": round(full / 2 - cy), "crop_width": left + w + right, "crop_height": h, "rfilter": {"type": "gaussian"}, "pixel_format": "rgb"}
     look = mi.ScalarTransform4f().look_at(origin=list(origin), target=list(target), up=[0, 0, 1])
     eye = {"type": "thinlens", "aperture_radius": lens, "focus_distance": float(np.linalg.norm(np.subtract(origin, sharp)))} if lens else {"type": "perspective"}
     return {**eye, "fov": fov, "fov_axis": "x", "to_world": look, "film": film, "sampler": {"type": "independent", "sample_count": 8}}
@@ -210,6 +216,26 @@ def ungrain(im):
     return im
 
 
+def unspeck(im, across=19, most=170, calm=9):
+    """
+    Takes out what looks like dust on the finished picture: a speck of light on even ground, a few pixels wide. On a dark wall the
+    last single grains are stars, and the sun in a glass is a white dot. What lies on an edge, on brass or on a leaf stays.
+    """
+    grey = cv2.cvtColor(im, cv2.COLOR_RGB2GRAY)
+    rise = cv2.subtract(grey, cv2.morphologyEx(grey, cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (across, across))))
+    count, found, sizes, _ = cv2.connectedComponentsWithStats((rise > 7).astype(np.uint8), connectivity=8)
+    mask = np.zeros_like(grey)
+    for i in range(1, count):
+        x, y, w, h, area = sizes[i]
+        if area > most or max(w, h) > across:
+            continue
+        near = np.s_[max(0, y - across) : y + h + across, max(0, x - across) : x + w + across]
+        own = found[near] == i
+        if grey[near][~own].std() < calm:
+            mask[near][own] = 255
+    return cv2.inpaint(im, cv2.dilate(mask, np.ones((5, 5), np.uint8)), 4, cv2.INPAINT_TELEA)
+
+
 def tone(im, exposure):
     """A film with a gentle shoulder that leaves values under .72 alone."""
     a, k = np.maximum(im * exposure, 0), 0.72
@@ -218,13 +244,15 @@ def tone(im, exposure):
     return (np.clip(s, 0, 1) * 255 + 0.5).astype(np.uint8)
 
 
-def photograph(scene, sensor, samples, file, exposure, budget=240, calm=2):
-    """In small passes, until there are enough samples or the time (in seconds) is over."""
+def photograph(scene, sensor, samples, file, exposure, budget=240, calm=2, clean=False):
+    """In small passes, until there are enough samples or the time (in seconds) is over. `clean` is for walls that are looked at for themselves."""
     loaded, start, total, n = mi.load_dict({**scene, "sensor": sensor}), time.time(), 0, 0
     while n < samples and time.time() - start < budget:
         total = total + np.array(mi.render(loaded, spp=8, seed=n + 1))
         n += 8
     picture = tone(ungrain(total / (n / 8)), exposure)
     picture = cv2.fastNlMeansDenoisingColored(picture[..., ::-1].copy(), None, calm, calm, 5, 15)[..., ::-1]
+    if clean:
+        picture = unspeck(picture.copy())
     Image.fromarray(picture).save(file)
     print(file, picture.shape, n, "samples", round(time.time() - start), "s", flush=True)

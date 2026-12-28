@@ -25,6 +25,14 @@ const whenIdle = (run: () => void): (() => void) => {
   return () => clearTimeout(id);
 };
 
+/** Whether this device carries a live scene, for a button that offers one. Asked when the page is at rest, because the question itself takes time. */
+export function useAble(): boolean {
+  const { scene } = useLook();
+  const [able, setAble] = useState(false);
+  useEffect(() => whenIdle(() => setAble(canRender3D(readDeviceFor3D(scene)))), [scene]);
+  return able;
+}
+
 /**
  * The picture first, always. Then, when the page is at rest and the device can, the same thing alive in its place. With
  * `ask`, the words of a button, it waits to be asked for: a scene that is not what the page is for costs nothing until then.

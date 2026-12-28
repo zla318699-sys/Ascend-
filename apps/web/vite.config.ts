@@ -25,13 +25,17 @@ const preloadFonts = (names: string[]): Plugin => ({
   },
 });
 
-type Bundle = Record<string, { type: string; isEntry?: boolean; imports?: string[]; moduleIds?: string[] }>;
-/** The files that these parts of the app are made of, without those that every page has. Two files may have one name, so a part is found by its source. */
+type Bundle = Record<string, { type: string; isEntry?: boolean; imports?: string[]; moduleIds?: string[]; viteMetadata?: { importedCss?: Set<string> } }>;
+/**
+ * The files that these parts of the app are made of, without those that every page has. Two files may have one name, so a part is
+ * found by its source. A part with a style of its own is not shown before that has come, so it is one of its files.
+ */
 const filesOf = (bundle: Bundle, parts: string[]): string[] => {
   const all = (from: string[], seen = new Set<string>()): Set<string> => { for (const file of from) if (!seen.has(file)) { seen.add(file); all(bundle[file]?.imports ?? [], seen); } return seen; };
   const find = (is: (chunk: Bundle[string]) => boolean | undefined) => Object.keys(bundle).filter((file) => is(bundle[file]!));
   const entry = all(find((chunk) => chunk.isEntry));
-  return [...all(parts.flatMap((part) => find((chunk) => chunk.moduleIds?.some((id) => id.endsWith(`/src/${part}`)))))].filter((file) => !entry.has(file));
+  const own = [...all(parts.flatMap((part) => find((chunk) => chunk.moduleIds?.some((id) => id.endsWith(`/src/${part}`)))))].filter((file) => !entry.has(file));
+  return [...own, ...new Set(own.flatMap((file) => [...(bundle[file]?.viteMetadata?.importedCss ?? [])]))];
 };
 
 /**
@@ -47,7 +51,7 @@ const inlineBoot = (): Plugin => ({
       const letters = (which: RegExp) => Object.keys(bundle ?? {}).filter((name) => name.endsWith('.woff2') && which.test(name)).map((name) => `/${name}`).join(' ');
       const files = (...parts: string[]) => filesOf(bundle ?? {}, parts).map((name) => `/${name}`).join(' ');
       const source = readFileSync(file, 'utf8')
-        .replace('__HOME__', files('app/shell.tsx', 'features/today/today.tsx')).replace('__AUTH__', files('features/auth/sign-in.tsx')).replace('__LESSON__', files('features/study/session.tsx', 'features/studio/scene-for.tsx'))
+        .replace('__HOME__', files('app/shell.tsx', 'features/today/today.tsx')).replace('__TILES__', files('app/shell.tsx', 'features/today/today.tsx', 'features/today/home-view.tsx')).replace('__AUTH__', files('features/auth/sign-in.tsx')).replace('__LESSON__', files('features/study/session.tsx', 'features/studio/scene-for.tsx'))
         .replace('__FONTS__', letters(/\/(vazirmatn-arabic-(400|600)|atkinson-hyperlegible-next-latin-(400|600)|alyamama-latin-700)-normal-/)).replace('__READING__', letters(/\/alyamama-(arabic|latin)-500-normal-/)).replaceAll('__MARK__', MARK);
       const { code } = await minify(file, source, { mangle: true, compress: true });
       return html.replace('<!-- boot -->', () => `<script>${code.trim()}</script>`)
@@ -207,20 +211,24 @@ export default defineConfig({
           // each other, which broke the concept map. `npm run budget` now fails on both.
           groups: [
             { name: 'react', test: /node_modules[\\/](react|react-dom|scheduler|react-router|@tanstack|use-sync-external-store)[\\/]/, priority: 10 },
-            { name: 'core', test: /src[\\/]((ade|api|app|i18n|ui)[\\/](?!en\.ts|contrast|rooms|motion-features|fold|styles\.css|figures|sketch|working|moves|shell|ways?\.|search-field|panes|stage|field|choice|text|progress|direction|use-|focus|problem|missing|update\.|send-file|when-seen)|features[\\/]practice[\\/]links)/, priority: 5 },
+            { name: 'core', test: /src[\\/]((ade|api|app|i18n|ui)[\\/](?!en\.ts|contrast|rooms|motion-features|fold|styles\.css|figures|sketch|working|moves|shell|ways?\.|search-field|panes|stage|field|choice|text|progress|direction|use-(?!wide)|focus|problem|missing|update\.|send-file|when-seen)|features[\\/]practice[\\/]links)/, priority: 5 },
             // The fields, which signing in needs as well.
             { name: 'field', test: /src[\\/]ui[\\/](field|choice)\.tsx/, priority: 5 },
             // The navigation around a page, and what only pages inside it show. After the core, or it would take along whatever it is made of.
-            { name: 'shell', test: /src[\\/](app[\\/](shell|ways)\.tsx|features[\\/]search[\\/]host\.tsx|ui[\\/](stage|sketch)\.tsx|features[\\/]review[\\/]ladder\.tsx)/, priority: 4 },
+            { name: 'shell', test: /src[\\/](app[\\/](shell|ways)\.tsx|features[\\/]search[\\/]host\.tsx|features[\\/]today[\\/]notices\.tsx|ui[\\/](stage|sketch)\.tsx|features[\\/]review[\\/]ladder\.tsx)/, priority: 4 },
             // What a page for one piece of work is made of: a lesson, a sitting, an exam, a card. Today has none of it.
-            { name: 'task', test: /src[\\/](app[\\/](focus|problem)\.tsx|ui[\\/](text|progress|direction|moves|use-slide|use-wide)\.tsx?|features[\\/]study[\\/](question|feedback|source)\.tsx)/, priority: 4 },
+            { name: 'task', test: /src[\\/](app[\\/](focus|problem)\.tsx|ui[\\/](text|progress|direction|moves|use-slide)\.tsx?|features[\\/]study[\\/](question|feedback|source)\.tsx)/, priority: 4 },
             // The way in. Whoever is in already does not need it.
             { name: 'auth', test: /src[\\/]features[\\/]auth[\\/]/, priority: 5 },
             // The icons that Today draws, and those that the navigation shares with a page that has none: inside the file of
             // Today, or of the navigation, they would make a lesson fetch all of it.
             { name: 'core', test: iconsOf(['plant', 'features/today', 'features/advice', 'features/progress'], ['notebook-pen', 'rotate-ccw', 'message-circle-question-mark']), priority: 5 },
+            // The small drawings of a day, for the plan, the exams and the library as well.
+            { name: 'parts', test: /src[\\/]features[\\/](today[\\/]parts|plan[\\/]blocks)\.tsx?/, priority: 5 },
             // Whatever lies in these folders goes to Today, with all that it imports. What only other pages show lives elsewhere.
-            { name: 'home', test: /src[\\/](plant[\\/](?!scene\.tsx)|features[\\/](today|advice|progress)[\\/])/, priority: 4 },
+            { name: 'home', test: /src[\\/](plant[\\/](?!scene\.tsx)|features[\\/](today[\\/](?!home-view)|advice[\\/]|progress[\\/]))/, priority: 4 },
+            // Today in tiles, for the eight other styles. After everything that it shares with the book.
+            { name: 'tiles', test: /src[\\/]features[\\/]today[\\/]home-view/, priority: 3 },
             // The icons of a lesson, its lab and the review, and then all the others: two small files instead of one for each.
             { name: 'icons-daily', test: iconsOf(['features/stp', 'features/study/session.tsx', 'ui/panes.tsx', 'features/review/review.tsx']), priority: 2 },
             { name: 'icons', test: /lucide-react/, priority: 1 },
