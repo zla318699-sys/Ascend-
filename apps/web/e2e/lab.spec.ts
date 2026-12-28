@@ -395,6 +395,57 @@ test('the scene stays where it is when its lowest cable gets the focus', async (
   expect(await top(), 'the name of the first switch').toBe(before);
 });
 
+/** Letters of the scene that something drawn after them lies on. A line is higher than its letters, so the ink itself is measured. */
+const crowded = (page: Page) => page.evaluate(() => {
+  const pen = document.createElement('canvas').getContext('2d')!;
+  const ink = (e: Element) => {
+    const text = e.textContent!.trim();
+    if (!text || e.matches('.stp-name')) return e.getBoundingClientRect();
+    const [range, style] = [document.createRange(), getComputedStyle(e)];
+    range.selectNodeContents(e);
+    const line = range.getBoundingClientRect();
+    pen.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+    const m = pen.measureText(text);
+    const base = line.top + (line.height - m.fontBoundingBoxAscent - m.fontBoundingBoxDescent) / 2 + m.fontBoundingBoxAscent;
+    return new DOMRect(line.left, base - m.actualBoundingBoxAscent, line.width, m.actualBoundingBoxAscent + m.actualBoundingBoxDescent);
+  };
+  const all = [...document.querySelectorAll('.stp-cut, .stp-port, .stp-sign, .stp-stop > :last-child, .stp-name')].filter((e) => e.checkVisibility());
+  return all.flatMap((under, i) => all.slice(i + 1).flatMap((over) => {
+    const [r, o] = [ink(under), over.getBoundingClientRect()];
+    const [x, y] = [Math.min(r.right, o.right) - Math.max(r.left, o.left), Math.min(r.bottom, o.bottom) - Math.max(r.top, o.top)];
+    return x < 1 || y < 1 ? [] : [`"${over.textContent || 'x'}" lies on "${under.textContent || 'x'}" by ${Math.round(x)}x${Math.round(y)}`];
+  }));
+});
+
+for (const size of [{ width: 390, height: 844 }, { width: 360, height: 740 }, { width: 820, height: 1180 }]) {
+  test(`no word of the scene lies on another, whichever switch is the root and whichever cable is cut: ${size.width}`, async ({ browser, baseURL }, info) => {
+    test.skip((info.project.name === 'phone') !== (size.width < 700), 'a window of the other kind');
+    test.setTimeout(80_000);
+    const learner = await Person.create(browser, baseURL!, { still: true });
+    const { page } = learner;
+    await page.setViewportSize(size);
+    await openAtTheTree(learner);
+    await settled(page);
+    await press(page, 'المنفذ المتوقف');
+    const shown = async () => { const show = page.getByRole('button', { name: 'ورّيني' }); if (await show.isVisible()) await show.click(); };
+    const cut = async (link: string, done: boolean) => { await page.getByRole('button', { name: `كابل ${link}${done ? '، مقطوع' : ''}`, exact: true }).focus(); await page.keyboard.press('Enter'); };
+    for (const root of ['SW1', 'SW2', 'SW3']) {
+      const name = page.locator('.stp-switch', { hasText: root });
+      await name.click();
+      while (await name.locator('.stp-root').count() === 0) { await press(page, `قلّل أولوية ${root} بـ 4096`); await shown(); }
+      for (const link of ['SW1-SW2', 'SW1-SW3', 'SW2-SW3']) {
+        await cut(link, false);
+        await expect(page.locator('.stp-cut')).toBeVisible();
+        await expect.poll(() => crowded(page), { message: `${root} is the root, ${link} is asked about`, timeout: 1500 }).toEqual([]);
+        await shown();
+        await expect.poll(() => crowded(page), { message: `${root} is the root, ${link} is cut`, timeout: 1500 }).toEqual([]);
+        expect(await astray(page), `${root} is the root, ${link} is cut`).toEqual([]);
+        await cut(link, true); await shown();
+      }
+    }
+  });
+}
+
 test('without a network the lab goes on, and what says so covers nothing of it', async ({ browser, baseURL }) => {
   const learner = await Person.create(browser, baseURL!, { still: true });
   const { page } = learner;
