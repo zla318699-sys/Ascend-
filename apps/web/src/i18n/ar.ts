@@ -9,7 +9,7 @@ export const ar = {
     showPassword: 'اظهر كلمة السر', hidePassword: 'اخفي كلمة السر',
   },
   nav: { search: 'دوّر', notes: 'الملاحظات', mine: 'مساحتي', plans: 'التخطيط والتقييم', studio: 'الاستوديو', rest: 'غير كده', simulations: 'المحاكاة', map: 'الخريطة', palace: 'القصر', mistakes: 'الأخطاء',
-    open: 'وسّع القايمة', narrow: 'صغّر القايمة', main: 'التنقل الأساسي', today: 'اليوم', study: 'ذاكر', library: 'المكتبة', review: 'المراجعة', exams: 'الامتحانات', plan: 'الخطة',
+    main: 'التنقل الأساسي', today: 'اليوم', study: 'ذاكر', library: 'المكتبة', review: 'المراجعة', exams: 'الامتحانات', plan: 'الخطة',
     ask: 'اسأل', insights: 'مستواك', teach: 'الفصول', institute: 'المعهد', settings: 'الإعدادات', more: 'المزيد', 
   },
   update: { ready: 'فيه نسخة أحدث من ASCEND.', apply: 'حدّث دلوقتي', later: 'بعدين' },

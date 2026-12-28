@@ -1,15 +1,17 @@
-import { Blocks, BookOpen, CalendarDays, ChartNoAxesColumn, ChevronsLeft, ClipboardCheck, DoorOpen, Ellipsis, Landmark, LibraryBig, MessageCircleQuestionMark, NotebookPen, NotebookText, RotateCcw, Settings, Sun, Users, Waypoints, type LucideIcon } from 'lucide-react';
-import { useCallback, useEffect, useId, useRef, useState, useSyncExternalStore } from 'react';
+import { Blocks, BookOpen, CalendarDays, ChartNoAxesColumn, ClipboardCheck, DoorOpen, Ellipsis, Landmark, LibraryBig, MessageCircleQuestionMark, NotebookPen, NotebookText, RotateCcw, Settings, Sun, Users, Waypoints, type LucideIcon } from 'lucide-react';
+import { useId, useState } from 'react';
 import { Link, useLocation } from 'react-router';
 import { useLook } from '@/ade/theme';
 import type { Me } from '@/api/types';
 import { SearchButton } from '@/features/search/host';
+import { NoticeBell } from '@/features/today/notices';
 import { useI18n, type Key } from '@/i18n';
 import { cx } from '@/ui/cx';
 import { Dialog } from '@/ui/dialog';
 import { Mark } from '@/ui/mark';
 import { Glide } from '@/ui/motion';
 import { staysBelow } from '@/ui/stays';
+import { useWide } from '@/ui/use-wide';
 import { useAccount } from './guard';
 
 interface Place { to: string; key: Key; icon: LucideIcon; needs?: string; when?: (me: Me) => boolean }
@@ -46,84 +48,67 @@ function useGroups() {
   return GROUPS.map((g) => ({ ...g, places: g.places.filter((p) => (!p.needs || me.permissions.includes(p.needs)) && (p.when?.(me) ?? true)) })).filter((g) => g.places.length > 0);
 }
 
-/* The rail stands open where a page beside it keeps the room of a desktop, and where a finger cannot ask a picture for its name. */
-const ROOMY = '(min-width: 85rem), (min-width: 64rem) and (pointer: coarse)';
-const KEPT = 'ascend.rail';
-const kept = () => { try { return localStorage.getItem(KEPT); } catch { return null; } };
-const roomy = (changed: () => void) => { const media = matchMedia(ROOMY); media.addEventListener('change', changed); return () => media.removeEventListener('change', changed); };
-function useRail() {
-  const fits = useSyncExternalStore(roomy, () => matchMedia(ROOMY).matches);
-  const [asked, setAsked] = useState(kept);
-  const turn = (open: boolean) => { const to = open ? 'open' : 'narrow'; setAsked(to); try { localStorage.setItem(KEPT, to); } catch { /* it stays so until the page is left */ } };
-  return [asked === null ? fits : asked === 'open', turn] as const;
-}
-
-/**
- * The name of a picture in the narrow rail, for whoever points at it or comes to it with the keyboard. It lies above
- * everything, because the rail scrolls and would cut it, and it is part of its link, so the pointer can go over to it.
- */
-function useName(narrow: boolean) {
-  const name = useRef<HTMLSpanElement>(null);
-  const [shown, setShown] = useState(false);
-  const show = useCallback((e: { currentTarget: HTMLElement }) => {
-    const it = name.current;
-    if (!it || !('showPopover' in it)) return;
-    const box = e.currentTarget.getBoundingClientRect();
-    it.style.insetBlockStart = `${box.top + box.height / 2}px`;
-    it.style.insetInlineStart = `${document.dir === 'rtl' ? document.documentElement.clientWidth - box.left : box.right}px`;
-    it.showPopover();
-    setShown(true);
-  }, []);
-  const hide = useCallback(() => { if (name.current?.matches(':popover-open')) name.current.hidePopover(); setShown(false); }, []);
-  useEffect(() => {
-    if (!shown) return;
-    const press = (e: KeyboardEvent) => { if (e.key === 'Escape') hide(); };
-    addEventListener('keydown', press);
-    return () => removeEventListener('keydown', press);
-  }, [shown, hide]);
-  return { name, on: narrow ? { onPointerEnter: show, onPointerLeave: hide, onFocus: show, onBlur: hide, onClick: hide } : {} };
-}
-
-function RailLink({ place: p, open, narrow }: { place: Place; open: boolean; narrow: boolean }) {
+/** All that does not stand in the navigation itself, by its groups, with the search above it. */
+function Index({ open, onClose, groups, here }: { open: boolean; onClose: () => void; groups: Group[]; here: string | undefined }) {
   const { t } = useI18n();
-  const { still } = useLook();
-  const { name, on } = useName(narrow);
+  const id = useId();
   return (
-    <Link to={p.to} viewTransition={!still} aria-current={open ? 'page' : undefined} aria-label={narrow ? t(p.key) : undefined} {...on}
-      className={cx('group relative isolate flex min-h-11 items-center rounded-control no-underline transition-colors duration-(--motion-quick) [@media(min-height:50.01rem)_and_(max-height:60rem)_and_(pointer:fine)]:min-h-9 [@media(max-height:50rem)_and_(pointer:fine)]:min-h-8', narrow ? 'justify-center' : 'gap-3 px-3', open ? 'font-semibold text-on-primary-soft' : 'text-muted hover:text-ink')}>
-      {open ? <Glide group="rail" className="rounded-control bg-primary-soft" /> : <span aria-hidden className="absolute inset-0 -z-10 rounded-control bg-sunken opacity-0 transition-opacity duration-(--motion-quick) group-hover:opacity-100" />}
-      <p.icon size={20} strokeWidth={open ? 2.1 : 1.8} aria-hidden className="shrink-0" />
-      {narrow ? <span ref={name} popover="manual" className="rail-name">{t(p.key)}</span> : <span>{t(p.key)}</span>}
-    </Link>
+    <Dialog open={open} onClose={onClose} title={t('nav.more')}>
+      <span onClickCapture={onClose} role="presentation"><SearchButton wide /></span>
+      {groups.map((g, i) => (
+        <div key={g.name ?? 'rest'} className="grid gap-1.5">
+          {g.name ? <p id={`${id}-${i}`} className="text-small text-muted">{t(g.name)}</p> : null}
+          <ul className="grid grid-cols-2 gap-2" {...(g.name ? { 'aria-labelledby': `${id}-${i}` } : { 'aria-label': t('nav.rest') })}>
+            {g.places.map((p) => <li key={p.to}><Link to={p.to} aria-current={p.to === here ? 'page' : undefined} onClick={onClose} className={cx('clay ink-room flex min-h-12 items-center gap-3 rounded-control px-3.5 py-2 no-underline', p.to === here && 'font-semibold')}><p.icon size={20} strokeWidth={1.8} aria-hidden className="shrink-0 text-icon-accent" />{t(p.key)}</Link></li>)}
+          </ul>
+        </div>
+      ))}
+    </Dialog>
   );
 }
 
-/** Wide screens: a pane of glass that floats beside the page, open with the names of everything, or narrow with their pictures. */
+/** The places of the rail, in the order of a study day. Whoever teaches, or has a class, finds it there as well. The rest stands behind "more". */
+const RAIL = ['/', '/study', '/review', '/library', '/plan', '/exams', '/insights', '/classes', '/institute'];
+/* A style whose buttons are pills would make a disc of a place. */
+const ROUND = 'rounded-[min(var(--r-control),1.25rem)]';
+const PLACE = 'group relative isolate grid size-full content-center justify-items-center gap-1 px-1 text-center text-small leading-tight no-underline transition-colors duration-(--motion-quick)';
+/** A picture with its name under it, always. The one that is open is filled, and its name is heavier, so it is not told by its colour alone. */
+const Face = ({ icon: Icon, name, open }: { icon: LucideIcon; name: string; open: boolean }) => (
+  <>
+    {open ? <Glide group="rail" className={cx(ROUND, 'bg-primary shadow-[var(--control-shadow)]')} /> : <span aria-hidden className={cx(ROUND, 'absolute inset-0 -z-10 bg-sunken opacity-0 transition-opacity duration-(--motion-quick) group-hover:opacity-100')} />}
+    <Icon size={22} strokeWidth={open ? 2.1 : 1.8} aria-hidden />
+    <span>{name}</span>
+  </>
+);
+
+/** Wide screens: a pane that floats beside the page. Its places stand closer in a low window, so that all of them are in sight. */
 export function Rail() {
   const { comma, t } = useI18n();
+  const { still } = useLook();
   const groups = useGroups();
   const here = openPlace(useLocation().pathname);
-  const [open, turn] = useRail();
-  const id = useId();
+  // On a phone the rail is only out of sight, and what opens a window of its own must not be there twice.
+  const wide = useWide();
+  const [index, setIndex] = useState(false);
+  const all = groups.flatMap((g) => g.places);
+  const places = RAIL.flatMap((to) => all.find((p) => p.to === to) ?? []);
+  const rest = groups.map((g) => ({ ...g, places: g.places.filter((p) => !RAIL.includes(p.to)) })).filter((g) => g.places.length > 0);
+  const more = here !== undefined && !places.some((p) => p.to === here);
   return (
-    <nav aria-label={t('nav.main')} data-chrome className={cx('pane ink-room sticky top-4 z-30 my-4 ms-4 hidden h-[calc(100dvh-2rem)] shrink-0 flex-col gap-3 overflow-y-auto rounded-panel py-3 text-small [scrollbar-width:none] [view-transition-name:rail] lg:flex', open ? 'w-56 px-2.5' : 'w-16 px-2')}>
-      <div className={cx('flex items-center', open ? 'justify-between ps-2' : 'flex-col gap-1')}>
-        <Link to="/" className="flex min-h-11 items-center gap-2 no-underline" aria-label={`ASCEND${comma}${t('nav.today')}`}><Mark className="w-9" />{open ? <span className="font-title tracking-wide text-muted">ASCEND</span> : null}</Link>
-        <button type="button" aria-expanded={open} aria-label={t(open ? 'nav.narrow' : 'nav.open')} title={t(open ? 'nav.narrow' : 'nav.open')} onClick={() => turn(!open)} className="tap grid place-items-center rounded-control text-icon transition-colors duration-(--motion-quick) hover:bg-sunken"><ChevronsLeft size={18} aria-hidden className={cx('transition-transform duration-(--motion-base) ltr:-scale-x-100', open && 'rotate-180')} /></button>
-      </div>
-      {open ? <SearchButton wide className="shrink-0 py-2 text-small" /> : <SearchButton className="mx-auto shrink-0 text-muted hover:bg-sunken hover:text-ink" />}
-      {groups.map((g, i) => (
-        <div key={g.name ?? 'rest'} className={cx(!g.name && 'mt-auto', i > 0 && 'border-t border-line pt-3')}>
-          {g.name ? <p id={`${id}-${i}`} className={cx(open ? 'px-3 pb-1 text-micro text-muted' : 'sr-only')}>{t(g.name)}</p> : null}
-          <ul {...(g.name ? { 'aria-labelledby': `${id}-${i}` } : { 'aria-label': t('nav.rest') })}>{g.places.map((p) => <li key={p.to}><RailLink place={p} open={p.to === here} narrow={!open} /></li>)}</ul>
-        </div>
-      ))}
+    <nav aria-label={t('nav.main')} data-chrome data-clear className="pane ink-room sticky top-4 z-30 my-4 ms-4 hidden h-[calc(100dvh-2rem)] w-26 shrink-0 flex-col gap-2 overflow-y-auto rounded-panel px-2 py-3 [scrollbar-width:none] [view-transition-name:rail] lg:flex">
+      <Link to="/" className="tap grid shrink-0 place-items-center no-underline" aria-label={`ASCEND${comma}${t('nav.today')}`}><Mark className="w-9" /></Link>
+      <ul className="flex min-h-0 flex-auto flex-col">
+        {places.map((p) => <li key={p.to} className="min-h-12 flex-[0_1_5.125rem]"><Link to={p.to} viewTransition={!still} aria-current={p.to === here ? 'page' : undefined} className={cx(PLACE, ROUND, p.to === here && 'font-semibold text-on-primary')}><Face icon={p.icon} name={t(p.key)} open={p.to === here} /></Link></li>)}
+        <li className="min-h-12 flex-[0_1_5.125rem]"><button type="button" aria-haspopup="dialog" aria-expanded={index} data-here={more ? '' : undefined} onClick={() => setIndex(true)} className={cx(PLACE, ROUND, more && 'font-semibold text-on-primary')}><Face icon={Ellipsis} name={t('nav.more')} open={more} /></button></li>
+      </ul>
+      <div className="flex shrink-0 flex-col items-center justify-center gap-1 [@media(max-height:52rem)]:flex-row [&>button]:text-ink">{wide ? <NoticeBell /> : null}<SearchButton className="hover:bg-sunken" /></div>
+      {wide ? <Index open={index} onClose={() => setIndex(false)} groups={rest} here={here} /> : null}
     </nav>
   );
 }
 
 /** The five ways of a phone share its width whatever the size of the letters: names grow as far as a fifth of the window lets them. */
-const DOCKED = 'tap group relative isolate grid min-w-0 flex-1 grid-cols-1 justify-items-center gap-1 text-[length:min(var(--type-micro),4.1vw)] leading-(--line-micro) no-underline transition-colors duration-(--motion-quick)';
+const DOCKED = 'tap group relative isolate grid min-w-0 flex-1 grid-cols-1 justify-items-center gap-1 text-[length:min(var(--type-micro),max(4.1vw,15px))] leading-(--line-micro) no-underline transition-colors duration-(--motion-quick)';
 const Sign = ({ icon: Icon, open }: { icon: LucideIcon; open: boolean }) => (
   <span className="relative isolate grid h-8 w-13 max-w-full place-items-center rounded-full">
     {open ? <Glide group="dock" className="rounded-full bg-primary shadow-[var(--control-shadow)]" /> : null}
@@ -138,26 +123,14 @@ export function Dock() {
   const [tabs, ...rest] = useGroups();
   const here = openPlace(useLocation().pathname);
   const [index, setIndex] = useState(false);
-  const id = useId();
   const more = here !== undefined && !tabs?.places.some((p) => p.to === here);
-  const ink = (open: boolean) => (open ? 'font-semibold text-ink' : 'text-muted');
   return (
     <>
-      <nav ref={staysBelow} aria-label={t('nav.main')} data-chrome data-dock data-floor className="pane ink-room fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-30 flex rounded-[1.75rem] px-1.5 pt-2 pb-1.5 [view-transition-name:dock] lg:hidden">
-        {tabs?.places.map((p) => <Link key={p.to} to={p.to} viewTransition={!still} aria-current={p.to === here ? 'page' : undefined} className={cx(DOCKED, ink(p.to === here))}><Sign icon={p.icon} open={p.to === here} />{t(p.key)}</Link>)}
-        <button type="button" aria-haspopup="dialog" aria-expanded={index} data-here={more ? '' : undefined} onClick={() => setIndex(true)} className={cx(DOCKED, ink(more))}><Sign icon={Ellipsis} open={more} />{t('nav.more')}</button>
+      <nav ref={staysBelow} aria-label={t('nav.main')} data-chrome data-clear data-dock data-floor className="pane ink-room fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-30 flex rounded-[1.75rem] px-[min(0.375rem,1.5vw)] pt-2 pb-1.5 [view-transition-name:dock] lg:hidden">
+        {tabs?.places.map((p) => <Link key={p.to} to={p.to} viewTransition={!still} aria-current={p.to === here ? 'page' : undefined} className={cx(DOCKED, p.to === here && 'font-semibold')}><Sign icon={p.icon} open={p.to === here} />{t(p.key)}</Link>)}
+        <button type="button" aria-haspopup="dialog" aria-expanded={index} data-here={more ? '' : undefined} onClick={() => setIndex(true)} className={cx(DOCKED, more && 'font-semibold')}><Sign icon={Ellipsis} open={more} />{t('nav.more')}</button>
       </nav>
-      <Dialog open={index} onClose={() => setIndex(false)} title={t('nav.more')}>
-        <span onClickCapture={() => setIndex(false)} role="presentation"><SearchButton wide /></span>
-        {rest.map((g, i) => (
-          <div key={g.name ?? 'rest'} className="grid gap-1.5">
-            {g.name ? <p id={`${id}-${i}`} className="text-small text-muted">{t(g.name)}</p> : null}
-            <ul className="grid grid-cols-2 gap-2" {...(g.name ? { 'aria-labelledby': `${id}-${i}` } : { 'aria-label': t('nav.rest') })}>
-              {g.places.map((p) => <li key={p.to}><Link to={p.to} aria-current={p.to === here ? 'page' : undefined} onClick={() => setIndex(false)} className={cx('clay ink-room flex min-h-12 items-center gap-3 rounded-control px-3.5 py-2 no-underline', p.to === here && 'font-semibold')}><p.icon size={20} strokeWidth={1.8} aria-hidden className="shrink-0 text-icon-accent" />{t(p.key)}</Link></li>)}
-            </ul>
-          </div>
-        ))}
-      </Dialog>
+      <Index open={index} onClose={() => setIndex(false)} groups={rest} here={here} />
     </>
   );
 }

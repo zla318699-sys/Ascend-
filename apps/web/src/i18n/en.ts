@@ -11,7 +11,7 @@ export const en: Shape<typeof ar> = {
     showPassword: 'Show password', hidePassword: 'Hide password',
   },
   nav: { search: 'Search', notes: 'Notes', mine: 'My space', plans: 'Plan and test', studio: 'Studio', rest: 'Everything else', simulations: 'Simulations', map: 'Map', palace: 'Palace', mistakes: 'Mistakes',
-    open: 'Widen the menu', narrow: 'Narrow the menu', main: 'Main navigation', today: 'Today', study: 'Study', library: 'Library', review: 'Review', exams: 'Exams', plan: 'Plan',
+    main: 'Main navigation', today: 'Today', study: 'Study', library: 'Library', review: 'Review', exams: 'Exams', plan: 'Plan',
     ask: 'Ask', insights: 'Progress', teach: 'Classes', institute: 'Institute', settings: 'Settings', more: 'More', 
   },
   update: { ready: 'A newer version of ASCEND is ready.', apply: 'Update now', later: 'Later' },
