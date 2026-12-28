@@ -110,14 +110,16 @@ export function Review() {
       .then((r) => { setWaiting(r.waiting); if (r.sent && due.length === 1) refreshProgress(client); }, (error: unknown) => toast(say(error), 'error'));
   };
 
+  // Where a card lies, what waits for the network goes on in the same line. The strip at the top of the page has said the rest, and the room belongs to the card.
+  const waits = <span role="status">{waiting > 0 ? `${comma}${t('review.waiting', { count: waiting })}` : null}</span>;
   const head = (
     <PageHead thing="cards" title={t('review.title')} action={<IconButton label={t('review.addCard')} onClick={() => setWriting(true)}><Plus size={22} aria-hidden /></IconButton>}
-      hint={<Held known={!queue.isPending} lines={[1, 1]}>{card ? <Turning>{`${words('at', { n: number(done.size + 1), total: number(total) })}${comma}${t('review.about', { time: minutes(Math.max(1, Math.round(due.length * 0.75))) })}`}</Turning> : queue.data?.next_due_at ? t('review.nextAt', { when: relativeDay(queue.data.next_due_at) }) : t('review.methodHint')}</Held>} />
+      hint={<Held known={!queue.isPending} lines={[1, 1]}>{card ? <><Turning>{`${words('at', { n: number(done.size + 1), total: number(total) })}${comma}${t('review.about', { time: minutes(Math.max(1, Math.round(due.length * 0.75))) })}`}</Turning>{waits}</> : queue.data?.next_due_at ? t('review.nextAt', { when: relativeDay(queue.data.next_due_at) }) : t('review.methodHint')}</Held>} />
   );
   const said = <>{!online ? <Notice tone="warning" live>{t('review.offline')}</Notice> : null}{waiting > 0 ? <Notice tone="info" live>{t('review.waiting', { count: waiting })}</Notice> : null}</>;
   const write = <CardDialog open={writing} onClose={() => setWriting(false)} />;
   // A question lies on its sheet, on a table of its own. What comes before and after it is a page like the others.
-  if (card) return <><Desk card={card} left={due.length} onGrade={grade}>{head}{said}</Desk>{write}</>;
+  if (card) return <><Desk card={card} left={due.length} onGrade={grade}>{head}</Desk>{write}</>;
   return (
     <div className="grid grid-cols-1 gap-(--gap)">
       {head}

@@ -153,6 +153,29 @@ test('with a keyboard in the way, what is written and the button are in the wind
   }
 });
 
+test('without a network the card and both its buttons are still in one window, and what waits is said', async ({ browser, baseURL }, info) => {
+  test.skip(info.project.name !== 'phone', 'a phone’s window');
+  const learner = await Person.create(browser, baseURL!, { still: true });
+  await withDueCards(learner);
+  const { page } = learner;
+  await page.goto('/review');
+  await serviceWorkerReady(page);
+  await expect.poll(() => kept(page)).toContain('sealed');
+  await page.context().setOffline(true);
+  await page.getByRole('button', { name: 'مش فاكر' }).click();
+  await page.getByRole('button', { name: 'تمام، رجّعهالي بكرة' }).click();
+  await expect(page.getByText('مفيش نت دلوقتي')).toBeVisible();
+  await expect(page.getByText('إجابة واحدة مستنية النت')).toBeVisible();
+  for (const [width, height] of [[390, 844], [412, 839], [360, 740]] as const) {
+    await page.setViewportSize({ width, height });
+    const bar = (await page.locator('[data-dock]').boundingBox())!.y;
+    for (const name of [SAID, 'مش فاكر']) {
+      const button = (await page.getByRole('button', { name }).boundingBox())!;
+      expect(button.y + button.height, `${name} at ${width}x${height}, where the bar begins at ${Math.round(bar)}`).toBeLessThanOrEqual(bar);
+    }
+  }
+});
+
 test('the paper stays under the words while the photograph of a thinner stack is on its way', async ({ browser, baseURL }) => {
   const learner = await Person.create(browser, baseURL!, { still: true });
   const subject = await learner.post<{ id: string }>('/subjects', { title: 'Switching' });
