@@ -1,6 +1,7 @@
 import { useId } from 'react';
 import { LookScope, useLook } from '@/ade/theme';
-import { THEMES, type ColourMode, type ThemeId } from '@/ade/tokens';
+import { THEMES } from '@/ade/rooms';
+import type { ColourMode, ThemeId } from '@/ade/tokens';
 import { useI18n } from '@/i18n';
 import { useWords } from '@/i18n/words';
 import { Thing } from '@/ui/thing';

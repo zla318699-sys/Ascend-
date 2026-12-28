@@ -2,32 +2,17 @@
 export type ThemeId = 'snow-white' | 'sage-whiskers' | 'cream-fur' | 'kitten-caramel' | 'coffee-brown' | 'ocean-granite';
 export type PlantKind = 'jasmine' | 'sage' | 'cotton' | 'wheat' | 'coffee' | 'eucalyptus';
 export type ColourMode = 'light' | 'dark';
-export interface ThemeInfo {
+/** What a page needs of a room before it is drawn: its wall, its plant and its material. What only a list of rooms shows is in rooms.ts. */
+export interface Room {
   id: ThemeId;
-  name: { ar: string; en: string };
-  mood: { ar: string; en: string };
-  reference: string[];
   plant: { kind: PlantKind; ar: string; en: string };
   material: { roughness: number; metalness: number; clearcoat: number; sheen: number; key: number; fill: number };
-  preview: Record<ColourMode, { bg: string; surface: string; feature: string; action: string; text: string; nav: string }>;
+  bg: Record<ColourMode, string>;
 }
 export const DEFAULT_THEME: ThemeId = 'sage-whiskers';
-export const THEMES: ThemeInfo[] = [
+export const ROOMS: Room[] = [
   {
     "id": "snow-white",
-    "name": {
-      "ar": "أبيض ثلجي",
-      "en": "Snow White"
-    },
-    "mood": {
-      "ar": "نور صباح هادي على بورسلين أبيض",
-      "en": "Quiet morning light on white porcelain"
-    },
-    "reference": [
-      "#F7F2E8",
-      "#C9D5DF",
-      "#D9A6B8"
-    ],
     "plant": {
       "kind": "jasmine",
       "ar": "ياسمين",
@@ -41,40 +26,13 @@ export const THEMES: ThemeInfo[] = [
       "key": 2.1,
       "fill": 0.9
     },
-    "preview": {
-      "light": {
-        "bg": "#F7F2E8",
-        "surface": "#FFFCF8",
-        "feature": "#C9D5DF",
-        "action": "#99576D",
-        "text": "#2E3944",
-        "nav": "#E9EDEE"
-      },
-      "dark": {
-        "bg": "#1B232C",
-        "surface": "#242E39",
-        "feature": "#30404F",
-        "action": "#EBD5DD",
-        "text": "#F7F2E8",
-        "nav": "#161D25"
-      }
+    "bg": {
+      "light": "#F7F2E8",
+      "dark": "#1B232C"
     }
   },
   {
     "id": "sage-whiskers",
-    "name": {
-      "ar": "أخضر المريمية",
-      "en": "Sage Whiskers"
-    },
-    "mood": {
-      "ar": "صوبة زجاجية بين الأخضر والنحاس",
-      "en": "A conservatory of deep green and brass"
-    },
-    "reference": [
-      "#344E41",
-      "#6B705C",
-      "#DDA15E"
-    ],
     "plant": {
       "kind": "sage",
       "ar": "مريمية",
@@ -88,40 +46,13 @@ export const THEMES: ThemeInfo[] = [
       "key": 2.3,
       "fill": 0.7
     },
-    "preview": {
-      "light": {
-        "bg": "#EFF0E8",
-        "surface": "#FAFBF5",
-        "feature": "#344E41",
-        "action": "#F6F4E6",
-        "text": "#22362B",
-        "nav": "#E2E6DA"
-      },
-      "dark": {
-        "bg": "#141E19",
-        "surface": "#1C2923",
-        "feature": "#2B4237",
-        "action": "#C3D5C0",
-        "text": "#EFF0E0",
-        "nav": "#101813"
-      }
+    "bg": {
+      "light": "#EFF0E8",
+      "dark": "#141E19"
     }
   },
   {
     "id": "cream-fur",
-    "name": {
-      "ar": "كريمي دافي",
-      "en": "Cream Fur"
-    },
-    "mood": {
-      "ar": "كتّان وجلد في أتيليه كلاسيكي",
-      "en": "Linen and leather in a classic atelier"
-    },
-    "reference": [
-      "#E8D2B5",
-      "#795846",
-      "#352A29"
-    ],
     "plant": {
       "kind": "cotton",
       "ar": "قطن",
@@ -135,40 +66,13 @@ export const THEMES: ThemeInfo[] = [
       "key": 2,
       "fill": 1
     },
-    "preview": {
-      "light": {
-        "bg": "#F6EDE0",
-        "surface": "#FFFAF2",
-        "feature": "#E8D2B5",
-        "action": "#352A29",
-        "text": "#352A29",
-        "nav": "#EFE0CB"
-      },
-      "dark": {
-        "bg": "#231B1A",
-        "surface": "#2E2422",
-        "feature": "#4A3932",
-        "action": "#E8D2B5",
-        "text": "#F7EBDB",
-        "nav": "#1B1413"
-      }
+    "bg": {
+      "light": "#F6EDE0",
+      "dark": "#231B1A"
     }
   },
   {
     "id": "kitten-caramel",
-    "name": {
-      "ar": "كراميل",
-      "en": "Kitten Caramel"
-    },
-    "mood": {
-      "ar": "شمس العصر على قماش مخملي",
-      "en": "Late afternoon sun on soft suede"
-    },
-    "reference": [
-      "#9A7B5E",
-      "#D9B98C",
-      "#F3E7D3"
-    ],
     "plant": {
       "kind": "wheat",
       "ar": "قمح",
@@ -182,40 +86,13 @@ export const THEMES: ThemeInfo[] = [
       "key": 2.6,
       "fill": 0.8
     },
-    "preview": {
-      "light": {
-        "bg": "#F3E7D3",
-        "surface": "#FFFAF0",
-        "feature": "#D9B98C",
-        "action": "#4A361F",
-        "text": "#43321F",
-        "nav": "#EBDBC0"
-      },
-      "dark": {
-        "bg": "#241B11",
-        "surface": "#30251A",
-        "feature": "#5A4329",
-        "action": "#F0DFC2",
-        "text": "#F8EDDB",
-        "nav": "#1B140C"
-      }
+    "bg": {
+      "light": "#F3E7D3",
+      "dark": "#241B11"
     }
   },
   {
     "id": "coffee-brown",
-    "name": {
-      "ar": "بن محمّص",
-      "en": "Coffee Brown"
-    },
-    "mood": {
-      "ar": "مكتبة خاصة ورائحة قهوة",
-      "en": "A private library that smells of coffee"
-    },
-    "reference": [
-      "#80513A",
-      "#D8B28F",
-      "#3B211A"
-    ],
     "plant": {
       "kind": "coffee",
       "ar": "بُن",
@@ -229,40 +106,13 @@ export const THEMES: ThemeInfo[] = [
       "key": 2.4,
       "fill": 0.55
     },
-    "preview": {
-      "light": {
-        "bg": "#EFE3D5",
-        "surface": "#FFF9F2",
-        "feature": "#80513A",
-        "action": "#FFF4E8",
-        "text": "#3B211A",
-        "nav": "#3B211A"
-      },
-      "dark": {
-        "bg": "#1D110D",
-        "surface": "#291914",
-        "feature": "#5A3526",
-        "action": "#EFDAC6",
-        "text": "#F6E8DA",
-        "nav": "#140B08"
-      }
+    "bg": {
+      "light": "#EFE3D5",
+      "dark": "#1D110D"
     }
   },
   {
     "id": "ocean-granite",
-    "name": {
-      "ar": "جرانيت المحيط",
-      "en": "Ocean Granite"
-    },
-    "mood": {
-      "ar": "مرسى هادي بين الحجر والوردي",
-      "en": "A calm harbour of stone and old rose"
-    },
-    "reference": [
-      "#435B66",
-      "#A76F6F",
-      "#F4C2B2"
-    ],
     "plant": {
       "kind": "eucalyptus",
       "ar": "كافور",
@@ -276,23 +126,9 @@ export const THEMES: ThemeInfo[] = [
       "key": 2.2,
       "fill": 0.85
     },
-    "preview": {
-      "light": {
-        "bg": "#EEF1F1",
-        "surface": "#FBFCFB",
-        "feature": "#435B66",
-        "action": "#F6F3F0",
-        "text": "#263840",
-        "nav": "#DFE6E8"
-      },
-      "dark": {
-        "bg": "#151E23",
-        "surface": "#1E2A31",
-        "feature": "#33474F",
-        "action": "#BFD3DA",
-        "text": "#EEF2F1",
-        "nav": "#10171B"
-      }
+    "bg": {
+      "light": "#EEF1F1",
+      "dark": "#151E23"
     }
   }
 ];
@@ -335,120 +171,10 @@ export const MOTION = {
 export const SPRING = {"press":{"type":"spring","stiffness":900,"damping":50,"mass":1},"glide":{"type":"spring","stiffness":760,"damping":48,"mass":1},"settle":{"type":"spring","stiffness":640,"damping":46,"mass":1},"object":{"type":"spring","stiffness":130,"damping":19,"mass":1}} as const;
 
 export type StyleId = 'botanical' | 'glass' | 'spatial' | 'liquid' | 'bento' | 'clay' | 'maximal' | 'brutal' | 'realism';
-export interface StyleInfo { id: StyleId; name: { ar: string; en: string }; idea: { ar: string; en: string }; reference: string }
 export const DEFAULT_STYLE: StyleId = 'botanical';
-export const STYLES: StyleInfo[] = [
-  {
-    "id": "botanical",
-    "name": {
-      "ar": "بوتانيكال",
-      "en": "Botanical"
-    },
-    "idea": {
-      "ar": "ورق هادي، وقطيفة، ولوح زجاج واحد، ومجسم حقيقي في نور النهار",
-      "en": "Quiet paper, velvet, one pane of glass, and one real object in daylight"
-    },
-    "reference": "base"
-  },
-  {
-    "id": "glass",
-    "name": {
-      "ar": "زجاج",
-      "en": "Glassmorphism"
-    },
-    "idea": {
-      "ar": "صواني زجاج فوق ضوء ملوّن، والقراءة على ورق معتم",
-      "en": "Glass trays over coloured light, and solid paper to read on"
-    },
-    "reference": "I1"
-  },
-  {
-    "id": "spatial",
-    "name": {
-      "ar": "مساحات",
-      "en": "Spatial UI"
-    },
-    "idea": {
-      "ar": "لوحات على مسافات مختلفة قدام أوضة: اللي بتفتحه بيقرّب، والباقي بيرجع ورا",
-      "en": "Panels at different distances in front of a room: what you open comes close, and the rest steps back"
-    },
-    "reference": "I2"
-  },
-  {
-    "id": "liquid",
-    "name": {
-      "ar": "زجاج سائل",
-      "en": "Liquid Glass"
-    },
-    "idea": {
-      "ar": "الأزرار والشرايط زجاج تخين بيلمع، والقراءة على سطح ثابت",
-      "en": "Buttons and bars are thick, bright glass, and reading lies on a still surface"
-    },
-    "reference": "I3"
-  },
-  {
-    "id": "bento",
-    "name": {
-      "ar": "بنتو",
-      "en": "Bento Grid"
-    },
-    "idea": {
-      "ar": "مربعات بتلات مستويات: المهم كبير وغامق، والباقي أهدى",
-      "en": "Blocks in three ranks: what matters is large and dark, the rest is quieter"
-    },
-    "reference": "I4"
-  },
-  {
-    "id": "clay",
-    "name": {
-      "ar": "صلصال",
-      "en": "Claymorphism"
-    },
-    "idea": {
-      "ar": "حاجات طرية منفوخة، بتتضغط لما تلمسها",
-      "en": "Soft, puffed things that give when they are touched"
-    },
-    "reference": "I5"
-  },
-  {
-    "id": "maximal",
-    "name": {
-      "ar": "ماكسيماليزم",
-      "en": "Maximalism"
-    },
-    "idea": {
-      "ar": "طاقة في صفحة اليوم: كروت مايلة ونقوش وخط عالي. الدروس بتفضل هادية",
-      "en": "Energy on Today: turned cards, pattern and loud type. Lessons stay calm"
-    },
-    "reference": "I6"
-  },
-  {
-    "id": "brutal",
-    "name": {
-      "ar": "نيو بروتاليزم",
-      "en": "Neo Brutalism"
-    },
-    "idea": {
-      "ar": "خط كبير وألوان مسطحة، وحد أسود حوالين اللي يستاهل بس",
-      "en": "Large type and flat colour, with a black edge only around what deserves one"
-    },
-    "reference": "I7"
-  },
-  {
-    "id": "realism",
-    "name": {
-      "ar": "واقعية ناعمة",
-      "en": "3D Soft Realism"
-    },
-    "idea": {
-      "ar": "استوديو تصوير: مجسم واحد في ضوء ناعم، ومساحة فاضية حواليه",
-      "en": "A photo studio: one object in soft light, with room around it"
-    },
-    "reference": "I8"
-  }
-];
+export const STYLE_IDS: StyleId[] = ["botanical","glass","spatial","liquid","bento","clay","maximal","brutal","realism"];
 
 export type Hour = 'dawn' | 'day' | 'dusk' | 'night';
-/** The light of the day. `from` is the hour at which it begins; key, fill and rim are lamps of the live scenes. */
-export const LIGHT: Record<Hour, { from: number; name: { ar: string; en: string }; sun: string; x: number; y: number; glow: number; key: number; fill: number; rim: number; angle: [number, number, number] }> = {"dawn":{"from":5,"name":{"ar":"الفجر","en":"Dawn"},"sun":"#FFD3A6","x":10,"y":34,"glow":0.62,"key":1.9,"fill":0.7,"rim":0.7,"angle":[-5,2.6,4]},"day":{"from":8,"name":{"ar":"النهار","en":"Day"},"sun":"#FFF3DC","x":20,"y":-6,"glow":0.85,"key":2.5,"fill":1,"rim":0.55,"angle":[-3.2,6.5,5]},"dusk":{"from":16,"name":{"ar":"المغرب","en":"Dusk"},"sun":"#FFB88A","x":88,"y":30,"glow":0.58,"key":2.1,"fill":0.62,"rim":0.9,"angle":[5,2.8,4]},"night":{"from":19,"name":{"ar":"الليل","en":"Night"},"sun":"#FFDCA8","x":74,"y":8,"glow":0.42,"key":1.6,"fill":0.45,"rim":1.1,"angle":[3,4.6,4.5]}};
+/** The hour at which each light of the day begins. */
+export const LIGHT_FROM: Record<Hour, number> = {"dawn":5,"day":8,"dusk":16,"night":19};
 export const LAYOUT = {"columns":{"phone":2,"tablet":6,"desktop":12},"from":{"tablet":40,"desktop":60,"wide":80},"page":84,"gutter":{"min":1,"max":2.75}} as const;

@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type HTMLAttributes, type ReactNode } from 'react';
 import type { Digits, Locale } from '@/i18n/core';
-import { DEFAULT_STYLE, DEFAULT_THEME, LIGHT, MOTION, STYLES, THEMES, type ColourMode, type Hour, type StyleId, type ThemeId } from './tokens';
+import { DEFAULT_STYLE, DEFAULT_THEME, LIGHT_FROM, MOTION, ROOMS, STYLE_IDS, type ColourMode, type Hour, type StyleId, type ThemeId } from './tokens';
 
 export interface Look {
   /** The room: colours, light and plant. */
@@ -36,8 +36,8 @@ const read = (): Look => {
     const saved = JSON.parse(localStorage.getItem(KEY) ?? '{}') as Partial<Look>;
     return {
       ...DEFAULTS, ...saved,
-      theme: THEMES.some((t) => t.id === saved.theme) ? (saved.theme as ThemeId) : DEFAULT_THEME,
-      style: STYLES.some((x) => x.id === saved.style) ? (saved.style as StyleId) : DEFAULT_STYLE,
+      theme: ROOMS.some((r) => r.id === saved.theme) ? (saved.theme as ThemeId) : DEFAULT_THEME,
+      style: STYLE_IDS.includes(saved.style as StyleId) ? (saved.style as StyleId) : DEFAULT_STYLE,
     };
   } catch {
     return DEFAULTS;
@@ -51,7 +51,7 @@ export const loadStyle = async (style: StyleId = read().style): Promise<void> =>
 
 export const hourOf = (now: Date): Hour => {
   const h = now.getHours();
-  return (Object.keys(LIGHT) as Hour[]).filter((name) => h >= LIGHT[name].from).at(-1) ?? 'night';
+  return (Object.keys(LIGHT_FROM) as Hour[]).filter((name) => h >= LIGHT_FROM[name]).at(-1) ?? 'night';
 };
 const useHour = (follow: boolean): Hour => {
   const [hour, setHour] = useState(() => hourOf(new Date()));
@@ -100,8 +100,8 @@ const paint = (look: Look, mode: ColourMode, hour: Hour, lean: boolean) => {
   root.dir = look.locale === 'ar' ? 'rtl' : 'ltr';
   if (look.motion === 'none') root.dataset.motion = 'none';
   else delete root.dataset.motion;
-  const info = THEMES.find((t) => t.id === look.theme);
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', info?.preview[mode].bg ?? '#EFF0E8');
+  const room = ROOMS.find((r) => r.id === look.theme);
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', room?.bg[mode] ?? '#EFF0E8');
 };
 
 const Context = createContext<LookContext | null>(null);
@@ -157,5 +157,5 @@ export function LookScope({ theme, style, mode, hour, quiet, children, ...rest }
 
 export const useTheme = () => {
   const { theme } = useLook();
-  return THEMES.find((t) => t.id === theme) ?? THEMES[0]!;
+  return ROOMS.find((r) => r.id === theme) ?? ROOMS[0]!;
 };

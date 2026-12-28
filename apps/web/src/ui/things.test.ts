@@ -1,7 +1,7 @@
 import { existsSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { THEMES } from '@/ade/tokens';
+import { THEMES } from '@/ade/rooms';
 import { thingFor, THINGS } from './things';
 
 const at = (path: string) => join(process.cwd(), 'public', path);

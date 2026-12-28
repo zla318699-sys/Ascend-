@@ -198,7 +198,7 @@ export default defineConfig({
           // each other, which broke the concept map. `npm run budget` now fails on both.
           groups: [
             { name: 'react', test: /node_modules[\\/](react|react-dom|scheduler|react-router|@tanstack|use-sync-external-store)[\\/]/, priority: 10 },
-            { name: 'core', test: /src[\\/](ade|api|app|i18n|ui)[\\/](?!en\.ts|motion-features|styles\.css|figures|sketch|working|moves|shell|ways?\.|search-field|panes)/, priority: 5 },
+            { name: 'core', test: /src[\\/](ade|api|app|i18n|ui)[\\/](?!en\.ts|contrast|rooms|motion-features|styles\.css|figures|sketch|working|moves|shell|ways?\.|search-field|panes)/, priority: 5 },
             // The navigation around a page. After the core, or it would take along whatever it is made of.
             { name: 'shell', test: /src[\\/](app[\\/](shell|ways)\.tsx|features[\\/]search[\\/]host\.tsx)/, priority: 4 },
             // The way in. Whoever is in already does not need it.

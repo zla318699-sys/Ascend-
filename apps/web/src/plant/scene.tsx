@@ -1,7 +1,7 @@
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { CatmullRomCurve3, Color, DoubleSide, ExtrudeGeometry, LatheGeometry, Shape, SphereGeometry, TubeGeometry, Vector2, Vector3, type BufferGeometry, type Group } from 'three';
-import type { ThemeInfo } from '@/ade/tokens';
+import type { Room } from '@/ade/tokens';
 import { layoutPlant, RIM, TABLE, VESSELS, type Leaf, type PlantKind, type PlantUnit, type Point } from './geometry';
 
 /** The drawing's units, 400 x 480 with y down, become metres with y up. */
@@ -83,7 +83,7 @@ function Bloom({ leaf, kind, palette }: { leaf: Leaf; kind: PlantKind; palette: 
   );
 }
 
-function Vessel({ kind, palette, material }: { kind: PlantKind; palette: Palette; material: ThemeInfo['material'] }) {
+function Vessel({ kind, palette, material }: { kind: PlantKind; palette: Palette; material: Room['material'] }) {
   const geometry = useMemo(() => {
     const profile = VESSELS[kind];
     const top = profile.at(-1)![1];
@@ -105,7 +105,7 @@ function Vessel({ kind, palette, material }: { kind: PlantKind; palette: Palette
 }
 
 /** The plant itself. Without its own vessel it can stand in another one. */
-export function Growth({ kind, units, theme, vessel = true, lush = 1 }: { kind: PlantKind; units: PlantUnit[]; theme: ThemeInfo; vessel?: boolean; /** Larger leaves, for a plant that has few of them. */ lush?: number }) {
+export function Growth({ kind, units, theme, vessel = true, lush = 1 }: { kind: PlantKind; units: PlantUnit[]; theme: Room; vessel?: boolean; /** Larger leaves, for a plant that has few of them. */ lush?: number }) {
   // The palette follows the attributes on <html>, which change with the room and the light.
   const [palette, setPalette] = useState(readPalette);
   const invalidate = useThree((s) => s.invalidate);
@@ -162,7 +162,7 @@ function Turn({ still, children }: { still: boolean; children: React.ReactNode }
 }
 
 /** The same plant as the drawing, from the same numbers, with depth and light. */
-export default function PlantScene({ kind, units, theme, still, onReady, onLost }: { kind: PlantKind; units: PlantUnit[]; theme: ThemeInfo; still: boolean; onReady: () => void; onLost: () => void }) {
+export default function PlantScene({ kind, units, theme, still, onReady, onLost }: { kind: PlantKind; units: PlantUnit[]; theme: Room; still: boolean; onReady: () => void; onLost: () => void }) {
   return (
     <Canvas frameloop="demand" shadows="percentage" dpr={[1, 1.75]} gl={{ antialias: true, alpha: true, powerPreference: 'low-power' }} camera={{ fov: 26, near: 0.1, far: 40, position: [0, 2.5, 10.4] }} aria-hidden
       onCreated={({ gl, camera }) => {
