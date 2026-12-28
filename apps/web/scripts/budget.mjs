@@ -24,14 +24,15 @@ function closure(start, seen = new Set()) {
 const html = readFileSync(join(DIST, 'index.html'), 'utf8');
 const entry = [...html.matchAll(/(?:src|href)="\/assets\/([^"]+\.js)"/g)].map((m) => m[1]);
 const css = [...html.matchAll(/href="\/assets\/([^"]+\.css)"/g)].map((m) => m[1]);
-// Which files carry the page. Signing in is part of the core, so it adds nothing.
-const LIMIT = 180;
-const PAGES = { 'sign-in': [], today: ['shell', 'home'], session: ['session'] };
+// Which files carry the page, and how much it may weigh. Signing in is part of the core, so it adds nothing. 180 is the most
+// for any of them. Today and a lesson are opened every day, on a phone: 165. A lesson about spanning tree draws its lab
+// before anything else, so what the lab is made of counts with it.
+const PAGES = { 'sign-in': [180], today: [165, 'shell', 'home'], session: [165, 'session'], lab: [165, 'session', 'room'], review: [180, 'shell', 'review'] };
 const HEAVY = /^(scene|world|charts|graph|pdf|editor|topology|motion-features)-/;
 // The navigation, which these pages do not show. One shared icon was once enough to bring all of it into a lesson.
-const BARE = new Set(['sign-in', 'session']);
+const BARE = new Set(['sign-in', 'session', 'lab']);
 let failed = false;
-for (const [page, stems] of Object.entries(PAGES)) {
+for (const [page, [limit, ...stems]] of Object.entries(PAGES)) {
   const own = stems.map(find);
   const file = stems.find((_, i) => !own[i]);
   if (file) { console.log(`LOST ${page}: no file is called ${file}-*.js. Name the right one in this script.`); failed = true; continue; }
@@ -39,9 +40,9 @@ for (const [page, stems] of Object.entries(PAGES)) {
   const script = [...all].reduce((sum, f) => sum + size(join(ASSETS, f), 'gz'), 0) / 1024;
   const sent = ([...all, ...css].reduce((sum, f) => sum + size(join(ASSETS, f), 'br'), 0) + size(join(DIST, 'index.html'), 'br')) / 1024;
   const heavy = [...all].filter((f) => HEAVY.test(f) || (BARE.has(page) && f.startsWith('shell-')));
-  const ok = script <= LIMIT && heavy.length === 0;
+  const ok = script <= limit && heavy.length === 0;
   failed ||= !ok;
-  console.log(`${ok ? 'ok  ' : 'OVER'} ${page.padEnd(8)} ${script.toFixed(0)} KB of ${LIMIT} KB script in gzip, ${all.size} files. Sent, with style and page: ${sent.toFixed(0)} KB${heavy.length ? `, and it must not load ${heavy.join(', ')}` : ''}`);
+  console.log(`${ok ? 'ok  ' : 'OVER'} ${page.padEnd(8)} ${script.toFixed(0)} KB of ${limit} KB script in gzip, ${all.size} files. Sent, with style and page: ${sent.toFixed(0)} KB${heavy.length ? `, and it must not load ${heavy.join(', ')}` : ''}`);
 }
 
 // Two files that import each other can run before what they need exists. That page then fails, and only that page.
