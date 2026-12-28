@@ -25,12 +25,13 @@ function View({ shape }: { shape: Shape }) {
   const light = useOnce('light');
   const src = media(`/objects/today/${theme}-${shape === 'tall' ? 'tall' : 'wide'}${resolvedMode === 'dark' ? '-night' : ''}.avif`);
   const picture = useRef<HTMLImageElement>(null);
-  const [here, setHere] = useState('');
-  // One that the device already has is there with the first paint. One that is still on its way comes up when it has come.
-  useLayoutEffect(() => { if (picture.current?.complete && picture.current.naturalWidth > 0) setHere(src); }, [src]);
+  const asked = useRef(0);
+  const [here, setHere] = useState<{ src: string; when: 'now' | 'late' } | null>(null);
+  // It was asked for before the app was here. If it has come by now, it is there with the first words. One that is still on its way comes up when it has come.
+  useLayoutEffect(() => { asked.current = performance.now(); if (picture.current?.complete && picture.current.naturalWidth > 0) setHere({ src, when: 'now' }); }, [src]);
   return (
     <div aria-hidden onAnimationStart={light.begun} className={cx('sun-view', light.first && 'daylight')}>
-      <img key={src} ref={picture} src={src} alt="" decoding="sync" fetchPriority="high" draggable={false} data-here={here === src || undefined} onLoad={() => setHere(src)} />
+      <img key={src} ref={picture} src={src} alt="" decoding="sync" fetchPriority="high" draggable={false} data-here={here?.src === src ? here.when : undefined} onLoad={() => setHere((is) => (is?.src === src ? is : { src, when: performance.now() - asked.current < 100 ? 'now' : 'late' }))} />
     </div>
   );
 }

@@ -25,13 +25,17 @@ const preloadFonts = (names: string[]): Plugin => ({
   },
 });
 
-type Bundle = Record<string, { type: string; isEntry?: boolean; imports?: string[]; moduleIds?: string[] }>;
-/** The files that these parts of the app are made of, without those that every page has. Two files may have one name, so a part is found by its source. */
+type Bundle = Record<string, { type: string; isEntry?: boolean; imports?: string[]; moduleIds?: string[]; viteMetadata?: { importedCss?: Set<string> } }>;
+/**
+ * The files that these parts of the app are made of, without those that every page has. Two files may have one name, so a part is
+ * found by its source. A part with a style of its own is not shown before that has come, so it is one of its files.
+ */
 const filesOf = (bundle: Bundle, parts: string[]): string[] => {
   const all = (from: string[], seen = new Set<string>()): Set<string> => { for (const file of from) if (!seen.has(file)) { seen.add(file); all(bundle[file]?.imports ?? [], seen); } return seen; };
   const find = (is: (chunk: Bundle[string]) => boolean | undefined) => Object.keys(bundle).filter((file) => is(bundle[file]!));
   const entry = all(find((chunk) => chunk.isEntry));
-  return [...all(parts.flatMap((part) => find((chunk) => chunk.moduleIds?.some((id) => id.endsWith(`/src/${part}`)))))].filter((file) => !entry.has(file));
+  const own = [...all(parts.flatMap((part) => find((chunk) => chunk.moduleIds?.some((id) => id.endsWith(`/src/${part}`)))))].filter((file) => !entry.has(file));
+  return [...own, ...new Set(own.flatMap((file) => [...(bundle[file]?.viteMetadata?.importedCss ?? [])]))];
 };
 
 /**

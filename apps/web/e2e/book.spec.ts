@@ -145,10 +145,35 @@ test('the photograph is really there, once, and asked for before the code of the
   await expect(page.locator('.sun-book:not(.sun-blank)')).toBeVisible();
   await page.waitForLoadState('networkidle');
   expect(asked, 'the page itself asks for the same file').toEqual([name]);
+  // It had come before the words, so it was there with them. Only one that comes late comes up slowly.
+  await expect(page.locator('.sun-view img')).toHaveAttribute('data-here', 'now');
   // The leaves are dark on a light wall. An empty wall would be as light everywhere.
   const spot = async (x: number, y: number) => { const at = await page.locator('.sun-view img').evaluate((e, [x, y, wide]) => { const r = e.getBoundingClientRect(); const unit = r.width / (wide ? 1.4583 : 1.8); return [r.left + (wide ? x! : x! + 0.4) * unit, r.top + (wide ? y! : y! + 120 / 390) * unit]; }, [x, y, phone() ? 0 : 1] as const); return lightAt(page, at[0]!, at[1]!); };
   const [leaf, wall] = phone() ? [await spot(0.456, 0.93), await spot(0.1, 0.9)] : [await spot(0.2, 0.152), await spot(0.5, 0.06)];
   expect(wall - leaf).toBeGreaterThan(70);
+  await context.close();
+});
+
+test('what Today is made of is asked for before the app is here, and once: the code, its style and the photograph', async ({ browser, baseURL }) => {
+  const learner = await Person.create(browser, baseURL!, { still: true });
+  await learner.post('/starters/switching');
+  await open(learner.page);
+  const context = await browser.newContext({ baseURL: baseURL!, storageState: await learner.page.context().storageState(), serviceWorkers: 'block', reducedMotion: 'reduce', viewport: learner.page.viewportSize() });
+  const page = await context.newPage();
+  const asked: string[] = [];
+  page.on('request', (r) => asked.push(new URL(r.url()).pathname));
+  let arrive = () => {};
+  const held = new Promise<void>((done) => { arrive = done; });
+  await page.route('**/assets/index-*.js', async (route) => { await held; await route.continue(); });
+  await page.goto('/', { waitUntil: 'commit' });
+  const early = [/\/assets\/shell-.*\.js$/, /\/assets\/home-.*\.js$/, /\/assets\/home-.*\.css$/, /\/objects\/today\//, /\/api\/v1\/home$/];
+  for (const what of early) await expect.poll(() => asked.filter((path) => what.test(path)).length, { message: String(what) }).toBe(1);
+  arrive();
+  await expect(page.locator('.sun-book:not(.sun-blank)')).toBeVisible();
+  await page.waitForLoadState('networkidle');
+  for (const what of early) expect(asked.filter((path) => what.test(path)), String(what)).toHaveLength(1);
+  // The shadow of leaves on the walls of the other pages is not seen here.
+  expect(asked.filter((path) => path.includes('leaves'))).toEqual([]);
   await context.close();
 });
 

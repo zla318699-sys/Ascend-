@@ -17,8 +17,11 @@
 /* The window. */
 .sun-top { position: relative; isolation: isolate; display: grid; grid-template-columns: minmax(0, 1fr); }
 .sun-view { z-index: -1; overflow: hidden; pointer-events: none; user-select: none; background: linear-gradient(var(--wall), var(--wall-low)); }
-.sun-view img { position: absolute; display: block; max-width: none; height: auto; transition: opacity var(--motion-calm) var(--ease-enter); }
+.sun-view img { position: absolute; display: block; max-width: none; height: auto; }
 .sun-view img:not([data-here]) { opacity: 0; }
+.sun-view img[data-here='late'] { transition: opacity var(--motion-calm) var(--ease-enter); }
+/* The photograph has shadows of its own, and paper lies under it. */
+:root:has(.sun:not([data-framed])) .backdrop.fixed { display: none; }
 .sun-words { display: grid; align-content: start; }
 .sun-words h1 { font-family: var(--font-body); font-size: var(--type-lead); line-height: var(--line-lead); font-weight: 400; }
 .sun-words h2 { font-size: var(--type-hero); line-height: var(--line-hero); font-weight: var(--display-weight); }
