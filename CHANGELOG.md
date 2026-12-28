@@ -4,7 +4,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## Unreleased
 
-On top of 0.4.0. No table changes and no library was added. Before and after: [the lesson and the review](docs/evidence/lab/README.md), [Today and the rail](docs/evidence/today/README.md).
+On top of 0.4.0. No table changes and no library was added. Before and after: [the lesson and the review](docs/evidence/lab/README.md), [Today and the rail](docs/evidence/today/README.md), [the three of them in use](docs/evidence/use/README.md).
 
 ### For learners
 
@@ -19,6 +19,15 @@ On top of 0.4.0. No table changes and no library was added. Before and after: [t
 
 - Today is 19 KB of script lighter, a lesson 26, the review 33, and the way in 23 ([how](docs/adr/0021-a-page-weighs-what-it-is-made-of.md)). The photograph of Today costs a fifth of a second on a slow phone.
 - On a slow phone a lesson can be read after 3.8 seconds and not after 4.6 ([measured](docs/reports/performance.md)), and its lines are no longer set twice while it opens.
+
+### Corrected by using it for ten minutes
+
+- **A press arrives while the keyboard of a phone is open.** The bar at the foot came back under the finger and took the press for itself, in 0.4.0 as well. While somebody writes, the two buttons of a card stand above the keyboard.
+- **A card is compared with its own answer.** It was held against the points of another question on the same idea, in 0.4.0 as well: whoever wrote the very words of the card was told "forgotten" or "hard" in 31 of 48 ideas. Where no word is found, nothing is suggested and nothing is called missing.
+- **Reviews given without a network are sent as soon as it is back**, whatever page is open. Signing out sends them first, and names those that it cannot send. They were lost without a word.
+- What says that there is no network covers nothing of the lab, and beside it a card keeps its buttons in the window.
+- On a phone the lab comes back into view when something is pressed below it. No word in it lies on another, and it stays where it is when a cable gets the focus.
+- An Arabic answer that opens with an English word runs from the right while it is written, in every field.
 
 ### Corrected
 

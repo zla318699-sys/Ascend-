@@ -29,6 +29,24 @@ Environment: Ubuntu 24.04, 4 processors, 16 GB, Python 3.13, Node 22, PostgreSQL
 
 Seven tests are skipped on the phone, seven on the desktop and one on the tablet, on purpose: a rule about a wide page is not tested on a narrow one, and the other way round, and pictures of the looks are compared on one size only.
 
+### New on top of 0.4.0: the three screens in use
+
+The last run, on commit `d017ae3`: 734 tests of the server, 317 in the browser on a phone, 305 on a desktop and 68 on a tablet, 377 units, 400 in the Supabase lab, and none failed ([its records](../evidence/use/README.md#the-last-run)).
+
+| Rule | Test |
+|---|---|
+| What is pressed below the lab on a phone is seen in it, and the keyboard keeps its place | `lab.spec.ts` |
+| No word of the lab lies on another, whichever switch is the root and whichever cable is cut, on three sizes. The letters are measured as they are drawn | `lab.spec.ts` |
+| The scene stays where it is when its lowest cable gets the focus | `lab.spec.ts` |
+| Without a network the lab goes on, and what says so covers nothing of it | `lab.spec.ts` |
+| With the keyboard of a phone open the press on a button arrives, by finger and by a slow mouse, and the bar comes back after it | `ways.spec.ts` |
+| With the keyboard open both buttons of a card are in the window, on four sizes, also after four lines | `review.spec.ts` |
+| Without a network a card keeps its buttons in the window | `review.spec.ts` |
+| Whoever writes the very words of a card is told that it is known, for all 48 ideas, and a wrong answer is not | `test_memory.py` |
+| Nothing is suggested and nothing is called missing where no word was found. Of an answer that says a part, both parts are named | `review.spec.ts`, `desk.test.tsx`, `access.spec.ts` |
+| Reviews that wait go out from any page, once, and signing out sends them first or names them | `review.spec.ts` |
+| What is being written runs the way of all its letters | `field.test.tsx` |
+
 ### New on top of 0.4.0: Today as an open book, and the rail
 
 The last run, on commit `67189d7`: 733 tests of the server, 306 in the browser on a phone, 300 on a desktop and 68 on a tablet, 372 units, and none failed ([its records](../evidence/today/README.md#the-last-run)).
