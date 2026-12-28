@@ -14,8 +14,8 @@ password=$(value ASCEND_DATABASE_URL | sed -E 's#^[^:]+://[^:]+:([^@]*)@.*#\1#')
 export PGPASSWORD=lab
 owner() { local database=$1; shift; psql "host=localhost port=55432 user=postgres dbname=$database" -v ON_ERROR_STOP=1 -qAt "$@"; }
 for _ in 1 2; do owner postgres -f "$KEPT/setup.sql" >/dev/null 2>&1; done
-# An update as the owner does it: from the version before, with nothing but the tables.
-newest=$(uv run alembic heads 2>/dev/null | cut -d' ' -f1); before=$(uv run alembic show "$newest" 2>/dev/null | sed -n 's/^Parent: //p')
+# An update as the owner does it, with nothing but the tables: from those of the version that is published to the newest.
+newest=$(uv run alembic heads 2>/dev/null | cut -d' ' -f1); before=0004 # The tables of 0.3.1. Change it when another version is published.
 uv run alembic downgrade "$newest:$before" --sql 2>/dev/null | owner postgres >/dev/null
 uv run python -m ascend.ops.cloud update --to "$KEPT" >/dev/null
 for _ in 1 2; do owner postgres -f "$KEPT/update.sql" >/dev/null 2>&1; done
