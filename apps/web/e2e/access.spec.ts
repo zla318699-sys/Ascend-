@@ -2,13 +2,14 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, type Page } from '@playwright/test';
 import { covered } from './covered';
-import { passTime, Person } from './helpers';
+import { passTime, Person, withDueCards } from './helpers';
+import { faint } from './looked';
 import { baseLook, test } from './pages';
 import { squeezed } from './squeezed';
 
 const ROOMS = ['snow-white', 'sage-whiskers', 'cream-fur', 'kitten-caramel', 'coffee-brown', 'ocean-granite'];
 const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'];
-const LEARNER = ['today', 'study', 'session', 'computer', 'practice', 'library', 'lessons', 'patterns', 'map', 'bank', 'review', 'palace', 'exams', 'result', 'plan', 'ask', 'talk', 'insights', 'classes', 'settings', 'settings-study', 'settings-account', 'settings-data', 'missing', 'mistakes', 'notes', 'note', 'report', 'focus', 'studio', 'simulation', 'code', 'lab', 'readiness'];
+const LEARNER = ['today', 'study', 'session', 'in-lab', 'computer', 'practice', 'library', 'lessons', 'patterns', 'map', 'bank', 'review', 'palace', 'exams', 'result', 'plan', 'ask', 'talk', 'insights', 'classes', 'settings', 'settings-study', 'settings-account', 'settings-data', 'missing', 'mistakes', 'notes', 'note', 'report', 'focus', 'studio', 'simulation', 'code', 'lab', 'readiness'];
 const TEACHER = ['teacher-classes', 'class', 'student', 'institute'];
 
 // React Flow's own attribution link is third-party chrome and must stay as it is.
@@ -60,6 +61,7 @@ async function problems(page: Page, path: string, rooms = ROOMS) {
 }
 
 for (const name of LEARNER) test(`learner: ${name}`, async ({ people }) => { expect(await problems(people.learner.page, people.learnerPages[name]!)).toEqual([]); });
+test('pupil: a question in the lab', async ({ people }) => { expect(await problems(people.pupil.page, people.pupilPages['lab-asks']!)).toEqual([]); });
 for (const name of TEACHER) test(`teacher: ${name}`, async ({ people }) => { expect(await problems(people.teacher.page, people.teacherPages[name]!)).toEqual([]); });
 for (const path of ['/signin', '/register', '/recover']) test(`guest: ${path}`, async ({ page }) => { expect(await problems(page, path)).toEqual([]); });
 
@@ -89,6 +91,37 @@ test('what was missed, what is done and a question on its way can be read in eve
   await page.keyboard.press('Enter');
   await expect(page.getByText('يعني إيه جدول MAC؟')).toBeVisible();
   found.push(...(await pale(page)).map((what) => `ask: ${what}`));
+  expect(found).toEqual([]);
+});
+
+test('a card on its sheet is used from the keyboard in every state, and can be read in the six rooms', async ({ browser, baseURL }) => {
+  test.setTimeout(120_000);
+  const learner = await Person.create(browser, baseURL!, { still: true });
+  await withDueCards(learner);
+  const { page } = learner;
+  const found = (await problems(page, '/review', [])).map((what) => `asked: ${what}`);
+  await expect(page.locator('.desk-sheet')).toBeVisible();
+  // Its table and its paper follow the look of the account, and lie on a picture: they are measured as they are drawn.
+  if (test.info().project.name === 'desktop') for (const theme of ROOMS) for (const mode of ['light', 'dark']) {
+    await learner.patch('/me/preferences', { theme, mode });
+    await page.reload();
+    await expect(page.locator(`html[data-theme="${theme}"][data-mode="${mode}"]`)).toHaveCount(1);
+    await page.getByRole('button', { name: 'مش فاكر' }).waitFor();
+    await page.waitForLoadState('networkidle');
+    found.push(...(await faint(page, '.desk, nav, aside', 4.5)).map((what) => `${theme} ${mode}: ${what}`));
+  }
+  const turned = async (state: string) => {
+    const { violations } = await axe(page).withTags(TAGS).analyze();
+    found.push(...violations.map((v) => `${state}: ${v.id} ${v.nodes.slice(0, 3).map((n) => `${n.target.join(' ')} ${n.any[0]?.message ?? ''}`).join(' | ')}`), ...(await faint(page, '.desk', 4.5)).map((what) => `${state}: ${what}`), ...(await covered(page)).map((what) => `${state}: ${what}`));
+  };
+  await page.getByRole('button', { name: 'مش فاكر' }).click();
+  await expect(page.getByRole('heading', { name: 'الإجابة' })).toBeVisible();
+  await turned('forgotten');
+  await page.getByRole('button', { name: 'تمام، رجّعهالي بكرة' }).click();
+  await page.getByLabel('اكتب اللي فاكره').fill('مش متأكد من ده');
+  await page.getByRole('button', { name: 'قارن إجابتي' }).click();
+  await expect(page.getByText('اللي ناقص')).toBeVisible();
+  await turned('compared');
   expect(found).toEqual([]);
 });
 
@@ -161,7 +194,7 @@ test('an exam of thirty questions', async ({ browser, baseURL }) => {
 test('with letters twice as large, nothing that has the focus is under a bar', async ({ people }) => {
   const { page } = people.learner;
   const found: string[] = [];
-  for (const name of ['today', 'session', 'computer', 'talk', 'settings', 'note', 'plan']) {
+  for (const name of ['today', 'session', 'in-lab', 'computer', 'talk', 'settings', 'note', 'plan']) {
     await open(page, people.learnerPages[name]!);
     await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
     found.push(...(await covered(page)).map((what) => `${name}: ${what}`));
@@ -268,8 +301,9 @@ test('in the style with a pattern, nothing written stands on the pattern', async
     if (await page.locator('main .stage-word').count() > 0) found.push(`${name}: a word behind what is written`);
     found.push(...(await page.evaluate(() => {
       const main = document.querySelector('main'); const bare: string[] = []; if (!main) return ['no page'];
-      // Most pages lie on a plain colour in this style as well, and there the page itself is the ground.
-      if (!getComputedStyle(document.querySelector('.backdrop')!).backgroundImage.includes('svg')) return [];
+      // Most pages lie on a plain colour in this style as well, and there the page itself is the ground. A lab has no wall at all.
+      const wall = document.querySelector('.backdrop') ?? document.querySelector('.stp-room')!;
+      if (!getComputedStyle(wall).backgroundImage.includes('svg')) return [];
       const walk = document.createTreeWalker(main, NodeFilter.SHOW_TEXT);
       for (let n = walk.nextNode(); n; n = walk.nextNode()) {
         const range = document.createRange(); range.selectNodeContents(n); const box = range.getBoundingClientRect();

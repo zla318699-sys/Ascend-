@@ -8,7 +8,7 @@ import { LinkButton } from '@/ui/button';
 import { Segmented } from '@/ui/choice';
 import { cx } from '@/ui/cx';
 import { Meter } from '@/ui/feedback';
-import { Fold } from '@/ui/motion';
+import { Fold } from '@/ui/fold';
 import { useWide } from '@/ui/use-wide';
 import { classWords } from './class-words';
 

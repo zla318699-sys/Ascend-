@@ -9,6 +9,8 @@ import { defineConfig, minify, type Plugin } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
 import { firstScreen } from './src/features/auth/frame';
 import { ar } from './src/i18n/ar';
+import type { Tree } from './src/i18n/core';
+import { saidBy } from './src/i18n/said';
 
 /** Asks early for the title's font. The text font follows by itself, after the code. */
 const preloadFonts = (names: string[]): Plugin => ({
@@ -23,6 +25,15 @@ const preloadFonts = (names: string[]): Plugin => ({
   },
 });
 
+type Bundle = Record<string, { type: string; isEntry?: boolean; imports?: string[]; moduleIds?: string[] }>;
+/** The files that these parts of the app are made of, without those that every page has. Two files may have one name, so a part is found by its source. */
+const filesOf = (bundle: Bundle, parts: string[]): string[] => {
+  const all = (from: string[], seen = new Set<string>()): Set<string> => { for (const file of from) if (!seen.has(file)) { seen.add(file); all(bundle[file]?.imports ?? [], seen); } return seen; };
+  const find = (is: (chunk: Bundle[string]) => boolean | undefined) => Object.keys(bundle).filter((file) => is(bundle[file]!));
+  const entry = all(find((chunk) => chunk.isEntry));
+  return [...all(parts.flatMap((part) => find((chunk) => chunk.moduleIds?.some((id) => id.endsWith(`/src/${part}`)))))].filter((file) => !entry.has(file));
+};
+
 /**
  * Puts src/boot.js inside the page. It paints the saved room and asks for the first answers one round trip
  * earlier than a separate file could. The server allows exactly this script by its hash.
@@ -33,12 +44,33 @@ const inlineBoot = (): Plugin => ({
     order: 'post',
     async handler(html, { bundle }) {
       const file = fileURLToPath(new URL('./src/boot.js', import.meta.url));
-      const [home, shell, way] = ['home', 'shell', 'auth'].map((part) => Object.keys(bundle ?? {}).find((name) => new RegExp(`/${part}-[\\w-]{8}\\.js$`).test(name)));
-      const fonts = Object.keys(bundle ?? {}).filter((name) => /\/(vazirmatn-arabic-(400|600)|atkinson-hyperlegible-next-latin-(400|600)|alyamama-latin-700)-normal-[\w-]{8}\.woff2$/.test(name)).map((name) => `/${name}`);
-      const source = readFileSync(file, 'utf8').replace('__HOME__', [home, shell].filter(Boolean).map((name) => `/${name}`).join(' ')).replace('__AUTH__', way ? `/${way}` : '').replace('__FONTS__', fonts.join(' ')).replaceAll('__MARK__', MARK);
+      const letters = (which: RegExp) => Object.keys(bundle ?? {}).filter((name) => name.endsWith('.woff2') && which.test(name)).map((name) => `/${name}`).join(' ');
+      const files = (...parts: string[]) => filesOf(bundle ?? {}, parts).map((name) => `/${name}`).join(' ');
+      const source = readFileSync(file, 'utf8')
+        .replace('__HOME__', files('app/shell.tsx', 'features/today/today.tsx')).replace('__AUTH__', files('features/auth/sign-in.tsx')).replace('__LESSON__', files('features/study/session.tsx', 'features/studio/scene-for.tsx'))
+        .replace('__FONTS__', letters(/\/(vazirmatn-arabic-(400|600)|atkinson-hyperlegible-next-latin-(400|600)|alyamama-latin-700)-normal-/)).replace('__READING__', letters(/\/alyamama-(arabic|latin)-500-normal-/)).replaceAll('__MARK__', MARK);
       const { code } = await minify(file, source, { mangle: true, compress: true });
       return html.replace('<!-- boot -->', () => `<script>${code.trim()}</script>`)
         .replace('<!-- first -->', () => firstScreen({ title: ar.auth.signInTitle, hint: ar.auth.signInHint, waiting: ar.common.loading }));
+    },
+  },
+});
+
+/**
+ * src/i18n/ar.ts is the one list of Arabic words. In a build every file gets the words that it says, and the list itself
+ * is left out: it weighed 14 of the 177 kilobytes of every page, and no page says more than a fifth of it.
+ */
+const ownWords = (): Plugin => ({
+  name: 'ascend-own-words',
+  apply: 'build',
+  enforce: 'pre',
+  transform: {
+    filter: { id: { include: /[\\/]src[\\/].*\.tsx?$/, exclude: /[\\/]node_modules[\\/]|\.test\.tsx?$/ } },
+    handler(code, id) {
+      if (/[\\/]i18n[\\/]ar\.ts$/.test(id)) return { code: 'export const ar = {};', map: null };
+      if (/[\\/]i18n[\\/]/.test(id)) return null;
+      const said = saidBy(code, ar as unknown as Tree);
+      return said && { code: `${code}\nimport { learn as learnWords } from '@/i18n/learn';\nlearnWords(${JSON.stringify(said)});\n`, map: null };
     },
   },
 });
@@ -52,15 +84,13 @@ const markOf = (...folders: string[]): string => {
 
 const MARK = markOf('objects', 'models');
 
-/**
- * The icons that Today draws, and those that the navigation shares with a page that has none. They go with the core:
- * inside the file of Today, or of the navigation, they would make a lesson fetch all of it.
- */
-const sharedIcons = (): RegExp => {
-  const names = new Set<string>(['notebook-pen', 'rotate-ccw', 'message-circle-question-mark']);
-  for (const folder of ['plant', 'features/today', 'features/advice', 'features/progress']) for (const file of readdirSync(new URL(`./src/${folder}/`, import.meta.url), { recursive: true, encoding: 'utf8' })) {
+/** The icons that these files, or the files of these folders, draw. */
+const iconsOf = (places: string[], also: string[] = []): RegExp => {
+  const names = new Set<string>(also);
+  const files = places.flatMap((place) => (place.endsWith('.tsx') ? [place] : readdirSync(new URL(`./src/${place}/`, import.meta.url), { recursive: true, encoding: 'utf8' }).map((file) => `${place}/${file}`)));
+  for (const file of files) {
     if (!file.endsWith('.tsx')) continue;
-    const from = /import \{([^}]*)\} from 'lucide-react'/.exec(readFileSync(new URL(`./src/${folder}/${file}`, import.meta.url), 'utf8'));
+    const from = /import \{([^}]*)\} from 'lucide-react'/.exec(readFileSync(new URL(`./src/${file}`, import.meta.url), 'utf8'));
     for (const name of from?.[1]?.split(',') ?? []) { const own = name.replace('type ', '').split(' as ')[0]!.trim(); if (own) names.add(own.replace(/([a-z])([A-Z0-9])|([0-9])([A-Z])/g, '$1$3-$2$4').toLowerCase()); }
   }
   return new RegExp(`lucide-react[\\\\/].*icons[\\\\/](${[...names].join('|')})\\.m?js$`);
@@ -115,6 +145,7 @@ export default defineConfig({
   plugins: [
     react(),
     tailwindcss(),
+    ownWords(),
     inlineBoot(),
     pdfAssets(),
     preloadFonts(['alyamama-arabic-700']),
@@ -176,15 +207,22 @@ export default defineConfig({
           // each other, which broke the concept map. `npm run budget` now fails on both.
           groups: [
             { name: 'react', test: /node_modules[\\/](react|react-dom|scheduler|react-router|@tanstack|use-sync-external-store)[\\/]/, priority: 10 },
-            { name: 'core', test: /src[\\/](ade|api|app|i18n|ui)[\\/](?!en\.ts|motion-features|styles\.css|figures|sketch|working|moves|shell|ways?\.|search-field|panes)/, priority: 5 },
-            // The navigation around a page. After the core, or it would take along whatever it is made of.
-            { name: 'shell', test: /src[\\/](app[\\/](shell|ways)\.tsx|features[\\/]search[\\/]host\.tsx)/, priority: 4 },
+            { name: 'core', test: /src[\\/]((ade|api|app|i18n|ui)[\\/](?!en\.ts|contrast|rooms|motion-features|fold|styles\.css|figures|sketch|working|moves|shell|ways?\.|search-field|panes|stage|field|choice|text|progress|direction|use-|focus|problem|missing|update\.|send-file|when-seen)|features[\\/]practice[\\/]links)/, priority: 5 },
+            // The fields, which signing in needs as well.
+            { name: 'field', test: /src[\\/]ui[\\/](field|choice)\.tsx/, priority: 5 },
+            // The navigation around a page, and what only pages inside it show. After the core, or it would take along whatever it is made of.
+            { name: 'shell', test: /src[\\/](app[\\/](shell|ways)\.tsx|features[\\/]search[\\/]host\.tsx|ui[\\/](stage|sketch)\.tsx|features[\\/]review[\\/]ladder\.tsx)/, priority: 4 },
+            // What a page for one piece of work is made of: a lesson, a sitting, an exam, a card. Today has none of it.
+            { name: 'task', test: /src[\\/](app[\\/](focus|problem)\.tsx|ui[\\/](text|progress|direction|moves|use-slide|use-wide)\.tsx?|features[\\/]study[\\/](question|feedback|source)\.tsx)/, priority: 4 },
             // The way in. Whoever is in already does not need it.
             { name: 'auth', test: /src[\\/]features[\\/]auth[\\/]/, priority: 5 },
-            { name: 'core', test: sharedIcons(), priority: 5 },
+            // The icons that Today draws, and those that the navigation shares with a page that has none: inside the file of
+            // Today, or of the navigation, they would make a lesson fetch all of it.
+            { name: 'core', test: iconsOf(['plant', 'features/today', 'features/advice', 'features/progress'], ['notebook-pen', 'rotate-ccw', 'message-circle-question-mark']), priority: 5 },
             // Whatever lies in these folders goes to Today, with all that it imports. What only other pages show lives elsewhere.
             { name: 'home', test: /src[\\/](plant[\\/](?!scene\.tsx)|features[\\/](today|advice|progress)[\\/])/, priority: 4 },
-            // The icons that only other pages use: one small file instead of a file for each.
+            // The icons of a lesson, its lab and the review, and then all the others: two small files instead of one for each.
+            { name: 'icons-daily', test: iconsOf(['features/stp', 'features/study/session.tsx', 'ui/panes.tsx', 'features/review/review.tsx']), priority: 2 },
             { name: 'icons', test: /lucide-react/, priority: 1 },
           ],
         },

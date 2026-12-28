@@ -70,6 +70,38 @@ const watchMeasures = (page: Page) => page.addInitScript(() => {
   requestAnimationFrame(look);
 });
 
+test('the mark of what is open glides there from the last place', async ({ browser, baseURL }) => {
+  const learner = await Person.create(browser, baseURL!);
+  await learner.post('/starters/switching');
+  const { page } = learner;
+  await page.addInitScript(() => {
+    window.__began = [];
+    const animate = Element.prototype.animate;
+    Element.prototype.animate = function (this: Element, ...given: Parameters<typeof animate>) {
+      const [first] = given[0] as { inset?: string }[];
+      const run = animate.apply(this, given);
+      if (first?.inset) { const { duration, easing } = run.effect!.getTiming(); window.__began.push(`${first.inset} in ${String(duration)} ms by ${easing!.split('(')[0]}`); }
+      return run;
+    };
+  });
+  await page.goto('/study');
+  const nav = page.getByRole('navigation').first();
+  await expect(nav.locator('a[aria-current="page"] [aria-hidden].absolute')).toHaveCount(1);
+  expect(await page.evaluate(() => window.__began), 'nothing moves because a page was opened').toEqual([]);
+  await nav.getByRole('link', { name: 'المراجعة' }).click();
+  await expect(page).toHaveURL(/\/review$/);
+  await expect.poll(() => page.evaluate(() => window.__began.length)).toBe(1);
+  // It began in another place, moved by the spring that ADE has for it, and stands behind the open one now.
+  const how = await page.evaluate(() => window.__began[0]!);
+  expect(how).toMatch(/ in 181 ms by linear$/);
+  expect(how).not.toMatch(/^(0px ?)+in/);
+  await expect.poll(() => nav.locator('a[aria-current="page"]').evaluate((link) => {
+    const mark = link.querySelector('[aria-hidden].absolute')!;
+    const [a, b] = [mark, mark.parentElement!].map((e) => { const r = e.getBoundingClientRect(); return [r.x, r.y, r.width, r.height].map(Math.round).join(); });
+    return a === b;
+  })).toBe(true);
+});
+
 test('a figure is whole from its first moment: nothing grows, fills or counts up because a page was opened', async ({ people }) => {
   test.setTimeout(90_000);
   const { learner, learnerPages, teacher, teacherPages } = people;

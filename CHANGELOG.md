@@ -2,6 +2,29 @@
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follow [Semantic Versioning](https://semver.org/).
 
+## Unreleased
+
+On top of 0.4.0. No table changes and no library was added. [Before and after](docs/evidence/lab/README.md).
+
+### For learners
+
+- **The lesson on spanning tree happens in its lab.** Three switches on a table are the page. A priority is changed or a cable is cut, one says first what will happen, and the lab answers. The names, the table and the sentences are read from the same state as the picture. It works without the picture, without movement, and with the keyboard alone.
+- **A card lies on paper, on a table**, with a stack beneath it as thick as what is left of today. What a card shows, and when, is as in 0.4.0: its other side comes after an attempt.
+- **A source says what is known.** A page that is not known is not called page 1.
+- **A file with two columns** is read one column after the other, the right one first in Arabic. Nothing is taught from the row of a table.
+
+### Faster
+
+- Today is 22 KB of script lighter, a lesson 27, the review 34, and the way in 23 ([how](docs/adr/0021-a-page-weighs-what-it-is-made-of.md)).
+- On a slow phone a lesson can be read after 3.8 seconds and not after 4.6 ([measured](docs/reports/performance.md)), and its lines are no longer set twice while it opens.
+
+### Corrected
+
+- Words on a photograph can be read in all nine styles. In the three of glass some had a contrast of 1.0 to 3 by day, and no tool says so.
+- On the two new screens no letter is under 15 px on a phone, and quiet words are a quarter nearer to the ink.
+- Two buttons go on two lines where a window of 320 px with letters twice as large has no room for them side by side. The question scrolled sideways, in 0.4.0 as well.
+- The review and a lesson in its lab were over the limit of 180 KB, and the check did not count them.
+
 ## 0.4.0, 2026-12-28
 
 The owner's critique of the whole app, screen by screen, carried out. Nothing that worked was taken away, and no library was added. [Each screen before and after](docs/evidence/v4/README.md), and [the critique, line by line, with what proves each](docs/reports/critique-v4.md).

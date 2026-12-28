@@ -18,7 +18,7 @@ import { cx } from '@/ui/cx';
 import { ErrorState, LoadingBlock, Notice, useToast } from '@/ui/feedback';
 import { SelectField, TextField } from '@/ui/field';
 import { media } from '@/ui/media';
-import { Fold } from '@/ui/motion';
+import { Fold } from '@/ui/fold';
 import { PageHead } from '@/ui/stage';
 import { staysBeside } from '@/ui/stays';
 import { Tile } from '@/ui/tile';

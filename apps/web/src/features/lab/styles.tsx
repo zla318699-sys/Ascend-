@@ -1,6 +1,7 @@
 import { memo, useDeferredValue, useEffect, useId, useState } from 'react';
 import { loadStyle, LookScope } from '@/ade/theme';
-import { STYLES, type StyleId } from '@/ade/tokens';
+import { STYLES } from '@/ade/rooms';
+import type { StyleId } from '@/ade/tokens';
 import { useI18n } from '@/i18n';
 import { useWords } from '@/i18n/words';
 import { cx } from '@/ui/cx';

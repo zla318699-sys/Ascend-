@@ -19,8 +19,8 @@ test('a first visitor reads the welcome before the app is here, and nothing move
   const title = page.getByRole('heading', { level: 1 });
   await expect(title).toHaveText('أهلًا بيك في ASCEND');
   await expect(page.locator('form')).toHaveCount(0);
-  // The file with the form is on its way as well. Asked for by the code, it would come one round trip later.
-  await expect.poll(() => asked.some((url) => /\/assets\/auth-/.test(url))).toBe(true);
+  // The files with the form and its fields are on their way as well. Asked for by the code, they would come one round trip later.
+  for (const file of [/\/assets\/auth-/, /\/assets\/field-/]) await expect.poll(() => asked.some((url) => file.test(url)), String(file)).toBe(true);
   // The object is there as well, in the room that this browser has.
   await expect.poll(() => page.locator('.first-thing').evaluate((e) => getComputedStyle(e).backgroundImage)).toContain('/objects/sage-whiskers/seed');
   await page.evaluate(() => document.fonts.ready.then(() => undefined));
@@ -50,4 +50,48 @@ test('the welcome is not shown to someone who is signed in, nor in a language it
   await page.evaluate(() => { localStorage.removeItem('ascend.here'); localStorage.setItem('ascend.look.v1', JSON.stringify({ locale: 'en' })); });
   await page.reload({ waitUntil: 'domcontentloaded' });
   expect(await welcome()).toBe(false);
+});
+
+test('a lesson opened by its address asks for its answer, its files and its letters before the app is here, and once', async ({ browser, baseURL }) => {
+  const learner = await Person.create(browser, baseURL!);
+  const subject = await learner.post<{ id: string }>('/starters/switching');
+  const [lesson] = await learner.get<{ id: string }[]>(`/subjects/${subject.id}/lessons`);
+  const { id } = await learner.post<{ id: string }>(`/lessons/${lesson!.id}/sessions`);
+  await learner.page.goto('/');
+  await expect(learner.page.getByRole('heading', { level: 1 })).toBeVisible();
+  const context = await browser.newContext({ baseURL: baseURL!, serviceWorkers: 'block', storageState: await learner.page.context().storageState() });
+  const page = await context.newPage();
+  const asked: string[] = [];
+  page.on('request', (r) => asked.push(new URL(r.url()).pathname));
+  let arrive = () => {};
+  const held = new Promise<void>((done) => { arrive = done; });
+  await page.route(CODE, async (route) => { await held; await route.continue(); });
+  await page.goto(`/study/session/${id}`, { waitUntil: 'commit' });
+  const answer = `/api/v1/study-sessions/${id}`;
+  for (const what of [answer, '/assets/session-', '/assets/task-', '/assets/field-', '/assets/scene-for-', '/assets/alyamama-arabic-500-', '/assets/alyamama-latin-500-']) await expect.poll(() => asked.some((path) => path.startsWith(what)), what).toBe(true);
+  arrive();
+  await expect(page.locator('main .reading').first()).toBeVisible();
+  expect(asked.filter((path) => path === answer)).toHaveLength(1);
+  await context.close();
+});
+
+test('a lesson in its lab asks for the photograph together with the code of the lab, and for no drawing', async ({ browser, baseURL }) => {
+  const learner = await Person.create(browser, baseURL!);
+  const subject = await learner.post<{ id: string }>('/starters/switching');
+  const lesson = (await learner.get<{ id: string; title: string }[]>(`/subjects/${subject.id}/lessons`)).find((l) => l.title.includes('STP'))!;
+  const { id } = await learner.post<{ id: string }>(`/lessons/${lesson.id}/sessions`);
+  const { page } = learner;
+  const asked: string[] = [];
+  page.on('request', (r) => asked.push(new URL(r.url()).pathname));
+  let arrive = () => {};
+  const held = new Promise<void>((done) => { arrive = done; });
+  await page.context().route('**/assets/room-*.js', async (route) => { await held; await route.continue(); });
+  await page.goto(`/study/session/${id}`);
+  const photographs = () => asked.filter((path) => path.startsWith('/objects/stp/'));
+  await expect.poll(photographs).toHaveLength(1);
+  arrive();
+  // It is the one that the lab shows, and no second one was needed.
+  await expect(page.locator('.stp-picture')).toHaveAttribute('src', new RegExp(photographs()[0]!));
+  await expect(page.locator('main .reading').first()).toBeVisible();
+  expect(asked.filter((path) => /\/assets\/(visual|player|fold)-/.test(path))).toEqual([]);
 });

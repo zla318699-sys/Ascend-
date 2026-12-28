@@ -28,8 +28,11 @@ const lit = (hex, inks) => {
   return best;
 };
 
-/** Every colour of a room by day or by night. `more` are further surfaces that its text must be readable on. */
-const colours = (theme, mode, more = []) => {
+/** A quiet ink as the owner measures it, on whatever it may lie. */
+const clear = (hex, under, text) => ensure(mix(ensure(hex, under, 4.5), text, 0.25), under, 5.5);
+
+/** Every colour of a room by day or by night. `more` are further surfaces that its text must be readable on, and `written` is what a page that is drawn anew writes on. */
+const colours = (theme, mode, more = [], written) => {
   const s = theme[mode];
   const dark = mode === 'dark';
   const paper = dark ? '#FFFFFF' : s.surface;
@@ -106,6 +109,9 @@ const colours = (theme, mode, more = []) => {
     text: more.length ? ensure(text, reading, 4.5) : text,
     'text-muted': ensure(mix(s.ink, s.bg, dark ? 0.3 : 0.24), quiet, 4.5),
     'text-subtle': ensure(mix(s.ink, s.bg, dark ? 0.42 : 0.36), quiet, 4.5),
+    // The same two on a page that is drawn anew: a quarter nearer to the ink, and held to the owner's 5.5.
+    'text-muted-clear': clear(mix(s.ink, s.bg, dark ? 0.3 : 0.24), written ?? quiet, text),
+    'text-subtle-clear': clear(mix(s.ink, s.bg, dark ? 0.42 : 0.36), written ?? quiet, text),
     primary: primary.base,
     'primary-hover': primary.hover,
     'primary-active': primary.active,
@@ -213,7 +219,8 @@ const immersed = (theme, mode) => {
   const all = Object.values(per).flatMap((x) => x.reads.map(([, hex]) => hex));
   const turned = { ...s, bg: feature, surface: over('#FFFFFF', pale ? 0.45 : 0.08, feature), ink, primary: s.featureAction, secondary: mix(feature, ink, pale ? 0.3 : 0.42), feature: deep, featureInk: ink, navBg: deep };
   const as = pale ? 'light' : 'dark';
-  return { as, color: { ...colours({ ...theme, [as]: turned }, as, all), deep }, per };
+  // The far end of a photograph leaves no ink but white. A page that is drawn anew writes on the paper, and its quiet words stay quiet.
+  return { as, color: { ...colours({ ...theme, [as]: turned }, as, all, [read]), deep }, per };
 };
 
 const GREY = { light: '#DADBDC', dark: '#1D1F21' };
@@ -337,9 +344,9 @@ const css8 = (tokens) => {
       }
     }
   }
-  // Where a browser cannot blur what is behind glass, or somebody asked for less of it, a tray is solid.
-  const solid = `${any}[data-theme] { --pane-fill: var(--read); --pane-blur: none; --clay-fill: linear-gradient(var(--surface), var(--surface)); }`;
-  lines.push(`@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { ${solid} }`, `@media (prefers-reduced-transparency: reduce) { ${solid} }`);
+  // Where a browser cannot blur what is behind glass, somebody asked for less of it, or a page lies on a photograph of its own, a tray is solid.
+  const solid = (when = '') => `${any}[data-theme]${when} { --pane-fill: var(--read); --pane-blur: none; --clay-fill: linear-gradient(var(--surface), var(--surface)); }`;
+  lines.push(solid(':has([data-photograph])'), `@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { ${solid()} }`, `@media (prefers-reduced-transparency: reduce) { ${solid()} }`);
   return `${lines.join('\n')}\n`;
 };
 
@@ -360,6 +367,11 @@ const css = (tokens) => {
   for (const [name, s] of Object.entries(tokens.motion.spring)) lines.push(`  --spring-${name}: linear(${s.points.join(', ')});`, `  --time-${name}: ${s.settles}ms;`);
   lines.push(`  --gutter: ${fluid(tokens.layout.gutter)};`, `  --page-max: ${tokens.layout.page}rem;`, `  --target: ${tokens.access.target}px;`, `  --focus-width: ${tokens.access.focus}px;`, `  --focus-gap: ${tokens.access.focusGap}px;`);
   lines.push('}');
+  const { under, least } = tokens.type.phone;
+  const small = Object.entries(tokens.type.scale).filter(([, step]) => step.min < least).map(([name]) => `--type-${name}: ${least}rem;`);
+  const quiet = ['text-muted', 'text-subtle'].map((name) => `--${name}: var(--${name}-clear); --room-${name}: var(--${name}-clear);`);
+  lines.push('/* A page that has been drawn anew: its quiet words are held to 5.5, and on a phone no letter is under 15 px. */',
+    `[data-clear], [data-theme][data-mode][data-clear] { ${quiet.join(' ')} }`, `@media (width < ${under}rem) { [data-clear] { ${small.join(' ')} } }`);
   // Where the sun stands on the wall, and how warm it is, at four hours of the day.
   for (const [hour, l] of Object.entries(tokens.light)) lines.push(`${hour === 'day' ? ':root, ' : ''}[data-hour='${hour}'] { --sun: ${l.sun}; --sun-x: ${l.x}%; --sun-y: ${l.y}%; --sun-glow: ${l.glow}; }`);
   for (const theme of tokens.themes) {
@@ -407,52 +419,74 @@ import type { ColourMode, StyleId, ThemeId } from './tokens';
 export const CONTRAST: Record<StyleId, Record<ThemeId, Record<ColourMode, readonly [text: number, muted: number, filled: number]>>> = ${JSON.stringify(lowest(tokens))};
 `;
 const ts = (tokens) => {
+  return `/* Generated by packages/ade/build.mjs. Do not edit. */
+export type ThemeId = ${tokens.themes.map((t) => `'${t.id}'`).join(' | ')};
+export type PlantKind = ${tokens.themes.map((t) => `'${t.plant.kind}'`).join(' | ')};
+export type ColourMode = 'light' | 'dark';
+/** What a page needs of a room before it is drawn: its wall, its plant and its material. What only a list of rooms shows is in rooms.ts. */
+export interface Room {
+  id: ThemeId;
+  plant: { kind: PlantKind; ar: string; en: string };
+  material: { roughness: number; metalness: number; clearcoat: number; sheen: number; key: number; fill: number };
+  bg: Record<ColourMode, string>;
+}
+export const DEFAULT_THEME: ThemeId = '${tokens.defaultTheme}';
+export const ROOMS: Room[] = ${JSON.stringify(tokens.themes.map((t) => ({ id: t.id, plant: t.plant, material: t.material, bg: { light: t.modes.light.color.bg, dark: t.modes.dark.color.bg } })), null, 2)};
+export const MOTION = ${JSON.stringify({ ...tokens.motion, spring: undefined }, null, 2)} as const;
+/** Springs for Motion. The same ones are in the style sheet as --spring-*. */
+export const SPRING = ${JSON.stringify(Object.fromEntries(Object.entries(tokens.motion.spring).map(([name, { stiffness, damping, mass }]) => [name, { type: 'spring', stiffness, damping, mass }])))} as const;
+/** The one of a mark that glides to the next choice, for the browser to follow by itself. */
+export const GLIDE = { duration: ${tokens.motion.spring.glide.settles}, easing: 'linear(${tokens.motion.spring.glide.points.join(', ')})' } as const;
+
+export type StyleId = ${tokens.styles.map((s) => `'${s.id}'`).join(' | ')};
+export const DEFAULT_STYLE: StyleId = '${tokens.defaultStyle}';
+export const STYLE_IDS: StyleId[] = ${JSON.stringify(tokens.styles.map((s) => s.id))};
+
+export type Hour = ${Object.keys(tokens.light).map((h) => `'${h}'`).join(' | ')};
+/** The hour at which each light of the day begins. */
+export const LIGHT_FROM: Record<Hour, number> = ${JSON.stringify(Object.fromEntries(Object.entries(tokens.light).map(([hour, l]) => [hour, l.from])))};
+export const LAYOUT = ${JSON.stringify(tokens.layout)} as const;
+`;
+};
+
+/** Names, moods, sources and small previews: for the pages where a look is chosen, and for no other. */
+const roomsTs = (tokens) => {
   const slim = tokens.themes.map((t) => ({
-    id: t.id, name: t.name, mood: t.mood, reference: t.reference, plant: t.plant, material: t.material,
+    id: t.id, name: t.name, mood: t.mood, reference: t.reference, plant: t.plant,
     preview: Object.fromEntries(['light', 'dark'].map((m) => {
       const c = t.modes[m].color;
       return [m, { bg: c.bg, surface: c.surface, feature: c.feature, action: c['feature-action'], text: c.text, nav: c['nav-bg'] }];
     })),
   }));
   return `/* Generated by packages/ade/build.mjs. Do not edit. */
-export type ThemeId = ${tokens.themes.map((t) => `'${t.id}'`).join(' | ')};
-export type PlantKind = ${tokens.themes.map((t) => `'${t.plant.kind}'`).join(' | ')};
-export type ColourMode = 'light' | 'dark';
+import type { ColourMode, Hour, Room, StyleId, ThemeId } from './tokens';
+
 export interface ThemeInfo {
   id: ThemeId;
   name: { ar: string; en: string };
   mood: { ar: string; en: string };
   reference: string[];
-  plant: { kind: PlantKind; ar: string; en: string };
-  material: { roughness: number; metalness: number; clearcoat: number; sheen: number; key: number; fill: number };
+  plant: Room['plant'];
   preview: Record<ColourMode, { bg: string; surface: string; feature: string; action: string; text: string; nav: string }>;
 }
-export const DEFAULT_THEME: ThemeId = '${tokens.defaultTheme}';
 export const THEMES: ThemeInfo[] = ${JSON.stringify(slim, null, 2)};
-export const MOTION = ${JSON.stringify({ ...tokens.motion, spring: undefined }, null, 2)} as const;
-/** Springs for Motion. The same ones are in the style sheet as --spring-*. */
-export const SPRING = ${JSON.stringify(Object.fromEntries(Object.entries(tokens.motion.spring).map(([name, { stiffness, damping, mass }]) => [name, { type: 'spring', stiffness, damping, mass }])))} as const;
-
-export type StyleId = ${tokens.styles.map((s) => `'${s.id}'`).join(' | ')};
 export interface StyleInfo { id: StyleId; name: { ar: string; en: string }; idea: { ar: string; en: string }; reference: string }
-export const DEFAULT_STYLE: StyleId = '${tokens.defaultStyle}';
 export const STYLES: StyleInfo[] = ${JSON.stringify(tokens.styles.map(({ id, name, idea, reference }) => ({ id, name, idea, reference })), null, 2)};
-
-export type Hour = ${Object.keys(tokens.light).map((h) => `'${h}'`).join(' | ')};
 /** The light of the day. \`from\` is the hour at which it begins; key, fill and rim are lamps of the live scenes. */
 export const LIGHT: Record<Hour, { from: number; name: { ar: string; en: string }; sun: string; x: number; y: number; glow: number; key: number; fill: number; rim: number; angle: [number, number, number] }> = ${JSON.stringify(tokens.light)};
-export const LAYOUT = ${JSON.stringify(tokens.layout)} as const;
 `;
 };
 
+/** The quiet words of a page that is drawn anew are not in the Figma file yet. */
+const inFigma = (colours) => Object.fromEntries(Object.entries(colours).filter(([name]) => !name.endsWith('-clear')));
 /** Two-axis variables for Figma: identity (six modes) x appearance (light, dark). */
 const figma = (tokens) => ({
   collections: {
     identity: { modes: tokens.themes.map((t) => t.name.en) },
     appearance: { modes: ['Light', 'Dark'] },
   },
-  names: Object.keys(tokens.themes[0].modes.light.color).filter((n) => !['glass', 'scrim', 'feature-line'].includes(n)),
-  values: Object.fromEntries(tokens.themes.map((t) => [t.name.en, { light: t.modes.light.color, dark: t.modes.dark.color, shape: t.shape }])),
+  names: Object.keys(inFigma(tokens.themes[0].modes.light.color)).filter((n) => !['glass', 'scrim', 'feature-line'].includes(n)),
+  values: Object.fromEntries(tokens.themes.map((t) => [t.name.en, { light: inFigma(t.modes.light.color), dark: inFigma(t.modes.dark.color), shape: t.shape }])),
 });
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
@@ -462,6 +496,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   write(resolve(root, 'apps/web/src/ade/tokens.css'), css(tokens));
   write(resolve(root, 'apps/web/src/ade/styles.css'), css8(tokens));
   write(resolve(root, 'apps/web/src/ade/tokens.ts'), ts(tokens));
+  write(resolve(root, 'apps/web/src/ade/rooms.ts'), roomsTs(tokens));
   write(resolve(root, 'apps/web/src/ade/contrast.ts'), contrastTs(tokens));
   console.log(`ADE ${tokens.version}: ${tokens.themes.length} identities x 2 modes, ${Object.keys(tokens.themes[0].modes.light.color).length} colours each, ${tokens.styles.length} styles`);
 }

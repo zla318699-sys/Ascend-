@@ -5,7 +5,7 @@ import { Link, useParams, useSearchParams } from 'react-router';
 import { homeQuery, useStartLesson } from '@/api/queries';
 import type { Schemas } from '@/api/types';
 import { useCatalogue } from '@/features/search/catalogue';
-import { practiceLink } from '@/features/advice/advice';
+import { practiceLink } from '@/features/practice/links';
 import { useShelf } from '@/features/notes/live';
 import { useI18n } from '@/i18n';
 import { useWords, words } from '@/i18n/words';

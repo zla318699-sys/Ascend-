@@ -1,13 +1,14 @@
 import { RotateCcw } from 'lucide-react';
 import { useId, useState } from 'react';
 import { useAccount } from '@/app/guard';
-import { Ladder } from '@/features/today/parts';
+import { Ladder } from '@/features/review/ladder';
 import { useI18n } from '@/i18n';
 import { useWords, words } from '@/i18n/words';
 import { Button } from '@/ui/button';
 import { cx } from '@/ui/cx';
 import { Chip } from '@/ui/feedback';
-import { Glide, Swap } from '@/ui/motion';
+import { Swap } from '@/ui/fold';
+import { Glide } from '@/ui/motion';
 import { Tile } from '@/ui/tile';
 
 const own = words({

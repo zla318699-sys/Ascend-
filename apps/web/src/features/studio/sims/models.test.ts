@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { join, PORT, PROGRAM, receivers, sendFrame, spanningTree, startCpu, stepCpu, type Bridge, frameOf, portLife, travel, treeOfNet, type Net } from './models';
+import { join, PORT, PROGRAM, receivers, sendFrame, startCpu, stepCpu, frameOf, portLife, travel, treeOfNet, type Net } from './models';
+import { spanningTree, type Bridge } from './spanning-tree';
 
 describe('MAC learning', () => {
   it('floods an unknown address and learns where the sender is', () => {

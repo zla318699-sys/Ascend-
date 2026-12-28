@@ -1,7 +1,7 @@
 import { lazy, Suspense, useId, useState, type ReactNode } from 'react';
 import { ChevronDown } from 'lucide-react';
 import type { Schemas } from '@/api/types';
-import { practiceLink } from '@/features/advice/advice';
+import { practiceLink } from '@/features/practice/links';
 import type { Level } from '@/features/progress/progress';
 import { Droop } from '@/features/today/parts';
 import { useI18n } from '@/i18n';
@@ -10,7 +10,7 @@ import { LinkButton } from '@/ui/button';
 import { cx } from '@/ui/cx';
 import { EmptyState, Meter, Skeleton } from '@/ui/feedback';
 import { Sketch } from '@/ui/sketch';
-import { Fold } from '@/ui/motion';
+import { Fold } from '@/ui/fold';
 import { useWide } from '@/ui/use-wide';
 import { WhenSeen } from '@/ui/when-seen';
 import { Section } from '@/ui/text';

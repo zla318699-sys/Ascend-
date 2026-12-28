@@ -5,3 +5,5 @@ if (!('matchMedia' in window)) {
     value: (query: string) => ({ matches: false, media: query, addEventListener: () => {}, removeEventListener: () => {} }),
   });
 }
+// React looks for it before it listens for a movement that begins, and jsdom has none.
+if (!('AnimationEvent' in window)) Object.defineProperty(window, 'AnimationEvent', { value: class AnimationEvent extends Event {} });

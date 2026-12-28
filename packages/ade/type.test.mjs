@@ -36,3 +36,13 @@ test('the interface brings each script from its own family, and nothing that nob
 test('every family is one that may be shipped with the app', { skip: !existsSync(new URL('node_modules/@fontsource', web)) }, () => {
   for (const file of new Set([...main.matchAll(/'@fontsource\/([\w-]+)\//g)].map((m) => m[1]))) assert.match(readFileSync(new URL(`node_modules/@fontsource/${file}/LICENSE`, web), 'utf8'), /SIL Open Font License, Version 1\.1/i, file);
 });
+
+test('on a phone no letter is under 15 px, on every page that was drawn anew', () => {
+  const css = readFileSync(new URL('src/ade/tokens.css', web), 'utf8');
+  const [, under, set = ''] = css.match(/@media \(width < ([\d.]+)rem\) \{ \[data-clear\] \{ ([^}]+)\} \}/) ?? [];
+  assert.equal(under, '40');
+  for (const [name, step] of Object.entries(source.type.scale)) {
+    const here = Number(set.match(new RegExp(`--type-${name}: ([\\d.]+)rem`))?.[1] ?? step.min);
+    assert.ok(here * 16 >= 15, `${name}: ${here * 16} px`);
+  }
+});

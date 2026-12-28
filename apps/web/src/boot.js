@@ -2,6 +2,9 @@
 (function () {
   var root = document.documentElement;
   var ahead = function (rel, more) { document.head.append(Object.assign(document.createElement('link'), { rel: rel }, more)); };
+  var each = function (files, then) { files.split(' ').forEach(function (href) { if (href[0] === '/') then(href); }); };
+  var code = function (files) { each(files, function (href) { ahead('modulepreload', { href: href }); }); };
+  var letters = function (files) { each(files, function (href) { ahead('preload', { as: 'font', type: 'font/woff2', crossOrigin: '', href: href }); }); };
   var here = null;
   // The letters of the great word behind a page are not here yet. The app says when they are.
   root.dataset.bare = '';
@@ -28,7 +31,7 @@
     }
   } catch { /* storage can be blocked; defaults are fine */ }
 
-  // Who is here, and what is on today, are asked for while the app's code is still on its way.
+  // Who is here, what is on today, and the lesson that is open, are asked for while the app's code is still on its way.
   try {
     var early = window.__early = {};
     var ask = function (path) {
@@ -38,17 +41,20 @@
     };
     ask('/auth/me');
     if (here) {
+      var lesson = /^\/study\/session\/([\w-]{36})$/.exec(location.pathname);
+      // A lesson is read in letters of its own. Coming after its words, they would set every line again.
+      if (lesson) letters('__READING__');
       // Someone who was here before has the fonts on the device. Asked for now, they are there for the first word.
-      '__FONTS__'.split(' ').forEach(function (file) { if (file[0] === '/') ahead('preload', { as: 'font', type: 'font/woff2', crossOrigin: '', href: file }); });
+      letters('__FONTS__');
       if (location.pathname === '/') {
         ask('/home');
         // The home page's own code and the navigation around it, by the names they got in this build.
-        '__HOME__'.split(' ').forEach(function (code) { if (code[0] === '/') ahead('modulepreload', { href: code }); });
+        code('__HOME__');
       }
+      if (lesson) { ask('/study-sessions/' + lesson[1]); code('__LESSON__'); }
     } else {
-      // Whoever was never here is shown the way in. Its file would else be asked for when all the others have come.
-      var way = '__AUTH__';
-      if (way) ahead('modulepreload', { href: way });
+      // Whoever was never here is shown the way in. Its files would else be asked for when all the others have come.
+      code('__AUTH__');
     }
   } catch { /* the app asks by itself */ }
 })();

@@ -22,6 +22,8 @@ from typing import Any, Literal, Protocol
 import pypdfium2 as pdfium
 from pypdfium2 import raw
 
+from .regions import CELL, downwards, regions
+
 Method = Literal["text", "ocr", "unreadable"]
 COVER_SIDE = 256  # pixels
 
@@ -62,6 +64,7 @@ class UnreadablePdf(Exception):
     """Encrypted, damaged or not a PDF."""
 
 
+_ALEF = set("اأإآٱ")
 _JOINERS = set(".,:/%-+_#@'’\"=&*()[]")
 
 
@@ -178,10 +181,20 @@ def order_line(glyphs: list[Glyph], page_is_rtl: bool = False) -> str:
     return _pair_brackets(unicodedata.normalize("NFKC", text).strip())
 
 
+def _whole(row: list[Glyph]) -> list[Glyph]:
+    """Lam-alef is often one drawing that stands for two letters. They come in one box, and the wrong way round."""
+    for i, (a, b) in enumerate(itertools.pairwise(row)):
+        if a.char in _ALEF and b.char == "ل" and (a.left, a.right) == (b.left, b.right):
+            row[i], row[i + 1] = b, a
+    return row
+
+
 def _rows(page: Any) -> Iterator[list[Glyph]]:
     handle = page.raw
-    left, right, bottom, top = (ctypes.c_double() for _ in range(4))
+    left, right, bottom, top, x, y = (ctypes.c_double() for _ in range(6))
     row: list[Glyph] = []
+    stood: tuple[float, float] | None = None
+    tall = 0.0
     for index in range(raw.FPDFText_CountChars(handle)):
         code = raw.FPDFText_GetUnicode(handle, index)
         if code in (0, 0xFFFE, 0xFFFF):
@@ -189,20 +202,29 @@ def _rows(page: Any) -> Iterator[list[Glyph]]:
         char = chr(code)
         if char in "\r\n":
             if row:
-                yield row
+                yield _whole(row)
                 row = []
+            stood, tall = None, 0.0
             continue
         if unicodedata.category(char) in {"Cc", "Cf"}:
             continue
         if not raw.FPDFText_GetCharBox(handle, index, left, right, bottom, top):
             continue
         size = raw.FPDFText_GetFontSize(handle, index)
+        size = size if size > 2 else top.value - bottom.value
+        letter = not char.isspace() and unicodedata.category(char) != "Mn"
+        if letter and raw.FPDFText_GetCharOrigin(handle, index, x, y):
+            # A file may draw its lines from the bottom up. The end of a line is then not always marked, and two lines
+            # would be laid into each other. What stands at another height, and not beside the last letter, is a new
+            # line.
+            if row and stood and min(abs(x.value - stood[0]), abs(y.value - stood[1])) > 0.7 * max(size, tall):
+                yield _whole(row)
+                row, tall = [], 0.0
+            stood, tall = (x.value, y.value), max(size, tall)
         middle = (top.value + bottom.value) / 2
-        # A ligature such as lam-alef is one box and stays whole while sorting.
-        shown = " " if char.isspace() else char
-        row.append(Glyph(shown, left.value, right.value, size if size > 2 else top.value - bottom.value, middle))
+        row.append(Glyph(" " if char.isspace() else char, left.value, right.value, size, middle))
     if row:
-        yield row
+        yield _whole(row)
 
 
 def _median(values: list[float]) -> float:
@@ -210,12 +232,16 @@ def _median(values: list[float]) -> float:
     return ordered[len(ordered) // 2] if ordered else 0.0
 
 
-def assemble(lines: list[Line]) -> str:
+def _body(lines: list[Line]) -> float:
+    """The size in which most of the text is set."""
+    return _median([size for line in lines for size in [line.size] * max(1, len(line.text))])
+
+
+def assemble(lines: list[Line], body: float | None = None) -> str:
     """Joins lines into paragraphs and marks headings with '## '."""
     if not lines:
         return ""
-    weights = [size for line in lines for size in [line.size] * max(1, len(line.text))]
-    body = _median(weights)
+    body = body or _body(lines)
     pitch = [a.middle - b.middle for a, b in itertools.pairwise(lines) if a.middle > b.middle]
     # Most steps down a page are between lines of one paragraph: take the lower quarter.
     usual = sorted(pitch)[len(pitch) // 4] if pitch else body * 1.6
@@ -244,20 +270,39 @@ def readable(text: str) -> bool:
     return broken / len(visible) < 0.05 and letters / len(visible) > 0.35
 
 
+# The end of a sentence, of a heading or of a row of a table.
+_ENDS = re.compile(rf"([.!?؟:؛][)\]»”\"]*|(^|\n)(## [^\n]*|[^\n]*{CELL}[^\n]*))$")
+
+
 def page_text(page: Any) -> str:
     textpage = page.get_textpage()
     try:
-        rows = list(_rows(textpage))
+        rows = downwards(list(_rows(textpage)))
     finally:
         textpage.close()
     letters = [g.char for row in rows for g in row]
     page_is_rtl = sum(map(_is_rtl, letters)) > sum(map(_is_latin, letters))
-    lines = [
-        Line(text, _median([g.size for g in row]), _median([g.middle for g in row]))
-        for row in rows
-        if (text := order_line(row, page_is_rtl))
-    ]
-    return assemble(lines)
+
+    def line(row: list[Glyph], text: str) -> Line:
+        return Line(text, _median([g.size for g in row]), _median([g.middle for g in row]))
+
+    found = regions(rows, page_is_rtl)
+    if found is None:
+        return assemble([line(row, text) for row in rows if (text := order_line(row, page_is_rtl))])
+    read: list[tuple[bool, list[Line]]] = []
+    for region in found:
+        rows_of = ((cells, [order_line(cell, page_is_rtl) for cell in cells]) for cells in region.lines)
+        lines = [line([g for c in cells for g in c], CELL.join(filter(None, texts))) for cells, texts in rows_of]
+        read.append((region.table, [x for x in lines if x.text]))
+    body = _body([x for _, lines in read for x in lines])
+    page = ""
+    for table, lines in read:
+        # A row of a table is a block of its own, so that no sentence can run from one row into the next.
+        for block in [x.text for x in lines] if table else [assemble(lines, body)]:
+            # A sentence may begin at the foot of one column and end at the head of the next.
+            runs_on = page and not table and not _ENDS.search(page) and not block.startswith("## ")
+            page += ("\n" if runs_on else "\n\n" if page else "") + block
+    return page
 
 
 def open_pdf(path: Path) -> Any:

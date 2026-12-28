@@ -1,7 +1,9 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Check, MessageCircleQuestionMark, NotebookPen } from 'lucide-react';
-import { useEffect, useId, useRef, useState, type ReactNode, lazy, Suspense } from 'react';
+import { useContext, useEffect, useId, useRef, useState, type ReactNode, lazy, Suspense } from 'react';
+import { preload } from 'react-dom';
 import { useNavigate, useParams } from 'react-router';
+import { useLook } from '@/ade/theme';
 import { api, ApiError, OfflineError } from '@/api/client';
 import { keepNewest } from '@/api/newest';
 import { newId } from '@/api/id';
@@ -10,6 +12,8 @@ import type { Schemas } from '@/api/types';
 import { Actions, FocusFrame } from '@/app/focus';
 import { useAccount } from '@/app/guard';
 import { PageProblem } from '@/app/problem';
+import { LabHands } from '@/features/stp/place';
+import { firstOf, inLab, photograph, shapeOfWindow, staysInLab, topicOf } from '@/features/stp/topic';
 import { useI18n } from '@/i18n';
 import { useWords, words } from '@/i18n/words';
 import { Button, IconButton } from '@/ui/button';
@@ -29,19 +33,21 @@ import { SourceLine } from './source';
 import { useElapsed } from './use-elapsed';
 import { dirOf } from '@/ui/direction';
 
-// The words of a lesson do not wait for its drawings. Both are asked for with this page, so they are there when the
-// lesson arrives, and nothing is pushed away later.
-const visual = import('./visual/visual');
-const Visual = lazy(() => visual.then((x) => ({ default: x.Visual })));
-const seeIt = import('@/features/studio/see-it');
-let known: Awaited<typeof seeIt> | null = null;
-void seeIt.then((x) => { known = x; }, () => undefined);
+// The words of a lesson do not wait for its drawings. Which ideas have a simulation is asked for with this page
+// (vite.config.ts asks for it earlier still), so it is known when the lesson arrives, and nothing is pushed away later.
+const visual = () => import('./visual/visual');
+const Visual = lazy(() => visual().then((x) => ({ default: x.Visual })));
+const scenes = import('@/features/studio/scene-for');
+let known: Awaited<typeof scenes> | null = null;
+void scenes.then((x) => { known = x; }, () => undefined);
 /** The simulation of an idea. Which there are is known before the lesson's first word on most days, and the text never waits for it. */
 function useScene(title: string, wanted: boolean) {
   const [here, setHere] = useState(known);
-  useEffect(() => { if (!here) void seeIt.then(setHere, () => undefined); }, [here]);
+  useEffect(() => { if (!here) void scenes.then(setHere, () => undefined); }, [here]);
   return wanted ? here?.sceneFor(title) ?? null : null;
 }
+/** The lesson that happens in its lab: the same steps, in a room of their own. */
+const LabRoom = lazy(() => import('@/features/stp/room'));
 const PagePeek = lazy(() => import('@/features/library/page-peek'));
 const Beside = lazy(() => import('@/features/ask/beside'));
 const Notes = lazy(() => import('./notes'));
@@ -100,12 +106,16 @@ const own = words({
 const toSource = new EventTarget();
 
 /** The text of a part with its experiment and its source: beside it where there is room, or one press away. */
-function Desk({ part, start, children }: { part: Schemas['ExplainOut']; start?: string | undefined; children: ReactNode }) {
+function Desk({ part, lesson, start, children }: { part: Schemas['ExplainOut']; lesson: string; start?: string | undefined; children: ReactNode }) {
   const say = useWords(own);
   const [asked, setAsked] = useState(0);
   useEffect(() => { const show = () => setAsked((n) => n + 1); toSource.addEventListener('show', show); return () => toSource.removeEventListener('show', show); }, []);
-  const scene = useScene(part.title, !part.visual);
-  const lab = part.visual ? <Drawing spec={part.visual} /> : scene;
+  // In the lab the experiment is the room itself.
+  const room = inLab(lesson);
+  // A drawing of a later part is there when that part comes. The lab draws nothing beside itself.
+  useEffect(() => { if (!room) void visual().catch(() => undefined); }, [room]);
+  const scene = useScene(part.title, !part.visual && !room);
+  const lab = room ? null : part.visual ? <Drawing spec={part.visual} /> : scene;
   const source = part.sources.find((x) => x.document_id);
   const beside: Pane[] = [
     ...(lab ? [{ id: 'lab', label: say('lab'), body: lab }] : []),
@@ -120,6 +130,15 @@ function Example({ text, open }: { text: string; open: boolean }) {
   const body = <p dir={dirOf(text)} className="measure">{text}</p>;
   return open ? <section className="well px-5 py-4 tiny:px-3"><h2 className="mb-1 text-small font-semibold text-muted">{t('study.example')}</h2>{body}</section>
     : <details className="well px-5 tiny:px-3"><summary className="tap flex items-center font-semibold">{t('study.example')}</summary><div className="pb-4">{body}</div></details>;
+}
+
+/** The words of a part, with the example before them for whoever learns that way. What the lab puts in the hand comes after the first of them, if they are few. */
+function Words({ text, example }: { text: string; example?: ReactNode }) {
+  const hands = useContext(LabHands);
+  const [first = '', ...more] = text.split('\n').filter((line) => line.trim());
+  const lead = hands && !example && first.length <= 160 ? first : '';
+  const rest = lead ? more.join('\n') : text;
+  return <>{lead ? <Prose text={lead} className="text-reading" /> : null}{hands}{example}{rest ? <Prose text={rest} className="text-reading" /> : null}</>;
 }
 
 const STYLES = ['simple', 'example', 'analogy', 'steps'] as const;
@@ -156,11 +175,10 @@ function Explain({ session, send, busy }: StepProps) {
   const first = order === 'example_first' && part.example;
   return (
     <>
-      <Desk part={part} start={visualFirst ? 'lab' : undefined}>
+      <Desk part={part} lesson={session.lesson_title} start={visualFirst ? 'lab' : undefined}>
         <Tile className="grid grid-cols-1 gap-5 px-5 py-5 tiny:px-4 @2xl/page:px-8 @2xl/page:py-7">
           <header className="flex items-start justify-between gap-4 tiny:flex-wrap"><h1 className="text-title"><bdi>{part.title}</bdi></h1><Phase at="explain" /></header>
-          {first ? <Example text={part.example} open /> : null}
-          <Prose text={part.text} className="text-reading" />
+          <Words text={part.text} example={first ? <Example text={part.example} open /> : null} />
           {again.shown}
           {/* A short example is part of the explanation. A long one waits until it is wanted. */}
           {first ? null : <Example text={part.example} open={order === 'detailed' || part.example.length < 260} />}
@@ -178,7 +196,7 @@ const PHASES = ['explain', 'recall', 'feedback', 'repair', 'link'] as const;
 function Phase({ at }: { at: (typeof PHASES)[number] }) {
   const { t } = useI18n();
   return (
-    <p className="grid shrink-0 justify-items-center gap-0.5 text-micro text-muted">
+    <p className="phase grid shrink-0 justify-items-center gap-0.5 text-micro text-muted">
       <svg viewBox="-12 -12 24 24" aria-hidden className="size-8">{PHASES.map((p, i) => <path key={p} d="M0-1.5C-3.4-4.4-3.2-8.6 0-11C3.2-8.6 3.4-4.4 0-1.5Z" transform={`rotate(${i * 72})`} fill={p === at ? 'var(--accent)' : 'var(--border-strong)'} />)}</svg>
       {t(`study.phase.${at}`)}
     </p>
@@ -220,7 +238,7 @@ function Recall({ session, send, busy }: StepProps) {
         <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1"><p className="measure flex-[1_1_16rem] text-small text-muted">{t('study.recallHint')}</p><Button look="plain" className="-mx-3 text-small" disabled={busy} onClick={() => send('reread')}>{t('study.reread')}</Button></div>
       </Tile>
       <Actions>
-        <div className="flex gap-2.5 sm:contents">
+        <div className="flex flex-wrap gap-2.5 sm:contents">
           <Button type="submit" size="large" className="max-sm:flex-1" busy={busy} disabled={!isFilled(question.kind, value)}>{t('study.submit')}</Button>
           <Button look="quiet" size="large" className="px-6" disabled={busy} onClick={() => submit(nothing(question.kind))}>{t('study.dontKnow')}</Button>
         </div>
@@ -290,11 +308,11 @@ function Repair({ session, send, busy }: StepProps) {
   const again = Rephrase({ sessionId: session.id });
   return (
     <>
-      <Desk part={part}>
+      <Desk part={part} lesson={session.lesson_title}>
         <Tile className="grid grid-cols-1 gap-5 px-5 py-5 tiny:px-4 @2xl/page:px-8 @2xl/page:py-7">
           <header className="flex items-start justify-between gap-4 tiny:flex-wrap"><h1 className="text-title"><bdi>{part.title}</bdi></h1><Phase at="repair" /></header>
           {part.cause ? <Notice tone="info">{tx('study.cause', part.cause.kind).replace('{title}', part.cause.concept?.title ?? '')}</Notice> : null}
-          <Prose text={part.text} className="text-reading" />
+          <Words text={part.text} />
           {again.shown}
           {part.confused_with ? <section className="well px-5 py-4 tiny:px-3"><h2 className="text-small text-muted">{t('study.notThis')}</h2><p className="font-semibold"><bdi>{part.confused_with.title}</bdi></p><p dir={dirOf(part.confused_with.summary)} className="measure">{part.confused_with.summary}</p></section> : null}
           {part.mnemonic ? <Mnemonic text={part.mnemonic} /> : null}
@@ -393,6 +411,7 @@ export function SessionPage() {
   const pieces: Piece[] = (data?.track ?? []).map((x, i) => (x.result === 'passed' ? 'done' : x.result === 'parked' ? 'parked' : i === data?.part && !finished ? 'now' : 'left'));
   const Step = data && data.step !== 'summary' ? steps[data.step] : null;
   const asking = data?.step === 'recall';
+  const { resolvedMode } = useLook();
   const askName = say(asking ? 'askQuestion' : 'askPart');
   const part = data?.explain ?? data?.repair ?? null;
   const close = () => setSide(null);
@@ -403,20 +422,32 @@ export function SessionPage() {
         onSource={part?.sources.some((x) => x.document_id) ? () => { toSource.dispatchEvent(new Event('show')); if (!wide) close(); } : undefined} onQuiz={part ? () => { close(); send('ready'); } : undefined} />
     </Suspense>
   );
-  return (
-    <FocusFrame onLeave={leave} leaveLabel={t('study.leave')} wide={Boolean(part)}
-      progress={data ? <Parts session={data} pieces={pieces} /> : <Pieces pieces={pieces} />}
-      end={<>
+  const frame = {
+    onLeave: leave,
+    leaveLabel: t('study.leave'),
+    progress: data ? <Parts session={data} pieces={pieces} /> : <Pieces pieces={pieces} />,
+    end: (
+      <>
         <span role="timer" className="min-w-12 text-center text-small tabular-nums text-muted max-[26rem]:hidden">{clock(seconds)}</span>
         {data && !finished ? <><IconButton label={askName} aria-expanded={side === 'ask'} onClick={() => turn('ask')}><MessageCircleQuestionMark size={20} aria-hidden /></IconButton><IconButton label={t('study.notes')} aria-expanded={side === 'notes'} onClick={() => turn('notes')}><NotebookPen size={20} aria-hidden /></IconButton></> : null}
-      </>}
-      side={panel && wide ? <aside aria-label={side === 'notes' ? t('study.notes') : askName} className="pane ink-room sticky top-3 my-3 me-3 h-[calc(100dvh-1.5rem)] w-96 shrink-0 overflow-y-auto rounded-panel p-5">{panel}</aside> : null}>
+      </>
+    ),
+    side: panel && wide ? <aside aria-label={side === 'notes' ? t('study.notes') : askName} className="pane ink-room sticky top-3 my-3 me-3 h-[calc(100dvh-1.5rem)] w-96 shrink-0 overflow-y-auto rounded-panel p-5">{panel}</aside> : null,
+  };
+  const page = (
+    <>
       {session.isPending ? <LoadingBlock lines={5} /> : session.isError ? <PageProblem error={session.error} onRetry={() => void session.refetch()} /> : (
         <div key={data!.version} ref={top} tabIndex={-1} className="appear flex flex-1 flex-col outline-none">
           {Step ? <Step session={data!} send={send} busy={act.isPending} /> : <Suspense fallback={<LoadingBlock lines={4} />}><Summary session={data!} now={worked} /></Suspense>}
         </div>
       )}
       {data && !wide ? <Dialog open={panel !== null} onClose={close} title={side === 'notes' ? t('study.notes') : askName}>{panel}</Dialog> : null}
-    </FocusFrame>
+    </>
   );
+  if (staysInLab(sessionId, data?.lesson_title)) {
+    // The photograph that this part begins with is asked for together with the code of the lab, and not after it.
+    if (data) preload(photograph(shapeOfWindow(), firstOf(topicOf(part?.title)), resolvedMode === 'dark'), { as: 'image', fetchPriority: 'high' });
+    return <Suspense fallback={<LoadingBlock />}><LabRoom {...frame} at={data?.step} part={part?.title} moment={version}>{page}</LabRoom></Suspense>;
+  }
+  return <FocusFrame {...frame} wide={Boolean(part)}>{page}</FocusFrame>;
 }

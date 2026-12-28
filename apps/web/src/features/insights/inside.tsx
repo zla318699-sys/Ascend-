@@ -1,14 +1,14 @@
 import { ChevronDown } from 'lucide-react';
 import { useId, useState } from 'react';
 import type { Schemas } from '@/api/types';
-import { practiceLink } from '@/features/advice/advice';
+import { practiceLink } from '@/features/practice/links';
 import { Idea, pressable } from '@/features/evidence/idea';
 import { countLevels, LevelBar, levelIcon, LEVELS, type Leaf, type Level } from '@/features/progress/progress';
 import { useI18n } from '@/i18n';
 import { useWords, words } from '@/i18n/words';
 import { LinkButton } from '@/ui/button';
 import { cx } from '@/ui/cx';
-import { Fold } from '@/ui/motion';
+import { Fold } from '@/ui/fold';
 import { Tile } from '@/ui/tile';
 
 const own = words({

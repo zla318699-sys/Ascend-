@@ -29,6 +29,23 @@ Environment: Ubuntu 24.04, 4 processors, 16 GB, Python 3.13, Node 22, PostgreSQL
 
 Seven tests are skipped on the phone, seven on the desktop and one on the tablet, on purpose: a rule about a wide page is not tested on a narrow one, and the other way round, and pictures of the looks are compared on one size only.
 
+### New on top of 0.4.0: the lab, the paper, and what a page weighs
+
+The last run, on commit `5067088`: 733 tests of the server, 292 in the browser on a phone, 284 on a desktop and 68 on a tablet, 322 units, 399 in the Supabase lab, and none failed ([its records](../evidence/lab/README.md#the-last-run)).
+
+| Rule | Test |
+|---|---|
+| While a question is open its answer is in no answer of the server, and nothing of it is on the page: read at every question of a whole lesson in the lab | `lab.spec.ts`, `desk.test.tsx`, `review.spec.ts` |
+| The whole lesson in the lab is done with the keyboard alone | `lab.spec.ts` |
+| On three phones the scene, the name of the part, its first words and what can be done stand in one window | `lab.spec.ts` |
+| While a question is open nothing shows through the photograph | `lab.spec.ts` |
+| Words on a photograph are measured against what is really drawn behind them, by day and by night | `photograph.spec.ts` |
+| No letter is under 15 px on a phone, on the pages that were drawn anew | `lab.spec.ts`, `review.spec.ts`, `type.test.mjs` |
+| No word of the Arabic list is left out of a build, and every page, opened by itself, speaks in words | `said.test.ts`, `words.spec.ts` |
+| The mark behind the chosen one glides there from the last place, and not for whoever asked for stillness | `glide.test.tsx`, `motion.spec.ts` |
+| Today, a lesson and a lesson in its lab need no more than 165 KB of script, signing in and the review no more than 180 | `npm run budget` |
+| Two columns are read one after the other, and nothing is taught from the row of a table | `test_regions.py` |
+
 ### New with version 0.4.0
 
 | Rule | Test |

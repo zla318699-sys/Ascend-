@@ -5,7 +5,7 @@ import { useI18n } from '@/i18n';
 import { PageBox } from '@/ui/page-box';
 import { LoadingBlock } from '@/ui/feedback';
 import { Backdrop, OfflineBanner } from './backdrop';
-import { UpdatePrompt } from './update';
+import { UpdatePrompt } from './update-host';
 import { Dock, Rail } from './ways';
 
 const canHandOver = typeof document !== 'undefined' && 'startViewTransition' in document;

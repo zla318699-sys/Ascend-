@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { Backdrop, OfflineBanner } from '@/app/backdrop';
-import { UpdatePrompt } from '@/app/update';
+import { UpdatePrompt } from '@/app/update-host';
 import { cx } from '@/ui/cx';
 import { Mark } from '@/ui/mark';
 import { Lean } from '@/ui/motion';

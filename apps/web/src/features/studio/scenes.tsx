@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useRef, useState, type ComponentType, type LazyExoticComponent } from 'react';
 import { Skeleton } from '@/ui/feedback';
-import { Begin, Restart } from './player';
+import { Begin, Restart } from './begin';
 import { SIMS } from './registry';
 
 /** Each simulation as a component, by name. Its code comes when it is first drawn. */

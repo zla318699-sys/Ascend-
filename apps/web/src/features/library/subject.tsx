@@ -7,7 +7,7 @@ import { keys, useLessons, usePlant, useStartLesson } from '@/api/queries';
 import type { Schemas } from '@/api/types';
 import { useAccount } from '@/app/guard';
 import { PageProblem } from '@/app/problem';
-import { practiceLink } from '@/features/advice/advice';
+import { practiceLink } from '@/features/practice/links';
 import { useI18n } from '@/i18n';
 import { useWords, words } from '@/i18n/words';
 import { Button, IconButton, LinkButton } from '@/ui/button';

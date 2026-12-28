@@ -1,6 +1,7 @@
 /** Reviews: they work without a connection and nothing is counted twice when it returns. */
 import { expect, test, type Page } from '@playwright/test';
 import { Person, serviceWorkerReady, withDueCards } from './helpers';
+import { faint, lightAt, small, wrong } from './looked';
 
 const SAID = 'قلتها في سري، ورّيني';
 /** Everything this device keeps for its owner, as text. */
@@ -70,8 +71,9 @@ test('cards reviewed offline are sent once when the connection returns', async (
   test.setTimeout(80_000);
   const learner = await Person.create(browser, baseURL!);
   await withDueCards(learner);
-  const before = await learner.get<{ cards: unknown[] }>('/reviews/queue');
+  const before = await learner.get<{ cards: { id: string }[] }>('/reviews/queue');
   expect(before.cards.length).toBeGreaterThan(1);
+  const backs = await Promise.all(before.cards.slice(0, 2).map(async (c) => (await learner.post<{ back: string }>(`/cards/${c.id}/turn`, { how: 'said' })).back));
   const { page } = learner;
   await page.goto('/review');
   await serviceWorkerReady(page);
@@ -82,8 +84,11 @@ test('cards reviewed offline are sent once when the connection returns', async (
   await page.context().setOffline(true);
   await page.reload();
   for (let i = 0; i < 2; i += 1) {
+    await expect(page.locator('main')).not.toContainText(backs[i]!.slice(0, 24));
     await page.getByRole('button', { name: SAID }).click();
     await expect(page.getByRole('heading', { name: 'الإجابة' })).toBeVisible();
+    // The answer itself, out of the sealed pack, and not only the word above it.
+    await expect(page.locator('main')).toContainText(backs[i]!.slice(0, 24));
     await page.getByRole('button', { name: /^عارفها/ }).click();
   }
   await expect(page.getByText('مفيش نت دلوقتي')).toBeVisible();
@@ -96,4 +101,115 @@ test('cards reviewed offline are sent once when the connection returns', async (
   await page.waitForTimeout(400);
   const after = await learner.get<{ cards: { due_at: string }[] }>('/reviews/queue');
   expect(after.cards.filter((c) => new Date(c.due_at) < new Date()).length).toBe(before.cards.length - 2);
+});
+
+test('on a phone what was said, the answer, and the four ways to grade it stand in one window', async ({ browser, baseURL }, info) => {
+  test.skip(info.project.name !== 'phone', 'the sheet is as low as its window is wide');
+  const learner = await Person.create(browser, baseURL!, { still: true });
+  const subject = await learner.post<{ id: string }>('/subjects', { title: 'Switching' });
+  await learner.post('/cards', { subject_id: subject.id, front: 'يعني إيه Broadcast Storm؟', back: 'إطارات بث بتلف في الشبكة من غير ما تقف، لحد ما الأجهزة تنشغل بيها.', hint: '' });
+  const { page } = learner;
+  const low: string[] = [];
+  for (const [width, height] of [[390, 844], [412, 839]] as const) {
+    await page.setViewportSize({ width, height });
+    await page.goto('/review');
+    await page.getByLabel('اكتب اللي فاكره').fill('بيمنع اللوب');
+    await page.getByRole('button', { name: 'قارن إجابتي' }).click();
+    const grades = page.getByRole('button', { name: /^(نسيتها|صعبة|عارفها|سهلة)/ });
+    await expect(grades).toHaveCount(4);
+    await page.waitForTimeout(400);
+    const { least, bar } = await page.evaluate(() => ({ least: Math.max(...[...document.querySelectorAll('.desk fieldset button, .desk [data-grades] button')].map((b) => b.getBoundingClientRect().bottom)), bar: document.querySelector('[data-dock]')!.getBoundingClientRect().top }));
+    if (least > bar - 4) low.push(`${width}x${height}: the grades end at ${Math.round(least)}, the bar begins at ${Math.round(bar)}`);
+  }
+  expect(low).toEqual([]);
+});
+
+test('the paper stays under the words while the photograph of a thinner stack is on its way', async ({ browser, baseURL }) => {
+  const learner = await Person.create(browser, baseURL!, { still: true });
+  const subject = await learner.post<{ id: string }>('/subjects', { title: 'Switching' });
+  for (const n of [1, 2]) await learner.post('/cards', { subject_id: subject.id, front: `سؤال ${n}`, back: `إجابة ${n}`, hint: '' });
+  const { page } = learner;
+  let arrive = () => {};
+  const held = new Promise<void>((done) => { arrive = done; });
+  const thinner = page.waitForRequest(/\/objects\/review\/stack-1\.avif/);
+  await page.context().route('**/objects/review/stack-1.avif*', async (route) => { await held; await route.continue(); });
+  const stack = () => page.locator('.desk-paper').evaluateAll((all) => all.map((e) => /stack-\d/.exec(getComputedStyle(e).getPropertyValue('--stack'))![0]).join());
+  await page.goto('/review');
+  await expect(page.getByRole('button', { name: 'مش فاكر' })).toBeVisible();
+  // It is asked for while the card before it is being read.
+  await thinner;
+  await page.getByRole('button', { name: 'مش فاكر' }).click();
+  await page.getByRole('button', { name: 'تمام، رجّعهالي بكرة' }).click();
+  await expect(page.getByRole('button', { name: 'مش فاكر' })).toBeVisible();
+  await page.waitForTimeout(400);
+  const box = (await page.locator('.desk-sheet').boundingBox())!;
+  expect(await lightAt(page, box.x + 12, box.y + box.height / 2) - await lightAt(page, box.x + box.width / 2, box.y - 24), 'the words lie on paper').toBeGreaterThan(12);
+  expect(await stack()).toBe('stack-2');
+  arrive();
+  await expect.poll(stack).toBe('stack-1');
+});
+
+test('without the photograph of the paper the words still lie on a sheet that they can be read on', async ({ browser, baseURL }) => {
+  const learner = await Person.create(browser, baseURL!, { still: true });
+  await withDueCards(learner);
+  const { page } = learner;
+  await page.context().route('**/objects/review/**', (route) => route.abort());
+  for (const mode of ['light', 'dark']) {
+    await learner.patch('/me/preferences', { mode });
+    await page.goto('/review');
+    await expect(page.locator('html')).toHaveAttribute('data-mode', mode);
+    expect(await faint(page, '.desk', 4.5), mode).toEqual([]);
+    await page.getByRole('button', { name: 'مش فاكر' }).click();
+    await expect(page.getByRole('button', { name: 'تمام، رجّعهالي بكرة' })).toBeVisible();
+    expect(await faint(page, '.desk', 4.5), `${mode}, turned`).toEqual([]);
+  }
+});
+
+test('a card lies on its sheet: written on, compared and graded, by day and by night', async ({ browser, baseURL }, info) => {
+  test.setTimeout(80_000);
+  const learner = await Person.create(browser, baseURL!, { still: true });
+  await withDueCards(learner);
+  const { cards } = await learner.get<{ cards: { id: string }[] }>('/reviews/queue');
+  const { back } = await learner.post<{ back: string }>(`/cards/${cards[0]!.id}/turn`, { how: 'said' });
+  const { page } = learner;
+  const answer = page.getByText(back.split('\n')[0]!.slice(0, 30)).first();
+  const settled = async () => { await page.waitForLoadState('networkidle'); await page.waitForTimeout(400); };
+  const shot = (name: string) => page.screenshot({ path: `pictures/${info.project.name}-review-${name}.png` });
+  /** The photograph of the paper is on the page, and it is lighter than the table that it lies on. */
+  const paper = async () => {
+    const box = (await page.locator('.desk-sheet').boundingBox())!;
+    const [on, off] = [await lightAt(page, box.x + 12, box.y + box.height / 2), await lightAt(page, box.x + box.width / 2, box.y - 24)];
+    return on - off;
+  };
+  await page.goto('/review');
+  await expect(page.getByRole('button', { name: 'مش فاكر' })).toBeVisible();
+  // Whoever recalls has only the question before them.
+  await expect(answer).toHaveCount(0);
+  await settled(); await shot('1-asked');
+  if (info.project.name === 'phone') expect.soft(await small(page, '.desk')).toEqual([]);
+  expect(await paper(), 'the paper is drawn').toBeGreaterThan(12);
+  // What is pressed lies on the table, clear of the paper and of its edge.
+  const edge = await page.locator('.desk-sheet').evaluate((e) => { const r = e.getBoundingClientRect(); const u = parseFloat(getComputedStyle(e.querySelector('.desk-paper')!).getPropertyValue('--u')); return r.bottom + 42 * u; });
+  expect((await page.getByRole('button', { name: 'قلتها في سري، ورّيني' }).boundingBox())!.y - edge, 'room between the paper and the buttons').toBeGreaterThanOrEqual(8);
+  expect(await wrong(page)).toEqual([]);
+  await page.getByLabel('اكتب اللي فاكره').fill('الغلاف فيه عنوان التقرير واسم اللي كتبه وتاريخه.');
+  await shot('2-written');
+  await page.getByRole('button', { name: 'قارن إجابتي' }).click();
+  await expect(answer).toBeVisible();
+  await settled(); await shot('3-turned');
+  if (info.project.name === 'phone') expect.soft(await small(page, '.desk')).toEqual([]);
+  expect(await wrong(page)).toEqual([]);
+  await page.keyboard.press('3');
+  await expect(answer).toHaveCount(0);
+  await page.getByRole('button', { name: 'مش فاكر' }).click();
+  await expect(page.getByRole('button', { name: 'تمام، رجّعهالي بكرة' })).toBeVisible();
+  await settled(); await shot('4-forgotten');
+  expect(await wrong(page)).toEqual([]);
+  // The look belongs to the account: what is written on the device alone is gone a moment later, and the night with it.
+  await learner.patch('/me/preferences', { mode: 'dark' });
+  await page.reload();
+  await expect(page.locator('html')).toHaveAttribute('data-mode', 'dark');
+  await expect(page.getByRole('button', { name: 'مش فاكر' })).toBeVisible();
+  await settled(); await shot('5-night');
+  expect(await wrong(page)).toEqual([]);
 });

@@ -171,6 +171,25 @@ The owner's critique was written from pictures. Each of its points was looked fo
 
 Six tests had been true by chance, and that is worth remembering. One asked whether something is hidden before the page was there: nothing at all is hidden too. One measured a list that was as long as the data of the day. One measured a page before it had its width. One counted the rows behind a filter, and two filters may hold as many. Two took the first idea of a list whose order is chance. For one of them two of the 22 questions it could have taken made it fall, for the other an idea with two questions of one kind. The first showed itself when the server's tests ran on Supabase's own database, the second when they were run again and again. Each now makes sure first that the thing it speaks of exists.
 
+## What was found by putting the lab and the paper on 0.4.0
+
+Pull request 8 was made on 0.3.1, as pictures first and then as pages. These are the things that its pictures and its own tests did not show, on 28 December 2026.
+
+| How | What | Now |
+|---|---|---|
+| Putting the paper on the server of 0.4.0 | It read the answer of a card from the queue, which has held none since 0.4.0. It turned to an empty answer, without an error and without a type that was wrong | It asks for the answer where 0.4.0 has it, after an attempt, and without a network it opens the sealed pack |
+| Reading what the server sends, at every question of a whole lesson in the lab | Nothing: no answer is in it before an attempt | A test reads it |
+| Looking at the tests of the night, of another room and of English | They had photographed none of the three: the look belongs to the account, and what was written on the device was gone a moment later | They set it on the account, and prove it |
+| Opening the lab at ten sizes | The cross of a stopped port lay beside its circle and over its word. "Blocked" ended outside a phone. The table lay on SW1. The questions beside the lesson opened below a tablet. Boxes showed around the switches while a question was open | Each is right, and each has its test |
+| Going through the lesson with the keyboard alone | A switch took the focus under the page that had slid over it | The scene comes back |
+| Measuring words against the picture that is really behind them, in 28 looks | In three looks of glass by day the names of the switches had a contrast of 1.0 to 1.1, the bar beside a card 1.4 to 3.1. axe says nothing about words on a picture | At least 4.5, and a test measures |
+| Holding the pictures of before and of now side by side | On a phone the paper pushed the four grades of a card half under the bar | They stand above it |
+| Recording every frame that is shown while cards are graded on a slow line | When the stack got thinner the paper was gone until the next photograph had come, for half a second. Without a network, on a device that never had it, it never came | The next one is fetched while the card before it is being read, and is laid over the old one. A plain sheet lies under both |
+| Letting the size check count what a page really asks for | A lesson in its lab weighed 192 KB of the 180 that the check said it kept to, and the review 191, in 0.4.0 as well | Today, a lesson and its lab are under 165, the review is at 157 ([decision 21](docs/adr/0021-a-page-weighs-what-it-is-made-of.md)) |
+| Measuring what became later when the files became smaller | The words of a lesson were there before it was known that it has an experiment, and the row of tabs pushed them down. The lab waited for drawings that it does not use. And 0.4.0 had set the lines of a lesson twice | What a lesson needs at once is asked for by the page itself. Nothing moves, and nothing is later than in 0.4.0 |
+| Looking at the list of what is asked for early | One file of two with the same name was the wrong one | A file is found by its source |
+| Running every browser test on a busy computer | One test counted ideas of the map while they were still out of sight | It counts what can be seen, and still finds a page that is pushed on purpose |
+
 ## Choices that were turned down in version 0.4.0
 
 They are [in the report](docs/reports/critique-v4.md#suggestions-that-were-not-followed), each with its reason: seven drawn rooms for the palace, sounds for the break, dragging sentences, a light for mastery in the palace, another icon, and a score of our own.

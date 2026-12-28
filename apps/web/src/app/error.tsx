@@ -3,7 +3,7 @@ import { useLocation } from 'react-router';
 import { useI18n } from '@/i18n';
 import { Button, LinkButton } from '@/ui/button';
 import { EmptyState } from '@/ui/feedback';
-import { openAgain } from './update';
+import { openAgain } from './open-again';
 
 /** The drawing comes by itself, if it can: a page may have fallen because nothing can be fetched now. */
 interface DrawnProps { name: 'plug'; show?: boolean }

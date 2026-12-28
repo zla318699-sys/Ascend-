@@ -5,6 +5,7 @@ import { keys, useStartLesson } from '@/api/queries';
 import type { Schemas } from '@/api/types';
 import { useI18n, type I18n } from '@/i18n';
 import type { Values } from '@/i18n/core';
+import { practiceLink } from '@/features/practice/links';
 import { Button, IconButton, LinkButton, type ButtonProps } from '@/ui/button';
 import { useToast } from '@/ui/feedback';
 
@@ -22,19 +23,6 @@ export function adviceText(r: Advice, { t, percent, relativeDay }: I18n): { titl
   };
   return { title: t(`advice.${r.kind}.title`, values), why: t(`advice.${r.kind}.why`, values), action: t(`advice.${r.kind}.action`) };
 }
-
-export const practiceLink = (subjectId?: string | null, conceptIds: string[] = []) => {
-  const query = new URLSearchParams();
-  if (subjectId) query.set('subject', subjectId);
-  if (conceptIds.length > 0) query.set('concepts', conceptIds.join(','));
-  const text = query.toString();
-  return `/practice${text ? `?${text}` : ''}`;
-};
-
-/** A sitting made only of ideas that went wrong and are not put right yet. */
-/** One idea out of the notebook: a short reminder, then two questions that are not the missed one. */
-export const mendLink = (subjectId: string, conceptId: string) => `/practice?focus=mistakes&subject=${subjectId}&concepts=${conceptId}`;
-export const recoveryLink = (subjectId?: string | null) => `/practice?focus=mistakes${subjectId ? `&subject=${subjectId}` : ''}`;
 
 const target = (r: Advice): string | null => {
   switch (r.kind) {

@@ -22,7 +22,7 @@ What is not finished, not proven, or needs the owner. Updated 2026-12-28, for 0.
 **Nobody has used 0.4.0 but the agent that wrote it.** The number of presses, the order of a page and the words were judged by rules and by looking, not by watching a learner. The most useful next step is one person with a real phone and one with a screen reader.
 
 **Reading files**
-- Pages with several columns or complex tables can come out in the wrong order. The page itself is always one tap away.
+- Two columns of sentences are read one after the other, and no concept or question is made from a row of a table. Diagrams with words in them, and columns that nearly touch, can still come out in the wrong order. The page itself is always one tap away.
 - Handwriting is not read.
 - Concepts and questions are taken from sentences that define, compare, list or give a reason. A text that never defines its terms gives few of them, and says so.
 
@@ -35,9 +35,11 @@ What is not finished, not proven, or needs the owner. Updated 2026-12-28, for 0.
 
 **Speed.** The very first visit, on a line held to slow 4G and a processor four times slower, paints its largest element at 1.9 to 2.0 s, under the limit of 2.5 s. The sign-in form can be used at 2.5 s. No physical phone was measured. Numbers in [performance](reports/performance.md).
 
-**The letters, once.** The first time ever that a device loads the letters for reading, the lines of a page can be set twice within 15 ms. It was seen in the notebook of mistakes. From the second page on they are there.
+**The letters, once.** The first time ever that a device loads the letters for reading, the lines of a page can be set twice within 15 ms. It was seen in the notebook of mistakes. A lesson asks for them before its words have come, so it is set once. From the second page on they are there.
 
-**Room for more code.** Today needs 177 KB of the 180 KB that the directive allows, and a lesson 178. The next thing on those pages has to be fetched later, or take something out.
+**A card on a small phone.** On a window of 390 x 844 or 412 x 839 a short answer and the four ways to grade it are seen together. On 360 x 740 and lower, or with a longer answer, the grades are reached by moving the page up.
+
+**Room for more code.** Today needs 155 KB of its 165, a lesson 151, and a lesson in its lab 164. The next thing in the lab has to be fetched later, or take something out ([decision 21](adr/0021-a-page-weighs-what-it-is-made-of.md)).
 
 **3D.** Five live scenes and the glass of the break, seen and recorded with software drawing only, because this computer has no graphics card. Their frame rate on a real one is unknown. The photograph underneath always works, and the app says in a sentence why it shows one.
 

@@ -1,13 +1,13 @@
 /** Nothing that is being read moves because something else arrived. */
 import { expect, type Browser, type Page } from '@playwright/test';
-import { passTime, Person } from './helpers';
+import { passTime, Person, withDueCards } from './helpers';
 import { test } from './pages';
 
 declare global { interface Window { __moved: { by: number; what: string }[] } }
 /** The limit of a good page: https://web.dev/articles/cls. */
 const LIMIT = 0.1;
 const GROUPS = {
-  'today and studying': ['today', 'study', 'session', 'computer', 'practice', 'focus', 'review', 'palace', 'plan', 'mistakes'],
+  'today and studying': ['today', 'study', 'session', 'in-lab', 'computer', 'practice', 'focus', 'review', 'palace', 'plan', 'mistakes'],
   'the library and the studio': ['library', 'lessons', 'patterns', 'map', 'bank', 'studio', 'simulation', 'code', 'lab'],
   'exams, notes and answers': ['exams', 'result', 'readiness', 'notes', 'note', 'report', 'ask', 'talk', 'insights'],
   'settings and classes': ['classes', 'settings', 'settings-study', 'settings-account', 'settings-data', 'missing'],
@@ -52,6 +52,16 @@ for (const [group, names] of Object.entries(GROUPS)) test(`nothing jumps while a
   expect(await jumps(page, people.learnerPages, names)).toEqual([]);
 });
 
+test('nothing jumps while a page fills: a question in the lab, and a card on its sheet', async ({ people, browser, baseURL }) => {
+  const asks = await slowly(browser, people.pupil.page, baseURL!);
+  expect(await jumps(asks, people.pupilPages, Object.keys(people.pupilPages))).toEqual([]);
+  const learner = await Person.create(browser, baseURL!, { still: true });
+  await withDueCards(learner);
+  const page = await slowly(browser, learner.page, baseURL!);
+  expect(await jumps(page, { desk: '/review' }, ['desk'])).toEqual([]);
+  await expect(page.locator('.desk-sheet')).toBeVisible();
+});
+
 test('nothing jumps while a page fills: a teacher', async ({ people, browser, baseURL }) => {
   const page = await slowly(browser, people.teacher.page, baseURL!);
   expect(await jumps(page, people.teacherPages, Object.keys(people.teacherPages))).toEqual([]);
@@ -70,7 +80,8 @@ test('nothing jumps while a page fills: a plan of somebody who missed three thin
   await expect(page.getByRole('region', { name: 'فاتتك ٣ جلسات' }).getByRole('listitem')).toHaveCount(3);
 });
 
-/** Opens a page while one answer of the server is held back. What stood there before it came has to stand there after it. */
+/** Opens a page while one answer of the server is held back. What stood there before it came has to stand there after it. The map is
+ * measured out of sight before it is put in its place, so only what can be seen counts. */
 async function held(page: Page, path: string, late: string) {
   let go!: () => void;
   const gate = new Promise<void>((done) => { go = done; });
@@ -78,7 +89,7 @@ async function held(page: Page, path: string, late: string) {
   await page.route('**/api/v1/**', async (route) => { if (own(route.request().url()) === late) await gate; await route.continue().catch(() => undefined); });
   await page.goto(path);
   await page.waitForTimeout(500);
-  await page.evaluate(() => document.fonts.ready.then(() => { const at = [...document.querySelectorAll('#main :is(h1, h2, h3, li, a, button, textarea, select)')].filter((e) => e.getBoundingClientRect().height > 0).map((e) => [e, e.getBoundingClientRect().top] as const); Object.assign(window, { __at: at }); }));
+  await page.evaluate(() => document.fonts.ready.then(() => { const at = [...document.querySelectorAll('#main :is(h1, h2, h3, li, a, button, textarea, select)')].filter((e) => e.getBoundingClientRect().height > 0 && e.checkVisibility({ visibilityProperty: true, opacityProperty: true })).map((e) => [e, e.getBoundingClientRect().top] as const); Object.assign(window, { __at: at }); }));
   const came = page.waitForResponse((r) => own(r.url()) === late);
   go();
   await came;

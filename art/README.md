@@ -12,6 +12,30 @@ The pictures of ASCEND are made here: 21 objects, one light, one camera, six roo
 | `anchors.py` | Where the five stations lie in the picture of the palace |
 | `leaves.py` | The shadow of a branch on the wall |
 
+## The scenes
+
+Some pictures are places and not objects: the lab of a lesson, the table of a review, the window of Today. A lab is photographed in every state it can be in, and the app only changes from one photograph to the next. What moves and what is pressed lies on top, on the lines and ports that the scene itself gives.
+
+| File in `scenes/` | What it does |
+|---|---|
+| `stp.py` | The spanning tree lab: three switches and their cables, day and night, for a wide window and for a phone |
+| `paper.py` | The sheet of a review: a stack as thick as the cards that wait, and the light that falls on the table |
+| `plant.py` | The plant of Today under its glass, in the colours of each room, day and night |
+| `shapes.py` | Shapes, stuffs, camera and film |
+| `take.py` | Takes the photographs, as PNG. Those already in the folder are left alone |
+| `develop.py` | Makes the AVIF that the app serves, in `apps/web/public/objects/{stp,review,today}` |
+| `places.py` | Writes `apps/web/src/features/stp/places.ts`: where cables, switches and ports lie in the photographs. Run it after every change of the lab |
+
+These follow the light as it really travels, with Mitsuba 3, which is free software under the BSD licence, instead of Blender:
+
+```bash
+python3 -m venv ~/mitsuba && ~/mitsuba/bin/pip install mitsuba trimesh scipy opencv-python-headless 'pillow>=11.3'
+```
+
+```bash
+~/mitsuba/bin/python art/scenes/take.py /tmp/scenes && ~/mitsuba/bin/python art/scenes/develop.py /tmp/scenes
+```
+
 ## Running it
 
 Blender is used as a Python library. It is needed only to make pictures, never by the app.
