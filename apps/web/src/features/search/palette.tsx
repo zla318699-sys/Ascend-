@@ -9,7 +9,7 @@ import { usePreferences } from '@/api/session';
 import type { Schemas } from '@/api/types';
 import { useAccount } from '@/app/guard';
 import { useOnline } from '@/app/online';
-import { practiceLink } from '@/features/advice/advice';
+import { practiceLink } from '@/features/practice/links';
 import { startNote, useShelf } from '@/features/notes/live';
 import { template } from '@/features/notes/report';
 import { useI18n } from '@/i18n';

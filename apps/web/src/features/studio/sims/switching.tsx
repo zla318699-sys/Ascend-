@@ -7,8 +7,9 @@ import { Segmented, Switch as Toggle } from '@/ui/choice';
 import { cx } from '@/ui/cx';
 import { SelectField } from '@/ui/field';
 import { Player, type Guess } from '../player';
-import { frameOf, HOSTS, LINKS, PORT, portLife, receivers, sendFrame, spanningTree, type Bridge, type Field, type Host, type MacTable, type PortState, type Sent, type Vlans } from './models';
+import { frameOf, HOSTS, PORT, portLife, receivers, sendFrame, type Field, type Host, type MacTable, type PortState, type Sent, type Vlans } from './models';
 import { DataTable, Lamp, PICK, term, useSay } from './parts';
+import { LINKS, spanningTree, type Bridge } from './spanning-tree';
 
 const PLACE: Record<Host, [number, number]> = { A: [62, 46], B: [298, 46], C: [62, 194], D: [298, 194] };
 

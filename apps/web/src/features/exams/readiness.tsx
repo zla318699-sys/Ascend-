@@ -5,7 +5,7 @@ import { useId, useState, type ReactNode } from 'react';
 import { api } from '@/api/client';
 import { keys } from '@/api/queries';
 import type { Schemas } from '@/api/types';
-import { practiceLink } from '@/features/advice/advice';
+import { practiceLink } from '@/features/practice/links';
 import { RangeBar } from '@/features/insights/range';
 import { useSource } from '@/features/library/use-source';
 import { useI18n } from '@/i18n';

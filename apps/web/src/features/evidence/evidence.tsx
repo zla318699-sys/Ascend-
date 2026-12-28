@@ -4,7 +4,7 @@ import { useId, useState } from 'react';
 import { api } from '@/api/client';
 import { useStartLesson } from '@/api/queries';
 import type { Schemas } from '@/api/types';
-import { practiceLink } from '@/features/advice/advice';
+import { practiceLink } from '@/features/practice/links';
 import { SourceLine } from '@/features/study/source';
 import { useI18n } from '@/i18n';
 import { useWords, words } from '@/i18n/words';

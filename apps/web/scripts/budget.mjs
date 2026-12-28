@@ -24,10 +24,10 @@ function closure(start, seen = new Set()) {
 const html = readFileSync(join(DIST, 'index.html'), 'utf8');
 const entry = [...html.matchAll(/(?:src|href)="\/assets\/([^"]+\.js)"/g)].map((m) => m[1]);
 const css = [...html.matchAll(/href="\/assets\/([^"]+\.css)"/g)].map((m) => m[1]);
-// Which files carry the page, and how much it may weigh. Signing in is part of the core, so it adds nothing. 180 is the most
+// Which files carry the page, and how much it may weigh. 180 is the most
 // for any of them. Today and a lesson are opened every day, on a phone: 165. A lesson about spanning tree draws its lab
 // before anything else, so what the lab is made of counts with it.
-const PAGES = { 'sign-in': [180], today: [165, 'shell', 'home'], session: [165, 'session'], lab: [165, 'session', 'room'], review: [180, 'shell', 'review'] };
+const PAGES = { 'sign-in': [180, 'auth'], today: [165, 'shell', 'home'], session: [165, 'session'], lab: [165, 'session', 'room'], review: [180, 'shell', 'review'] };
 const HEAVY = /^(scene|world|charts|graph|pdf|editor|topology|motion-features)-/;
 // The navigation, which these pages do not show. One shared icon was once enough to bring all of it into a lesson.
 const BARE = new Set(['sign-in', 'session', 'lab']);

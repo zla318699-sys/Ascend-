@@ -19,8 +19,8 @@ test('a first visitor reads the welcome before the app is here, and nothing move
   const title = page.getByRole('heading', { level: 1 });
   await expect(title).toHaveText('أهلًا بيك في ASCEND');
   await expect(page.locator('form')).toHaveCount(0);
-  // The file with the form is on its way as well. Asked for by the code, it would come one round trip later.
-  await expect.poll(() => asked.some((url) => /\/assets\/auth-/.test(url))).toBe(true);
+  // The files with the form and its fields are on their way as well. Asked for by the code, they would come one round trip later.
+  for (const file of [/\/assets\/auth-/, /\/assets\/field-/]) await expect.poll(() => asked.some((url) => file.test(url)), String(file)).toBe(true);
   // The object is there as well, in the room that this browser has.
   await expect.poll(() => page.locator('.first-thing').evaluate((e) => getComputedStyle(e).backgroundImage)).toContain('/objects/sage-whiskers/seed');
   await page.evaluate(() => document.fonts.ready.then(() => undefined));

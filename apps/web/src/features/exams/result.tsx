@@ -1,5 +1,5 @@
 import type { Schemas } from '@/api/types';
-import { practiceLink } from '@/features/advice/advice';
+import { practiceLink } from '@/features/practice/links';
 import { FeedbackDetails } from '@/features/study/feedback';
 import { AnswerForm, Stem, type Answer } from '@/features/study/question';
 import { useI18n } from '@/i18n';

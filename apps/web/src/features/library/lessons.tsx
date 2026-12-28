@@ -5,7 +5,7 @@ import { api } from '@/api/client';
 import { useLessons, useStartLesson } from '@/api/queries';
 import type { Schemas } from '@/api/types';
 import { useAccount } from '@/app/guard';
-import { practiceLink } from '@/features/advice/advice';
+import { practiceLink } from '@/features/practice/links';
 import { nextPart, wayOn } from '@/features/study/pieces';
 import { useI18n } from '@/i18n';
 import { useWords, words } from '@/i18n/words';

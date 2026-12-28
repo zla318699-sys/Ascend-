@@ -35,9 +35,9 @@ const inlineBoot = (): Plugin => ({
     order: 'post',
     async handler(html, { bundle }) {
       const file = fileURLToPath(new URL('./src/boot.js', import.meta.url));
-      const [home, shell, way] = ['home', 'shell', 'auth'].map((part) => Object.keys(bundle ?? {}).find((name) => new RegExp(`/${part}-[\\w-]{8}\\.js$`).test(name)));
+      const named = (...parts: string[]) => parts.map((part) => Object.keys(bundle ?? {}).find((name) => new RegExp(`/${part}-[\\w-]{8}\\.js$`).test(name))).filter(Boolean).map((name) => `/${name}`).join(' ');
       const fonts = Object.keys(bundle ?? {}).filter((name) => /\/(vazirmatn-arabic-(400|600)|atkinson-hyperlegible-next-latin-(400|600)|alyamama-latin-700)-normal-[\w-]{8}\.woff2$/.test(name)).map((name) => `/${name}`);
-      const source = readFileSync(file, 'utf8').replace('__HOME__', [home, shell].filter(Boolean).map((name) => `/${name}`).join(' ')).replace('__AUTH__', way ? `/${way}` : '').replace('__FONTS__', fonts.join(' ')).replaceAll('__MARK__', MARK);
+      const source = readFileSync(file, 'utf8').replace('__HOME__', named('home', 'shell')).replace('__AUTH__', named('auth', 'field')).replace('__FONTS__', fonts.join(' ')).replaceAll('__MARK__', MARK);
       const { code } = await minify(file, source, { mangle: true, compress: true });
       return html.replace('<!-- boot -->', () => `<script>${code.trim()}</script>`)
         .replace('<!-- first -->', () => firstScreen({ title: ar.auth.signInTitle, hint: ar.auth.signInHint, waiting: ar.common.loading }));
@@ -73,15 +73,13 @@ const markOf = (...folders: string[]): string => {
 
 const MARK = markOf('objects', 'models');
 
-/**
- * The icons that Today draws, and those that the navigation shares with a page that has none. They go with the core:
- * inside the file of Today, or of the navigation, they would make a lesson fetch all of it.
- */
-const sharedIcons = (): RegExp => {
-  const names = new Set<string>(['notebook-pen', 'rotate-ccw', 'message-circle-question-mark']);
-  for (const folder of ['plant', 'features/today', 'features/advice', 'features/progress']) for (const file of readdirSync(new URL(`./src/${folder}/`, import.meta.url), { recursive: true, encoding: 'utf8' })) {
+/** The icons that these files, or the files of these folders, draw. */
+const iconsOf = (places: string[], also: string[] = []): RegExp => {
+  const names = new Set<string>(also);
+  const files = places.flatMap((place) => (place.endsWith('.tsx') ? [place] : readdirSync(new URL(`./src/${place}/`, import.meta.url), { recursive: true, encoding: 'utf8' }).map((file) => `${place}/${file}`)));
+  for (const file of files) {
     if (!file.endsWith('.tsx')) continue;
-    const from = /import \{([^}]*)\} from 'lucide-react'/.exec(readFileSync(new URL(`./src/${folder}/${file}`, import.meta.url), 'utf8'));
+    const from = /import \{([^}]*)\} from 'lucide-react'/.exec(readFileSync(new URL(`./src/${file}`, import.meta.url), 'utf8'));
     for (const name of from?.[1]?.split(',') ?? []) { const own = name.replace('type ', '').split(' as ')[0]!.trim(); if (own) names.add(own.replace(/([a-z])([A-Z0-9])|([0-9])([A-Z])/g, '$1$3-$2$4').toLowerCase()); }
   }
   return new RegExp(`lucide-react[\\\\/].*icons[\\\\/](${[...names].join('|')})\\.m?js$`);
@@ -198,15 +196,22 @@ export default defineConfig({
           // each other, which broke the concept map. `npm run budget` now fails on both.
           groups: [
             { name: 'react', test: /node_modules[\\/](react|react-dom|scheduler|react-router|@tanstack|use-sync-external-store)[\\/]/, priority: 10 },
-            { name: 'core', test: /src[\\/](ade|api|app|i18n|ui)[\\/](?!en\.ts|contrast|rooms|motion-features|styles\.css|figures|sketch|working|moves|shell|ways?\.|search-field|panes)/, priority: 5 },
-            // The navigation around a page. After the core, or it would take along whatever it is made of.
-            { name: 'shell', test: /src[\\/](app[\\/](shell|ways)\.tsx|features[\\/]search[\\/]host\.tsx)/, priority: 4 },
+            { name: 'core', test: /src[\\/]((ade|api|app|i18n|ui)[\\/](?!en\.ts|contrast|rooms|motion-features|styles\.css|figures|sketch|working|moves|shell|ways?\.|search-field|panes|stage|field|choice|text|progress|direction|use-|focus|problem|missing|update\.|send-file|when-seen)|features[\\/]practice[\\/]links)/, priority: 5 },
+            // The fields, which signing in needs as well.
+            { name: 'field', test: /src[\\/]ui[\\/](field|choice)\.tsx/, priority: 5 },
+            // The navigation around a page, and what only pages inside it show. After the core, or it would take along whatever it is made of.
+            { name: 'shell', test: /src[\\/](app[\\/](shell|ways)\.tsx|features[\\/]search[\\/]host\.tsx|ui[\\/](stage|sketch)\.tsx|features[\\/]review[\\/]ladder\.tsx)/, priority: 4 },
+            // What a page for one piece of work is made of: a lesson, a sitting, an exam, a card. Today has none of it.
+            { name: 'work', test: /src[\\/](app[\\/](focus|problem)\.tsx|ui[\\/](text|progress|direction|moves|use-slide|use-wide)\.tsx?|features[\\/]study[\\/](question|feedback|source)\.tsx)/, priority: 4 },
             // The way in. Whoever is in already does not need it.
             { name: 'auth', test: /src[\\/]features[\\/]auth[\\/]/, priority: 5 },
-            { name: 'core', test: sharedIcons(), priority: 5 },
+            // The icons that Today draws, and those that the navigation shares with a page that has none: inside the file of
+            // Today, or of the navigation, they would make a lesson fetch all of it.
+            { name: 'core', test: iconsOf(['plant', 'features/today', 'features/advice', 'features/progress'], ['notebook-pen', 'rotate-ccw', 'message-circle-question-mark']), priority: 5 },
             // Whatever lies in these folders goes to Today, with all that it imports. What only other pages show lives elsewhere.
             { name: 'home', test: /src[\\/](plant[\\/](?!scene\.tsx)|features[\\/](today|advice|progress)[\\/])/, priority: 4 },
-            // The icons that only other pages use: one small file instead of a file for each.
+            // The icons of a lesson, its lab and the review, and then all the others: two small files instead of one for each.
+            { name: 'icons-daily', test: iconsOf(['features/stp', 'features/study/session.tsx', 'ui/panes.tsx', 'features/review/review.tsx']), priority: 2 },
             { name: 'icons', test: /lucide-react/, priority: 1 },
           ],
         },

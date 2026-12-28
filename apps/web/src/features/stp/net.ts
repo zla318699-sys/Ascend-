@@ -2,7 +2,7 @@
  * The spanning tree lab, without a picture: three switches, three cables, and what the protocol makes of them.
  * The picture, the table and the words are all read from one `Tree`, so they cannot disagree.
  */
-import { LINKS, spanningTree, type Bridge, type PortRole } from '../studio/sims/models';
+import { LINKS, spanningTree, type Bridge, type PortRole } from '../studio/sims/spanning-tree';
 
 export type SwitchId = 'SW1' | 'SW2' | 'SW3';
 export type LinkId = (typeof LINKS)[number];

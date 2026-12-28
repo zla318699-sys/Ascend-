@@ -1,7 +1,7 @@
 import { lazy, Suspense, useId, useState, type ReactNode } from 'react';
 import { ChevronDown } from 'lucide-react';
 import type { Schemas } from '@/api/types';
-import { practiceLink } from '@/features/advice/advice';
+import { practiceLink } from '@/features/practice/links';
 import type { Level } from '@/features/progress/progress';
 import { Droop } from '@/features/today/parts';
 import { useI18n } from '@/i18n';

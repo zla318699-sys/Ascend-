@@ -5,7 +5,7 @@ import { useSearchParams } from 'react-router';
 import { api } from '@/api/client';
 import { keys, useSubjects } from '@/api/queries';
 import type { Schemas } from '@/api/types';
-import { mendLink, practiceLink, recoveryLink } from '@/features/advice/advice';
+import { mendLink, practiceLink, recoveryLink } from '@/features/practice/links';
 import { FeedbackDetails } from '@/features/study/feedback';
 import { AnswerForm, Stem, type Answer } from '@/features/study/question';
 import { useI18n } from '@/i18n';

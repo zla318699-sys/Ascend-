@@ -8,7 +8,7 @@ import { EmptyState, ErrorState, LoadingBlock, Meter } from '@/ui/feedback';
 import { Sketch } from '@/ui/sketch';
 import { Section } from '@/ui/text';
 import { Tile } from '@/ui/tile';
-import { practiceLink } from '../advice/advice';
+import { practiceLink } from '@/features/practice/links';
 import { useSubject } from './subject';
 import { dirOf } from '@/ui/direction';
 

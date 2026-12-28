@@ -1,7 +1,7 @@
 import { RotateCcw } from 'lucide-react';
 import { useId, useState } from 'react';
 import { useAccount } from '@/app/guard';
-import { Ladder } from '@/features/today/parts';
+import { Ladder } from '@/features/review/ladder';
 import { useI18n } from '@/i18n';
 import { useWords, words } from '@/i18n/words';
 import { Button } from '@/ui/button';

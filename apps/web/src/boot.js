@@ -2,6 +2,7 @@
 (function () {
   var root = document.documentElement;
   var ahead = function (rel, more) { document.head.append(Object.assign(document.createElement('link'), { rel: rel }, more)); };
+  var code = function (files) { files.split(' ').forEach(function (href) { if (href[0] === '/') ahead('modulepreload', { href: href }); }); };
   var here = null;
   // The letters of the great word behind a page are not here yet. The app says when they are.
   root.dataset.bare = '';
@@ -43,12 +44,11 @@
       if (location.pathname === '/') {
         ask('/home');
         // The home page's own code and the navigation around it, by the names they got in this build.
-        '__HOME__'.split(' ').forEach(function (code) { if (code[0] === '/') ahead('modulepreload', { href: code }); });
+        code('__HOME__');
       }
     } else {
-      // Whoever was never here is shown the way in. Its file would else be asked for when all the others have come.
-      var way = '__AUTH__';
-      if (way) ahead('modulepreload', { href: way });
+      // Whoever was never here is shown the way in. Its files would else be asked for when all the others have come.
+      code('__AUTH__');
     }
   } catch { /* the app asks by itself */ }
 })();

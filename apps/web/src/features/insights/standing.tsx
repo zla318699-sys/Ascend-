@@ -1,6 +1,7 @@
 import { useId } from 'react';
 import type { Schemas } from '@/api/types';
-import { AdviceAction, adviceText, practiceLink } from '@/features/advice/advice';
+import { AdviceAction, adviceText } from '@/features/advice/advice';
+import { practiceLink } from '@/features/practice/links';
 import { countLevels, LevelBar, levelIcon, levelInk, LEVELS, type Level } from '@/features/progress/progress';
 import { useI18n } from '@/i18n';
 import { useWords, words } from '@/i18n/words';

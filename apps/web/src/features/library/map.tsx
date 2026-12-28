@@ -6,7 +6,7 @@ import { api } from '@/api/client';
 import { usePlant, useSubjects } from '@/api/queries';
 import type { Schemas } from '@/api/types';
 import { useAccount } from '@/app/guard';
-import { practiceLink } from '@/features/advice/advice';
+import { practiceLink } from '@/features/practice/links';
 import { Evidence } from '@/features/evidence/evidence';
 import { Idea } from '@/features/evidence/idea';
 import { countLevels, levelIcon, LEVELS, levelTone, type Leaf, type Level } from '@/features/progress/progress';

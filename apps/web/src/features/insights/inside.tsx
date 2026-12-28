@@ -1,7 +1,7 @@
 import { ChevronDown } from 'lucide-react';
 import { useId, useState } from 'react';
 import type { Schemas } from '@/api/types';
-import { practiceLink } from '@/features/advice/advice';
+import { practiceLink } from '@/features/practice/links';
 import { Idea, pressable } from '@/features/evidence/idea';
 import { countLevels, LevelBar, levelIcon, LEVELS, type Leaf, type Level } from '@/features/progress/progress';
 import { useI18n } from '@/i18n';
