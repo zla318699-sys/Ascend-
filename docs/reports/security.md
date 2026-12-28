@@ -1,6 +1,6 @@
 # Security
 
-What protects the people who use ASCEND, how each part is proven, and what was scanned. Checked on 2026-12-26, on the working version of 0.4.0. Findings that were accepted are at the end.
+What protects the people who use ASCEND, how each part is proven, and what was scanned. Checked on 2026-12-28, on version 0.4.0. Findings that were accepted are at the end.
 
 ## Who could want what
 
@@ -68,13 +68,15 @@ Four of these were real in 0.3.1, and are marked.
 
 ## Scans
 
+Run again on 2026-12-28 on the commit that is delivered ([what they said](../evidence/v4/tests/scans.txt)), except the last one, which is from version 1.
+
 | Tool | What it looked at | Result |
 |---|---|---|
 | Gitleaks 8.30 | Every commit | No leak. One made-up password in a test is listed in `.gitleaksignore` by its fingerprint |
 | Semgrep, six rule sets | Python, TypeScript, React, OWASP top ten, secrets, GitHub Actions | No finding left. Four lines, two in the backup tool and two in tests, are marked `nosemgrep`: they name tables from the catalogue |
 | Bandit 1.9 | The API | Nothing at medium or above |
 | pip-audit | 94 Python packages, with the 16 that search by meaning brings | One, accepted below |
-| npm audit | The web app's packages | None. `glob` was raised to 15.0.10 to get there |
+| npm audit | The packages of the web app and of the component laboratory | None. `glob` was raised to 15.0.10 to get there |
 | Schemathesis 4.36, by hand | 105 addresses, as an institute's owner and as a learner, with their real identifiers: 11,988 odd requests | A run before it found two causes of a server error, an enormous number and an empty character in a text. Both are fixed, and this run found none. 92 addresses accepted at least one request; the other 13 need Google's or n8n's key, the password, or a question whose key is right |
 
 The first five run in CI on every push (job `security`).

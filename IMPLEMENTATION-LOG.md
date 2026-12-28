@@ -164,8 +164,9 @@ The owner's critique was written from pictures. Each of its points was looked fo
 | The whole run at the end | In three simulations a word was cut at 320 px with letters twice as large | None is |
 | One number of that same Lighthouse run that was a little too high, for something that moved on a desktop | When the answer about today came last, Study showed another lesson first, changed it under the hand, and pushed the subjects down. The test that opens pages with late answers had always made the same ones late | Each answer is held back once, and seven pages wait for what decides their shape |
 | Lighthouse at the end, on every page and not only on the first visit | Study kept a slow phone busy for 0.43 s, where 0.3.1 took 0.05: to find the simulation of an idea it built 140 search expressions | One, and 0.08 s |
+| Every browser test on the delivery build, from the beginning | When the answer about today was quicker than the first picture, the light did not come over the first page of a visit: its welcome had been used up by the place that was kept for it | A welcome counts when it was drawn |
 
-Three tests had been true by chance, and that is worth remembering. One asked whether something is hidden before the page was there: nothing at all is hidden too. One measured a list that was as long as the data of the day. One measured a page before it had its width. Each now makes sure first that the thing it speaks of exists.
+Four tests had been true by chance, and that is worth remembering. One asked whether something is hidden before the page was there: nothing at all is hidden too. One measured a list that was as long as the data of the day. One measured a page before it had its width. One counted the rows behind a filter, and two filters may hold as many. Each now makes sure first that the thing it speaks of exists.
 
 ## Choices that were turned down in version 0.4.0
 
