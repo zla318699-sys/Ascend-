@@ -11,13 +11,17 @@ import { Sunlit, SunlitWaiting } from './sunlit';
  * once it has come. A lazy part would be drawn first and shown a third of a second later, and the light would come on twice.
  */
 let Tiles: typeof HomeView | undefined;
+const fetchTiles = () => import('./home-view').then((m) => { Tiles = m.HomeView; });
+// The style is known before the app is here, so they are ready with the first answer. If that fails, the page asks again and says so.
+if (!['botanical', undefined].includes(document.documentElement.dataset.style)) fetchTiles().catch(() => undefined);
+
 function useTiles(wanted: boolean): boolean {
   const [, came] = useReducer((n: number) => n + 1, 0);
   const [failed, setFailed] = useState<Error | null>(null);
   useEffect(() => {
     if (!wanted || Tiles) return;
     let here = true;
-    void import('./home-view').then((m) => { Tiles = m.HomeView; if (here) came(); }, (e: Error) => { if (here) setFailed(e); });
+    void fetchTiles().then(() => { if (here) came(); }, (e: Error) => { if (here) setFailed(e); });
     return () => { here = false; };
   }, [wanted]);
   // The page around it says what went wrong, and offers to try again.
