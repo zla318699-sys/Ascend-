@@ -21,8 +21,11 @@
 /* Lines to write on. The field has no box: the paper is its box, and the lines show where it takes words. */
 .desk-lines { --row: 2.75rem; width: 100%; min-height: calc(var(--row) * 3); padding: 0; resize: vertical; border: 0; background: repeating-linear-gradient(transparent 0 calc(var(--row) - 1px), var(--field-border) calc(var(--row) - 1px) var(--row)) local; font-size: var(--type-lead); line-height: var(--row); }
 .desk-turn { display: grid; gap: 0.6rem; }
+/* On a phone the margins of the paper are narrow, so that the answer and what is said about it stand above the bar together. */
+@container page (max-width: 42rem) { .desk { padding-top: 0; } .desk-sheet { gap: 1rem; margin-bottom: 1.6rem; padding-block: 2.2rem 2.7rem; } }
 /* On a short phone the two ways on share a row, so that both are seen with the question. */
 @media (max-height: 50rem) { .desk-turn { display: flex; } .desk-turn > :first-child { flex: 1; } .desk-sheet { min-height: min(27rem, 48dvh); } }
+@container page (max-width: 42rem) { @media (max-height: 50rem) { .desk-sheet { gap: 0.7rem; margin-bottom: 1.3rem; padding-block: 1.5rem 2.1rem; } } }
 @container page (min-width: 42rem) {
   .desk-paper { --u: 0.85px; }
   .desk-sheet { margin-bottom: 3.25rem; padding-top: 3.25rem; padding-bottom: 4.25rem; }

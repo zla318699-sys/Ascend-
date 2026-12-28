@@ -103,6 +103,27 @@ test('cards reviewed offline are sent once when the connection returns', async (
   expect(after.cards.filter((c) => new Date(c.due_at) < new Date()).length).toBe(before.cards.length - 2);
 });
 
+test('on a phone what was said, the answer, and the four ways to grade it stand in one window', async ({ browser, baseURL }, info) => {
+  test.skip(info.project.name !== 'phone', 'the sheet is as low as its window is wide');
+  const learner = await Person.create(browser, baseURL!, { still: true });
+  const subject = await learner.post<{ id: string }>('/subjects', { title: 'Switching' });
+  await learner.post('/cards', { subject_id: subject.id, front: 'يعني إيه Broadcast Storm؟', back: 'إطارات بث بتلف في الشبكة من غير ما تقف، لحد ما الأجهزة تنشغل بيها.', hint: '' });
+  const { page } = learner;
+  const low: string[] = [];
+  for (const [width, height] of [[390, 844], [412, 839]] as const) {
+    await page.setViewportSize({ width, height });
+    await page.goto('/review');
+    await page.getByLabel('اكتب اللي فاكره').fill('بيمنع اللوب');
+    await page.getByRole('button', { name: 'قارن إجابتي' }).click();
+    const grades = page.getByRole('button', { name: /^(نسيتها|صعبة|عارفها|سهلة)/ });
+    await expect(grades).toHaveCount(4);
+    await page.waitForTimeout(400);
+    const { least, bar } = await page.evaluate(() => ({ least: Math.max(...[...document.querySelectorAll('.desk fieldset button, .desk [data-grades] button')].map((b) => b.getBoundingClientRect().bottom)), bar: document.querySelector('[data-dock]')!.getBoundingClientRect().top }));
+    if (least > bar - 4) low.push(`${width}x${height}: the grades end at ${Math.round(least)}, the bar begins at ${Math.round(bar)}`);
+  }
+  expect(low).toEqual([]);
+});
+
 test('a card lies on its sheet: written on, compared and graded, by day and by night', async ({ browser, baseURL }, info) => {
   test.setTimeout(80_000);
   const learner = await Person.create(browser, baseURL!, { still: true });
