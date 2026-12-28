@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import type { Schemas } from '@/api/types';
 import { useI18n } from '@/i18n';
 import { cx } from '@/ui/cx';
-import { blockReason, blockTitle, type Block } from '@/features/plan/blocks';
+import { ahead, blockReason, blockTitle, type Block } from '@/features/plan/blocks';
 
 const PETAL = 'M0 0C-9-10-10-30 0-44C10-30 9-10 0 0Z';
 
@@ -46,12 +46,11 @@ const mark: Record<Block['status'], string> = { done: 'bg-primary border-primary
 /** The day as a stem with a bud for each thing to do. What is next has opened. */
 export function Journey({ blocks, action, most = 5 }: { blocks: Block[]; action: (block: Block, next: boolean) => ReactNode; most?: number }) {
   const i18n = useI18n();
-  const next = blocks.findIndex((b) => b.status === 'planned');
-  const from = Math.max(0, Math.min(next < 0 ? 0 : next - 1, blocks.length - most));
+  const { shown, next } = ahead(blocks, most);
   return (
     <ol className="relative grid">
-      {blocks.slice(from, from + most).map((b, n, all) => {
-        const now = b.id === blocks[next]?.id;
+      {shown.map((b, n, all) => {
+        const now = b.id === next?.id;
         return (
           <li key={b.id} className="relative grid grid-cols-[auto_1fr] gap-x-4 pb-5 last:pb-0 tiny:grid-cols-1">
             {n < all.length - 1 ? <span aria-hidden className={cx('absolute start-[0.8rem] top-7 bottom-0 w-0.5 rounded-full tiny:hidden', b.status === 'done' ? 'bg-primary' : 'bg-line-strong')} /> : null}

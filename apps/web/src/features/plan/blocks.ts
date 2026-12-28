@@ -21,6 +21,13 @@ export const whenOf = (day: string, minute: number, { date, time, comma }: I18n)
 /** Hours and minutes as a clock says them, for where a line has no room for words. */
 export const brief = (m: number, { minutes, number, t }: I18n) => (m < 60 || m % 60 === 0 ? minutes(m) : t('home.hours', { time: `${number(Math.floor(m / 60))}:${number(m % 60, { minimumIntegerDigits: 2 })}` }));
 
+/** The part of a day that is worth seeing: what comes next, what came before it, and what follows. */
+export function ahead(blocks: Block[], most: number): { shown: Block[]; next: Block | undefined } {
+  const next = blocks.findIndex((b) => b.status === 'planned');
+  const from = Math.max(0, Math.min(next < 0 ? 0 : next - 1, blocks.length - most));
+  return { shown: blocks.slice(from, from + most), next: blocks[next] };
+}
+
 const lengthOf = (blocks: Block[]) => blocks.reduce((sum, b) => sum + b.minutes, 0);
 
 /** What one day has room for. What has passed without being done is waiting elsewhere: it is not work of this day any more. */
