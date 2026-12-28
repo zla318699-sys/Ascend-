@@ -234,7 +234,7 @@ function Recall({ session, send, busy }: StepProps) {
         <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1"><p className="measure flex-[1_1_16rem] text-small text-muted">{t('study.recallHint')}</p><Button look="plain" className="-mx-3 text-small" disabled={busy} onClick={() => send('reread')}>{t('study.reread')}</Button></div>
       </Tile>
       <Actions>
-        <div className="flex gap-2.5 sm:contents">
+        <div className="flex flex-wrap gap-2.5 sm:contents">
           <Button type="submit" size="large" className="max-sm:flex-1" busy={busy} disabled={!isFilled(question.kind, value)}>{t('study.submit')}</Button>
           <Button look="quiet" size="large" className="px-6" disabled={busy} onClick={() => submit(nothing(question.kind))}>{t('study.dontKnow')}</Button>
         </div>
