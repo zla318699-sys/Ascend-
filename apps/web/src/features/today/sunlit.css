@@ -114,7 +114,8 @@
 
 .sun-subjects { border-top: 0; }
 .sun-subjects > ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 9.5rem), 1fr)); gap: 0.25rem 1.5rem; }
-.sun-subjects a { display: grid; align-content: center; gap: 0.4rem; min-height: 3rem; text-decoration: none; }
+.sun-subjects li { display: grid; }
+.sun-subjects a { display: grid; grid-template-columns: minmax(0, 1fr); align-content: end; gap: 0.4rem; min-height: 3rem; padding-block: 0.4rem; text-decoration: none; }
 .sun-bar { display: block; height: 0.25rem; border-radius: 1rem; background: var(--border-strong); overflow: hidden; }
 .sun-bar > span { display: block; height: 100%; border-radius: inherit; background: var(--chart-1); }
 .sun:not([data-shape='tall']) .sun-drops { gap: 0.45rem; }

@@ -171,7 +171,7 @@ function Subjects({ subjects }: { subjects: Schemas['SubjectGrowth'][] }) {
         {shown.map((s) => (
           <li key={s.id}>
             <Link to={`/library/${s.id}${s.origin === 'starter' ? '/lessons' : ''}`} viewTransition>
-              <span className="flex items-baseline justify-between gap-2"><bdi className="min-w-0 truncate font-semibold">{s.title}</bdi><span className="sr-only">{s.seen > 0 ? t('library.mastery', { value: percent(s.mastery) }) : t('home.notStarted')}</span><span aria-hidden className="text-small text-muted tabular-nums">{s.seen > 0 ? percent(s.mastery) : ''}</span></span>
+              <span className="flex items-baseline justify-between gap-2"><bdi className="min-w-0 leading-snug font-semibold wrap-anywhere">{s.title}</bdi><span className="sr-only">{s.seen > 0 ? t('library.mastery', { value: percent(s.mastery) }) : t('home.notStarted')}</span><span aria-hidden className="text-small text-muted tabular-nums">{s.seen > 0 ? percent(s.mastery) : ''}</span></span>
               <span aria-hidden className="sun-bar"><span className="measured" style={{ width: `${Math.round(s.mastery * 100)}%` }} /></span>
             </Link>
           </li>

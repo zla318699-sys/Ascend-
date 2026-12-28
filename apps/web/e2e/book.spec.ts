@@ -94,6 +94,8 @@ test('at 320 px and in letters twice as large every word is whole and has its ro
   test.setTimeout(90_000);
   const learner = await busy(browser, baseURL!);
   const { page } = learner;
+  await learner.post('/starters/computer-services');
+  await learner.post('/subjects', { title: 'مقدمة في تنظيم الحاسبات والشبكات Introduction to Networks' });
   for (const locale of ['ar', 'en']) {
     await learner.patch('/me/preferences', { locale });
     await open(page);
