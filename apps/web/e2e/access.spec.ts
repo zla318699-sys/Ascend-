@@ -202,6 +202,19 @@ test('with letters twice as large, nothing that has the focus is under a bar', a
   expect(found).toEqual([]);
 });
 
+test('a column that stays beside the text shows what has the focus in it, also where it is higher than the window', async ({ people }) => {
+  test.skip(test.info().project.name !== 'desktop', 'on a narrow page nothing stands beside the text');
+  const { page } = people.learner;
+  const found: string[] = [];
+  for (const [width, height, letters] of [[1280, 640, '100%'], [1280, 560, '100%'], [1640, 860, '200%']] as const) for (const name of ['settings', 'palace', 'note']) {
+    await page.setViewportSize({ width, height });
+    await open(page, people.learnerPages[name]!);
+    await page.evaluate((size) => { document.documentElement.style.fontSize = size; }, letters);
+    found.push(...(await covered(page)).map((what) => `${name}, ${width} x ${height}, ${letters}: ${what}`));
+  }
+  expect(found).toEqual([]);
+});
+
 const STYLES = ['glass', 'spatial', 'liquid', 'bento', 'clay', 'maximal', 'brutal', 'realism'];
 test('what stands in a bar that stays is reached without the page moving under it', async ({ people }) => {
   test.skip(test.info().project.name !== 'phone', 'on a wide page these bars stand in the page');
