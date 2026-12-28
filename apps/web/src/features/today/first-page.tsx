@@ -1,4 +1,4 @@
-import { useEffect, useReducer, useState } from 'react';
+import { useEffect, useState, useSyncExternalStore } from 'react';
 import { useLook } from '@/ade/theme';
 import type { HomeProps } from './day';
 import { HomeWaiting } from './home-waiting';
@@ -11,22 +11,20 @@ import { Sunlit, SunlitWaiting } from './sunlit';
  * once it has come. A lazy part would be drawn first and shown a third of a second later, and the light would come on twice.
  */
 let Tiles: typeof HomeView | undefined;
-const fetchTiles = () => import('./home-view').then((m) => { Tiles = m.HomeView; });
+const waiting = new Set<() => void>();
+const fetchTiles = () => import('./home-view').then((m) => { Tiles = m.HomeView; for (const tell of waiting) tell(); });
+const listen = (tell: () => void) => { waiting.add(tell); return () => { waiting.delete(tell); }; };
 // The style is known before the app is here, so they are ready with the first answer. If that fails, the page asks again and says so.
 if (!['botanical', undefined].includes(document.documentElement.dataset.style)) fetchTiles().catch(() => undefined);
 
 function useTiles(wanted: boolean): boolean {
-  const [, came] = useReducer((n: number) => n + 1, 0);
+  // They may come at any moment, also between drawing the page and looking after it.
+  const here = useSyncExternalStore(listen, () => Tiles !== undefined);
   const [failed, setFailed] = useState<Error | null>(null);
-  useEffect(() => {
-    if (!wanted || Tiles) return;
-    let here = true;
-    void fetchTiles().then(() => { if (here) came(); }, (e: Error) => { if (here) setFailed(e); });
-    return () => { here = false; };
-  }, [wanted]);
+  useEffect(() => { if (wanted && !here) fetchTiles().catch((e: Error) => setFailed(e)); }, [wanted, here]);
   // The page around it says what went wrong, and offers to try again.
   if (failed) throw failed;
-  return Tiles !== undefined;
+  return here;
 }
 
 export function FirstPage({ framed, ...props }: HomeProps & { framed?: boolean }) {
