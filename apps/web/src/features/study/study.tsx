@@ -138,7 +138,8 @@ export function Study() {
   const home = useQuery(homeQuery);
   const lessons = useQueries({ queries: (subjects.data ?? []).map((s) => ({ queryKey: keys.lessons(s.id), queryFn: () => api.get<Lesson[]>(`/subjects/${s.id}/lessons`) })) });
   const head = <PageHead thing="book" title={t('study.title')} hint={t('study.hint')} />;
-  if (subjects.isPending || lessons.some((l) => l.isPending)) return <div role="status" className="grid grid-cols-1 gap-(--gap)">{head}<div className="bento @4xl/page:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]"><Skeleton className="h-80 rounded-tile" /><Skeleton className="h-80 rounded-tile" /></div></div>;
+  // Which lesson was open last, and what else waits, come with Today. Without them another lesson would stand here first and change under the hand.
+  if (subjects.isPending || home.isPending || lessons.some((l) => l.isPending)) return <div role="status" className="grid grid-cols-1 gap-(--gap)">{head}<div className="bento @4xl/page:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]"><Skeleton className="h-80 rounded-tile" /><Skeleton className="h-80 rounded-tile" /></div></div>;
   if (subjects.isError) return <div className="grid grid-cols-1 gap-(--gap)">{head}<ErrorState error={subjects.error} onRetry={() => void subjects.refetch()} /></div>;
   const all = lessons.flatMap((l) => l.data ?? []);
   if (all.length === 0) {

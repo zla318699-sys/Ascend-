@@ -133,12 +133,12 @@ function Ready({ r, onTry }: { r: Readiness; onTry: () => void }) {
 export const useReadiness = () => useQuery({ queryKey: keys.readiness, queryFn: () => api.get<Readiness[]>('/readiness') });
 
 /** Two things that are easily taken for one: when the exam is, and how ready someone probably is for it. What comes between is given by whoever shows them. */
-export function ReadinessCentre({ first, onDate, onTry, children }: { first: string | null; onDate: (subject: string) => void; onTry: (subject: string) => void; children?: ReactNode }) {
+export function ReadinessCentre({ waiting, first, onDate, onTry, children }: { waiting: boolean; first: string | null; onDate: (subject: string) => void; onTry: (subject: string) => void; children?: ReactNode }) {
   const say = useWords(own);
   const { comma, t, percent, number } = useI18n();
   const all = useReadiness();
   const [open, setOpen] = useState(first);
-  if (all.isPending) return <LoadingBlock lines={6} />;
+  if (all.isPending || waiting) return <LoadingBlock lines={6} />;
   if (all.isError) return <ErrorState error={all.error} onRetry={() => void all.refetch()} />;
   const main = all.data.find((r) => r.subject.id === open) ?? all.data[0];
   if (!main) return <>{children}</>;

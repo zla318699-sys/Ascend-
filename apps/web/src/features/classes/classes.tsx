@@ -94,26 +94,28 @@ export function Classes() {
   const [next, ...later] = (work.data ?? []).filter((w) => !w.mine);
   const done = (work.data ?? []).filter((w) => w.mine);
   const none = rooms.data?.length === 0;
+  // Work stands over the classes, and one's spaces under both. They come together, so that nothing is pushed down.
+  const waiting = rooms.isPending || work.isPending;
   const first = invited !== '' || (none && !teach);
   return (
     <div className="grid grid-cols-1 gap-(--gap)">
       <PageHead thing="bench" title={c('title')} hint={c(teach ? 'headTeach' : 'headLearn')} action={teach ? <Button onClick={() => setCreating(true)}>{c('create')}</Button> : undefined} />
       <div className="grid grid-cols-1 items-start gap-(--gap) @4xl/page:grid-cols-[minmax(0,1fr)_21rem]">
         <div className="grid min-w-0 grid-cols-1 gap-(--gap)">
-          {first ? (
+          {invited || (first && !waiting) ? (
             <Tile className="grid items-center gap-5 p-5 @2xl/page:grid-cols-[minmax(0,1fr)_10rem] @3xl/page:p-6">
               <div className="grid gap-3"><h2 className="text-heading">{c('haveCode')}</h2><p className="measure text-muted">{c('waitJoin')}</p><JoinForm key={invited} first={invited} lead /></div>
               <Sketch name="hub" show className="mx-auto w-40 @max-2xl/page:hidden" />
             </Tile>
           ) : null}
-          {next ? <NextWork work={next} showClass /> : null}
-          {rooms.isPending ? <LoadingBlock /> : rooms.isError ? <ErrorState error={rooms.error} onRetry={() => void rooms.refetch()} /> : none ? (teach ? <Steps /> : null) : (
+          {next && !waiting ? <NextWork work={next} showClass /> : null}
+          {waiting ? <LoadingBlock /> : rooms.isError ? <ErrorState error={rooms.error} onRetry={() => void rooms.refetch()} /> : none ? (teach ? <Steps /> : null) : (
             <Tile className="overflow-clip"><h2 className="sr-only">{c('mine')}</h2><ul className="rule">{rooms.data.map((r) => <RoomRow key={r.id} room={r} teach={teach} />)}</ul></Tile>
           )}
-          {later.length > 0 ? <Tile className="p-5 @3xl/page:p-6"><Section title={c('after')}><WorkList items={later} showClass /></Section></Tile> : null}
-          {done.length > 0 ? <Tile className="p-5 @3xl/page:p-6"><Section title={c('done')}><WorkList items={done} showClass /></Section></Tile> : null}
+          {later.length > 0 && !waiting ? <Tile className="p-5 @3xl/page:p-6"><Section title={c('after')}><WorkList items={later} showClass /></Section></Tile> : null}
+          {done.length > 0 && !waiting ? <Tile className="p-5 @3xl/page:p-6"><Section title={c('done')}><WorkList items={done} showClass /></Section></Tile> : null}
         </div>
-        <Spaces join={!first && !rooms.isPending} />
+        {waiting ? null : <Spaces join={!first} />}
       </div>
       <CreateClass open={creating} onClose={() => setCreating(false)} />
     </div>

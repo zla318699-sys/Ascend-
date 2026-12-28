@@ -124,7 +124,7 @@ export function Exams() {
   // A suggestion that says "try an exam" opens the form. A subject alone only shows how ready its learner is.
   const [creating, setCreating] = useState<string | null>(params.has('new') ? params.get('subject') ?? '' : null);
   const [starting, setStarting] = useState<Exam | null>(null);
-  // The papers stand between the parts of the readiness, so they come with it and are not pushed down by it.
+  // The papers stand between the parts of the readiness, so each waits for the other and neither is pushed down.
   const above = useReadiness().isPending;
   const exams = useQuery({ queryKey: keys.exams, queryFn: () => api.get<Exam[]>('/exams') });
   const begin = useMutation({ mutationFn: (id: string) => api.post<Schemas['ExamAttemptOut']>(`/exams/${id}/attempts`), onSuccess: (paper) => { client.setQueryData(['paper', paper.id], paper); void client.invalidateQueries({ queryKey: keys.exams }); void navigate(`/exams/attempt/${paper.id}`); } });
@@ -136,7 +136,7 @@ export function Exams() {
   return (
     <div className="grid grid-cols-1 gap-(--gap)">
       <PageHead thing="chest" title={t('exam.title')} hint={t('exam.hint')} action={<Button onClick={() => setCreating('')}>{t('exam.create')}</Button>} />
-      {subjects.data?.length === 0 ? papers : <ReadinessCentre first={params.get('subject')} onDate={(id) => void navigate(`/plan?add=exam&subject=${id}`)} onTry={setCreating}>{papers}</ReadinessCentre>}
+      {subjects.data?.length === 0 ? papers : <ReadinessCentre waiting={exams.isPending} first={params.get('subject')} onDate={(id) => void navigate(`/plan?add=exam&subject=${id}`)} onTry={setCreating}>{papers}</ReadinessCentre>}
       <CreateExam key={creating ?? 'closed'} open={creating !== null} onClose={() => setCreating(null)} subject={creating} />
       <Dialog open={starting !== null} onClose={() => setStarting(null)} title={t('exam.before')} footer={<Button busy={begin.isPending} onClick={() => begin.mutate(starting!.id)}>{starting?.minutes ? t('exam.begin') : say('start')}</Button>}>
         {begin.isError ? <ErrorState error={begin.error} /> : null}

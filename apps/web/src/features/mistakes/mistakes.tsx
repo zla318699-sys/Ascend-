@@ -162,7 +162,7 @@ export function Mistakes() {
     <div className="grid grid-cols-1 gap-(--gap)">
       <PageHead thing="notebook" title={t('mistakes.title')} hint={say('hint')}
         action={waiting > 0 && !all?.locked ? <LinkButton to={recoveryLink(subject)}>{say('start')}</LinkButton> : null} />
-      {book.isPending ? <LoadingBlock lines={5} /> : book.isError ? <ErrorState error={book.error} onRetry={() => void book.refetch()} /> : total === 0 && !subject ? (
+      {book.isPending || subjects.isPending ? <LoadingBlock lines={5} /> : book.isError ? <ErrorState error={book.error} onRetry={() => void book.refetch()} /> : total === 0 && !subject ? (
         <Tile className="p-2"><EmptyState drawing={<Sketch name="sieve" show />} title={say('none')} hint={say('noneHint')} action={<LinkButton to="/study">{t('nav.study')}</LinkButton>} /></Tile>
       ) : (
         <div className="grid grid-cols-1 items-start gap-(--gap) @4xl/page:grid-cols-[minmax(0,1.9fr)_minmax(0,1fr)]">

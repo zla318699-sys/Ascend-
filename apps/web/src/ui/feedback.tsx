@@ -34,7 +34,7 @@ export const Skeleton = ({ className, style }: { className?: string; style?: CSS
 
 /** Keeps the lines of words that are still on their way, so that nothing below them moves when they come. `lines` is on a narrow and on a wide part. */
 export const Held = ({ known, lines: [narrow, wide], children }: { known: boolean; lines: [number, number]; children: ReactNode }) => (
-  <span className="block min-h-[calc(var(--narrow)*1lh)] @2xl:min-h-[calc(var(--wide)*1lh)]" style={{ '--narrow': narrow, '--wide': wide } as CSSProperties}>{known ? children : <Skeleton className="mt-[0.2lh] h-[0.65lh] w-44 max-w-full" />}</span>
+  <span className="flow-root min-h-[calc(var(--narrow)*1lh)] @2xl:min-h-[calc(var(--wide)*1lh)]" style={{ '--narrow': narrow, '--wide': wide } as CSSProperties}>{known ? children : <Skeleton className="mt-[0.2lh] h-[0.65lh] w-44 max-w-full" />}</span>
 );
 
 export function LoadingBlock({ lines = 3 }: { lines?: number }) {

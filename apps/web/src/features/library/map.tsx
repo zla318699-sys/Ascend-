@@ -82,7 +82,8 @@ export function ConceptMap() {
   const navigate = useNavigate();
   const wide = useWide();
   const learns = useAccount().permissions.includes('learn');
-  const others = useSubjects().data ?? [];
+  const subjects = useSubjects();
+  const others = subjects.data ?? [];
   const [params, setParams] = useSearchParams();
   const put = (change: Record<string, string | null>) => setParams((now) => { const next = new URLSearchParams(now); for (const [k, v] of Object.entries(change)) if (v) next.set(k, v); else next.delete(k); return next; }, { replace: true, preventScrollReset: true });
   const chosen = params.get('concept');
@@ -109,7 +110,7 @@ export function ConceptMap() {
   // Whoever comes to one idea by its address, by a search or from another idea finds it in the window.
   const ready = graph.isSuccess;
   useEffect(() => { if (ready && chosen && shape === 'list') document.querySelector(`[data-concept="${CSS.escape(chosen)}"]`)?.scrollIntoView({ block: 'nearest' }); }, [ready, chosen, shape]);
-  if (graph.isPending) return <LoadingBlock lines={4} />;
+  if (graph.isPending || subjects.isPending) return <LoadingBlock lines={4} />;
   if (graph.isError) return <ErrorState error={graph.error} onRetry={() => void graph.refetch()} />;
   if (graph.data.nodes.length === 0) return <EmptyState drawing={<Sketch name="settle" show />} title={t('library.mapNone')} />;
   const { nodes, links } = graph.data;

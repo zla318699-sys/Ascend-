@@ -21,6 +21,27 @@ test('whoever comes back is one press from where they stopped', async ({ browser
   expect(await learner.get<Sitting>(`/study-sessions/${s.id}`)).toMatchObject({ version: at.version, step: at.step });
 });
 
+test('the lesson that was opened last is the one from the first moment, however late that is known', async ({ browser, baseURL }) => {
+  const learner = await Person.create(browser, baseURL!);
+  const { page } = learner;
+  const subject = await learner.post<{ id: string }>('/starters/switching');
+  const [first, second] = await learner.get<{ id: string; title: string }[]>(`/subjects/${subject.id}/lessons`);
+  for (const lesson of [first!, second!]) await learner.post(`/lessons/${lesson.id}/sessions`);
+  let go!: () => void;
+  const gate = new Promise<void>((done) => { go = done; });
+  await page.route('**/api/v1/home*', async (route) => { await gate; await route.continue().catch(() => undefined); });
+  const lessons = page.waitForResponse((r) => r.url().endsWith(`/subjects/${subject.id}/lessons`));
+  await page.goto('/study');
+  await lessons;
+  const buttons = page.locator('main').getByRole('button', { name: /^كمّل الدرس/ });
+  await page.waitForTimeout(400);
+  const early = await buttons.evaluateAll((all) => all.map((b) => b.getAttribute('aria-label')));
+  go();
+  await expect(buttons.first()).toHaveAccessibleName(`كمّل الدرس: ${second!.title}`);
+  // Nothing at all, or the right one. Another lesson would change under the hand that reaches for it.
+  expect(early.filter((label) => label !== `كمّل الدرس: ${second!.title}`).slice(0, 1)).toEqual([]);
+});
+
 test('what waits is said before the lesson, with its reason, and it closes nothing', async ({ browser, baseURL }) => {
   test.setTimeout(80_000);
   const learner = await Person.create(browser, baseURL!);

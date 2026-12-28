@@ -69,3 +69,42 @@ test('nothing jumps while a page fills: a plan of somebody who missed three thin
   // What was missed is offered first on the page, so it is what would push the rest down.
   await expect(page.getByRole('region', { name: 'فاتتك ٣ جلسات' }).getByRole('listitem')).toHaveCount(3);
 });
+
+/** Opens a page while one answer of the server is held back. What stood there before it came has to stand there after it. */
+async function held(page: Page, path: string, late: string) {
+  let go!: () => void;
+  const gate = new Promise<void>((done) => { go = done; });
+  const own = (url: string) => new URL(url).pathname.replace(/[0-9a-f-]{36}/g, '{id}').replace('/api/v1', '');
+  await page.route('**/api/v1/**', async (route) => { if (own(route.request().url()) === late) await gate; await route.continue().catch(() => undefined); });
+  await page.goto(path);
+  await page.waitForTimeout(500);
+  await page.evaluate(() => document.fonts.ready.then(() => { const at = [...document.querySelectorAll('#main :is(h1, h2, h3, li, a, button, textarea, select)')].filter((e) => e.getBoundingClientRect().height > 0).map((e) => [e, e.getBoundingClientRect().top] as const); Object.assign(window, { __at: at }); }));
+  const came = page.waitForResponse((r) => own(r.url()) === late);
+  go();
+  await came;
+  await page.waitForTimeout(250);
+  const moved = await page.evaluate(() => (window as unknown as { __at: [Element, number][] }).__at.filter(([e, y]) => e.isConnected && Math.abs(e.getBoundingClientRect().top - y) > 1).slice(0, 3).map(([e, y]) => `${e.nodeName.toLowerCase()} "${(e.textContent ?? '').trim().slice(0, 30)}" by ${Math.round(e.getBoundingClientRect().top - y)}`));
+  await page.unroute('**/api/v1/**');
+  return moved.length ? [`${path.replace(/[0-9a-f-]{36}/g, '{id}')}, ${late} last: ${moved.join(', ')}`] : [];
+}
+
+test('nothing on a page moves when the last answer comes, whichever it is', async ({ people, browser, baseURL }) => {
+  test.setTimeout(150_000);
+  const context = await browser.newContext({ baseURL, storageState: await people.learner.page.context().storageState(), serviceWorkers: 'block', reducedMotion: 'reduce' });
+  const page = await context.newPage();
+  const wrong: string[] = [];
+  for (const name of ['study', 'mistakes', 'map', 'ask', 'classes', 'today', 'plan', 'exams']) {
+    const path = people.learnerPages[name]!;
+    const asked = new Set<string>();
+    const note = (r: { url: () => string; method: () => string }) => { if (r.method() === 'GET' && r.url().includes('/api/v1/')) asked.add(new URL(r.url()).pathname.replace(/[0-9a-f-]{36}/g, '{id}').replace('/api/v1', '')); };
+    page.on('request', note);
+    await page.goto(path);
+    await page.waitForLoadState('networkidle');
+    page.off('request', note);
+    expect(asked.size, name).toBeGreaterThan(0);
+    // Who is signed in, and how they want it to look, comes before any page.
+    for (const late of [...asked].filter((a) => !['/auth/me', '/me/preferences', '/notifications'].includes(a))) wrong.push(...await held(page, path, late));
+  }
+  await context.close();
+  expect(wrong).toEqual([]);
+});

@@ -118,7 +118,7 @@ export function Ask() {
       <div className="-mb-8 flex min-h-[calc(100dvh-9rem)] flex-col gap-6 lg:mb-0 lg:min-h-[calc(100dvh-4rem)]">
         <PageHead thing="lens" title={t('ask.title')} hint={<Held known={!talk.isLoading && !(talkId && subjects.isLoading)} lines={[1, 1]}>{about ? <>{t('ask.about')} <bdi>{about}</bdi></> : t('ask.hint')}</Held>}
           action={wide && !talkId ? undefined : <div className="flex gap-1">{talkId ? <IconButton label={t('ask.newTalk')} onClick={() => { void navigate('/ask'); box.current?.focus(); }}><Plus size={22} aria-hidden /></IconButton> : null}{wide ? null : <IconButton label={t('ask.talks')} onClick={() => setList(true)}><MessagesSquare size={22} aria-hidden /></IconButton>}</div>}>
-          <p className="measure text-small text-muted">{ai.data ? (ai.data.available ? pr('aiOn', { names: ai.data.providers.map((p) => p.name).join(comma) }) : t('ask.noModel')) : ai.isError ? null : '…'}</p>
+          <p className="measure text-small text-muted"><Held known={!ai.isPending} lines={[2, 1]}>{ai.data ? (ai.data.available ? pr('aiOn', { names: ai.data.providers.map((p) => p.name).join(comma) }) : t('ask.noModel')) : null}</Held></p>
         </PageHead>
         {paper ? <Notice tone="info" action={<LinkButton look="plain" to={`/exams/attempt/${paper.attempt_id}`}>{t('exam.resume')}</LinkButton>}>{t('ask.examOpen')}</Notice> : null}
         {fresh ? (
@@ -137,7 +137,8 @@ export function Ask() {
         <form ref={staysBelow} data-composer className="sticky bottom-[calc(var(--floor,0px)+0.75rem)] z-10 mt-auto pt-4 lg:bottom-3" onSubmit={(e) => { e.preventDefault(); ask(text); }}>
           <div className="pane ink-room relative grid gap-1 rounded-tile p-2 focus-within:outline-3 focus-within:outline-offset-1 focus-within:outline-focus">
             <Riding on={send.isPending} />
-            {fresh && subjects.data && subjects.data.length > 1 ? <label className="flex min-w-0 flex-wrap items-center gap-2 px-3 pt-1 text-small text-muted"><span aria-hidden>{t('ask.about')}</span><InlineSelect label={t('ask.about')} value={subject} onChange={(e) => setSubject(e.target.value)}><option value="">{t('ask.all')}</option>{subjects.data.map((x) => <option key={x.id} value={x.id}>{x.title}</option>)}</InlineSelect></label> : null}
+            {/* The line for the subject keeps its place until the subjects are here, so the field stays under the finger. */}
+            {fresh && (subjects.isPending || (subjects.data?.length ?? 0) > 1) ? <label className={cx(subjects.isPending && 'invisible', "flex min-w-0 flex-wrap items-center gap-2 px-3 pt-1 text-small text-muted")}><span aria-hidden>{t('ask.about')}</span><InlineSelect label={t('ask.about')} value={subject} onChange={(e) => setSubject(e.target.value)}><option value="">{t('ask.all')}</option>{subjects.data?.map((x) => <option key={x.id} value={x.id}>{x.title}</option>)}</InlineSelect></label> : null}
             <div className="flex items-end gap-2">
             <textarea ref={box} rows={1} dir={text ? 'auto' : undefined} value={text} disabled={paper !== undefined} maxLength={2000} aria-label={t('ask.placeholder')} placeholder={t('ask.placeholder')} onChange={(e) => setText(e.target.value)}
               onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); ask(text); } }}
