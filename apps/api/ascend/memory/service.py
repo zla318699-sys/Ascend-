@@ -3,10 +3,12 @@
 from __future__ import annotations
 
 import base64
+import re
 import uuid
 from collections import defaultdict, deque
 from collections.abc import Callable
 from datetime import date, datetime, timedelta
+from typing import Any
 
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
@@ -17,6 +19,7 @@ from ..assessment.grading import grade
 from ..assessment.models import Question
 from ..assessment.schemas import PointOut
 from ..assessment.service import held_questions
+from ..core.arabic import keywords, sentences
 from ..core.clock import local_now, zone
 from ..core.db import utcnow, uuid7
 from ..core.deps import Actor
@@ -33,6 +36,8 @@ from .models import Card, ReviewLog
 from .scheduler import AGAIN, EARLY, elapsed, opens, personal_factor, recall
 
 CHOICES: tuple[tuple[str, s.Grade], ...] = (("again", 1), ("hard", 2), ("good", 3), ("easy", 4))
+# Where one part of an answer ends and the next begins. A colon inside a number or an address is none.
+_PART = re.compile(r"[\u060c\u061b\n]|[,;:]\s")
 
 
 def _preferences(db: Session, user_id: uuid.UUID) -> Preferences:
@@ -330,19 +335,31 @@ def pack(db: Session, me: Actor) -> s.PackOut:
     return s.PackOut(due=coming.due, cards=coming.cards, next_due_at=coming.next_due_at, sealed=sealed)
 
 
+def _key(db: Session, card: Card, back: str) -> dict[str, Any]:
+    """What a card is held against: the points of the idea's own question, where the answer on the card says all of them.
+
+    That question may ask something else about the idea: how to guard against it, or what another thing does instead.
+    The card never asked for that, so nobody has forgotten it. Then it is the answer itself, part by part.
+    """
+    if card.front == "":
+        asked = (
+            select(Question)
+            .where(Question.concept_id == card.concept_id, Question.kind == "short", Question.status == "verified")
+            .order_by(Question.created_at, Question.id)
+        )
+        # The key of a question that is on an open paper stays closed.
+        held = held_questions(db, card.user_id)
+        for question in db.scalars(asked):
+            told = grade({"kind": "short", "answer": question.answer}, {"text": back})
+            if question.id not in held and told.verdict == "correct":
+                return question.answer
+    parts = [p.strip(" .") for line in sentences(back) for p in _PART.split(line) if keywords(p)]
+    return {"points": [{"id": str(i), "text": p, "weight": 1} for i, p in enumerate(parts or [back], 1)]}
+
+
 def check(db: Session, card: Card, text: str) -> s.CheckOut:
-    """Compares typed recall with the key points. A suggestion only: the learner decides the grade."""
-    asked = (
-        select(Question)
-        .where(Question.concept_id == card.concept_id, Question.kind == "short", Question.status == "verified")
-        .order_by(Question.created_at, Question.id)
-    )
-    # The key of a question that is on an open paper stays closed. Then the back of the card itself is what counts.
-    held = held_questions(db, card.user_id)
-    question = next((q for q in db.scalars(asked) if q.id not in held), None) if card.front == "" else None
-    back = _backs(db, [card])[card.id].back
-    answer = question.answer if question else {"points": [{"id": "1", "text": back, "weight": 1}]}
-    result = grade({"kind": "short", "answer": answer}, {"text": text})
+    """Compares typed recall with the answer on the card. A suggestion only: the learner decides the grade."""
+    result = grade({"kind": "short", "answer": _key(db, card, _backs(db, [card])[card.id].back)}, {"text": text})
     return s.CheckOut(
         score=result.score, matched=[PointOut(**p) for p in result.matched], missing=[PointOut(**p) for p in result.missing],
         suggested_grade=3 if result.score >= 0.75 else 2 if result.score >= 0.4 else 1,

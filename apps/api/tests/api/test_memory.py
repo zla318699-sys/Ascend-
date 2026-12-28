@@ -9,6 +9,7 @@ import pytest
 from helpers import Study, study_material
 from sqlalchemy import text
 
+from ascend.assessment.grading import grade
 from ascend.core.db import utcnow
 
 
@@ -98,6 +99,35 @@ def test_what_was_written_is_compared_when_the_card_is_turned(student, studied, 
     bad = turn(student, card, "wrote", "حاجة تانية خالص").json()["check"]
     assert good["suggested_grade"] == 3 and good["matched"]
     assert bad["suggested_grade"] == 1 and bad["missing"]
+
+
+def test_a_card_is_compared_with_its_own_answer_and_not_with_that_of_another_question(student, owner):
+    """The card asks for the idea itself. The written question of the same idea may ask how to guard against it, or why it is not something else."""
+    for starter in student.get("/starters").json():
+        student.post(f"/starters/{starter['slug']}")
+    with owner.begin() as db:
+        db.execute(
+            text(
+                "insert into cards (id, tenant_id, user_id, subject_id, concept_id, front, back, hint, stage, interval_days, lapses, reviews, due_at, suspended, created_at, updated_at) "
+                "select gen_random_uuid(), tenant_id, :u, subject_id, id, '', '', '', 0, 1, 0, 0, now(), false, now(), now() from concepts where tenant_id = (select org_id from memberships where user_id = :u)"
+            ),
+            {"u": student.user_id},
+        )
+    answers = summaries(owner, student)
+    assert len(answers) > 40
+    refused, strange = [], []
+    for card, answer in answers.items():
+        answered = turn(student, {"id": card}, "wrote", answer)
+        assert answered.status_code == 200, answered.text
+        check = answered.json()["check"]
+        if check["suggested_grade"] != 3 or check["missing"]:
+            refused.append((answer, check["missing"]))
+        for point in turn(student, {"id": card}, "wrote", "حاجة تانية خالص").json()["check"]["missing"]:
+            # What is said to be missing is something that the answer on the card speaks of. A point may be one thing or another.
+            if grade({"kind": "short", "answer": {"points": [point]}}, {"text": answer}).score == 0:
+                strange.append((answer, point["text"]))
+    assert refused == [], f"{len(refused)} of {len(answers)}: the very words of the answer were not enough"
+    assert strange == [], f"{len(strange)} points that the answer does not speak of"
 
 
 def test_whoever_forgot_is_told_again_in_other_words(student, studied, owner):
