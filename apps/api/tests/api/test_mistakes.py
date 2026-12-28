@@ -312,8 +312,11 @@ def test_a_question_on_an_open_paper_is_not_asked_or_marked_anywhere_else(studen
     assert student.post("/practice/answers", body).status_code == 200
 
 
-def test_writing_from_memory_is_not_compared_with_the_key_of_an_open_paper(student, subject, owner):
-    [short] = [q for q in bank(owner, student) if q.kind == "short"][:1]
+@pytest.mark.parametrize("questions", [1, 2])
+def test_writing_from_memory_is_not_compared_with_the_key_of_an_open_paper(student, subject, owner, questions):
+    """Also where an idea has two questions of that kind: either key may count, until both are on the paper."""
+    of = itertools.groupby((q for q in bank(owner, student) if q.kind == "short"), key=lambda q: q.concept_id)
+    shorts = next(group for _, found in of if len(group := list(found)) == questions)
     with owner.begin() as db:
         db.execute(
             text(
@@ -321,15 +324,15 @@ def test_writing_from_memory_is_not_compared_with_the_key_of_an_open_paper(stude
                 "lapses, reviews, due_at, suspended, created_at, updated_at) select gen_random_uuid(), tenant_id, :u, subject_id, "
                 "concept_id, '', '', '', 0, 1, 0, 0, now(), false, now(), now() from questions where id = :q"
             ),
-            {"u": student.user_id, "q": short.id},
+            {"u": student.user_id, "q": shorts[0].id},
         )
     card = student.get("/reviews/queue").json()["cards"][0]["id"]
     wrote = {"how": "wrote", "text": "كلام مالوش علاقة"}
-    key = {p["text"] for p in short.answer["points"]}
+    keys = [{p["text"] for p in q.answer["points"]} for q in shorts]
     said = student.post(f"/cards/{card}/turn", wrote).json()["check"]
-    assert {p["text"] for p in said["missing"]} == key
+    assert {p["text"] for p in said["missing"]} in keys
     exam = student.post("/exams", {"subject_id": subject["id"], "minutes": None, "count": 60}).json()
     paper = student.post(f"/exams/{exam['id']}/attempts").json()
-    assert str(short.id) in {q["id"] for q in paper["questions"]}
+    assert {str(q.id) for q in shorts} <= {q["id"] for q in paper["questions"]}
     said = student.post(f"/cards/{card}/turn", wrote).json()["check"]
-    assert not {p["text"] for p in said["missing"]} & key
+    assert not {p["text"] for p in said["missing"]} & set().union(*keys)
