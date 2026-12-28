@@ -7,7 +7,13 @@ import numpy as np
 from shapes import bend, box, camera, foliage, join, lathe, leaf, mesh, metal, plastic, rect, rgb, smooth, tube
 
 ROOMS = {r["id"]: r["modes"] for r in json.loads((Path(__file__).resolve().parents[2] / "packages/ade/tokens.json").read_text())["themes"]}
-VIEWS = {"wide": ((4.2, -24, 5.6), (4.2, 0, 3.2), 32.5, 1440, 1400, 380), "tall": ((-0.4, -24, 7.0), (0.30, 0, 5.15), 17, 390, 680, 340)}
+# Where the camera stands and looks, how wide it sees, the size of the view, and the wall and table beside it that a window of
+# another shape shows as well: a low wide one, and a phone whose browser takes a part of its height. The tall view has wall for
+# a long name above the plant. sunlit.css counts from these numbers.
+VIEWS = {
+    "wide": ((4.2, -24, 5.6), (4.2, 0, 3.2), 32.5, 1440, 1080, 380, (0, 660)),
+    "tall": ((-0.4, -24, 7.0), (0.30, 0, 5.15), 17, 390, 800, 460, (156, 156)),
+}
 BRASS = "#C08A4A"
 # Each stem: where it begins, how it bends, how many pairs of leaves, how large.
 STEMS = [
@@ -71,6 +77,8 @@ def build(room, night=False):
     S |= turned("soil", [(0, 1.53), (0.4, 1.55), (0.79, 1.51)], plastic("#35291f", 1, 0))
     S |= growth(C)
     clear = {"type": "thindielectric", "int_ior": 1.52, "specular_transmittance": {"type": "rgb", "value": [0.93, 0.95, 0.94]}}
+    if night:  # A dark room shows every window in its glass. Most of that is left out, or it would lie over the leaves like a veil.
+        clear["specular_reflectance"] = {"type": "rgb", "value": 0.3}
     S |= turned("glass", smooth([(1.72, 0.48), (1.72, 1.6), (1.72, 2.9), (1.7, 3.9), (1.55, 4.7), (1.2, 5.3), (0.68, 5.62), (0.2, 5.7), (0, 5.7)], 10), clear)
     S |= turned("lip", [(1.72 + 0.03 * np.cos(a), 0.5 + 0.03 * np.sin(a)) for a in np.linspace(0, 2 * np.pi, 14)], {"type": "thindielectric", "int_ior": 1.7})
     S |= turned("knob", smooth([(0, 5.68), (0.16, 5.7), (0.1, 5.8), (0.09, 5.88), (0.2, 6.0), (0.2, 6.12), (0.12, 6.24), (0, 6.27)], 9), metal(BRASS, 0.22))
@@ -81,13 +89,13 @@ def build(room, night=False):
     a = np.cross(d, [0, 0, 1])
     a /= np.linalg.norm(a)
     b = np.cross(a, d)
-    power, colour = (1500, (1.0, 0.80, 0.56)) if night else (2250, (1.0, 0.885, 0.70))
+    power, colour = (4300, (1.0, 0.74, 0.46)) if night else (2250, (1.0, 0.885, 0.70))
     S["sun"] = rect(sun, b * 2.2, a * 2.2, None, [x * power for x in colour])
-    S["sky"] = {"type": "constant", "radiance": {"type": "rgb", "value": [0.20, 0.235, 0.25] if night else [0.36, 0.385, 0.39]}}
-    S["pane"] = rect((-11, -9, 5.5), (1.1, -1.35, 0), (0, 0, 8), None, [6, 6, 6.2] if night else [13, 12.7, 12])
+    S["sky"] = {"type": "constant", "radiance": {"type": "rgb", "value": [0.085, 0.105, 0.125] if night else [0.36, 0.385, 0.39]}}
+    S["pane"] = rect((-11, -9, 5.5), (1.1, -1.35, 0), (0, 0, 8), None, [5, 4.5, 3.8] if night else [13, 12.7, 12])
     return S | branch(sun, d, a, b)
 
 
 def sensor(view, scale):
-    origin, target, fov, w, h, cy = VIEWS[view]
-    return camera(origin, target, fov, round(w * scale), round(h * scale), cy * scale, 0.10, (0, 0, 3))
+    origin, target, fov, w, h, cy, more = VIEWS[view]
+    return camera(origin, target, fov, round(w * scale), round(h * scale), cy * scale, 0.10, (0, 0, 3), [round(m * scale) for m in more])

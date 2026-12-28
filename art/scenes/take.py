@@ -2,7 +2,7 @@
 
 A name is a folder and a picture, as the app asks for them: stp/wide-SW1-whole, stp/tall-SW2-SW1-SW3-night, review/stack-4, review/shade,
 today/sage-whiskers-wide-night. Without names all are taken, and with a folder alone (stp, review, today) all of that folder. The lab
-takes an hour on four cores, the plant in all its rooms an hour and a half, the paper five minutes.
+takes an hour on four cores, the plant in all its rooms three quarters of an hour, the paper five minutes.
 """
 
 import sys
@@ -32,7 +32,7 @@ def take(name, file):
     elif folder == "today":
         room, view = rest.rsplit("-", 1)
         scale, samples = (1.25, 96) if view == "wide" else (2, 144)
-        photograph(plant.build(room, night), plant.sensor(view, scale), samples, file, 1.5 if night else 1.28, 240, 3)
+        photograph(plant.build(room, night), plant.sensor(view, scale), samples, file, 1.5 if night else 1.28, 240, 3, clean=True)
     else:
         view, root, state = rest.split("-", 2)
         scale, samples, light = (1.5, 80, (1.15, 1.75)) if view == "wide" else (2, 96, (1.1, 1.7))

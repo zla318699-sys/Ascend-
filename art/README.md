@@ -20,7 +20,7 @@ Some pictures are places and not objects: the lab of a lesson, the table of a re
 |---|---|
 | `stp.py` | The spanning tree lab: three switches and their cables, day and night, for a wide window and for a phone |
 | `paper.py` | The sheet of a review: a stack as thick as the cards that wait, and the light that falls on the table |
-| `plant.py` | The plant of Today under its glass, in the colours of each room, day and night |
+| `plant.py` | The plant of Today under its glass, in the colours of each room, day and night. The film is wider than what a window shows of it |
 | `shapes.py` | Shapes, stuffs, camera and film |
 | `take.py` | Takes the photographs, as PNG. Those already in the folder are left alone |
 | `develop.py` | Makes the AVIF that the app serves, in `apps/web/public/objects/{stp,review,today}` |
