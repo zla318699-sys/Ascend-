@@ -22,7 +22,7 @@ What is not finished, not proven, or needs the owner. Updated 2026-12-28, for 0.
 **Nobody has used 0.4.0 but the agent that wrote it.** The number of presses, the order of a page and the words were judged by rules and by looking, not by watching a learner. The most useful next step is one person with a real phone and one with a screen reader.
 
 **Reading files**
-- Pages with several columns or complex tables can come out in the wrong order. The page itself is always one tap away.
+- Two columns of sentences are read one after the other, and no concept or question is made from a row of a table. Diagrams with words in them, and columns that nearly touch, can still come out in the wrong order. The page itself is always one tap away.
 - Handwriting is not read.
 - Concepts and questions are taken from sentences that define, compare, list or give a reason. A text that never defines its terms gives few of them, and says so.
 

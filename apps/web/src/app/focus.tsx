@@ -9,7 +9,7 @@ import { Backdrop, OfflineBanner } from './backdrop';
 
 const canFill = typeof document !== 'undefined' && document.fullscreenEnabled;
 
-function FullScreen() {
+export function FullScreen() {
   const { t } = useI18n();
   const [full, setFull] = useState(false);
   useEffect(() => {

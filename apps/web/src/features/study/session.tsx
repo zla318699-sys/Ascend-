@@ -10,6 +10,7 @@ import type { Schemas } from '@/api/types';
 import { Actions, FocusFrame } from '@/app/focus';
 import { useAccount } from '@/app/guard';
 import { PageProblem } from '@/app/problem';
+import { inLab, staysInLab } from '@/features/stp/topic';
 import { useI18n } from '@/i18n';
 import { useWords, words } from '@/i18n/words';
 import { Button, IconButton } from '@/ui/button';
@@ -42,6 +43,8 @@ function useScene(title: string, wanted: boolean) {
   useEffect(() => { if (!here) void seeIt.then(setHere, () => undefined); }, [here]);
   return wanted ? here?.sceneFor(title) ?? null : null;
 }
+/** The lesson that happens in its lab: the same steps, in a room of their own. */
+const LabRoom = lazy(() => import('@/features/stp/room'));
 const PagePeek = lazy(() => import('@/features/library/page-peek'));
 const Beside = lazy(() => import('@/features/ask/beside'));
 const Notes = lazy(() => import('./notes'));
@@ -100,12 +103,14 @@ const own = words({
 const toSource = new EventTarget();
 
 /** The text of a part with its experiment and its source: beside it where there is room, or one press away. */
-function Desk({ part, start, children }: { part: Schemas['ExplainOut']; start?: string | undefined; children: ReactNode }) {
+function Desk({ part, lesson, start, children }: { part: Schemas['ExplainOut']; lesson: string; start?: string | undefined; children: ReactNode }) {
   const say = useWords(own);
   const [asked, setAsked] = useState(0);
   useEffect(() => { const show = () => setAsked((n) => n + 1); toSource.addEventListener('show', show); return () => toSource.removeEventListener('show', show); }, []);
-  const scene = useScene(part.title, !part.visual);
-  const lab = part.visual ? <Drawing spec={part.visual} /> : scene;
+  // In the lab the experiment is the room itself.
+  const room = inLab(lesson);
+  const scene = useScene(part.title, !part.visual && !room);
+  const lab = room ? null : part.visual ? <Drawing spec={part.visual} /> : scene;
   const source = part.sources.find((x) => x.document_id);
   const beside: Pane[] = [
     ...(lab ? [{ id: 'lab', label: say('lab'), body: lab }] : []),
@@ -156,7 +161,7 @@ function Explain({ session, send, busy }: StepProps) {
   const first = order === 'example_first' && part.example;
   return (
     <>
-      <Desk part={part} start={visualFirst ? 'lab' : undefined}>
+      <Desk part={part} lesson={session.lesson_title} start={visualFirst ? 'lab' : undefined}>
         <Tile className="grid grid-cols-1 gap-5 px-5 py-5 tiny:px-4 @2xl/page:px-8 @2xl/page:py-7">
           <header className="flex items-start justify-between gap-4 tiny:flex-wrap"><h1 className="text-title"><bdi>{part.title}</bdi></h1><Phase at="explain" /></header>
           {first ? <Example text={part.example} open /> : null}
@@ -290,7 +295,7 @@ function Repair({ session, send, busy }: StepProps) {
   const again = Rephrase({ sessionId: session.id });
   return (
     <>
-      <Desk part={part}>
+      <Desk part={part} lesson={session.lesson_title}>
         <Tile className="grid grid-cols-1 gap-5 px-5 py-5 tiny:px-4 @2xl/page:px-8 @2xl/page:py-7">
           <header className="flex items-start justify-between gap-4 tiny:flex-wrap"><h1 className="text-title"><bdi>{part.title}</bdi></h1><Phase at="repair" /></header>
           {part.cause ? <Notice tone="info">{tx('study.cause', part.cause.kind).replace('{title}', part.cause.concept?.title ?? '')}</Notice> : null}
@@ -403,20 +408,28 @@ export function SessionPage() {
         onSource={part?.sources.some((x) => x.document_id) ? () => { toSource.dispatchEvent(new Event('show')); if (!wide) close(); } : undefined} onQuiz={part ? () => { close(); send('ready'); } : undefined} />
     </Suspense>
   );
-  return (
-    <FocusFrame onLeave={leave} leaveLabel={t('study.leave')} wide={Boolean(part)}
-      progress={data ? <Parts session={data} pieces={pieces} /> : <Pieces pieces={pieces} />}
-      end={<>
+  const frame = {
+    onLeave: leave,
+    leaveLabel: t('study.leave'),
+    progress: data ? <Parts session={data} pieces={pieces} /> : <Pieces pieces={pieces} />,
+    end: (
+      <>
         <span role="timer" className="min-w-12 text-center text-small tabular-nums text-muted max-[26rem]:hidden">{clock(seconds)}</span>
         {data && !finished ? <><IconButton label={askName} aria-expanded={side === 'ask'} onClick={() => turn('ask')}><MessageCircleQuestionMark size={20} aria-hidden /></IconButton><IconButton label={t('study.notes')} aria-expanded={side === 'notes'} onClick={() => turn('notes')}><NotebookPen size={20} aria-hidden /></IconButton></> : null}
-      </>}
-      side={panel && wide ? <aside aria-label={side === 'notes' ? t('study.notes') : askName} className="pane ink-room sticky top-3 my-3 me-3 h-[calc(100dvh-1.5rem)] w-96 shrink-0 overflow-y-auto rounded-panel p-5">{panel}</aside> : null}>
+      </>
+    ),
+    side: panel && wide ? <aside aria-label={side === 'notes' ? t('study.notes') : askName} className="pane ink-room sticky top-3 my-3 me-3 h-[calc(100dvh-1.5rem)] w-96 shrink-0 overflow-y-auto rounded-panel p-5">{panel}</aside> : null,
+  };
+  const page = (
+    <>
       {session.isPending ? <LoadingBlock lines={5} /> : session.isError ? <PageProblem error={session.error} onRetry={() => void session.refetch()} /> : (
         <div key={data!.version} ref={top} tabIndex={-1} className="appear flex flex-1 flex-col outline-none">
           {Step ? <Step session={data!} send={send} busy={act.isPending} /> : <Suspense fallback={<LoadingBlock lines={4} />}><Summary session={data!} now={worked} /></Suspense>}
         </div>
       )}
       {data && !wide ? <Dialog open={panel !== null} onClose={close} title={side === 'notes' ? t('study.notes') : askName}>{panel}</Dialog> : null}
-    </FocusFrame>
+    </>
   );
+  if (staysInLab(sessionId, data?.lesson_title)) return <Suspense fallback={<LoadingBlock />}><LabRoom {...frame} at={data?.step} part={part?.title} moment={version}>{page}</LabRoom></Suspense>;
+  return <FocusFrame {...frame} wide={Boolean(part)}>{page}</FocusFrame>;
 }

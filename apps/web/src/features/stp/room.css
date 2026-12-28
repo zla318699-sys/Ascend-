@@ -1,0 +1,143 @@
+/*
+ * The room of a lesson that happens in its lab. The scene fills the window. Where there is room beside it, one sheet
+ * stands at the right of it, on the empty floor that the picture leaves for it in both languages. Where there is none,
+ * the sheet lies under the scene and slides over it.
+ */
+.stp-room { --inset: 1.5rem; --sheet: clamp(21.25rem, 27.8vw, 27.5rem); --stage: calc(82vw + 6.5rem);
+  position: relative; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr); min-height: 100dvh; background: var(--surface); }
+.stp-room:not([data-open]) { --stage: 11rem; }
+.stp-bar { grid-row: 1 / -1; grid-column: 1; align-self: start; position: sticky; top: 0.5rem; z-index: 20; display: flex; align-items: center; gap: min(0.75rem, 3vw); margin: 0.5rem 0.5rem 0; padding: 0.25rem 0.5rem; border-radius: 999px; }
+.stp-bar .tap { min-width: clamp(44px, 2.75rem, 12vw); }
+.stp-offline { grid-row: 1 / -1; grid-column: 1; align-self: start; position: sticky; top: 4.5rem; z-index: 19; }
+
+.stp-stage { grid-row: 1 / -1; grid-column: 1; align-self: start; position: sticky; top: 0; height: var(--stage); container-type: size; overflow: hidden; background: var(--bg-sunken); }
+.stp-light { position: absolute; inset: 0; color: var(--text); }
+/* One unit of the picture. The picture covers the stage, and what matters on it keeps clear of the bar and of the sheet. */
+.stp-set { --k: max(100cqw / var(--w), 100cqh / var(--h)); --head: 5rem; --first: 98;
+  position: absolute; left: 0; top: clamp(100cqh - var(--h) * var(--k), var(--head) - var(--first) * var(--k), 0px); width: calc(var(--w) * var(--k)); height: calc(var(--h) * var(--k)); }
+.stp-set[data-shape='wide'] { --k: max(100cqw / var(--w), min((100cqh - 5.75rem) / 507, 100cqw / 1000)); --first: 146; }
+.stp-set svg, .stp-picture { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+.stp-picture { user-select: none; max-width: none; }
+.stp-in { animation: appear var(--motion-reveal) var(--ease-enter) backwards; }
+.stp-stage[data-resting] .stp-picture { opacity: 0.62; }
+.stp-under path { fill: none; stroke: var(--primary); stroke-width: 7; }
+.stp-under rect { fill: var(--feature); }
+
+/* The cables take a touch that comes near them, and the keyboard. What is chosen shows on the cable itself. */
+.stp-cables { touch-action: pan-y; }
+.stp-cables[data-near] { cursor: pointer; }
+.stp-cables path { fill: none; stroke: transparent; stroke-width: 20; stroke-linecap: round; pointer-events: none; outline: none; }
+.stp-cables path[data-near] { stroke: color-mix(in oklab, var(--accent) 42%, transparent); }
+.stp-cables path:focus-visible { stroke: var(--focus); stroke-width: 5; }
+
+.stp-traffic { pointer-events: none; }
+@keyframes stp-travel { from { offset-distance: 0%; opacity: 0; } 8%, 92% { opacity: 1; } to { offset-distance: 100%; opacity: 0; } }
+@keyframes stp-ring { from { offset-distance: 0%; } to { offset-distance: 100%; } }
+.stp-bpdu, .stp-frame { offset-rotate: 0deg; }
+.stp-bpdu { fill: var(--accent); stroke: color-mix(in oklab, var(--text) 55%, var(--accent)); stroke-width: 1.4; }
+.stp-bpdu[style*='offset-path'] { animation: stp-travel 3.2s linear infinite; }
+.stp-frame { fill: var(--surface-raised); stroke: var(--text); stroke-width: 2.2; stroke-linejoin: round; }
+.stp-frame path { fill: none; }
+.stp-round { animation: stp-ring 5s linear infinite; }
+.stp-hop { opacity: 0; animation: stp-travel 1.15s linear; }
+@keyframes stp-lost { from { offset-distance: 0%; opacity: 0; } 10%, 82% { opacity: 1; transform: none; } 90% { offset-distance: 90%; opacity: 1; } to { offset-distance: 90%; opacity: 0; transform: scale(0.5) rotate(24deg); } }
+.stp-lost { animation-name: stp-lost; }
+.stp-count { fill: var(--accent); stroke: var(--text); }
+.stp-count-text { fill: var(--on-accent); stroke: none; font-weight: 700; }
+
+/* Words on the scene. The table and the sentence say the same, so a reader of the page is spared them. */
+.stp-port, .stp-stop, .stp-cut { position: absolute; display: inline-flex; align-items: center; gap: 0.35rem; translate: 0 -50%; white-space: nowrap; font-size: var(--type-micro); font-weight: 600; pointer-events: none; animation: appear var(--motion-calm) var(--ease-enter) backwards; }
+.stp-port { direction: ltr; padding: 0.05rem 0.4rem; border-radius: 0.4rem; background: color-mix(in oklab, var(--surface-raised) 88%, transparent); color: var(--text); }
+.stp-port[data-side='before'] { translate: calc(-100% - 0.85rem) -50%; }
+.stp-port[data-side='after'] { translate: 0.85rem -50%; }
+.stp-stop { direction: ltr; color: var(--error-text); font-size: var(--type-small); }
+.stp-stop[data-side='before'] { flex-direction: row-reverse; translate: calc(-100% + 0.8rem) -50%; }
+.stp-stop[data-side='after'] { translate: -0.8rem -50%; }
+.stp-sign { display: grid; place-items: center; width: 1.6rem; height: 1.6rem; border-radius: 50%; background: var(--error); color: var(--on-error); box-shadow: 0 0 0 2px var(--surface-raised), var(--shadow-soft); }
+@keyframes stp-hit { 40% { scale: 1.45; } }
+.stp-stop[data-hit] .stp-sign { animation: stp-hit 0.45s var(--ease-enter) var(--after) both; }
+.stp-cut { translate: -50% -50%; padding: 0.2rem 0.55rem; border-radius: 999px; background: var(--surface-raised); color: var(--text); box-shadow: var(--shadow-soft); }
+
+.stp-switch { position: absolute; display: flex; align-items: flex-start; justify-content: center; color: var(--text); border-radius: 0.75rem; }
+.stp-switch:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.stp-name { display: grid; grid-template-columns: auto auto; align-items: center; justify-content: center; gap: 0 0.5rem; direction: ltr; line-height: 1.35; }
+.stp-name strong { font-size: var(--type-lead); border-bottom: 3px solid transparent; }
+.stp-switch[aria-pressed='true'] .stp-name strong { border-bottom-color: var(--accent); }
+.stp-name code { grid-column: 1 / -1; font-size: 0.9rem; }
+.stp-root { padding: 0 0.6rem; border-radius: 999px; background: var(--accent); color: var(--on-accent); font-size: var(--type-small); font-weight: 700; line-height: 1.6; }
+/* On a tall picture there is no floor above the switches: their names stand on them. */
+.stp-set[data-shape='tall'] .stp-switch { color: var(--on-feature); align-items: center; padding-bottom: 14%; }
+.stp-set[data-shape='tall'] .stp-switch:focus-visible { outline-offset: -2px; }
+/* A plate under the name: the light on the switch is not the same everywhere, and at night the green alone is too light for small letters. */
+.stp-set[data-shape='tall'] .stp-name { line-height: 1.15; padding: 0.05rem 0.4rem 0.1rem; border-radius: 0.4rem; background: color-mix(in oklab, var(--feature) 62%, transparent); }
+.stp-set[data-shape='tall'] .stp-name strong { font-size: 1rem; border-bottom-width: 2px; }
+.stp-set[data-shape='tall'] .stp-name code { font-size: 0.75rem; }
+.stp-set[data-shape='tall'] .stp-root { padding: 0 0.45rem; font-size: var(--type-micro); line-height: 1.35; }
+
+/* Under the scene: what it says, what can be changed, and then the lesson, all on one sheet. */
+.stp-dock, .stp-sheet, .stp-table { position: relative; z-index: 1; grid-column: 1; background: var(--surface); padding-inline: max(1.15rem, (100% - 54rem) / 2); }
+.stp-dock { grid-row: 1; margin-top: calc(var(--stage) - 1.25rem); display: grid; gap: 0.75rem; padding-block: 1.1rem 0.9rem; border-width: 0; border-radius: var(--r-panel) var(--r-panel) 0 0; box-shadow: 0 -14px 30px -18px rgb(var(--shade) / 0.4); backdrop-filter: none; }
+.stp-told { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.25rem 1.25rem; min-height: 3.2em; }
+.stp-told > div { flex: 1 1 16rem; font-weight: 500; }
+.stp-asked { display: grid; gap: 0.6rem; }
+.stp-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.5rem; }
+.stp-priority { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.75rem; }
+.stp-stepper { display: inline-flex; align-items: center; border-radius: 999px; padding-inline: 0.15rem; }
+.stp-stepper [aria-disabled='true'], .stp-tools [aria-disabled='true'] { opacity: 0.45; }
+.stp-stages { display: flex; flex: 1 1 17rem; align-items: center; gap: 0.75rem; min-width: 0; }
+.stp-stages ol { display: grid; flex: 1; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.stp-stages li { position: relative; }
+.stp-stages li:not(:first-child)::before { content: ''; position: absolute; top: 0.72rem; inset-inline: -50% 50%; height: 3px; background: var(--border-strong); }
+.stp-stages li:is([data-now], [data-passed])::before { background: var(--primary); }
+.stp-stages li > button { position: relative; display: grid; justify-items: center; align-content: start; gap: 0.3rem; width: 100%; padding: 0.3rem 0.15rem 0; font-size: var(--type-micro); line-height: 1.35; }
+.stp-dot { width: 0.95rem; height: 0.95rem; border-radius: 50%; background: var(--surface); border: 3px solid var(--border-strong); }
+.stp-stages li[data-passed] .stp-dot { background: var(--primary); border-color: var(--primary); }
+.stp-stages li[data-now] .stp-dot { border-color: var(--accent); border-width: 5px; }
+.stp-stages li[data-now] { font-weight: 700; }
+
+.stp-table { grid-row: 2; font-size: var(--type-small); }
+.stp-table summary { min-height: 2.75rem; display: flex; align-items: center; color: var(--primary-text); font-weight: 600; }
+.stp-table table { width: 100%; margin-bottom: 0.75rem; }
+.stp-table caption { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.stp-table :is(th, td) { padding: 0.35rem 0; text-align: start; vertical-align: top; }
+.stp-table thead th { font-weight: 500; color: var(--text-muted); }
+.stp-table tbody tr { border-top: 1px solid var(--border-strong); }
+.stp-table th .stp-root { margin-inline-start: 0.4rem; }
+.stp-table li[data-role='blocked'] { color: var(--error-text); font-weight: 600; }
+
+.stp-sheet { grid-row: 3; display: flex; flex-direction: column; outline: none; padding-bottom: 0.5rem; }
+.stp-sheet:not(.stp-sheet-open) { grid-row: 1 / -1; margin-top: calc(var(--stage) - 1.25rem); padding-top: 0.75rem; border-radius: var(--r-panel) var(--r-panel) 0 0; }
+.stp-resting { grid-row: 1; grid-column: 1; z-index: 1; margin-top: calc(var(--stage) - 3.6rem); justify-self: center; align-self: start; padding: 0.15rem 0.85rem; border-radius: 999px; background: var(--surface-raised); box-shadow: var(--shadow-soft); font-size: var(--type-small); font-weight: 600; }
+/* The steps of a lesson lie on tiles of their own. Here they are already on a sheet. What has a colour keeps it. */
+.stp-sheet .tile:not([data-tone]) { background: none; border-color: transparent; box-shadow: none; backdrop-filter: none; padding-inline: 0; }
+
+/* A wide picture shows its switches across the window, and below them the floor. */
+@media (min-width: 44rem) {
+  .stp-room[data-open] { --stage: max(56dvh, 35.2vw + 6rem); }
+  .stp-room:not([data-open]) { --stage: max(14rem, 26dvh); }
+}
+
+/* Room beside the picture: the floor at its right, where the sheet covers nothing. */
+@media (min-width: 75rem) and (min-aspect-ratio: 157/100) {
+  .stp-room, .stp-room[data-open], .stp-room:not([data-open]) { --stage: 100dvh; display: block; height: 100dvh; overflow: hidden; background: var(--bg-sunken); }
+  /* Taken out of the grid it keeps its place at the start, and would be as high as what it holds: nothing. */
+  .stp-stage { position: absolute; inset: 0; height: auto; align-self: stretch; }
+  .stp-set[data-shape='wide'] { --k: max(100cqw / var(--w), 100cqh / var(--h)); --head: 0.5rem; }
+  .stp-bar { position: absolute; top: var(--inset); right: var(--inset); z-index: 3; width: var(--sheet); margin: 0; padding: 0.75rem 1rem 0.5rem; border: 0; border-radius: var(--r-panel) var(--r-panel) 0 0; background: var(--surface); box-shadow: none; backdrop-filter: none; }
+  .stp-offline { position: absolute; top: 0; right: 0; left: 0; }
+  .stp-sheet, .stp-sheet:not(.stp-sheet-open) { position: absolute; z-index: 2; top: var(--inset); right: var(--inset); bottom: var(--inset); width: var(--sheet); margin: 0; padding: 4rem 1.75rem 0; overflow-y: auto; overscroll-behavior: contain; border-radius: var(--r-panel); box-shadow: var(--shadow-high); scrollbar-width: thin; }
+  .stp-dock { position: absolute; left: var(--inset); right: calc(var(--sheet) + 2 * var(--inset)); bottom: var(--inset); margin: 0; padding: 1rem 1.5rem; border-width: var(--edge); border-radius: var(--r-panel); background: var(--pane-fill); box-shadow: var(--pane-shadow); backdrop-filter: var(--pane-blur); }
+  .stp-told { min-height: 0; }
+  .stp-asked { grid-template-columns: 1fr auto; align-items: center; }
+  .stp-tools { justify-content: space-between; border-top: 1px solid var(--border-strong); padding-top: 0.75rem; flex-wrap: nowrap; }
+  .stp-table { position: absolute; left: var(--inset); top: var(--inset); width: auto; padding: 0; background: none; font-size: var(--type-micro); }
+  .stp-table summary { display: none; }
+  .stp-table caption { position: static; width: auto; height: auto; clip-path: none; margin-bottom: 0.25rem; text-align: start; font-family: var(--font-display); font-weight: var(--title-weight); font-size: var(--type-lead); }
+  .stp-table :is(th, td) { padding: 0.25rem 0; padding-inline-end: 1rem; }
+  .stp-table ul { display: flex; gap: 0 0.9rem; }
+  .stp-table thead th { color: var(--text); }
+  .stp-resting { position: absolute; left: var(--inset); bottom: var(--inset); margin: 0; }
+  /* The one button of a step stands at the foot of the sheet, wherever the words end. */
+  .stp-sheet .safe-bottom { position: sticky; bottom: 0; display: grid; margin: auto -1.75rem 0; padding: 0.75rem 1.75rem 1.5rem; background: var(--surface); border-radius: 0; }
+  .stp-side { position: absolute; z-index: 4; left: var(--inset); top: 0; bottom: 0; }
+}

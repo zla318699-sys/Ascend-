@@ -83,7 +83,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
-          node-version: 22
+          node-version: 22.22.2
           cache: npm
           cache-dependency-path: apps/web/package-lock.json
       - run: npm ci --no-audit --no-fund
@@ -130,7 +130,7 @@ jobs:
           enable-cache: true
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
-          node-version: 22
+          node-version: 22.22.2
           cache: npm
           cache-dependency-path: apps/web/package-lock.json
       - run: sudo apt-get install -y -qq tesseract-ocr tesseract-ocr-ara tesseract-ocr-eng
@@ -153,6 +153,14 @@ jobs:
           name: failed-${{ matrix.project }}-${{ strategy.job-index }}
           path: apps/web/test-results
           retention-days: 5
+      - name: Keep the pictures of the lesson in its lab and of the review, so that they can be looked at
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: pictures-${{ matrix.project }}-${{ strategy.job-index }}
+          path: apps/web/pictures
+          if-no-files-found: ignore
+          retention-days: 5
 
   storybook:
     # Every component by itself, on two sizes, in both languages, and in the nine styles by day and by night.
@@ -162,7 +170,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
-          node-version: 22
+          node-version: 22.22.2
           cache: npm
           cache-dependency-path: |
             apps/web/package-lock.json

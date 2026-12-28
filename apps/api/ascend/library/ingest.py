@@ -29,6 +29,7 @@ from .extract import Ocr, PageText, UnreadablePdf, cover, extract_pages, open_pd
 from .knowledge import ConceptDraft, exam_questions, match_concepts
 from .models import Chunk, Concept, ConceptLink, Document, DocumentPage
 from .ocr import Tesseract
+from .regions import CELL
 from .search import index_text
 
 log = logging.getLogger("ascend.library")
@@ -134,7 +135,13 @@ def read_document(db: Session, payload: dict[str, Any]) -> None:
             ctx,
             PagesIn(
                 pages=[
-                    PageStat(number=p.number, method=p.method, confidence=p.confidence, characters=len(p.text))
+                    PageStat(
+                        number=p.number,
+                        method=p.method,
+                        confidence=p.confidence,
+                        characters=len(p.text),
+                        table=CELL in p.text,
+                    )
                     for p in pages
                 ]
             ),
@@ -145,7 +152,7 @@ def read_document(db: Session, payload: dict[str, Any]) -> None:
     document.fingerprint = fingerprint(readable_text) if readable_text else None
     details: dict[str, Any] = {
         "unreadable": read.unreadable, "ocr_pages": read.ocr_pages, "doubtful": read.doubtful,
-        "similar_to": _similar(db, document),
+        "tables": read.tables, "similar_to": _similar(db, document),
     }  # fmt: skip
     if document.kind == "study_guide":
         details["concepts"] = _learn_concepts(db, document, pages, ctx)

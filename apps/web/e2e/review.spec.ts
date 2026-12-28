@@ -1,4 +1,5 @@
 /** Reviews: they work without a connection and nothing is counted twice when it returns. */
+import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { Person, serviceWorkerReady, withDueCards } from './helpers';
 
@@ -70,8 +71,9 @@ test('cards reviewed offline are sent once when the connection returns', async (
   test.setTimeout(80_000);
   const learner = await Person.create(browser, baseURL!);
   await withDueCards(learner);
-  const before = await learner.get<{ cards: unknown[] }>('/reviews/queue');
+  const before = await learner.get<{ cards: { id: string }[] }>('/reviews/queue');
   expect(before.cards.length).toBeGreaterThan(1);
+  const backs = await Promise.all(before.cards.slice(0, 2).map(async (c) => (await learner.post<{ back: string }>(`/cards/${c.id}/turn`, { how: 'said' })).back));
   const { page } = learner;
   await page.goto('/review');
   await serviceWorkerReady(page);
@@ -82,8 +84,11 @@ test('cards reviewed offline are sent once when the connection returns', async (
   await page.context().setOffline(true);
   await page.reload();
   for (let i = 0; i < 2; i += 1) {
+    await expect(page.locator('main')).not.toContainText(backs[i]!.slice(0, 24));
     await page.getByRole('button', { name: SAID }).click();
     await expect(page.getByRole('heading', { name: 'الإجابة' })).toBeVisible();
+    // The answer itself, out of the sealed pack, and not only the word above it.
+    await expect(page.locator('main')).toContainText(backs[i]!.slice(0, 24));
     await page.getByRole('button', { name: /^عارفها/ }).click();
   }
   await expect(page.getByText('مفيش نت دلوقتي')).toBeVisible();
@@ -96,4 +101,61 @@ test('cards reviewed offline are sent once when the connection returns', async (
   await page.waitForTimeout(400);
   const after = await learner.get<{ cards: { due_at: string }[] }>('/reviews/queue');
   expect(after.cards.filter((c) => new Date(c.due_at) < new Date()).length).toBe(before.cards.length - 2);
+});
+
+const wrong = async (page: Page) => (await new AxeBuilder({ page: page as never }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze()).violations.map((v) => `${v.id}: ${v.nodes.slice(0, 3).map((n) => `${n.target.join(' ')} ${n.any[0]?.message ?? ''}`).join(' | ')}`);
+/** How light the page is in one spot, as it is drawn: 0 is black and 255 is white. */
+async function lightAt(page: Page, x: number, y: number) {
+  const shot = (await page.screenshot({ clip: { x: x - 3, y: y - 3, width: 6, height: 6 }, scale: 'css' })).toString('base64');
+  return page.evaluate(async (data) => {
+    const picture = new Image(); picture.src = `data:image/png;base64,${data}`; await picture.decode();
+    const pen = Object.assign(document.createElement('canvas'), { width: 1, height: 1 }).getContext('2d')!;
+    pen.drawImage(picture, 0, 0, 1, 1);
+    const [r, g, b] = pen.getImageData(0, 0, 1, 1).data;
+    return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!;
+  }, shot);
+}
+
+test('a card lies on its sheet: written on, compared and graded, by day and by night', async ({ browser, baseURL }, info) => {
+  test.setTimeout(80_000);
+  const learner = await Person.create(browser, baseURL!, { still: true });
+  await withDueCards(learner);
+  const { cards } = await learner.get<{ cards: { id: string }[] }>('/reviews/queue');
+  const { back } = await learner.post<{ back: string }>(`/cards/${cards[0]!.id}/turn`, { how: 'said' });
+  const { page } = learner;
+  const answer = page.getByText(back.split('\n')[0]!.slice(0, 30)).first();
+  const settled = async () => { await page.waitForLoadState('networkidle'); await page.waitForTimeout(400); };
+  const shot = (name: string) => page.screenshot({ path: `pictures/${info.project.name}-review-${name}.png` });
+  /** The photograph of the paper is on the page, and it is lighter than the table that it lies on. */
+  const paper = async () => {
+    const box = (await page.locator('.desk-sheet').boundingBox())!;
+    const [on, off] = [await lightAt(page, box.x + 12, box.y + box.height / 2), await lightAt(page, box.x + box.width / 2, box.y - 24)];
+    return on - off;
+  };
+  await page.goto('/review');
+  await expect(page.getByRole('button', { name: 'مش فاكر' })).toBeVisible();
+  // Whoever recalls has only the question before them.
+  await expect(answer).toHaveCount(0);
+  await settled(); await shot('1-asked');
+  expect(await paper(), 'the paper is drawn').toBeGreaterThan(12);
+  expect(await wrong(page)).toEqual([]);
+  await page.getByLabel('اكتب اللي فاكره').fill('الغلاف فيه عنوان التقرير واسم اللي كتبه وتاريخه.');
+  await shot('2-written');
+  await page.getByRole('button', { name: 'قارن إجابتي' }).click();
+  await expect(answer).toBeVisible();
+  await settled(); await shot('3-turned');
+  expect(await wrong(page)).toEqual([]);
+  await page.keyboard.press('3');
+  await expect(answer).toHaveCount(0);
+  await page.getByRole('button', { name: 'مش فاكر' }).click();
+  await expect(page.getByRole('button', { name: 'تمام، رجّعهالي بكرة' })).toBeVisible();
+  await settled(); await shot('4-forgotten');
+  expect(await wrong(page)).toEqual([]);
+  // The look belongs to the account: what is written on the device alone is gone a moment later, and the night with it.
+  await learner.patch('/me/preferences', { mode: 'dark' });
+  await page.reload();
+  await expect(page.locator('html')).toHaveAttribute('data-mode', 'dark');
+  await expect(page.getByRole('button', { name: 'مش فاكر' })).toBeVisible();
+  await settled(); await shot('5-night');
+  expect(await wrong(page)).toEqual([]);
 });
