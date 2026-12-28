@@ -1,0 +1,98 @@
+{
+  "version": 1,
+  "count": 9,
+  "entries": [
+    {
+      "name": "Zain GitHub Skills",
+      "connected": false,
+      "note": "Availability, authorization and free tier must be checked on destination machine",
+      "audit": {
+        "date": "2026-12-23",
+        "status": "BLOCKED",
+        "reason": "No plugin of exactly this name on the host. zain-design-engineering 1.0.0 and zain-duet-study-engineering 0.1.0 were there and were not called."
+      }
+    },
+    {
+      "name": "Zain Antigravity Port",
+      "connected": false,
+      "note": "Availability, authorization and free tier must be checked on destination machine",
+      "audit": {
+        "date": "2026-12-23",
+        "status": "INVOKED",
+        "version": "1.0.0",
+        "evidence": "Installed as antigravity-portable-duet. Both of its skills were called."
+      }
+    },
+    {
+      "name": "Context7",
+      "connected": false,
+      "note": "Availability, authorization and free tier must be checked on destination machine",
+      "audit": {
+        "date": "2026-12-23",
+        "status": "CONNECTED",
+        "evidence": "Used through its server; see mcp-servers.json."
+      }
+    },
+    {
+      "name": "Figma",
+      "connected": false,
+      "note": "Availability, authorization and free tier must be checked on destination machine",
+      "audit": {
+        "date": "2026-12-23",
+        "status": "INVOKED",
+        "version": "2.2.211",
+        "evidence": "Four of its skills were called, and its server wrote the file."
+      }
+    },
+    {
+      "name": "GitHub",
+      "connected": false,
+      "note": "Availability, authorization and free tier must be checked on destination machine",
+      "audit": {
+        "date": "2026-12-23",
+        "status": "INVOKED",
+        "evidence": "Pushes, the pull request and CI through the gh command, limited to the two ASCEND repositories."
+      }
+    },
+    {
+      "name": "Google Drive",
+      "connected": false,
+      "note": "Availability, authorization and free tier must be checked on destination machine",
+      "audit": {
+        "date": "2026-12-23",
+        "status": "CONNECTED",
+        "evidence": "Three searches through its server; see mcp-servers.json."
+      }
+    },
+    {
+      "name": "Supabase",
+      "connected": false,
+      "note": "Availability, authorization and free tier must be checked on destination machine",
+      "audit": {
+        "date": "2026-12-24",
+        "status": "INVOKED",
+        "evidence": "Its skill was read before the set-up was written. PostgreSQL still runs on the owner's computer; Supabase is for the trial that the owner asked for."
+      }
+    },
+    {
+      "name": "Composio",
+      "connected": false,
+      "note": "Availability, authorization and free tier must be checked on destination machine",
+      "audit": {
+        "date": "2026-12-23",
+        "status": "BLOCKED",
+        "reason": "Not on the host."
+      }
+    },
+    {
+      "name": "Mobbin",
+      "connected": false,
+      "note": "Availability, authorization and free tier must be checked on destination machine",
+      "audit": {
+        "date": "2026-12-23",
+        "status": "NOT APPLICABLE",
+        "reason": "Its server was listed and not used: the visual direction came from the owner's own files."
+      }
+    }
+  ]
+}

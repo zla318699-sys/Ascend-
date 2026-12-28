@@ -1,0 +1,825 @@
+{
+  "version": "1.0.0",
+  "date": "2026-12-26",
+  "status": "reference_only",
+  "scope": "Owner-selected colour references for future authorized ASCEND redesign; not app themes, implementation, Figma import or release approval.",
+  "original_palettes_file": "design-tokens/palettes.json",
+  "counts": {
+    "uploaded_images": 41,
+    "distinct_source_images": 33,
+    "repeated_uploads": 8,
+    "existing_exact_match": 1,
+    "new_reference_candidates": 32,
+    "previous_reference_systems": 6,
+    "total_distinct_reference_systems": 38
+  },
+  "rules": [
+    "Retain source HEX values exactly and in source order; do not assign automatic UI roles.",
+    "Original six palette definitions stay unchanged. Coffee Brown links to the original identical trio.",
+    "Heather Ice printed #F9E49B conflicts with visible pale blue; sampled value #ECF3F9 is evidence, not a silent replacement.",
+    "Future implementation requires an explicit owner-selected direction and separate scope. ADE owns tokens and motion; Figma owns layout and flows.",
+    "Original user-uploaded images remain private and are not published in this repository."
+  ],
+  "references": [
+    {
+      "id": "antique-ultrasonic",
+      "name": {
+        "en": "Antique Ultrasonic",
+        "ar": "عتّيق وأزرق نابض"
+      },
+      "source_image": "1000366531.jpg",
+      "swatches": [
+        {
+          "name": "Antique White",
+          "hex": "#F8E6D2"
+        },
+        {
+          "name": "Soft Fawn",
+          "hex": "#D1B17C"
+        },
+        {
+          "name": "Ultrasonic Blue",
+          "hex": "#0C10E3"
+        }
+      ],
+      "classification": "new_reference_candidate",
+      "status": "reference_only"
+    },
+    {
+      "id": "petal-berry",
+      "name": {
+        "en": "Petal Berry",
+        "ar": "بتلات التوت"
+      },
+      "source_image": "1000366530.jpg",
+      "swatches": [
+        {
+          "name": "Petal Frost",
+          "hex": "#FEDDE8"
+        },
+        {
+          "name": "Autumn Leaf",
+          "hex": "#E47130"
+        },
+        {
+          "name": "Berry Blush",
+          "hex": "#974472"
+        }
+      ],
+      "classification": "new_reference_candidate",
+      "status": "reference_only"
+    },
+    {
+      "id": "almond-plum",
+      "name": {
+        "en": "Almond Plum",
+        "ar": "لوز وبرقوق"
+      },
+      "source_image": "1000366532.jpg",
+      "swatches": [
+        {
+          "name": "Almond Light",
+          "hex": "#EBD3BB"
+        },
+        {
+          "name": "Plum Wine",
+          "hex": "#49252F"
+        },
+        {
+          "name": "Carbon Power",
+          "hex": "#101211"
+        }
+      ],
+      "classification": "new_reference_candidate",
+      "status": "reference_only"
+    },
+    {
+      "id": "tea-bubblegum",
+      "name": {
+        "en": "Tea Bubblegum",
+        "ar": "شاي ووردي منعش"
+      },
+      "source_image": "1000366522.jpg",
+      "swatches": [
+        {
+          "name": "Tea Green",
+          "hex": "#C2F0C2"
+        },
+        {
+          "name": "Light Blue",
+          "hex": "#A9D6E5"
+        },
+        {
+          "name": "Bubblegum Pink",
+          "hex": "#FF5F8F"
+        }
+      ],
+      "classification": "new_reference_candidate",
+      "status": "reference_only"
+    },
+    {
+      "id": "mint-indigo",
+      "name": {
+        "en": "Mint Indigo",
+        "ar": "نعناع ونيلي"
+      },
+      "source_image": "1000366521.jpg",
+      "swatches": [
+        {
+          "name": "White Smoke",
+          "hex": "#F5F5F5"
+        },
+        {
+          "name": "Frosted Mint",
+          "hex": "#DBFFE3"
+        },
+        {
+          "name": "Electric Indigo",
+          "hex": "#6200EA"
+        }
+      ],
+      "classification": "new_reference_candidate",
+      "status": "reference_only"
+    },
+    {
+      "id": "lemon-charcoal",
+      "name": {
+        "en": "Lemon Charcoal",
+        "ar": "ليمون وفحم"
+      },
+      "source_image": "1000366520.jpg",
+      "swatches": [
+        {
+          "name": "Soft Beige",
+          "hex": "#F1EEE7"
+        },
+        {
+          "name": "Lemon Chartreuse",
+          "hex": "#CFDC66"
+        },
+        {
+          "name": "Charcoal Black",
+          "hex": "#272B2E"
+        }
+      ],
+      "classification": "new_reference_candidate",
+      "status": "reference_only"
+    },
+    {
+      "id": "cream-punch",
+      "name": {
+        "en": "Cream Punch",
+        "ar": "كريمي وأحمر"
+      },
+      "source_image": "1000366523.jpg",
+      "swatches": [
+        {
+          "name": "Cream",
+          "hex": "#FFFECD"
+        },
+        {
+          "name": "Muted Olive",
+          "hex": "#B0BC68"
+        },
+        {
+          "name": "Punch Red",
+          "hex": "#EB313F"
+        }
+      ],
+      "classification": "new_reference_candidate",
+      "status": "reference_only"
+    },
+    {
+      "id": "heather-ice",
+      "name": {
+        "en": "Heather Ice",
+        "ar": "خلنج وجليد"
+      },
+      "source_image": "1000366516.jpg",
+      "swatches": [
+        {
+          "name": "Heather",
+          "hex": "#9371A4"
+        },
+        {
+          "name": "Ice Blue (printed)",
+          "hex": "#F9E49B"
+        }
+      ],
+      "classification": "new_reference_candidate",
+      "status": "reference_only",
+      "visual_sample": {
+        "hex": "#ECF3F9",
+        "printed_hex": "#F9E49B",
+        "swatch_index": 1,
+        "method": "Median sample from flat visible JPEG region; retain printed reference separately.",
+        "note": "Ice Blue printed #F9E49B conflicts with visible pale blue; preserve printed value, add sampled visible blue as derived."
+      }
+    },
+    {
+      "id": "pistachio-beige",
+      "name": {
+        "en": "Pistachio Beige",
+        "ar": "فستق وبيج"
+      },
+      "source_image": "1000366515.jpg",
+      "swatches": [
+        {
+          "name": "Pistachio",
+          "hex": "#685514"
+        },
+        {
+          "name": "Beige",
+          "hex": "#C8AD86"
+        }
+      ],
+      "classification": "new_reference_candidate",
+      "status": "reference_only"
+    },
+    {
+      "id": "tomato-grape",
+      "name": {
+        "en": "Tomato Grape",
+        "ar": "طماطم وعنب"
+      },
+      "source_image": "1000366505.jpg",
+      "swatches": [
+        {
+          "name": "Tomato",
+          "hex": "#F37B5E"
+        },
+        {
+          "name": "Grape",
+          "hex": "#511827"
+        }
+      ],
+      "classification": "new_reference_candidate",
+      "status": "reference_only"
+    },
+    {
+      "id": "grape-beige",
+      "name": {
+        "en": "Grape Beige",
+        "ar": "عنب وبيج"
+      },
+      "source_image": "1000366506.jpg",
+      "swatches": [
+        {
+          "name": "Grape",
+          "hex": "#65172E"
+        },
+        {
+          "name": "Beige",
+          "hex": "#C8AD86"
+        }
+      ],
+      "classification": "new_reference_candidate",
+      "status": "reference_only"
+    },
+    {
+      "id": "ruby-lavender",
+      "name": {
+        "en": "Ruby Lavender",
+        "ar": "ياقوت ولافندر"
+      },
+      "source_image": "1000366504.jpg",
+      "swatches": [
+        {
+          "name": "Ruby",
+          "hex": "#631F31"
+        },
+        {
+          "name": "Lavender",
+          "hex": "#CFBFCE"
+        }
+      ],
+      "classification": "new_reference_candidate",
+      "status": "reference_only"
+    },
+    {
+      "id": "eclipse-honey",
+      "name": {
+        "en": "Eclipse Honey",
+        "ar": "كسوف وعسل"
+      },
+      "source_image": "1000366500.jpg",
+      "swatches": [
+        {
+          "name": "Eclipse Blue",
+          "hex": "#213555"
+        },
+        {
+          "name": "Denim Blue",
+          "hex": "#4F709C"
+        },
+        {
+          "name": "Desert Honey",
+          "hex": "#E5D283"
+        }
+      ],
+      "classification": "new_reference_candidate",
+      "status": "reference_only"
+    },
+    {
+      "id": "river-jade",
+      "name": {
+        "en": "River Jade",
+        "ar": "يشم النهر"
+      },
+      "source_image": "1000366499.jpg",
+      "swatches": [
+        {
+          "name": "Natural Canvas",
+          "hex": "#F6F1DE"
+        },
+        {
+          "name": "Indigo Stone",
+          "hex": "#3E3F5B"
+        },
+        {
+          "name": "River Jade",
+          "hex": "#8AB2A6"
+        }
+      ],
+      "classification": "new_reference_candidate",
+      "status": "reference_only"
+    },
+    {
+      "id": "desert-teal",
+      "name": {
+        "en": "Desert Teal",
+        "ar": "صحراء وفيروز"
+      },
+      "source_image": "1000366491.jpg",
+      "swatches": [
+        {
+          "name": "Desert Glow",
+          "hex": "#E76F51"
+        },
+        {
+          "name": "Vanilla Canvas",
+          "hex": "#FDF0D5"
+        },
+        {
+          "name": "Tropical Teal",
+          "hex": "#249D8F"
+        }
+      ],
+      "classification": "new_reference_candidate",
+      "status": "reference_only"
+    },
+    {
+      "id": "champagne-rose",
+      "name": {
+        "en": "Champagne Rose",
+        "ar": "ورد وشمبانيا"
+      },
+      "source_image": "1000366490.jpg",
+      "swatches": [
+        {
+          "name": "Honey Apricot",
+          "hex": "#F4BF96"
+        },
+        {
+          "name": "Champagne Mist",
+          "hex": "#FCF5ED"
+        },
+        {
+          "name": "Dusty Rose",
+          "hex": "#CE5A67"
+        }
+      ],
+      "classification": "new_reference_candidate",
+      "status": "reference_only"
+    },
+    {
+      "id": "riviera-sunburst",
+      "name": {
+        "en": "Riviera Sunburst",
+        "ar": "ريفييرا وشمس"
+      },
+      "source_image": "1000366489.jpg",
+      "swatches": [
+        {
+          "name": "Sunburst Gold",
+          "hex": "#FFB400"
+        },
+        {
+          "name": "Moon Cream",
+          "hex": "#FFFBE0"
+        },
+        {
+          "name": "Riviera Blue",
+          "hex": "#2994B2"
+        }
+      ],
+      "classification": "new_reference_candidate",
+      "status": "reference_only"
+    },
+    {
+      "id": "coffee-slate",
+      "name": {
+        "en": "Coffee Slate",
+        "ar": "قهوة وحجر رمادي"
+      },
+      "source_image": "1000366485.jpg",
+      "swatches": [
+        {
+          "name": "Coffee Bark",
+          "hex": "#452829"
+        },
+        {
+          "name": "Smoke Slate",
+          "hex": "#57595B"
+        },
+        {
+          "name": "Desert Cream",
+          "hex": "#E8D1C5"
+        }
+      ],
+      "classification": "new_reference_candidate",
+      "status": "reference_only"
+    },
+    {
+      "id": "burnt-gold",
+      "name": {
+        "en": "Burnt Gold",
+        "ar": "ذهبي ونحاسي"
+      },
+      "source_image": "1000366479.jpg",
+      "swatches": [
+        {
+          "name": "Burnt Orange",
+          "hex": "#B85C32"
+        },
+        {
+          "name": "Golden Tan",
+          "hex": "#E6A65D"
+        },
+        {
+          "name": "Cocoa Brown",
+          "hex": "#5A3024"
+        }
+      ],
+      "classification": "new_reference_candidate",
+      "status": "reference_only"
+    },
+    {
+      "id": "rust-biscuit",
+      "name": {
+        "en": "Rust Biscuit",
+        "ar": "بسكويت وصدأ"
+      },
+      "source_image": "1000366478.jpg",
+      "swatches": [
+        {
+          "name": "Coffee Brown",
+          "hex": "#3B302A"
+        },
+        {
+          "name": "Biscuit Cream",
+          "hex": "#D9C3A5"
+        },
+        {
+          "name": "Rust Orange",
+          "hex": "#B85C38"
+        }
+      ],
+      "classification": "new_reference_candidate",
+      "status": "reference_only"
+    },
+    {
+      "id": "cocoa-biscuit",
+      "name": {
+        "en": "Cocoa Biscuit",
+        "ar": "كاكاو وبسكويت"
+      },
+      "source_image": "1000366480.jpg",
+      "swatches": [
+        {
+          "name": "Dark Cocoa",
+          "hex": "#3A1F1A"
+        },
+        {
+          "name": "Milk Chocolate",
+          "hex": "#6B3E2E"
+        },
+        {
+          "name": "Biscuit Cream",
+          "hex": "#E8C9A8"
+        }
+      ],
+      "classification": "new_reference_candidate",
+      "status": "reference_only"
+    },
+    {
+      "id": "coffee-brown",
+      "name": {
+        "en": "Coffee Brown",
+        "ar": "بن محمّص"
+      },
+      "source_image": "1000366477.jpg",
+      "swatches": [
+        {
+          "name": "Coffee Brown",
+          "hex": "#80513A"
+        },
+        {
+          "name": "Biscuit",
+          "hex": "#D8B28F"
+        },
+        {
+          "name": "Dark Chocolate",
+          "hex": "#3B211A"
+        }
+      ],
+      "classification": "existing_reference_match",
+      "status": "reference_only",
+      "matches_existing_palette": "coffee-brown"
+    },
+    {
+      "id": "sunwashed-estate",
+      "name": {
+        "en": "Sunwashed Estate",
+        "ar": "ورق مشمس وبنفسجي"
+      },
+      "source_image": "1000366465.jpg",
+      "swatches": [
+        {
+          "name": "Sunwashed Paper",
+          "hex": "#F5EDCE"
+        },
+        {
+          "name": "Blue Horizon",
+          "hex": "#72AFCC"
+        },
+        {
+          "name": "Purple Estate",
+          "hex": "#58287F"
+        }
+      ],
+      "classification": "new_reference_candidate",
+      "status": "reference_only"
+    },
+    {
+      "id": "galaxy-pearl",
+      "name": {
+        "en": "Galaxy Pearl",
+        "ar": "مجرة ولؤلؤ"
+      },
+      "source_image": "1000366467.jpg",
+      "swatches": [
+        {
+          "name": "Galaxy Blue",
+          "hex": "#2A2F4F"
+        },
+        {
+          "name": "Iris Purple",
+          "hex": "#917FB3"
+        },
+        {
+          "name": "Pearl Pink",
+          "hex": "#FDE2F3"
+        }
+      ],
+      "classification": "new_reference_candidate",
+      "status": "reference_only"
+    },
+    {
+      "id": "indigo-lavender",
+      "name": {
+        "en": "Indigo Lavender",
+        "ar": "نيلي ولافندر"
+      },
+      "source_image": "1000366468.jpg",
+      "swatches": [
+        {
+          "name": "Indigo Violet",
+          "hex": "#55449F"
+        },
+        {
+          "name": "Soft Purple",
+          "hex": "#9B67C8"
+        },
+        {
+          "name": "Pink Lavender",
+          "hex": "#E69BD1"
+        }
+      ],
+      "classification": "new_reference_candidate",
+      "status": "reference_only"
+    },
+    {
+      "id": "orchid-sunset",
+      "name": {
+        "en": "Orchid Sunset",
+        "ar": "أوركيد وغروب"
+      },
+      "source_image": "1000366466.jpg",
+      "swatches": [
+        {
+          "name": "Violet",
+          "hex": "#7356C9"
+        },
+        {
+          "name": "Orchid",
+          "hex": "#D47AC8"
+        },
+        {
+          "name": "Sunset Pink",
+          "hex": "#F5A1C4"
+        }
+      ],
+      "classification": "new_reference_candidate",
+      "status": "reference_only"
+    },
+    {
+      "id": "mulberry-garden",
+      "name": {
+        "en": "Mulberry Garden",
+        "ar": "حديقة التوت"
+      },
+      "source_image": "1000366460.jpg",
+      "swatches": [
+        {
+          "name": "Mulberry Violet",
+          "hex": "#744577"
+        },
+        {
+          "name": "Lemon Linen",
+          "hex": "#F0E9B6"
+        },
+        {
+          "name": "Garden Moss",
+          "hex": "#ACCFA3"
+        },
+        {
+          "name": "Mint Lagoon",
+          "hex": "#84C5B1"
+        }
+      ],
+      "classification": "new_reference_candidate",
+      "status": "reference_only"
+    },
+    {
+      "id": "cotton-ocean",
+      "name": {
+        "en": "Cotton Ocean",
+        "ar": "قطن ومحيط"
+      },
+      "source_image": "1000366459.jpg",
+      "swatches": [
+        {
+          "name": "Cotton Candy",
+          "hex": "#FFCFEF"
+        },
+        {
+          "name": "Tropical Teal",
+          "hex": "#0A97B0"
+        },
+        {
+          "name": "Ocean Blue",
+          "hex": "#0A5EB0"
+        },
+        {
+          "name": "Charcoal Ink",
+          "hex": "#2A3335"
+        }
+      ],
+      "classification": "new_reference_candidate",
+      "status": "reference_only"
+    },
+    {
+      "id": "vivid-ink",
+      "name": {
+        "en": "Vivid Ink",
+        "ar": "برتقالي وحبر"
+      },
+      "source_image": "1000366452.jpg",
+      "swatches": [
+        {
+          "name": "Vivid Orange",
+          "hex": "#FE7743"
+        },
+        {
+          "name": "Warm Off-White",
+          "hex": "#EFEEEA"
+        },
+        {
+          "name": "Deep Blue-Gray",
+          "hex": "#273F4F"
+        },
+        {
+          "name": "Near Black",
+          "hex": "#161616"
+        }
+      ],
+      "classification": "new_reference_candidate",
+      "status": "reference_only"
+    },
+    {
+      "id": "sea-wisteria",
+      "name": {
+        "en": "Sea Wisteria",
+        "ar": "بحر وويستريا"
+      },
+      "source_image": "1000366451.jpg",
+      "swatches": [
+        {
+          "name": "Eclipse Blue",
+          "hex": "#213C51"
+        },
+        {
+          "name": "Sea Mist",
+          "hex": "#6594B1"
+        },
+        {
+          "name": "Wisteria Pink",
+          "hex": "#DDAED3"
+        },
+        {
+          "name": "Silver Cloud",
+          "hex": "#EEEEEE"
+        }
+      ],
+      "classification": "new_reference_candidate",
+      "status": "reference_only"
+    },
+    {
+      "id": "midnight-platinum",
+      "name": {
+        "en": "Midnight Platinum",
+        "ar": "بلاتين منتصف الليل"
+      },
+      "source_image": "1000366385.jpg",
+      "swatches": [
+        {
+          "name": "Midnight Navy",
+          "hex": "#050A18"
+        },
+        {
+          "name": "Royal Navy",
+          "hex": "#12284B"
+        },
+        {
+          "name": "Platinum Silver",
+          "hex": "#94A3B8"
+        },
+        {
+          "name": "Ice White",
+          "hex": "#F1F5F9"
+        }
+      ],
+      "classification": "new_reference_candidate",
+      "status": "reference_only"
+    },
+    {
+      "id": "forest-pearl",
+      "name": {
+        "en": "Forest Pearl",
+        "ar": "غابة ولؤلؤ"
+      },
+      "source_image": "1000366450.jpg",
+      "swatches": [
+        {
+          "name": "Deep Forest Green",
+          "hex": "#1D4533"
+        },
+        {
+          "name": "Pearl Cream",
+          "hex": "#F7EAE0"
+        },
+        {
+          "name": "Peach Linen",
+          "hex": "#F9D2BA"
+        },
+        {
+          "name": "Cocoa Bark",
+          "hex": "#5E3122"
+        }
+      ],
+      "classification": "new_reference_candidate",
+      "status": "reference_only"
+    },
+    {
+      "id": "ink-blaze",
+      "name": {
+        "en": "Ink Blaze",
+        "ar": "حبر وبرتقالي ناري"
+      },
+      "source_image": "1000366438.jpg",
+      "swatches": [
+        {
+          "name": "Ink Noir",
+          "hex": "#1E1E1E"
+        },
+        {
+          "name": "Blaze Orange",
+          "hex": "#E95C2B"
+        }
+      ],
+      "classification": "new_reference_candidate",
+      "status": "reference_only"
+    }
+  ]
+}

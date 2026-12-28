@@ -1,0 +1,167 @@
+{
+  "version": 1,
+  "count": 15,
+  "entries": [
+    {
+      "name": "writing-plans",
+      "status": "catalogued; external skill must be installed/verified in target host",
+      "source": "ASCEND plan / installed skill catalog",
+      "audit": {
+        "date": "2026-12-23",
+        "status": "INVOKED",
+        "version": "7.1.0",
+        "evidence": "superpowers:writing-plans, 17:01 UTC. Output: docs/superpowers/plans in the app."
+      }
+    },
+    {
+      "name": "test-driven-development",
+      "status": "catalogued; external skill must be installed/verified in target host",
+      "source": "ASCEND plan / installed skill catalog",
+      "audit": {
+        "date": "2026-12-23",
+        "status": "INVOKED",
+        "version": "7.1.0",
+        "evidence": "superpowers:test-driven-development, 17:01 UTC. Tests written and seen failing first."
+      }
+    },
+    {
+      "name": "systematic-debugging",
+      "status": "catalogued; external skill must be installed/verified in target host",
+      "source": "ASCEND plan / installed skill catalog",
+      "audit": {
+        "date": "2026-12-23",
+        "status": "AVAILABLE",
+        "reason": "Installed. Its steps were followed from the plan, but the skill itself was not called."
+      }
+    },
+    {
+      "name": "verification-before-completion",
+      "status": "catalogued; external skill must be installed/verified in target host",
+      "source": "ASCEND plan / installed skill catalog",
+      "audit": {
+        "date": "2026-12-23",
+        "status": "INVOKED",
+        "version": "7.1.0",
+        "evidence": "superpowers:verification-before-completion, 23:13 UTC. Output: docs/reports/directive.md in the app, every requirement with its proof."
+      }
+    },
+    {
+      "name": "figma-use",
+      "status": "catalogued; external skill must be installed/verified in target host",
+      "source": "ASCEND plan / installed skill catalog",
+      "audit": {
+        "date": "2026-12-23",
+        "status": "INVOKED",
+        "version": "2.2.211",
+        "evidence": "figma:figma-use, 17:08 UTC, before every write to the Figma file."
+      }
+    },
+    {
+      "name": "figma-generate-design",
+      "status": "catalogued; external skill must be installed/verified in target host",
+      "source": "ASCEND plan / installed skill catalog",
+      "audit": {
+        "date": "2026-12-23",
+        "status": "INVOKED",
+        "version": "2.2.211",
+        "evidence": "figma:figma-generate-design, 17:08 UTC. Output: the phone and desktop screens."
+      }
+    },
+    {
+      "name": "figma-design-to-code",
+      "status": "catalogued; external skill must be installed/verified in target host",
+      "source": "ASCEND plan / installed skill catalog",
+      "audit": {
+        "date": "2026-12-23",
+        "status": "AVAILABLE",
+        "reason": "Not needed: the Figma file and the code were written from the same ADE tokens, not one from the other."
+      }
+    },
+    {
+      "name": "figma-code-connect",
+      "status": "catalogued; external skill must be installed/verified in target host",
+      "source": "ASCEND plan / installed skill catalog",
+      "audit": {
+        "date": "2026-12-23",
+        "status": "BLOCKED",
+        "version": "2.2.211",
+        "evidence": "get_code_connect_suggestions on the Button component, 22:42 UTC: \"None of the unmapped components in this selection can be connected to code.\"",
+        "reason": "Links are kept in a published library, which needs a paid Figma plan. Each component carries the path of its code in its description instead."
+      }
+    },
+    {
+      "name": "arabic-ux-microcopy",
+      "status": "catalogued; external skill must be installed/verified in target host",
+      "source": "ASCEND plan / installed skill catalog",
+      "audit": {
+        "date": "2026-12-23",
+        "status": "INVOKED",
+        "version": "1.0.0",
+        "evidence": "antigravity-portable-duet:arabic-ux-microcopy, 18:33 UTC. Output: src/i18n/ar.ts."
+      }
+    },
+    {
+      "name": "educational-motion-review",
+      "status": "catalogued; external skill must be installed/verified in target host",
+      "source": "ASCEND plan / installed skill catalog",
+      "audit": {
+        "date": "2026-12-23",
+        "status": "INVOKED",
+        "version": "1.0.0",
+        "evidence": "antigravity-portable-duet:educational-motion-review, 18:33 UTC. Every moving diagram has a still version."
+      }
+    },
+    {
+      "name": "react-best-practices",
+      "status": "catalogued; external skill must be installed/verified in target host",
+      "source": "ASCEND plan / installed skill catalog",
+      "audit": {
+        "date": "2026-12-23",
+        "status": "INVOKED",
+        "version": "0.58.3",
+        "license": "Apache-2.0",
+        "evidence": "vercel:react-best-practices, 18:59 UTC."
+      }
+    },
+    {
+      "name": "figma-3d-transforms",
+      "status": "catalogued; external skill must be installed/verified in target host",
+      "source": "ASCEND plan / installed skill catalog",
+      "audit": {
+        "date": "2026-12-23",
+        "status": "NOT APPLICABLE",
+        "reason": "The plant is drawn and modelled in code from the same numbers."
+      }
+    },
+    {
+      "name": "control-browser",
+      "status": "catalogued; external skill must be installed/verified in target host",
+      "source": "ASCEND plan / installed skill catalog",
+      "audit": {
+        "date": "2026-12-23",
+        "status": "NOT APPLICABLE",
+        "reason": "No skill of this name on the host. Playwright drove the browser."
+      }
+    },
+    {
+      "name": "composio",
+      "status": "catalogued; external skill must be installed/verified in target host",
+      "source": "ASCEND plan / installed skill catalog",
+      "audit": {
+        "date": "2026-12-23",
+        "status": "BLOCKED",
+        "reason": "No plugin, skill or server of this name was available to the session."
+      }
+    },
+    {
+      "name": "create-plugin",
+      "status": "catalogued; external skill must be installed/verified in target host",
+      "source": "ASCEND plan / installed skill catalog",
+      "audit": {
+        "date": "2026-12-23",
+        "status": "NOT APPLICABLE",
+        "reason": "Nothing here had to become a plugin."
+      }
+    }
+  ]
+}

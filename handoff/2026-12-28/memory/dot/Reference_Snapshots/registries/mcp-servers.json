@@ -1,0 +1,117 @@
+{
+  "version": 1,
+  "count": 11,
+  "entries": [
+    {
+      "name": "Context7",
+      "enabled": false,
+      "note": "reference only; no token or live credentials included",
+      "audit": {
+        "date": "2026-12-23",
+        "status": "VERIFIED",
+        "evidence": "Documentation read for Vite PWA, Tailwind CSS, Motion, React Router, React Flow, SQLAlchemy, FastAPI, PDF.js, Recharts, React Three Fiber, Drei, n8n, Vite, Rolldown, Psycopg, Schemathesis, Ollama and Groq."
+      }
+    },
+    {
+      "name": "Figma",
+      "enabled": false,
+      "note": "reference only; no token or live credentials included",
+      "audit": {
+        "date": "2026-12-23",
+        "status": "VERIFIED",
+        "evidence": "File psPCqa0x8PyhvFvDJDfbpw: variables, components, screens, prototype. One version saved by name."
+      }
+    },
+    {
+      "name": "GitHub",
+      "enabled": false,
+      "note": "reference only; no token or live credentials included",
+      "audit": {
+        "date": "2026-12-23",
+        "status": "AVAILABLE",
+        "reason": "The gh command did the same work; the server was not called."
+      }
+    },
+    {
+      "name": "Playwright",
+      "enabled": false,
+      "note": "reference only; no token or live credentials included",
+      "audit": {
+        "date": "2026-12-23",
+        "status": "AVAILABLE",
+        "reason": "Its server was listed and not called. Playwright itself ran every browser test."
+      }
+    },
+    {
+      "name": "Chrome DevTools",
+      "enabled": false,
+      "note": "reference only; no token or live credentials included",
+      "audit": {
+        "date": "2026-12-23",
+        "status": "BLOCKED",
+        "reason": "No server of this name in the session. Playwright's protocol session throttled the processor and the network instead."
+      }
+    },
+    {
+      "name": "DeepWiki",
+      "enabled": false,
+      "note": "reference only; no token or live credentials included",
+      "audit": {
+        "date": "2026-12-23",
+        "status": "BLOCKED",
+        "reason": "No server of this name in the session."
+      }
+    },
+    {
+      "name": "Microsoft Learn",
+      "enabled": false,
+      "note": "reference only; no token or live credentials included",
+      "audit": {
+        "date": "2026-12-23",
+        "status": "BLOCKED",
+        "reason": "No server of this name in the session."
+      }
+    },
+    {
+      "name": "tldraw",
+      "enabled": false,
+      "note": "reference only; no token or live credentials included",
+      "audit": {
+        "date": "2026-12-23",
+        "status": "BLOCKED",
+        "reason": "No server of this name in the session. The flows are in the Figma file."
+      }
+    },
+    {
+      "name": "Google Drive",
+      "enabled": false,
+      "note": "reference only; no token or live credentials included",
+      "audit": {
+        "date": "2026-12-23",
+        "status": "INVOKED",
+        "evidence": "Three searches. The approved study folders were not found, so nothing was read or downloaded.",
+        "reason": "The owner has to share or name the folder."
+      }
+    },
+    {
+      "name": "Wolfram",
+      "enabled": false,
+      "note": "reference only; no token or live credentials included",
+      "audit": {
+        "date": "2026-12-23",
+        "status": "BLOCKED",
+        "reason": "No server of this name in the session. Arithmetic is checked by code."
+      }
+    },
+    {
+      "name": "Supabase",
+      "enabled": false,
+      "note": "reference only; no token or live credentials included",
+      "audit": {
+        "date": "2026-12-24",
+        "status": "VERIFIED",
+        "evidence": "At the owner's request it made one free project, ascend-study, ran ASCEND's set-up there and checked it: no table can be read with the public key, and no security advice is open. Two older projects were read and not changed."
+      }
+    }
+  ]
+}

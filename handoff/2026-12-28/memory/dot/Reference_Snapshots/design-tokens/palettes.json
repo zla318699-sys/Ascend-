@@ -1,0 +1,113 @@
+{
+  "version": "0.1.0",
+  "source": "Six user-provided reference images, 2026-12-23",
+  "palettes": [
+    {
+      "id": "snow-white",
+      "name": "Snow White",
+      "reference": [
+        "#F7F2E8",
+        "#C9D5DF",
+        "#D9A6B8"
+      ],
+      "background": "#F7F2E8",
+      "surface": "#FFFBF6",
+      "text": "#38424E",
+      "accent": "#99576D",
+      "secondary": "#C9D5DF",
+      "source": "User-supplied 2026-12-23 palette",
+      "mode": "light"
+    },
+    {
+      "id": "sage-whiskers",
+      "name": "Sage Whiskers",
+      "reference": [
+        "#344E41",
+        "#6B705C",
+        "#DDA15E"
+      ],
+      "background": "#EFF0E8",
+      "surface": "#FAFBF3",
+      "text": "#344E41",
+      "accent": "#344E41",
+      "secondary": "#DDA15E",
+      "source": "User-supplied 2026-12-23 palette",
+      "mode": "light"
+    },
+    {
+      "id": "cream-fur",
+      "name": "Cream Fur",
+      "reference": [
+        "#E8D2B5",
+        "#795846",
+        "#352A29"
+      ],
+      "background": "#F5EBDD",
+      "surface": "#FFF9F0",
+      "text": "#352A29",
+      "accent": "#795846",
+      "secondary": "#E8D2B5",
+      "source": "User-supplied 2026-12-23 palette",
+      "mode": "light"
+    },
+    {
+      "id": "kitten-caramel",
+      "name": "Kitten Caramel",
+      "reference": [
+        "#9A7B5E",
+        "#D9B98C",
+        "#F3E7D3"
+      ],
+      "background": "#F3E7D3",
+      "surface": "#FFF9EF",
+      "text": "#584431",
+      "accent": "#866344",
+      "secondary": "#D9B98C",
+      "source": "User-supplied 2026-12-23 palette",
+      "mode": "light"
+    },
+    {
+      "id": "coffee-brown",
+      "name": "Coffee Brown",
+      "reference": [
+        "#80513A",
+        "#D8B28F",
+        "#3B211A"
+      ],
+      "background": "#EDE0D1",
+      "surface": "#FFF8F0",
+      "text": "#3B211A",
+      "accent": "#80513A",
+      "secondary": "#D8B28F",
+      "source": "User-supplied 2026-12-23 palette",
+      "mode": "light"
+    },
+    {
+      "id": "ocean-granite",
+      "name": "Ocean Granite",
+      "reference": [
+        "#435B66",
+        "#A76F6F",
+        "#F4C2B2"
+      ],
+      "background": "#EFF1F0",
+      "surface": "#FCFBF9",
+      "text": "#354B55",
+      "accent": "#435B66",
+      "secondary": "#F4C2B2",
+      "source": "User-supplied 2026-12-23 palette",
+      "mode": "light"
+    }
+  ],
+  "authority": {
+    "tokens": "ADE",
+    "layout": "Figma"
+  },
+  "motion": {
+    "rangeMs": [
+      110,
+      240
+    ],
+    "reducedMotion": "required"
+  }
+}

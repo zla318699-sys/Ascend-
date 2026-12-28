@@ -1,0 +1,2 @@
+P=../r3d/bin/python
+for j in "lab.py desk 1.5 128 1.2 2" "lab.py today 1.5 112 1.15 2" "lab.py studiom 2 128 1.1 2" "lab.py deskm 2 128 1.2 2" "lab.py todaym 2 128 1.15 2" "lab.py cards 1.5 96 1.1 2" "lab.py cardsm 2 96 1.1 2" "lab.py dial 1.5 96 1.1 2" "lab.py dialm 2 96 1.1 2" "cloche.py desk 1.5 96 1.28 3" "cloche.py phone 2 160 1.28 3"; do $P $j; n=$(echo $j | cut -d' ' -f2); [ "${j%% *}" = cloche.py ] && n=cl_$n; cp ../out/$n.png ../out/f/; done

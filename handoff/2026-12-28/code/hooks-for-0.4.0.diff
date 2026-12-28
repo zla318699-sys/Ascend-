@@ -1,0 +1,377 @@
+diff --git a/apps/web/e2e/review.spec.ts b/apps/web/e2e/review.spec.ts
+index 2caed67..d2a16ee 100644
+--- a/apps/web/e2e/review.spec.ts
++++ b/apps/web/e2e/review.spec.ts
+@@ -1,7 +1,8 @@
+ /** Reviews: they work without a connection and nothing is counted twice when it returns. */
+ import { execFile } from 'node:child_process';
+ import { promisify } from 'node:util';
+-import { expect, test } from '@playwright/test';
++import AxeBuilder from '@axe-core/playwright';
++import { expect, test, type Page } from '@playwright/test';
+ import { answerKey, API_DIR, Person, serviceWorkerReady } from './helpers';
+ 
+ interface Session { id: string; version: number; step: string; question: { id: string } | null }
+@@ -37,12 +38,12 @@ test('cards reviewed offline are sent once when the connection returns', async (
+   const { page } = learner;
+   await page.goto('/review');
+   await serviceWorkerReady(page);
+-  await expect(page.getByRole('button', { name: 'اقلب البطاقة' })).toBeVisible();
++  await expect(page.getByRole('button', { name: 'قلتها في سري، ورّيني' })).toBeVisible();
+ 
+   await page.context().setOffline(true);
+   await page.reload();
+   for (let i = 0; i < 2; i += 1) {
+-    await page.getByRole('button', { name: 'اقلب البطاقة' }).click();
++    await page.getByRole('button', { name: 'قلتها في سري، ورّيني' }).click();
+     await page.getByRole('button', { name: /^عارفها/ }).click();
+   }
+   await expect(page.getByText('مفيش نت دلوقتي')).toBeVisible();
+@@ -56,3 +57,37 @@ test('cards reviewed offline are sent once when the connection returns', async (
+   const after = await learner.get<{ cards: { due_at: string }[] }>('/reviews/queue');
+   expect(after.cards.filter((c) => new Date(c.due_at) < new Date()).length).toBe(before.cards.length - 2);
+ });
++
++const wrong = async (page: Page) => (await new AxeBuilder({ page: page as never }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze()).violations.map((v) => `${v.id}: ${v.nodes.slice(0, 3).map((n) => n.target.join(' ')).join(' | ')}`);
++
++test('a card lies on its sheet: written on, turned, compared and graded, by day and by night', async ({ browser, baseURL }, info) => {
++  test.setTimeout(80_000);
++  const learner = await Person.create(browser, baseURL!, { still: true });
++  await withDueCards(learner);
++  const { cards } = await learner.get<{ cards: { back: string }[] }>('/reviews/queue');
++  const { page } = learner;
++  const shot = async (name: string) => { await page.waitForLoadState('networkidle'); await page.waitForTimeout(400); await page.screenshot({ path: `pictures/${info.project.name}-review-${name}.png` }); };
++  await page.goto('/review');
++  const answer = page.getByText(cards[0]!.back.split('\n')[0]!.slice(0, 30)).first();
++  await expect(page.getByRole('button', { name: 'مش فاكر' })).toBeVisible();
++  // Whoever recalls has only the question before them.
++  await expect(answer).toHaveCount(0);
++  await shot('1-asked');
++  expect(await wrong(page)).toEqual([]);
++  await page.getByRole('textbox', { name: 'جرّب تكتبها' }).fill('الغلاف فيه عنوان التقرير واسم اللي كتبه وتاريخه.');
++  await shot('2-written');
++  await page.getByRole('button', { name: 'قارن اللي كتبته' }).click();
++  await expect(answer).toBeVisible();
++  await shot('3-turned');
++  expect(await wrong(page)).toEqual([]);
++  await page.keyboard.press('3');
++  await expect(answer).toHaveCount(0);
++  await page.getByRole('button', { name: 'مش فاكر' }).click();
++  await expect(page.getByText('اقتراحنا: نسيتها')).toBeVisible();
++  await shot('4-forgotten');
++  await page.evaluate(() => localStorage.setItem('ascend.look.v1', JSON.stringify({ mode: 'dark' })));
++  await page.reload();
++  await expect(page.getByRole('button', { name: 'مش فاكر' })).toBeVisible();
++  await shot('5-night');
++  expect(await wrong(page)).toEqual([]);
++});
+diff --git a/apps/web/src/app/focus.tsx b/apps/web/src/app/focus.tsx
+index 3cc745e..f2e58de 100644
+--- a/apps/web/src/app/focus.tsx
++++ b/apps/web/src/app/focus.tsx
+@@ -9,7 +9,7 @@ import { Backdrop, OfflineBanner } from './shell';
+ 
+ const canFill = typeof document !== 'undefined' && document.fullscreenEnabled;
+ 
+-function FullScreen() {
++export function FullScreen() {
+   const { t } = useI18n();
+   const [full, setFull] = useState(false);
+   useEffect(() => {
+diff --git a/apps/web/src/features/review/review.tsx b/apps/web/src/features/review/review.tsx
+index ffc156c..d1ae238 100644
+--- a/apps/web/src/features/review/review.tsx
++++ b/apps/web/src/features/review/review.tsx
+@@ -1,4 +1,4 @@
+-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
++import { useQuery, useQueryClient } from '@tanstack/react-query';
+ import { useEffect, useState } from 'react';
+ import { api, OfflineError } from '@/api/client';
+ import { newId } from '@/api/id';
+@@ -7,26 +7,20 @@ import { keys, refreshProgress } from '@/api/queries';
+ import type { Schemas } from '@/api/types';
+ import { useAccount } from '@/app/guard';
+ import { useOnline } from '@/app/online';
+-import { SourceLine } from '@/features/study/source';
+ import { Ladder } from '@/features/today/parts';
+ import { useI18n } from '@/i18n';
+ import { Button, LinkButton } from '@/ui/button';
+ import { cx } from '@/ui/cx';
+-import { Chip, EmptyState, ErrorState, Held, LoadingBlock, Notice, Skeleton, useErrorText, useToast } from '@/ui/feedback';
+-import { Turning } from '@/ui/moves';
++import { EmptyState, ErrorState, Held, LoadingBlock, Notice, Skeleton, useErrorText, useToast } from '@/ui/feedback';
+ import { Sketch } from '@/ui/sketch';
+-import { TextArea } from '@/ui/field';
+-import { Pieces, type Piece } from '@/ui/progress';
+ import { PageHead } from '@/ui/stage';
+-import { Prose, Section } from '@/ui/text';
++import { Section } from '@/ui/text';
+ import { Tile, TileHead } from '@/ui/tile';
+ import { CardDialog } from './card-dialog';
++import { Desk, type Grade } from './desk';
+ import { dueNow, outbox } from './outbox';
+-import { dirOf } from '@/ui/direction';
+ 
+ type Queue = Schemas['QueueOut'];
+-type Card = Schemas['QueueCard'];
+-type Grade = 1 | 2 | 3 | 4;
+ const PACK = 'reviews.pack';
+ 
+ /** Two days of cards stay on the device, so a journey without a connection is not a lost day. */
+@@ -42,70 +36,6 @@ async function loadQueue(): Promise<Queue> {
+   }
+ }
+ 
+-const GRADES = [
+-  { grade: 1, key: 'again', look: 'bg-error-soft text-error-text' },
+-  { grade: 2, key: 'hard', look: 'bg-warning-soft text-warning-text' },
+-  { grade: 3, key: 'good', look: 'bg-primary-soft text-on-primary-soft' },
+-  { grade: 4, key: 'easy', look: 'bg-success-soft text-success-text' },
+-] as const;
+-
+-function useDays() {
+-  const { t, number } = useI18n();
+-  return (days: number) => (days < 1.5 ? t('review.tomorrow') : number(Math.round(days), { style: 'unit', unit: 'day', unitDisplay: 'long' }));
+-}
+-
+-function CardView({ card, onGrade }: { card: Card; onGrade: (grade: Grade, ms: number) => void }) {
+-  const { comma, t, percent } = useI18n();
+-  const online = useOnline();
+-  const days = useDays();
+-  const [text, setText] = useState('');
+-  const [turned, setTurned] = useState(false);
+-  const [hint, setHint] = useState(false);
+-  const [started] = useState(() => performance.now());
+-  const check = useMutation({ mutationFn: () => api.post<Schemas['CheckOut']>(`/cards/${card.id}/check`, { text }) });
+-  const { mutate: compare } = check;
+-  const turn = () => { setTurned(true); if (text.trim() && online) compare(); };
+-  useEffect(() => {
+-    if (!turned) return;
+-    const press = (e: KeyboardEvent) => {
+-      if (e.target instanceof HTMLTextAreaElement || e.ctrlKey || e.metaKey || e.altKey) return;
+-      const grade = '1234'.indexOf(e.key.replace(/[١-٤]/, (d) => String('٠١٢٣٤'.indexOf(d)))) + 1;
+-      if (grade > 0) onGrade(grade as Grade, Math.round(performance.now() - started));
+-    };
+-    window.addEventListener('keydown', press);
+-    return () => window.removeEventListener('keydown', press);
+-  }, [turned, onGrade, started]);
+-  return (
+-    <article className="grid gap-5">
+-      <div key={turned ? 'back' : 'front'} className={cx('card-face tile ink-room grid gap-5 px-6 py-7 @2xl/page:px-9 @2xl/page:py-9', turned && 'turned')}>
+-        <div className="flex flex-wrap items-center justify-between gap-2 text-small text-muted"><bdi>{card.subject}</bdi>{card.kind === 'own' ? <Chip>{t('review.own')}</Chip> : <span>{t('review.recallNow', { value: percent(card.recall) })}</span>}</div>
+-        <h2 className="text-title">{card.kind === 'own' ? card.front : t('review.explainPrompt', { title: card.front })}</h2>
+-        {card.hint ? (hint || turned ? <p dir={dirOf(card.hint)} className="well px-4 py-3 text-small">{card.hint}</p> : <Button look="plain" className="w-fit" onClick={() => setHint(true)}>{t('review.hint')}</Button>) : null}
+-        {turned ? (
+-          <div className="appear grid gap-4 border-t border-line pt-4">
+-            {text.trim() ? <div><h3 className="text-small text-muted">{t('study.yourAnswer')}</h3><p dir={dirOf(text)} className="measure whitespace-pre-line">{text}</p></div> : null}
+-            <div><h3 className="sr-only">{t('study.solution')}</h3><Prose text={card.back} className="text-reading" /></div>
+-            {check.data?.missing.length ? <Notice tone="due">{t('study.missing')}: <span dir="auto">{check.data.missing.map((m) => m.text).join(comma)}</span></Notice> : null}
+-            {card.kind === 'concept' ? <SourceLine source={card.sources[0]} /> : null}
+-          </div>
+-        ) : <TextArea label={t('review.yourWords')} hint={t('review.yourWordsHint')} rows={3} maxLength={4000} value={text} onChange={(e) => setText(e.target.value)} />}
+-      </div>
+-      {turned ? (
+-        <fieldset className="grid gap-3">
+-          <legend className="mx-auto mb-3 text-small font-semibold">{t('review.question')}{check.data ? <span className="font-normal text-muted"> {t('review.suggest', { grade: t(`review.${GRADES[check.data.suggested_grade - 1]!.key}`) })}</span> : null}</legend>
+-          <div className="grid grid-cols-4 gap-2">
+-            {GRADES.map(({ grade, key, look }) => (
+-              <button key={key} type="button" onClick={() => onGrade(grade, Math.round(performance.now() - started))} className={cx('tap clay grid justify-items-center gap-0.5 rounded-control px-1 py-3.5', look, check.data?.suggested_grade === grade && 'outline-2 outline-offset-2 outline-current')}>
+-                <span className="font-semibold">{t(`review.${key}`)}</span><span className="text-micro">{days(card.next_days[key])}</span>
+-              </button>
+-            ))}
+-          </div>
+-        </fieldset>
+-      ) : <Button size="large" className="@2xl/page:mx-auto @2xl/page:w-72" onClick={turn}>{t('review.flip')}</Button>}
+-    </article>
+-  );
+-}
+-
+ function Week() {
+   const { t, date, percent, number } = useI18n();
+   const summary = useQuery({ queryKey: [...keys.reviews, 'summary'], queryFn: () => api.get<Schemas['ReviewSummary']>('/reviews/summary') });
+@@ -122,7 +52,7 @@ function Week() {
+ }
+ 
+ export function Review() {
+-  const { comma, t, relativeDay, minutes } = useI18n();
++  const { t, relativeDay } = useI18n();
+   const client = useQueryClient();
+   const toast = useToast();
+   const say = useErrorText();
+@@ -163,15 +93,15 @@ export function Review() {
+   };
+ 
+   const actions = <><LinkButton to="/review/palace" look="quiet">{t('review.palace')}</LinkButton><Button look="plain" onClick={() => setWriting(true)}>{t('review.addCard')}</Button></>;
+-  const pieces: Piece[] = [...Array<Piece>(done.size).fill('done'), ...due.map((_, i): Piece => (i === 0 ? 'now' : 'left'))];
++  const said = <>{!online ? <Notice tone="warning" live>{t('review.offline')}</Notice> : null}{waiting > 0 ? <Notice tone="info" live>{t('review.waiting', { count: waiting })}</Notice> : null}</>;
++  const write = <CardDialog open={writing} onClose={() => setWriting(false)} />;
++  if (card) return <><Desk card={card} done={done.size} left={due.length} onGrade={grade} actions={actions}>{said}</Desk>{write}</>;
+   return (
+     <div className="grid grid-cols-1 gap-(--gap)">
+-      <PageHead thing="cards" word="Recall" title={t('review.title')} hint={<Held known={!queue.isPending} lines={[1, 1]}>{card ? <Turning>{`${t('review.left', { count: due.length })}${comma}${t('review.about', { time: minutes(Math.max(1, Math.round(due.length * 0.75))) })}`}</Turning> : queue.data?.next_due_at ? t('review.nextAt', { when: relativeDay(queue.data.next_due_at) }) : t('review.methodHint')}</Held>} action={actions}>{card && pieces.length < 40 ? <Pieces pieces={pieces} label={t('review.left', { count: due.length })} className="mt-1 w-full max-w-md" /> : null}</PageHead>
+-      {!online ? <Notice tone="warning" live>{t('review.offline')}</Notice> : null}
+-      {waiting > 0 ? <Notice tone="info" live>{t('review.waiting', { count: waiting })}</Notice> : null}
++      <PageHead thing="cards" word="Recall" title={t('review.title')} hint={<Held known={!queue.isPending} lines={[1, 1]}>{queue.data?.next_due_at ? t('review.nextAt', { when: relativeDay(queue.data.next_due_at) }) : t('review.methodHint')}</Held>} action={actions} />
++      {said}
+       {queue.isPending ? <LoadingBlock lines={4} /> : queue.isError ? <ErrorState error={queue.error} onRetry={() => void queue.refetch()} />
+-        : card ? <div className="mx-auto w-full max-w-3xl"><CardView key={card.id} card={card} onGrade={grade} /></div>
+-          : <div className="bento items-start @4xl/page:grid-cols-2">
++        : <div className="bento items-start @4xl/page:grid-cols-2">
+             <Tile className="@container grid content-center p-2"><EmptyState {...(done.size > 0 ? { thing: 'seed' as const } : { drawing: <Sketch name="basket" show /> })} title={t(done.size > 0 ? 'review.doneTitle' : 'review.emptyTitle')} hint={<>{t(done.size > 0 ? 'review.doneHint' : 'review.emptyHint')} {queue.data.next_due_at ? t('review.nextAt', { when: relativeDay(queue.data.next_due_at) }) : ''}</>}
+               action={later > 0 ? <Button look="quiet" onClick={() => setAhead(true)}>{t('review.extra')}</Button> : done.size > 0 ? <LinkButton to="/">{t('study.toToday')}</LinkButton> : <LinkButton to="/study">{t('nav.study')}</LinkButton>} /></Tile>
+             <div className="grid grid-cols-1 gap-(--gap)">
+@@ -179,7 +109,7 @@ export function Review() {
+               <Tile className="grid gap-2 p-5 @3xl/page:p-6"><TileHead title={t('home.method')} /><Ladder days={ladder} /><p className="text-small text-muted">{t('review.methodHint')}</p></Tile>
+             </div>
+           </div>}
+-      <CardDialog open={writing} onClose={() => setWriting(false)} />
++      {write}
+     </div>
+   );
+ }
+diff --git a/apps/web/src/features/study/session.tsx b/apps/web/src/features/study/session.tsx
+index 8bfa883..65b7aa3 100644
+--- a/apps/web/src/features/study/session.tsx
++++ b/apps/web/src/features/study/session.tsx
+@@ -9,6 +9,7 @@ import { keys, refreshProgress } from '@/api/queries';
+ import type { Schemas } from '@/api/types';
+ import { Actions, FocusFrame } from '@/app/focus';
+ import { useAccount } from '@/app/guard';
++import { inLab, staysInLab } from '@/features/stp/topic';
+ import { useI18n } from '@/i18n';
+ import { Button, IconButton } from '@/ui/button';
+ import { ErrorState, LoadingBlock, Notice, Skeleton, useErrorText, useToast } from '@/ui/feedback';
+@@ -35,6 +36,8 @@ const visual = import('./visual/visual');
+ const Visual = lazy(() => visual.then((x) => ({ default: x.Visual })));
+ const seeIt = import('@/features/studio/see-it');
+ const SeeIt = lazy(() => seeIt);
++/** The lesson that happens in its lab: the same steps, in a room of their own. */
++const LabRoom = lazy(() => import('@/features/stp/room'));
+ // What comes after an answer is fetched while the first part is being read.
+ const after = () => import('./after');
+ const LeafGrowth = lazy(() => after().then((x) => ({ default: x.LeafGrowth })));
+@@ -116,7 +119,9 @@ function Explain({ session, send, busy }: StepProps) {
+   const { t } = useI18n();
+   const { explain: order, visual_first: visualFirst } = useAccount().user.preferences;
+   const part = session.explain!;
+-  const picture = part.visual ? <Drawing spec={part.visual} /> : null;
++  // In the lab the picture is the room itself.
++  const lab = inLab(session.lesson_title);
++  const picture = part.visual && !lab ? <Drawing spec={part.visual} /> : null;
+   const again = Rephrase({ sessionId: session.id });
+   const first = order === 'example_first' && part.example;
+   return (
+@@ -134,7 +139,7 @@ function Explain({ session, send, busy }: StepProps) {
+         {picture ? <div ref={staysBeside} className={cx('@4xl/page:beside-20', visualFirst && 'order-1 @4xl/page:order-2')}>{picture}</div> : null}
+       </div>
+       {/* An idea from the learner's own file may be one that the studio can show at work. */}
+-      {part.visual?.kind === 'simulation' ? null : <div className="mt-(--gap)"><Suspense fallback={null}><SeeIt inline title={part.title} /></Suspense></div>}
++      {lab || part.visual?.kind === 'simulation' ? null : <div className="mt-(--gap)"><Suspense fallback={null}><SeeIt inline title={part.title} /></Suspense></div>}
+       <Actions><Button className="max-sm:w-full" busy={busy} onClick={() => send('ready')}>{t('study.ready')}</Button>{again.button}</Actions>
+     </>
+   );
+@@ -263,7 +268,7 @@ function Repair({ session, send, busy }: StepProps) {
+         <Prose text={part.text} className="text-reading" />
+         {again.shown}
+         {part.confused_with ? <section className="well px-5 py-4"><h2 className="text-small text-muted">{t('study.notThis')}</h2><p className="font-semibold"><bdi>{part.confused_with.title}</bdi></p><p dir={dirOf(part.confused_with.summary)} className="measure">{part.confused_with.summary}</p></section> : null}
+-        {part.visual ? <Drawing spec={part.visual} /> : null}
++        {part.visual && !inLab(session.lesson_title) ? <Drawing spec={part.visual} /> : null}
+         {part.mnemonic ? <Mnemonic text={part.mnemonic} /> : null}
+         <SourceLine source={part.sources[0]} />
+       </Tile>
+@@ -327,20 +332,28 @@ export function SessionPage() {
+   const leave = () => { if (!finished) toast(t('study.leaveHint'), 'info'); void navigate(finished ? '/' : '/study'); };
+   const pieces: Piece[] = (data?.track ?? []).map((x, i) => (x.result === 'passed' ? 'done' : x.result === 'parked' ? 'parked' : i === data?.part && !finished ? 'now' : 'left'));
+   const Step = data && data.step !== 'summary' ? steps[data.step] : null;
+-  return (
+-    <FocusFrame onLeave={leave} leaveLabel={t('study.leave')} wide={data?.step === 'explain' && Boolean(data.explain?.visual)}
+-      progress={<Pieces pieces={pieces} label={t('study.progress', { done: number(pieces.filter((p) => p === 'done').length), total: number(pieces.length) })} />}
+-      end={<>
++  const frame = {
++    onLeave: leave,
++    leaveLabel: t('study.leave'),
++    progress: <Pieces pieces={pieces} label={t('study.progress', { done: number(pieces.filter((p) => p === 'done').length), total: number(pieces.length) })} />,
++    end: (
++      <>
+         <span role="timer" className="min-w-14 text-center text-small tabular-nums text-muted">{clock(seconds)}</span>
+         {data ? <IconButton label={t('study.notes')} aria-pressed={notes} onClick={() => setNotes((n) => !n)}><NotebookPen size={20} aria-hidden /></IconButton> : null}
+-      </>}
+-      side={notes && data && wide ? <aside aria-label={t('study.notes')} className="pane ink-room sticky top-3 my-3 me-3 h-[calc(100dvh-1.5rem)] w-96 shrink-0 overflow-y-auto rounded-panel p-5"><Notes lessonId={data.lesson_id} onClose={() => setNotes(false)} /></aside> : null}>
++      </>
++    ),
++    side: notes && data && wide ? <aside aria-label={t('study.notes')} className="pane ink-room sticky top-3 my-3 me-3 h-[calc(100dvh-1.5rem)] w-96 shrink-0 overflow-y-auto rounded-panel p-5"><Notes lessonId={data.lesson_id} onClose={() => setNotes(false)} /></aside> : null,
++  };
++  const page = (
++    <>
+       {session.isPending ? <LoadingBlock lines={5} /> : session.isError ? <ErrorState error={session.error} onRetry={() => void session.refetch()} back="/study" /> : (
+         <div key={data!.version} ref={top} tabIndex={-1} className="appear flex flex-1 flex-col outline-none">
+           {Step ? <Step session={data!} send={send} busy={act.isPending} /> : <Suspense fallback={<LoadingBlock lines={4} />}><Summary session={data!} /></Suspense>}
+         </div>
+       )}
+       {data && !wide ? <Dialog open={notes} onClose={() => setNotes(false)} title={t('study.notes')}><Notes lessonId={data.lesson_id} /></Dialog> : null}
+-    </FocusFrame>
++    </>
+   );
++  if (staysInLab(sessionId, data?.lesson_title)) return <Suspense fallback={<LoadingBlock />}><LabRoom {...frame} at={data?.step} part={data?.explain?.title ?? data?.repair?.title} moment={version}>{page}</LabRoom></Suspense>;
++  return <FocusFrame {...frame} wide={data?.step === 'explain' && Boolean(data.explain?.visual)}>{page}</FocusFrame>;
+ }
+diff --git a/apps/web/src/features/study/source.tsx b/apps/web/src/features/study/source.tsx
+index 7023199..664a9c0 100644
+--- a/apps/web/src/features/study/source.tsx
++++ b/apps/web/src/features/study/source.tsx
+@@ -4,15 +4,17 @@ import { useI18n } from '@/i18n';
+ 
+ type Source = Schemas['SourceRef'];
+ 
+-/** Where the words come from. A page of the learner's file opens at that page. */
++/** Where the words come from. A page of the learner's file opens at that page, and a source that names no page says so. */
+ export function SourceLine({ source }: { source: Source | undefined }) {
+   const { t, number } = useI18n();
+   if (!source) return <p className="text-small text-muted">{t('study.fromTeacher')}</p>;
+   if (!source.document_id) return <p className="text-small text-muted">{t(source.origin === 'ascend' ? 'study.fromAscend' : 'study.fromTeacher')}</p>;
+-  const text = t('study.fromPage', { page: number(source.page ?? 1), title: source.title ?? '' });
++  const title = source.title ?? '';
++  const text = source.page ? t('study.fromPage', { page: number(source.page), title }) : t('study.fromFile', { title });
++  const to = `/read/${source.document_id}${source.page ? `?page=${source.page}` : ''}`;
+   return (
+     <p className="text-small text-muted">
+-      <Link className="tap inline-flex items-center underline decoration-line-strong underline-offset-4 hover:text-ink" to={`/read/${source.document_id}?page=${source.page ?? 1}`}>{text}</Link>
++      <Link className="tap inline-flex items-center underline decoration-line-strong underline-offset-4 hover:text-ink" to={to}>{text}</Link>
+     </p>
+   );
+ }
+diff --git a/apps/web/src/i18n/ar.ts b/apps/web/src/i18n/ar.ts
+index 04b6f40..055e62e 100644
+--- a/apps/web/src/i18n/ar.ts
++++ b/apps/web/src/i18n/ar.ts
+@@ -64,6 +64,7 @@ export const ar = {
+     ready: 'فهمت، اسألني', rephrase: 'اشرحها بطريقة تانية', rephraseTitle: 'تحب الشرح إزاي؟', styleSimple: 'أبسط', styleExample: 'بمثال', styleAnalogy: 'بتشبيه', styleSteps: 'على خطوات',
+     byModel: 'صاغها نموذج لغوي من نص المصدر. الجمل اللي مالهاش أصل فيه اتشالت.', byModelOwn: 'ده من عند نموذج لغوي للتوضيح، مش من ملفك. اتراجعت أرقامه ومصطلحاته بس.', byRules: 'من كلام المصدر نفسه، مقسّم لأجزاء أصغر.',
+     example: 'مثال', mnemonic: 'جملة تفتكر بيها', fromPage: 'من صفحة {page}، {title}', fromAscend: 'شرح تمهيدي كتبه فريق ASCEND، مش من ملفاتك.', fromTeacher: 'من شرح المدرّس', openPage: 'افتح الصفحة',
++    fromFile: 'من {title}، الصفحة مش معروفة',
+     recallHint: 'الشرح مستخبي لحد ما تجاوب، لأن المحاولة هي اللي بتثبّت المعلومة.', submit: 'سجّل إجابتك', dontKnow: 'مش فاكر', reread: 'رجّعني للشرح',
+     yourAnswer: 'إجابتك', answerPlaceholder: 'اكتب اللي فاكره بكلامك', numberAnswer: 'الرقم', chooseOne: 'اختار إجابة', chooseMany: 'اختار كل الإجابات الصح', yes: 'أيوه', no: 'لأ', orderHint: 'رتّبهم بالأسهم', up: 'قدّم {item}', down: 'أخّر {item}',
+     confidence: 'متأكد قد إيه؟', guess: 'بخمّن', half: 'نص نص', sure: 'متأكد',
+diff --git a/apps/web/src/i18n/en.ts b/apps/web/src/i18n/en.ts
+index 0749f23..06f1c61 100644
+--- a/apps/web/src/i18n/en.ts
++++ b/apps/web/src/i18n/en.ts
+@@ -66,6 +66,7 @@ export const en: Shape<typeof ar> = {
+     ready: 'Got it, ask me', rephrase: 'Explain it another way', rephraseTitle: 'How would you like it?', styleSimple: 'Simpler', styleExample: 'With an example', styleAnalogy: 'With a comparison', styleSteps: 'Step by step',
+     byModel: 'A language model wrote this from the source. Sentences the source does not hold were left out.', byModelOwn: 'A language model made this up to illustrate the idea. It is not from your file. Only its numbers and terms were checked.', byRules: 'The source’s own words, in smaller pieces.',
+     example: 'Example', mnemonic: 'A line to remember it by', fromPage: 'From page {page}, {title}', fromAscend: 'An introduction written by ASCEND, not from your files.', fromTeacher: 'Written by the teacher', openPage: 'Open the page',
++    fromFile: 'From {title}, page not known',
+     recallHint: 'The explanation is hidden until you answer. Trying to remember is what makes it stick.', submit: 'Submit your answer', dontKnow: 'I don’t remember', reread: 'Back to the explanation',
+     yourAnswer: 'Your answer', answerPlaceholder: 'Write what you remember in your own words', numberAnswer: 'The number', chooseOne: 'Choose one answer', chooseMany: 'Choose every right answer', yes: 'Yes', no: 'No', orderHint: 'Use the arrows to put them in order', up: 'Move {item} earlier', down: 'Move {item} later',
+     confidence: 'How sure are you?', guess: 'Guessing', half: 'Half sure', sure: 'Sure',
+diff --git a/apps/web/tsconfig.app.json b/apps/web/tsconfig.app.json
+index dc9ef0f..a65861a 100644
+--- a/apps/web/tsconfig.app.json
++++ b/apps/web/tsconfig.app.json
+@@ -22,5 +22,5 @@
+     "paths": { "@/*": ["./src/*"] }
+   },
+   "include": ["src"],
+-  "exclude": ["src/ui/things.test.ts"]
++  "exclude": ["src/ui/things.test.ts", "src/features/stp/pictures.test.ts", "src/features/today/pictures.test.ts"]
+ }

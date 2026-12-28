@@ -1,0 +1,88 @@
+{
+  "version": 1,
+  "date": "2026-12-27",
+  "count": 10,
+  "note": "Read in the documents of the app at 61eb620, not checked again at each source. Packages of code are in repositories.json.",
+  "entries": [
+    {
+      "name": "Alyamama",
+      "kind": "font",
+      "license": "OFL-1.1",
+      "used_for": "Everywhere",
+      "condition": "May be used and shipped. The licence text goes with it.",
+      "evidence": "docs/reports/dependencies-v3.md"
+    },
+    {
+      "name": "Vazirmatn",
+      "kind": "font",
+      "license": "OFL-1.1",
+      "used_for": "Buttons and fields in Arabic",
+      "condition": "As above.",
+      "evidence": "DESIGN.md"
+    },
+    {
+      "name": "Atkinson Hyperlegible Next and Mono",
+      "kind": "font",
+      "license": "OFL-1.1",
+      "used_for": "Latin letters, digits and code",
+      "condition": "As above.",
+      "evidence": "docs/reports/dependencies-v3.md"
+    },
+    {
+      "name": "hairline",
+      "kind": "drawings",
+      "license": "MIT",
+      "used_for": "Plates of the studio, empty pages",
+      "condition": "Keep the notice.",
+      "evidence": "docs/reports/dependencies-v3.md"
+    },
+    {
+      "name": "thinking-orbs and border-beam (Libraries.dev)",
+      "kind": "movement",
+      "license": "MIT",
+      "used_for": "Waiting, and the field of a question",
+      "condition": "Keep the notice.",
+      "evidence": "docs/reports/dependencies-v3.md"
+    },
+    {
+      "name": "Transitions.dev recipes",
+      "kind": "movement",
+      "license": "Its own free licence",
+      "used_for": "Eleven movements, rewritten with the times of ADE",
+      "condition": "Use, change and ship inside a product. Not to be given out as a library.",
+      "evidence": "docs/reports/dependencies-v3.md"
+    },
+    {
+      "name": "affectUI Tool Call Card",
+      "kind": "form of one part",
+      "license": "MIT",
+      "used_for": "How an answer was found",
+      "condition": "Written anew after it.",
+      "evidence": "docs/reports/dependencies-v3.md"
+    },
+    {
+      "name": "Opal Loop (HorizonX)",
+      "kind": "3D scene",
+      "license": "HorizonX Drops License 1.0",
+      "used_for": "The break after a sitting",
+      "condition": "Inside the finished app only. Never in ADE, in Storybook or in this repository.",
+      "evidence": "docs/adr/0019-a-drawing-for-what-is-not-here.md"
+    },
+    {
+      "name": "21 objects and 5 models",
+      "kind": "pictures and GLB",
+      "license": "Belongs to the owner",
+      "used_for": "Objects of the pages, live scenes",
+      "condition": "Made by the scripts in art/ with Blender. Nobody else’s work is in them. If the repository is ever published, the scripts go out under the GPL or stay out; the pictures are not affected.",
+      "evidence": "art/README.md"
+    },
+    {
+      "name": "App icon",
+      "kind": "icon",
+      "license": "NOT RECORDED",
+      "used_for": "apps/web/public/icons",
+      "condition": "Its origin is written nowhere. Ask the owner before the app is published to others.",
+      "evidence": "apps/web/public/icons"
+    }
+  ]
+}

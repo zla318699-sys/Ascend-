@@ -1,0 +1,571 @@
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+index 1a69e4d..8027394 100644
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -2,6 +2,23 @@
+ 
+ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follow [Semantic Versioning](https://semver.org/).
+ 
++## Not released yet
++
++The first three pages of the look that joins two directions: Today and the review as a book on a table in the sun, and a lesson that happens in its lab.
++
++### New
++
++- **The lesson on spanning tree happens in its lab.** Three switches stand in the room, photographed in every state they can be in. A cable is cut with a finger, a priority is changed in steps of 4096, and before anything is shown the learner says what they expect. Messages between switches look different from ordinary frames, the stopped port has a sign and a word beside its colour, and the same network can be read as a table. All of it works from the keyboard, and with less motion every step stands still.
++- **Today is an open book under the plant at the window**, in the house style: one way on, the day in its order, the day in a sentence that was counted, and the week as seven drops. The other eight styles keep the page that was made for them.
++- **A card of a review lies on a sheet of paper**, on a stack as thick as what still waits. "I do not remember" is a button of its own, and suggests "again".
++
++### Put right
++
++- A source that names no page was shown as page 1. It says now that the page is not known.
++- A PDF in two columns was read across both, lines that a PDF draws from the bottom up came in the wrong order, and لا came out as ال. Rows of a table keep their cells apart and teach nothing.
++- The certainty of a scanned page was measured on the wrong scale, so every scan was called doubtful.
++- One Node, 22.22.2, for the installer, CI and the image.
++
+ ## 0.3.1, 2026-12-25
+ 
+ For whoever goes through the app with a keyboard, reads with large letters, or takes a long exam on a phone.
+diff --git a/apps/web/e2e/today.spec.ts b/apps/web/e2e/today.spec.ts
+new file mode 100644
+index 0000000..4236ef6
+--- /dev/null
++++ b/apps/web/e2e/today.spec.ts
+@@ -0,0 +1,56 @@
++/** Today: the book under the plant, from the first day on, on a phone and on a laptop. */
++import AxeBuilder from '@axe-core/playwright';
++import { expect, test, type Page } from '@playwright/test';
++import { covered } from './covered';
++import { answerKey, Person } from './helpers';
++
++interface Session { id: string; version: number; step: string; question: { id: string } | null }
++const wrong = async (page: Page) => (await new AxeBuilder({ page: page as never }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze()).violations.map((v) => `${v.id}: ${v.nodes.slice(0, 3).map((n) => n.target.join(' ')).join(' | ')}`);
++
++/** The words of the window lie on the wall, and not over the plant or under the book. */
++const astray = (page: Page) => page.evaluate(() => {
++  const at = (s: string) => document.querySelector(s)!.getBoundingClientRect();
++  const [words, act, book, view, top] = [at('.sun-words'), at('.sun-act'), at('.sun-book'), at('.sun-view'), at('.sun-top')];
++  const out: string[] = [];
++  if (document.documentElement.scrollWidth > innerWidth) out.push(`the page is ${document.documentElement.scrollWidth} wide in a window of ${innerWidth}`);
++  if (view.left > 0 || view.right < document.documentElement.clientWidth) out.push(`the picture ends at ${view.left} and ${view.right}`);
++  if (act.bottom > book.top + 1) out.push(`the button ends at ${act.bottom}, the book begins at ${book.top}`);
++  const wide = view.width > 640;
++  // Where the photograph has the knob of the glass and the edge of the slab.
++  const ltr = document.documentElement.dir === 'ltr';
++  const glass = wide ? view.left + view.width * (ltr ? 0.655 : 0.345) : view.bottom - view.width * (1.744 - 0.1 - 0.713);
++  if (wide ? (ltr ? words.right > glass : words.left < glass) : words.bottom > glass + 12) out.push(`the words (${[words.left, words.bottom].map(Math.round).join(' ')}) reach the glass at ${Math.round(glass)}`);
++  if (wide && Math.abs(book.top - view.width * 0.468) > 90) out.push(`the book begins at ${Math.round(book.top)}, the slab ends at ${Math.round(view.width * 0.5)}, the top is ${Math.round(top.height)} high`);
++  return out;
++});
++
++test('the first day, a day with a plan, and the same at night and in English', async ({ browser, baseURL }, info) => {
++  test.setTimeout(90_000);
++  const learner = await Person.create(browser, baseURL!, { still: true });
++  const { page } = learner;
++  const shot = async (name: string) => { await page.waitForLoadState('networkidle'); await page.waitForTimeout(400); await page.screenshot({ path: `pictures/${info.project.name}-today-${name}.png`, fullPage: true }); };
++  const sound = async () => { expect.soft(await astray(page)).toEqual([]); expect.soft(await wrong(page)).toEqual([]); expect.soft(await covered(page)).toEqual([]); };
++  await page.goto('/');
++  await expect(page.getByRole('heading', { name: 'أول طريقك' })).toBeVisible();
++  await shot('1-first-day'); await sound();
++
++  const subject = await learner.post<{ id: string }>('/starters/switching');
++  const lessons = await learner.get<{ id: string; title: string }[]>(`/subjects/${subject.id}/lessons`);
++  let s = await learner.post<Session>(`/lessons/${lessons[0]!.id}/sessions`);
++  for (let i = 0; s.step !== 'summary'; i += 1) {
++    const kind = s.step === 'recall' ? 'answer' : s.step === 'explain' || s.step === 'repair' ? 'ready' : 'continue';
++    const answer = kind === 'answer' ? { answer: (await answerKey(s.question!.id))[s.question!.id], confidence: 3, response_ms: 9000 } : {};
++    s = await learner.post<Session>(`/study-sessions/${s.id}/actions`, { client_id: `t-${i}-${s.id}`.slice(0, 60), version: s.version, kind, ...answer });
++  }
++  await learner.post('/starters/databases');
++  await learner.post(`/lessons/${lessons.find((l) => l.title.includes('STP'))!.id}/sessions`);
++  await learner.post('/milestones', { subject_id: subject.id, title: 'امتحان Switching', day: new Date(Date.now() + 7 * 86_400_000).toISOString().slice(0, 10) });
++  await learner.post('/plan/rebuild');
++  await page.reload();
++  await expect(page.getByRole('heading', { level: 1 })).toContainText('STP');
++  await shot('2-planned'); await sound();
++  await page.evaluate(() => localStorage.setItem('ascend.look.v1', JSON.stringify({ mode: 'dark', locale: 'en' })));
++  await page.reload();
++  await expect(page.getByRole('heading', { name: 'Your subjects' }).or(page.getByRole('heading', { level: 1 })).first()).toBeVisible();
++  await shot('3-night-english'); await sound();
++});
+diff --git a/apps/web/src/features/lab/lab.tsx b/apps/web/src/features/lab/lab.tsx
+index 7f8c41b..d040633 100644
+--- a/apps/web/src/features/lab/lab.tsx
++++ b/apps/web/src/features/lab/lab.tsx
+@@ -6,7 +6,7 @@ import { LIGHT, STYLES, THEMES, type Hour, type StyleId, type ThemeId } from '@/
+ import { usePreferences } from '@/api/session';
+ import { SubjectCard } from '@/features/library/library';
+ import { AnswerForm, ConfidencePicker, Stem, type Answer } from '@/features/study/question';
+-import { HomeView } from '@/features/today/home-view';
++import { FirstPage } from '@/features/today/first-page';
+ import { useI18n } from '@/i18n';
+ import { useWords, words } from '@/i18n/words';
+ import { Button, IconButton } from '@/ui/button';
+@@ -77,7 +77,7 @@ function ScreenOf({ screen }: { screen: Screen }): ReactNode {
+   if (screen === 'question') return <QuestionScreen />;
+   if (screen === 'library') return <LibraryScreen />;
+   if (screen === 'parts') return <PartsScreen />;
+-  return <HomeView home={HOME} name="زين" ladder={[1, 4, 7, 14, 30, 60]} morning />;
++  return <FirstPage framed home={HOME} name="زين" ladder={[1, 4, 7, 14, 30, 60]} morning />;
+ }
+ 
+ /** For whoever decides about the look: the same screen in every style, and one button that puts a style on. */
+diff --git a/apps/web/src/features/settings/look.tsx b/apps/web/src/features/settings/look.tsx
+index a3e9f80..747395c 100644
+--- a/apps/web/src/features/settings/look.tsx
++++ b/apps/web/src/features/settings/look.tsx
+@@ -9,7 +9,7 @@ import { useAccount } from '@/app/guard';
+ import { useInstall } from '@/app/install';
+ import { Frame, type Shown } from '@/features/lab/frame';
+ import { StylePicker } from '@/features/lab/styles';
+-import { HomeView } from '@/features/today/home-view';
++import { FirstPage } from '@/features/today/first-page';
+ import { useI18n } from '@/i18n';
+ import { why3D } from '@/plant/can-render';
+ import { Button, LinkButton } from '@/ui/button';
+@@ -30,7 +30,7 @@ const Preview = memo(function Preview({ name, ...look }: Shown & { name: string
+   const wide = useWide();
+   const home = useQuery(homeQuery);
+   if (!home.data) return <Skeleton className={cx('rounded-tile', wide ? 'aspect-1180/740' : 'aspect-400/520')} />;
+-  return <Frame look={look} label={t('settings.preview', { look: name })} {...(wide ? {} : { width: 400, height: 520 })}><HomeView home={home.data} name={me.user.display_name.split(' ')[0] ?? ''} ladder={me.user.preferences.ladder ?? []} morning /></Frame>;
++  return <Frame look={look} label={t('settings.preview', { look: name })} {...(wide ? {} : { width: 400, height: 520 })}><FirstPage framed home={home.data} name={me.user.display_name.split(' ')[0] ?? ''} ladder={me.user.preferences.ladder ?? []} morning /></Frame>;
+ });
+ 
+ /** What is chosen here is only looked at, until the one button that says otherwise is pressed. */
+diff --git a/apps/web/src/features/today/first-page.tsx b/apps/web/src/features/today/first-page.tsx
+new file mode 100644
+index 0000000..9b12875
+--- /dev/null
++++ b/apps/web/src/features/today/first-page.tsx
+@@ -0,0 +1,10 @@
++import { useLook } from '@/ade/theme';
++import { HomeView, type HomeProps } from './home-view';
++import { Sunlit } from './sunlit';
++
++/** Today in the look that is on. The house style opens the book under the plant; the others keep the arrangement that makes them what they are. */
++export function FirstPage(props: HomeProps & { framed?: boolean }) {
++  const { style } = useLook();
++  const { framed, ...rest } = props;
++  return style === 'botanical' ? <Sunlit {...rest} {...(framed ? { framed } : {})} /> : <HomeView {...rest} />;
++}
+diff --git a/apps/web/src/features/today/home-view.tsx b/apps/web/src/features/today/home-view.tsx
+index 535a599..37076a3 100644
+--- a/apps/web/src/features/today/home-view.tsx
++++ b/apps/web/src/features/today/home-view.tsx
+@@ -31,16 +31,16 @@ export interface HomeProps {
+   live?: (picture: ReactNode) => ReactNode;
+ }
+ 
+-function BlockAction({ block, next }: { block: Block; next: boolean }) {
++export function BlockAction({ block, next, look = 'primary' }: { block: Block; next: boolean; look?: 'primary' | 'quiet' }) {
+   const { t } = useI18n();
+   const start = useStartLesson();
+   // One button, on what comes next. The rest is only a list.
+   if (block.status !== 'planned' || !next) return null;
+-  if (block.kind === 'learn' && block.lesson_id) return <Button busy={start.isPending} onClick={() => start.mutate({ lessonId: block.lesson_id! })}>{t('plan.openBlock')}</Button>;
+-  return <LinkButton to={block.kind === 'review' ? '/review' : practiceLink(block.subject_id)}>{t('plan.openBlock')}</LinkButton>;
++  if (block.kind === 'learn' && block.lesson_id) return <Button look={look} busy={start.isPending} onClick={() => start.mutate({ lessonId: block.lesson_id! })}>{t('plan.openBlock')}</Button>;
++  return <LinkButton look={look} to={block.kind === 'review' ? '/review' : practiceLink(block.subject_id)}>{t('plan.openBlock')}</LinkButton>;
+ }
+ 
+-function FirstSteps({ steps, className }: { steps: Home['steps']; className?: string }) {
++export function FirstSteps({ steps, className }: { steps: Home['steps']; className?: string }) {
+   const { t } = useI18n();
+   const rows = [
+     { done: steps.subject, title: t('home.stepSubject'), hint: t('home.stepSubjectHint'), to: '/library' },
+@@ -151,7 +151,7 @@ function Fading({ home, className }: { home: Home; className?: string }) {
+   );
+ }
+ 
+-function Shelf({ home, starters, onAdd, adding, className }: Pick<HomeProps, 'home' | 'starters' | 'onAdd' | 'adding'> & { className?: string }) {
++export function Shelf({ home, starters, onAdd, adding, className }: Pick<HomeProps, 'home' | 'starters' | 'onAdd' | 'adding'> & { className?: string }) {
+   const { t, percent } = useI18n();
+   const own = home.subjects;
+   const offered = own.length === 0 ? starters ?? [] : [];
+@@ -201,7 +201,7 @@ function Advice({ home, className }: { home: Home; className?: string }) {
+ 
+ /** Today, from nothing but what the server said. The same page for the first day and for the hundredth. */
+ /** The learner's one clock, whichever device it was started on. What is left was true when the page asked, so it is said in minutes. */
+-function Clock({ focus }: { focus: Home['focus'] }) {
++export function Clock({ focus }: { focus: Home['focus'] }) {
+   const { t, minutes } = useI18n();
+   const left = focus ? Math.ceil(focus.planned_minutes - focus.seconds / 60) : 0;
+   const says = !focus ? t('home.focusNone') : left <= 0 ? t('home.focusOver') : t(focus.status === 'paused' ? 'home.focusRests' : 'home.focusRuns', { left: minutes(left) });
+diff --git a/apps/web/src/features/today/pictures.test.ts b/apps/web/src/features/today/pictures.test.ts
+new file mode 100644
+index 0000000..a27bb17
+--- /dev/null
++++ b/apps/web/src/features/today/pictures.test.ts
+@@ -0,0 +1,14 @@
++import { existsSync, statSync } from 'node:fs';
++import { join } from 'node:path';
++import { describe, expect, it } from 'vitest';
++import { THEMES } from '@/ade/tokens';
++
++describe('the window of Today', () => {
++  it('is there in every room, wide and tall, by day and by night, and small enough', () => {
++    for (const { id } of THEMES) for (const night of ['', '-night']) for (const [view, most] of [['wide', 90], ['tall', 45]] as const) {
++      const file = join(process.cwd(), 'public/objects/today', `${id}-${view}${night}.avif`);
++      expect(existsSync(file), file).toBe(true);
++      expect(statSync(file).size, file).toBeLessThan(most * 1024);
++    }
++  });
++});
+diff --git a/apps/web/src/features/today/sunlit.css b/apps/web/src/features/today/sunlit.css
+new file mode 100644
+index 0000000..f3af01d
+--- /dev/null
++++ b/apps/web/src/features/today/sunlit.css
+@@ -0,0 +1,48 @@
++/*
++ * Today as an open book under the plant at the window. One photograph carries the light. On a wide page it goes from edge
++ * to edge of the window, behind the navigation, and the book lies on its table. On a phone it stands between the words and
++ * the one button. `--view` is the width of the photograph, so everything that has to meet it is counted from there.
++ */
++.sun { --view: 100vw; display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.75rem; }
++.sun[data-framed] { --view: 100cqw; }
++
++.sun-top { position: relative; isolation: isolate; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto calc(var(--view) * 0.94) auto; margin: -0.75rem calc(-1 * var(--pad, 0rem)) 0; padding-inline: var(--pad, 0rem); }
++.sun-view { z-index: -1; overflow: hidden; pointer-events: none; }
++.sun-view img { display: block; width: 100%; max-width: none; height: auto; user-select: none; }
++/* The words may be long, and the wall goes on above the photograph. */
++.sun-view:not([data-wide]) { position: relative; grid-row: 1 / 3; grid-column: 1; margin-inline: calc(-1 * var(--pad, 0rem)); background: color-mix(in oklab, var(--wall) 88%, var(--accent)); }
++.sun-view:not([data-wide]) img { position: absolute; bottom: calc(var(--view) * -0.1); left: 0; mask-image: linear-gradient(transparent, #000 18%); }
++.sun-words { grid-row: 1; grid-column: 1; display: grid; gap: 0.35rem; padding: 1.75rem 0.5rem 0.5rem; }
++.sun-words h1 { font-size: var(--type-display); line-height: var(--line-display); padding-inline-end: 0; }
++.sun-act { grid-row: 3; grid-column: 1; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.5rem 1.25rem; padding: 1.25rem 0.5rem 0; }
++.sun-act > :is(a, button) { flex: 1 1 100%; }
++.sun-corner { position: absolute; top: 0.9rem; inset-inline-end: calc(var(--pad, 0rem) + 0.25rem); }
++.sun-words > p:first-child { padding-inline-end: 3.5rem; }
++
++.sun[data-wide] .sun-top { grid-template-rows: auto auto 1fr; align-content: start; min-height: calc(var(--view) * 0.468 - 2.75rem); margin: 0; padding-inline: 0; }
++.sun-view[data-wide] { position: absolute; z-index: -5; top: 0; left: 0; width: 100%; aspect-ratio: 1440 / 1400; mask-image: linear-gradient(#000 62%, transparent); }
++.sun[data-framed] .sun-view[data-wide] { z-index: -1; left: calc(-1 * var(--pad, 0rem)); right: calc(-1 * var(--pad, 0rem)); top: -1rem; width: auto; }
++/* The words stand at the side where reading begins, so in English the window is seen from the other side. */
++:root[dir='ltr'] .sun-view[data-wide] img { scale: -1 1; }
++.sun[data-wide] .sun-words { width: 58%; gap: 0.75rem; padding: clamp(1rem, var(--view) * 0.075 - 2rem, 7rem) 0 0; }
++.sun[data-wide] .sun-act { justify-content: flex-start; padding: 1.5rem 0 1.5rem; max-width: 58%; }
++.sun[data-wide] .sun-act > :is(a, button) { flex: none; }
++.sun[data-wide] .sun-corner { top: 0; inset-inline-end: 0; }
++
++/* The book: two leaves, the shade of the fold between them, and the edges of the pages under them. */
++.sun-book { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.75rem; padding: 1.5rem 1.25rem; border-radius: 0.4rem; background: var(--surface); box-shadow: 0 1px 0 var(--border-strong), 0 3px 0 -1px var(--surface-raised), 0 4px 0 -1px var(--border-strong), 0 7px 0 -3px var(--surface-raised), 0 8px 0 -3px var(--border-strong), 0 26px 40px -18px rgb(var(--shade) / 0.38); }
++.sun-leaf { display: grid; align-content: start; gap: 1rem; min-width: 0; }
++.sun-leaf > .tile { padding: 0; border: 0; background: none; box-shadow: none; backdrop-filter: none; }
++.sun-rows > li { padding-block: 0.8rem; border-top: 1px solid var(--border-strong); }
++.sun-rows > li:first-child { border-top: 0; padding-top: 0; }
++.sun-leaf + .sun-leaf { border-top: 1px solid var(--border-strong); padding-top: 1.75rem; }
++.sun-sentence { font-family: var(--font-display); font-size: var(--type-heading); line-height: 1.75; }
++.sun-sentence + .sun-rows > li:first-child { border-top: 1px solid var(--border-strong); padding-top: 0.8rem; }
++@container page (min-width: 54rem) {
++  .sun-book:not(.sun-book-one) { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0; padding: 0; background: linear-gradient(90deg, transparent 42%, rgb(var(--shade) / 0.05) 47%, rgb(var(--shade) / 0.2) 50%, rgb(var(--shade) / 0.04) 52.5%, transparent 57%), var(--surface); }
++  .sun-book:not(.sun-book-one) .sun-leaf { padding: 2rem 2.75rem 2.25rem; border: 0; }
++  .sun-book:not(.sun-book-one) .sun-leaf:only-child { grid-column: 1 / -1; }
++}
++
++.sun-subjects { position: relative; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 9.5rem), 1fr)); gap: 0.25rem 1.5rem; }
++@media print { .sun-view { display: none; } }
+diff --git a/apps/web/src/features/today/sunlit.test.tsx b/apps/web/src/features/today/sunlit.test.tsx
+new file mode 100644
+index 0000000..2048c17
+--- /dev/null
++++ b/apps/web/src/features/today/sunlit.test.tsx
+@@ -0,0 +1,37 @@
++import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
++import { render, screen, within } from '@testing-library/react';
++import { MemoryRouter } from 'react-router';
++import { afterEach, describe, expect, it } from 'vitest';
++import { LookProvider, LookScope } from '@/ade/theme';
++import { HOME } from '@/features/lab/sample';
++import { I18nProvider } from '@/i18n';
++import { FirstPage } from './first-page';
++import type { Home } from './home-view';
++
++const show = (home: Partial<Home> = {}, style?: 'glass') => {
++  const page = <FirstPage framed home={{ ...HOME, ...home }} name="زين" ladder={[1, 4]} morning />;
++  return render(<QueryClientProvider client={new QueryClient()}><MemoryRouter><LookProvider><I18nProvider>{style ? <LookScope style={style}>{page}</LookScope> : page}</I18nProvider></LookProvider></MemoryRouter></QueryClientProvider>);
++};
++afterEach(() => localStorage.clear());
++
++describe('today, as an open book', () => {
++  it('has one way on, and says the day in a sentence that was counted', () => {
++    const { container } = show();
++    expect(screen.getByRole('heading', { level: 1, name: 'Trunk Port' })).toBeInTheDocument();
++    expect(screen.getByRole('button', { name: 'كمّل الدرس' })).toBeInTheDocument();
++    expect(container.querySelector('.sun-sentence')).toHaveTextContent('عندك ٤٥ دقيقة النهارده. ٧ بطاقات مستنياك. Switching');
++    // Only what comes next can be begun from the list.
++    expect(within(container.querySelector('.sun-rows')! as HTMLElement).getAllByRole('button', { name: 'ابدأها' })).toHaveLength(1);
++  });
++  it('shows the first steps until something was reviewed, and no sentence about a day that has nothing in it', () => {
++    const { container } = show({ steps: { subject: true, lesson: false, review: false }, blocks: [], due: 0, plant: null });
++    expect(screen.getByRole('heading', { name: 'أول طريقك' })).toBeInTheDocument();
++    expect(screen.getByText(/اليوم فاضي/)).toBeInTheDocument();
++    expect(container.querySelector('.sun-sentence')).toBeNull();
++  });
++  it('leaves the other styles the page that was made for them', () => {
++    const { container } = show({}, 'glass');
++    expect(container.querySelector('.sun')).toBeNull();
++    expect(container.querySelector('.home-bento')).not.toBeNull();
++  });
++});
+diff --git a/apps/web/src/features/today/sunlit.tsx b/apps/web/src/features/today/sunlit.tsx
+new file mode 100644
+index 0000000..bb175b7
+--- /dev/null
++++ b/apps/web/src/features/today/sunlit.tsx
+@@ -0,0 +1,184 @@
++import { useRef, useState, type CSSProperties, type ReactNode } from 'react';
++import { createPortal } from 'react-dom';
++import { Link } from 'react-router';
++import { useLook } from '@/ade/theme';
++import { useStartLesson } from '@/api/queries';
++import type { Schemas } from '@/api/types';
++import { AdviceAction, adviceText } from '@/features/advice/advice';
++import { blockReason, blockTitle } from '@/features/plan/blocks';
++import { useI18n } from '@/i18n';
++import { useWords, words } from '@/i18n/words';
++import { Button, LinkButton } from '@/ui/button';
++import { cx } from '@/ui/cx';
++import { Dialog } from '@/ui/dialog';
++import { media } from '@/ui/media';
++import { Thing } from '@/ui/thing';
++import { useBox } from '@/ui/use-box';
++import { BlockAction, Clock, FirstSteps, Shelf, type Home, type HomeProps } from './home-view';
++import './sunlit.css';
++
++const SAY = words(
++  { about: 'حوالي {time}', nearest: 'أقرب حاجة للنسيان', plant: 'نبتتك', plantHint: 'ورقة لكل مفهوم ذاكرته', look: 'شوفها' },
++  { about: 'About {time}', nearest: 'Closest to being forgotten', plant: 'Your plant', plantHint: 'One leaf for each idea you studied', look: 'Look at it' },
++);
++
++/** The plant at the window. On the page itself the picture goes from edge to edge of the window, and the navigation lies on it. */
++function View({ wide, framed }: { wide: boolean; framed: boolean }) {
++  const { theme, resolvedMode } = useLook();
++  const src = media(`/objects/today/${theme}-${wide ? 'wide' : 'tall'}${resolvedMode === 'dark' ? '-night' : ''}.avif`);
++  const picture = <div aria-hidden className="sun-view daylight" data-wide={wide || undefined}><img key={src} src={src} alt="" fetchPriority="high" draggable={false} /></div>;
++  return wide && !framed ? createPortal(picture, document.getElementById('root') ?? document.body) : picture;
++}
++
++/** What is planned for today, in its order. What comes next has the one button. */
++function Journey({ home }: { home: Home }) {
++  const i18n = useI18n();
++  const { t, comma } = i18n;
++  const next = home.blocks.findIndex((b) => b.status === 'planned');
++  const from = Math.max(0, Math.min(next < 0 ? 0 : next - 1, home.blocks.length - 4));
++  return (
++    <section className="sun-leaf">
++      <header className="flex items-baseline justify-between gap-3"><h2 className="text-heading">{t('home.journey')}</h2><LinkButton to="/plan" look="plain" className="-me-3 text-small">{t('home.planLink')}</LinkButton></header>
++      {home.blocks.length > 0 ? (
++        <ol className="sun-rows">
++          {home.blocks.slice(from, from + 4).map((b, i) => {
++            const now = from + i === next;
++            return (
++              <li key={b.id} className={cx('grid grid-cols-[4.75rem_minmax(0,1fr)_auto] items-center gap-x-3', b.status !== 'planned' && 'text-muted')}>
++                <time className={cx('self-start font-title text-lead tabular-nums', now && 'text-accent-text')}>{i18n.time(b.start_minute)}</time>
++                <div className="min-w-0"><p className="font-semibold"><bdi>{blockTitle(b, i18n)}</bdi></p><p className="text-small text-muted">{blockReason(b, i18n)}{b.status === 'planned' ? `${comma}${i18n.minutes(b.minutes)}` : ''}</p></div>
++                <BlockAction block={b} next={now} look="quiet" />
++              </li>
++            );
++          })}
++        </ol>
++      ) : <div className="grid justify-items-start gap-3"><p>{t('home.noPlan')}</p><LinkButton to="/plan" look="quiet">{t('plan.first')}</LinkButton></div>}
++      <Clock focus={home.focus} />
++    </section>
++  );
++}
++
++const DROP = 'M10 1.5C14 8 18 12.6 18 17.6A8 8 0 0 1 2 17.6C2 12.6 6 8 10 1.5Z';
++/** The week as seven drops of water. Each is as full as that day was, against a seventh of the goal. */
++function Drops({ week, today }: { week: Home['week']; today: string }) {
++  const { date, minutes } = useI18n();
++  const share = Math.max(10, week.goal_minutes / 7);
++  return (
++    <ul className="flex shrink-0 gap-1.5 text-center">
++      {week.days.map((d) => {
++        const full = Math.min(1, d.minutes / share);
++        return (
++          <li key={d.day}>
++            <svg viewBox="0 0 20 27" aria-hidden className="block w-5"><path d={DROP} fill={d.day === today ? 'var(--accent)' : 'var(--primary)'} style={{ clipPath: `inset(${((1 - full) * 100).toFixed(0)}% 0 0 0)` } as CSSProperties} /><path d={DROP} fill="none" stroke="var(--field-border)" strokeWidth={1.2} /></svg>
++            <span aria-hidden className={cx('text-micro', d.day === today ? 'font-semibold' : 'text-muted')}>{date(`${d.day}T12:00`, { weekday: 'narrow' })}</span>
++            <span className="sr-only">{date(`${d.day}T12:00`, { weekday: 'long' })}: {minutes(d.minutes)}</span>
++          </li>
++        );
++      })}
++    </ul>
++  );
++}
++
++const Row = ({ title, hint, children }: { title: ReactNode; hint?: ReactNode; children?: ReactNode }) => (
++  <li className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2"><div className="min-w-0 flex-[1_1_9rem]"><h3 className="font-text text-body font-semibold">{title}</h3>{hint ? <p className="text-small text-muted">{hint}</p> : null}</div>{children}</li>
++);
++
++/** The plant that is made of what was learned, a leaf for each idea. It is fetched when somebody wants to look at it. */
++function Living({ live }: { live: NonNullable<HomeProps['live']> }) {
++  const say = useWords(SAY);
++  const [open, setOpen] = useState(false);
++  return (
++    <Row title={say('plant')} hint={say('plantHint')}>
++      <Button look="quiet" aria-haspopup="dialog" onClick={() => setOpen(true)}>{say('look')}</Button>
++      <Dialog open={open} onClose={() => setOpen(false)} title={say('plant')}>{open ? <div className="mx-auto w-full max-w-md">{live(<Thing name="seed" sizes="28rem" className="w-full" />)}</div> : null}</Dialog>
++    </Row>
++  );
++}
++
++/** The day in one sentence, and under it what is worth a look. Everything here was counted, nothing is guessed. */
++function Say({ home, live }: { home: Home; live: HomeProps['live'] }) {
++  const i18n = useI18n();
++  const { t, minutes, number, percent, relativeDay } = i18n;
++  const say = useWords(SAY);
++  const load = home.blocks.filter((b) => b.status === 'planned').reduce((sum, b) => sum + b.minutes, 0);
++  const exam = home.next_exam;
++  const sentence = [
++    load > 0 ? t('home.minutesToday', { time: minutes(load) }) : t('home.freeToday'),
++    home.due > 0 ? `${home.due > 2 ? `${number(home.due)} ` : ''}${t('home.cardsDue', { count: home.due })}` : home.next_review_at ? t('home.nextReview', { when: relativeDay(home.next_review_at) }).replace(/\.$/, '') : null,
++    exam ? t('plan.daysLeft', { title: exam.title, when: relativeDay(`${exam.day}T12:00`) }) : null,
++  ].filter(Boolean);
++  const leaf = (home.plant?.leaves ?? []).filter((l) => l.risk > 0.25).sort((a, b) => b.risk - a.risk)[0];
++  const advice = (home.continue_lesson ? home.recommendations : home.recommendations.slice(1))[0];
++  const advised = advice ? adviceText(advice, i18n) : null;
++  return (
++    <section className="sun-leaf">
++      <p className="sun-sentence">{sentence.join('. ')}.</p>
++      <ul className="sun-rows">
++        {leaf ? <Row title={<bdi>{leaf.title}</bdi>} hint={`${say('nearest')}${i18n.comma}${t('home.forgetRisk', { value: percent(leaf.risk) })}`}>{home.due > 0 ? <LinkButton to="/review" look="quiet">{t('home.reviewNow')}</LinkButton> : null}</Row> : home.due > 0 ? <Row title={t('nav.review')} hint={t('review.about', { time: minutes(Math.max(1, Math.round(home.due * 0.75))) })}><LinkButton to="/review" look="quiet">{t('home.reviewNow')}</LinkButton></Row> : null}
++        {exam ? <Row title={<bdi>{exam.title}</bdi>} hint={i18n.date(`${exam.day}T12:00`)}><LinkButton to={`/exams?subject=${exam.subject_id}`} look="quiet">{t('home.examReady')}</LinkButton></Row> : <Row title={t('home.noExam')} hint={t('home.noExamHint')}><LinkButton to="/plan?add=exam" look="quiet">{t('plan.exam')}</LinkButton></Row>}
++        <Row title={t('plan.week')} hint={t('plan.weekDone', { done: minutes(home.week.done_minutes), goal: minutes(home.week.goal_minutes) })}><Drops week={home.week} today={home.today} /></Row>
++        {advice && advised ? <Row title={<bdi>{advised.title}</bdi>} hint={<bdi>{advised.why}</bdi>}><AdviceAction advice={advice} label={advised.action} /></Row> : null}
++        {live ? <Living live={live} /> : null}
++      </ul>
++    </section>
++  );
++}
++
++function Subjects({ subjects }: { subjects: Schemas['SubjectGrowth'][] }) {
++  const { t, percent } = useI18n();
++  return (
++    <section className="grid gap-2">
++      <header className="flex items-baseline justify-between gap-3"><h2 className="text-heading">{t('home.shelf')}</h2><LinkButton to="/library" look="plain" className="-me-3 text-small">{t('nav.library')}</LinkButton></header>
++      <ul className="sun-subjects">
++        {subjects.slice(0, 7).map((s) => (
++          <li key={s.id}>
++            <Link to={`/library/${s.id}${s.origin === 'starter' ? '/lessons' : ''}`} viewTransition className="tap grid content-center gap-1.5 no-underline">
++              <span className="flex items-baseline justify-between gap-2"><bdi className="min-w-0 truncate font-semibold">{s.title}</bdi><span className="text-small text-muted"><span className="sr-only">{s.seen > 0 ? t('library.mastery', { value: percent(s.mastery) }) : t('home.notStarted')}</span><span aria-hidden>{s.seen > 0 ? percent(s.mastery) : ''}</span></span></span>
++              <span aria-hidden className="h-1 rounded-full bg-line-strong"><span className="block h-full rounded-full bg-primary" style={{ width: `${Math.round(s.mastery * 100)}%` }} /></span>
++            </Link>
++          </li>
++        ))}
++      </ul>
++    </section>
++  );
++}
++
++/** Today as an open book under the plant at the window: what to do now, the day in its order, and what is worth knowing. */
++export function Sunlit({ home, name, starters, onAdd, adding, morning, corner, live, framed = false }: HomeProps & { framed?: boolean }) {
++  const i18n = useI18n();
++  const { t, minutes } = i18n;
++  const { quiet } = useLook();
++  const say = useWords(SAY);
++  const start = useStartLesson();
++  const box = useRef<HTMLDivElement>(null);
++  const wide = useBox(box, 640);
++  const open = home.continue_lesson;
++  const first = home.recommendations[0];
++  const text = first && !open ? adviceText(first, i18n) : null;
++  const lesson = open ? home.blocks.find((b) => b.lesson_id === open.lesson_id && b.status === 'planned') : undefined;
++  const shelf = <Shelf home={home} {...(starters ? { starters } : {})} {...(onAdd ? { onAdd } : {})} adding={adding} className="mt-2" />;
++  return (
++    <div ref={box} className="sun" data-wide={wide || undefined} data-framed={framed || undefined}>
++      <section className="sun-top">
++        <View wide={wide} framed={framed} />
++        <div className="sun-words">
++          <p className="text-lead">{t(morning ? 'today.morning' : 'today.evening', { name })}</p>
++          <h1>{open ? <bdi>{open.title}</bdi> : text?.title ?? t('today.emptyTitle')}</h1>
++          <p className="text-lead">{open ? t('home.continueHint', { part: open.part, total: open.total, subject: open.subject }) : text?.why ?? t('today.emptyHint')}</p>
++        </div>
++        <div className="sun-act">
++          {open ? <Button size="large" busy={start.isPending} onClick={() => start.mutate({ lessonId: open.lesson_id })}>{t('study.continue')}</Button>
++            : first ? <AdviceAction advice={first} look="primary" size="large" label={text!.action} /> : <LinkButton size="large" to="/library">{t('today.emptyAction')}</LinkButton>}
++          {lesson ? <span className="text-small">{say('about', { time: minutes(lesson.minutes) })}</span> : null}
++        </div>
++        {corner ? <div className="sun-corner">{corner}</div> : null}
++      </section>
++      {home.subjects.length === 0 ? shelf : null}
++      <div className={cx('sun-book', !home.steps.subject && 'sun-book-one')}>
++        {home.steps.subject ? <Journey home={home} /> : null}
++        {home.steps.review ? quiet ? null : <Say home={home} live={live} /> : <div className="sun-leaf"><FirstSteps steps={home.steps} /></div>}
++      </div>
++      {home.subjects.length > 0 && !quiet ? <Subjects subjects={home.subjects} /> : null}
++    </div>
++  );
++}
+diff --git a/apps/web/src/features/today/today.tsx b/apps/web/src/features/today/today.tsx
+index 02cf6aa..e178227 100644
+--- a/apps/web/src/features/today/today.tsx
++++ b/apps/web/src/features/today/today.tsx
+@@ -8,7 +8,7 @@ import { useI18n } from '@/i18n';
+ import { toConcepts } from '@/plant/from-api';
+ import { Alive } from '@/three/gate';
+ import { ErrorState, Skeleton } from '@/ui/feedback';
+-import { HomeView } from './home-view';
++import { FirstPage } from './first-page';
+ import { NoticeBell } from './notices';
+ 
+ const Glasshouse = lazy(() => import('@/three/glasshouse-scene'));
+@@ -42,7 +42,7 @@ export function Today() {
+   return (
+     <>
+       {add.isError ? <div className="mb-4"><ErrorState error={add.error} /></div> : null}
+-      <HomeView home={home.data} name={me.user.display_name.split(' ')[0] ?? ''} ladder={me.user.preferences.ladder ?? [1, 4, 7, 14, 30, 60]} morning={isMorning(new Date().getHours())} corner={<NoticeBell />} {...(leaves.length > 0 ? { live: (picture) => <Alive picture={picture}>{(tell) => <Suspense fallback={null}><Glasshouse label={t('home.plantAlive', { count: leaves.length })} units={leaves} {...tell} /></Suspense>}</Alive> } : {})}
++      <FirstPage home={home.data} name={me.user.display_name.split(' ')[0] ?? ''} ladder={me.user.preferences.ladder ?? [1, 4, 7, 14, 30, 60]} morning={isMorning(new Date().getHours())} corner={<NoticeBell />} {...(leaves.length > 0 ? { live: (picture) => <Alive picture={picture}>{(tell) => <Suspense fallback={null}><Glasshouse label={t('home.plantAlive', { count: leaves.length })} units={leaves} {...tell} /></Suspense>}</Alive> } : {})}
+         {...(starters.data ? { starters: starters.data } : {})} onAdd={(slug) => add.mutate(slug)} adding={add.isPending ? add.variables : undefined} />
+     </>
+   );
+diff --git a/apps/web/src/ui/use-box.ts b/apps/web/src/ui/use-box.ts
+new file mode 100644
+index 0000000..f4958d2
+--- /dev/null
++++ b/apps/web/src/ui/use-box.ts
+@@ -0,0 +1,16 @@
++import { useLayoutEffect, useState, type RefObject } from 'react';
++
++/** Whether a part of the page is at least so wide (px). Known before the first paint, also where the page stands in a frame of its own. */
++export function useBox(ref: RefObject<HTMLElement | null>, from: number): boolean {
++  const [wide, setWide] = useState(() => typeof window !== 'undefined' && window.innerWidth >= from);
++  useLayoutEffect(() => {
++    const el = ref.current;
++    if (!el || typeof ResizeObserver === 'undefined') return;
++    const measure = () => { if (el.offsetWidth > 0) setWide(el.offsetWidth >= from); };
++    const watch = new ResizeObserver(measure);
++    watch.observe(el);
++    measure();
++    return () => watch.disconnect();
++  }, [ref, from]);
++  return wide;
++}
+diff --git a/art/scenes/plant.py b/art/scenes/plant.py
+index 95154a7..ac319bd 100644
+--- a/art/scenes/plant.py
++++ b/art/scenes/plant.py
+@@ -71,6 +71,8 @@ def build(room, night=False):
+     S |= turned("soil", [(0, 1.53), (0.4, 1.55), (0.79, 1.51)], plastic("#35291f", 1, 0))
+     S |= growth(C)
+     clear = {"type": "thindielectric", "int_ior": 1.52, "specular_transmittance": {"type": "rgb", "value": [0.93, 0.95, 0.94]}}
++    if night:  # A dark room shows every window in its glass. Most of that is left out, or it would lie over the leaves like a veil.
++        clear["specular_reflectance"] = {"type": "rgb", "value": 0.3}
+     S |= turned("glass", smooth([(1.72, 0.48), (1.72, 1.6), (1.72, 2.9), (1.7, 3.9), (1.55, 4.7), (1.2, 5.3), (0.68, 5.62), (0.2, 5.7), (0, 5.7)], 10), clear)
+     S |= turned("lip", [(1.72 + 0.03 * np.cos(a), 0.5 + 0.03 * np.sin(a)) for a in np.linspace(0, 2 * np.pi, 14)], {"type": "thindielectric", "int_ior": 1.7})
+     S |= turned("knob", smooth([(0, 5.68), (0.16, 5.7), (0.1, 5.8), (0.09, 5.88), (0.2, 6.0), (0.2, 6.12), (0.12, 6.24), (0, 6.27)], 9), metal(BRASS, 0.22))
+@@ -81,10 +83,10 @@ def build(room, night=False):
+     a = np.cross(d, [0, 0, 1])
+     a /= np.linalg.norm(a)
+     b = np.cross(a, d)
+-    power, colour = (1500, (1.0, 0.80, 0.56)) if night else (2250, (1.0, 0.885, 0.70))
++    power, colour = (4300, (1.0, 0.74, 0.46)) if night else (2250, (1.0, 0.885, 0.70))
+     S["sun"] = rect(sun, b * 2.2, a * 2.2, None, [x * power for x in colour])
+-    S["sky"] = {"type": "constant", "radiance": {"type": "rgb", "value": [0.20, 0.235, 0.25] if night else [0.36, 0.385, 0.39]}}
+-    S["pane"] = rect((-11, -9, 5.5), (1.1, -1.35, 0), (0, 0, 8), None, [6, 6, 6.2] if night else [13, 12.7, 12])
++    S["sky"] = {"type": "constant", "radiance": {"type": "rgb", "value": [0.085, 0.105, 0.125] if night else [0.36, 0.385, 0.39]}}
++    S["pane"] = rect((-11, -9, 5.5), (1.1, -1.35, 0), (0, 0, 8), None, [5, 4.5, 3.8] if night else [13, 12.7, 12])
+     return S | branch(sun, d, a, b)
+ 
+ 
