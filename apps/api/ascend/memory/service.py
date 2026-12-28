@@ -341,19 +341,22 @@ def _key(db: Session, card: Card, back: str) -> dict[str, Any]:
     That question may ask something else about the idea: how to guard against it, or what another thing does instead.
     The card never asked for that, so nobody has forgotten it. Then it is the answer itself, part by part.
     """
+    parts = [p.strip(" .") for line in sentences(back) for p in _PART.split(line) if keywords(p)]
     if card.front == "":
-        asked = (
+        asked = db.scalars(
             select(Question)
             .where(Question.concept_id == card.concept_id, Question.kind == "short", Question.status == "verified")
             .order_by(Question.created_at, Question.id)
-        )
-        # The key of a question that is on an open paper stays closed.
+        ).all()
+        # The key of a question that is on an open paper stays closed, and a part of the answer may be one of its points.
+        # So the answer is not taken apart then: it counts as a whole.
         held = held_questions(db, card.user_id)
-        for question in db.scalars(asked):
+        for question in asked:
             told = grade({"kind": "short", "answer": question.answer}, {"text": back})
             if question.id not in held and told.verdict == "correct":
                 return question.answer
-    parts = [p.strip(" .") for line in sentences(back) for p in _PART.split(line) if keywords(p)]
+        if any(question.id in held for question in asked):
+            parts = []
     return {"points": [{"id": str(i), "text": p, "weight": 1} for i, p in enumerate(parts or [back], 1)]}
 
 
