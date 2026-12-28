@@ -2,6 +2,7 @@ import { api, OfflineError } from '@/api/client';
 import { readDevice, writeDevice } from '@/api/offline';
 import { inSpace } from '@/api/space';
 import type { Schemas } from '@/api/types';
+import { reviewedHere } from './outbox';
 
 export type Queue = Schemas['QueueOut'];
 export type QueueCard = Schemas['QueueCard'];
@@ -21,7 +22,7 @@ export function unseal(id: string, sealed: string): Back {
 const pack = () => readDevice<Schemas['PackOut']>(inSpace(PACK));
 
 /** The questions that are due. Without a network, those that were put aside for such a day. */
-export async function loadQueue(): Promise<Queue> {
+async function asked(): Promise<Queue> {
   try {
     return await api.get<Queue>('/reviews/queue', { horizon_days: 2, limit: 200 });
   } catch (error) {
@@ -29,6 +30,12 @@ export async function loadQueue(): Promise<Queue> {
     if (kept) return kept;
     throw error;
   }
+}
+
+/** Without those that were reviewed and wait for the network: nobody is asked twice because the page was left, or the app closed. */
+export async function loadQueue(): Promise<Queue> {
+  const [queue, over] = await Promise.all([asked(), reviewedHere()]);
+  return { ...queue, cards: queue.cards.filter((c) => !over.has(c.id)) };
 }
 
 /** Two days of cards go to the device, past the page and not through it. A failure is not worth a word: the next visit tries again. */

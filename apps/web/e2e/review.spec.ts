@@ -151,6 +151,32 @@ test('what was reviewed without a network is sent as soon as it is back, whateve
   await expect(page.getByText('مستنية النت')).toHaveCount(0);
 });
 
+test('what was reviewed without a network is not asked again, on another visit and when the app is opened anew', async ({ browser, baseURL }) => {
+  test.setTimeout(80_000);
+  const learner = await Person.create(browser, baseURL!);
+  const { page } = learner;
+  const all = await oneWaits(learner);
+  const [first, second] = (await learner.get<{ cards: { front: string }[] }>('/reviews/queue')).cards;
+  const goesOn = async (when: string) => {
+    await expect(page.getByRole('heading', { name: second!.front }), when).toBeVisible();
+    await expect(page.getByRole('heading', { name: first!.front }), when).toHaveCount(0);
+    await expect(page.getByText(`السؤال ١ من ${(all - 1).toLocaleString('ar-EG')}`), when).toBeVisible();
+    await expect(page.getByText('إجابة واحدة مستنية النت'), when).toBeVisible();
+  };
+  const way = (name: string) => page.getByRole('navigation').getByRole('link', { name, exact: true }).first();
+  await way('اليوم').click();
+  await expect(page).toHaveURL('/');
+  await way('المراجعة').click();
+  await goesOn('after another page');
+  await page.reload();
+  await goesOn('after the app was opened anew');
+  await page.getByRole('button', { name: SAID }).click();
+  await page.getByRole('button', { name: /^عارفها/ }).click();
+  await expect(page.getByText('إجابتين مستنيين النت')).toBeVisible();
+  await page.context().setOffline(false);
+  await expect.poll(() => due(learner), { timeout: 10_000 }).toBe(all - 2);
+});
+
 test('signing out names the reviews that would be lost, and takes them along once they can be sent', async ({ browser, baseURL }) => {
   test.setTimeout(80_000);
   const learner = await Person.create(browser, baseURL!);

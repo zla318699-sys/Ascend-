@@ -54,6 +54,9 @@ export const outbox = createOutbox(
   (reviews) => api.post('/reviews', { reviews }),
 );
 
+/** The cards that were reviewed here and that the server does not know of yet. To it they are still due. */
+export const reviewedHere = async (): Promise<ReadonlySet<string>> => new Set((await read()).map((r) => r.card_id));
+
 /**
  * Sends what waits in this space, for as long as somebody would wait for it, and then says how many answers would be lost
  * if this device were cleared now. Those of another space can only be sent from there.

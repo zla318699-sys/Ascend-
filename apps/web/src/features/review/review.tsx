@@ -81,9 +81,10 @@ export function Review() {
   // Two days of cards stay on the device, so a journey without a connection is not a lost day.
   useEffect(() => { if (online && here) void packForTheRoad(); }, [online, here]);
   useEffect(() => {
-    if (!online) return;
     let retry: ReturnType<typeof setTimeout> | undefined;
     void outbox.waiting().then(async (n) => {
+      // What was left here on an earlier visit is said as well.
+      if (!online) { setWaiting(n); return; }
       if (n === 0) return;
       const result = await outbox.flush();
       setWaiting(result.waiting);
