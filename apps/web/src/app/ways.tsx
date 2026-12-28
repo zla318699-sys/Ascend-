@@ -81,7 +81,7 @@ const Face = ({ icon: Icon, name, open }: { icon: LucideIcon; name: string; open
   </>
 );
 
-/** Wide screens: a pane that floats beside the page. Its places stand closer in a low window, so that all of them are in sight. */
+/** Wide screens: a pane that floats beside the page. Its places stand closer in a low window, so that all of them are in sight. In letters twice as large it can be moved. */
 export function Rail() {
   const { comma, t } = useI18n();
   const { still } = useLook();
@@ -97,7 +97,7 @@ export function Rail() {
   return (
     <nav aria-label={t('nav.main')} data-chrome data-clear className="pane ink-room sticky top-4 z-30 my-4 ms-4 hidden h-[calc(100dvh-2rem)] w-26 shrink-0 flex-col gap-2 overflow-y-auto rounded-panel px-2 py-3 [scrollbar-width:none] [view-transition-name:rail] lg:flex">
       <Link to="/" className="tap grid shrink-0 place-items-center no-underline" aria-label={`ASCEND${comma}${t('nav.today')}`}><Mark className="w-9" /></Link>
-      <ul className="flex min-h-0 flex-auto flex-col">
+      <ul className="flex flex-auto flex-col" style={{ minHeight: `${(places.length + 1) * 3}rem` }}>
         {places.map((p) => <li key={p.to} className="min-h-12 flex-[0_1_5.125rem]"><Link to={p.to} viewTransition={!still} aria-current={p.to === here ? 'page' : undefined} className={cx(PLACE, ROUND, p.to === here && 'font-semibold text-on-primary')}><Face icon={p.icon} name={t(p.key)} open={p.to === here} /></Link></li>)}
         <li className="min-h-12 flex-[0_1_5.125rem]"><button type="button" aria-haspopup="dialog" aria-expanded={index} data-here={more ? '' : undefined} onClick={() => setIndex(true)} className={cx(PLACE, ROUND, more && 'font-semibold text-on-primary')}><Face icon={Ellipsis} name={t('nav.more')} open={more} /></button></li>
       </ul>

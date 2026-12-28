@@ -44,6 +44,25 @@ test.describe('on a wide page', () => {
     }
   });
 
+  test('in letters twice as large the rail can be moved, and nothing in it lies on anything else', async ({ people }) => {
+    const { page } = people.learner;
+    await page.goto('/');
+    await expect(more(page)).toBeVisible();
+    await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
+    for (const [width, height] of [[1440, 900], [1366, 650]] as const) {
+      await page.setViewportSize({ width, height });
+      const touching = await nav(page).evaluate((rail) => {
+        const all = [...rail.querySelectorAll('a, button')].map((e) => ({ name: e.textContent || e.getAttribute('aria-label')!, at: e.getBoundingClientRect() }));
+        return all.flatMap((a, i) => all.slice(i + 1).filter((b) => Math.min(a.at.right, b.at.right) - Math.max(a.at.left, b.at.left) > 1 && Math.min(a.at.bottom, b.at.bottom) - Math.max(a.at.top, b.at.top) > 1).map((b) => `${a.name} and ${b.name}`));
+      });
+      expect(touching, `${width} x ${height}`).toEqual([]);
+      const last = nav(page).getByRole('button').last();
+      await last.scrollIntoViewIfNeeded();
+      await expect(last).toBeInViewport({ ratio: 1 });
+    }
+    await page.evaluate(() => { document.documentElement.style.fontSize = ''; });
+  });
+
   test('nothing that was there is gone: the rest stands behind "more", in its groups', async ({ people }) => {
     const { page } = people.learner;
     await page.goto('/');
