@@ -55,7 +55,9 @@ test('what is written is compared, rated only afterwards, and what fell out come
   await page.getByLabel('اكتب اللي فاكره').fill('مش متأكد خالص من الموضوع ده');
   await expect(page.getByRole('button', { name: /^(نسيتها|صعبة|عارفها|سهلة)/ })).toHaveCount(0);
   await page.getByRole('button', { name: 'قارن إجابتي' }).click();
-  await expect(page.getByText('اللي ناقص')).toBeVisible();
+  // No word of the answer was found in it. The page says what it can tell, and calls nothing missing and nothing forgotten.
+  await expect(page.getByText('المقارنة بالكلمات بس، فاحكم إنت.')).toBeVisible();
+  await expect(page.getByText(/اللي ناقص|اقتراحنا/)).toHaveCount(0);
   await expect(page.getByText('مش متأكد خالص من الموضوع ده')).toBeVisible();
   await page.getByRole('button', { name: /^نسيتها/ }).click();
   for (let i = 1; i < cards.length; i += 1) {
@@ -65,6 +67,20 @@ test('what is written is compared, rated only afterwards, and what fell out come
   }
   await expect(page.getByRole('heading', { name: 'مراجعة النهارده خلصت' })).toBeVisible();
   await expect(page.getByRole('link', { name: 'جرّب أسئلة تانية عليه' })).toHaveAttribute('href', `/practice?concepts=${cards[0]!.concept_id}`);
+});
+
+test('of an answer that says a part of it, the page names what was right and what is missing', async ({ browser, baseURL }) => {
+  const learner = await Person.create(browser, baseURL!);
+  const subject = await learner.post<{ id: string }>('/subjects', { title: 'Switching' });
+  await learner.post('/cards', { subject_id: subject.id, front: 'يعني إيه Broadcast Storm؟', back: 'إطارات بث بتلف في الشبكة من غير ما تقف، لحد ما الأجهزة تنشغل بيها.', hint: '' });
+  const { page } = learner;
+  await page.goto('/review');
+  await page.getByLabel('اكتب اللي فاكره').fill('إطارات بث بتلف في الشبكة ومش بتقف');
+  await page.getByRole('button', { name: 'قارن إجابتي' }).click();
+  await expect(page.getByText(/^اللي قلته صح/)).toContainText('إطارات بث بتلف في الشبكة من غير ما تقف');
+  await expect(page.getByText(/^اللي ناقص/)).toContainText('لحد ما الأجهزة تنشغل بيها');
+  await expect(page.getByText(/^اللي ناقص/)).not.toContainText('إطارات');
+  await expect(page.getByText('اقتراحنا: صعبة')).toBeVisible();
 });
 
 test('cards reviewed offline are sent once when the connection returns', async ({ browser, baseURL }) => {
@@ -103,10 +119,13 @@ test('cards reviewed offline are sent once when the connection returns', async (
   expect(after.cards.filter((c) => new Date(c.due_at) < new Date()).length).toBe(before.cards.length - 2);
 });
 
-/** One card is answered while nothing gets through, and waits on the device. */
+/** How many cards the server still waits for. */
+const due = async (learner: Person) => (await learner.get<{ cards: { due_at: string }[] }>('/reviews/queue')).cards.filter((c) => new Date(c.due_at) < new Date()).length;
+/** One card is answered while nothing gets through, and waits on the device. Returns how many the server waited for before that. */
 async function oneWaits(learner: Person) {
   const { page } = learner;
   await withDueCards(learner);
+  const all = await due(learner);
   await page.goto('/review');
   await serviceWorkerReady(page);
   await expect.poll(() => kept(page)).toContain('sealed');
@@ -114,19 +133,19 @@ async function oneWaits(learner: Person) {
   await page.getByRole('button', { name: 'مش فاكر' }).click();
   await page.getByRole('button', { name: 'تمام، رجّعهالي بكرة' }).click();
   await expect(page.getByText('إجابة واحدة مستنية النت')).toBeVisible();
+  return all;
 }
-const due = async (learner: Person) => (await learner.get<{ cards: { due_at: string }[] }>('/reviews/queue')).cards.filter((c) => new Date(c.due_at) < new Date()).length;
 
 test('what was reviewed without a network is sent as soon as it is back, whatever page is open then', async ({ browser, baseURL }) => {
   test.setTimeout(80_000);
   const learner = await Person.create(browser, baseURL!);
   const { page } = learner;
-  await oneWaits(learner);
+  const all = await oneWaits(learner);
   await page.goto('/settings/account');
   await expect(page.getByRole('button', { name: 'اخرج', exact: true })).toBeVisible();
-  const before = await due(learner);
+  expect(await due(learner)).toBe(all);
   await page.context().setOffline(false);
-  await expect.poll(() => due(learner), { timeout: 10_000 }).toBe(before - 1);
+  await expect.poll(() => due(learner), { timeout: 10_000 }).toBe(all - 1);
   await page.goto('/review');
   await expect(page.getByRole('button', { name: 'مش فاكر' })).toBeVisible();
   await expect(page.getByText('مستنية النت')).toHaveCount(0);
@@ -136,11 +155,10 @@ test('signing out names the reviews that would be lost, and takes them along onc
   test.setTimeout(80_000);
   const learner = await Person.create(browser, baseURL!);
   const { page } = learner;
-  await oneWaits(learner);
+  const all = await oneWaits(learner);
   await page.route('**/api/v1/reviews', (route) => (route.request().method() === 'POST' ? route.abort() : route.continue()));
   await page.context().setOffline(false);
   await page.goto('/settings/account');
-  const before = await due(learner);
   const out = page.getByRole('button', { name: 'اخرج', exact: true });
   await out.click();
   const dialog = page.getByRole('dialog');
@@ -152,7 +170,8 @@ test('signing out names the reviews that would be lost, and takes them along onc
   await expect(page).toHaveURL(/signin/);
   const again = await page.context().request.post('/api/v1/auth/login', { headers: { Origin: baseURL! }, data: { email: learner.email, password: PASSWORD } });
   expect(again.ok()).toBe(true);
-  expect(await due(learner)).toBe(before - 1);
+  // It is there, and once: also where an earlier try had reached the server and only its answer was lost.
+  expect(await due(learner)).toBe(all - 1);
 });
 
 test('on a phone what was said, the answer, and the four ways to grade it stand in one window', async ({ browser, baseURL }, info) => {

@@ -132,7 +132,8 @@ function Sheet({ card, stacks, onGrade }: SheetProps) {
             {how === 'wrote' ? <div><h3 className="text-small text-muted">{t('study.yourAnswer')}</h3><p dir={dirOf(text)} className="measure whitespace-pre-line">{text}</p></div> : null}
             <div className="border-t border-line-strong pt-5"><h3 ref={answer} tabIndex={-1} className="text-small text-muted outline-none">{say('back')}</h3><Prose text={back.back} className="text-reading" /></div>
             {back.check?.matched.length ? <Notice tone="success">{say('right')}: <span dir="auto">{back.check.matched.map((m) => m.text).join(comma)}</span></Notice> : null}
-            {back.check?.missing.length ? <Notice tone="due">{t('study.missing')}: <span dir="auto">{back.check.missing.map((m) => m.text).join(comma)}</span></Notice> : null}
+            {/* Where nothing of the answer was found, all of it would be missing, and it stands right above. */}
+            {back.check?.matched.length && back.check.missing.length ? <Notice tone="due">{t('study.missing')}: <span dir="auto">{back.check.missing.map((m) => m.text).join(comma)}</span></Notice> : null}
             {back.again ? <div className="border-s-2 border-accent ps-4"><h3 className="text-small font-semibold">{say('again')}</h3><p dir={dirOf(back.again)} className="measure whitespace-pre-line">{back.again}</p></div> : null}
             {card.kind === 'concept' ? <SourceLine source={back.sources[0]} /> : null}
           </div>

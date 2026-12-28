@@ -68,8 +68,9 @@ describe('a card on its sheet', () => {
     const onGrade = show();
     fireEvent.change(screen.getByLabelText('اكتب اللي فاكره'), { target: { value: 'بينادي على الكل' } });
     press('قارن إجابتي');
-    expect(await screen.findByText('يكرر الإشارة على كل المنافذ')).toBeInTheDocument();
-    // Words were compared and none was found. That is no ground for a grade, and the page says so.
+    expect(await screen.findByText(BACK)).toBeInTheDocument();
+    // Words were compared and none was found. That is no ground for a grade, nor for calling the whole answer missing, and the page says so.
+    expect(screen.queryByText('يكرر الإشارة على كل المنافذ')).toBeNull();
     expect(screen.queryByText(/اقتراحنا/)).toBeNull();
     expect(screen.getByText('المقارنة بالكلمات بس، فاحكم إنت.')).toBeInTheDocument();
     press(/^عارفها/);
