@@ -4,7 +4,8 @@ import type { Schemas } from '@/api/types';
 import { useI18n, type I18n } from '@/i18n';
 import { useWords } from '@/i18n/words';
 import { cx } from '@/ui/cx';
-import { Fold, Glide } from '@/ui/motion';
+import { Fold } from '@/ui/fold';
+import { Glide } from '@/ui/motion';
 import { blockTitle, brief, loadOf, noon, type Block, type Day } from './blocks';
 import { planWords } from './plan-words';
 

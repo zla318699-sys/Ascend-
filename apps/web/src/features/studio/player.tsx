@@ -5,7 +5,7 @@ import { useI18n } from '@/i18n';
 import { useWords, words } from '@/i18n/words';
 import { IconButton } from '@/ui/button';
 import { cx } from '@/ui/cx';
-import { Fold } from '@/ui/motion';
+import { Fold, MotionRoot } from '@/ui/fold';
 import { staysBelow } from '@/ui/stays';
 import { useWide } from '@/ui/use-wide';
 
@@ -128,13 +128,13 @@ export function Player({ id, title, total, step, onStep, caption, view, mark, wh
       </header>
       {all ? (
         <ol className="grid grid-cols-1 gap-5 p-4 sm:p-5">
-          {Array.from({ length: total }, (_, i) => <li key={i} className="grid grid-cols-1 gap-3 border-t border-line pt-4 first:border-0 first:pt-0"><p className="wrap-anywhere"><strong>{number(i + 1)}. </strong>{caption(i)}</p><div className="mx-auto w-full max-w-xl">{view(i, true)}</div></li>)}
+          {Array.from({ length: total }, (_, i) => <li key={i} className="grid grid-cols-1 gap-3 border-t border-line pt-4 first:border-0 first:pt-0"><p className="wrap-anywhere"><strong>{number(i + 1)}. </strong>{caption(i)}</p><div className="mx-auto w-full max-w-xl"><MotionRoot>{view(i, true)}</MotionRoot></div></li>)}
         </ol>
       ) : (
         <>
           {/* The drawing and what is said about it: one above the other, or beside each other where there is room for both. */}
           <div className="grid grid-cols-1 @3xl/player:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)]">
-            <div ref={drawing} className="grid min-w-0 grid-cols-1 content-start gap-3 p-4 sm:p-5">{view(step, false)}</div>
+            <div ref={drawing} className="grid min-w-0 grid-cols-1 content-start gap-3 p-4 sm:p-5"><MotionRoot>{view(step, false)}</MotionRoot></div>
             <figcaption className="grid min-w-0 grid-cols-1 content-start gap-2 border-line px-3 pt-2.5 pb-3 @max-3xl/player:border-t sm:px-4 @3xl/player:border-s @3xl/player:p-5">
               <p aria-live={playing ? 'off' : 'polite'} className="min-h-[3.4em] px-1 wrap-anywhere">{now}</p>
               {question ? (

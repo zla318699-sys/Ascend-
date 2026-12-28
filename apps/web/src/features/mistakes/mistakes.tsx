@@ -14,7 +14,7 @@ import { Button, LinkButton } from '@/ui/button';
 import { cx } from '@/ui/cx';
 import { Chip, EmptyState, ErrorState, LoadingBlock, Notice, type Tone } from '@/ui/feedback';
 import { SelectField } from '@/ui/field';
-import { Fold } from '@/ui/motion';
+import { Fold } from '@/ui/fold';
 import { Sketch } from '@/ui/sketch';
 import { PageHead } from '@/ui/stage';
 import { Tile, TileHead } from '@/ui/tile';

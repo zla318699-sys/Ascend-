@@ -10,7 +10,7 @@ import { LinkButton } from '@/ui/button';
 import { cx } from '@/ui/cx';
 import { EmptyState, Meter, Skeleton } from '@/ui/feedback';
 import { Sketch } from '@/ui/sketch';
-import { Fold } from '@/ui/motion';
+import { Fold } from '@/ui/fold';
 import { useWide } from '@/ui/use-wide';
 import { WhenSeen } from '@/ui/when-seen';
 import { Section } from '@/ui/text';

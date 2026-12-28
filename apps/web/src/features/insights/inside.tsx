@@ -8,7 +8,7 @@ import { useI18n } from '@/i18n';
 import { useWords, words } from '@/i18n/words';
 import { LinkButton } from '@/ui/button';
 import { cx } from '@/ui/cx';
-import { Fold } from '@/ui/motion';
+import { Fold } from '@/ui/fold';
 import { Tile } from '@/ui/tile';
 
 const own = words({

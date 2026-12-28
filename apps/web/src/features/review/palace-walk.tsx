@@ -7,7 +7,7 @@ import { Button, IconButton, LinkButton } from '@/ui/button';
 import { dirOf } from '@/ui/direction';
 import { ErrorState } from '@/ui/feedback';
 import { TextField } from '@/ui/field';
-import { Swap } from '@/ui/motion';
+import { Swap } from '@/ui/fold';
 import { Tile } from '@/ui/tile';
 import { names } from './palace-places';
 import { palaceWords } from './palace-words';

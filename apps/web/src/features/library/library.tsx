@@ -16,7 +16,7 @@ import { Segmented } from '@/ui/choice';
 import { Dialog } from '@/ui/dialog';
 import { EmptyState, ErrorState, LoadingBlock, Skeleton } from '@/ui/feedback';
 import { SelectField, TextField } from '@/ui/field';
-import { Fold } from '@/ui/motion';
+import { Fold } from '@/ui/fold';
 import { SearchField } from '@/ui/search-field';
 import { Sketch } from '@/ui/sketch';
 import { PageHead } from '@/ui/stage';

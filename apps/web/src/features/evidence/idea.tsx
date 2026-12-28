@@ -2,7 +2,7 @@ import { ChevronDown } from 'lucide-react';
 import { useId } from 'react';
 import { useI18n } from '@/i18n';
 import { cx } from '@/ui/cx';
-import { Fold } from '@/ui/motion';
+import { Fold } from '@/ui/fold';
 import { Evidence } from './evidence';
 import { levelIcon, levelInk, type Leaf } from '@/features/progress/progress';
 

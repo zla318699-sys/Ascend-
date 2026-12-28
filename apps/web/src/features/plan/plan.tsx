@@ -14,7 +14,7 @@ import { cx } from '@/ui/cx';
 import { Dialog } from '@/ui/dialog';
 import { ErrorState, Held, LoadingBlock, Notice, Skeleton, useToast } from '@/ui/feedback';
 import { SelectField, TextField } from '@/ui/field';
-import { Swap } from '@/ui/motion';
+import { Swap } from '@/ui/fold';
 import { PageHead } from '@/ui/stage';
 import { Section } from '@/ui/text';
 import { Tile, TileHead } from '@/ui/tile';

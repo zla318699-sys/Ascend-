@@ -1,27 +1,15 @@
-import { LazyMotion, MotionConfig } from 'motion/react';
-import * as m from 'motion/react-m';
-import { useEffect, useId, useRef, useState, type HTMLAttributes, type PointerEvent, type ReactNode } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState, type HTMLAttributes, type PointerEvent, type ReactNode } from 'react';
 import { useLook } from '@/ade/theme';
-import { SPRING } from '@/ade/tokens';
+import { MOTION } from '@/ade/tokens';
 import { useI18n } from '@/i18n';
 import { cx } from './cx';
 
-/**
- * The motion language of ASCEND. Entrances and presses are CSS, because they must not wait for code. What has to
- * measure the page (a mark that glides, a part that opens, rows that change places) is Motion, fetched after the
- * first paint. Someone who asked for stillness gets the end state of everything, at once.
+/*
+ * The motion language of ASCEND. Entrances and presses are CSS, because they must not wait for code. What is here, the
+ * browser moves by itself. A part that opens by its own height, and a thing that takes the place of another, need a
+ * library that measures: fold.tsx, which only the pages that have one fetch. Someone who asked for stillness gets the
+ * end state of everything, at once.
  */
-const quiet = () => new Promise<void>((done) => {
-  const soon = () => { if ('requestIdleCallback' in window) requestIdleCallback(() => done(), { timeout: 1500 }); else setTimeout(done, 200); };
-  if (document.readyState === 'complete') soon(); else window.addEventListener('load', soon, { once: true });
-});
-/** After the pictures and the letters of the first page, which are what someone is waiting for. */
-const features = () => quiet().then(() => import('./motion-features')).then((x) => x.default);
-export function MotionRoot({ children }: { children: ReactNode }) {
-  const { still } = useLook();
-  return <LazyMotion features={features} strict><MotionConfig reducedMotion={still ? 'always' : 'never'} transition={still ? { duration: 0 } : SPRING.glide}>{children}</MotionConfig></LazyMotion>;
-}
-
 const done = new Set<string>();
 /** Whether this is the first time in a visit. What welcomes a person does so once, not each time they pass. It counts when it has been drawn: what was replaced before that nobody saw. */
 export function useOnce(what: string): boolean {
@@ -34,28 +22,30 @@ export function useOnce(what: string): boolean {
   return first;
 }
 
+/** Where a mark stood when another place took it over, by its set. */
+const left = new Map<string, DOMRect>();
 /** The mark behind the chosen one of several things. It glides from the last choice to the next. `group` keeps two sets apart. */
-export const Glide = ({ group, className }: { group: string; className?: string }) => <m.span aria-hidden layoutId={group} className={cx('absolute inset-0 -z-10', className)} />;
+export function Glide({ group, className }: { group: string; className?: string }) {
+  const mark = useRef<HTMLSpanElement>(null);
+  const { still } = useLook();
+  useLayoutEffect(() => {
+    const el = mark.current!;
+    const from = left.get(group);
+    if (from && !still && el.animate) {
+      const to = el.getBoundingClientRect();
+      const away = [from.top - to.top, to.right - from.right, to.bottom - from.bottom, from.left - to.left];
+      // Of the two navigations one is not shown, and has no place to come from.
+      if (away.some(Boolean)) el.animate([{ inset: away.map((n) => `${n}px`).join(' ') }, { inset: '0px' }], { duration: MOTION.ui.gentle, easing: `cubic-bezier(${MOTION.ease.move.join()})` });
+    }
+    return () => {
+      left.set(group, el.getBoundingClientRect());
+      // Only what takes its place in the same moment comes from there.
+      queueMicrotask(() => left.delete(group));
+    };
+  }, [group, still]);
+  return <span ref={mark} aria-hidden className={cx('absolute inset-0 -z-10', className)} />;
+}
 export const useGlideGroup = (name: string) => `${name}-${useId()}`;
-
-/** Opens and closes by its own height. What is closed is out of the reading order as well. */
-export function Fold({ open, children, className, id }: { open: boolean; children: ReactNode; className?: string; id?: string }) {
-  return (
-    <m.div id={id} initial={false} animate={open ? { height: 'auto', opacity: 1 } : { height: 0, opacity: 0 }} transition={SPRING.settle} inert={!open} aria-hidden={!open} className={cx('overflow-hidden', className)}>
-      {children}
-    </m.div>
-  );
-}
-
-/** One thing takes the place of another: the old one leaves towards the past, the new one comes from what is next. */
-export function Swap({ id, back, children, className }: { id: string; back?: boolean; children: ReactNode; className?: string }) {
-  const { dir } = useI18n();
-  // What is there when a page opens is simply there. Only what takes its place comes in.
-  const [first, setFirst] = useState<string | null>(id);
-  if (first !== null && first !== id) setFirst(null);
-  const from = (dir === 'rtl' ? -1 : 1) * (back ? -1 : 1) * 28;
-  return <m.div key={id} initial={first === id ? false : { opacity: 0, x: from }} animate={{ opacity: 1, x: 0 }} className={className}>{children}</m.div>;
-}
 
 /** An object that leans a few degrees towards the pointer, as if it stood there. A finger scrolls instead. */
 export function Lean({ children, className, most = 7, ...rest }: { children: ReactNode; most?: number } & HTMLAttributes<HTMLDivElement>) {
