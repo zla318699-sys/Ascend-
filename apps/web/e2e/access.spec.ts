@@ -92,6 +92,24 @@ test('what was missed, what is done and a question on its way can be read in eve
   expect(found).toEqual([]);
 });
 
+test('what comes after an answer stands in its order for whoever listens to it', async ({ browser, baseURL }) => {
+  const learner = await Person.create(browser, baseURL!, { still: true });
+  const subject = await learner.post<{ id: string }>('/starters/switching');
+  const [lesson] = await learner.get<{ id: string }[]>(`/subjects/${subject.id}/lessons`);
+  const { id } = await learner.post<{ id: string }>(`/lessons/${lesson!.id}/sessions`);
+  const { page } = learner;
+  for (const path of [`/study/session/${id}`, `/practice?subject=${subject.id}`]) {
+    await page.goto(path);
+    if (path.startsWith('/study')) await page.getByRole('button', { name: 'فهمت، اسألني' }).click();
+    await page.getByRole('button', { name: 'مش فاكر' }).click();
+    // The verdict is the page now, and what belongs to it comes one step under it.
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    await expect(page.getByRole('main').locator('h2, h3').filter({ visible: true }).first()).toBeVisible();
+    const { violations } = await axe(page).withTags(TAGS).analyze();
+    expect(violations.map((v) => `${path} ${v.id}: ${v.nodes.slice(0, 3).map((n) => n.html.slice(0, 120)).join(' | ')}`)).toEqual([]);
+  }
+});
+
 test('the same pages in English, left to right', async ({ people }) => {
   const { page } = people.pupil;
   await people.pupil.patch('/me/preferences', { locale: 'en' });

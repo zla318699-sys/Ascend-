@@ -271,7 +271,7 @@ function Feedback({ session, send, busy }: StepProps) {
         <Tile className="grid gap-6 px-5 py-5 @2xl/page:px-9 @2xl/page:py-7">
         <details className="text-small"><summary className="tap inline-flex items-center text-muted">{t('exam.question', { current: session.part + 1, total: session.track.length })}</summary><div className="pt-2"><Stem text={question.stem} level={2} /></div></details>
         {question.kind === 'choice' || question.kind === 'multi' || question.kind === 'boolean' ? <AnswerForm question={question} value={f.given as Answer} onChange={() => undefined} locked solution={f.solution} /> : null}
-        <FeedbackDetails feedback={f} kind={question.kind} claiming={busy} onClaim={(claimed) => send('claim', { claimed })} />
+        <FeedbackDetails H="h2" feedback={f} kind={question.kind} claiming={busy} onClaim={(claimed) => send('claim', { claimed })} />
         {session.can_park ? <Notice tone="info">{t('study.parkHint')}</Notice> : null}
         <ReportQuestion questionId={question.id} />
         </Tile>

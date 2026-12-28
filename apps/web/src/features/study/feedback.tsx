@@ -15,12 +15,12 @@ type Point = Schemas['PointOut'];
 export const verdictKey = (f: Feedback, outcome?: string | null): Key =>
   outcome === 'confirm' ? 'study.confirm' : ({ correct: 'study.correct', partial: 'study.partial', incorrect: 'study.incorrect', blank: 'study.blank' } as const)[f.verdict];
 
-function Points({ title, points, tone }: { title: string; points: Point[]; tone: 'said' | 'missing' }) {
+function Points({ title, points, tone, H }: { title: string; points: Point[]; tone: 'said' | 'missing'; H: 'h2' | 'h3' }) {
   if (points.length === 0) return null;
   const Icon = tone === 'said' ? Check : CircleDashed;
   return (
     <section className="grid gap-2">
-      <h3 className={cx('text-small font-semibold', tone === 'said' ? 'text-success-text' : 'text-warning-text')}>{title}</h3>
+      <H className={cx('text-small font-semibold', tone === 'said' ? 'text-success-text' : 'text-warning-text')}>{title}</H>
       <ul className="grid gap-2">
         {points.map((p) => (
           <li key={p.id} className={cx('flex items-start gap-3 rounded-control px-4 py-3', tone === 'said' ? 'bg-success-soft text-success-text' : 'bg-warning-soft text-warning-text')}>
@@ -54,8 +54,8 @@ function Claim({ points, onClaim, busy }: { points: Point[]; onClaim: (ids: stri
 
 const given = (f: Feedback) => (typeof f.given.text === 'string' ? f.given.text : '');
 
-/** Everything after the verdict: what was right, what was missing, the answer, why, and the page it comes from. */
-export function FeedbackDetails({ feedback: f, kind, onClaim, claiming = false }: { feedback: Feedback; kind: Schemas['QuestionOut']['kind']; onClaim?: (ids: string[]) => void; claiming?: boolean }) {
+/** Everything after the verdict: what was right, what was missing, the answer, why, and the page it comes from. `H` is one under the heading of the verdict. */
+export function FeedbackDetails({ feedback: f, kind, H = 'h3', onClaim, claiming = false }: { feedback: Feedback; kind: Schemas['QuestionOut']['kind']; H?: 'h2' | 'h3'; onClaim?: (ids: string[]) => void; claiming?: boolean }) {
   const { t } = useI18n();
   const written = kind === 'short' || kind === 'cloze' || kind === 'numeric';
   const answer = f.solution.text ?? '';
@@ -69,13 +69,13 @@ export function FeedbackDetails({ feedback: f, kind, onClaim, claiming = false }
       {f.notes.includes('overconfident') ? <Notice tone="info">{t('study.overconfident')}</Notice> : null}
       {f.notes.includes('second_opinion') ? <Notice tone="info">{t('study.secondOpinion')}</Notice> : null}
       {f.claimed ? <Notice tone="info">{t('study.claimed')}</Notice> : null}
-      {written && given(f) ? <section><h3 className="text-small text-muted">{t('study.gave')}</h3><p dir={dirOf(given(f))} className="measure whitespace-pre-line">{given(f)}</p></section> : null}
-      <Points title={t('study.said')} points={f.matched} tone="said" />
-      <Points title={t('study.missing')} points={f.missing} tone="missing" />
+      {written && given(f) ? <section><H className="text-small text-muted">{t('study.gave')}</H><p dir={dirOf(given(f))} className="measure whitespace-pre-line">{given(f)}</p></section> : null}
+      <Points H={H} title={t('study.said')} points={f.matched} tone="said" />
+      <Points H={H} title={t('study.missing')} points={f.missing} tone="missing" />
       {f.can_claim && onClaim ? <Claim points={f.missing} onClaim={onClaim} busy={claiming} /> : null}
-      {kind === 'cloze' || kind === 'numeric' ? (f.verdict === 'correct' && !f.notes.includes('spelling') ? null : <section><h3 className="text-small text-muted">{t('study.solution')}</h3><p className="text-lead font-semibold"><bdi>{answer}</bdi></p></section>) : null}
-      {kind === 'order' && f.verdict !== 'correct' ? <section><h3 className="mb-1 text-small text-muted">{t('study.solution')}</h3><ol className="grid list-inside list-decimal gap-1">{items.map((x) => <li key={x} dir={dirOf(x)}>{x}</li>)}</ol></section> : null}
-      {f.explanation && !(kind === 'order') ? <section><h3 className="mb-1 text-small text-muted">{t('study.explanation')}</h3><Prose text={f.explanation} /></section> : null}
+      {kind === 'cloze' || kind === 'numeric' ? (f.verdict === 'correct' && !f.notes.includes('spelling') ? null : <section><H className="text-small text-muted">{t('study.solution')}</H><p className="text-lead font-semibold"><bdi>{answer}</bdi></p></section>) : null}
+      {kind === 'order' && f.verdict !== 'correct' ? <section><H className="mb-1 text-small text-muted">{t('study.solution')}</H><ol className="grid list-inside list-decimal gap-1">{items.map((x) => <li key={x} dir={dirOf(x)}>{x}</li>)}</ol></section> : null}
+      {f.explanation && !(kind === 'order') ? <section><H className="mb-1 text-small text-muted">{t('study.explanation')}</H><Prose text={f.explanation} /></section> : null}
       <SourceLine source={f.sources[0]} />
     </div>
   );

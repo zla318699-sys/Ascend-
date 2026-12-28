@@ -1,4 +1,5 @@
 /** The Learning Studio: every simulation runs to its end, and what the learner changes changes what they see. */
+import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { Person } from './helpers';
 import { squeezed } from './squeezed';
@@ -36,6 +37,9 @@ test('every simulation opens and goes to its last step without an error', async 
       await page.keyboard.press('End'); await expect(timeline(page)).toHaveValue(String(last));
     }
     await expect(caption(page)).not.toBeEmpty();
+    // A colour on its way from one step to the next is neither of the two.
+    await page.evaluate(() => Promise.all(document.getAnimations().filter((a) => a.effect?.getComputedTiming().endTime !== Infinity).map((a) => a.finished.catch(() => undefined))));
+    for (const v of (await new AxeBuilder({ page: page as never }).analyze()).violations) wrong.push(`${id}: ${v.id} ${v.nodes.slice(0, 2).map((n) => n.html.slice(0, 120)).join(' | ')}`);
     if (test.info().project.name === 'phone') wrong.push(...(await squeezed(page)).map((w) => `${id} ${w}`));
     await page.getByRole('button', { name: 'كل الخطوات' }).click();
     await expect(page.getByRole('button', { name: 'خطوة خطوة' })).toBeVisible();

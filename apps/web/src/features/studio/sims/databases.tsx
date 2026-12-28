@@ -231,7 +231,7 @@ export function TwoSessions() {
   };
   const Session = ({ who, beat }: { who: 1 | 2; beat: Beat }) => (
     <section className={cx('grid content-start gap-2 rounded-control border-2 p-3 transition-colors duration-(--motion-calm)', beat.who === who ? 'border-accent' : 'border-line')}>
-      <h4 className="flex items-center justify-between text-small font-semibold">{say(`الجلسة ${number(who)}`, `Session ${who}`)}{beat.lock === who ? <span className="flex items-center gap-1 text-micro text-warning-text"><Lock size={13} aria-hidden />{say('ماسكة القفل', 'holds the lock')}</span> : null}</h4>
+      <h3 className="flex items-center justify-between text-small font-semibold">{say(`الجلسة ${number(who)}`, `Session ${who}`)}{beat.lock === who ? <span className="flex items-center gap-1 text-micro text-warning-text"><Lock size={13} aria-hidden />{say('ماسكة القفل', 'holds the lock')}</span> : null}</h3>
       <ol dir="ltr" className="grid gap-1 font-mono text-small">{beats.slice(0, beats.indexOf(beat) + 1).filter((b) => b.who === who).map((b, i, all) => <li key={i} className={cx('rounded-[0.5rem] px-2 py-0.5', b === beat && i === all.length - 1 ? 'bg-accent text-on-accent' : 'bg-sunken')}>{b.line}</li>)}</ol>
       <p className="text-small text-muted">{beat.read[who] !== null ? say(`قرت: ${number(beat.read[who]!)}`, `Read: ${beat.read[who]}`) : ''}</p>
     </section>
