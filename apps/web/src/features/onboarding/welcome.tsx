@@ -7,8 +7,9 @@ import { Backdrop } from '@/app/backdrop';
 import { PageBox } from '@/ui/page-box';
 import { api } from '@/api/client';
 import { keepNewest } from '@/api/newest';
+import { startersQuery } from '@/api/queries';
 import { meQuery, usePreferences } from '@/api/session';
-import type { Me, Schemas } from '@/api/types';
+import type { Me } from '@/api/types';
 import { Scenery } from '@/features/auth/layout';
 import { RoomPicker } from '@/features/settings/rooms';
 import { useI18n } from '@/i18n';
@@ -45,7 +46,7 @@ export function Welcome() {
   const [goal, setGoal] = useState(me.user.preferences.weekly_goal_minutes ?? 360);
   const [subject, setSubject] = useState('');
   const [picked, setPicked] = useState<string[]>([]);
-  const starters = useQuery({ queryKey: ['starters'], queryFn: () => api.get<Schemas['StarterOut'][]>('/starters'), enabled: at === 'subject' });
+  const starters = useQuery({ ...startersQuery, enabled: at === 'subject' });
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => { if (step > 1) heading.current?.focus(); }, [step]);
 

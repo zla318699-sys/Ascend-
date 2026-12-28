@@ -105,3 +105,17 @@ test('files are listed by kind and state, and one says how each page was read an
   await box(page).fill('جدول MAC');
   await expect(page.getByRole('region', { name: 'جوه الملفات' }).getByRole('button', { name: /مذكرة السويتشات/ })).toHaveCount(0);
 });
+
+test('the library asks for all that it shows at once, and not for one thing after another', async ({ browser, baseURL }) => {
+  const learner = await Person.create(browser, baseURL!);
+  await learner.post('/subjects', { title: 'شبكات ٢' });
+  const { page } = learner;
+  let go!: () => void;
+  const gate = new Promise<void>((done) => { go = done; });
+  await page.route('**/api/v1/subjects', async (route) => { await gate; await route.continue().catch(() => undefined); });
+  const introductions = page.waitForRequest((r) => r.url().endsWith('/api/v1/starters'), { timeout: 4000 }).then(() => 'asked', () => 'waited for the subjects');
+  await page.goto('/library');
+  expect(await introductions).toBe('asked');
+  go();
+  await expect(page.getByRole('heading', { name: 'مقدمات من ASCEND' })).toBeVisible();
+});

@@ -38,6 +38,8 @@ const askForToday = async () => {
 export const homeQuery = queryOptions({ queryKey: keys.home, queryFn: ({ client }) => patiently(client, keys.home, askForToday(), lastSeen) });
 export const subjectsQuery = queryOptions({ queryKey: keys.subjects, queryFn: () => api.get<Schemas['SubjectOut'][]>('/subjects') });
 export const useSubjects = () => useQuery(subjectsQuery);
+/** What ASCEND wrote as an introduction, and which of it somebody has. */
+export const startersQuery = queryOptions({ queryKey: ['starters'], queryFn: () => api.get<Schemas['StarterOut'][]>('/starters') });
 export const useLessons = (subjectId: string | undefined) => useQuery({ queryKey: keys.lessons(subjectId ?? ''), queryFn: () => api.get<Schemas['LessonOut'][]>(`/subjects/${subjectId}/lessons`), enabled: Boolean(subjectId) });
 export const usePlant = (subjectId: string | undefined) => useQuery({ queryKey: keys.plant(subjectId ?? ''), queryFn: () => api.get<Schemas['PlantOut']>(`/subjects/${subjectId}/plant`), enabled: Boolean(subjectId) });
 

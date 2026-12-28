@@ -1,7 +1,7 @@
 import { lazy, Suspense, useMemo } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '@/api/client';
-import { homeQuery, keys } from '@/api/queries';
+import { homeQuery, keys, startersQuery } from '@/api/queries';
 import type { Schemas } from '@/api/types';
 import { useAccount } from '@/app/guard';
 import { useI18n } from '@/i18n';
@@ -32,7 +32,7 @@ export function Today() {
   const home = useQuery(homeQuery);
   const manage = me.permissions.includes('library.manage');
   const fresh = home.data?.subjects.length === 0 && manage;
-  const starters = useQuery({ queryKey: ['starters'], queryFn: () => api.get<Schemas['StarterOut'][]>('/starters'), enabled: fresh });
+  const starters = useQuery({ ...startersQuery, enabled: fresh });
   const add = useMutation({
     mutationFn: (slug: string) => api.post<Schemas['SubjectOut']>(`/starters/${slug}`),
     onSuccess: () => { for (const key of [['starters'], keys.subjects, keys.home]) void client.invalidateQueries({ queryKey: key }); },

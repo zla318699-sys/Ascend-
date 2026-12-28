@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 import { Link, useViewTransitionState } from 'react-router';
 import { useLook } from '@/ade/theme';
 import { api } from '@/api/client';
-import { keys } from '@/api/queries';
+import { keys, startersQuery } from '@/api/queries';
 import type { Schemas } from '@/api/types';
 import { Ring } from '@/features/today/parts';
 import { useI18n } from '@/i18n';
@@ -62,7 +62,7 @@ export function SubjectTile({ subject: s, growth, shape = 'grid', holds, states 
 export function Introductions({ subjects = [], growth, shape = 'grid', only, holds }: { subjects?: Subject[]; growth?: Map<string, Growth>; shape?: Shape; only?: (title: string, description: string, subjectId: string | null) => boolean; holds?: (subjectId: string) => string[] | undefined }) {
   const { comma, t } = useI18n();
   const client = useQueryClient();
-  const starters = useQuery({ queryKey: ['starters'], queryFn: () => api.get<Schemas['StarterOut'][]>('/starters') });
+  const starters = useQuery(startersQuery);
   const add = useMutation({
     mutationFn: (slug: string) => api.post<Subject>(`/starters/${slug}`),
     onSuccess: () => { void client.invalidateQueries({ queryKey: ['starters'] }); void client.invalidateQueries({ queryKey: keys.subjects }); void client.invalidateQueries({ queryKey: keys.home }); },

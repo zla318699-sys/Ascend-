@@ -65,6 +65,7 @@ It adds three steps to the tables (0005 to 0007). They only add or loosen, and [
 - The plan no longer jumps when what was missed comes in above it, and the last ways of the rail are inside the window of a small laptop.
 - **Study shows the right lesson from its first moment.** When the answer about today came last, another lesson stood there first, changed to the one that was open, and the subjects moved down. The mistakes, the map, the exams, the classes, the plan and the tutor moved as well when one certain answer came last. Each waits for what decides its shape.
 - Study no longer keeps a slow phone busy for 0.4 s while it looks for a simulation.
+- The library asks for all that it shows at once. On a slow line the introductions came 0.6 s after everything else.
 - The notebook of mistakes reads eight answers for each idea it shows, however long the record is.
 - With letters twice as large on a phone, the object of a page lay on its words or its buttons on two pages of three. Pictures make room there now, and no word is cut in the middle.
 - "What is the answer to this question?" was answered with "not in your files" while the question was open. It gets the hint. And while an exam is open, the tutor says so before anybody asks.

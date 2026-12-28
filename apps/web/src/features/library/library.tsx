@@ -3,7 +3,7 @@ import { LayoutGrid, Plus, Rows3, SlidersHorizontal } from 'lucide-react';
 import { lazy, Suspense, useMemo, useState, type ReactNode } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
 import { api } from '@/api/client';
-import { homeQuery, keys, useSubjects } from '@/api/queries';
+import { homeQuery, keys, startersQuery, useSubjects } from '@/api/queries';
 import { useAccount } from '@/app/guard';
 import { useShelf } from '@/features/notes/live';
 import { fits } from '@/features/search/arabic';
@@ -83,6 +83,8 @@ export function Library() {
   const subjects = useSubjects();
   // Home knows how far each subject has grown, and which was studied last. The shelf waits for neither.
   const home = useQuery({ ...homeQuery, enabled: permissions.includes('learn') });
+  // The introductions stand under the subjects. Asked for now, they do not wait for them on the way.
+  useQuery({ ...startersQuery, enabled: manage });
   const docs = useQuery({ queryKey: ['documents', 'all'], queryFn: () => api.get<Doc[]>('/documents'), refetchInterval: (query) => (query.state.data?.some(busy) ? 2000 : false) });
   const [adding, setAdding] = useState(false);
   const [shape, setShape] = useState<Shape>(readShape);
