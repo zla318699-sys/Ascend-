@@ -51,6 +51,19 @@ Step 2 of the worlds ([the direction](../../../adr/0023-a-world-for-each-subject
 | What a finger presses | 44 px and more, but for three that are drawn lower: how sure (42), the lab's button (38), back to the explanation (24). In the building each gets room around it | 44 |
 | The drawn pieces of the page | 31 KB | 120 KB for a screen |
 
+## What each skill changed in the pictures
+
+| | |
+|---|---|
+| `ui-ux-pro-max` | A wrong guess says where, why, and what to do now, beside the drawing and not at the top. Its list before delivery found the three things that are drawn lower than a finger needs |
+| `figma-use`, `figma-generate-design`, `figma-generate-library` | 25 frames and one sheet of layers that can be changed, the switch and the choice as components, 35 colours as variables for night and day |
+| `ascend-arabic-rtl` | The sign between the numbers points at the smaller one when the row is read from the right. Every English word stands in an isolation of its own |
+| `arabic-ux-microcopy` | "The default priority", not "it begins with". The hint asks, and does not tell |
+| `educational-motion-review` | Each state is whole as a still picture and says itself in words. Nothing moves to decorate, and nothing keeps the learner waiting |
+| `ascend-responsive-design` | On a computer the drawing grows and its words do not, and the button stands under what it answers |
+
+Where they said something else than ADE or the owner's text, ADE and the owner's text were followed.
+
 ## Not tried yet
 
 Nothing here moves or answers. The keyboard, a screen reader, a small phone, letters twice as large, English, and a network that falls belong to the building, and are tests in the plan.
