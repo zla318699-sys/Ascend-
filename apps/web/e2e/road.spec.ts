@@ -330,6 +330,9 @@ test('the pictures are really there, and light: one world, and no more than a sc
   // The page that was there before is not fetched beside it, and what this one needs is asked for before its code runs.
   expect(asked.filter((path) => /^\/objects\/today\/|\/today-|\/home-view-|^\/objects\/leaves/.test(path))).toEqual([]);
   expect(await fresh.evaluate(() => [...document.querySelectorAll('link[rel=modulepreload], link[rel=preload]')].map((l) => l.getAttribute('href')!).filter((h) => /\/frame-|\/worlds\/|baloo/.test(h)).length)).toBeGreaterThanOrEqual(3);
+  // Its answers too, once each and in the same breath: what the lessons are of is remembered, and nothing waits for the code or for each other.
+  const together = await fresh.evaluate(() => { const of = (path: string) => performance.getEntriesByType('resource').filter((r) => new URL(r.name).pathname.endsWith(path)), [home] = of('/home'); return ['/reviews/queue', '/lessons'].map((path) => `${path} ${of(path).length} ${of(path)[0]!.startTime - home!.startTime < 20 ? 'together' : 'later'}`); });
+  expect(together).toEqual(['/reviews/queue 1 together', '/lessons 1 together']);
   const drawn = await fresh.evaluate(() => [...document.querySelectorAll<HTMLImageElement>('.road img')].map((i) => i.src));
   expect(new Set(drawn).size).toBe(6);
   expect(await missing(fresh)).toEqual([]);

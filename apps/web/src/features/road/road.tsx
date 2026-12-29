@@ -42,6 +42,8 @@ function OfSubject({ home, subject }: { home: Home; subject: { id: string; title
   const lessons = useQuery(lessonsQuery(subject.id));
   const queue = useQuery(queueQuery);
   const { known, before } = useBefore(subject.id, lessons.data);
+  // The next time this device opens the app, the lessons are asked for before its code is here: boot.js.
+  useEffect(() => { try { localStorage.setItem('ascend.road.of', subject.id); } catch { /* storage blocked: only a little slower */ } }, [subject.id]);
   const [chosen, setChosen] = useState<string>();
   const { ladder = [1] } = useAccount().user.preferences;
   if (lessons.isPending || queue.isPending || !known) return <Waiting title={subject.title} />;

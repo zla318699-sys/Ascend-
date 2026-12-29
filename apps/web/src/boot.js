@@ -45,17 +45,20 @@
       var lesson = /^\/study\/session\/([\w-]{36})$/.exec(location.pathname);
       // A lesson is read in letters of its own. Coming after its words, they would set every line again.
       if (lesson) letters('__READING__');
+      // The world of Switching, on a device that has opened the lock (app/lock.ts). It has a heading font of its own.
+      var road = location.pathname === '/' && localStorage.getItem('ascend.road') === 'open';
       // Someone who was here before has the fonts on the device. Asked for now, they are there for the first word.
-      letters('__FONTS__');
+      letters(road ? '__WORLD__' : '__FONTS__');
       if (location.pathname === '/') {
         ask('/home');
         // The home page's own code and the navigation around it, by the names they got in this build.
-        var road = localStorage.getItem('ascend.road') === 'open';
         var book = !road && root.dataset.style === 'botanical';
         code(road ? '__ROAD__' : book ? '__HOME__' : '__TILES__');
-        // The world of Switching, on a device that has opened the lock (app/lock.ts). The page asks for the same picture: features/road/world.ts.
         if (road) {
-          letters('__WORLD__');
+          // What the road is made of, for the subject that it showed last. The page asks for the same: features/road/data.ts, review/turn.ts and world.ts.
+          ask('/reviews/queue?horizon_days=2&limit=200');
+          var of = localStorage.getItem('ascend.road.of') || '';
+          if (/^[\w-]{36}$/.test(of)) ask('/subjects/' + of + '/lessons');
           ahead('preload', { as: 'image', type: 'image/webp', fetchPriority: 'low', href: '/worlds/switching/' + (matchMedia('(min-width: 600px)').matches ? 'computer' : 'phone') + '.webp?v=__MARK__' });
         }
         // The window at which the day begins, after the code that says the words. The page itself asks for the same file: features/today/sunlit.tsx.

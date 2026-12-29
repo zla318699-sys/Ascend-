@@ -9,7 +9,7 @@ import { setSpace } from './space';
 import type { Me, Preferences } from './types';
 
 /** Tells boot.js that someone is signed in: it asks for their day early, and keeps the welcome for a visitor. Says nothing about who. */
-const here = (yes: boolean) => { try { if (yes) localStorage.setItem('ascend.here', '1'); else localStorage.removeItem('ascend.here'); } catch { /* storage blocked: only a little slower */ } };
+const here = (yes: boolean) => { try { if (yes) localStorage.setItem('ascend.here', '1'); else for (const key of ['ascend.here', 'ascend.road.of']) localStorage.removeItem(key); } catch { /* storage blocked: only a little slower */ } };
 
 const wasHere = () => { try { return localStorage.getItem('ascend.here') !== null; } catch { return false; } };
 
