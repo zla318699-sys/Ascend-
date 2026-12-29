@@ -51,6 +51,8 @@ class LessonOut(BaseModel):
     minutes: int
     origin: Origin
     concepts: list[str]
+    # The idea of each of `concepts`. A card names its idea the same way.
+    concept_ids: list[uuid.UUID] = []
     exam_hits: int
     # Finished when every part has been answered or left for later, in one session or in several.
     status: Literal["new", "active", "completed"]

@@ -3889,6 +3889,11 @@ export interface components {
         };
         /** LessonDetail */
         LessonDetail: {
+            /**
+             * Concept Ids
+             * @default []
+             */
+            concept_ids: string[];
             /** Concepts */
             concepts: string[];
             /** Document Id */
@@ -3962,6 +3967,11 @@ export interface components {
         };
         /** LessonOut */
         LessonOut: {
+            /**
+             * Concept Ids
+             * @default []
+             */
+            concept_ids: string[];
             /** Concepts */
             concepts: string[];
             /** Document Id */

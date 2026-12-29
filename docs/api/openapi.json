@@ -4296,6 +4296,15 @@
    },
    "LessonDetail": {
     "properties": {
+     "concept_ids": {
+      "default": [],
+      "items": {
+       "format": "uuid",
+       "type": "string"
+      },
+      "title": "Concept Ids",
+      "type": "array"
+     },
      "concepts": {
       "items": {
        "type": "string"
@@ -4463,6 +4472,15 @@
    },
    "LessonOut": {
     "properties": {
+     "concept_ids": {
+      "default": [],
+      "items": {
+       "format": "uuid",
+       "type": "string"
+      },
+      "title": "Concept Ids",
+      "type": "array"
+     },
      "concepts": {
       "items": {
        "type": "string"

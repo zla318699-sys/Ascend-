@@ -55,7 +55,7 @@ def list_lessons(db: Session, me: Actor, subject_id: uuid.UUID) -> list[s.Lesson
 def describe_lessons(db: Session, me: Actor, lessons: list[Lesson]) -> list[s.LessonOut]:
     ids = [x.id for x in lessons]
     concepts: dict[uuid.UUID, list[str]] = defaultdict(list)
-    taught: dict[uuid.UUID, set[uuid.UUID]] = defaultdict(set)
+    ideas: dict[uuid.UUID, list[uuid.UUID]] = defaultdict(list)
     pages: dict[uuid.UUID, list[int]] = defaultdict(list)
     hits: dict[uuid.UUID, int] = defaultdict(int)
     for lesson_id, title, sources, concept_id, exam_hits in db.execute(
@@ -65,12 +65,12 @@ def describe_lessons(db: Session, me: Actor, lessons: list[Lesson]) -> list[s.Le
         .order_by(Segment.position)
     ):
         concepts[lesson_id].append(title)
-        taught[lesson_id].add(concept_id)
+        ideas[lesson_id].append(concept_id)
         pages[lesson_id] += [x["page"] for x in sources if x.get("page")]
         hits[lesson_id] += exam_hits
     stand = standings(db, me.user_id, ids)
     files = {d.id: d for d in db.scalars(select(Document).where(Document.id.in_({x.document_id for x in lessons})))}
-    needs = _needs(db, me, taught)
+    needs = _needs(db, me, {i: set(found) for i, found in ideas.items()})
     result = []
     for lesson in lessons:
         now = stand[lesson.id]
@@ -78,7 +78,8 @@ def describe_lessons(db: Session, me: Actor, lessons: list[Lesson]) -> list[s.Le
         result.append(
             s.LessonOut(
                 id=lesson.id, subject_id=lesson.subject_id, document_id=lesson.document_id, title=lesson.title,
-                minutes=lesson.minutes, origin=lesson.origin, concepts=concepts[lesson.id], exam_hits=hits[lesson.id],
+                minutes=lesson.minutes, origin=lesson.origin, concepts=concepts[lesson.id],
+                concept_ids=ideas[lesson.id], exam_hits=hits[lesson.id],
                 status=now.status, session_id=now.session.id if now.session else None, states=list(now.states),
                 done=now.states.count("done"), parked=now.states.count("parked"),
                 source=s.LessonSource(
