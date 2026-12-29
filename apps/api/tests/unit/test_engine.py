@@ -2,7 +2,19 @@
 
 import pytest
 
-from ascend.learning.engine import Answered, Continue, Park, Part, Ready, Refused, Reread, State, advance
+from ascend.learning.engine import (
+    Answered,
+    Continue,
+    Park,
+    Part,
+    Ready,
+    Refused,
+    Reread,
+    Skip,
+    State,
+    Tried,
+    advance,
+)
 
 PARTS = (Part(("q1", "q2", "q3")), Part(("q4", "q5"), links=("c1",)), Part(("q6",)))
 
@@ -116,3 +128,74 @@ def test_a_part_without_questions_is_refused_at_the_start():
 def test_the_state_survives_storage():
     state = play(Ready(), WRONG, Continue(), Ready())
     assert State.load(state.dump()) == state
+
+
+# --- a guess before the explanation -----------------------------------------
+
+GUESSED = (Part(("q1",), trial=True), Part(("q2",)), Part(("q3",), trial=True))
+YES, NO = Tried(True), Tried(False)
+
+
+def test_a_part_with_a_try_begins_with_it():
+    state = play(parts=GUESSED)
+    assert (state.step, state.part, state.question, state.tries) == ("try", 0, None, ())
+    # The next one has none, and the one after it has.
+    state = play(YES, Ready(), RIGHT, Continue(), state=state, parts=GUESSED)
+    assert (state.step, state.part) == ("explain", 1)
+    state = play(Ready(), RIGHT, Continue(), state=state, parts=GUESSED)
+    assert (state.step, state.part) == ("try", 2)
+
+
+def test_a_right_guess_opens_the_explanation():
+    state = play(YES, parts=GUESSED)
+    assert (state.step, state.tries, state.failures) == ("explain", (True,), 0)
+
+
+def test_a_wrong_guess_may_be_made_once_more_and_then_the_explanation_comes():
+    state = play(NO, parts=GUESSED)
+    assert (state.step, state.tries) == ("try", (False,))
+    assert play(YES, state=state, parts=GUESSED).step == "explain"
+    state = play(NO, state=state, parts=GUESSED)
+    assert (state.step, state.tries, state.failures) == ("explain", (False, False), 0)
+    with pytest.raises(Refused):
+        play(NO, state=state, parts=GUESSED)
+
+
+@pytest.mark.parametrize("before", [(), (NO,)])
+def test_nobody_is_kept_at_a_try(before):
+    state = play(*before, Skip(), parts=GUESSED)
+    assert (state.step, state.tries) == ("explain", (False,) * len(before))
+
+
+@pytest.mark.parametrize("event", [Ready(), RIGHT, Continue(), Park(), Reread()])
+def test_a_question_is_no_way_round_a_try(event):
+    with pytest.raises(Refused):
+        play(event, parts=GUESSED)
+
+
+@pytest.mark.parametrize("event", [YES, Skip()])
+def test_a_guess_belongs_before_the_explanation_only(event):
+    with pytest.raises(Refused):
+        play(event)
+    with pytest.raises(Refused):
+        play(Ready(), event)
+
+
+def test_going_back_to_the_explanation_does_not_ask_to_guess_again():
+    state = play(NO, NO, Ready(), Reread(), parts=GUESSED)
+    assert (state.step, state.tries) == ("explain", (False, False))
+
+
+def test_a_guess_is_remembered_to_the_end_of_its_part_and_no_further():
+    state = play(NO, YES, Ready(), WRONG, Continue(), Ready(), RIGHT, parts=GUESSED)
+    assert (state.step, state.tries) == ("feedback", (False, True))
+    assert play(Continue(), state=state, parts=GUESSED).tries == ()
+
+
+def test_a_state_without_guesses_reads_and_is_written_as_before():
+    # An older server may still read what a newer one wrote, while one takes the place of the other.
+    written = play(Ready(), WRONG).dump()
+    assert "tries" not in written
+    assert State.load(written) == play(Ready(), WRONG)
+    guessed = play(NO, parts=GUESSED)
+    assert State.load(guessed.dump()) == guessed
