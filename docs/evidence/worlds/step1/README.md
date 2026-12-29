@@ -37,8 +37,8 @@ The same made-up learner in the same minute, on real answers of the server. Two 
 | Script before the first word | 159 KB | 165 |
 | Pictures for a screen, four parts | 94 KB at most, and 117 with those that are held ready | 120 |
 | Smallest letter on a phone | 15 px | 15 |
-| Second visit on a slow phone (processor four times slower, 1.6 Mbit, 150 ms) | first word after 0.93 s; the page before it 0.90 | |
-| First visit there, with nothing on the device | 2.81 s; the page before it 2.52 | |
+| Second visit on a slow phone (processor four times slower, 1.6 Mbit, 150 ms) | first word after 0.84 s; the page before it 0.82 | |
+| First visit there, with nothing on the device | 2.75 s; the page before it 2.46 | |
 
 A road of eight parts can come to 141 KB of pictures. It is longer than a window, and no lesson of Switching has more than four parts.
 
