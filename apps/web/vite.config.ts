@@ -51,8 +51,8 @@ const inlineBoot = (): Plugin => ({
       const letters = (which: RegExp) => Object.keys(bundle ?? {}).filter((name) => name.endsWith('.woff2') && which.test(name)).map((name) => `/${name}`).join(' ');
       const files = (...parts: string[]) => filesOf(bundle ?? {}, parts).map((name) => `/${name}`).join(' ');
       const source = readFileSync(file, 'utf8')
-        .replace('__HOME__', files('app/shell.tsx', 'features/today/today.tsx')).replace('__TILES__', files('app/shell.tsx', 'features/today/today.tsx', 'features/today/home-view.tsx')).replace('__AUTH__', files('features/auth/sign-in.tsx')).replace('__LESSON__', files('features/study/session.tsx', 'features/studio/scene-for.tsx'))
-        .replace('__FONTS__', letters(/\/(vazirmatn-arabic-(400|600)|atkinson-hyperlegible-next-latin-(400|600)|alyamama-latin-700)-normal-/)).replace('__READING__', letters(/\/alyamama-(arabic|latin)-500-normal-/)).replaceAll('__MARK__', MARK);
+        .replace('__HOME__', files('app/shell.tsx', 'features/today/today.tsx')).replace('__TILES__', files('app/shell.tsx', 'features/today/today.tsx', 'features/today/home-view.tsx')).replace('__ROAD__', files('features/road/frame.tsx')).replace('__AUTH__', files('features/auth/sign-in.tsx')).replace('__LESSON__', files('features/study/session.tsx', 'features/studio/scene-for.tsx'))
+        .replace('__FONTS__', letters(/\/(vazirmatn-arabic-(400|600)|atkinson-hyperlegible-next-latin-(400|600)|alyamama-latin-700)-normal-/)).replace('__WORLD__', letters(/\/baloo-bhaijaan-2-(arabic|latin)-/)).replace('__READING__', letters(/\/alyamama-(arabic|latin)-500-normal-/)).replaceAll('__MARK__', MARK);
       const { code } = await minify(file, source, { mangle: true, compress: true });
       return html.replace('<!-- boot -->', () => `<script>${code.trim()}</script>`)
         .replace('<!-- first -->', () => firstScreen({ title: ar.auth.signInTitle, hint: ar.auth.signInHint, waiting: ar.common.loading }));

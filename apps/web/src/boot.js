@@ -50,8 +50,14 @@
       if (location.pathname === '/') {
         ask('/home');
         // The home page's own code and the navigation around it, by the names they got in this build.
-        var book = root.dataset.style === 'botanical';
-        code(book ? '__HOME__' : '__TILES__');
+        var road = localStorage.getItem('ascend.road') === 'open';
+        var book = !road && root.dataset.style === 'botanical';
+        code(road ? '__ROAD__' : book ? '__HOME__' : '__TILES__');
+        // The world of Switching, on a device that has opened the lock (app/lock.ts). The page asks for the same picture: features/road/world.ts.
+        if (road) {
+          letters('__WORLD__');
+          ahead('preload', { as: 'image', type: 'image/webp', fetchPriority: 'low', href: '/worlds/switching/' + (matchMedia('(min-width: 600px)').matches ? 'computer' : 'phone') + '.webp?v=__MARK__' });
+        }
         // The window at which the day begins, after the code that says the words. The page itself asks for the same file: features/today/sunlit.tsx.
         if (book) ahead('preload', { as: 'image', type: 'image/avif', fetchPriority: 'low', href: '/objects/today/' + root.dataset.theme + (matchMedia('(min-width: 43.25rem)').matches ? '-wide' : '-tall') + (root.dataset.mode === 'dark' ? '-night' : '') + '.avif?v=__MARK__' });
       }

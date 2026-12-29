@@ -23,7 +23,7 @@ import { Tile, TileHead } from '@/ui/tile';
 import { CardDialog } from './card-dialog';
 import { Desk, type Grade } from './desk';
 import { dueNow, ideaFirst, outbox } from './outbox';
-import { loadQueue, packForTheRoad, type QueueCard as Card } from './turn';
+import { loadQueue, packForTheRoad, type Queue, type QueueCard as Card } from './turn';
 
 const own = words({
   at: 'السؤال {n} من {total}',
@@ -108,6 +108,8 @@ export function Review() {
   const grade = (value: Grade, ms: number) => {
     if (!card) return;
     setDone((d) => new Map(d).set(card.id, { card, grade: value }));
+    // Whatever else shows what waits counts it out at once.
+    client.setQueryData<Queue>(keys.reviews, (q) => q && { ...q, cards: q.cards.filter((c) => c.id !== card.id) });
     window.scrollTo({ top: 0 });
     outbox.add({ card_id: card.id, client_id: newId(), grade: value, reviewed_at: new Date().toISOString(), response_ms: Math.min(ms, 600_000) })
       .then((r) => { setWaiting(r.waiting); if (r.sent && due.length === 1) refreshProgress(client); }, (error: unknown) => toast(say(error), 'error'));

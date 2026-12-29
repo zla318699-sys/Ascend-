@@ -5,7 +5,7 @@ import { readDevice, writeDevice } from '@/api/offline';
 import { patiently } from '@/api/patient';
 import { keys } from '@/api/queries';
 import { inSpace } from '@/api/space';
-import { loadQueue } from '@/features/review/turn';
+import { heldQueue, loadQueue, packAnew } from '@/features/review/turn';
 import { litIn, type Before, type Lesson } from './state';
 
 /** Raised when a lesson gains something that the road needs, so what an older version kept is not opened. */
@@ -25,8 +25,17 @@ export const lessonsQuery = (subjectId: string) => queryOptions({
   })(), () => readDevice<Kept>(lessonsKey(subjectId)).then((kept) => (kept?.shape === SHAPE ? kept.lessons : undefined))),
 });
 
-/** The same questions, under the same name, as the page of the review: what was answered there is gone here. */
-export const queueQuery = queryOptions({ queryKey: keys.reviews, queryFn: loadQueue, networkMode: 'always' });
+/**
+ * The same questions, under the same name, as the page of the review: what was answered there is gone here. While the
+ * server is slow or out of reach they are those that lie on this device, and the first page puts them there, so a review can
+ * begin on a journey without having been opened at home.
+ */
+export const queueQuery = queryOptions({
+  queryKey: keys.reviews,
+  networkMode: 'always',
+  staleTime: 0,
+  queryFn: ({ client }) => patiently(client, keys.reviews, (async () => { const queue = await loadQueue(); void packAnew(queue); return queue; })(), heldQueue),
+});
 
 /**
  * What was lit when this device last showed the road. It is read once for a visit, so a station that is lit now and was not

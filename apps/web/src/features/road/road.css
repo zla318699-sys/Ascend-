@@ -38,7 +38,7 @@
 
 /* What is read first: the subject, the lesson, and how far it has come. */
 .road-aside { display: contents; }
-.road-head { position: relative; z-index: 25; display: grid; grid-template-columns: minmax(0, 1fr); justify-items: start; align-self: stretch; padding: calc(env(safe-area-inset-top) + 0.875rem) 1.25rem 0; }
+.road-head { position: relative; z-index: 25; display: grid; grid-template-columns: minmax(0, 1fr); justify-items: start; align-self: stretch; padding: calc(env(safe-area-inset-top) + 0.875rem) min(1.25rem, 6vw) 0; }
 .road-subject { display: inline-flex; align-items: center; gap: 0.375rem; min-height: 1.875rem; font-family: var(--font-display); font-weight: 700; font-size: 1.125rem; line-height: 1.45; position: relative; }
 button.road-subject::before { content: ''; position: absolute; inset: -0.5rem -0.75rem -0.375rem; }
 .road-subject .road-icon { color: var(--on-sky-muted); }
@@ -48,8 +48,8 @@ button.road-subject::before { content: ''; position: absolute; inset: -0.5rem -0
 .road-parts { display: flex; gap: 0.3125rem; padding-top: 0.375rem; max-width: 100%; }
 .road-parts i { width: 2.875rem; flex: 0 1 auto; height: 0.3125rem; border-radius: 99px; background: var(--track-off); }
 .road-parts i[data-done] { background: var(--gold-flat); }
-.road-bell { position: absolute; inset-inline-end: 1rem; top: calc(env(safe-area-inset-top) + 0.375rem); display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 50%; background: var(--sky-soft); color: var(--on-sky); }
-.road-bell svg { width: 1.375rem; height: 1.375rem; stroke-width: 2.2; }
+.road-bell { position: absolute; inset-inline-end: 1rem; top: calc(env(safe-area-inset-top) + 0.375rem); display: grid; place-items: center; width: clamp(44px, 2.75rem, 56px); height: clamp(44px, 2.75rem, 56px); border-radius: 50%; background: var(--sky-soft); color: var(--on-sky); }
+.road-bell svg { width: min(1.375rem, 28px); height: min(1.375rem, 28px); stroke-width: 2.2; }
 
 /* A station: its picture, the light around it, and its name. The name keeps the size of what is pressed, and the picture hangs on it. */
 .road-station { list-style: none; position: absolute; top: calc(var(--y) + var(--dy)); height: 0; display: flex; align-items: center; }
@@ -59,6 +59,8 @@ button.road-subject::before { content: ''; position: absolute; inset: -0.5rem -0
 .road-station > button { position: relative; }
 .road-plate { position: relative; z-index: 20; display: flex; align-items: flex-start; gap: 0.4375rem; width: max-content; max-width: var(--most); padding: 0.3125rem 0.9375rem 0.3125rem 0; padding-inline: 0.6875rem 0.9375rem; border: 1.1px solid var(--label-line); border-radius: 1.125rem; background: var(--label-fill); box-shadow: var(--label-shadow); color: var(--text);
   transition: translate var(--time-press) var(--spring-press), background-color var(--motion-quick); }
+/* One line is lower than a finger is wide, so what takes the touch is a little higher than what is seen. */
+.road-plate::before { content: ''; position: absolute; inset: -4px 0; }
 .road-plate .road-title { font-size: 1.125rem; line-height: 1.5; text-wrap: balance; }
 .road-plate .road-sign { margin-block: 0.0625rem; }
 .road-plate .road-under { color: var(--text-muted); }
@@ -182,7 +184,7 @@ button.road-subject::before { content: ''; position: absolute; inset: -0.5rem -0
 .road[data-low] .road-card, .road[data-way='column'] .road-card { position: relative; inset: auto; margin: 0.75rem 0.75rem 0; max-width: none; }
 .road[data-way='column'] { padding-bottom: calc(var(--reach) + 1.5rem); }
 .road[data-way='column'] .road-sky, .road[data-way='page'] .road-sky { height: 30rem; background: linear-gradient(180deg, var(--sky-top), var(--under-sky, var(--ground))); }
-.road[data-way='column'] .road-subject { margin-inline-end: 3.5rem; }
+.road[data-way='column'] .road-subject { margin-inline-end: clamp(52px, 3.5rem, 60px); }
 .road[data-way='column'] .road-now { flex-wrap: wrap; }
 .road[data-way='column'] .road-gold { flex: 1 1 100%; }
 .road[data-way='column'] .road-line { flex-wrap: wrap; padding-block: 0.375rem; }
@@ -191,10 +193,11 @@ button.road-subject::before { content: ''; position: absolute; inset: -0.5rem -0
 .road[data-way='column'] .road-station { position: relative; inset: auto; top: auto; height: auto; }
 .road[data-way='column'] .road-station > button { display: flex; align-items: center; gap: 8px; width: 100%; }
 /* The picture keeps its size, and the letters have the rest. */
-.road[data-way='column'] .road-body { position: relative; inset: auto; top: auto; flex: none; width: 78px; height: 80px; --z: 0.48; }
+.road[data-way='column'] .road-body { position: relative; inset: auto; top: auto; flex: none; width: min(78px, 19vw); height: 80px; --z: min(0.48, 0.117vw / 1px); }
 .road[data-way='column'] .road-piece { left: calc(50% - 88px * var(--z)); top: calc(100% - 168px * var(--z)); }
 .road[data-way='column'] .road-hit { inset: 0; width: auto; height: auto; }
-.road[data-way='column'] .road-plate { flex: 0 1 auto; min-width: 0; width: auto; max-width: 100%; padding-inline: 10px 14px; }
+.road[data-way='column'] .road-plate { flex: 0 1 auto; min-width: 0; width: auto; max-width: 100%; gap: 8px; padding-inline: 10px 12px; }
+.road[data-way='column'] .road-plate .road-sign { width: 28px; height: 28px; margin-block: calc((1.6875rem - 28px) / 2); }
 .road[data-way='column'] .road-exam { margin-inline: 98px 12px; }
 .road[data-way='column'] .road-exam .road-hit { display: none; }
 @media (min-width: 1024px) {
@@ -206,16 +209,17 @@ button.road-subject::before { content: ''; position: absolute; inset: -0.5rem -0
 /* The page of the learner, and the way from the review to the palace. */
 .road[data-way='page'] { visibility: visible; background: var(--page-ground); --under-sky: var(--page-ground); padding-bottom: calc(var(--reach) + 1.5rem); }
 .road[data-way='page'] .road-sky { height: 12.5rem; }
-.road-page { position: relative; display: grid; gap: 0.75rem; width: 100%; max-width: 46rem; margin-inline: auto; padding: calc(env(safe-area-inset-top) + 0.75rem) 1rem 0; }
+/* With large letters the edges give way before the words do. */
+.road-page { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.75rem; width: 100%; max-width: 46rem; margin-inline: auto; padding: calc(env(safe-area-inset-top) + 0.75rem) min(1rem, 5vw) 0; }
 .road-page h1 { font-size: 1.875rem; line-height: 1.45; }
-.road-search { display: flex; align-items: center; gap: 0.625rem; width: 100%; min-height: 3.125rem; padding: 0.375rem 1rem; border: 1.1px solid var(--card-line); border-radius: 1.125rem; background: var(--card-fill); color: var(--text-muted); font-size: 1rem; text-align: start; }
+.road-search { display: flex; align-items: center; gap: 0.625rem; width: 100%; min-height: 3.125rem; padding: 0.375rem min(1rem, 4vw); border: 1.1px solid var(--card-line); border-radius: 1.125rem; background: var(--card-fill); color: var(--text-muted); font-size: 1rem; text-align: start; }
 .road-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10.25rem), 1fr)); gap: 0.625rem; }
-.road-tile { display: grid; align-content: start; gap: 0.0625rem; height: 100%; padding: 0.6875rem 0.875rem; border: 1.2px solid var(--card-line); border-radius: 1.25rem; background: var(--card-fill); color: var(--text); text-decoration: none; }
-.road-tile-head { display: flex; align-items: center; gap: 0.5rem; }
+.road-tile { display: grid; align-content: start; gap: 0.0625rem; height: 100%; padding: 0.6875rem min(0.875rem, 4vw); border: 1.2px solid var(--card-line); border-radius: 1.25rem; background: var(--card-fill); color: var(--text); text-decoration: none; }
+.road-tile-head { display: flex; align-items: center; gap: min(0.5rem, 2vw); }
 .road-tile-head .road-icon { color: var(--tile-mark); }
 .road-tile .road-title { font-size: 1.125rem; line-height: 1.5; }
 .road-tile .road-under { color: var(--text-muted); }
-.road-level { gap: 0.625rem; padding: 0.8125rem 1rem 0.9375rem; border-radius: 1.375rem; }
+.road-level { gap: 0.625rem; padding: 0.8125rem min(1rem, 4vw) 0.9375rem; border-radius: 1.375rem; }
 .road-level .road-title { font-size: 1.1875rem; }
 .road-level .road-icon { color: var(--text-muted); }
 .road-counts { display: grid; grid-template-columns: repeat(auto-fit, minmax(5rem, 1fr)); gap: 0.5rem; }

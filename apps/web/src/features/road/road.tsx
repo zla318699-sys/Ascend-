@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { lazy, Suspense, useId, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
+import { lazy, Suspense, useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { Link } from 'react-router';
 import { homeQuery, usePlant } from '@/api/queries';
 import { useAccount } from '@/app/guard';
@@ -19,7 +19,7 @@ import { cardOf, examOf, lineOf, roadOf, standAt, worldOf, type Home, type Road 
 import { Body, placed, Plate } from './station';
 import { useRoom } from './use-room';
 import { bodyOf, wayOf, type Place } from './way';
-import { lookOf } from './world';
+import { lookOf, pieceOf } from './world';
 
 const Today = lazy(() => import('@/features/today/today').then((m) => ({ default: m.Today })));
 
@@ -68,6 +68,9 @@ function World({ road, lessons, stand, home, subject, line, ladder, now, onLesso
   const lit = cardOf(road).kind === 'lit';
   const way = room && !room.column ? wayOf({ ...room, current: here?.at ?? -1, moon: near(exam.left), open: exam.kind === 'ready' }) : null;
   const looks = stations.map((s) => { const side = way?.stations[s.at]?.side ?? (s.at % 2 ? 'r' : 'l'); return { side, look: lookOf(s, side, Math.floor(s.at / 2)) }; });
+  // A review lights a station again, also on a journey without a network. That picture is on the device before it is needed.
+  const soon = stations.filter((s) => s.state === 'fading').map((s) => { const { side } = looks[s.at]!; return pieceOf(lookOf({ ...s, state: 'understood' }, side, Math.floor(s.at / 2)), side); }).join();
+  useEffect(() => { if (soon) for (const src of soon.split(',')) new Image().src = src; }, [soon]);
   const newest = stations.filter((s) => s.fresh).at(-1);
   const open = touched === null ? undefined : stations[touched];
   const lift = useLift(box, open && !wide ? way?.stations[open.at] : undefined);

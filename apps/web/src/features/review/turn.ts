@@ -28,13 +28,17 @@ async function asked(): Promise<Queue> {
 }
 
 /** Without those that were reviewed and wait for the network: nobody is asked twice because the page was left, or the app closed. */
-export async function loadQueue(): Promise<Queue> {
-  const [queue, over] = await Promise.all([asked(), reviewedHere()]);
-  return { ...queue, cards: queue.cards.filter((c) => !over.has(c.id)) };
-}
+const unanswered = async (queue: Queue): Promise<Queue> => { const over = await reviewedHere(); return { ...queue, cards: queue.cards.filter((c) => !over.has(c.id)) }; };
+export const loadQueue = async (): Promise<Queue> => unanswered(await asked());
+/** Those that lie on this device, if there are any. */
+export const heldQueue = async (): Promise<Queue | undefined> => { const pack = await readPack(); return pack && unanswered(pack); };
 
 /** Two days of cards go to the device, past the page and not through it. A failure is not worth a word: the next visit tries again. */
 export const packForTheRoad = async (): Promise<void> => { try { await renewPack(() => api.get<Pack>('/reviews/pack')); } catch { /* there is no network, or not any more */ } };
+
+const names = (cards: QueueCard[]) => cards.map((c) => `${c.id} ${c.due_at} ${c.front}`).sort().join();
+/** The same, for a page that only shows what waits: it asks for them when those that lie here are not the ones of `queue`. */
+export const packAnew = async ({ cards }: Queue): Promise<void> => { const held = await heldQueue(); if (!held || names(held.cards) !== names(cards)) await packForTheRoad(); };
 
 /** The other side of a card, after an attempt or an honest "I forgot". Without a network it comes from the pack, and nothing is compared. */
 export async function turnCard(id: string, how: How, text: string): Promise<Turned> {

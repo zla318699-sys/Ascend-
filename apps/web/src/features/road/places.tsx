@@ -35,7 +35,7 @@ function usePlaces() {
   return PLACES.filter((p) => may(me, p.needs)).map((p) => {
     const count = p.key === 'review' ? waiting : 0;
     const name = say(p.key);
-    return { ...p, name, count: count > 0 ? number(count) : null, open: p.to === here, link: { to: p.to, viewTransition: !still, ...(p.to === here ? { 'aria-current': 'page' as const } : {}), ...(count > 0 ? { 'aria-label': `${name}${comma}${say('waiting', { count })}` } : {}) } };
+    return { ...p, name: count > 0 ? <>{name}<span className="sr-only">{`${comma}${say('waiting', { count })}`}</span></> : name, count: count > 0 ? number(count) : null, open: p.to === here, link: { to: p.to, viewTransition: !still, ...(p.to === here ? { 'aria-current': 'page' as const } : {}), } };
   });
 }
 
