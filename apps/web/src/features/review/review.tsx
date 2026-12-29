@@ -1,6 +1,7 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Plus } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router';
 import { api } from '@/api/client';
 import { newId } from '@/api/id';
 import { keys, refreshProgress } from '@/api/queries';
@@ -21,7 +22,7 @@ import { Section } from '@/ui/text';
 import { Tile, TileHead } from '@/ui/tile';
 import { CardDialog } from './card-dialog';
 import { Desk, type Grade } from './desk';
-import { dueNow, outbox } from './outbox';
+import { dueNow, ideaFirst, outbox } from './outbox';
 import { loadQueue, packForTheRoad, type QueueCard as Card } from './turn';
 
 const own = words({
@@ -70,6 +71,7 @@ export function Review() {
   const say = useErrorText();
   const online = useOnline();
   const { ladder = [1, 4, 7, 14, 30, 60] } = useAccount().user.preferences;
+  const [params] = useSearchParams();
   const [done, setDone] = useState<ReadonlyMap<string, { card: Card; grade: Grade }>>(new Map());
   const [ahead, setAhead] = useState(false);
   const [waiting, setWaiting] = useState(0);
@@ -97,7 +99,7 @@ export function Review() {
   const now = new Date();
   const cards = queue.data?.cards ?? [];
   const over = new Set(done.keys());
-  const due = ahead ? cards.filter((c) => !done.has(c.id)) : dueNow(cards, over, now);
+  const due = ideaFirst(ahead ? cards.filter((c) => !done.has(c.id)) : dueNow(cards, over, now), params.get('idea'));
   const card = due[0];
   const later = cards.filter((c) => !done.has(c.id)).length;
   const total = done.size + due.length;

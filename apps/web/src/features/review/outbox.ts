@@ -67,5 +67,9 @@ export async function settle(spaces: readonly string[]): Promise<number> {
   return left.reduce((sum, list) => sum + (list?.length ?? 0), 0);
 }
 
+/** The cards of one idea before the others: somebody pressed on it to come here. */
+export const ideaFirst = <T extends { concept_id?: string | null }>(cards: T[], idea: string | null): T[] =>
+  idea ? [...cards.filter((c) => c.concept_id === idea), ...cards.filter((c) => c.concept_id !== idea)] : cards;
+
 export const dueNow = <T extends { id: string; due_at: string }>(cards: T[], done: ReadonlySet<string>, now: Date): T[] =>
   cards.filter((c) => !done.has(c.id) && new Date(c.due_at) <= now);

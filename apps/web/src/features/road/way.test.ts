@@ -89,10 +89,17 @@ describe('the track', () => {
     const way = wayOf(phone({ current: -1 }));
     expect(points(way.lit).at(-1)![0]).toBeCloseTo(way.stations[3]!.x, 0);
   });
-  it('carries packets only where there is light, and none under a station', () => {
-    const way = wayOf(phone());
-    expect(way.packets.length).toBeGreaterThanOrEqual(3);
-    for (const p of way.packets) { expect(p.y).toBeGreaterThan(way.stations[2]!.y); for (const s of way.stations) expect(Math.hypot(p.x - s.x, p.y - s.y)).toBeGreaterThan(55); }
+  it('carries packets only where there is light, and none that looks out from behind a station or a name', () => {
+    for (const r of [phone(), phone({ current: 3 }), phone({ width: 360, height: 640 }), phone({ width: 430, height: 932 }), computer(), computer({ width: 1688, height: 1080 })]) {
+      const way = wayOf(r), names = way.stations.map((p, i) => nameOf(p, r.names[i]!));
+      // On a small phone the names leave little of the track in sight.
+      expect(way.packets.length, `${r.width}`).toBeGreaterThanOrEqual(r.beside ? 4 : r.width === 390 ? 2 : 1);
+      for (const p of way.packets) {
+        const box = { left: p.x - 8, right: p.x + 8, top: p.y - 6, bottom: p.y + 6 };
+        expect(p.y).toBeGreaterThan(way.stations[r.current]!.y);
+        for (const other of [...names, ...way.stations.flatMap(bodyOf)]) expect(meet(box, other, 0)).toBe(false);
+      }
+    }
   });
 });
 

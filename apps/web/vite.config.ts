@@ -86,7 +86,7 @@ const markOf = (...folders: string[]): string => {
   return hash.digest('hex').slice(0, 8);
 };
 
-const MARK = markOf('objects', 'models');
+const MARK = markOf('objects', 'models', 'worlds');
 
 /** The icons that these files, or the files of these folders, draw. */
 const iconsOf = (places: string[], also: string[] = []): RegExp => {

@@ -1,0 +1,237 @@
+/*
+ * The road: the first page of a subject that has a world (docs/adr/0023). Colours, letters and light come from ADE
+ * (ade/worlds.css), places from way.ts, and the order of things from Figma, page "V7 Road". What is drawn is counted in
+ * points of the drawing times --s; what is read is counted in letters.
+ */
+.road { position: relative; isolation: isolate; overflow: clip; flex: 1; display: flex; flex-direction: column; min-height: 100%; background: var(--ground); color: var(--on-sky);
+  /* How high the bar is: ui/stays.ts measures it, and until then it is as high as its approved picture. */
+  --reach: var(--floor, calc(77px + env(safe-area-inset-bottom))); top: calc(-1 * var(--lift, 0px)); transition: top var(--motion-gentle) var(--ease-move); }
+.road:not([data-known]) { visibility: hidden; }
+.road bdi { unicode-bidi: isolate; }
+.road-title { font-family: var(--font-display); font-weight: 700; overflow-wrap: break-word; }
+.road-under { font-size: 0.9375rem; line-height: 1.4; }
+.road-icon { flex: none; display: block; width: calc(var(--i) * 0.0625rem); height: calc(var(--i) * 0.0625rem); }
+.road-sign { flex: none; display: block; width: 1.5rem; height: 1.5rem; overflow: visible; forced-color-adjust: none; }
+.road-sign-row { width: 1.75rem; height: 1.75rem; }
+.road-sign-large { width: 1.875rem; height: 1.875rem; }
+[dir='ltr'] [data-icon='next'] { transform: scaleX(-1); }
+
+/* The night behind it. In English all of it is turned round, so the exam stands across from the title there as well. */
+.road-scene { position: absolute; inset: 0; overflow: clip; pointer-events: none; user-select: none; }
+[dir='ltr'] .road-scene { transform: scaleX(-1); }
+.road-sky { position: absolute; inset: 0 0 auto; height: 18.75rem; background: var(--sky); }
+.road-stars { position: absolute; left: 0; top: 0; opacity: var(--star-strength); }
+.road-stars path { fill: none; stroke: var(--star); stroke-linecap: round; }
+.road-moonlight { position: absolute; translate: -50% -50%; mix-blend-mode: screen; background: radial-gradient(closest-side, rgb(var(--glow-moon) / 0.5), rgb(var(--glow-moon) / 0.185) 45%, transparent); }
+.road-picture { position: absolute; display: block; max-width: none; filter: var(--picture-light); }
+.road-lights { position: absolute; inset: 0; mix-blend-mode: screen; }
+.road-track { position: absolute; inset: 0; overflow: visible; }
+.road-track path { fill: none; stroke-linecap: round; }
+.road-track .shadow { stroke: var(--cable-off-shadow); stroke-width: calc(10px * var(--s)); translate: 0 calc(3px * var(--s)); }
+.road-track .off { stroke: var(--cable-off); stroke-width: calc(8.5px * var(--s)); }
+.road-track .off-lit { stroke: var(--cable-off-lit); stroke-width: calc(3px * var(--s)); translate: 0 calc(-1.5px * var(--s)); }
+.road-track .glow { stroke: var(--cable-glow); stroke-width: calc(20px * var(--s)); opacity: 0.42; filter: blur(calc(6px * var(--s))); }
+.road-track .edge { stroke: var(--cable-edge); stroke-width: calc(9.4px * var(--s)); }
+.road-track .on { stroke: var(--cable); stroke-width: calc(7.2px * var(--s)); }
+.road-track .on-lit { stroke: var(--cable-lit); stroke-width: calc(2.2px * var(--s)); translate: 0 calc(-1.2px * var(--s)); }
+.road-track rect { fill: #fff; filter: drop-shadow(0 0 3px var(--cable)); }
+
+/* What is read first: the subject, the lesson, and how far it has come. */
+.road-aside { display: contents; }
+.road-head { position: relative; z-index: 25; display: grid; grid-template-columns: minmax(0, 1fr); justify-items: start; align-self: stretch; padding: calc(env(safe-area-inset-top) + 0.875rem) 1.25rem 0; }
+.road-subject { display: inline-flex; align-items: center; gap: 0.375rem; min-height: 1.875rem; font-family: var(--font-display); font-weight: 700; font-size: 1.125rem; line-height: 1.45; position: relative; }
+button.road-subject::before { content: ''; position: absolute; inset: -0.5rem -0.75rem -0.375rem; }
+.road-subject .road-icon { color: var(--on-sky-muted); }
+.road h1 { font-size: 1.875rem; line-height: 1.5; text-wrap: balance; max-width: 100%; overflow-wrap: break-word; }
+.road h1[data-long] { font-size: 1.4375rem; line-height: 1.45; padding-block: 0.3125rem; }
+.road-head > p { font-size: 1rem; line-height: 1.625; color: var(--on-sky-muted); }
+.road-parts { display: flex; gap: 0.3125rem; padding-top: 0.375rem; max-width: 100%; }
+.road-parts i { width: 2.875rem; flex: 0 1 auto; height: 0.3125rem; border-radius: 99px; background: var(--track-off); }
+.road-parts i[data-done] { background: var(--gold-flat); }
+.road-bell { position: absolute; inset-inline-end: 1rem; top: calc(env(safe-area-inset-top) + 0.375rem); display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 50%; background: var(--sky-soft); color: var(--on-sky); }
+.road-bell svg { width: 1.375rem; height: 1.375rem; stroke-width: 2.2; }
+
+/* A station: its picture, the light around it, and its name. The name keeps the size of what is pressed, and the picture hangs on it. */
+.road-station { list-style: none; position: absolute; top: calc(var(--y) + var(--dy)); height: 0; display: flex; align-items: center; }
+.road-station[data-side='l'] { inset-inline-end: calc(var(--x) + var(--dx)); }
+.road-station[data-side='r'] { inset-inline-start: calc(100% - var(--x) + var(--dx)); }
+.road-station > button, a.road-station { color: inherit; text-decoration: none; text-align: start; }
+.road-station > button { position: relative; }
+.road-plate { position: relative; z-index: 20; display: flex; align-items: flex-start; gap: 0.4375rem; width: max-content; max-width: var(--most); padding: 0.3125rem 0.9375rem 0.3125rem 0; padding-inline: 0.6875rem 0.9375rem; border: 1.1px solid var(--label-line); border-radius: 1.125rem; background: var(--label-fill); box-shadow: var(--label-shadow); color: var(--text);
+  transition: translate var(--time-press) var(--spring-press), background-color var(--motion-quick); }
+.road-plate .road-title { font-size: 1.125rem; line-height: 1.5; text-wrap: balance; }
+.road-plate .road-sign { margin-block: 0.0625rem; }
+.road-plate .road-under { color: var(--text-muted); }
+[data-state='here'] .road-plate { background: var(--here); border-color: transparent; padding-block: 0.4375rem; color: var(--on-here); }
+[data-state='here'] .road-plate .road-title { font-size: 1.25rem; line-height: 1.35; }
+[data-state='here'] .road-plate .road-under { color: var(--on-here-muted); }
+.road-body { position: absolute; z-index: 1; width: 0; height: 0; top: calc(50% - var(--dy)); }
+[data-side='l'] .road-body { inset-inline-end: calc(-1 * var(--dx)); }
+[data-side='r'] .road-body { inset-inline-start: calc(-1 * var(--dx)); }
+[dir='ltr'] .road-body { transform: scaleX(-1); }
+.road-piece { position: absolute; left: calc(-88px * var(--z)); top: calc(-126px * var(--z)); width: calc(176px * var(--z)); height: calc(190px * var(--z)); pointer-events: none; transform-origin: 50% 82%; transition: scale var(--time-press) var(--spring-press); }
+.road-piece img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; filter: var(--picture-light); }
+.road-piece svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+/* Only what looks like the station takes the touch: its picture is larger than it, and others stand close by. */
+.road-hit { position: absolute; left: calc(-48px * var(--z)); top: calc(-95px * var(--z)); width: calc(96px * var(--z)); height: calc(132px * var(--z)); border-radius: 45% 45% 42% 42%; cursor: pointer; }
+.road-ring path { fill: none; stroke: var(--ring); stroke-width: 6.8; }
+.road-ring { filter: drop-shadow(0 0 4.5px color-mix(in srgb, var(--ring) 55%, transparent)); }
+.road-ring .shine { stroke: rgb(255 255 255 / 0.34); stroke-width: 2; translate: 0 -0.9px; }
+.road-ring-round path { stroke: var(--ring-outer); stroke-width: 7.4; }
+.road-ring-round .shine { stroke-width: 2.2; }
+.road-ring-third path { stroke-linecap: round; }
+.road-station > button:hover .road-plate, a.road-station:hover .road-plate { translate: 0 -1px; }
+.road-station > button:active .road-plate, a.road-station:active .road-plate { translate: 0 1px; }
+.road-station > button:active .road-piece { scale: 0.975; }
+.road-station > button:focus-visible, a.road-station:focus-visible { outline: none; }
+:focus-visible > .road-plate { outline: 3px solid var(--on-sky); outline-offset: 3px; }
+/* It has just been lit: the light runs round it once, and what grows beside it answers. */
+@keyframes road-run { from { stroke-dashoffset: 1; } }
+.road-ring[data-fresh] path { stroke-dasharray: 1; animation: road-run var(--motion-calm) var(--ease-enter) var(--motion-quick) backwards; }
+.road-piece img[data-fresh] { animation: appear var(--motion-calm) var(--ease-enter) backwards; }
+.road-fresh { animation: appear var(--motion-calm) var(--ease-enter) var(--motion-gentle) backwards; }
+
+/* The exam at the horizon. */
+.road-exam .road-hit { left: auto; top: calc(-1 * var(--dy) - 105px * var(--z)); inset-inline-end: calc(-1 * var(--dx) - 53px * var(--z)); width: calc(106px * var(--z)); height: calc(134px * var(--z)); border-radius: 50%; }
+
+/* What to do now. One gold button in a screen, near the thumb. */
+.road-card, .road-beside { border: 1.2px solid var(--card-line); border-radius: 1.625rem; background: var(--card-fill); box-shadow: var(--card-shadow); color: var(--text); }
+.road-card { position: fixed; z-index: 26; bottom: calc(var(--reach) + 0.75rem); inset-inline: 0.75rem; max-width: 35rem; margin-inline: auto; padding: 0.75rem 1rem 0.375rem 0.875rem; padding-inline: 1rem 0.875rem; }
+.road-now { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; min-height: 3.3125rem; }
+.road-now > [data-first] { display: flex; flex-direction: column-reverse; }
+.road-why { font-size: 0.9375rem; line-height: 1.55; color: var(--text-muted); }
+.road-card h2 { font-size: 1.3125rem; line-height: 1.45; text-wrap: balance; }
+.road-line { display: flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; margin-top: 0.5625rem; border-top: 1px solid var(--card-line); color: var(--text-muted); font-size: 0.9375rem; line-height: 1.5; text-decoration: none; }
+.road-line .road-title { color: var(--text); font-size: 1.0625rem; }
+.road-line .road-sign { width: 1.625rem; height: 1.625rem; }
+.road-gold { flex: none; min-width: 6.5rem; min-height: 3.125rem; padding: 0.375rem 1.25rem 0.25rem; border: 0; border-radius: 1.0625rem; background: var(--gold-fill); color: var(--on-gold); font-family: var(--font-display); font-weight: 700; font-size: 1.25rem; line-height: 1.4; box-shadow: var(--gold-shadow); }
+.road-gold:hover:not(:disabled) { background: var(--gold-fill); filter: brightness(1.04); }
+.road-gold:active:not(:disabled) { background: var(--gold-fill); transform: translateY(2px); box-shadow: var(--gold-shadow-down); }
+
+/* A sheet rises over the road, and the station that was touched stays lit above it. */
+.road-dim { position: absolute; inset: 0; z-index: 28; background: var(--rest); opacity: 0; pointer-events: none; transition: opacity var(--motion-gentle) var(--ease-enter); }
+.road[data-open] .road-dim { opacity: 1; }
+.road[data-open] .road-station[data-open] :is(.road-body, .road-plate) { z-index: 29; }
+.road[data-open] .road-head { opacity: 0; transition: opacity var(--motion-gentle); }
+.sheet.road-sheet { width: 100%; max-width: 35rem; max-height: 88dvh; margin: auto auto 0; border-width: 1.2px 1.2px 0; border-color: var(--card-line); border-radius: 1.75rem 1.75rem 0 0; background: var(--card-fill); color: var(--text); }
+.sheet.road-sheet::before { content: ''; display: block; width: 2.625rem; height: 0.25rem; margin: 0.625rem auto 0; border-radius: 99px; background: var(--card-line); }
+.sheet.road-sheet::backdrop { background: var(--rest); }
+.sheet.road-sheet-clear::backdrop { background: transparent; }
+.road-sheet header { align-items: center; padding: 0.5rem 1.125rem 0.25rem; }
+.road-sheet header h2 { padding: 0; font-size: 1.375rem; line-height: 1.45; overflow-wrap: anywhere; }
+.road-sheet header > button { flex: none; border-radius: 50%; background: var(--soft-fill); color: var(--text); }
+.road-sheet > div > .grid { gap: 0.875rem; padding: 0.375rem 1.125rem calc(1.375rem + env(safe-area-inset-bottom)); }
+.road-says { font-size: 1.0625rem; line-height: 1.6; }
+.road-fact { display: flex; align-items: flex-start; gap: 0.5rem; font-size: 0.9375rem; line-height: 1.55; color: var(--text-muted); }
+.road-source { display: inline-flex; align-items: center; min-height: 2.75rem; margin-block: -0.6875rem; text-decoration: underline; text-underline-offset: 0.25em; }
+.road-ways { display: grid; grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr)); gap: 0.625rem; }
+.road-quiet { min-height: 3.125rem; border: 1.2px solid var(--card-line); border-radius: 1rem; background: var(--soft-fill); box-shadow: none; color: var(--text); font-family: var(--font-display); font-weight: 700; font-size: 1.0625rem; }
+.road-row { display: flex; align-items: center; gap: 0.75rem; width: 100%; min-height: 3.125rem; padding: 0.6875rem 0.875rem; border-radius: 1.125rem; background: var(--soft-fill); color: var(--text); text-decoration: none; }
+.road-row .road-title { font-size: 1.125rem; line-height: 1.45; }
+.road-row :is(.road-under, .road-icon) { color: var(--text-muted); }
+.road-row[data-here] { background: var(--here); color: var(--on-here); }
+.road-row[data-here] :is(.road-under, .road-icon) { color: var(--on-here-muted); }
+
+/* The four places. They share the width of a phone whatever the size of the letters, so their names grow as far as that lets them. */
+.road-bar { position: fixed; z-index: 30; inset: auto 0 0; display: flex; min-height: 77px; padding: 8px 6px max(6px, env(safe-area-inset-bottom)); border-radius: 24px 24px 0 0; background: var(--bar); color: var(--text-muted); }
+[data-mode='light'] .road-bar { box-shadow: 0 -4px 16px rgb(26 15 77 / 0.18); }
+.road-bar a { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 59px; border-radius: 16px; color: inherit; text-decoration: none; font-size: min(0.9375rem, 6vw); line-height: 1.5; }
+.road-pill { position: relative; display: grid; place-items: center; width: 58px; max-width: 100%; height: 34px; border-radius: 14px; transition: background-color var(--motion-quick); }
+.road-pill .road-icon { width: calc(var(--i) * 1px); height: calc(var(--i) * 1px); }
+.road-bar a[aria-current] { color: var(--text); }
+.road-bar a[aria-current] .road-pill, .road-place[aria-current] { background: var(--gold-flat); color: var(--on-gold); }
+.road-count { display: grid; place-items: center; min-width: 1.47em; height: 1.47em; padding-inline: 0.33em; border-radius: 99px; background: var(--count); color: var(--on-count); font-family: var(--font-body); font-weight: 600; font-size: 0.9375rem; line-height: 1; }
+.road-pill .road-count { position: absolute; top: -2px; inset-inline-end: 1px; font-size: min(0.9375rem, 5vw); }
+.road-side { position: sticky; top: 0; z-index: 30; display: flex; flex-direction: column; gap: 0.375rem; flex: none; width: 14.5rem; height: 100dvh; overflow-y: auto; scrollbar-width: none; padding: 2.125rem 1rem 1.375rem; background: var(--bar); color: var(--text); }
+.road-mark { padding: 0 0.75rem 1.375rem; font-family: var(--font-display); font-weight: 700; font-size: 1.5rem; line-height: 1.4; text-decoration: none; }
+.road-place { display: flex; align-items: center; gap: 0.75rem; flex: none; width: 100%; min-height: 3.25rem; padding: 0.375rem 0.875rem; border-radius: 1rem; color: inherit; font-family: var(--font-display); font-weight: 700; font-size: 1.125rem; text-align: start; text-decoration: none; position: relative; }
+.road-place svg { color: var(--text-muted); }
+.road-place[aria-current] svg { color: inherit; }
+.road-place:hover:not([aria-current]) { background: var(--soft-fill); }
+
+/* Beside a wide page: the words and the card stand in a column, and the road has the rest. */
+@media (min-width: 1024px) {
+  .road-aside { display: grid; align-content: start; gap: 1rem; position: absolute; z-index: 25; top: 0; inset-inline-start: 2.5rem; width: 22.5rem; padding-top: 2.125rem; }
+  .road-aside:not([data-under]) { position: sticky; top: 0; align-self: flex-start; margin-inline-start: 2.5rem; inset-inline-start: auto; }
+  .road-head { padding: 0 0 0.75rem; }
+  .road-subject { font-size: 1.3125rem; }
+  .road h1 { font-size: 2.625rem; line-height: 1.43; }
+  .road h1[data-long] { font-size: 1.875rem; }
+  .road-head > p { font-size: 1.125rem; }
+  .road-parts { gap: 0.375rem; padding-top: 0.625rem; }
+  .road-parts i { width: 4.125rem; height: 0.375rem; }
+  .road-card { position: static; margin: 0; padding: 1.125rem 1.25rem 0.5rem; }
+  .road-now { flex-direction: column; align-items: stretch; gap: 0.625rem; }
+  .road-why { font-size: 1rem; }
+  .road-card h2 { font-size: 1.75rem; line-height: 1.43; }
+  .road-card .road-gold { min-height: 3.375rem; }
+  .road-line { margin-top: 0.875rem; }
+  .road-line .road-title { font-size: 1rem; }
+  .road-beside { padding: 0.875rem 1rem; }
+  .road-beside > p { padding: 0 0.75rem 0.375rem; font-size: 0.9375rem; }
+  .road-short { display: flex; align-items: center; gap: 0.625rem; width: 100%; min-height: 2.75rem; padding: 0.25rem 0.625rem 0.25rem 0.75rem; padding-inline: 0.625rem 0.75rem; border-radius: 0.875rem; font-size: 0.9375rem; color: var(--text-muted); }
+  .road-short .road-title { color: var(--text); font-size: 1rem; line-height: 1.4; }
+  .road-short:is([aria-current], :hover) { background: var(--soft-fill); }
+  /* The sheet of a station stands where the card was, so the road stays in sight. */
+  .sheet.road-sheet { width: 22.5rem; max-height: calc(100dvh - 2.5rem); margin: 0; inset: auto; top: max(1.25rem, min(13.25rem, 100dvh - 32rem)); inset-inline-start: 17rem; border-width: 1.2px; border-radius: 1.625rem; }
+  .sheet.road-sheet::before { content: none; }
+  .road-sheet header { padding-top: 0.875rem; }
+}
+
+/* Letters twice as large, or a window too low for a card over it: everything stands under each other, and nothing is cut. */
+.road[data-low] .road-card, .road[data-way='column'] .road-card { position: relative; inset: auto; margin: 0.75rem 0.75rem 0; max-width: none; }
+.road[data-way='column'] { padding-bottom: calc(var(--reach) + 1.5rem); }
+.road[data-way='column'] .road-sky, .road[data-way='page'] .road-sky { height: 30rem; background: linear-gradient(180deg, var(--sky-top), var(--under-sky, var(--ground))); }
+.road[data-way='column'] .road-subject { margin-inline-end: 3.5rem; }
+.road[data-way='column'] .road-now { flex-wrap: wrap; }
+.road[data-way='column'] .road-gold { flex: 1 1 100%; }
+.road[data-way='column'] .road-line { flex-wrap: wrap; padding-block: 0.375rem; }
+.road[data-way='column'] .road-line .road-title { flex: 1 1 60%; }
+.road[data-way='column'] .road-stations { position: relative; display: grid; gap: 10px; padding: 20px 12px 10px; }
+.road[data-way='column'] .road-station { position: relative; inset: auto; top: auto; height: auto; }
+.road[data-way='column'] .road-station > button { display: flex; align-items: center; gap: 8px; width: 100%; }
+/* The picture keeps its size, and the letters have the rest. */
+.road[data-way='column'] .road-body { position: relative; inset: auto; top: auto; flex: none; width: 78px; height: 80px; --z: 0.48; }
+.road[data-way='column'] .road-piece { left: calc(50% - 88px * var(--z)); top: calc(100% - 168px * var(--z)); }
+.road[data-way='column'] .road-hit { inset: 0; width: auto; height: auto; }
+.road[data-way='column'] .road-plate { flex: 0 1 auto; min-width: 0; width: auto; max-width: 100%; padding-inline: 10px 14px; }
+.road[data-way='column'] .road-exam { margin-inline: 98px 12px; }
+.road[data-way='column'] .road-exam .road-hit { display: none; }
+@media (min-width: 1024px) {
+  .road[data-way='column'] { padding-bottom: 2rem; }
+  .road[data-way='column'] .road-aside { position: static; width: auto; margin-inline: 1.5rem; }
+  .road[data-way='column'] .road-card { margin: 0; }
+}
+
+/* The page of the learner, and the way from the review to the palace. */
+.road[data-way='page'] { visibility: visible; background: var(--page-ground); --under-sky: var(--page-ground); padding-bottom: calc(var(--reach) + 1.5rem); }
+.road[data-way='page'] .road-sky { height: 12.5rem; }
+.road-page { position: relative; display: grid; gap: 0.75rem; width: 100%; max-width: 46rem; margin-inline: auto; padding: calc(env(safe-area-inset-top) + 0.75rem) 1rem 0; }
+.road-page h1 { font-size: 1.875rem; line-height: 1.45; }
+.road-search { display: flex; align-items: center; gap: 0.625rem; width: 100%; min-height: 3.125rem; padding: 0.375rem 1rem; border: 1.1px solid var(--card-line); border-radius: 1.125rem; background: var(--card-fill); color: var(--text-muted); font-size: 1rem; text-align: start; }
+.road-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10.25rem), 1fr)); gap: 0.625rem; }
+.road-tile { display: grid; align-content: start; gap: 0.0625rem; height: 100%; padding: 0.6875rem 0.875rem; border: 1.2px solid var(--card-line); border-radius: 1.25rem; background: var(--card-fill); color: var(--text); text-decoration: none; }
+.road-tile-head { display: flex; align-items: center; gap: 0.5rem; }
+.road-tile-head .road-icon { color: var(--tile-mark); }
+.road-tile .road-title { font-size: 1.125rem; line-height: 1.5; }
+.road-tile .road-under { color: var(--text-muted); }
+.road-level { gap: 0.625rem; padding: 0.8125rem 1rem 0.9375rem; border-radius: 1.375rem; }
+.road-level .road-title { font-size: 1.1875rem; }
+.road-level .road-icon { color: var(--text-muted); }
+.road-counts { display: grid; grid-template-columns: repeat(auto-fit, minmax(5rem, 1fr)); gap: 0.5rem; }
+.road-counts > span { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0 0.375rem; min-height: 2.5rem; padding-block: 0.375rem; border-radius: 0.875rem; background: var(--soft-fill); color: var(--text-muted); font-size: 0.9375rem; }
+/* All three words stand under their numbers, or none does. */
+@media (max-width: 24.25rem) { .road-counts > span > :last-child { flex-basis: 100%; text-align: center; } }
+.road-counts b { font-family: var(--font-display); font-size: 1.1875rem; line-height: 1.3; color: var(--text); }
+.road-group { padding-block: 0.25rem 0.375rem; font-family: var(--font-body); font-weight: 400; font-size: 1rem; line-height: 1.5; color: var(--on-sky-muted); }
+.road-back { justify-self: center; min-height: 2.75rem; padding: 0.375rem 1rem; color: var(--on-sky-muted); font-size: 0.9375rem; text-decoration: underline; text-underline-offset: 0.3em; }
+.road-palace { display: flex; align-items: center; gap: 0.75rem; margin-top: var(--gap); padding: 0.75rem 1rem; border-radius: 1.25rem; background: var(--card-fill); border: 1.2px solid var(--card-line); color: var(--text); text-decoration: none; }
+.road-palace .road-title { font-size: 1.0625rem; line-height: 1.5; }
+.road-palace > span { flex: 1; min-width: 0; }
+.road-palace .road-under { color: var(--text-muted); }
+
+.road-hold { background: rgb(255 255 255 / 0.16); }
+[data-mode='light'] :is(.road-card, .road-sheet, .road-tile) .road-hold { background: var(--border-strong); }
+/* A small or tired device: the same night without its light on the ground. */
+[data-power='light'] :is(.road-lights, .road-moonlight, .road-track .glow) { display: none; }
+@media print { .road-scene, .road-body { display: none; } }

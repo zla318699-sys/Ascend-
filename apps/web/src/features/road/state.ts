@@ -46,6 +46,8 @@ const midnight = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate(
 export const daysUntil = (day: Date, now: Date): number => Math.round((midnight(day) - midnight(now)) / 86_400_000);
 
 const isDue = (now: Date) => (card: { due_at: string }) => Date.parse(card.due_at) <= now.getTime();
+/** Cards of all subjects that wait for a review now. */
+export const dueIn = (queue: Queue | undefined, now: Date) => queue?.cards.filter(isDue(now)).length ?? 0;
 const cardsOf = (queue: Queue | undefined, now: Date) => {
   const waiting = new Map<string, number>();
   for (const card of queue?.cards.filter(isDue(now)) ?? []) if (card.concept_id) waiting.set(card.concept_id, (waiting.get(card.concept_id) ?? 0) + 1);
@@ -105,7 +107,7 @@ export type Line = { kind: 'idea'; station: Station } | { kind: 'due'; count: nu
 export function lineOf(road: Road, { queue, home, ladder, now }: { queue: Queue | undefined; home: Pick<Home, 'due' | 'next_review_at'>; ladder: number[]; now: Date }): Line {
   const fading = road.stations.filter((s) => s.state === 'fading').sort((a, b) => b.cards - a.cards)[0];
   if (fading) return { kind: 'idea', station: fading };
-  const count = queue ? queue.cards.filter(isDue(now)).length : home.due;
+  const count = queue ? dueIn(queue, now) : home.due;
   if (count > 0) return { kind: 'due', count };
   const soon = queue?.cards.map((c) => c.due_at).sort()[0] ?? queue?.next_due_at ?? home.next_review_at;
   if (soon) return { kind: 'next', days: daysUntil(new Date(soon), now) };

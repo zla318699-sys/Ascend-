@@ -10,7 +10,7 @@ const Kept = memo(function Kept({ children }: { leaving: boolean; children: Reac
 const GONE = 200;
 
 /** Native dialog: focus trap, Escape and inert background come from the browser. */
-export function Dialog({ open, onClose, title, children, footer, side }: { open: boolean; onClose: () => void; title: string; children: ReactNode; footer?: ReactNode; /** Stands at the end of a wide window, as tall as it, so what it was opened from stays in sight. */ side?: boolean }) {
+export function Dialog({ open, onClose, title, children, footer, side, lead, className }: { open: boolean; onClose: () => void; title: string; children: ReactNode; footer?: ReactNode; /** Stands at the end of a wide window, as tall as it, so what it was opened from stays in sight. */ side?: boolean; /** A sign before the title. */ lead?: ReactNode; className?: string }) {
   const ref = useRef<HTMLDialogElement>(null);
   const id = useId();
   const { t } = useI18n();
@@ -34,11 +34,11 @@ export function Dialog({ open, onClose, title, children, footer, side }: { open:
     // eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions, jsx-a11y/click-events-have-key-events
     <dialog ref={ref} inert={!open} aria-hidden={!open || undefined} aria-labelledby={id} onClose={(e) => { if (e.target === ref.current) onClose(); }} onClick={(e) => { if (e.target === ref.current) onClose(); }}
       data-side={side || undefined}
-      className={cx('sheet ink-room m-auto max-h-[88dvh] w-[min(34rem,calc(100vw-1.5rem))] overflow-hidden rounded-panel border border-line bg-overlay p-0 shadow-high max-sm:mb-3', side && 'lg:my-3 lg:me-3 lg:h-[calc(100dvh-1.5rem)] lg:max-h-none lg:w-[min(42rem,46vw)]')}>
+      className={cx('sheet ink-room m-auto max-h-[88dvh] w-[min(34rem,calc(100vw-1.5rem))] overflow-hidden rounded-panel border border-line bg-overlay p-0 shadow-high max-sm:mb-3', side && 'lg:my-3 lg:me-3 lg:h-[calc(100dvh-1.5rem)] lg:max-h-none lg:w-[min(42rem,46vw)]', className)}>
       {here ? (
         <Kept leaving={!open}><div className={cx('flex max-h-[88dvh] flex-col', side && 'lg:h-full lg:max-h-none')}>
           <header className="flex items-start justify-between gap-3 px-5 pt-4 pb-1">
-            <h2 id={id} className="pt-1.5 text-heading">{title}</h2>
+            {lead ? <div className="flex min-w-0 items-center gap-3">{lead}<h2 id={id} className="text-heading">{title}</h2></div> : <h2 id={id} className="pt-1.5 text-heading">{title}</h2>}
             <IconButton label={t('common.close')} onClick={onClose}><X size={22} aria-hidden /></IconButton>
           </header>
           <div className={cx('grid gap-4 overflow-y-auto px-5 pt-1 pb-5', side && 'grid-cols-1 content-start lg:flex-1')}>{children}</div>

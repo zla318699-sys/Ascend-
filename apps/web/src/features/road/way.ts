@@ -52,6 +52,8 @@ export interface Way {
   most: number[];
   /** The first station stands under the column beside the road. */
   under: boolean;
+  /** How large everything is drawn: 1 on a phone of 390. */
+  scale: number;
   picture: { name: 'phone' | 'computer'; left: number; top: number; width: number; height: number };
   sky: number;
 }
@@ -167,11 +169,17 @@ export function wayOf(room: Room): Way {
   const first = stations[0]!, rise = 5.2;
   const pieces = track([[ground.under ? width + 14 : -14, first.y + 40 * ground.scale], ...stations.map((p): Point => [p.x, p.y - rise * p.scale]), [moon.x + 24 * moon.scale, moon.y + 4 * moon.scale]]);
   const lit = room.open ? n + 1 : current < 0 ? n : current + 1;
-  const packets = pieces.slice(0, lit).flatMap((piece, i) => (i === 0 ? [0.25] : Math.hypot(piece[3][0] - piece[0][0], piece[3][1] - piece[0][1]) > 170 * ground.scale ? [0.36, 0.66] : [0.5]).map((t) => along(piece, t)))
-    .filter((p) => stations.every((s) => Math.hypot(p.x - s.x, p.y - s.y) > 60 * s.scale));
+  // One that looks out from behind a name or a station is a blot. Each piece carries up to two, where both can be seen whole.
+  const covered = [...stations.flatMap(bodyOf), ...stations.map((p, i) => nameOf(p, room.names[i]!)), nameOf(moon, room.exam)];
+  const seen = ({ x, y }: { x: number; y: number }) => x > 14 && x < width - 14 && covered.every((b) => x + 13 < b.left || x - 13 > b.right || y + 11 < b.top || y - 11 > b.bottom);
+  const packets = pieces.slice(0, lit).flatMap((piece) => {
+    const free = [0.5, 0.36, 0.64, 0.43, 0.57, 0.28, 0.72, 0.2, 0.8].map((t) => ({ t, ...along(piece, t) })).filter(seen);
+    const pair = free.flatMap((a) => free.filter((b) => b.t - a.t > 0.27).map((b) => [a, b]))[0];
+    return (pair ?? free.slice(0, 1)).map(({ x, y, turn }) => ({ x, y, turn }));
+  });
   const tall = width < TABLET;
   const [across0, horizon, deep, ratio] = tall ? [390, 61, 618, 1080 / 1881] : [1208, 100.2, 626, 1946 / 1170];
   const k = Math.max(width / across0, (height - moon.y) / deep);
   const picture = { name: tall ? 'phone' as const : 'computer' as const, left: (width - across0 * k) / 2, top: moon.y - horizon * k, width: across0 * k, height: (across0 * k) / ratio };
-  return { height, stations, moon, lit: draw(pieces.slice(0, lit)), dark: draw(pieces.slice(lit)), packets, most: stations.map((_, i) => widest(ground, i)), under: ground.under, picture, sky: picture.top + (tall ? 135 : 126) * k };
+  return { height, stations, moon, lit: draw(pieces.slice(0, lit)), dark: draw(pieces.slice(lit)), packets, most: stations.map((_, i) => widest(ground, i)), under: ground.under, scale: ground.scale, picture, sky: picture.top + (tall ? 135 : 126) * k };
 }

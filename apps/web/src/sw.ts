@@ -27,7 +27,7 @@ registerRoute(
 );
 
 // Pictures of objects and their models. An address with a mark never changes what it holds; the few without one are looked at again.
-const things = ({ url }: { url: URL }) => url.origin === self.location.origin && /^\/(objects|models)\//.test(url.pathname);
+const things = ({ url }: { url: URL }) => url.origin === self.location.origin && /^\/(objects|models|worlds)\//.test(url.pathname);
 const keep = { cacheName: 'ascend-things', plugins: [new ExpirationPlugin({ maxEntries: 140, purgeOnQuotaError: true })] };
 registerRoute((r) => things(r) && r.url.searchParams.has('v'), new CacheFirst(keep));
 registerRoute((r) => things(r), new StaleWhileRevalidate(keep));
