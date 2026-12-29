@@ -78,7 +78,7 @@ function World({ road, lessons, stand, home, subject, line, ladder, now, onLesso
   useInSight(way && here && !room?.low ? way.stations[here.at] : undefined, room?.foot ?? 0, lesson.id);
   const under = (s: Station) => (s.state === 'here' ? (lit ? say('turn') : say('is.here')) : s.fresh ? say('firstDue', { count: ladder[0] ?? 1 }) : undefined);
   return (
-    <div ref={box} className="road" data-world="switching" data-way={room?.column ? 'column' : wide ? 'wide' : 'way'} data-low={room?.low || undefined} data-open={open ? '' : undefined} data-known={way || room?.column ? '' : undefined}
+    <div ref={box} className="road" data-world="switching" data-way={room?.column ? 'column' : wide ? 'wide' : 'way'} data-low={room?.low || undefined} data-tall={(way && room && way.height > room.height + 1) || undefined} data-open={open ? '' : undefined} data-known={way || room?.column ? '' : undefined}
       style={{ ...(way ? { minHeight: way.height } : {}), '--lift': `${lift}px`, '--s': way?.scale ?? 1 } as CSSProperties}>
       {way ? <Scene way={way} scale={way.scale} looks={stations.map((s) => ({ place: way.stations[s.at]!, look: looks[s.at]!.look }))} fresh={newest && way.stations[newest.at]} /> : <div aria-hidden className="road-sky" />}
       <div className="road-aside" data-measure={wide ? 'aside' : undefined} data-under={way?.under || undefined}>

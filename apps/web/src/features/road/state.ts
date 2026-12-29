@@ -60,7 +60,8 @@ export const litIn = (lessons: Lesson[]): Before => Object.fromEntries(lessons.m
 /** The lesson that is open, or the first that is not finished, or one with a part that was left for later, or the last. */
 export function standAt(lessons: Lesson[], home: Pick<Home, 'continue_lesson'>, subjectId: string): Lesson | null {
   const open = home.continue_lesson;
-  return (open?.subject_id === subjectId ? lessons.find((l) => l.id === open.lesson_id) : undefined)
+  // The answer about today can be the older of the two: a lesson that is over is not gone on with.
+  return (open?.subject_id === subjectId ? lessons.find((l) => l.id === open.lesson_id && (l.session_id || l.status !== 'completed')) : undefined)
     ?? lessons.find((l) => l.session_id) ?? lessons.find((l) => l.status !== 'completed') ?? lessons.find((l) => l.parked > 0) ?? lessons.at(-1) ?? null;
 }
 

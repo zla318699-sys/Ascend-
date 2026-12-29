@@ -49,6 +49,12 @@ describe('the lesson that the road opens with', () => {
     expect(standAt([lesson('a', D4), lesson('b', ['done', 'parked', 'done', 'done']), lesson('c', D4)], home(), SUBJECT)?.id).toBe('b');
     expect(standAt([lesson('a', D4), lesson('b', D4)], home(), SUBJECT)?.id).toBe('b');
   });
+  it('is not one that is over, also while the answer about today still says that it is open', () => {
+    const all = [lesson('a', D4), lesson('b', L4), lesson('c', D4)];
+    expect(standAt(all, home({ continue_lesson: at('c') }), SUBJECT)?.id).toBe('b');
+    const road = roadOf({ lessons: all, queue: queue(), home: home({ continue_lesson: at('c') }), subjectId: SUBJECT, chosen: 'c', before: undefined, now: NOW })!;
+    expect(cardOf(road)).toMatchObject({ kind: 'lesson', next: { id: 'b' } });
+  });
   it('is none where there is no lesson', () => { expect(standAt([], home(), SUBJECT)).toBeNull(); expect(roadOf({ lessons: [], queue: queue(), home: home(), subjectId: SUBJECT, chosen: undefined, before: undefined, now: NOW })).toBeNull(); });
 });
 

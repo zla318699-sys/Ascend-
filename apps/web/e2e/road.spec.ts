@@ -142,35 +142,61 @@ test('a part that has just been finished is lit in front of the learner, once', 
   await expect(stations(page).nth(1)).not.toContainText('أول مراجعة');
 });
 
+/** What lies on what, in the window as it is: names, stations, the moon, and the line of parts. */
+const onEachOther = (page: Page, size: string) => page.evaluate((size) => {
+    const box = (e: Element) => e.getBoundingClientRect();
+    const names = [...document.querySelectorAll('.road-plate')].map((e) => ({ e, name: e.textContent.slice(0, 18), at: box(e) }));
+    const bodies = [...document.querySelectorAll('.road-hit')].map((e) => { const b = box(e); return { of: e.closest('.road-station'), name: e.closest('.road-station')!.textContent.slice(0, 18), at: new DOMRect(b.x + b.width * 0.16, b.y + b.height * 0.08, b.width * 0.68, b.height * 0.84) }; });
+    const lie = (a: DOMRect, b: DOMRect) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 3 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 3;
+    const said: string[] = [];
+    for (const [i, a] of names.entries()) {
+      if (a.at.left < 7 || a.at.right > innerWidth - 7) said.push(`${a.name} leaves the window`);
+      for (const b of names.slice(i + 1)) if (lie(a.at, b.at)) said.push(`${a.name} on ${b.name}`);
+      for (const b of bodies) if (!b.of!.contains(a.e) && lie(a.at, b.at)) said.push(`${a.name} on the station ${b.name}`);
+      const touch = getComputedStyle(a.e, '::before');
+      if (a.at.height - parseFloat(touch.top) - parseFloat(touch.bottom) < 44) said.push(`${a.name} is ${a.at.height} high`);
+    }
+    if (document.documentElement.scrollWidth > innerWidth) said.push('the page scrolls sideways');
+    // The line of parts under the title, beside the moon and never behind it.
+    const moon = box(document.querySelector('.road-scene img[src*="moon"]')!), [x, y, r] = [moon.x + moon.width / 2, moon.y + moon.height * 0.4125, moon.width * 0.377];
+    const behind = [...document.querySelectorAll('.road-parts i')].map(box).filter((b) => Math.hypot(Math.max(b.left - x, 0, x - b.right), Math.max(b.top - y, 0, y - b.bottom)) < r);
+    if (behind.length > 0) said.push(`${behind.length} pieces of the line of parts are behind the moon`);
+    const here = document.querySelector('[data-state=here] .road-plate')!, foot = document.querySelector('.road-card')!, floats = getComputedStyle(foot).position === 'fixed';
+    if (floats && scrollY === 0 && document.documentElement.scrollHeight <= innerHeight + 1 && box(here).bottom > box(foot).top) said.push('the current station is under the card');
+    return said.map((s) => `${size}: ${s}`);
+}, size);
+const WINDOWS = { phone: [[320, 568], [360, 640], [360, 800], [390, 844], [412, 915], [430, 932], [600, 960], [844, 390]], tablet: [[768, 1024], [820, 1180], [1000, 700], [1180, 820], [1024, 1366]], desktop: [[1024, 768], [1280, 720], [1366, 768], [1440, 900], [1920, 1080]] } as const;
+async function inEveryWindow(page: Page) {
+  const found: string[] = [];
+  for (const [width, height] of WINDOWS[test.info().project.name as keyof typeof WINDOWS]) {
+    await page.setViewportSize({ width, height });
+    await page.waitForTimeout(120);
+    found.push(...(await onEachOther(page, `${width}x${height}`)));
+  }
+  return found;
+}
+
 test('no name covers a station or another name, in every window, and a finger can press each of them', async ({ browser, baseURL }) => {
   const { page } = await learner(browser, baseURL!);
   await road(page);
-  const found: string[] = [];
-  const sizes = phone() ? [[320, 568], [360, 640], [360, 800], [390, 844], [412, 915], [430, 932], [600, 960], [844, 390]] : wide() ? [[1024, 768], [1280, 720], [1366, 768], [1440, 900], [1920, 1080]] : [[768, 1024], [820, 1180], [1000, 700], [1180, 820], [1024, 1366]];
-  for (const [width, height] of sizes as [number, number][]) {
-    await page.setViewportSize({ width, height });
-    await page.waitForTimeout(120);
-    found.push(...(await page.evaluate((size) => {
-      const box = (e: Element) => e.getBoundingClientRect();
-      const names = [...document.querySelectorAll('.road-plate')].map((e) => ({ e, name: e.textContent.slice(0, 18), at: box(e) }));
-      const bodies = [...document.querySelectorAll('.road-hit')].map((e) => { const b = box(e); return { of: e.closest('.road-station'), name: e.closest('.road-station')!.textContent.slice(0, 18), at: new DOMRect(b.x + b.width * 0.16, b.y + b.height * 0.08, b.width * 0.68, b.height * 0.84) }; });
-      const lie = (a: DOMRect, b: DOMRect) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 3 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 3;
-      const said: string[] = [];
-      for (const [i, a] of names.entries()) {
-        if (a.at.left < 7 || a.at.right > innerWidth - 7) said.push(`${a.name} leaves the window`);
-        for (const b of names.slice(i + 1)) if (lie(a.at, b.at)) said.push(`${a.name} on ${b.name}`);
-        for (const b of bodies) if (!b.of!.contains(a.e) && lie(a.at, b.at)) said.push(`${a.name} on the station ${b.name}`);
-        const [middle, touch] = [a.at.left + a.at.width / 2, getComputedStyle(a.e, '::before')];
-        if (a.at.height - parseFloat(touch.top) - parseFloat(touch.bottom) < 44) said.push(`${a.name} is ${a.at.height} high`);
-        void middle;
-      }
-      if (document.documentElement.scrollWidth > innerWidth) said.push('the page scrolls sideways');
-      const here = document.querySelector('[data-state=here] .road-plate')!, foot = document.querySelector('.road-card')!, floats = getComputedStyle(foot).position === 'fixed';
-      if (floats && scrollY === 0 && document.documentElement.scrollHeight <= innerHeight + 1 && box(here).bottom > box(foot).top) said.push('the current station is under the card');
-      return said.map((s) => `${size}: ${s}`);
-    }, `${width}x${height}`)));
-  }
-  expect(found).toEqual([]);
+  expect(await inEveryWindow(page)).toEqual([]);
+});
+
+test('nor in a long lesson with long names: the page is longer than the window, and opens at the learner’s own station', async ({ browser, baseURL }) => {
+  const { page } = await learner(browser, baseURL!);
+  const names = ['عاصفة البث', 'بروتوكول شجرة الامتداد السريع RSTP', 'Root Bridge', 'أدوار المنافذ في STP', 'حالات المنفذ', 'اختيار المسار الأقل تكلفة لحد الـRoot', 'BPDU Guard'];
+  const states = ['done', 'done', 'done', 'now', 'left', 'left', 'left'];
+  await page.route(/\/subjects\/[^/]+\/lessons$/, async (route) => {
+    const response = await route.fetch();
+    const [first, ...rest] = (await response.json()) as { states: string[] }[];
+    // Every other lesson is over, so the moon is as large as it gets.
+    const over = rest.map((l) => ({ ...l, states: l.states.map(() => 'done'), done: l.states.length, status: 'completed' }));
+    await route.fulfill({ response, json: [{ ...first, title: 'ازاي الشبكة بتختار طريق واحد بس وتقفل الباقي', concepts: names, concept_ids: names.map(() => crypto.randomUUID()), states, done: 3 }, ...over] });
+  });
+  await road(page);
+  await expect(stations(page)).toHaveCount(7);
+  await expect(page.locator('[data-state=here] .road-plate')).toBeInViewport({ ratio: 1 });
+  expect(await inEveryWindow(page)).toEqual([]);
 });
 
 test('a small window opens with the learner’s own station in sight, and a very low one with the button', async ({ browser, baseURL }) => {
@@ -341,6 +367,14 @@ test('nothing moves for somebody who asked for stillness, and nothing jumps whil
   await road(slow);
   await slow.waitForTimeout(300);
   expect(await slow.evaluate(() => (window as unknown as { __by: number }).__by)).toBeLessThan(0.1);
-  expect(await slow.evaluate(() => document.getAnimations().filter((a) => a.playState === 'running' && Number(a.effect?.getComputedTiming().duration) > 20).length)).toBe(0);
+  // A light that comes or goes in its own place is no movement.
+  const moving = () => slow.evaluate(() => document.getAnimations()
+    .filter((a) => a.playState === 'running' && Number(a.effect?.getComputedTiming().duration) > 20 && (a.effect as KeyframeEffect).getKeyframes().some((k) => Object.keys(k).some((p) => !/^(offset|computedOffset|easing|composite|opacity|fill|stroke|\w*[cC]olor)$/.test(p))))
+    .map((a) => (a as CSSTransition).transitionProperty ?? (a as CSSAnimation).animationName));
+  expect(await moving()).toEqual([]);
+  // Nor when a station is touched: its sheet is there, and the road stands where it has to, at once.
+  await stations(slow).nth(1).evaluate((e: HTMLElement) => { e.click(); });
+  await expect(slow.getByRole('dialog')).toBeVisible();
+  expect(await moving()).toEqual([]);
   await context.close();
 });
