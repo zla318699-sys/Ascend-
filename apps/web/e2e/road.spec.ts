@@ -246,6 +246,40 @@ for (const mode of ['dark', 'light'] as const) test(`everything can be read and 
   expect(found).toEqual([]);
 });
 
+test('everything else is one press away from the page "Me", and each page stands whole in the new frame', async ({ browser, baseURL }) => {
+  test.setTimeout(120_000);
+  const { page } = await learner(browser, baseURL!);
+  await road(page, '/me');
+  const ways = await page.locator('.road-page a').evaluateAll((all) => all.map((a) => a.getAttribute('href')!));
+  expect(ways.map((w) => w.split('?')[0])).toEqual(expect.arrayContaining(['/insights', '/plan', '/exams', '/mistakes', '/notes', '/ask', '/studio', '/focus', '/settings']));
+  const found: string[] = [];
+  page.on('pageerror', (e) => found.push(`an error: ${e.message}`));
+  for (const to of [...ways, '/review', '/library']) {
+    if (to === '/review' || to === '/library') await page.locator(`:is(.road-bar, .road-side) a[href="${to}"]`).click({ timeout: 8000 });
+    else { await road(page, '/me'); await page.locator(`.road-page a[href="${to}"]`).click({ timeout: 8000 }); }
+    await expect(page).toHaveURL(new RegExp(to.split('?')[0]!));
+    await expect(page.locator('main h1').first(), to).toBeVisible();
+    await page.waitForLoadState('networkidle');
+    // The bar stands under the page, or beside it, and says where one is. A page for work without interruption has none.
+    const bar = page.locator('.road-bar:visible, .road-side:visible');
+    if (await bar.count()) await expect(bar.locator('[aria-current=page]'), to).toHaveCount(1);
+    else expect(to).toMatch(/focus/);
+    // What is further down gets its own height when it is about to be seen, so the page is walked through first.
+    await page.evaluate(async () => { for (let y = 0; y < document.documentElement.scrollHeight; y += innerHeight * 0.8) { scrollTo(0, y); await new Promise((done) => setTimeout(done, 60)); } scrollTo(0, 0); });
+    await expect(page.locator('.breathe')).toHaveCount(0);
+    found.push(...(await covered(page)).map((v) => `${to}: ${v}`));
+    const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    if (over > 0) found.push(`${to} scrolls sideways by ${over}px`);
+  }
+  // The search opens over the page, and leads back to it.
+  await road(page, '/me');
+  await page.getByRole('button', { name: 'دوّر في كل حاجة' }).click();
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  expect(found).toEqual([]);
+});
+
 test('letters twice as large, and a window of 320 px: nothing is cut, and nothing lies on anything', async ({ browser, baseURL }) => {
   const { page } = await learner(browser, baseURL!);
   await road(page);
