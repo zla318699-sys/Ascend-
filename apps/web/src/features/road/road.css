@@ -106,7 +106,7 @@ button.road-subject::before { content: ''; position: absolute; inset: -0.5rem -0
 .road-now > [data-first] { display: flex; flex-direction: column-reverse; }
 .road-why { font-size: 0.9375rem; line-height: 1.55; color: var(--text-muted); }
 .road-card h2 { font-size: 1.3125rem; line-height: 1.45; text-wrap: balance; }
-.road-line { display: flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; margin-top: 0.5625rem; border-top: 1px solid var(--card-line); color: var(--text-muted); font-size: 0.9375rem; line-height: 1.5; text-decoration: none; }
+.road-line { display: flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; margin-top: 0.5625rem; padding-block: 0.375rem 0.25rem; border-top: 1px solid var(--card-line); color: var(--text-muted); font-size: 0.9375rem; line-height: 1.5; text-decoration: none; }
 .road-line .road-title { color: var(--text); font-size: 1.0625rem; }
 .road-line .road-sign { width: 1.625rem; height: 1.625rem; }
 .road-gold { flex: none; min-width: 6.5rem; min-height: 3.125rem; padding: 0.375rem 1.25rem 0.25rem; border: 0; border-radius: 1.0625rem; background: var(--gold-fill); color: var(--on-gold); font-family: var(--font-display); font-weight: 700; font-size: 1.25rem; line-height: 1.4; box-shadow: var(--gold-shadow); }

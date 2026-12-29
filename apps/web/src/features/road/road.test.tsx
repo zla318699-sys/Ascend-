@@ -96,6 +96,12 @@ describe('the road, as it is heard', () => {
     expect(gold()[0]).toHaveAttribute('href', '/practice?subject=sw');
     expect(screen.getByRole('link', { name: /الامتحان/ })).toHaveTextContent('جرّبه وقت ما تحب');
   });
+  it('leaves out a lesson that has no parts, whose ideas were deleted', async () => {
+    await open({ lessons: [lesson('x', 'درس فاضي', []), ...MID] });
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('منع الحلقات: STP');
+    fireEvent.click(screen.getByRole('button', { name: /Switching/ }));
+    expect(within(await screen.findByRole('dialog', { name: 'دروس Switching' })).queryByText('درس فاضي')).toBeNull();
+  });
   it('still stands when the cards cannot be read, and says what went wrong when the lessons cannot', async () => {
     await open({ fails: ['/reviews/queue'], home: { due: 3 } });
     expect(stations()).toHaveLength(4);

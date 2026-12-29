@@ -26,14 +26,14 @@ export const lessonsQuery = (subjectId: string) => queryOptions({
 });
 
 /**
- * The same questions, under the same name, as the page of the review: what was answered there is gone here. While the
+ * The same questions, under the same name, as the page of the review, which takes out what was answered there. So an answer
+ * of half a minute ago is as good as a new one, and the bar and the road ask once between them. While the
  * server is slow or out of reach they are those that lie on this device, and the first page puts them there, so a review can
  * begin on a journey without having been opened at home.
  */
 export const queueQuery = queryOptions({
   queryKey: keys.reviews,
   networkMode: 'always',
-  staleTime: 0,
   queryFn: ({ client }) => patiently(client, keys.reviews, (async () => { const queue = await loadQueue(); void packAnew(queue); return queue; })(), heldQueue),
 });
 

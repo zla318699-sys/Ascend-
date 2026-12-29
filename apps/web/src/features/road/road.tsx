@@ -49,9 +49,11 @@ function OfSubject({ home, subject }: { home: Home; subject: { id: string; title
   if (lessons.isPending || queue.isPending || !known) return <Waiting title={subject.title} />;
   if (lessons.isError) return <Broken error={lessons.error} onRetry={() => void lessons.refetch()} />;
   const now = new Date();
-  const road = roadOf({ lessons: lessons.data, queue: queue.data, home, subjectId: subject.id, chosen, before, now });
+  // A lesson whose ideas were all deleted has no part to stand at.
+  const whole = lessons.data.filter((l) => l.concepts.length > 0);
+  const road = roadOf({ lessons: whole, queue: queue.data, home, subjectId: subject.id, chosen, before, now });
   if (!road) return <Old />;
-  return <World road={road} lessons={lessons.data} stand={standAt(lessons.data, home, subject.id)!.id} home={home} subject={subject} line={lineOf(road, { queue: queue.data, home, ladder, now })} ladder={ladder} now={now} onLesson={setChosen} />;
+  return <World road={road} lessons={whole} stand={standAt(whole, home, subject.id)!.id} home={home} subject={subject} line={lineOf(road, { queue: queue.data, home, ladder, now })} ladder={ladder} now={now} onLesson={setChosen} />;
 }
 
 interface WorldProps { road: TheRoad; lessons: TheRoad['lesson'][]; stand: string; home: Home; subject: { id: string; title: string }; line: ReturnType<typeof lineOf>; ladder: number[]; now: Date; onLesson: (id: string) => void }
