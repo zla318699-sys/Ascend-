@@ -2,6 +2,7 @@ import { api, OfflineError } from '@/api/client';
 import { dropDevice, readDevice, writeDevice } from '@/api/offline';
 import { inSpace, inSpaceOf, WAITING as KEY } from '@/api/space';
 import type { Schemas } from '@/api/types';
+import { takeOut } from './pack';
 
 export type Review = Schemas['ReviewIn'];
 interface Store { read: () => Promise<Review[]>; write: (list: Review[]) => Promise<void> }
@@ -51,7 +52,7 @@ async function read(): Promise<Review[]> {
 /** Each space has its own list. An answer from one that is sent to another counts for nothing there, and would be lost. */
 export const outbox = createOutbox(
   { read, write: (list) => writeDevice(inSpace(KEY), list) },
-  (reviews) => api.post('/reviews', { reviews }),
+  async (reviews) => { await api.post('/reviews', { reviews }); await takeOut(reviews.map((r) => r.card_id)); },
 );
 
 /** The cards that were reviewed here and that the server does not know of yet. To it they are still due. */
