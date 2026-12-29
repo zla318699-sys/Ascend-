@@ -96,8 +96,10 @@ test('a line of what waits that needs two, in the evening or for an exam of a lo
   const learner = await busy(browser, baseURL!);
   const { page } = learner;
   const [subject] = await learner.get<{ id: string }[]>('/subjects');
-  // No hour of today is free any more, as on every evening.
-  await learner.put('/availability', { windows: [] });
+  // No hour of today is free any more, as on every evening. The hours are those of yesterday's weekday, so it is so at any time of
+  // the day: whoever has set no hours at all has two of them in the evening.
+  const yesterday = (new Date(`${dayIn(0)}T12:00:00Z`).getUTCDay() + 5) % 7;
+  await learner.put('/availability', { windows: [{ weekday: yesterday, start_minute: 1080, end_minute: 1200 }] });
   await learner.post('/plan/rebuild');
   for (const exam of [null, 'امتحان Computer Services النهائي']) {
     if (exam) await learner.post('/milestones', { subject_id: subject!.id, title: exam, day: dayIn(3) });
