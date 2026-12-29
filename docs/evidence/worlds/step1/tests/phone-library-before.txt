@@ -1,0 +1,152 @@
+Running 39 tests using 1 worker, shard 6 of 9
+
+  ✓   1 [phone] › e2e/gate.spec.ts:117:1 › signing out removes what the device remembered (3.3s)
+  ✓   2 [phone] › e2e/graph.spec.ts:14:1 › there is a list for little room and a drawing that fits where there is more (1.3s)
+  ✓   3 [phone] › e2e/graph.spec.ts:47:1 › an idea is found in Arabic without its hamza and in English, and is then the one in sight (1.7s)
+  ✓   4 [phone] › e2e/graph.spec.ts:64:1 › a filter shows what the answers say, in words and not by colour alone (4.3s)
+  ✓   5 [phone] › e2e/graph.spec.ts:91:1 › behind an idea are its answers, its lesson, and the page of the file (3.4s)
+  ✓   6 [phone] › e2e/institute.spec.ts:7:1 › a teacher gives work, a student joins with a code and hands it in by studying (10.4s)
+  ✓   7 [phone] › e2e/institute.spec.ts:65:1 › an owner changes roles, a removed teacher loses access at once (2.1s)
+  ✓   8 [phone] › e2e/lab.spec.ts:84:1 › the whole lesson: explanation, lab, question, marking and the days of review (25.9s)
+  ✓   9 [phone] › e2e/lab.spec.ts:230:1 › the whole lesson is done from the keyboard alone, and nothing in it moves for whoever asked for stillness (12.3s)
+  ✓  10 [phone] › e2e/lab.spec.ts:302:3 › the lab in other rooms and windows: night (3.1s)
+  ✓  11 [phone] › e2e/lab.spec.ts:302:3 › the lab in other rooms and windows: english (2.9s)
+  ✓  12 [phone] › e2e/lab.spec.ts:302:3 › the lab in other rooms and windows: caramel (2.9s)
+  -  13 [phone] › e2e/lab.spec.ts:302:3 › the lab in other rooms and windows: tablet
+  -  14 [phone] › e2e/lab.spec.ts:302:3 › the lab in other rooms and windows: window
+  ✓  15 [phone] › e2e/lab.spec.ts:325:1 › on a phone the lab comes back into view when something is pressed below it, and a key keeps its place (4.0s)
+  ✓  16 [phone] › e2e/lab.spec.ts:348:1 › on a phone the scene, the name of the part, its first words and what can be done lie in one window (4.9s)
+  ✓  17 [phone] › e2e/lab.spec.ts:369:1 › what is opened beside the lesson opens where it can be seen (1.9s)
+  ✓  18 [phone] › e2e/lab.spec.ts:382:1 › the scene stays where it is when its lowest cable gets the focus (3.4s)
+  ✓  19 [phone] › e2e/lab.spec.ts:421:3 › no word of the scene lies on another, whichever switch is the root and whichever cable is cut: 390 (5.7s)
+  ✓  20 [phone] › e2e/lab.spec.ts:421:3 › no word of the scene lies on another, whichever switch is the root and whichever cable is cut: 360 (5.2s)
+  -  21 [phone] › e2e/lab.spec.ts:421:3 › no word of the scene lies on another, whichever switch is the root and whichever cable is cut: 820
+  ✓  22 [phone] › e2e/lab.spec.ts:449:1 › without a network the lab goes on, and what says so covers nothing of it (3.3s)
+  ✓  23 [phone] › e2e/lab.spec.ts:469:1 › while a question is open the lab rests, and nothing shows through its photograph (3.1s)
+  ✓  24 [phone] › e2e/letters.spec.ts:9:1 › the way in brings the letters it shows, and no others (1.1s)
+  ✓  25 [phone] › e2e/letters.spec.ts:19:1 › a lesson is set for reading, and a loud style in a heavier hand (966ms)
+  ✓  26 [phone] › e2e/level.spec.ts:35:1 › the first window says what is learned, what is next and why, and how much an estimate is worth (3.3s)
+  ✓  27 [phone] › e2e/level.spec.ts:57:1 › from the subject to a lesson, an idea, its answers, and the step that mends it (6.3s)
+  ✓  28 [phone] › e2e/level.spec.ts:84:1 › time runs the way the page is read, and a chart says what its table says (9.1s)
+  ✓  29 [phone] › e2e/level.spec.ts:112:1 › a day of the calendar says its name and its minutes, by finger and by key (3.5s)
+  ✓  30 [phone] › e2e/level.spec.ts:135:1 › one review is not a hundred per cent, and an empty paper is not a nought (3.3s)
+  ✘  31 [phone] › e2e/library.spec.ts:8:1 › a PDF becomes searchable, cites its page and opens there (6.1s)
+  ✓  32 [phone] › e2e/library.spec.ts:47:1 › an Arabic page is drawn as another program draws it (4.8s)
+  ✓  33 [phone] › e2e/library.spec.ts:62:1 › a large file arrives in parts, though the network cuts once (6.9s)
+  ✓  34 [phone] › e2e/library.spec.ts:84:1 › a file that is not a PDF is refused with a reason (1.1s)
+  ✓  35 [phone] › e2e/library.spec.ts:95:1 › one person cannot open the files of another (1.9s)
+  ✓  36 [phone] › e2e/library.spec.ts:107:1 › the concept map can be read as a list (1.3s)
+  ✓  37 [phone] › e2e/library.spec.ts:117:1 › a teacher writes a question and it joins the bank (2.1s)
+  ✓  38 [phone] › e2e/library.spec.ts:143:1 › a folder is chosen in Google Drive, read, and let go again (3.9s)
+  ✓  39 [phone] › e2e/loop.spec.ts:28:1 › from an empty day to a review on its day, with one attempt for one answer (8.8s)
+
+
+  1) [phone] › e2e/library.spec.ts:8:1 › a PDF becomes searchable, cites its page and opens there ──
+
+    Error: locator.click: Error: strict mode violation: getByRole('button', { name: 'ضيف مادة' }) resolved to 2 elements:
+        1) <button type="button" class="tap inline-flex items-center justify-center gap-2 rounded-control font-semibold leading-snug no-underline select-none disabled:opacity-45 disabled:cursor-not-allowed aria-busy:cursor-progress control bg-primary text-on-primary hover:not-disabled:bg-primary-hover active:not-disabled:bg-primary-active px-5 py-2.5 text-body tiny:px-3">…</button> aka locator('header').filter({ hasText: 'المكتبةضيف مادةمواد وملفات ودروس، كلها من عندك' }).getByRole('button')
+        2) <button type="button" class="tap inline-flex items-center justify-center gap-2 rounded-control font-semibold leading-snug no-underline select-none disabled:opacity-45 disabled:cursor-not-allowed aria-busy:cursor-progress clay text-ink hover:not-disabled:brightness-[1.02] px-5 py-2.5 text-body tiny:px-3">…</button> aka getByRole('region', { name: 'موادك' }).getByRole('button', { name: 'ضيف مادة' })
+
+    Call log:
+      - waiting for getByRole('button', { name: 'ضيف مادة' })
+
+
+       9 |   const { page } = await Person.create(browser, baseURL!);
+      10 |   await page.goto('/library');
+    > 11 |   await page.getByRole('button', { name: 'ضيف مادة' }).click();
+         |                                                        ^
+      12 |   await page.getByLabel('اسم المادة').fill('شبكات');
+      13 |   await page.getByRole('button', { name: 'ضيف', exact: true }).click();
+      14 |   await expect(page.getByRole('heading', { level: 1, name: 'شبكات' })).toBeVisible();
+        at apps/web/e2e/library.spec.ts:11:56
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ../../../../..…/test-failed-11.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ../../../../..…/test-failed-18.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #3: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ../../../../..…/test-failed-21.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #4: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ../../../../..…/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #5: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ../../../../..…/test-failed-3.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #6: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ../../../../..…/test-failed-5.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #7: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ../../../../..…/test-failed-8.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #8: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ../../../../..…/test-failed-9.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #9: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ../../../../..…/test-failed-10.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #10: screenshot (image/png) ─────────────────────────────────────────────────────────
+    ../../../../..…/test-failed-12.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #11: screenshot (image/png) ─────────────────────────────────────────────────────────
+    ../../../../..…/test-failed-13.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #12: screenshot (image/png) ─────────────────────────────────────────────────────────
+    ../../../../..…/test-failed-15.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #13: screenshot (image/png) ─────────────────────────────────────────────────────────
+    ../../../../..…/test-failed-16.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #14: screenshot (image/png) ─────────────────────────────────────────────────────────
+    ../../../../..…/test-failed-17.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #15: screenshot (image/png) ─────────────────────────────────────────────────────────
+    ../../../../..…/test-failed-19.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #16: screenshot (image/png) ─────────────────────────────────────────────────────────
+    ../../../../..…/test-failed-20.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #17: screenshot (image/png) ─────────────────────────────────────────────────────────
+    ../../../../..…/test-failed-23.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #18: screenshot (image/png) ─────────────────────────────────────────────────────────
+    ../../../../..…/test-failed-24.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #19: screenshot (image/png) ─────────────────────────────────────────────────────────
+    ../../../../..…/test-failed-25.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #20: screenshot (image/png) ─────────────────────────────────────────────────────────
+    ../../../../..…/test-failed-26.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #21: screenshot (image/png) ─────────────────────────────────────────────────────────
+    ../../../../..…/test-failed-27.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: ../../../../..…/error-context.md
+
+  1 failed
+    [phone] › e2e/library.spec.ts:8:1 › a PDF becomes searchable, cites its page and opens there ───
+  3 skipped
+  35 passed (2.9m)

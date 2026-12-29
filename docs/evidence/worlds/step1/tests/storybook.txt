@@ -1,0 +1,2 @@
+32 stories, 288 looks
+ok   no script errors, no sideways scrolling, nothing for axe to report

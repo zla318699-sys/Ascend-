@@ -48,11 +48,13 @@ What is not finished, not proven, or needs the owner. Updated 2026-12-28, for 0.
 
 **Today without a network** shows the numbers that it had while there was one. Cards that were reviewed since then are still counted there until it is back. The review itself leaves them out.
 
-**Room for more code.** Today needs 158 KB of its 165 as a book and 161 in tiles, a lesson 152, and a lesson in its lab 164.6. The next thing in the lab has to be fetched later, or take something out ([decision 21](adr/0021-a-page-weighs-what-it-is-made-of.md)).
+**Room for more code.** Today needs 159 KB of its 165 as a book and 162 in tiles, the road 159, a lesson 152, and a lesson in its lab 164.9. The next thing in the lab has to be fetched later, or take something out ([decision 21](adr/0021-a-page-weighs-what-it-is-made-of.md)).
 
 **Today on a very small or a very low window.** In a window of 320 px and more in width and 640 and more in height, what waits today is seen before anyone scrolls. Where the lesson, the exam and the time all need a second line at 320 px, the last line is half under the bar, and so it is in a lower window such as 320 x 568, and on a phone that lies on its side all three are reached by moving the page up.
 
 **The open book belongs to the house style.** The other eight styles show Today in the tiles that they were made with. They say the same.
+
+**The road, while it is locked** ([what it is](evidence/worlds/step1/README.md)). It exists for Switching only. The pages behind it keep their old look, and the end of a review or a lesson still says "back to Today" there. A road of eight parts can load 141 KB of pictures, where the limit for a screen is 120; no lesson of Switching has more than four. A card that was forgotten in a review is due again tomorrow, and until then its station is lit like the others. A first visit with nothing on the device shows its first word 0.3 s later than Today does, on a slow phone.
 
 **3D.** Five live scenes and the glass of the break, seen and recorded with software drawing only, because this computer has no graphics card. Their frame rate on a real one is unknown. The photograph underneath always works, and the app says in a sentence why it shows one.
 
