@@ -12,7 +12,7 @@ import tomllib
 import uuid
 from functools import lru_cache
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 from sqlalchemy import select
@@ -69,6 +69,50 @@ class Item(BaseModel):
         return self
 
 
+class TieFile(BaseModel):
+    """The same devices where the numbers are equal and their addresses decide."""
+
+    model_config = ConfigDict(extra="forbid")
+    number: int
+    macs: dict[str, str]
+    right: str
+    # Under each step of the second explanation, what it comes to here.
+    says: list[str]
+
+
+class TryFile(BaseModel):
+    """What can be guessed from a drawing before a part is explained, and the few words that explain it afterwards."""
+
+    model_config = ConfigDict(extra="forbid")
+    scene: Literal["root"]
+    ask: str
+    about: str
+    hint: str
+    # Another network, solved.
+    example: dict[str, int]
+    best: str
+    devices: dict[str, int]
+    right: str
+    # What stands on the device that is right.
+    tag: str
+    # The first line of the explanation: after a right guess, and when none was right.
+    yes: str
+    no: str
+    name: str
+    point: str
+    short: str
+    tie: TieFile
+
+    @model_validator(mode="after")
+    def _is_drawn(self) -> TryFile:
+        for name, among in ((self.right, self.devices), (self.best, self.example), (self.tie.right, self.tie.macs)):
+            if name not in among:
+                raise ValueError(f"{name} is not in its drawing")
+        if set(self.tie.macs) != set(self.devices):
+            raise ValueError("a tie is between the same devices")
+        return self
+
+
 class PartFile(BaseModel):
     model_config = ConfigDict(extra="forbid")
     key: str
@@ -83,6 +127,7 @@ class PartFile(BaseModel):
     example: str = ""
     mnemonic: str = ""
     visual: dict[str, Any] | None = None
+    trial: TryFile | None = Field(None, alias="try")
     q: list[Item] = Field(min_length=3)
 
 
@@ -126,6 +171,16 @@ def files() -> dict[str, SubjectFile]:
     return {
         p.stem: SubjectFile.model_validate(tomllib.loads(p.read_text("utf-8"))) for p in sorted(FOLDER.glob("*.toml"))
     }
+
+
+@lru_cache
+def _trials() -> dict[tuple[str, str], TryFile]:
+    return {(slug, concept_key(p.title)): p.trial for slug, f in files().items() for p in f.parts if p.trial}
+
+
+def trial_of(slug: str | None, key: str) -> TryFile | None:
+    """By the key of the idea, which stays when someone gives it another name. Read from the file, so whoever added the subject long ago has it too."""
+    return _trials().get((slug, key)) if slug else None
 
 
 def question_of(item: Item, concepts: dict[str, uuid.UUID]) -> dict[str, Any]:
@@ -244,4 +299,4 @@ def _write(db: Session, me: Actor, slug: str, content: SubjectFile) -> Subject:
     return subject
 
 
-__all__ = ["SubjectOut", "add", "files", "offered", "question_of", "split_wrong"]
+__all__ = ["SubjectOut", "TryFile", "add", "files", "offered", "question_of", "split_wrong", "trial_of"]
