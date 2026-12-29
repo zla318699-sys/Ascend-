@@ -45,6 +45,8 @@
      },
      "kind": {
       "enum": [
+       "try",
+       "skip",
        "ready",
        "reread",
        "answer",
@@ -54,6 +56,19 @@
       ],
       "title": "Kind",
       "type": "string"
+     },
+     "pick": {
+      "anyOf": [
+       {
+        "maxLength": 20,
+        "minLength": 1,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Pick"
      },
      "response_ms": {
       "anyOf": [
@@ -2400,6 +2415,30 @@
      "correct"
     ],
     "title": "DayPoint",
+    "type": "object"
+   },
+   "Device": {
+    "description": "One switch of a drawing.",
+    "properties": {
+     "mac": {
+      "default": "",
+      "title": "Mac",
+      "type": "string"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "number": {
+      "title": "Number",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "name",
+     "number"
+    ],
+    "title": "Device",
     "type": "object"
    },
    "DeviceOut": {
@@ -8292,6 +8331,71 @@
     "title": "SavedOut",
     "type": "object"
    },
+   "SceneOut": {
+    "description": "The drawing of a part, solved, with the few words that belong to it. Never while a guess or a question is open.",
+    "properties": {
+     "devices": {
+      "items": {
+       "$ref": "#/components/schemas/Device"
+      },
+      "title": "Devices",
+      "type": "array"
+     },
+     "line": {
+      "title": "Line",
+      "type": "string"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "point": {
+      "title": "Point",
+      "type": "string"
+     },
+     "right": {
+      "title": "Right",
+      "type": "string"
+     },
+     "scene": {
+      "const": "root",
+      "title": "Scene",
+      "type": "string"
+     },
+     "tag": {
+      "title": "Tag",
+      "type": "string"
+     },
+     "text": {
+      "title": "Text",
+      "type": "string"
+     },
+     "tie": {
+      "$ref": "#/components/schemas/TieOut"
+     },
+     "wrong": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Wrong",
+      "type": "array"
+     }
+    },
+    "required": [
+     "scene",
+     "devices",
+     "right",
+     "tag",
+     "line",
+     "wrong",
+     "name",
+     "point",
+     "text",
+     "tie"
+    ],
+    "title": "SceneOut",
+    "type": "object"
+   },
    "SearchOut": {
     "properties": {
      "hits": {
@@ -8337,6 +8441,11 @@
       "default": false,
       "title": "Only Parked",
       "type": "boolean"
+     },
+     "tries": {
+      "default": false,
+      "title": "Tries",
+      "type": "boolean"
      }
     },
     "title": "SessionIn",
@@ -8346,6 +8455,11 @@
     "properties": {
      "can_park": {
       "title": "Can Park",
+      "type": "boolean"
+     },
+     "drawn": {
+      "default": false,
+      "title": "Drawn",
       "type": "boolean"
      },
      "explain": {
@@ -8402,6 +8516,22 @@
        }
       ]
      },
+     "mistake": {
+      "anyOf": [
+       {
+        "enum": [
+         "open",
+         "healing",
+         "fixed"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Mistake"
+     },
      "origin": {
       "enum": [
        "document",
@@ -8451,6 +8581,16 @@
        }
       ]
      },
+     "scene": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/SceneOut"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
      "status": {
       "enum": [
        "active",
@@ -8462,6 +8602,7 @@
      },
      "step": {
       "enum": [
+       "try",
        "explain",
        "recall",
        "feedback",
@@ -8493,6 +8634,16 @@
       },
       "title": "Track",
       "type": "array"
+     },
+     "trial": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/TryOut"
+       },
+       {
+        "type": "null"
+       }
+      ]
      },
      "version": {
       "title": "Version",
@@ -9274,6 +9425,35 @@
     "title": "TaughtIn",
     "type": "object"
    },
+   "TieOut": {
+    "properties": {
+     "devices": {
+      "items": {
+       "$ref": "#/components/schemas/Device"
+      },
+      "title": "Devices",
+      "type": "array"
+     },
+     "right": {
+      "title": "Right",
+      "type": "string"
+     },
+     "says": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Says",
+      "type": "array"
+     }
+    },
+    "required": [
+     "devices",
+     "right",
+     "says"
+    ],
+    "title": "TieOut",
+    "type": "object"
+   },
    "TopicEvidence": {
     "properties": {
      "document_id": {
@@ -9366,6 +9546,75 @@
      "result"
     ],
     "title": "Track",
+    "type": "object"
+   },
+   "TryOut": {
+    "description": "A guess before the explanation. Which device is right is not in here.",
+    "properties": {
+     "about": {
+      "title": "About",
+      "type": "string"
+     },
+     "ask": {
+      "title": "Ask",
+      "type": "string"
+     },
+     "best": {
+      "title": "Best",
+      "type": "string"
+     },
+     "devices": {
+      "items": {
+       "$ref": "#/components/schemas/Device"
+      },
+      "title": "Devices",
+      "type": "array"
+     },
+     "example": {
+      "items": {
+       "$ref": "#/components/schemas/Device"
+      },
+      "title": "Example",
+      "type": "array"
+     },
+     "hint": {
+      "title": "Hint",
+      "type": "string"
+     },
+     "left": {
+      "title": "Left",
+      "type": "integer"
+     },
+     "scene": {
+      "const": "root",
+      "title": "Scene",
+      "type": "string"
+     },
+     "tag": {
+      "title": "Tag",
+      "type": "string"
+     },
+     "wrong": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Wrong",
+      "type": "array"
+     }
+    },
+    "required": [
+     "scene",
+     "ask",
+     "about",
+     "hint",
+     "example",
+     "best",
+     "tag",
+     "devices",
+     "wrong",
+     "left"
+    ],
+    "title": "TryOut",
     "type": "object"
    },
    "TurnIn": {

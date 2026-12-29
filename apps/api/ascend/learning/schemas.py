@@ -14,11 +14,12 @@ from ..assessment.schemas import (
     Confidence,
     FeedbackOut,
     Milliseconds,
+    MistakeState,
     QuestionOut,
 )
 from ..library.schemas import DocumentKind, SourceRef
 
-Step = Literal["explain", "recall", "feedback", "repair", "link", "summary"]
+Step = Literal["try", "explain", "recall", "feedback", "repair", "link", "summary"]
 Origin = Literal["document", "starter", "teacher"]
 LongText = Annotated[str, StringConstraints(strip_whitespace=True, max_length=12_000)]
 
@@ -108,6 +109,8 @@ class SessionIn(BaseModel):
     only_parked: bool = False
     # From this part on, counted from 0. Those before it stay as they are.
     at: int | None = Field(None, ge=0, le=500)
+    # This device can draw a guess. Without it a part begins with its explanation.
+    tries: bool = False
 
 
 class ActionIn(BaseModel):
@@ -115,7 +118,9 @@ class ActionIn(BaseModel):
 
     client_id: ClientId
     version: int = Field(ge=1, le=1_000_000)
-    kind: Literal["ready", "reread", "answer", "claim", "continue", "park"]
+    kind: Literal["try", "skip", "ready", "reread", "answer", "claim", "continue", "park"]
+    # What was picked in the drawing of a guess.
+    pick: Annotated[str, StringConstraints(min_length=1, max_length=20)] | None = None
     answer: AnswerIn | None = None
     confidence: Confidence | None = None
     response_ms: Milliseconds | None = None
@@ -125,7 +130,59 @@ class ActionIn(BaseModel):
     def _complete(self) -> ActionIn:
         if self.kind == "answer" and self.answer is None:
             raise ValueError("answer is required")
+        if self.kind == "try" and self.pick is None:
+            raise ValueError("pick is required")
         return self
+
+
+class Device(BaseModel):
+    """One switch of a drawing."""
+
+    name: str
+    number: int
+    # Said only where the numbers are equal.
+    mac: str = ""
+
+
+class TryOut(BaseModel):
+    """A guess before the explanation. Which device is right is not in here."""
+
+    scene: Literal["root"]
+    ask: str
+    about: str
+    hint: str
+    example: list[Device]
+    # The one that wins in the example.
+    best: str
+    tag: str
+    devices: list[Device]
+    # What was picked and is not right.
+    wrong: list[str]
+    left: int
+
+
+class TieOut(BaseModel):
+    devices: list[Device]
+    right: str
+    # Under each step of the second explanation, what it comes to here.
+    says: list[str]
+
+
+class SceneOut(BaseModel):
+    """The drawing of a part, solved, with the few words that belong to it. Never while a guess or a question is open."""
+
+    scene: Literal["root"]
+    devices: list[Device]
+    right: str
+    tag: str
+    # What the guess came to. Empty for whoever went on without one.
+    line: str
+    wrong: list[str]
+    name: str
+    # Empty when somebody changed the words of the part by hand: then those are shown.
+    point: str
+    text: str
+    tie: TieOut
 
 
 class Track(BaseModel):
@@ -206,9 +263,15 @@ class SessionOut(BaseModel):
     part: int
     track: list[Track]
     can_park: bool
+    # This part has a page of its own. While a question is open nothing more is said of it, because its name can be the answer.
+    drawn: bool = False
+    trial: TryOut | None = None
+    scene: SceneOut | None = None
     explain: ExplainOut | None = None
     question: QuestionOut | None = None
     feedback: FeedbackOut | None = None
+    # How this idea stands in the notebook of mistakes after the answer, for a part with a page of its own.
+    mistake: MistakeState | None = None
     growth: Growth | None = None
     repair: RepairOut | None = None
     link: LinkStep | None = None

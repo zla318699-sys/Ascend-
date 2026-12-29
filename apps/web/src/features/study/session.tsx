@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Check, MessageCircleQuestionMark, NotebookPen } from 'lucide-react';
-import { useContext, useEffect, useId, useRef, useState, type ReactNode, lazy, Suspense } from 'react';
+import { useContext, useEffect, useEffectEvent, useId, useRef, useState, type ReactNode, lazy, Suspense } from 'react';
 import { preload } from 'react-dom';
 import { useNavigate, useParams } from 'react-router';
 import { useLook } from '@/ade/theme';
@@ -380,7 +380,14 @@ function Parts({ session, pieces }: { session: Session; pieces: Piece[] }) {
   );
 }
 
-const steps = { explain: Explain, recall: Recall, feedback: Feedback, repair: Repair, link: LinkStep } as const;
+/** A guess before the explanation needs a drawing, and this page has none. So it goes on to the explanation by itself. */
+function NoDrawing({ send }: StepProps) {
+  const goOn = useEffectEvent(() => send('skip'));
+  useEffect(() => goOn(), []);
+  return <LoadingBlock lines={5} />;
+}
+
+const steps = { try: NoDrawing, explain: Explain, recall: Recall, feedback: Feedback, repair: Repair, link: LinkStep } as const;
 
 export function SessionPage() {
   const { sessionId = '' } = useParams();

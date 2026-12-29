@@ -28,9 +28,10 @@ from ..core.deps import Actor
 from ..core.errors import not_found
 from ..core.lexicon import root
 from ..learning.models import Segment, StudySession
+from ..learning.starters import trial_of
 from ..library.chunking import Passage
 from ..library.knowledge import definition_body, mentions
-from ..library.models import Concept
+from ..library.models import Concept, Subject
 from ..library.search import search
 from .models import Conversation, Message
 
@@ -148,16 +149,27 @@ def _open_question(db: Session, me: Actor) -> OpenQuestion | None:
     session = db.scalar(
         select(StudySession)
         .where(
-            StudySession.user_id == me.user_id, StudySession.status == "active", StudySession.step == "recall",
+            StudySession.user_id == me.user_id, StudySession.status == "active", StudySession.step.in_(("recall", "try")),
             StudySession.updated_at > utcnow() - timedelta(hours=1),
         )
         .order_by(StudySession.updated_at.desc())
         .limit(1)
     )  # fmt: skip
+    if session and session.step == "try":
+        return _open_guess(db, session)
     asked = session.state["engine"].get("question") if session else None
     question = db.get(Question, uuid.UUID(asked)) if asked else None
     concept = db.get(Concept, question.concept_id) if question else None
     return OpenQuestion(question.stem, concept) if question and concept else None
+
+
+def _open_guess(db: Session, session: StudySession) -> OpenQuestion | None:
+    """A guess before the explanation is asked of the learner too, and not of whoever answers here."""
+    segment = db.get(Segment, uuid.UUID(session.state["segments"][session.state["engine"]["part"]]))
+    concept = db.get(Concept, segment.concept_id) if segment else None
+    subject = db.get(Subject, concept.subject_id) if concept else None
+    trial = trial_of(subject.starter, concept.key) if subject and concept else None
+    return OpenQuestion(trial.ask, concept) if trial and concept else None
 
 
 def _names(concept: Concept) -> tuple[str, ...]:

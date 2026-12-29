@@ -51,13 +51,17 @@ class Case:
         return "healing" if self.right_since else "open"
 
 
-def cases(db: Session, user_id: uuid.UUID, subject_id: uuid.UUID | None = None) -> tuple[list[Case], Counter[str]]:
+def cases(
+    db: Session, user_id: uuid.UUID, subject_id: uuid.UUID | None = None, concept_id: uuid.UUID | None = None
+) -> tuple[list[Case], Counter[str]]:
     # Thousands of answers are looked through and forty are shown, so only what decides is read here.
     query = select(
         Attempt.id, Attempt.concept_id, Attempt.question_id, Attempt.verdict, Attempt.error_type, Attempt.created_at
     ).where(Attempt.user_id == user_id, Attempt.created_at > utcnow() - timedelta(days=LOOK_BACK_DAYS))
     if subject_id:
         query = query.where(Attempt.subject_id == subject_id)
+    if concept_id:
+        query = query.where(Attempt.concept_id == concept_id)
     found: dict[uuid.UUID, Case] = {}
     causes: Counter[str] = Counter()
     recent: dict[uuid.UUID, deque[uuid.UUID]] = defaultdict(lambda: deque(maxlen=why.LOOKS_AT))
@@ -71,6 +75,12 @@ def cases(db: Session, user_id: uuid.UUID, subject_id: uuid.UUID | None = None) 
         elif known:
             known.right_since.add(question)
     return list(found.values()), causes
+
+
+def state_of(db: Session, user_id: uuid.UUID, concept_id: uuid.UUID) -> s.MistakeState | None:
+    """How one idea stands in the notebook. Nothing when it never went wrong."""
+    found, _ = cases(db, user_id, concept_id=concept_id)
+    return found[0].state if found else None
 
 
 def _reasons(db: Session, user_id: uuid.UUID, found: list[Case]) -> dict[uuid.UUID, tuple[Attempt, DiagnoseOut]]:

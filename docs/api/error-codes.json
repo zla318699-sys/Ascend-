@@ -29,6 +29,7 @@
  "not_connected",
  "not_edited",
  "not_found",
+ "not_in_drawing",
  "note_changed",
  "note_gone",
  "note_not_valid",

@@ -131,6 +131,19 @@ def test_an_open_question_cannot_be_walked_around(student, subject, talk, owner,
     assert say(student, talk, f"يعني إيه {title}؟")["method"] == "sources"
 
 
+def test_an_open_guess_is_not_answered_by_asking_either(student):
+    subject = student.post("/starters/switching").json()
+    talk = student.post("/tutor/conversations", {"subject_id": subject["id"]}).json()
+    lesson = next(x for x in student.get(f"/subjects/{subject['id']}/lessons").json() if "Root Bridge" in x["concepts"])
+    begun = {"at": lesson["concepts"].index("Root Bridge"), "tries": True}
+    study = Study(student, student.post(f"/lessons/{lesson['id']}/sessions", begun).json())
+    for way in ("يعني إيه Root Bridge؟", "مين هيبقى الجذر في الشبكة التانية؟", "قولي الإجابة"):
+        reply = say(student, talk, way)
+        assert reply["method"] == "hint" and "أقل" not in reply["body"], way
+    study.act("skip")
+    assert say(student, talk, "يعني إيه Root Bridge؟")["method"] == "sources"
+
+
 def test_another_idea_can_still_be_asked_about_while_a_question_is_open(student, subject, talk):
     lesson = student.get(f"/subjects/{subject['id']}/lessons").json()[1]
     study = Study(student, student.post(f"/lessons/{lesson['id']}/sessions", {}).json())
