@@ -15,6 +15,8 @@ export const source = {
     // Titles, the great word, and the text of a lesson: Alyamama, one hand for both scripts, cut like the letters of a book.
     display: "'Alyamama', 'Vazirmatn', 'Segoe UI', Tahoma, serif",
     reading: "'Alyamama', 'Vazirmatn', 'Segoe UI', Tahoma, serif",
+    // Headings, names and buttons of a world: Baloo Bhaijaan 2, round and friendly in both scripts (the owner, 29 December 2026).
+    world: "'Baloo Bhaijaan 2', 'Vazirmatn', 'Segoe UI', Tahoma, sans-serif",
     // The interface: Vazirmatn brings the Arabic only. Everything Latin, digits and addresses with it, is Atkinson
     // Hyperlegible, where 0 and O, 1 and l and I cannot be taken for one another.
     body: "'Vazirmatn', 'Atkinson Hyperlegible Next', 'Segoe UI', Tahoma, 'Noto Sans Arabic', sans-serif",
