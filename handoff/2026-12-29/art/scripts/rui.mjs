@@ -16,7 +16,7 @@ export class R extends C{
  btn(s,x,y,w,h,o={}){const t=this.t,off=o.off;this.sh(off||o.ghost?'#00000000':'#C0780055',12,0,5,()=>this.fill(this.rr(x,y,w,h,17),off?'#E4E0F2':GO));this.fill(this.rr(x,y+3,w,h,17),off?'#D3CEE6':GD);this.fill(this.rr(x,y,w,h,17),off?'#E4E0F2':this.lg(0,y,0,y+h,[[0,'#FFD24F'],[1,'#FFC01C']]));this.T(s,x+w/2,y+h/2+1,o.z||20,{d:1,a:'c',c:off?'#645E86':GI})}
 }
 const o3=12;
-const ex=async(p,y,hot)=>{await p.tray('r-ex',y,108,'مثال',{hot});p.lab(98,y+43,'SW-A','32768',{z:13.5});p.lab(264,y+43,'SW-B','24576',{z:13.5});p.tag('الجذر',181,y+30,{z:14,d:1,h:25,b:GO,c:GI})};
+const ex=async(p,y,hot)=>{await p.tray('r-ex',y,108,'مثال',{hot});p.lab(98,y+44,'SW-A','32768',{z:13.5});p.lab(264,y+44,'SW-B','24576',{z:13.5});p.tag('الجذر',264,y+13.5,{z:13.5,d:1,h:21,b:GO,c:GI})};
 export const S={
  async path(k,lit){const p=new R(390,844,k,'n_path'),t=p.t,X=p.x;t.dark=1;p.sky(300,90);p.halo(96,176,150,'#FFD98A',.5);X.imageSmoothingQuality='high';X.drawImage(await img(lit?'r-lit':'r-path'),0,0,390,844);p.halo(118,392,95,lit?'#FFB84A':'#B79CFF',lit?.4:.28);p.status();
   p.T('Switching',370,57,17.5,{d:1});p.ic('down',370-p.W('Switching',17.5,{d:1})-14,58,15,t.mute,{sw:2.6});{p.m='night';p.beads(66,50,8,lit?4:3,{wave:.25,g:lit?13:15});p.m='n_path';p.T(lit?'٤ أيام':'٣ أيام',50,69,14,{a:'c'});p.snd(116,57,'#E2DDF8')}
