@@ -114,3 +114,13 @@ def test_whoever_only_asks_for_the_headers_gets_them(client):
         answer = client.request("HEAD", path)
         assert answer.status_code == 200 and answer.content == b"" and int(answer.headers["content-length"]) > 0
     assert client.request("HEAD", "/assets/none.js").status_code == 404
+
+
+@pytest.mark.parametrize("folder", ["objects", "models", "worlds/switching"])
+def test_a_picture_with_a_mark_in_its_address_is_kept_for_good(client, tmp_path, folder):
+    """The mark says what the file holds, so the same address never means another picture. Without it, it is looked at again."""
+    place = tmp_path / "dist" / folder
+    place.mkdir(parents=True)
+    (place / "moon.webp").write_bytes(b"a moon")
+    assert "immutable" in get(client, f"/{folder}/moon.webp?v=1a2b").headers["cache-control"]
+    assert "immutable" not in get(client, f"/{folder}/moon.webp").headers["cache-control"]

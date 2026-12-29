@@ -17,21 +17,22 @@ from ..agents.roster import Explainer, ExplainIn
 from ..analytics.mastery import Belief, level
 from ..analytics.models import Mastery
 from ..analytics.service import log_event
+from ..assessment import mistakes, why
 from ..assessment import service as assessment
-from ..assessment import why
 from ..assessment.models import Attempt, Question
 from ..assessment.schemas import ConceptBrief
 from ..core.db import utcnow
 from ..core.deps import Actor
 from ..core.errors import conflict, invalid, not_found
 from ..core.events import ConceptStudied, LessonCompleted, publish
-from ..library.models import Concept, ConceptLink, Document
+from ..library.models import Concept, ConceptLink, Document, Subject
 from ..library.schemas import SourceRef
 from ..memory.models import Card
 from . import engine
 from . import schemas as s
 from .models import Lesson, Segment, StudySession
 from .standing import standings
+from .starters import TryFile, trial_of
 
 # Free recall first, recognition later: options appear only as help after a miss.
 KIND_ORDER = {k: i for i, k in enumerate(("short", "numeric", "cloze", "order", "choice", "multi", "boolean"))}
@@ -55,7 +56,7 @@ def list_lessons(db: Session, me: Actor, subject_id: uuid.UUID) -> list[s.Lesson
 def describe_lessons(db: Session, me: Actor, lessons: list[Lesson]) -> list[s.LessonOut]:
     ids = [x.id for x in lessons]
     concepts: dict[uuid.UUID, list[str]] = defaultdict(list)
-    taught: dict[uuid.UUID, set[uuid.UUID]] = defaultdict(set)
+    ideas: dict[uuid.UUID, list[uuid.UUID]] = defaultdict(list)
     pages: dict[uuid.UUID, list[int]] = defaultdict(list)
     hits: dict[uuid.UUID, int] = defaultdict(int)
     for lesson_id, title, sources, concept_id, exam_hits in db.execute(
@@ -65,12 +66,12 @@ def describe_lessons(db: Session, me: Actor, lessons: list[Lesson]) -> list[s.Le
         .order_by(Segment.position)
     ):
         concepts[lesson_id].append(title)
-        taught[lesson_id].add(concept_id)
+        ideas[lesson_id].append(concept_id)
         pages[lesson_id] += [x["page"] for x in sources if x.get("page")]
         hits[lesson_id] += exam_hits
     stand = standings(db, me.user_id, ids)
     files = {d.id: d for d in db.scalars(select(Document).where(Document.id.in_({x.document_id for x in lessons})))}
-    needs = _needs(db, me, taught)
+    needs = _needs(db, me, {i: set(found) for i, found in ideas.items()})
     result = []
     for lesson in lessons:
         now = stand[lesson.id]
@@ -78,7 +79,8 @@ def describe_lessons(db: Session, me: Actor, lessons: list[Lesson]) -> list[s.Le
         result.append(
             s.LessonOut(
                 id=lesson.id, subject_id=lesson.subject_id, document_id=lesson.document_id, title=lesson.title,
-                minutes=lesson.minutes, origin=lesson.origin, concepts=concepts[lesson.id], exam_hits=hits[lesson.id],
+                minutes=lesson.minutes, origin=lesson.origin, concepts=concepts[lesson.id],
+                concept_ids=ideas[lesson.id], exam_hits=hits[lesson.id],
                 status=now.status, session_id=now.session.id if now.session else None, states=list(now.states),
                 done=now.states.count("done"), parked=now.states.count("parked"),
                 source=s.LessonSource(
@@ -142,6 +144,8 @@ class Study:
         # What an open paper asks comes last, and is not marked here before the paper is handed in.
         held = assessment.held_questions(db, me.user_id)
         self.links = self._find_links()
+        self.trials = self._find_trials()
+        guesses = bool(session.state.get("tries"))
         self.parts = [
             engine.Part(
                 tuple(
@@ -149,6 +153,7 @@ class Study:
                     for q in sorted(by_concept[x.concept_id], key=lambda q: (q.id in held, KIND_ORDER[q.kind], str(q.id)))
                 ),
                 (str(self.links[x.concept_id][0]),) if x.concept_id in self.links else (),
+                guesses and x.concept_id in self.trials,
             )
             for x in self.segments
         ]  # fmt: skip
@@ -185,11 +190,26 @@ class Study:
                     best[own] = (rank[link.relation], other, link.relation)
         return {own: (other, relation) for own, (_, other, relation) in best.items()}
 
+    def _find_trials(self) -> dict[uuid.UUID, TryFile]:
+        """The parts that have a page of their own, with a drawing: some of those that ASCEND wrote."""
+        if self.lesson.origin != "starter":
+            return {}
+        rows = self.db.execute(
+            select(Concept.id, Concept.key, Subject.starter)
+            .join(Subject, Subject.id == Concept.subject_id)
+            .where(Concept.id.in_([x.concept_id for x in self.segments]))
+        )
+        return {concept_id: found for concept_id, key, slug in rows if (found := trial_of(slug, key))}
+
     # --- moving -------------------------------------------------------------
 
     @property
     def segment(self) -> Segment:
         return self.segments[self.state.part]
+
+    @property
+    def trial(self) -> TryFile | None:
+        return self.trials.get(self.segment.concept_id)
 
     @property
     def question(self) -> Question | None:
@@ -208,6 +228,7 @@ class Study:
             raise conflict("wrong_step", "This step is not available now", step=before.step) from exc
         if self.state.results != before.results:
             self._close_part(before)
+            session.state = {k: v for k, v in session.state.items() if k != "picks"}
         spent = int(min(IDLE_LIMIT, max(0, (now - session.updated_at).total_seconds())))
         session.seconds += spent
         log_event(
@@ -226,6 +247,11 @@ class Study:
 
     def _apply(self, action: s.ActionIn) -> None:
         match action.kind:
+            case "try":
+                self._guess(action.pick or "")
+                self._write_guess(action)
+            case "skip":
+                self.state = engine.advance(self.state, engine.Skip(), self.parts)
             case "ready":
                 self.state = engine.advance(self.state, engine.Ready(), self.parts)
             case "reread":
@@ -238,6 +264,26 @@ class Study:
                 self._answer(action)
             case "claim":
                 self._claim(action)
+
+    def _guess(self, pick: str) -> None:
+        trial = self.trial
+        if self.state.step != "try" or trial is None:
+            raise engine.Refused("try")
+        if pick not in trial.devices:
+            raise invalid("not_in_drawing", "The drawing has no such device")
+        self.state = engine.advance(self.state, engine.Tried(pick == trial.right), self.parts)
+        self.session.state = {**self.session.state, "picks": [*self.session.state.get("picks", []), pick]}
+
+    def _write_guess(self, action: s.ActionIn) -> None:
+        """Kept in the journal beside the marked answers, and said to come before the explanation, and whether the idea had
+        been answered about on another day. It is no attempt: it changes neither what is known, nor the notebook of
+        mistakes, nor a review."""
+        n = len(self.state.tries)
+        log_event(
+            self.db, self.me.tenant_id, self.me.user_id, "try", f"try:{self.session.id}:{self.state.part}:{n}", utcnow(),
+            self.lesson.subject_id, self.segment.concept_id, before="explain", met=self._mastery() > 0, given=action.pick,
+            verdict="correct" if self.state.tries[-1] else "incorrect", n=n, ms=action.response_ms,
+        )  # fmt: skip
 
     def _mark(self) -> float:
         return self.me.preferences.target_mastery
@@ -356,6 +402,12 @@ class Study:
                 for i, (x, r) in enumerate(zip(self.segments, state.results, strict=False))
             ],
         )  # fmt: skip
+        trial = self.trial if step != "summary" else None
+        out.drawn = trial is not None
+        if trial and step == "try":
+            out.trial = self._trial(trial)
+        elif trial and step != "recall":
+            out.scene = self._scene(trial)
         if step == "explain":
             out.explain = s.ExplainOut(**self._explanation(self.segment.explanation))
         elif step == "recall" and self.question:
@@ -367,6 +419,8 @@ class Study:
                 out.feedback = assessment.feedback(self.db, attempt, self.question)
                 out.feedback.can_claim = out.feedback.can_claim and state.outcome == "again"
                 out.growth = s.Growth(**session.state["growth"]) if session.state.get("growth") else None
+                if trial:
+                    out.mistake = mistakes.state_of(self.db, self.me.user_id, self.segment.concept_id)
         elif step == "repair":
             out.repair = self._repair()
         elif step == "link":
@@ -374,6 +428,29 @@ class Study:
         elif step == "summary":
             out.summary = self._summary()
         return out
+
+    def _trial(self, t: TryFile) -> s.TryOut:
+        return s.TryOut(
+            scene=t.scene, ask=t.ask, about=t.about, hint=t.hint, example=_devices(t.example), best=t.best, tag=t.tag,
+            devices=_devices(t.devices), wrong=self._wrong(t), left=engine.TRIES - len(self.state.tries),
+        )  # fmt: skip
+
+    def _wrong(self, t: TryFile) -> list[str]:
+        return [x for x in dict.fromkeys(self.session.state.get("picks", [])) if x != t.right]
+
+    def _scene(self, t: TryFile) -> s.SceneOut:
+        guessed = self.state.tries
+        # Whoever changed the words of the part by hand wants to read those.
+        own = self.segment.edited
+        return s.SceneOut(
+            scene=t.scene, devices=_devices(t.devices), right=t.right, tag=t.tag,
+            line=(t.yes if guessed[-1] else t.no) if guessed else "", wrong=self._wrong(t), name=t.name,
+            point="" if own else t.point, text="" if own else t.short,
+            tie=s.TieOut(
+                devices=[s.Device(name=n, number=t.tie.number, mac=mac) for n, mac in t.tie.macs.items()],
+                right=t.tie.right, says=t.tie.says,
+            ),
+        )  # fmt: skip
 
     def _explanation(self, text: str) -> dict[str, Any]:
         x = self.segment
@@ -461,8 +538,18 @@ class Study:
         )  # fmt: skip
 
 
+def _devices(numbers: dict[str, int]) -> list[s.Device]:
+    return [s.Device(name=name, number=number) for name, number in numbers.items()]
+
+
 def start(
-    db: Session, me: Actor, lesson_id: uuid.UUID, *, only_parked: bool = False, at: int | None = None
+    db: Session,
+    me: Actor,
+    lesson_id: uuid.UUID,
+    *,
+    only_parked: bool = False,
+    at: int | None = None,
+    tries: bool = False,
 ) -> tuple[Study, bool]:
     """Opens the lesson, or returns to the session already open on any device."""
     lesson = lesson_or_404(db, lesson_id)
@@ -477,11 +564,11 @@ def start(
         tenant_id=me.tenant_id,
         user_id=me.user_id,
         lesson_id=lesson.id,
-        state={"segments": segments},
+        state={"segments": segments, **({"tries": True} if tries else {})},
         created_at=utcnow(),
     )
     study = Study(db, me, session)
-    session.state = {**session.state, "engine": study.state.dump()}
+    session.step, session.state = study.state.step, {**session.state, "engine": study.state.dump()}
     try:
         with db.begin_nested():
             db.add(session)

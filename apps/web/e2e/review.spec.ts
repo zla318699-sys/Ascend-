@@ -1,6 +1,6 @@
 /** Reviews: they work without a connection and nothing is counted twice when it returns. */
 import { expect, test, type Page } from '@playwright/test';
-import { Person, serviceWorkerReady, withDueCards } from './helpers';
+import { PASSWORD, Person, serviceWorkerReady, withDueCards } from './helpers';
 import { faint, lightAt, small, wrong } from './looked';
 
 const SAID = 'قلتها في سري، ورّيني';
@@ -55,7 +55,9 @@ test('what is written is compared, rated only afterwards, and what fell out come
   await page.getByLabel('اكتب اللي فاكره').fill('مش متأكد خالص من الموضوع ده');
   await expect(page.getByRole('button', { name: /^(نسيتها|صعبة|عارفها|سهلة)/ })).toHaveCount(0);
   await page.getByRole('button', { name: 'قارن إجابتي' }).click();
-  await expect(page.getByText('اللي ناقص')).toBeVisible();
+  // No word of the answer was found in it. The page says what it can tell, and calls nothing missing and nothing forgotten.
+  await expect(page.getByText('المقارنة بالكلمات بس، فاحكم إنت.')).toBeVisible();
+  await expect(page.getByText(/اللي ناقص|اقتراحنا/)).toHaveCount(0);
   await expect(page.getByText('مش متأكد خالص من الموضوع ده')).toBeVisible();
   await page.getByRole('button', { name: /^نسيتها/ }).click();
   for (let i = 1; i < cards.length; i += 1) {
@@ -65,6 +67,20 @@ test('what is written is compared, rated only afterwards, and what fell out come
   }
   await expect(page.getByRole('heading', { name: 'مراجعة النهارده خلصت' })).toBeVisible();
   await expect(page.getByRole('link', { name: 'جرّب أسئلة تانية عليه' })).toHaveAttribute('href', `/practice?concepts=${cards[0]!.concept_id}`);
+});
+
+test('of an answer that says a part of it, the page names what was right and what is missing', async ({ browser, baseURL }) => {
+  const learner = await Person.create(browser, baseURL!);
+  const subject = await learner.post<{ id: string }>('/subjects', { title: 'Switching' });
+  await learner.post('/cards', { subject_id: subject.id, front: 'يعني إيه Broadcast Storm؟', back: 'إطارات بث بتلف في الشبكة من غير ما تقف، لحد ما الأجهزة تنشغل بيها.', hint: '' });
+  const { page } = learner;
+  await page.goto('/review');
+  await page.getByLabel('اكتب اللي فاكره').fill('إطارات بث بتلف في الشبكة ومش بتقف');
+  await page.getByRole('button', { name: 'قارن إجابتي' }).click();
+  await expect(page.getByText(/^اللي قلته صح/)).toContainText('إطارات بث بتلف في الشبكة من غير ما تقف');
+  await expect(page.getByText(/^اللي ناقص/)).toContainText('لحد ما الأجهزة تنشغل بيها');
+  await expect(page.getByText(/^اللي ناقص/)).not.toContainText('إطارات');
+  await expect(page.getByText('اقتراحنا: صعبة')).toBeVisible();
 });
 
 test('cards reviewed offline are sent once when the connection returns', async ({ browser, baseURL }) => {
@@ -103,6 +119,87 @@ test('cards reviewed offline are sent once when the connection returns', async (
   expect(after.cards.filter((c) => new Date(c.due_at) < new Date()).length).toBe(before.cards.length - 2);
 });
 
+/** How many cards the server still waits for. */
+const due = async (learner: Person) => (await learner.get<{ cards: { due_at: string }[] }>('/reviews/queue')).cards.filter((c) => new Date(c.due_at) < new Date()).length;
+/** One card is answered while nothing gets through, and waits on the device. Returns how many the server waited for before that. */
+async function oneWaits(learner: Person) {
+  const { page } = learner;
+  await withDueCards(learner);
+  const all = await due(learner);
+  await page.goto('/review');
+  await serviceWorkerReady(page);
+  await expect.poll(() => kept(page)).toContain('sealed');
+  await page.context().setOffline(true);
+  await page.getByRole('button', { name: 'مش فاكر' }).click();
+  await page.getByRole('button', { name: 'تمام، رجّعهالي بكرة' }).click();
+  await expect(page.getByText('إجابة واحدة مستنية النت')).toBeVisible();
+  return all;
+}
+
+test('what was reviewed without a network is sent as soon as it is back, whatever page is open then', async ({ browser, baseURL }) => {
+  test.setTimeout(80_000);
+  const learner = await Person.create(browser, baseURL!);
+  const { page } = learner;
+  const all = await oneWaits(learner);
+  await page.goto('/settings/account');
+  await expect(page.getByRole('button', { name: 'اخرج', exact: true })).toBeVisible();
+  expect(await due(learner)).toBe(all);
+  await page.context().setOffline(false);
+  await expect.poll(() => due(learner), { timeout: 10_000 }).toBe(all - 1);
+  await page.goto('/review');
+  await expect(page.getByRole('button', { name: 'مش فاكر' })).toBeVisible();
+  await expect(page.getByText('مستنية النت')).toHaveCount(0);
+});
+
+test('what was reviewed without a network is not asked again, on another visit and when the app is opened anew', async ({ browser, baseURL }) => {
+  test.setTimeout(80_000);
+  const learner = await Person.create(browser, baseURL!);
+  const { page } = learner;
+  const all = await oneWaits(learner);
+  const [first, second] = (await learner.get<{ cards: { front: string }[] }>('/reviews/queue')).cards;
+  const goesOn = async (when: string) => {
+    await expect(page.getByRole('heading', { name: second!.front }), when).toBeVisible();
+    await expect(page.getByRole('heading', { name: first!.front }), when).toHaveCount(0);
+    await expect(page.getByText(`السؤال ١ من ${(all - 1).toLocaleString('ar-EG')}`), when).toBeVisible();
+    await expect(page.getByText('إجابة واحدة مستنية النت'), when).toBeVisible();
+  };
+  const way = (name: string) => page.getByRole('navigation').getByRole('link', { name, exact: true }).first();
+  await way('اليوم').click();
+  await expect(page).toHaveURL('/');
+  await way('المراجعة').click();
+  await goesOn('after another page');
+  await page.reload();
+  await goesOn('after the app was opened anew');
+  await page.getByRole('button', { name: SAID }).click();
+  await page.getByRole('button', { name: /^عارفها/ }).click();
+  await expect(page.getByText('إجابتين مستنيين النت')).toBeVisible();
+  await page.context().setOffline(false);
+  await expect.poll(() => due(learner), { timeout: 10_000 }).toBe(all - 2);
+});
+
+test('signing out names the reviews that would be lost, and takes them along once they can be sent', async ({ browser, baseURL }) => {
+  test.setTimeout(80_000);
+  const learner = await Person.create(browser, baseURL!);
+  const { page } = learner;
+  const all = await oneWaits(learner);
+  await page.route('**/api/v1/reviews', (route) => (route.request().method() === 'POST' ? route.abort() : route.continue()));
+  await page.context().setOffline(false);
+  await page.goto('/settings/account');
+  const out = page.getByRole('button', { name: 'اخرج', exact: true });
+  await out.click();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog).toContainText('مراجعة واحدة');
+  await dialog.getByRole('button', { name: 'إلغاء' }).click();
+  await expect(dialog).toHaveCount(0);
+  await page.unroute('**/api/v1/reviews');
+  await out.click();
+  await expect(page).toHaveURL(/signin/);
+  const again = await page.context().request.post('/api/v1/auth/login', { headers: { Origin: baseURL! }, data: { email: learner.email, password: PASSWORD } });
+  expect(again.ok()).toBe(true);
+  // It is there, and once: also where an earlier try had reached the server and only its answer was lost.
+  expect(await due(learner)).toBe(all - 1);
+});
+
 test('on a phone what was said, the answer, and the four ways to grade it stand in one window', async ({ browser, baseURL }, info) => {
   test.skip(info.project.name !== 'phone', 'the sheet is as low as its window is wide');
   const learner = await Person.create(browser, baseURL!, { still: true });
@@ -122,6 +219,58 @@ test('on a phone what was said, the answer, and the four ways to grade it stand 
     if (least > bar - 4) low.push(`${width}x${height}: the grades end at ${Math.round(least)}, the bar begins at ${Math.round(bar)}`);
   }
   expect(low).toEqual([]);
+});
+
+test('with a keyboard in the way, what is written and the button are in the window, and one press is enough', async ({ browser, baseURL }, info) => {
+  test.skip(info.project.name !== 'phone', 'a phone’s keyboard');
+  const learner = await Person.create(browser, baseURL!, { still: true });
+  await withDueCards(learner);
+  const { page } = learner;
+  const field = page.getByLabel('اكتب اللي فاكره');
+  const compare = page.getByRole('button', { name: 'قارن إجابتي' });
+  // What common phones have left above a keyboard, with the bars of their browser taken away as well.
+  for (const [width, height] of [[360, 392], [390, 508], [412, 480]] as const) {
+    const size = `${width}x${height}`;
+    await page.setViewportSize({ width, height: height + 336 });
+    await page.goto('/review');
+    await field.tap();
+    await page.setViewportSize({ width, height });
+    for (const row of [1, 2, 3, 4]) {
+      await page.keyboard.insertText(row === 1 ? 'أول سطر' : `\nسطر ${row}`);
+      await expect(compare, size).toBeInViewport({ ratio: 1 });
+      const at = await field.evaluate((e, n) => { const r = e.getBoundingClientRect(); return r.top + (n - 0.5) * parseFloat(getComputedStyle(e).lineHeight); }, row);
+      expect(at, `${size}: row ${row} is above the button`).toBeLessThan((await compare.boundingBox())!.y);
+      expect(at, `${size}: row ${row} is in the window`).toBeGreaterThan(0);
+    }
+    const { x, y, width: w, height: h } = (await compare.boundingBox())!;
+    await page.touchscreen.tap(x + w / 2, y + h / 2);
+    await expect(page.getByRole('heading', { name: 'الإجابة' }), size).toBeVisible();
+    // The five ways are back when nobody writes any more.
+    await expect(page.locator('[data-dock]')).toBeVisible();
+  }
+});
+
+test('without a network the card and both its buttons are still in one window, and what waits is said', async ({ browser, baseURL }, info) => {
+  test.skip(info.project.name !== 'phone', 'a phone’s window');
+  const learner = await Person.create(browser, baseURL!, { still: true });
+  await withDueCards(learner);
+  const { page } = learner;
+  await page.goto('/review');
+  await serviceWorkerReady(page);
+  await expect.poll(() => kept(page)).toContain('sealed');
+  await page.context().setOffline(true);
+  await page.getByRole('button', { name: 'مش فاكر' }).click();
+  await page.getByRole('button', { name: 'تمام، رجّعهالي بكرة' }).click();
+  await expect(page.getByText('مفيش نت دلوقتي')).toBeVisible();
+  await expect(page.getByText('إجابة واحدة مستنية النت')).toBeVisible();
+  for (const [width, height] of [[390, 844], [412, 839], [360, 740]] as const) {
+    await page.setViewportSize({ width, height });
+    const bar = (await page.locator('[data-dock]').boundingBox())!.y;
+    for (const name of [SAID, 'مش فاكر']) {
+      const button = (await page.getByRole('button', { name }).boundingBox())!;
+      expect(button.y + button.height, `${name} at ${width}x${height}, where the bar begins at ${Math.round(bar)}`).toBeLessThanOrEqual(bar);
+    }
+  }
 });
 
 test('the paper stays under the words while the photograph of a thinner stack is on its way', async ({ browser, baseURL }) => {

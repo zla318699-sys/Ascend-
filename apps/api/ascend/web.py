@@ -59,7 +59,7 @@ def mount(app: FastAPI, dist: Path) -> None:
                 raise HTTPException(404, "Not Found")
             target = page  # client-side route
         # Pictures and models carry the mark of what they hold in their address.
-        marked = path.startswith(("objects/", "models/")) and "v" in request.query_params
+        marked = path.startswith(("objects/", "models/", "worlds/")) and "v" in request.query_params
         hashed = target.is_relative_to(root / "assets") or marked
         # s-maxage is for a cache between here and the visitor, such as Vercel's.
         cache = (

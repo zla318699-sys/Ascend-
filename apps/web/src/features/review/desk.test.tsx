@@ -20,7 +20,7 @@ const server = (answer: Partial<Turned>) => vi.stubGlobal('fetch', vi.fn(async (
 const show = (onGrade = vi.fn()) => { render(<QueryClientProvider client={new QueryClient()}><MemoryRouter><LookProvider><I18nProvider><Desk card={card} left={11} onGrade={onGrade}><p>السؤال ٣ من ١٣</p></Desk></I18nProvider></LookProvider></MemoryRouter></QueryClientProvider>); return onGrade; };
 const press = (name: string | RegExp) => fireEvent.click(screen.getByRole('button', { name }));
 
-beforeEach(() => { asked.length = 0; server({}); });
+beforeEach(() => { asked.length = 0; server({}); vi.stubGlobal('ResizeObserver', class { observe() {} disconnect() {} }); });
 afterEach(() => { vi.unstubAllGlobals(); });
 
 describe('a card on its sheet', () => {
@@ -55,6 +55,26 @@ describe('a card on its sheet', () => {
     expect(screen.getByText('بيبعت لكل المنافذ')).toBeInTheDocument();
     expect(screen.getByText('من غير ما يقرا العنوان')).toBeInTheDocument();
     expect(screen.getByText('اقتراحنا: صعبة')).toBeInTheDocument();
+  });
+  it('runs from the right while an Arabic answer that opens with an English word is written', () => {
+    show();
+    const field = screen.getByLabelText('اكتب اللي فاكره');
+    expect(field).not.toHaveAttribute('dir');
+    fireEvent.change(field, { target: { value: 'Hub بيبعت الإطار لكل المنافذ' } });
+    expect(field).toHaveAttribute('dir', 'rtl');
+  });
+  it('does not call an answer forgotten because it was said in other words', async () => {
+    server({ check: { score: 0, suggested_grade: 1, matched: [], missing: [{ id: '1', text: 'يكرر الإشارة على كل المنافذ' }] } as unknown as Turned['check'] });
+    const onGrade = show();
+    fireEvent.change(screen.getByLabelText('اكتب اللي فاكره'), { target: { value: 'بينادي على الكل' } });
+    press('قارن إجابتي');
+    expect(await screen.findByText(BACK)).toBeInTheDocument();
+    // Words were compared and none was found. That is no ground for a grade, nor for calling the whole answer missing, and the page says so.
+    expect(screen.queryByText('يكرر الإشارة على كل المنافذ')).toBeNull();
+    expect(screen.queryByText(/اقتراحنا/)).toBeNull();
+    expect(screen.getByText('المقارنة بالكلمات بس، فاحكم إنت.')).toBeInTheDocument();
+    press(/^عارفها/);
+    expect(onGrade).toHaveBeenCalledWith(3, expect.any(Number));
   });
   it('has one way on for whoever forgot: the idea in other words, and the card again tomorrow', async () => {
     server({ again: AGAIN });

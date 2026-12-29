@@ -8,7 +8,10 @@ import { fixture, inkOf, inkOn, likeness, Person } from './helpers';
 test('a PDF becomes searchable, cites its page and opens there', async ({ browser, baseURL }) => {
   const { page } = await Person.create(browser, baseURL!);
   await page.goto('/library');
-  await page.getByRole('button', { name: 'ضيف مادة' }).click();
+  // Whoever has no subject yet finds it twice: in the head, and where their own subjects will stand once the server has said so.
+  const add = page.getByRole('button', { name: 'ضيف مادة' });
+  await expect(add).toHaveCount(2);
+  await add.first().click();
   await page.getByLabel('اسم المادة').fill('شبكات');
   await page.getByRole('button', { name: 'ضيف', exact: true }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'شبكات' })).toBeVisible();
@@ -127,7 +130,7 @@ test('a teacher writes a question and it joins the bank', async ({ browser, base
   await dialog.getByLabel('السطر ٢', { exact: true }).fill('الهَب');
   await expect(add).toBeDisabled();
   await dialog.getByLabel('الاختيار ١ صح').check();
-  await add.click();
+  await add.first().click();
   await expect(dialog).toBeHidden();
   await expect(page.getByText('أنهي جهاز بيوصّل شبكتين مختلفتين؟')).toBeVisible();
   // The same question again is refused with a reason.
@@ -136,7 +139,7 @@ test('a teacher writes a question and it joins the bank', async ({ browser, base
   await dialog.getByLabel('السطر ١', { exact: true }).fill('الراوتر');
   await dialog.getByLabel('السطر ٢', { exact: true }).fill('الهَب');
   await dialog.getByLabel('الاختيار ١ صح').check();
-  await add.click();
+  await add.first().click();
   await expect(dialog.getByRole('alert')).toContainText('موجود في البنك');
 });
 

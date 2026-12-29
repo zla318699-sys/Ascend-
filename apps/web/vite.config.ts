@@ -51,8 +51,8 @@ const inlineBoot = (): Plugin => ({
       const letters = (which: RegExp) => Object.keys(bundle ?? {}).filter((name) => name.endsWith('.woff2') && which.test(name)).map((name) => `/${name}`).join(' ');
       const files = (...parts: string[]) => filesOf(bundle ?? {}, parts).map((name) => `/${name}`).join(' ');
       const source = readFileSync(file, 'utf8')
-        .replace('__HOME__', files('app/shell.tsx', 'features/today/today.tsx')).replace('__TILES__', files('app/shell.tsx', 'features/today/today.tsx', 'features/today/home-view.tsx')).replace('__AUTH__', files('features/auth/sign-in.tsx')).replace('__LESSON__', files('features/study/session.tsx', 'features/studio/scene-for.tsx'))
-        .replace('__FONTS__', letters(/\/(vazirmatn-arabic-(400|600)|atkinson-hyperlegible-next-latin-(400|600)|alyamama-latin-700)-normal-/)).replace('__READING__', letters(/\/alyamama-(arabic|latin)-500-normal-/)).replaceAll('__MARK__', MARK);
+        .replace('__HOME__', files('app/shell.tsx', 'features/today/today.tsx')).replace('__TILES__', files('app/shell.tsx', 'features/today/today.tsx', 'features/today/home-view.tsx')).replace('__ROAD__', files('features/road/frame.tsx')).replace('__AUTH__', files('features/auth/sign-in.tsx')).replace('__LESSON__', files('features/study/session.tsx', 'features/studio/scene-for.tsx'))
+        .replace('__FONTS__', letters(/\/(vazirmatn-arabic-(400|600)|atkinson-hyperlegible-next-latin-(400|600)|alyamama-latin-700)-normal-/)).replace('__WORLD__', letters(/\/(vazirmatn-arabic-(400|600)|atkinson-hyperlegible-next-latin-(400|600)|baloo-bhaijaan-2-(arabic|latin)-700)-normal-/)).replace('__READING__', letters(/\/alyamama-(arabic|latin)-500-normal-/)).replaceAll('__MARK__', MARK);
       const { code } = await minify(file, source, { mangle: true, compress: true });
       return html.replace('<!-- boot -->', () => `<script>${code.trim()}</script>`)
         .replace('<!-- first -->', () => firstScreen({ title: ar.auth.signInTitle, hint: ar.auth.signInHint, waiting: ar.common.loading }));
@@ -86,7 +86,7 @@ const markOf = (...folders: string[]): string => {
   return hash.digest('hex').slice(0, 8);
 };
 
-const MARK = markOf('objects', 'models');
+const MARK = markOf('objects', 'models', 'worlds');
 
 /** The icons that these files, or the files of these folders, draw. */
 const iconsOf = (places: string[], also: string[] = []): RegExp => {
@@ -211,11 +211,11 @@ export default defineConfig({
           // each other, which broke the concept map. `npm run budget` now fails on both.
           groups: [
             { name: 'react', test: /node_modules[\\/](react|react-dom|scheduler|react-router|@tanstack|use-sync-external-store)[\\/]/, priority: 10 },
-            { name: 'core', test: /src[\\/]((ade|api|app|i18n|ui)[\\/](?!en\.ts|contrast|rooms|motion-features|fold|styles\.css|figures|sketch|working|moves|shell|ways?\.|search-field|panes|stage|field|choice|text|progress|direction|use-(?!wide)|focus|problem|missing|update\.|send-file|when-seen)|features[\\/]practice[\\/]links)/, priority: 5 },
+            { name: 'core', test: /src[\\/]((ade|api|app|i18n|ui)[\\/](?!en\.ts|contrast|rooms|motion-features|fold|styles\.css|figures|sketch|working|moves|shell|ways?\.|writing|waiting|search-field|panes|stage|field|choice|text|progress|direction|use-(?!wide)|focus|problem|missing|update\.|send-file|when-seen)|features[\\/]practice[\\/]links)/, priority: 5 },
             // The fields, which signing in needs as well.
             { name: 'field', test: /src[\\/]ui[\\/](field|choice)\.tsx/, priority: 5 },
             // The navigation around a page, and what only pages inside it show. After the core, or it would take along whatever it is made of.
-            { name: 'shell', test: /src[\\/](app[\\/](shell|ways)\.tsx|features[\\/]search[\\/]host\.tsx|features[\\/]today[\\/]notices\.tsx|ui[\\/](stage|sketch)\.tsx|features[\\/]review[\\/]ladder\.tsx)/, priority: 4 },
+            { name: 'shell', test: /src[\\/](app[\\/](shell|ways|writing)\.tsx?|features[\\/]search[\\/]host\.tsx|features[\\/]today[\\/]notices\.tsx|ui[\\/](stage|sketch)\.tsx|features[\\/]review[\\/]ladder\.tsx)/, priority: 4 },
             // What a page for one piece of work is made of: a lesson, a sitting, an exam, a card. Today has none of it.
             { name: 'task', test: /src[\\/](app[\\/](focus|problem)\.tsx|ui[\\/](text|progress|direction|moves|use-slide)\.tsx?|features[\\/]study[\\/](question|feedback|source)\.tsx)/, priority: 4 },
             // The way in. Whoever is in already does not need it.

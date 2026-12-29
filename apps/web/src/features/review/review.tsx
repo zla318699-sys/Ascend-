@@ -1,6 +1,7 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Plus } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router';
 import { api } from '@/api/client';
 import { newId } from '@/api/id';
 import { keys, refreshProgress } from '@/api/queries';
@@ -21,8 +22,8 @@ import { Section } from '@/ui/text';
 import { Tile, TileHead } from '@/ui/tile';
 import { CardDialog } from './card-dialog';
 import { Desk, type Grade } from './desk';
-import { dueNow, outbox } from './outbox';
-import { loadQueue, packForTheRoad, type QueueCard as Card } from './turn';
+import { dueNow, ideaFirst, outbox } from './outbox';
+import { loadQueue, packForTheRoad, type Queue, type QueueCard as Card } from './turn';
 
 const own = words({
   at: 'السؤال {n} من {total}',
@@ -70,6 +71,7 @@ export function Review() {
   const say = useErrorText();
   const online = useOnline();
   const { ladder = [1, 4, 7, 14, 30, 60] } = useAccount().user.preferences;
+  const [params] = useSearchParams();
   const [done, setDone] = useState<ReadonlyMap<string, { card: Card; grade: Grade }>>(new Map());
   const [ahead, setAhead] = useState(false);
   const [waiting, setWaiting] = useState(0);
@@ -81,9 +83,10 @@ export function Review() {
   // Two days of cards stay on the device, so a journey without a connection is not a lost day.
   useEffect(() => { if (online && here) void packForTheRoad(); }, [online, here]);
   useEffect(() => {
-    if (!online) return;
     let retry: ReturnType<typeof setTimeout> | undefined;
     void outbox.waiting().then(async (n) => {
+      // What was left here on an earlier visit is said as well.
+      if (!online) { setWaiting(n); return; }
       if (n === 0) return;
       const result = await outbox.flush();
       setWaiting(result.waiting);
@@ -96,7 +99,7 @@ export function Review() {
   const now = new Date();
   const cards = queue.data?.cards ?? [];
   const over = new Set(done.keys());
-  const due = ahead ? cards.filter((c) => !done.has(c.id)) : dueNow(cards, over, now);
+  const due = ideaFirst(ahead ? cards.filter((c) => !done.has(c.id)) : dueNow(cards, over, now), params.get('idea'));
   const card = due[0];
   const later = cards.filter((c) => !done.has(c.id)).length;
   const total = done.size + due.length;
@@ -105,19 +108,23 @@ export function Review() {
   const grade = (value: Grade, ms: number) => {
     if (!card) return;
     setDone((d) => new Map(d).set(card.id, { card, grade: value }));
+    // Whatever else shows what waits counts it out at once.
+    client.setQueryData<Queue>(keys.reviews, (q) => q && { ...q, cards: q.cards.filter((c) => c.id !== card.id) });
     window.scrollTo({ top: 0 });
     outbox.add({ card_id: card.id, client_id: newId(), grade: value, reviewed_at: new Date().toISOString(), response_ms: Math.min(ms, 600_000) })
       .then((r) => { setWaiting(r.waiting); if (r.sent && due.length === 1) refreshProgress(client); }, (error: unknown) => toast(say(error), 'error'));
   };
 
+  // Where a card lies, what waits for the network goes on in the same line. The strip at the top of the page has said the rest, and the room belongs to the card.
+  const waits = <span role="status">{waiting > 0 ? `${comma}${t('review.waiting', { count: waiting })}` : null}</span>;
   const head = (
     <PageHead thing="cards" title={t('review.title')} action={<IconButton label={t('review.addCard')} onClick={() => setWriting(true)}><Plus size={22} aria-hidden /></IconButton>}
-      hint={<Held known={!queue.isPending} lines={[1, 1]}>{card ? <Turning>{`${words('at', { n: number(done.size + 1), total: number(total) })}${comma}${t('review.about', { time: minutes(Math.max(1, Math.round(due.length * 0.75))) })}`}</Turning> : queue.data?.next_due_at ? t('review.nextAt', { when: relativeDay(queue.data.next_due_at) }) : t('review.methodHint')}</Held>} />
+      hint={<Held known={!queue.isPending} lines={[1, 1]}>{card ? <><Turning>{`${words('at', { n: number(done.size + 1), total: number(total) })}${comma}${t('review.about', { time: minutes(Math.max(1, Math.round(due.length * 0.75))) })}`}</Turning>{waits}</> : queue.data?.next_due_at ? t('review.nextAt', { when: relativeDay(queue.data.next_due_at) }) : t('review.methodHint')}</Held>} />
   );
   const said = <>{!online ? <Notice tone="warning" live>{t('review.offline')}</Notice> : null}{waiting > 0 ? <Notice tone="info" live>{t('review.waiting', { count: waiting })}</Notice> : null}</>;
   const write = <CardDialog open={writing} onClose={() => setWriting(false)} />;
   // A question lies on its sheet, on a table of its own. What comes before and after it is a page like the others.
-  if (card) return <><Desk card={card} left={due.length} onGrade={grade}>{head}{said}</Desk>{write}</>;
+  if (card) return <><Desk card={card} left={due.length} onGrade={grade}>{head}</Desk>{write}</>;
   return (
     <div className="grid grid-cols-1 gap-(--gap)">
       {head}

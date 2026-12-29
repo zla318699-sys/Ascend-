@@ -5,7 +5,9 @@ import { useLook } from '@/ade/theme';
 import { LIGHT, STYLES, THEMES } from '@/ade/rooms';
 import type { Hour, StyleId, ThemeId } from '@/ade/tokens';
 import { usePreferences } from '@/api/session';
+import { roadIsOpen } from '@/app/lock';
 import { Shelf, SubjectTile } from '@/features/library/subject-tile';
+import { turnRoad } from '@/features/road/key';
 import { AnswerForm, ConfidencePicker, Stem, type Answer } from '@/features/study/question';
 import { FirstPage } from '@/features/today/first-page';
 import { useI18n } from '@/i18n';
@@ -27,11 +29,13 @@ import { settingsWords } from '@/features/settings/settings-words';
 const own = words({
   title: 'معمل الأشكال', hint: 'نفس الشاشة، ونفس المحتوى، ونفس الوظايف، في تسع ستايلات. بيختلف الشكل بس.', sample: 'البيانات هنا طالب وهمي ثابت، مش بياناتك.',
   screen: 'الشاشة', home: 'اليوم', question: 'سؤال', library: 'المكتبة', parts: 'المكوّنات', size: 'المقاس', desktop: 'كمبيوتر', phone: 'موبايل', view: 'العرض', all: 'كلهم جنب بعض', one: 'واحد واحد', room: 'الغرفة',
+  road: 'الشكل الجديد: طريق بمحطات', roadHint: 'مقفول لكل الناس. تقدر تفتحه على الجهاز ده بس، لمادة Switching، وترجع منه من صفحة «أنا».', roadOpen: 'افتحه على الجهاز ده', roadShut: 'ارجع للشكل القديم',
   base: 'الأساس', use: 'استخدمه في التطبيق', used: 'ستايل {name} اتطبّق.', mine: 'ده ستايلك', prev: 'الستايل اللي قبله', next: 'الستايل اللي بعده', of: '{at} من {total}', frame: '{screen} بستايل {style}',
   name: 'اسمك', email: 'البريد', pick: 'اختار', on: 'مفتوح', off: 'مقفول', primary: 'الزرار الأساسي', quiet: 'زرار هادي', plain: 'زرار نصي', danger: 'امسح', disabled: 'مش متاح', good: 'صح', due: 'قرّب يتنسي', bad: 'غلط', note: 'رسالة بتقول إيه اللي حصل وتعمل إيه.', progress: 'التقدّم', tones: 'الخامات', velvet: 'قطيفة', paper: 'ورق', tint: 'لون هادي', well: 'تجويف',
 }, {
   title: 'Style Lab', hint: 'One screen, one content, the same functions, in nine styles. Only the look differs.', sample: 'The data here is a made-up learner, always the same. It is not yours.',
   screen: 'Screen', home: 'Today', question: 'Question', library: 'Library', parts: 'Parts', size: 'Size', desktop: 'Desktop', phone: 'Phone', view: 'View', all: 'Side by side', one: 'One by one', room: 'Room',
+  road: 'The new look: a road of stations', roadHint: 'Locked for everybody. You can open it on this device only, for Switching, and go back from the page “Me”.', roadOpen: 'Open it on this device', roadShut: 'Back to the old look',
   base: 'Base', use: 'Use it in the app', used: 'The {name} style is on.', mine: 'This is your style', prev: 'Previous style', next: 'Next style', of: '{at} of {total}', frame: '{screen} in the {style} style',
   name: 'Your name', email: 'Email', pick: 'Choose', on: 'On', off: 'Off', primary: 'Primary button', quiet: 'Quiet button', plain: 'Plain button', danger: 'Delete', disabled: 'Not available', good: 'Right', due: 'Fading', bad: 'Wrong', note: 'A message that says what happened and what to do.', progress: 'Progress', tones: 'Materials', velvet: 'Velvet', paper: 'Paper', tint: 'Quiet colour', well: 'Well',
 });
@@ -120,6 +124,10 @@ export function StyleLab() {
   return (
     <div className="grid grid-cols-1 gap-(--gap)">
       <PageHead thing="swatches" title={say('title')} hint={say('hint')}><p className="text-small text-muted">{say('sample')}</p></PageHead>
+      <Tile className="flex flex-wrap items-center justify-between gap-3 p-4 @3xl/page:p-5">
+        <div className="min-w-0 flex-[1_1_18rem]"><TileHead title={say('road')} /><p className="measure mt-1 text-small text-muted">{say('roadHint')}</p></div>
+        <Button look="quiet" onClick={() => turnRoad(!roadIsOpen())}>{say(roadIsOpen() ? 'roadShut' : 'roadOpen')}</Button>
+      </Tile>
       <Tile className="grid items-end gap-4 p-4 @2xl/page:grid-cols-2 @3xl/page:p-5 @5xl/page:grid-cols-4">
         <Segmented label={say('screen')} value={screen} onChange={(v) => put('screen', v)} options={SCREENS.map((s) => ({ value: s, label: say(s) }))} />
         <Segmented label={say('size')} value={phone ? 'phone' : 'desktop'} onChange={(v) => put('size', v === 'phone' ? v : null)} options={[{ value: 'desktop', label: say('desktop') }, { value: 'phone', label: say('phone') }]} />

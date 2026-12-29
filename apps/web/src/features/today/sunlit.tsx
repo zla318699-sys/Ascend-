@@ -54,11 +54,21 @@ const Part = ({ className, title, action, children }: { className: string; title
   <section className={cx('sun-part', className)}><header><h2>{title}</h2>{action}</header>{children}</section>
 );
 
-/** The day in three lines: the cards, the exam and the time. Each leads to its own page. */
+/** The day in three lines: the cards, the exam and the time. Each leads to its own page. What needs a second line, such as an exam of a long name, takes its room from the plant: `--more` in sunlit.css. */
 function Waits({ home }: { home: Home }) {
   const { t } = useI18n();
+  const list = useRef<HTMLUListElement>(null);
+  useLayoutEffect(() => {
+    const ul = list.current!;
+    if (typeof ResizeObserver === 'undefined') return;
+    const measure = () => ul.closest<HTMLElement>('.sun')!.style.setProperty('--more', `${Math.max(0, ul.offsetHeight - 3 * parseFloat(getComputedStyle(ul.querySelector('a')!).minHeight))}px`);
+    const watch = new ResizeObserver(measure);
+    watch.observe(ul);
+    measure();
+    return () => watch.disconnect();
+  }, []);
   return (
-    <ul aria-label={t('home.strip')} className="t-strip sun-waits">
+    <ul ref={list} aria-label={t('home.strip')} className="t-strip sun-waits">
       {useWaits(home).map(({ to, waits, lead, note }) => <li key={to} data-waits={waits || undefined}><Link to={to}><strong>{lead}</strong> <bdi>{note}</bdi></Link></li>)}
     </ul>
   );

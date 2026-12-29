@@ -1,9 +1,14 @@
 import { createBrowserRouter, type RouteObject } from 'react-router';
 import { PageError, RouteError } from './error';
 import { GuestOnly, RequireAccount, Splash } from './guard';
+import { roadIsOpen } from './lock';
 
 /** Whatever falls inside the shell falls alone. */
 const alone = (pages: RouteObject[]): RouteObject[] => [{ errorElement: <PageError />, children: pages }];
+
+/** The new first page stands beside the old one, and is locked: app/lock.ts. One file holds it with what stands around it, so nobody else fetches any of it. */
+const road = roadIsOpen();
+const world = (page: 'RoadShell' | 'Road' | 'MePage') => async () => ({ Component: (await import('@/features/road/frame'))[page] });
 
 export const router = createBrowserRouter([
   {
@@ -29,9 +34,10 @@ export const router = createBrowserRouter([
           { path: 'welcome', lazy: async () => ({ Component: (await import('@/features/onboarding/welcome')).Welcome }) },
           {
             // Its own file: whoever signs in, reads a lesson or sits an exam has no use for the navigation.
-            lazy: async () => ({ Component: (await import('./shell')).Shell }),
+            lazy: road ? world('RoadShell') : async () => ({ Component: (await import('./shell')).Shell }),
             children: alone([
-              { index: true, lazy: async () => ({ Component: (await import('@/features/today/today')).Today }) },
+              { index: true, lazy: road ? world('Road') : async () => ({ Component: (await import('@/features/today/today')).Today }) },
+              ...(road ? [{ path: 'me', lazy: world('MePage') }] : []),
               { path: 'study', lazy: async () => ({ Component: (await import('@/features/study/study')).Study }) },
               { path: 'exams', lazy: async () => ({ Component: (await import('@/features/exams/exams')).Exams }) },
               { path: 'plan', lazy: async () => ({ Component: (await import('@/features/plan/plan')).PlanPage }) },

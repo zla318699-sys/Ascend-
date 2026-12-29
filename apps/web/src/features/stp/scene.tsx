@@ -111,6 +111,36 @@ function Stopped({ side, style, hit }: { side: 'before' | 'after'; style: CSSPro
   return <span ref={box} className="stp-stop" data-side={inside ? (side === 'before' ? 'after' : 'before') : side} data-inside={inside || undefined} style={style} data-hit={hit}><span className="stp-sign"><X size={16} strokeWidth={3} aria-hidden /></span><span>{say('stopped')}</span></span>;
 }
 
+/** From the middle of a cable outwards. */
+const SHARES = [0.5, 0.44, 0.56, 0.38, 0.62, 0.32, 0.68, 0.26, 0.74, 0.2, 0.8, 0.14, 0.86] as const;
+/** The word on a cut cable. It stands as near to the middle as it can without lying on another word, whatever the window, the language and the size of the letters. */
+function Cut({ line, shape }: { line: [number, number][]; shape: Shape }) {
+  const say = useWords(SAY);
+  const box = useRef<HTMLSpanElement>(null);
+  const [share, setShare] = useState<number>(SHARES[0]);
+  useLayoutEffect(() => {
+    const look = () => {
+      const [me, set] = [box.current!, box.current!.closest('.stp-set')!];
+      const [mine, all, seen] = [me, set, set.closest('.stp-stage')!].map((e) => e.getBoundingClientRect()) as [DOMRect, DOMRect, DOMRect];
+      const words = [...set.querySelectorAll('.stp-port, .stp-sign, .stp-stop > :last-child, .stp-name > *')].map((e) => e.getBoundingClientRect());
+      // The bar of the lesson lies on the top of the scene, and the edge of the sheet on its foot: room.css.
+      const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+      const [top, foot] = [seen.top + 4 * rem, seen.bottom - 1.25 * rem];
+      setShare(SHARES.find((at) => {
+        const [x, y] = along(line, at);
+        const [left, up] = [all.left + (x / SIZE[shape][0]) * all.width - mine.width / 2, all.top + (y / SIZE[shape][1]) * all.height - mine.height / 2];
+        const [right, down] = [left + mine.width, up + mine.height];
+        return left > seen.left && right < seen.right && up > top && down < foot && words.every((w) => right + 2 <= w.left || left - 2 >= w.right || down + 1 <= w.top || up - 1 >= w.bottom);
+      }) ?? SHARES[0]);
+    };
+    look();
+    // The word of the port that has stopped may turn to its other side in the same moment.
+    const again = requestAnimationFrame(look);
+    return () => cancelAnimationFrame(again);
+  });
+  return <span ref={box} className="stp-cut" style={spot(shape, along(line, share))}><Scissors size={15} aria-hidden />{say('cut')}</span>;
+}
+
 /** What a port does, beside its socket. The one that has stopped has a sign of its own on its cable. */
 function PortSign({ port, lab, shape, base }: { port: Port; lab: Lab; shape: Shape; base: Base }) {
   const say = useWords(SAY);
@@ -154,7 +184,7 @@ export function Scene({ lab, act, resting }: { lab: Lab; act: Dispatch<Deed>; re
     // As wide as a thumb, whatever the picture has been scaled to.
     return hold ? nearest(plan, [((e.clientX - r.left) / r.width) * w, ((e.clientY - r.top) / r.height) * h], (24 / r.width) * w) : null;
   };
-  const middle = (link: LinkId) => along(from(plan, link, link.slice(0, 3) as SwitchId), 0.5);
+  const cable = (link: LinkId) => from(plan, link, link.slice(0, 3) as SwitchId);
   const cutting = lab.next && lab.next.cut !== lab.net.cut ? (lab.next.cut ?? null) : lab.net.cut;
   return (
     <div ref={box} className="stp-stage" data-photograph data-resting={resting || undefined} onFocus={comeBack}>
@@ -177,7 +207,7 @@ export function Scene({ lab, act, resting }: { lab: Lab; act: Dispatch<Deed>; re
             <svg viewBox={`0 0 ${w} ${h}`} aria-hidden className="stp-traffic"><Traffic lab={lab} shape={drawn.shape} base={drawn.base} still={still} /></svg>
             <div aria-hidden>
               {view.root ? view.ports.map((p) => <PortSign key={`${p.at}${p.link}`} port={p} lab={lab} shape={drawn.shape} base={drawn.base} />) : null}
-              {cutting ? <span className="stp-cut" style={spot(drawn.shape, middle(cutting))}><Scissors size={15} aria-hidden />{say('cut')}</span> : null}
+              {cutting ? <Cut key={cutting} line={cable(cutting)} shape={drawn.shape} /> : null}
             </div>
             {SWITCHES.map((id) => {
               const { left, right, back } = plan.switches[id];

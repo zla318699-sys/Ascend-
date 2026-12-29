@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { OfflineError } from '@/api/client';
-import { createOutbox, dueNow, type Review } from './outbox';
+import { createOutbox, dueNow, ideaFirst, type Review } from './outbox';
 
 const review = (id: string): Review => ({ card_id: `card-${id}`, client_id: `review-${id}`, grade: 3, reviewed_at: '2026-12-23T18:00:00Z', response_ms: 900 });
 const memory = () => {
@@ -48,5 +48,14 @@ describe('what is due', () => {
     const now = new Date('2026-12-23T18:00:00Z');
     const cards = [at('a', '2026-12-23T10:00:00Z'), at('b', '2026-12-24T10:00:00Z'), at('c', '2026-12-22T10:00:00Z')];
     expect(dueNow(cards, new Set(['c']), now).map((c) => c.id)).toEqual(['a']);
+  });
+});
+
+describe('a review that was asked for by its idea', () => {
+  const cards = [{ id: '1', concept_id: 'a' }, { id: '2', concept_id: 'b' }, { id: '3', concept_id: null }, { id: '4', concept_id: 'b' }];
+  it('begins with the cards of that idea, and leaves none of the others out', () => { expect(ideaFirst(cards, 'b').map((c) => c.id)).toEqual(['2', '4', '1', '3']); });
+  it('keeps the order of the server when no idea was named, or none of its cards is there', () => {
+    expect(ideaFirst(cards, null)).toBe(cards);
+    expect(ideaFirst(cards, 'gone').map((c) => c.id)).toEqual(['1', '2', '3', '4']);
   });
 });

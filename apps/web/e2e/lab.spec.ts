@@ -311,17 +311,45 @@ for (const [name, look, size] of [
   });
 }
 
-test('on a phone the scene, the name of the part, its first words and what can be done lie in one window', async ({ browser, baseURL }, info) => {
-  test.skip(info.project.name !== 'phone', 'on a wide window they stand side by side');
-  const learner = await Person.create(browser, baseURL!, { still: true });
-  const { page } = learner;
-  // The second part, where everything can be done in the lab that there is to do.
+/** The second part, where everything can be done in the lab that there is to do. */
+async function openAtTheTree(learner: Person) {
   let now = await open(learner);
   for (let i = 0; !(now.step === 'explain' && now.part === 1); i += 1) {
     const kind = now.step === 'recall' ? 'answer' : now.step === 'explain' ? 'ready' : 'continue';
     now = await learner.post<Session>(`/study-sessions/${now.id}/actions`, { client_id: `w-${i}-${now.id}`.slice(0, 60), version: now.version, kind, ...(kind === 'answer' ? { answer: (await answerKey(now.question!.id))[now.question!.id], confidence: 3, response_ms: 4000 } : {}) });
   }
-  await page.reload();
+  await learner.page.reload();
+  await expect(learner.page.getByRole('heading', { level: 1, name: 'بروتوكول شجرة الامتداد' })).toBeVisible();
+}
+
+test('on a phone the lab comes back into view when something is pressed below it, and a key keeps its place', async ({ browser, baseURL }, info) => {
+  test.skip(info.project.name !== 'phone', 'on a wide window nothing lies over the scene');
+  const learner = await Person.create(browser, baseURL!);
+  const { page } = learner;
+  await openAtTheTree(learner);
+  await settled(page);
+  const send = page.getByRole('button', { name: 'ابعت بث من SW1' });
+  // The thumb brings the button up, and with it the sheet goes over the scene.
+  await page.evaluate(() => window.scrollTo(0, 260));
+  await expect(send).toBeInViewport({ ratio: 1 });
+  expect((await astray(page)).join(), 'the scene lies under the sheet').toContain('meets the sheet');
+  await send.tap();
+  // What was pressed happens on the scene, and the first switch is reached after a second.
+  await expect.poll(() => astray(page), { timeout: 900, intervals: [100] }).toEqual([]);
+  await expect(page.getByText(/البث وصل كل سويتش مرة واحدة/)).toBeInViewport();
+
+  // With a key the page stays, or what has the focus would be gone from the window.
+  await new Keys(page).button('ابعت بث من SW1');
+  await page.waitForTimeout(500);
+  await expect(send).toBeFocused();
+  await expect(send).toBeInViewport({ ratio: 1 });
+});
+
+test('on a phone the scene, the name of the part, its first words and what can be done lie in one window', async ({ browser, baseURL }, info) => {
+  test.skip(info.project.name !== 'phone', 'on a wide window they stand side by side');
+  const learner = await Person.create(browser, baseURL!, { still: true });
+  const { page } = learner;
+  await openAtTheTree(learner);
   // The phone of the chosen picture, a common one, and a small one: there the steps of the tree come after a short movement of the thumb.
   for (const [width, height, seen] of [[390, 844, ['name', 'words', 'told', 'priority', 'steps']], [412, 839, ['name', 'words', 'told', 'priority', 'steps']], [360, 740, ['name', 'words', 'told', 'priority']]] as const) {
     await page.setViewportSize({ width, height });
@@ -349,6 +377,93 @@ test('what is opened beside the lesson opens where it can be seen', async ({ bro
     }
     await page.context().close();
   }
+});
+
+test('the scene stays where it is when its lowest cable gets the focus', async ({ browser, baseURL }, info) => {
+  test.skip(info.project.name !== 'phone', 'on a wide window the whole scene is in it');
+  const learner = await Person.create(browser, baseURL!, { still: true });
+  const { page } = learner;
+  await page.setViewportSize({ width: 360, height: 740 });
+  await openAtTheTree(learner);
+  await settled(page);
+  const top = () => page.locator('.stp-name').first().evaluate((e) => Math.round(e.getBoundingClientRect().top));
+  const before = await top();
+  // From something on the sheet to the cable that lies half under its edge.
+  await press(page, 'المنفذ المتوقف');
+  await page.getByRole('button', { name: 'كابل SW2-SW3' }).focus();
+  await page.waitForTimeout(250);
+  expect(await top(), 'the name of the first switch').toBe(before);
+});
+
+/** Letters of the scene that something drawn after them lies on. A line is higher than its letters, so the ink itself is measured. */
+const crowded = (page: Page) => page.evaluate(() => {
+  const pen = document.createElement('canvas').getContext('2d')!;
+  const ink = (e: Element) => {
+    const text = e.textContent!.trim();
+    if (!text || e.matches('.stp-name')) return e.getBoundingClientRect();
+    const [range, style] = [document.createRange(), getComputedStyle(e)];
+    range.selectNodeContents(e);
+    const line = range.getBoundingClientRect();
+    pen.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+    const m = pen.measureText(text);
+    const base = line.top + (line.height - m.fontBoundingBoxAscent - m.fontBoundingBoxDescent) / 2 + m.fontBoundingBoxAscent;
+    return new DOMRect(line.left, base - m.actualBoundingBoxAscent, line.width, m.actualBoundingBoxAscent + m.actualBoundingBoxDescent);
+  };
+  const all = [...document.querySelectorAll('.stp-cut, .stp-port, .stp-sign, .stp-stop > :last-child, .stp-name')].filter((e) => e.checkVisibility());
+  return all.flatMap((under, i) => all.slice(i + 1).flatMap((over) => {
+    const [r, o] = [ink(under), over.getBoundingClientRect()];
+    const [x, y] = [Math.min(r.right, o.right) - Math.max(r.left, o.left), Math.min(r.bottom, o.bottom) - Math.max(r.top, o.top)];
+    return x < 1 || y < 1 ? [] : [`"${over.textContent || 'x'}" lies on "${under.textContent || 'x'}" by ${Math.round(x)}x${Math.round(y)}`];
+  }));
+});
+
+for (const size of [{ width: 390, height: 844 }, { width: 360, height: 740 }, { width: 820, height: 1180 }]) {
+  test(`no word of the scene lies on another, whichever switch is the root and whichever cable is cut: ${size.width}`, async ({ browser, baseURL }, info) => {
+    test.skip((info.project.name === 'phone') !== (size.width < 700), 'a window of the other kind');
+    test.setTimeout(80_000);
+    const learner = await Person.create(browser, baseURL!, { still: true });
+    const { page } = learner;
+    await page.setViewportSize(size);
+    await openAtTheTree(learner);
+    await settled(page);
+    await press(page, 'المنفذ المتوقف');
+    const shown = async () => { const show = page.getByRole('button', { name: 'ورّيني' }); if (await show.isVisible()) await show.click(); };
+    const cut = async (link: string, done: boolean) => { await page.getByRole('button', { name: `كابل ${link}${done ? '، مقطوع' : ''}`, exact: true }).focus(); await page.keyboard.press('Enter'); };
+    for (const root of ['SW1', 'SW2', 'SW3']) {
+      const name = page.locator('.stp-switch', { hasText: root });
+      await name.click();
+      while (await name.locator('.stp-root').count() === 0) { await press(page, `قلّل أولوية ${root} بـ 4096`); await shown(); }
+      for (const link of ['SW1-SW2', 'SW1-SW3', 'SW2-SW3']) {
+        await cut(link, false);
+        await expect(page.locator('.stp-cut')).toBeVisible();
+        await expect.poll(() => crowded(page), { message: `${root} is the root, ${link} is asked about`, timeout: 1500 }).toEqual([]);
+        await shown();
+        await expect.poll(() => crowded(page), { message: `${root} is the root, ${link} is cut`, timeout: 1500 }).toEqual([]);
+        expect(await astray(page), `${root} is the root, ${link} is cut`).toEqual([]);
+        await cut(link, true); await shown();
+      }
+    }
+  });
+}
+
+test('without a network the lab goes on, and what says so covers nothing of it', async ({ browser, baseURL }) => {
+  const learner = await Person.create(browser, baseURL!, { still: true });
+  const { page } = learner;
+  await openAtTheTree(learner);
+  await settled(page);
+  await page.context().setOffline(true);
+  const strip = page.getByText('مفيش نت دلوقتي');
+  await expect(strip).toBeVisible();
+  const { x, y, width, height } = (await strip.boundingBox())!;
+  const covered = await page.evaluate((s) => [...document.querySelectorAll('.stp-name, .stp-bar, .stp-table summary, .stp-sheet h1')].filter((e) => {
+    const r = e.getBoundingClientRect();
+    return e.checkVisibility() && r.left < s.right - 1 && r.right > s.left + 1 && r.top < s.bottom - 1 && r.bottom > s.top + 1;
+  }).map((e) => `${e.className} ${e.textContent!.slice(0, 20)}`), { left: x, right: x + width, top: y, bottom: y + height });
+  expect(covered).toEqual([]);
+  // The whole room is still in the window, down to its one button.
+  await expect(page.getByRole('button', { name: 'فهمت، اسألني' })).toBeInViewport({ ratio: 1 });
+  await press(page, 'المنفذ المتوقف');
+  await expect(page.getByText(/وصلة SW2-SW3 زيادة/)).toBeVisible();
 });
 
 test('while a question is open the lab rests, and nothing shows through its photograph', async ({ browser, baseURL }) => {

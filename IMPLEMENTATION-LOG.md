@@ -211,6 +211,33 @@ Pull request 8 was made on 0.3.1, as pictures first and then as pages. These are
 | Running the owner's test for the pictures | It failed because the list of rooms had moved to another file, not because pictures were missing | It fails for a missing picture, and saw one |
 | Reading the pages of both arrangements word for word | The two could have come apart with the next change, because each had its own sentences | What Today says stands in one file, and a test compares the two for twenty kinds of day |
 
+## What was found by using the three screens for ten minutes
+
+The owner asked to see the lesson, Today and the review at work, and wants to try them on a phone for ten minutes: install, write in Arabic, turn the network off and on, change the account, update. Before that the same was done here, in a browser that is set as a phone, on 28 December 2026. Every test had passed.
+
+| How it was found | What was wrong | Now |
+|---|---|---|
+| Pressing "send a broadcast" with a finger, on a page that had been read down | The sheet had slid over the lab, so the frames went round where nobody could see them | What is pressed on the sheet brings the lab back. A key keeps its place |
+| Writing the answer of a card and pressing the button with the keyboard open, in five sizes | In four of them nothing happened, in 0.4.0 as well. The button takes the focus from the field, the bar at the foot came back in that moment, stood under the finger and took the press | The bar comes back when the press is over |
+| The same, in the window that a keyboard leaves | On most phones the button lay below the window, because the new sheet is taller than the old tile | The two ways on stand above the keyboard while somebody writes |
+| Writing the very words of the card, for each of the 48 ideas | In 31 something was called missing, and what was suggested was "forgotten" for 8 of them and "hard" for 16, in 0.4.0 as well. They were held against the first written question on the same idea, which often asks something else | They are held against the answer on the card. All 48 are accepted, and a test says so |
+| Writing right answers in other words | "Forgotten" was suggested where no word had been found, and the whole answer was called missing | It says that only words were compared, and leaves the grade to the learner |
+| Beginning an Arabic answer with "STP" | The field turned to the left with its first letter, and the words stood in the wrong order | It goes by all of its letters, as text that is shown already did |
+| Turning the network off in the lab | The strip lay on the name of the first switch, and on a wide window on the button of the table | It has a line of its own above the room |
+| Turning it off while a card lies there | Three messages pushed the sheet down until its button was under the bar | One strip. How many wait goes on in the line that counts the cards |
+| Reviewing without a network, going to another page, coming back to the network and signing out | The reviews waited for the page of the review to be opened again. Signing out cleared them without a word | They go out from any page, and signing out sends them first or names them |
+| Counting once more, before the report, what arrives when the network is back, with the app closed and opened in between | The cards that had been graded were asked again, and nothing said that answers waited. Whoever answered again had two reviews of one card, in 0.4.0 as well. Every test had passed a second time by then | They are left out, and their number is said from the start |
+| Running every check once more, late in the evening | An evening on which no time is left needs a second line in Today, and so does an exam of a long name. Either pushed the last of the three lines under the bar, on every phone. All runs before had been in the afternoon, with exams of short names | The plant gives that line its room |
+| The same run, when a test read the account the moment the page said "kept in your account" | The page said it of new words before they had left the device, for an instant after every pause in writing, in 0.4.0 as well | It says that they are being kept until it sees them on the device |
+| The same run | A word that passed through the gap under the floating bar was measured there, in its shadow. Whether one did depended on the hour | It is measured above the bar, and the test proves that every line stood there once |
+| Running every check once more after that, when a note came to the account too late for its test | Every change began the wait for a pause anew. Whoever paused for less than a second and a half at a time had nothing in the account until they stopped, in 0.4.0 as well | It waits three seconds at most |
+| The same run, for one idea of several that a test takes at random | A slip of this step: where a paper with a question on the same idea is open, the answer on a card was taken apart, and a part of it could be a point of the key, word for word | It counts as a whole then, as before, and the test goes through every idea |
+| Cutting every cable with every switch as the root, on three sizes | The word on the cut cable lay on the name of a port, or on the word that the question is about | It looks for the free place that is nearest to the middle |
+| Coming to the lowest cable with the keyboard | The whole scene moved up by 28 px and stayed there: a box that hides what is too long can still be scrolled | It is clipped |
+| Running every test after that | One of them looked for the box of what is missing after an answer that has nothing to do with the card | It measures both: an answer without a word of the card, and one that says a part of it |
+
+What was right: the browser offers to install the app, what a second person signs in to shows nothing of the first, an attempt that was sent twice is counted once, and an app that is open while a new version is published goes on, says so, and changes with one press.
+
 ## Choices that were turned down in version 0.4.0
 
 They are [in the report](docs/reports/critique-v4.md#suggestions-that-were-not-followed), each with its reason: seven drawn rooms for the palace, sounds for the break, dragging sentences, a light for mastery in the palace, another icon, and a score of our own.

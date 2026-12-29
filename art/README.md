@@ -36,6 +36,22 @@ python3 -m venv ~/mitsuba && ~/mitsuba/bin/pip install mitsuba trimesh scipy ope
 ~/mitsuba/bin/python art/scenes/take.py /tmp/scenes && ~/mitsuba/bin/python art/scenes/develop.py /tmp/scenes
 ```
 
+## The worlds
+
+Each subject has a world, and the first page is a road through it. A world is drawn empty, and its stations by themselves, so that the app can put any number of them where they belong. The app draws what changes: the light on the track round a station, the signs, the names and the cable.
+
+| File in `worlds/` | What it does |
+|---|---|
+| `clay.py` | What the worlds are made of: clay and things that shine, the shapes, the lights, and a camera that is told its places in the points of a screen |
+| `switching.py` | The night of Switching: the world for a phone and for a computer, the moon, and a station in each of its looks |
+| `finish.py` | Softens the shadows, makes the WebP that the app serves, and works out where the light on the track passes behind a station |
+
+```bash
+~/blender/bin/python art/worlds/switching.py /tmp/switching && ~/blender/bin/python art/worlds/finish.py /tmp/switching /tmp/switching/ready
+```
+
+The first draft of this scene came with the owner's pack of 29 December 2026.
+
 ## Running it
 
 Blender is used as a Python library. It is needed only to make pictures, never by the app.

@@ -17,6 +17,9 @@ export const remote: Remote = {
   remove: (id) => api.delete<void>(`/notes/${id}`),
 };
 
+/** How long after the last change, and how long at most after the first. In milliseconds. */
+const PAUSE = 1500, MOST = 3000;
+
 export type Carrying = 'still' | 'busy' | 'offline' | 'failed';
 export interface Split { from: string; to: string }
 let state: Carrying = 'still';
@@ -41,7 +44,13 @@ export function useCarry(): { state: Carrying; soon: () => void; write: ReturnTy
     sync.run().then(() => tell('still'), (error: unknown) => tell(error instanceof OfflineError ? 'offline' : 'failed'));
   }, [sync]);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  const soon = useCallback(() => { clearTimeout(timer.current); timer.current = setTimeout(run, 1500); }, [run]);
+  const since = useRef<number | undefined>(undefined);
+  // After a pause, and for somebody who only makes short ones a while after the first word that waits. Else nothing would leave before they stop.
+  const soon = useCallback(() => {
+    clearTimeout(timer.current);
+    since.current ??= performance.now();
+    timer.current = setTimeout(() => { since.current = undefined; run(); }, Math.max(0, Math.min(PAUSE, since.current + MOST - performance.now())));
+  }, [run]);
   useEffect(() => {
     run();
     const look = () => { if (document.visibilityState === 'visible') run(); };

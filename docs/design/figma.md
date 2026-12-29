@@ -13,6 +13,7 @@ It owns layout and flows. Colours, shapes, type and motion come from `packages/a
 | Six identities | A phone and a desktop screen in the six rooms, light and dark |
 | User flows | First visit, the learning cycle, an exam, a teacher's assignment, reviewing offline |
 | Motion and accessibility | Durations, what may move, contrast, keyboard and still versions |
+| **V7 Road: the first page (step 1)** | Nine pictures of [the road of Switching](../evidence/worlds/step1/README.md), which the owner chose on 29 December 2026, and the pieces they are made of: the sign of a station in five states, its name in two, the gold button at rest and pressed, and the quiet one. The collection "World: Switching" holds 26 colours by night and by day with ADE's values, each with its name in the code |
 | **V4 Phone screens** | 23 screens at 390 px, one for each point of [the critique](../reports/critique-v4.md), R01 to R23, with the notes |
 | **V4 Desktop screens** | The same 23 at 1280 px |
 | V3 Phone screens | 22 screens at 390 px: the fourteen of the directive (S01 to S12, a class, sign-in), the concept map, a subject, a lesson, the notebook of mistakes, the Learning Studio, a simulation, the break after a sitting and the page that does not exist |

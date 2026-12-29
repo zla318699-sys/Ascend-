@@ -7,9 +7,11 @@ import pytest
 
 from ascend.assessment.grading import grade
 from ascend.core.arabic import ratio
-from ascend.learning.starters import files, question_of
+from ascend.learning.starters import TryFile, files, question_of, trial_of
+from ascend.library.knowledge import concept_key
 
 ALL = [(slug, p, i) for slug, f in files().items() for p in f.parts for i in p.q]
+TRIES = [p for f in files().values() for p in f.parts if p.trial]
 SIMULATIONS = {"mac-learning", "vlan", "stp", "cpu-cycle", "sql-join", "inside-computer"}
 
 
@@ -77,3 +79,40 @@ def test_prerequisites_come_earlier():
         order = [p.key for p in f.parts]
         for part in f.parts:
             assert all(order.index(k) < order.index(part.key) for k in part.needs), part.key
+
+
+def test_root_bridge_has_something_to_try_before_it_is_explained():
+    trial = trial_of("switching", concept_key("Root Bridge"))
+    assert trial and list(trial.devices) == ["SW1", "SW2", "SW3"] and trial.right == "SW2"
+    # A part without one, a subject that came from a file, and a subject that is no longer written here.
+    assert trial_of("switching", concept_key("السويتش")) is None
+    assert trial_of(None, concept_key("Root Bridge")) is None
+    assert trial_of("nowhere", concept_key("Root Bridge")) is None
+
+
+def test_what_a_try_calls_right_is_right():
+    assert TRIES
+    for trial in (p.trial for p in TRIES):
+        # The lowest number wins, and only one can be the lowest. The same for the addresses that settle a tie.
+        for values, right in (
+            (trial.devices, trial.right),
+            (trial.example, trial.best),
+            (trial.tie.macs, trial.tie.right),
+        ):
+            assert right == min(values, key=values.get) and len(set(values.values())) == len(values)
+
+
+def test_a_try_does_not_give_its_answer_away():
+    for trial in (p.trial for p in TRIES):
+        said = " ".join((trial.ask, trial.about, trial.hint))
+        assert not any(name in said for name in trial.devices)
+        assert not set(trial.example) & set(trial.devices)
+        assert trial.devices[trial.right] not in trial.example.values()
+
+
+@pytest.mark.parametrize("wrong", [{"right": "SW9"}, {"best": "SW1"}, {"devices": {"SW1": 1}}, {"surprise": "x"}])
+def test_a_try_that_cannot_be_drawn_is_refused(wrong):
+    good = TRIES[0].trial.model_dump()
+    TryFile.model_validate(good)
+    with pytest.raises(ValueError):
+        TryFile.model_validate({**good, **wrong})

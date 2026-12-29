@@ -16,6 +16,7 @@ What is not finished, not proven, or needs the owner. Updated 2026-12-28, for 0.
 
 | 8 | **A yes to 0.4.0, one for each step.** The three steps of the tables (0005 to 0007, which only add or loosen) have to be run on the site's database **before** this version is published, after a copy of it was taken. Where Vercel is linked to GitHub, merging into `main` publishes by itself, so they come before the merge. | 0.3.1, as it is published. It runs on the new tables as well ([the way back](guides/rollback.ar.md)). |
 | 9 | **The archive of 330 pictures** that the critique was written from. Its link opens for the owner's account only. | What the critique says of each picture was held against the running app ([line by line](reports/critique-v4.md)). |
+| 10 | **An address to try the new screens on a phone before they are published.** Apart from the site it needs a project of its own on Vercel and one on Supabase, whose free plan lets two projects run at a time, and two are running. On the site itself it needs the steps of row 8. | The same ten minutes, tried in a browser that is set as a phone ([what came of it](evidence/use/README.md#ten-minutes-on-a-phone-tried-here-first)). |
 
 ## Limits of what exists
 
@@ -25,6 +26,8 @@ What is not finished, not proven, or needs the owner. Updated 2026-12-28, for 0.
 - Two columns of sentences are read one after the other, and no concept or question is made from a row of a table. Diagrams with words in them, and columns that nearly touch, can still come out in the wrong order. The page itself is always one tap away.
 - Handwriting is not read.
 - Concepts and questions are taken from sentences that define, compare, list or give a reason. A text that never defines its terms gives few of them, and says so.
+
+**What is written for a card** is compared by its words with the answer on the card. Somebody who said the same in other words may get a suggestion that is too low, or none, and the grade is theirs. Of 24 right answers in one's own words, written for this by the author of the rules, one is still called forgotten, 5 get no suggestion, 11 are called hard and 7 known. In 0.4.0 it was 11 forgotten, 9 hard and 4 known. Of 8 wrong answers none is rated higher than it was.
 
 **Marking written answers**
 - On 28 answers used while tuning, the marks agreed with a person's on 28. On 15 of 18 answers never seen before (83%), and no wrong answer passed as fully right. The sample is small. The learner can claim a missed point, and a teacher's grade always wins.
@@ -39,11 +42,19 @@ What is not finished, not proven, or needs the owner. Updated 2026-12-28, for 0.
 
 **A card on a small phone.** On a window of 390 x 844 or 412 x 839 a short answer and the four ways to grade it are seen together. On 360 x 740 and lower, or with a longer answer, the grades are reached by moving the page up.
 
-**Room for more code.** Today needs 158 KB of its 165 as a book and 161 in tiles, a lesson 152, and a lesson in its lab 164. The next thing in the lab has to be fetched later, or take something out ([decision 21](adr/0021-a-page-weighs-what-it-is-made-of.md)).
+**With the keyboard of a phone open** the page was tried in Chromium, where the window gets lower and the page is told. A browser that lays its keyboard over the page, as Safari on an iPhone does ([who knows the setting](https://caniuse.com/mdn-html_elements_meta_name_viewport_interactive-widget_resizes-visual)), does not tell it. There the buttons under a field can lie beneath the keyboard until the page is moved or the keyboard is closed. No iPhone and no other real phone was here to see it.
 
-**Today on a very small or a very low window.** In a window of 320 px and more in width and 640 and more in height, what waits today is seen before anyone scrolls. In a lower one, such as 320 x 568, the last of the three lines is half under the bar, and on a phone that lies on its side all three are reached by moving the page up.
+**Signing out in the middle of an exam without a network.** Reviews and notes that have not been sent are sent first, or named. Answers of an exam that is still open are not named: the exam and what had been sent go on, and an answer given since the network went is lost with the device's memory.
+
+**Today without a network** shows the numbers that it had while there was one. Cards that were reviewed since then are still counted there until it is back. The review itself leaves them out.
+
+**Room for more code.** Today needs 159 KB of its 165 as a book and 162 in tiles, the road 159, a lesson 152, and a lesson in its lab 164.9. The next thing in the lab has to be fetched later, or take something out ([decision 21](adr/0021-a-page-weighs-what-it-is-made-of.md)).
+
+**Today on a very small or a very low window.** In a window of 320 px and more in width and 640 and more in height, what waits today is seen before anyone scrolls. Where the lesson, the exam and the time all need a second line at 320 px, the last line is half under the bar, and so it is in a lower window such as 320 x 568, and on a phone that lies on its side all three are reached by moving the page up.
 
 **The open book belongs to the house style.** The other eight styles show Today in the tiles that they were made with. They say the same.
+
+**The road, while it is locked** ([what it is](evidence/worlds/step1/README.md)). It exists for Switching only. The pages behind it keep their old look, and the end of a review or a lesson still says "back to Today" there. A road of eight parts can load 141 KB of pictures, where the limit for a screen is 120; no lesson of Switching has more than four. A card that was forgotten in a review is due again tomorrow, and until then its station is lit like the others. A first visit with nothing on the device shows its first word 0.3 s later than Today does, on a slow phone.
 
 **3D.** Five live scenes and the glass of the break, seen and recorded with software drawing only, because this computer has no graphics card. Their frame rate on a real one is unknown. The photograph underneath always works, and the app says in a sentence why it shows one.
 

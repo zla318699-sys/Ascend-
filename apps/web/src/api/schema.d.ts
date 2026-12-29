@@ -2271,7 +2271,9 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "ready" | "reread" | "answer" | "claim" | "continue" | "park";
+            kind: "try" | "skip" | "ready" | "reread" | "answer" | "claim" | "continue" | "park";
+            /** Pick */
+            pick?: string | null;
             /** Response Ms */
             response_ms?: number | null;
             /** Version */
@@ -3158,6 +3160,21 @@ export interface components {
             /** Minutes */
             minutes: number;
         };
+        /**
+         * Device
+         * @description One switch of a drawing.
+         */
+        Device: {
+            /**
+             * Mac
+             * @default
+             */
+            mac: string;
+            /** Name */
+            name: string;
+            /** Number */
+            number: number;
+        };
         /** DeviceOut */
         DeviceOut: {
             /**
@@ -3889,6 +3906,11 @@ export interface components {
         };
         /** LessonDetail */
         LessonDetail: {
+            /**
+             * Concept Ids
+             * @default []
+             */
+            concept_ids: string[];
             /** Concepts */
             concepts: string[];
             /** Document Id */
@@ -3962,6 +3984,11 @@ export interface components {
         };
         /** LessonOut */
         LessonOut: {
+            /**
+             * Concept Ids
+             * @default []
+             */
+            concept_ids: string[];
             /** Concepts */
             concepts: string[];
             /** Document Id */
@@ -5523,6 +5550,34 @@ export interface components {
              */
             saved_at: string;
         };
+        /**
+         * SceneOut
+         * @description The drawing of a part, solved, with the few words that belong to it. Never while a guess or a question is open.
+         */
+        SceneOut: {
+            /** Devices */
+            devices: components["schemas"]["Device"][];
+            /** Line */
+            line: string;
+            /** Name */
+            name: string;
+            /** Point */
+            point: string;
+            /** Right */
+            right: string;
+            /**
+             * Scene
+             * @constant
+             */
+            scene: "root";
+            /** Tag */
+            tag: string;
+            /** Text */
+            text: string;
+            tie: components["schemas"]["TieOut"];
+            /** Wrong */
+            wrong: string[];
+        };
         /** SearchOut */
         SearchOut: {
             /** Hits */
@@ -5545,11 +5600,21 @@ export interface components {
              * @default false
              */
             only_parked: boolean;
+            /**
+             * Tries
+             * @default false
+             */
+            tries: boolean;
         };
         /** SessionOut */
         SessionOut: {
             /** Can Park */
             can_park: boolean;
+            /**
+             * Drawn
+             * @default false
+             */
+            drawn: boolean;
             explain?: components["schemas"]["ExplainOut"] | null;
             feedback?: components["schemas"]["FeedbackOut"] | null;
             growth?: components["schemas"]["Growth"] | null;
@@ -5566,6 +5631,8 @@ export interface components {
             /** Lesson Title */
             lesson_title: string;
             link?: components["schemas"]["LinkStep"] | null;
+            /** Mistake */
+            mistake?: ("open" | "healing" | "fixed") | null;
             /**
              * Origin
              * @enum {string}
@@ -5577,6 +5644,7 @@ export interface components {
             part: number;
             question?: components["schemas"]["QuestionOut"] | null;
             repair?: components["schemas"]["RepairOut"] | null;
+            scene?: components["schemas"]["SceneOut"] | null;
             /**
              * Status
              * @enum {string}
@@ -5586,7 +5654,7 @@ export interface components {
              * Step
              * @enum {string}
              */
-            step: "explain" | "recall" | "feedback" | "repair" | "link" | "summary";
+            step: "try" | "explain" | "recall" | "feedback" | "repair" | "link" | "summary";
             /**
              * Subject Id
              * Format: uuid
@@ -5595,6 +5663,7 @@ export interface components {
             summary?: components["schemas"]["SummaryOut"] | null;
             /** Track */
             track: components["schemas"]["Track"][];
+            trial?: components["schemas"]["TryOut"] | null;
             /** Version */
             version: number;
         };
@@ -5906,6 +5975,15 @@ export interface components {
             /** Title */
             title: string;
         };
+        /** TieOut */
+        TieOut: {
+            /** Devices */
+            devices: components["schemas"]["Device"][];
+            /** Right */
+            right: string;
+            /** Says */
+            says: string[];
+        };
         /** TopicEvidence */
         TopicEvidence: {
             /**
@@ -5947,6 +6025,35 @@ export interface components {
             result: "" | "passed" | "parked";
             /** Title */
             title: string;
+        };
+        /**
+         * TryOut
+         * @description A guess before the explanation. Which device is right is not in here.
+         */
+        TryOut: {
+            /** About */
+            about: string;
+            /** Ask */
+            ask: string;
+            /** Best */
+            best: string;
+            /** Devices */
+            devices: components["schemas"]["Device"][];
+            /** Example */
+            example: components["schemas"]["Device"][];
+            /** Hint */
+            hint: string;
+            /** Left */
+            left: number;
+            /**
+             * Scene
+             * @constant
+             */
+            scene: "root";
+            /** Tag */
+            tag: string;
+            /** Wrong */
+            wrong: string[];
         };
         /**
          * TurnIn

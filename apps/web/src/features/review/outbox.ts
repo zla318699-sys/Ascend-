@@ -1,7 +1,8 @@
 import { api, OfflineError } from '@/api/client';
 import { dropDevice, readDevice, writeDevice } from '@/api/offline';
-import { inSpace } from '@/api/space';
+import { inSpace, inSpaceOf, WAITING as KEY } from '@/api/space';
 import type { Schemas } from '@/api/types';
+import { takeOut } from './pack';
 
 export type Review = Schemas['ReviewIn'];
 interface Store { read: () => Promise<Review[]>; write: (list: Review[]) => Promise<void> }
@@ -39,7 +40,6 @@ export function createOutbox(store: Store, send: (batch: Review[]) => Promise<un
   };
 }
 
-const KEY = 'reviews.waiting';
 async function read(): Promise<Review[]> {
   const own = (await readDevice<Review[]>(inSpace(KEY))) ?? [];
   // Before spaces were told apart there was one list. What still waits there goes with the first space that asks.
@@ -52,8 +52,25 @@ async function read(): Promise<Review[]> {
 /** Each space has its own list. An answer from one that is sent to another counts for nothing there, and would be lost. */
 export const outbox = createOutbox(
   { read, write: (list) => writeDevice(inSpace(KEY), list) },
-  (reviews) => api.post('/reviews', { reviews }),
+  async (reviews) => { await api.post('/reviews', { reviews }); await takeOut(reviews.map((r) => r.card_id)); },
 );
+
+/** The cards that were reviewed here and that the server does not know of yet. To it they are still due. */
+export const reviewedHere = async (): Promise<ReadonlySet<string>> => new Set((await read()).map((r) => r.card_id));
+
+/**
+ * Sends what waits in this space, for as long as somebody would wait for it, and then says how many answers would be lost
+ * if this device were cleared now. Those of another space can only be sent from there.
+ */
+export async function settle(spaces: readonly string[]): Promise<number> {
+  if ((await outbox.waiting()) > 0) await Promise.race([outbox.flush().catch(() => undefined), new Promise((done) => setTimeout(done, 6000))]);
+  const left = await Promise.all(spaces.map((id) => readDevice<Review[]>(inSpaceOf(id, KEY))));
+  return left.reduce((sum, list) => sum + (list?.length ?? 0), 0);
+}
+
+/** The cards of one idea before the others: somebody pressed on it to come here. */
+export const ideaFirst = <T extends { concept_id?: string | null }>(cards: T[], idea: string | null): T[] =>
+  idea ? [...cards.filter((c) => c.concept_id === idea), ...cards.filter((c) => c.concept_id !== idea)] : cards;
 
 export const dueNow = <T extends { id: string; due_at: string }>(cards: T[], done: ReadonlySet<string>, now: Date): T[] =>
   cards.filter((c) => !done.has(c.id) && new Date(c.due_at) <= now);

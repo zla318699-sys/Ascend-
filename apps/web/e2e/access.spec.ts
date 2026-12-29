@@ -98,6 +98,9 @@ test('a card on its sheet is used from the keyboard in every state, and can be r
   test.setTimeout(120_000);
   const learner = await Person.create(browser, baseURL!, { still: true });
   await withDueCards(learner);
+  const [subject] = await learner.get<{ id: string }[]>('/subjects');
+  const front = 'يعني إيه Broadcast Storm؟';
+  await learner.post('/cards', { subject_id: subject!.id, front, back: 'إطارات بث بتلف في الشبكة من غير ما تقف، لحد ما الأجهزة تنشغل بيها.', hint: '' });
   const { page } = learner;
   const found = (await problems(page, '/review', [])).map((what) => `asked: ${what}`);
   await expect(page.locator('.desk-sheet')).toBeVisible();
@@ -120,8 +123,23 @@ test('a card on its sheet is used from the keyboard in every state, and can be r
   await page.getByRole('button', { name: 'تمام، رجّعهالي بكرة' }).click();
   await page.getByLabel('اكتب اللي فاكره').fill('مش متأكد من ده');
   await page.getByRole('button', { name: 'قارن إجابتي' }).click();
+  await expect(page.getByText('المقارنة بالكلمات بس، فاحكم إنت.')).toBeVisible();
+  await turned('compared, and nothing was found');
+  await page.getByRole('button', { name: /^نسيتها/ }).click();
+  // The card with an answer that is known here comes last.
+  const own = page.getByRole('heading', { name: front });
+  for (const asked = page.getByRole('heading', { level: 2 }); !(await asked.innerText()).includes(front); ) {
+    const before = await asked.innerText();
+    await page.getByRole('button', { name: 'قلتها في سري، ورّيني' }).click();
+    await page.getByRole('button', { name: /^عارفها/ }).click();
+    await expect(asked).not.toHaveText(before);
+  }
+  await expect(own).toBeVisible();
+  await page.getByLabel('اكتب اللي فاكره').fill('إطارات بث بتلف في الشبكة ومش بتقف');
+  await page.getByRole('button', { name: 'قارن إجابتي' }).click();
+  await expect(page.getByText('اللي قلته صح')).toBeVisible();
   await expect(page.getByText('اللي ناقص')).toBeVisible();
-  await turned('compared');
+  await turned('compared, and a part was found');
   expect(found).toEqual([]);
 });
 

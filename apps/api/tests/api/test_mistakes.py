@@ -316,23 +316,32 @@ def test_a_question_on_an_open_paper_is_not_asked_or_marked_anywhere_else(studen
 def test_writing_from_memory_is_not_compared_with_the_key_of_an_open_paper(student, subject, owner, questions):
     """Also where an idea has two questions of that kind: either key may count, until both are on the paper."""
     of = itertools.groupby((q for q in bank(owner, student) if q.kind == "short"), key=lambda q: q.concept_id)
-    shorts = next(group for _, found in of if len(group := list(found)) == questions)
+    ideas = [group for _, found in of if len(group := list(found)) == questions]
+    assert ideas
     with owner.begin() as db:
-        db.execute(
-            text(
-                "insert into cards (id, tenant_id, user_id, subject_id, concept_id, front, back, hint, stage, interval_days, "
-                "lapses, reviews, due_at, suspended, created_at, updated_at) select gen_random_uuid(), tenant_id, :u, subject_id, "
-                "concept_id, '', '', '', 0, 1, 0, 0, now(), false, now(), now() from questions where id = :q"
-            ),
-            {"u": student.user_id, "q": shorts[0].id},
-        )
-    card = student.get("/reviews/queue").json()["cards"][0]["id"]
-    wrote = {"how": "wrote", "text": "كلام مالوش علاقة"}
-    keys = [{p["text"] for p in q.answer["points"]} for q in shorts]
-    said = student.post(f"/cards/{card}/turn", wrote).json()["check"]
-    assert {p["text"] for p in said["missing"]} in keys
+        for shorts in ideas:
+            db.execute(
+                text(
+                    "insert into cards (id, tenant_id, user_id, subject_id, concept_id, front, back, hint, stage, interval_days, "
+                    "lapses, reviews, due_at, suspended, created_at, updated_at) select gen_random_uuid(), tenant_id, :u, subject_id, "
+                    "concept_id, '', '', '', 0, 1, 0, 0, now(), false, now(), now() from questions where id = :q"
+                ),
+                {"u": student.user_id, "q": shorts[0].id},
+            )
+    cards = {c["concept_id"]: c["id"] for c in student.get("/reviews/queue").json()["cards"]}
+
+    def missing(shorts):
+        wrote = {"how": "wrote", "text": "كلام مالوش علاقة"}
+        return {
+            p["text"]
+            for p in student.post(f"/cards/{cards[str(shorts[0].concept_id)]}/turn", wrote).json()["check"]["missing"]
+        }
+
+    keys = {shorts[0].concept_id: [{p["text"] for p in q.answer["points"]} for q in shorts] for shorts in ideas}
+    for shorts in ideas:
+        assert missing(shorts) in keys[shorts[0].concept_id]
     exam = student.post("/exams", {"subject_id": subject["id"], "minutes": None, "count": 60}).json()
     paper = student.post(f"/exams/{exam['id']}/attempts").json()
-    assert {str(q.id) for q in shorts} <= {q["id"] for q in paper["questions"]}
-    said = student.post(f"/cards/{card}/turn", wrote).json()["check"]
-    assert not {p["text"] for p in said["missing"]} & set().union(*keys)
+    for shorts in ideas:
+        assert {str(q.id) for q in shorts} <= {q["id"] for q in paper["questions"]}
+        assert not missing(shorts) & set().union(*keys[shorts[0].concept_id])

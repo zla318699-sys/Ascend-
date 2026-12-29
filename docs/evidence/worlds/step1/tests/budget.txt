@@ -1,0 +1,8 @@
+ok   sign-in  138 KB of 180 KB script in gzip, 6 files. Sent, with style and page: 148 KB
+ok   today    159 KB of 165 KB script in gzip, 8 files. Sent, with style and page: 166 KB
+ok   in tiles 162 KB of 165 KB script in gzip, 9 files. Sent, with style and page: 169 KB
+ok   the road 159 KB of 165 KB script in gzip, 10 files. Sent, with style and page: 167 KB
+ok   session  152 KB of 165 KB script in gzip, 9 files. Sent, with style and page: 161 KB
+ok   lab      165 KB of 165 KB script in gzip, 11 files. Sent, with style and page: 172 KB
+ok   review   159 KB of 180 KB script in gzip, 12 files. Sent, with style and page: 167 KB
+ok   144 files, none import each other in a circle

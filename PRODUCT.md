@@ -42,7 +42,8 @@ Every sentence that ASCEND shows as knowledge has a page behind it, and says whi
 - The name is ASCEND, in Latin letters, in every language. The mark is two leaves.
 - The owner's colours of each room are used as they were given ([ADE](packages/ade/source.mjs)).
 - The voice is light Egyptian Arabic, from one person to another: short, concrete, no blame, no exclamation marks. English is as plain.
-- Growing is the one image of progress: seed, leaf, plant. Nothing is a trophy, a streak or a coin.
+- In the nine styles growing is the image of progress: seed, leaf, plant. In the worlds it is light: a station lights up when it is understood, and fades when its review is due.
+- A run of days with a day of rest, coins and a weekly contest among friends will come, by the owner's decision of 29 December 2026 ([ADR 23](docs/adr/0023-a-world-for-each-subject.md)). None of them takes something away, and none blames whoever stayed away or was wrong.
 
 ## Evidence on Hand
 

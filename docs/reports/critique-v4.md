@@ -88,7 +88,7 @@ The critique: a hero before the question, a percentage nobody can stand behind. 
 | AC | Where | Seen | | Now | Proof | Result | Limits |
 |---|---|---|---|---|---|---|---|
 | R04-01 | Review `/review` | 004: a hero before the question; the back was in what the server sent | Defect, seen in the running app | The back is neither in the page nor in the answer of the server before an attempt or "I have forgotten" | `e2e/review`, `api/memory` | **PASS** | Without a network the pack for the day carries the backs sealed, so that they can be shown. Somebody who takes the app apart on their own device can open them |
-| R04-02 | Right, wrong, and how sure | 038 | Asked for | What was written is held against the key points. The learner grades after that, and what fell out comes back as another question | `e2e/review` | **PASS** |  |
+| R04-02 | Right, wrong, and how sure | 038 | Asked for | What was written is held against the answer on the card, part by part, or against the key points where they are what the card says. The learner grades after that, and what fell out comes back as another question | `e2e/review` | **PASS** |  |
 | R04-03 | Reviewed without a network, sent twice | Asked for in the critique | Was right, held now | One review for each card | `e2e/review`, `api/memory` | **PASS** |  |
 | R04-04 | 1, 4, 7, 14, 30, 60 days | Asked for in the critique | Asked for | The default, shown with its dates before it is changed | `web/ladder`, `api/memory`, `unit/scheduler` | **PASS** |  |
 | R04-05 | A percentage for a card | 004: 72%, and 68% at run time for a card seen twice | Defect, seen in the running app | "First review", or how often and when it was seen. No percentage | `e2e/review`, `api/memory` | **PASS** |  |

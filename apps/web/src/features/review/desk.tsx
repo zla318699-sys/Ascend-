@@ -7,9 +7,10 @@ import { useI18n } from '@/i18n';
 import { useWords, words } from '@/i18n/words';
 import { Button } from '@/ui/button';
 import { cx } from '@/ui/cx';
-import { dirOf } from '@/ui/direction';
+import { dirOf, dirWritten } from '@/ui/direction';
 import { Chip, ErrorState, Notice } from '@/ui/feedback';
 import { media } from '@/ui/media';
+import { staysBelow } from '@/ui/stays';
 import { Prose } from '@/ui/text';
 import { turnCard, type How, type QueueCard as Card } from './turn';
 import './desk.css';
@@ -18,10 +19,10 @@ export type Grade = 1 | 2 | 3 | 4;
 
 const own = words({
   explain: 'اشرح «{title}» بكلامك', write: 'اكتب اللي فاكره', writeHint: 'المحاولة نفسها بتثبّت، حتى لو الكلام ناقص.', said: 'قلتها في سري، ورّيني', compare: 'قارن إجابتي',
-  first: 'أول مراجعة ليها', seen: 'راجعتها {times}، وآخرها {when}', back: 'الإجابة', right: 'اللي قلته صح', again: 'نفس الفكرة بكلام تاني', tomorrow: 'تمام، رجّعهالي بكرة',
+  first: 'أول مراجعة ليها', seen: 'راجعتها {times}، وآخرها {when}', back: 'الإجابة', right: 'اللي قلته صح', again: 'نفس الفكرة بكلام تاني', tomorrow: 'تمام، رجّعهالي بكرة', judge: 'المقارنة بالكلمات بس، فاحكم إنت.',
 }, {
   explain: 'Explain “{title}” in your own words', write: 'Write what you remember', writeHint: 'Trying is what makes it last, even when it is incomplete.', said: 'I said it to myself, show me', compare: 'Compare my answer',
-  first: 'Its first review', seen: 'Reviewed {times}, last {when}', back: 'The answer', right: 'What you got right', again: 'The same idea in other words', tomorrow: 'Got it, bring it back tomorrow',
+  first: 'Its first review', seen: 'Reviewed {times}, last {when}', back: 'The answer', right: 'What you got right', again: 'The same idea in other words', tomorrow: 'Got it, bring it back tomorrow', judge: 'Only words were compared, so you decide.',
 });
 
 const GRADES = [
@@ -114,6 +115,8 @@ function Sheet({ card, stacks, onGrade }: SheetProps) {
   useEffect(() => { const key = (e: KeyboardEvent) => press(e); window.addEventListener('keydown', key); return () => window.removeEventListener('keydown', key); }, []);
   const days = (n: number) => (n < 1.5 ? t('review.tomorrow') : number(Math.round(n), { style: 'unit', unit: 'day', unitDisplay: 'long' }));
   const [source] = card.sources;
+  // Words are compared, and an answer can be right in other words. Where none was found there is no ground for a grade.
+  const suggested = back?.check && back.check.score > 0 ? back.check.suggested_grade : undefined;
   return (
     <>
       <article className="desk-sheet" style={{ '--shade': SHADE } as CSSProperties}>
@@ -129,29 +132,30 @@ function Sheet({ card, stacks, onGrade }: SheetProps) {
             {how === 'wrote' ? <div><h3 className="text-small text-muted">{t('study.yourAnswer')}</h3><p dir={dirOf(text)} className="measure whitespace-pre-line">{text}</p></div> : null}
             <div className="border-t border-line-strong pt-5"><h3 ref={answer} tabIndex={-1} className="text-small text-muted outline-none">{say('back')}</h3><Prose text={back.back} className="text-reading" /></div>
             {back.check?.matched.length ? <Notice tone="success">{say('right')}: <span dir="auto">{back.check.matched.map((m) => m.text).join(comma)}</span></Notice> : null}
-            {back.check?.missing.length ? <Notice tone="due">{t('study.missing')}: <span dir="auto">{back.check.missing.map((m) => m.text).join(comma)}</span></Notice> : null}
+            {/* Where nothing of the answer was found, all of it would be missing, and it stands right above. */}
+            {back.check?.matched.length && back.check.missing.length ? <Notice tone="due">{t('study.missing')}: <span dir="auto">{back.check.missing.map((m) => m.text).join(comma)}</span></Notice> : null}
             {back.again ? <div className="border-s-2 border-accent ps-4"><h3 className="text-small font-semibold">{say('again')}</h3><p dir={dirOf(back.again)} className="measure whitespace-pre-line">{back.again}</p></div> : null}
             {card.kind === 'concept' ? <SourceLine source={back.sources[0]} /> : null}
           </div>
         ) : (
           <>
-            <textarea aria-label={say('write')} aria-describedby={`${id}q ${id}h`} placeholder={say('write')} rows={4} maxLength={4000} dir={text ? 'auto' : undefined} value={text} onChange={(e) => setText(e.target.value)} className="desk-lines" />
+            <textarea aria-label={say('write')} aria-describedby={`${id}q ${id}h`} placeholder={say('write')} rows={4} maxLength={4000} dir={dirWritten(text)} value={text} onChange={(e) => setText(e.target.value)} className="desk-lines" />
             <p id={`${id}h`} className="sr-only">{say('writeHint')}</p>
           </>
         )}
         {turn.isError ? <ErrorState error={turn.error} /> : null}
       </article>
       {!turned ? (
-        <div className="desk-turn">
+        <div ref={staysBelow} className="desk-turn">
           <Button size="large" busy={turn.isPending && !forgot} onClick={() => turn.mutate(text.trim() ? 'wrote' : 'said')}>{say(text.trim() ? 'compare' : 'said')}</Button>
           <Button size="large" look="quiet" busy={turn.isPending && forgot} onClick={() => turn.mutate('forgot')}>{t('study.dontKnow')}</Button>
         </div>
       ) : forgot ? <div className="desk-turn"><Button size="large" onClick={() => grade(1)}>{say('tomorrow')}</Button></div> : (
         <fieldset className="appear">
-          <legend className="mb-2 text-small font-semibold">{t('review.question')}{back.check ? <span className="font-normal"> {t('review.suggest', { grade: t(`review.${GRADES[back.check.suggested_grade - 1]!.key}`) })}</span> : null}</legend>
+          <legend className="mb-2 text-small font-semibold">{t('review.question')}{back.check ? <span className="font-normal"> {suggested ? t('review.suggest', { grade: t(`review.${GRADES[suggested - 1]!.key}`) }) : say('judge')}</span> : null}</legend>
           <div className="grid grid-cols-4 gap-2">
             {GRADES.map(({ grade: value, key, look }) => (
-              <button key={key} type="button" onClick={() => grade(value)} className={cx('tap clay grid justify-items-center gap-0.5 rounded-control px-1 py-3', look, back.check?.suggested_grade === value && 'outline-2 outline-offset-2 outline-current')}>
+              <button key={key} type="button" onClick={() => grade(value)} className={cx('tap clay grid justify-items-center gap-0.5 rounded-control px-1 py-3', look, suggested === value && 'outline-2 outline-offset-2 outline-current')}>
                 <span className="font-semibold">{t(`review.${key}`)}</span><span className="text-micro text-ink">{days(card.next_days[key])}</span>
               </button>
             ))}

@@ -14,7 +14,8 @@ import { cx } from '@/ui/cx';
 
 const known = new Set(['reviews_due', 'exam_soon', 'blocks_missed', 'assignment_new']);
 
-export function NoticeBell() {
+/** In the new look it is given a dress of its own, and beside a wide page it also says its name. */
+export function NoticeBell({ named, className, sheet }: { named?: boolean; className?: string; sheet?: string }) {
   const { t, relativeDay, number } = useI18n();
   const client = useQueryClient();
   const [open, setOpen] = useState(false);
@@ -26,12 +27,12 @@ export function NoticeBell() {
   const close = () => { setOpen(false); if (unread > 0) read.mutate(); };
   return (
     <>
-      <button type="button" onClick={() => setOpen(true)} aria-haspopup="dialog" aria-label={unread > 0 ? `${t('notices.title')}: ${number(unread)}` : t('notices.title')} className="tap relative grid place-items-center rounded-control text-icon hover:bg-sunken">
-        <Bell size={24} strokeWidth={1.75} aria-hidden />
+      <button type="button" onClick={() => setOpen(true)} aria-haspopup="dialog" aria-label={unread > 0 ? `${t('notices.title')}: ${number(unread)}` : t('notices.title')} className={className ?? 'tap relative grid place-items-center rounded-control text-icon hover:bg-sunken'}>
+        <Bell size={24} strokeWidth={1.75} aria-hidden />{named ? t('notices.title') : null}
         {unread > 0 ? <span aria-hidden className="absolute end-1 top-1 grid min-w-5 place-items-center rounded-full bg-accent px-1 text-micro font-semibold text-on-accent">{number(unread)}</span> : null}
       </button>
-      <Dialog open={open} onClose={close} title={t('notices.title')}>
-        {inbox.isPending ? <LoadingBlock lines={2} /> : inbox.isError ? <ErrorState error={inbox.error} onRetry={() => void inbox.refetch()} /> : inbox.data.items.length === 0 ? <EmptyState drawing={<Sketch name="dish" show />} title={t('notices.none')} hint={t('notices.noneHint')} /> : (
+      <Dialog open={open} onClose={close} title={t('notices.title')} {...(sheet ? { className: sheet } : {})}>
+        {inbox.isPending ? <LoadingBlock lines={2} /> : inbox.isError ? <ErrorState error={inbox.error} onRetry={() => void inbox.refetch()} /> : inbox.data.items.length === 0 ? <EmptyState {...(sheet ? {} : { drawing: <Sketch name="dish" show /> })} title={t('notices.none')} hint={t('notices.noneHint')} /> : (
           <ul className="rule">
             {inbox.data.items.filter((n) => known.has(n.kind)).map((n) => (
               <li key={n.id}>

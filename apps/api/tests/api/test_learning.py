@@ -38,6 +38,13 @@ def test_a_lesson_names_the_file_and_the_pages_it_comes_from(student, subject):
     assert first["first_page"] <= second["first_page"]
 
 
+def test_a_lesson_says_which_idea_each_of_its_parts_teaches(student, lesson):
+    """A card knows its idea by its id. So whoever draws the parts can tell which of them wait for a review."""
+    parts = student.get(f"/lessons/{lesson['id']}").json()["parts"]
+    assert lesson["concept_ids"] == [p["concept_id"] for p in parts]
+    assert len(lesson["concept_ids"]) == len(lesson["concepts"]) == len(lesson["states"]) > 1
+
+
 def test_an_introduction_has_no_file_to_name(student):
     subject = student.post("/starters/switching").json()
     lessons = student.get(f"/subjects/{subject['id']}/lessons").json()

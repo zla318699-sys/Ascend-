@@ -78,7 +78,7 @@ def restore_part(segment_id: uuid.UUID, me: Author, db: Db) -> s.PartOut:
 
 @router.post("/lessons/{lesson_id}/sessions", status_code=201)
 def start_session(lesson_id: uuid.UUID, data: s.SessionIn, me: Learner, db: Db, response: Response) -> s.SessionOut:
-    study, created = service.start(db, me, lesson_id, only_parked=data.only_parked, at=data.at)
+    study, created = service.start(db, me, lesson_id, only_parked=data.only_parked, at=data.at, tries=data.tries)
     if not created:
         response.status_code = 200
     return study.view()

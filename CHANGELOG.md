@@ -4,7 +4,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## Unreleased
 
-On top of 0.4.0. No table changes and no library was added. Before and after: [the lesson and the review](docs/evidence/lab/README.md), [Today and the rail](docs/evidence/today/README.md).
+On top of 0.4.0. No table changes, and one font was added. Before and after: [the lesson and the review](docs/evidence/lab/README.md), [Today and the rail](docs/evidence/today/README.md), [the three of them in use](docs/evidence/use/README.md).
 
 ### For learners
 
@@ -19,6 +19,25 @@ On top of 0.4.0. No table changes and no library was added. Before and after: [t
 
 - Today is 19 KB of script lighter, a lesson 26, the review 33, and the way in 23 ([how](docs/adr/0021-a-page-weighs-what-it-is-made-of.md)). The photograph of Today costs a fifth of a second on a slow phone.
 - On a slow phone a lesson can be read after 3.8 seconds and not after 4.6 ([measured](docs/reports/performance.md)), and its lines are no longer set twice while it opens.
+
+### Locked, and off for everybody
+
+- **The first page of Switching as a road of stations** through a world that is drawn for it ([how it looks](docs/evidence/worlds/step1/README.md), [why](docs/adr/0023-a-world-for-each-subject.md)). A station is understood, fading, where one stands, or not yet, and says so by its shape and in words. One gold button goes on with the lesson, one line leads to the review that is due, and the plan, the exams, the mistakes, the notes, asking and the labs are on a page "Me". It is opened on one device from the Style Lab and closed again from "Me". Whoever does not open it fetches nothing of it.
+- The font Baloo Bhaijaan 2 (SIL Open Font License 1.1) is in the app for it. A lesson says which idea each of its parts teaches, one new field in the answer of the server. No table changes.
+
+### Corrected by using it for ten minutes
+
+- **A press arrives while the keyboard of a phone is open.** The bar at the foot came back under the finger and took the press for itself, in 0.4.0 as well. While somebody writes, the two buttons of a card stand above the keyboard.
+- **A card is compared with its own answer.** It was held against the points of another question on the same idea, in 0.4.0 as well: whoever wrote the very words of the card was told that something was missing in 31 of 48 ideas, and "forgotten" or "hard" in 24 of them. Where no word is found, nothing is suggested and nothing is called missing.
+- **Reviews given without a network are sent as soon as it is back**, whatever page is open. Signing out sends them first, and names those that it cannot send. They were lost without a word.
+- **A card that was reviewed without a network is not asked again** after another page, or when the app is closed and opened, and how many answers wait is said from the start. It was asked twice and counted twice, in 0.4.0 as well.
+- **Nor is a card that was reviewed with a network, on a journey later that day.** The two days of cards that lie on the device stayed as they were when the review opened, in 0.4.0 as well.
+- What says that there is no network covers nothing of the lab, and beside it a card keeps its buttons in the window.
+- On a phone the lab comes back into view when something is pressed below it. No word in it lies on another, and it stays where it is when a cable gets the focus.
+- An Arabic answer that opens with an English word runs from the right while it is written, in every field.
+- On a phone the last line of what waits today stays above the bar when an exam has a long name, or when no time is left in the evening.
+- A note is not said to be in the account before its last words are, in the notebook and beside a lesson. It was said for an instant after every pause in writing, in 0.4.0 as well.
+- What is written in a note with short pauses reaches the account while it is written. It waited for a pause of a second and a half, in 0.4.0 as well, and until then it was on the device alone.
 
 ### Corrected
 

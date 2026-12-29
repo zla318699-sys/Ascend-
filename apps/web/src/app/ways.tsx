@@ -13,6 +13,7 @@ import { Glide } from '@/ui/motion';
 import { staysBelow } from '@/ui/stays';
 import { useWide } from '@/ui/use-wide';
 import { useAccount } from './guard';
+import { useWriting } from './writing';
 
 interface Place { to: string; key: Key; icon: LucideIcon; needs?: string; when?: (me: Me) => boolean }
 interface Group { name?: Key; places: Place[] }
@@ -118,6 +119,7 @@ const Sign = ({ icon: Icon, open }: { icon: LucideIcon; open: boolean }) => (
 
 /** Phones: a glass bar above the thumb, and an index of all that does not fit in it. */
 export function Dock() {
+  useWriting();
   const { t } = useI18n();
   const { still } = useLook();
   const [tabs, ...rest] = useGroups();

@@ -90,6 +90,35 @@ test('the words, the plant and the book stand in their places in windows of ever
   }
 });
 
+test('a line of what waits that needs two, in the evening or for an exam of a long name, takes its room from the plant', async ({ browser, baseURL }) => {
+  test.setTimeout(90_000);
+  test.skip(!phone(), 'beside the plant there is room for every line');
+  const learner = await busy(browser, baseURL!);
+  const { page } = learner;
+  const [subject] = await learner.get<{ id: string }[]>('/subjects');
+  // No hour of today is free any more, as on every evening. The hours are those of yesterday's weekday, so it is so at any time of
+  // the day: whoever has set no hours at all has two of them in the evening.
+  const yesterday = (new Date(`${dayIn(0)}T12:00:00Z`).getUTCDay() + 5) % 7;
+  await learner.put('/availability', { windows: [{ weekday: yesterday, start_minute: 1080, end_minute: 1200 }] });
+  await learner.post('/plan/rebuild');
+  for (const exam of [null, 'امتحان Computer Services النهائي']) {
+    if (exam) await learner.post('/milestones', { subject_id: subject!.id, title: exam, day: dayIn(3) });
+    for (const locale of ['ar', 'en']) {
+      await learner.patch('/me/preferences', { locale });
+      await open(page);
+      await expect(page.locator('html')).toHaveAttribute('lang', locale);
+      await expect(page.locator('.sun-waits')).toContainText(locale === 'ar' ? 'مفيش خطة' : 'Nothing planned');
+      if (exam) await expect(page.locator('.sun-waits')).toContainText(exam);
+      for (const [width, height] of WINDOWS.phone) {
+        await page.setViewportSize({ width, height });
+        await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
+        expect.soft(await astray(page), `${locale} ${width} x ${height} ${exam ?? ''}`).toEqual([]);
+        expect.soft(await late(page), `${locale} ${width} x ${height} ${exam ?? ''}`).toEqual([]);
+      }
+    }
+  }
+});
+
 test('a long name takes its room from the plant, and not from what waits', async ({ browser, baseURL }) => {
   test.skip(!phone(), 'on a wide page the words stand beside the plant');
   const learner = await busy(browser, baseURL!);
@@ -199,12 +228,23 @@ test('at every width the photograph that is asked for early is the one that the 
 
 /** Every word of Today that is too faint for what is drawn behind it, one window of the page after the other. */
 const faintBelow = async (page: Page) => {
-  const found = new Set<string>();
+  const [found, looked] = [new Set<string>(), [] as number[]];
   const [page_, window_] = await page.evaluate(() => [document.documentElement.scrollHeight, innerHeight]);
   for (let top = 0; top < page_!; top += window_! * 0.7) {
-    await page.evaluate((top) => scrollTo({ top, behavior: 'instant' }), top);
+    looked.push(await page.evaluate((top) => { scrollTo({ top, behavior: 'instant' }); return scrollY; }, top));
     for (const words of await faint(page, '.sun')) found.add(words);
   }
+  // And none was left out: each line stood above the bar in one of these windows.
+  for (const words of await page.evaluate((looked) => {
+    const foot = [...document.querySelectorAll('[data-dock]')].find((e) => e.checkVisibility())?.getBoundingClientRect().top ?? innerHeight;
+    const [walk, out] = [document.createTreeWalker(document.querySelector('.sun')!, NodeFilter.SHOW_TEXT), [] as string[]];
+    for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+      if (!n.textContent?.trim() || n.parentElement!.closest('.sr-only') || !n.parentElement!.checkVisibility()) continue;
+      const range = document.createRange(); range.selectNodeContents(n);
+      for (const r of range.getClientRects()) if (!looked.some((at) => r.top + scrollY >= at && r.bottom + scrollY <= at + foot)) out.push(`never looked at: "${n.textContent.trim().slice(0, 32)}"`);
+    }
+    return out;
+  }, looked)) found.add(words);
   await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
   return [...found];
 };

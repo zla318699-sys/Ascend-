@@ -233,6 +233,24 @@ q = [
   { choice = "سويتش X: أولوية 32768 وMAC ينتهي بـ 0A. سويتش Y: أولوية 28672 وMAC ينتهي بـ FF. مين الجذر؟", right = "Y لأن أولويته أقل", wrong = ["X لأن عنوان MAC بتاعه أقل # المقارنة تبدأ بالأولوية، وعنوان MAC للتعادل فقط", "X لأن أولويته أعلى # الأقل هو الذي يفوز", "مفيش جذر لأن القيم مختلفة"] },
 ]
 
+# Before the explanation: a guess from the drawing. The server keeps `right`, and what follows it, until the guess was made.
+[lesson.part.try]
+scene = "root"
+ask = "مين هيبقى الجذر في الشبكة التانية؟"
+about = "الجذر: السويتش اللي باقي الشبكة بتحسب طريقها ليه."
+hint = "بص على المثال: الجذر كان صاحب الرقم الأكبر ولا الأقل؟"
+example = { SW-A = 32768, SW-B = 24576 }
+best = "SW-B"
+devices = { SW1 = 32768, SW2 = 20480, SW3 = 28672 }
+right = "SW2"
+tag = "الجذر"
+yes = "صح، SW2 هو الجذر: رقمه الأقل."
+no = "الجذر هو SW2: رقمه الأقل."
+name = "السويتش الجذر"
+point = "الجذر هو صاحب أقل Bridge ID."
+short = "الـ Bridge ID هو الأولوية، وبعدها عنوان MAC. لو الأولوية اتساوت، صاحب أقل MAC بيكسب. الأولوية الافتراضية 32768، وبتتغيّر بمضاعفات 4096."
+tie = { number = 32768, macs = { SW1 = "0A", SW2 = "0B", SW3 = "0C" }, right = "SW1", says = ["هنا التلاتة زي بعض.", "0A أقل، فـ SW1 هو الجذر."] }
+
 [[lesson.part]]
 key = "port-roles"
 title = "أدوار المنافذ في STP"
