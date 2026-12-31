@@ -21,6 +21,8 @@ from ..library.schemas import DocumentKind, SourceRef
 
 Step = Literal["try", "explain", "recall", "feedback", "repair", "link", "summary"]
 Origin = Literal["document", "starter", "teacher"]
+# The longest answer that can be picked in a guess.
+PICK = 160
 LongText = Annotated[str, StringConstraints(strip_whitespace=True, max_length=12_000)]
 
 
@@ -120,8 +122,8 @@ class ActionIn(BaseModel):
     client_id: ClientId
     version: int = Field(ge=1, le=1_000_000)
     kind: Literal["try", "skip", "ready", "reread", "answer", "claim", "continue", "park"]
-    # What was picked in the drawing of a guess.
-    pick: Annotated[str, StringConstraints(min_length=1, max_length=20)] | None = None
+    # What was picked in a guess: a device of its drawing, or one of its answers in words.
+    pick: Annotated[str, StringConstraints(min_length=1, max_length=PICK)] | None = None
     answer: AnswerIn | None = None
     confidence: Confidence | None = None
     response_ms: Milliseconds | None = None
@@ -146,17 +148,20 @@ class Device(BaseModel):
 
 
 class TryOut(BaseModel):
-    """A guess before the explanation. Which device is right is not in here."""
+    """A guess before the explanation, from a drawing or in words. Which one is right is not in here."""
 
-    scene: Literal["root"]
+    scene: Literal["root", "words"]
     ask: str
     about: str
     hint: str
-    example: list[Device]
-    # The one that wins in the example.
-    best: str
-    tag: str
-    devices: list[Device]
+    # What can be picked: the names of the devices, or an answer in words.
+    options: list[str]
+    # In words: a case like it, solved. From a drawing: the devices of one, and which of them wins.
+    shown: str = ""
+    example: list[Device] = []
+    best: str = ""
+    tag: str = ""
+    devices: list[Device] = []
     # What was picked and is not right.
     wrong: list[str]
     left: int
@@ -170,12 +175,12 @@ class TieOut(BaseModel):
 
 
 class SceneOut(BaseModel):
-    """The drawing of a part, solved, with the few words that belong to it. Never while a guess or a question is open."""
+    """What was guessed at, solved, with the few words that belong to it. Never while a guess or a question is open."""
 
-    scene: Literal["root"]
-    devices: list[Device]
+    scene: Literal["root", "words"]
+    devices: list[Device] = []
     right: str
-    tag: str
+    tag: str = ""
     # What the guess came to, and whether it was right in the end. Empty for whoever went on without one.
     line: str
     found: bool
@@ -184,7 +189,7 @@ class SceneOut(BaseModel):
     # Empty when somebody changed the words of the part by hand: then those are shown.
     point: str
     text: str
-    tie: TieOut
+    tie: TieOut | None = None
 
 
 class MistakeNote(BaseModel):
@@ -276,6 +281,8 @@ class SessionOut(BaseModel):
     can_park: bool
     # This part has a page of its own. While a question is open nothing more is said of it, because its name can be the answer.
     drawn: bool = False
+    # Whether a drawing is on that page, so that there is something to cover while a question is open.
+    pictured: bool = False
     # Whether a guess was made before this part was explained.
     tried: bool = False
     trial: TryOut | None = None

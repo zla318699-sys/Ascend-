@@ -1,7 +1,7 @@
 """One part of a lesson on a page of its own: the guess before the explanation, and what the server says and keeps of it."""
 
 import pytest
-from helpers import FORBIDDEN, Study, keys_in
+from helpers import FORBIDDEN, WORDS, Study, from_lectures, keys_in
 from sqlalchemy import text
 
 from ascend.learning import service, starters
@@ -238,3 +238,44 @@ def test_a_renamed_idea_keeps_its_guess(student, lesson):
 def test_another_wording_is_closed_while_a_guess_is_open(study, student):
     refused = student.post(f"/study-sessions/{study.now['id']}/rephrase", {"style": "simple"})
     assert (refused.status_code, refused.json()["code"]) == (409, "wrong_step")
+
+
+@pytest.fixture
+def worded(student, monkeypatch):
+    """A lesson of a subject from lectures whose part is guessed at in words."""
+    made = starters.SubjectFile.model_validate(from_lectures(**{"try": WORDS}))
+    starters.trial_of("switching", "x")  # Read once before the list is another one.
+    monkeypatch.setattr(starters, "files", lambda: {"memory": made})
+    monkeypatch.setattr(starters, "_trials", lambda: {("memory", concept_key("RAM")): made.parts[0].trial})
+    subject = student.post("/starters/memory").json()
+    lesson = student.get(f"/subjects/{subject['id']}/lessons").json()[0]
+    created = student.post(f"/lessons/{lesson['id']}/sessions", {"tries": True})
+    assert created.status_code == 201, created.text
+    return Study(student, created.json())
+
+
+def test_a_part_without_a_drawing_is_guessed_at_in_words(worded):
+    now = worded.now
+    assert (now["step"], now["drawn"], now["pictured"]) == ("try", True, False)
+    trial = now["trial"]
+    assert (trial["scene"], trial["options"], trial["shown"]) == ("words", WORDS["options"], WORDS["example"])
+    assert (trial["devices"], trial["example"], trial["best"], trial["tag"]) == ([], [], "", "")
+    said = str(now)
+    assert not any(WORDS[k] in said for k in ("yes", "no", "point", "short", "name"))
+
+
+def test_a_guess_in_words_is_told_like_any_other(worded):
+    now = worded.act("try", pick=WORDS["options"][0]).json()
+    assert (now["step"], now["trial"]["wrong"], now["trial"]["left"]) == ("try", [WORDS["options"][0]], 1)
+    now = worded.act("try", pick=WORDS["right"]).json()
+    scene = now["scene"]
+    assert now["step"] == "explain" and scene["found"] is True and scene["line"] == WORDS["yes"]
+    assert (scene["scene"], scene["devices"], scene["tie"], scene["right"]) == ("words", [], None, WORDS["right"])
+    assert (scene["point"], scene["text"], scene["name"]) == (WORDS["point"], WORDS["short"], WORDS["name"])
+    now = worded.act("ready").json()
+    # An open question says that its part has a page and that there is no drawing to cover, and nothing more.
+    assert (now["step"], now["scene"], now["drawn"], now["pictured"]) == ("recall", None, True, False)
+
+
+def test_a_guess_in_words_takes_only_what_was_offered(worded):
+    assert worded.act("try", pick="حاجة تانية").status_code == 422

@@ -14,7 +14,7 @@ import tomllib
 import uuid
 from functools import lru_cache
 from pathlib import Path
-from typing import Any, Literal
+from typing import Annotated, Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 from sqlalchemy import select
@@ -29,7 +29,7 @@ from ..library.knowledge import concept_key
 from ..library.models import Concept, ConceptLink, Subject
 from ..library.schemas import SubjectOut
 from .models import Lesson, Segment
-from .schemas import StarterOut
+from .schemas import PICK, StarterOut
 
 FOLDER = Path(__file__).parent / "starter"
 SOURCE: dict[str, Any] = {"title": "محتوى تمهيدي من ASCEND", "origin": "ascend", "quote": ""}
@@ -107,6 +107,10 @@ class TryFile(BaseModel):
     short: str
     tie: TieFile
 
+    @property
+    def picks(self) -> list[str]:
+        return list(self.devices)
+
     @model_validator(mode="after")
     def _is_drawn(self) -> TryFile:
         for name, among in ((self.right, self.devices), (self.best, self.example), (self.tie.right, self.tie.macs)):
@@ -115,6 +119,39 @@ class TryFile(BaseModel):
         if set(self.tie.macs) != set(self.devices):
             raise ValueError("a tie is between the same devices")
         return self
+
+
+class WordsFile(BaseModel):
+    """What can be guessed in words before a part is explained, for a part that no drawing carries."""
+
+    model_config = ConfigDict(extra="forbid")
+    scene: Literal["words"]
+    ask: str
+    about: str = ""
+    hint: str
+    # A case like it, solved.
+    example: str = Field(min_length=1)
+    options: list[Annotated[str, Field(min_length=1, max_length=PICK)]] = Field(min_length=2, max_length=4)
+    right: str
+    # The first line of the explanation: after a right guess, and when none was right.
+    yes: str
+    no: str
+    name: str = ""
+    point: str
+    short: str
+
+    @property
+    def picks(self) -> list[str]:
+        return self.options
+
+    @model_validator(mode="after")
+    def _can_be_answered(self) -> WordsFile:
+        if self.right not in self.options or len(set(self.options)) != len(self.options):
+            raise ValueError("one of the options is right, and no two are the same")
+        return self
+
+
+Trial = Annotated[TryFile | WordsFile, Field(discriminator="scene")]
 
 
 class PlaceFile(BaseModel):
@@ -140,7 +177,7 @@ class PartFile(BaseModel):
     mnemonic: str = ""
     visual: dict[str, Any] | None = None
     place: PlaceFile | None = Field(None, alias="from")
-    trial: TryFile | None = Field(None, alias="try")
+    trial: Trial | None = Field(None, alias="try")
     q: list[Item] = Field(min_length=3)
 
 
@@ -199,11 +236,11 @@ def files() -> dict[str, SubjectFile]:
 
 
 @lru_cache
-def _trials() -> dict[tuple[str, str], TryFile]:
+def _trials() -> dict[tuple[str, str], TryFile | WordsFile]:
     return {(slug, concept_key(p.title)): p.trial for slug, f in files().items() for p in f.parts if p.trial}
 
 
-def trial_of(slug: str | None, key: str) -> TryFile | None:
+def trial_of(slug: str | None, key: str) -> TryFile | WordsFile | None:
     """By the key of the idea, which stays when someone gives it another name. Read from the file, so whoever added the subject long ago has it too."""
     return _trials().get((slug, key)) if slug else None
 
@@ -334,4 +371,15 @@ def _write(db: Session, me: Actor, slug: str, content: SubjectFile) -> Subject:
     return subject
 
 
-__all__ = ["SubjectOut", "TryFile", "add", "files", "offered", "place_of", "question_of", "split_wrong", "trial_of"]
+__all__ = [
+    "SubjectOut",
+    "TryFile",
+    "WordsFile",
+    "add",
+    "files",
+    "offered",
+    "place_of",
+    "question_of",
+    "split_wrong",
+    "trial_of",
+]

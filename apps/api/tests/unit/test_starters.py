@@ -4,15 +4,16 @@ import itertools
 import uuid
 
 import pytest
-from helpers import from_lectures
+from helpers import WORDS, from_lectures
 
 from ascend.assessment.grading import grade
 from ascend.core.arabic import ratio
-from ascend.learning.starters import SubjectFile, TryFile, files, place_of, question_of, trial_of
+from ascend.learning.starters import SubjectFile, TryFile, WordsFile, files, place_of, question_of, trial_of
 from ascend.library.knowledge import concept_key
 
 ALL = [(slug, p, i) for slug, f in files().items() for p in f.parts for i in p.q]
-TRIES = [p for f in files().values() for p in f.parts if p.trial]
+TRIES = [p for f in files().values() for p in f.parts if isinstance(p.trial, TryFile)]
+WORDED = [p.trial for f in files().values() for p in f.parts if isinstance(p.trial, WordsFile)]
 SIMULATIONS = {"mac-learning", "vlan", "stp", "cpu-cycle", "sql-join", "inside-computer"}
 
 
@@ -149,3 +150,22 @@ def test_a_page_without_a_file_is_refused():
     with pytest.raises(ValueError):
         # The question still names page 5, of nothing.
         SubjectFile.model_validate({**subject, "files": {}})
+
+
+def test_a_part_without_a_drawing_can_be_guessed_at_in_words():
+    trial = SubjectFile.model_validate(from_lectures(**{"try": WORDS})).parts[0].trial
+    assert isinstance(trial, WordsFile)
+    assert trial.picks == WORDS["options"] and trial.right in trial.picks
+
+
+@pytest.mark.parametrize(
+    "wrong", [{"right": "حاجة تانية"}, {"options": ["واحد"]}, {"options": ["س", "س"], "right": "س"}, {"example": ""}]
+)
+def test_a_guess_in_words_that_cannot_be_answered_is_refused(wrong):
+    with pytest.raises(ValueError):
+        SubjectFile.model_validate(from_lectures(**{"try": {**WORDS, **wrong}}))
+
+
+def test_a_guess_in_words_does_not_give_its_answer_away():
+    for trial in [*WORDED, WordsFile.model_validate(WORDS)]:
+        assert not any(trial.right in said for said in (trial.ask, trial.about, trial.hint, trial.example))

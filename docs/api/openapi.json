@@ -60,7 +60,7 @@
      "pick": {
       "anyOf": [
        {
-        "maxLength": 20,
+        "maxLength": 160,
         "minLength": 1,
         "type": "string"
        },
@@ -8376,9 +8376,10 @@
     "type": "object"
    },
    "SceneOut": {
-    "description": "The drawing of a part, solved, with the few words that belong to it. Never while a guess or a question is open.",
+    "description": "What was guessed at, solved, with the few words that belong to it. Never while a guess or a question is open.",
     "properties": {
      "devices": {
+      "default": [],
       "items": {
        "$ref": "#/components/schemas/Device"
       },
@@ -8406,11 +8407,15 @@
       "type": "string"
      },
      "scene": {
-      "const": "root",
+      "enum": [
+       "root",
+       "words"
+      ],
       "title": "Scene",
       "type": "string"
      },
      "tag": {
+      "default": "",
       "title": "Tag",
       "type": "string"
      },
@@ -8419,7 +8424,14 @@
       "type": "string"
      },
      "tie": {
-      "$ref": "#/components/schemas/TieOut"
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/TieOut"
+       },
+       {
+        "type": "null"
+       }
+      ]
      },
      "wrong": {
       "items": {
@@ -8431,16 +8443,13 @@
     },
     "required": [
      "scene",
-     "devices",
      "right",
-     "tag",
      "line",
      "found",
      "wrong",
      "name",
      "point",
-     "text",
-     "tie"
+     "text"
     ],
     "title": "SceneOut",
     "type": "object"
@@ -8615,6 +8624,11 @@
      "part": {
       "title": "Part",
       "type": "integer"
+     },
+     "pictured": {
+      "default": false,
+      "title": "Pictured",
+      "type": "boolean"
      },
      "question": {
       "anyOf": [
@@ -9609,7 +9623,7 @@
     "type": "object"
    },
    "TryOut": {
-    "description": "A guess before the explanation. Which device is right is not in here.",
+    "description": "A guess before the explanation, from a drawing or in words. Which one is right is not in here.",
     "properties": {
      "about": {
       "title": "About",
@@ -9620,10 +9634,12 @@
       "type": "string"
      },
      "best": {
+      "default": "",
       "title": "Best",
       "type": "string"
      },
      "devices": {
+      "default": [],
       "items": {
        "$ref": "#/components/schemas/Device"
       },
@@ -9631,6 +9647,7 @@
       "type": "array"
      },
      "example": {
+      "default": [],
       "items": {
        "$ref": "#/components/schemas/Device"
       },
@@ -9645,12 +9662,28 @@
       "title": "Left",
       "type": "integer"
      },
+     "options": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Options",
+      "type": "array"
+     },
      "scene": {
-      "const": "root",
+      "enum": [
+       "root",
+       "words"
+      ],
       "title": "Scene",
       "type": "string"
      },
+     "shown": {
+      "default": "",
+      "title": "Shown",
+      "type": "string"
+     },
      "tag": {
+      "default": "",
       "title": "Tag",
       "type": "string"
      },
@@ -9667,10 +9700,7 @@
      "ask",
      "about",
      "hint",
-     "example",
-     "best",
-     "tag",
-     "devices",
+     "options",
      "wrong",
      "left"
     ],

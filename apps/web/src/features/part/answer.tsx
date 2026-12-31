@@ -34,7 +34,7 @@ export function Ask({ session, send, busy }: StepProps) {
   const hidden = <div className="part-hidden"><Icon name="hidden" size={20} width={2.1} /><p>{say('hidden')}</p>{back}</div>;
   // A question with choices is long, and a covered drawing under it would only be in the way.
   const roomy = question.kind === 'short' || question.kind === 'cloze' || question.kind === 'numeric' || beside;
-  const covered = roomy ? (
+  const covered = roomy && session.pictured ? (
     <Tray className="part-covered"><div aria-hidden className="part-covers"><i /><img src={piece.out} alt="" /><img src={piece.out} alt="" /><img src={piece.out} alt="" /></div>{hidden}</Tray>
   ) : hidden;
   const form = (

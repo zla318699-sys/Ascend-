@@ -62,7 +62,7 @@ export function Told({ session, send, busy }: StepProps) {
   const wrote = !picked && given(f) && !(filled && right) ? <div><Label>{t('study.gave')}</Label><p className="part-more whitespace-pre-line" dir={dirOf(given(f))}>{given(f)}</p></div> : null;
   const claim = f.can_claim ? <div className="part-claim"><Claim points={f.missing} onClaim={(claimed) => send('claim', { claimed })} busy={busy} /></div> : null;
   const book = mistake ? <><Mended mistake={mistake} title={title} /><Notebook session={session} /></> : null;
-  const drawn = right && !mistake && scene ? <Tray><Net devices={scene.devices} right={scene.right} tag={scene.tag} sparks={sparks} fresh /></Tray> : null;
+  const drawn = right && !mistake && scene && session.pictured ? <Tray><Net devices={scene.devices} right={scene.right} tag={scene.tag} sparks={sparks} fresh /></Tray> : null;
   const lit = drawn && sparks.length > 0 ? <div className="part-line" data-is="light"><Flame is="light" size={26} /><p><WithNames text={(name) => say('lightAt', { name, count: sparks.length })} names={sparks.map((s) => s.at)} /></p></div> : null;
   const why = f.explanation && question.kind !== 'order' ? <div><Label>{t('study.explanation')}</Label><Prose text={f.explanation} className="part-more" /></div> : null;
   const about = (

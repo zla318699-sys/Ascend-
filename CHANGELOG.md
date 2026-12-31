@@ -25,6 +25,11 @@ On top of 0.4.0. No table changes, and one font was added. Before and after: [th
 - **The first page of Switching as a road of stations** through a world that is drawn for it ([how it looks](docs/evidence/worlds/step1/README.md), [why](docs/adr/0023-a-world-for-each-subject.md)). A station is understood, fading, where one stands, or not yet, and says so by its shape and in words. One gold button goes on with the lesson, one line leads to the review that is due, and the plan, the exams, the mistakes, the notes, asking and the labs are on a page "Me". It is opened on one device from the Style Lab and closed again from "Me". Whoever does not open it fetches nothing of it.
 - The font Baloo Bhaijaan 2 (SIL Open Font License 1.1) is in the app for it. A lesson says which idea each of its parts teaches, one new field in the answer of the server. No table changes.
 
+### For whoever writes a subject
+
+- **A subject for everybody can be written from lectures.** It lists them, and each part names its lecture and page. A file that leaves one out is refused. The lesson, the station, the explanation and the correction say which page it is. The seven subjects of today are general knowledge and say so, as before.
+- **A part that no drawing carries is guessed at first as well**, in words: a solved case, then two to four answers. It stands on the same calm page, and like that page it is locked.
+
 ### Corrected by using it for ten minutes
 
 - **A press arrives while the keyboard of a phone is open.** The bar at the foot came back under the finger and took the press for itself, in 0.4.0 as well. While somebody writes, the two buttons of a card stand above the keyboard.

@@ -5567,10 +5567,13 @@ export interface components {
         };
         /**
          * SceneOut
-         * @description The drawing of a part, solved, with the few words that belong to it. Never while a guess or a question is open.
+         * @description What was guessed at, solved, with the few words that belong to it. Never while a guess or a question is open.
          */
         SceneOut: {
-            /** Devices */
+            /**
+             * Devices
+             * @default []
+             */
             devices: components["schemas"]["Device"][];
             /** Found */
             found: boolean;
@@ -5584,14 +5587,17 @@ export interface components {
             right: string;
             /**
              * Scene
-             * @constant
+             * @enum {string}
              */
-            scene: "root";
-            /** Tag */
+            scene: "root" | "words";
+            /**
+             * Tag
+             * @default
+             */
             tag: string;
             /** Text */
             text: string;
-            tie: components["schemas"]["TieOut"];
+            tie?: components["schemas"]["TieOut"] | null;
             /** Wrong */
             wrong: string[];
         };
@@ -5660,6 +5666,11 @@ export interface components {
             outcome: ("again" | "confirm" | "passed") | null;
             /** Part */
             part: number;
+            /**
+             * Pictured
+             * @default false
+             */
+            pictured: boolean;
             question?: components["schemas"]["QuestionOut"] | null;
             repair?: components["schemas"]["RepairOut"] | null;
             scene?: components["schemas"]["SceneOut"] | null;
@@ -6051,29 +6062,48 @@ export interface components {
         };
         /**
          * TryOut
-         * @description A guess before the explanation. Which device is right is not in here.
+         * @description A guess before the explanation, from a drawing or in words. Which one is right is not in here.
          */
         TryOut: {
             /** About */
             about: string;
             /** Ask */
             ask: string;
-            /** Best */
+            /**
+             * Best
+             * @default
+             */
             best: string;
-            /** Devices */
+            /**
+             * Devices
+             * @default []
+             */
             devices: components["schemas"]["Device"][];
-            /** Example */
+            /**
+             * Example
+             * @default []
+             */
             example: components["schemas"]["Device"][];
             /** Hint */
             hint: string;
             /** Left */
             left: number;
+            /** Options */
+            options: string[];
             /**
              * Scene
-             * @constant
+             * @enum {string}
              */
-            scene: "root";
-            /** Tag */
+            scene: "root" | "words";
+            /**
+             * Shown
+             * @default
+             */
+            shown: string;
+            /**
+             * Tag
+             * @default
+             */
             tag: string;
             /** Wrong */
             wrong: string[];

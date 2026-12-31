@@ -13,7 +13,7 @@ type Session = Schemas['SessionOut'];
 const me = { user: { id: 'u', display_name: 'زين', email: '', onboarded: true, preferences: { ladder: [1, 4, 7], locale: 'ar', digits: 'arab', explain: 'simple', visual_first: false } }, organization: { id: 'o', name: '', kind: 'personal' }, memberships: [], permissions: ['learn'], csrf_token: '' };
 const D = (name: string, number: number, mac = '') => ({ name, number, mac });
 const DEVICES = [D('SW1', 32768), D('SW2', 20480), D('SW3', 28672)];
-const TRIAL = { scene: 'root', ask: 'مين هيبقى الجذر في الشبكة التانية؟', about: 'الجذر: السويتش اللي باقي الشبكة بتحسب طريقها ليه.', hint: 'بص على المثال: الجذر كان صاحب الرقم الأكبر ولا الأقل؟', example: [D('SW-A', 32768), D('SW-B', 24576)], best: 'SW-B', tag: 'الجذر', devices: DEVICES, wrong: [], left: 2 } as NonNullable<Session['trial']>;
+const TRIAL = { scene: 'root', ask: 'مين هيبقى الجذر في الشبكة التانية؟', about: 'الجذر: السويتش اللي باقي الشبكة بتحسب طريقها ليه.', hint: 'بص على المثال: الجذر كان صاحب الرقم الأكبر ولا الأقل؟', example: [D('SW-A', 32768), D('SW-B', 24576)], best: 'SW-B', tag: 'الجذر', options: ['SW1', 'SW2', 'SW3'], shown: '', devices: DEVICES, wrong: [], left: 2 } as NonNullable<Session['trial']>;
 const SCENE = { scene: 'root', devices: DEVICES, right: 'SW2', tag: 'الجذر', line: 'صح، SW2 هو الجذر: رقمه الأقل.', found: true, wrong: [], name: 'السويتش الجذر', point: 'الجذر هو صاحب أقل Bridge ID.', text: 'الـ Bridge ID هو الأولوية، وبعدها عنوان MAC.', tie: { devices: [D('SW1', 32768, '0A'), D('SW2', 32768, '0B'), D('SW3', 32768, '0C')], right: 'SW1', says: ['هنا التلاتة زي بعض.', '0A أقل، فـ SW1 هو الجذر.'] } } as NonNullable<Session['scene']>;
 const ASCEND = [{ origin: 'ascend', document_id: null, title: null, page: null }] as unknown as NonNullable<Session['explain']>['sources'];
 const EXPLAIN = { segment_id: 'g', title: 'Root Bridge', text: 'كل شجرة ليها جذر.\nالـ Bridge ID مكوّن من الأولوية وبعدها عنوان MAC.', example: 'سويتش A أولويته 24576.', mnemonic: 'في STP الأقل هو اللي بيحكم.', visual: null, sources: ASCEND, method: 'authored', contrasts: [] } as Session['explain'];
@@ -26,8 +26,13 @@ let version = 1;
 const session = (more: Partial<Session>) => ({
   id: 's', lesson_id: 'l', subject_id: 'sw', lesson_title: 'منع الحلقات: STP', origin: 'starter', status: 'active', version: version++, step: 'explain', outcome: null, part: 2,
   track: [{ title: 'شجرة الامتداد', result: 'passed' }, { title: 'المشكلة', result: 'passed' }, { title: 'Root Bridge', result: '' }, { title: 'أدوار المنافذ في STP', result: '' }],
-  can_park: false, drawn: true, trial: null, scene: null, explain: null, question: null, feedback: null, mistake: null, due_at: null, growth: null, repair: null, link: null, summary: null, ...more,
+  can_park: false, drawn: true, pictured: true, trial: null, scene: null, explain: null, question: null, feedback: null, mistake: null, due_at: null, growth: null, repair: null, link: null, summary: null, ...more,
 }) as Session;
+/* A part that no drawing carries: the same page, in words. */
+const OPTIONS = ['كان على الهارد واتمسح', 'كان في الـRAM وبس', 'كان في الشاشة'];
+const IN_WORDS = { ...TRIAL, scene: 'words', ask: 'كنت بتكتب والنور قطع. اللي ما اتحفظش راح فين؟', about: '', hint: 'اللي كان على الهارد فضل. اللي راح كان فين؟', shown: 'ملف محفوظ من إمبارح بيفتح تاني.', options: OPTIONS, example: [], best: '', tag: '', devices: [] } as Session['trial'] & object;
+const PLAIN = { ...SCENE, scene: 'words', devices: [], right: OPTIONS[1], tag: '', line: 'صح، كان في الـRAM وبس.', name: 'ذاكرة مؤقتة', point: 'الـRAM بتفضى لما الكهربا تقطع.', text: 'عشان كده بتحفظ.', tie: null } as unknown as Session['scene'];
+const words = (more: Partial<Session>) => session({ pictured: false, ...more });
 const TRY = () => session({ step: 'try', trial: TRIAL });
 const UNDERSTAND = (scene: Partial<typeof SCENE> = {}) => session({ step: 'explain', explain: EXPLAIN, scene: { ...SCENE, ...scene } });
 const ASK = (question: Partial<NonNullable<Session['question']>> = {}) => session({ step: 'recall', lesson_title: '', question: { ...ASKED!, ...question }, track: [{ title: 'شجرة الامتداد', result: 'passed' }, { title: 'المشكلة', result: 'passed' }, { title: '', result: '' }, { title: 'أدوار المنافذ في STP', result: '' }] });
@@ -120,6 +125,47 @@ describe('try', () => {
     press(/الجزء ٣ من ٤/);
     fireEvent.click(screen.getByRole('button', { name: 'عدّي للشرح على طول', hidden: true }));
     await waitFor(() => expect(actions()).toMatchObject([{ kind: 'skip' }]));
+  });
+});
+
+describe('a part in words', () => {
+  it('shows a solved case and the answers to pick from, and draws nothing', async () => {
+    open(words({ step: 'try', trial: IN_WORDS }), words({ step: 'explain', explain: EXPLAIN, scene: PLAIN }));
+    expect(await screen.findByRole('heading', { level: 1, name: IN_WORDS.ask })).toBeInTheDocument();
+    expect(screen.getByText('ملف محفوظ من إمبارح بيفتح تاني.')).toBeInTheDocument();
+    expect(screen.getAllByRole('radio').map((x) => x.closest('label')!.textContent)).toEqual(OPTIONS);
+    expect(screen.queryByRole('img')).toBeNull();
+    expect(screen.getByRole('group', { name: 'اختار إجابة' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('radio', { name: OPTIONS[1]! }));
+    press('جاوب');
+    await waitFor(() => expect(actions()).toMatchObject([{ kind: 'try', pick: OPTIONS[1] }]));
+    expect(await screen.findByText('صح، كان في الـRAM وبس.')).toBeInTheDocument();
+    expect(screen.getByText('الـRAM بتفضى لما الكهربا تقطع.')).toBeInTheDocument();
+    expect(screen.queryByRole('img')).toBeNull();
+    expect(screen.queryByRole('list', { name: 'من الأقل للأكبر' })).toBeNull();
+    // There is no lab behind it, so none is offered.
+    expect(screen.queryByRole('button', { name: /المعمل/ })).toBeNull();
+  });
+  it('after a wrong guess: says so without the long answer in the heading, and gives the hint', async () => {
+    open(words({ step: 'try', trial: { ...IN_WORDS, wrong: [OPTIONS[0]!], left: 1 } }));
+    expect(await screen.findByRole('heading', { level: 2, name: 'مش دي، ولا يهمك' })).toBeInTheDocument();
+    expect(screen.getByText(IN_WORDS.hint)).toBeInTheDocument();
+    expect(screen.queryByText(/الشرارة على/)).toBeNull();
+    press('جرّب تاني');
+    expect(screen.getByRole('radio', { name: new RegExp(OPTIONS[0]!) })).toBeDisabled();
+  });
+  it('covers no drawing while it asks', async () => {
+    open(words({ step: 'recall', lesson_title: '', question: ASKED }));
+    expect(await screen.findByText('الشرح مستخبي لحد ما تجاوب')).toBeInTheDocument();
+    expect(document.querySelector('.part-covers')).toBeNull();
+  });
+  it('explains it again in the words of its author, and corrects without a drawing', async () => {
+    open(words({ step: 'repair', repair: REPAIR, scene: PLAIN }), words({ step: 'feedback', question: ASKED, outcome: 'passed', feedback: told({}), scene: { ...PLAIN!, wrong: [OPTIONS[0]!] } }));
+    expect(await screen.findByText('المقارنة على مرحلتين:')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /المعمل/ })).toBeNull();
+    press('تمام، اسألني تاني');
+    expect(await screen.findByRole('heading', { level: 1, name: 'صح، ثبّتها' })).toBeInTheDocument();
+    expect(screen.queryByRole('img')).toBeNull();
   });
 });
 

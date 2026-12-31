@@ -9,8 +9,8 @@ import { partWords } from './part-words';
 import type { Spark } from './state';
 
 /**
- * A guess from the drawing, before anything is explained: a solved example, and a network of the learner's own. Two guesses
- * at most, then the explanation comes whatever they were. Which one is right is not on this page and was not sent to it.
+ * A guess before anything is explained, from a drawing or in words: a solved example, and one of the learner's own. Two
+ * guesses at most, then the explanation comes whatever they were. Which one is right is not on this page and was not sent to it.
  */
 export function Try({ session, send, busy }: StepProps) {
   const say = useWords(partWords);
@@ -27,16 +27,17 @@ export function Try({ session, send, busy }: StepProps) {
   useEffect(() => { if (again) row.current?.querySelector<HTMLInputElement>('input:not(:disabled)')?.focus(); }, [again]);
   const sparks: Spark[] = trial.wrong.map((at) => ({ at, is: 'spark' }));
   const reminds = Boolean(missed) || hint;
+  const inWords = trial.scene === 'words';
 
-  const asks = <div className="part-asks"><h1 dir={dirOf(trial.ask)}>{trial.ask}</h1><p dir={dirOf(trial.about)}>{trial.about}</p></div>;
-  const example = <Tray where={say('example')} look={reminds}><Net devices={trial.example} right={trial.best} tag={trial.tag} /></Tray>;
-  const yours = <Tray where={say(missed ? 'yoursAgain' : 'yours')} dim={Boolean(missed) && !turn}><Net devices={trial.devices} out={trial.wrong} sparks={sparks} onPick={turn && !busy ? setPick : undefined} /></Tray>;
+  const asks = <div className="part-asks"><h1 dir={dirOf(trial.ask)}>{trial.ask}</h1>{trial.about ? <p dir={dirOf(trial.about)}>{trial.about}</p> : null}</div>;
+  const example = inWords ? <section className="part-shown" data-look={reminds || undefined}><h2>{say('example')}</h2><p dir={dirOf(trial.shown)}>{trial.shown}</p></section> : <Tray where={say('example')} look={reminds}><Net devices={trial.example} right={trial.best} tag={trial.tag} /></Tray>;
+  const yours = inWords ? null : <Tray where={say(missed ? 'yoursAgain' : 'yours')} dim={Boolean(missed) && !turn}><Net devices={trial.devices} out={trial.wrong} sparks={sparks} onPick={turn && !busy ? setPick : undefined} /></Tray>;
   const choices = (
-    <fieldset ref={row} className="part-choices">
-      <legend className="sr-only">{say('choose')}</legend>
-      {trial.devices.map(({ name }) => {
+    <fieldset ref={row} className="part-choices" data-words={inWords || undefined}>
+      <legend className="sr-only">{say(inWords ? 'chooseWords' : 'choose')}</legend>
+      {trial.options.map((name) => {
         const out = trial.wrong.includes(name);
-        return <label key={name} className="part-choice" data-out={out || undefined}><input type="radio" name="device" value={name} checked={pick === name} disabled={out} onChange={() => setPick(name)} /><span><bdi className="part-name">{name}</bdi>{out ? <small> {say('out')}</small> : null}</span></label>;
+        return <label key={name} className="part-choice" data-out={out || undefined}><input type="radio" name="device" value={name} checked={pick === name} disabled={out} onChange={() => setPick(name)} /><span dir={inWords ? dirOf(name) : undefined}><bdi className={inWords ? undefined : 'part-name'}>{name}</bdi>{out ? <small> {say('out')}</small> : null}</span></label>;
       })}
     </fieldset>
   );
@@ -48,12 +49,12 @@ export function Try({ session, send, busy }: StepProps) {
   );
   const miss = missed === undefined ? null : (
     <section className="part-card" data-is="wrong">
-      <h2 data-focus tabIndex={-1}><Flame is="spark" size={36} /><span><WithNames text={(name) => say('notIt', { name })} names={[missed]} /></span></h2>
+      <h2 data-focus tabIndex={-1}><Flame is="spark" size={36} /><span>{inWords ? say('notThis') : <WithNames text={(name) => say('notIt', { name })} names={[missed]} />}</span></h2>
       <p dir={dirOf(trial.hint)}>{trial.hint}</p>
     </section>
   );
   const middle = turn ? <>{choices}{missed ? null : help}</> : miss;
-  const after = hint ? null : <p className="part-after">{turn ? say('after') : <WithNames text={(name) => say('sparkAt', { name })} names={trial.wrong} />}</p>;
+  const after = hint || (inWords && !turn) ? null : <p className="part-after">{turn ? say('after') : <WithNames text={(name) => say('sparkAt', { name })} names={trial.wrong} />}</p>;
   const end = <End>{turn ? <Gold type="submit" busy={busy} disabled={!pick}>{say('answer')}</Gold> : <Gold key="again" onClick={() => setTurn(true)}>{say('tryAgain')}</Gold>}</End>;
   return (
     <form className={cx('part-form', beside && 'part-form-beside')} onSubmit={(e) => { e.preventDefault(); if (pick && !busy) send('try', { pick, response_ms: Math.round(performance.now() - started) }); }}>

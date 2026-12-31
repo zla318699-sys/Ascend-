@@ -32,7 +32,7 @@ from . import engine
 from . import schemas as s
 from .models import Lesson, Segment, StudySession
 from .standing import standings
-from .starters import TryFile, trial_of
+from .starters import TryFile, WordsFile, trial_of
 
 # Free recall first, recognition later: options appear only as help after a miss.
 KIND_ORDER = {k: i for i, k in enumerate(("short", "numeric", "cloze", "order", "choice", "multi", "boolean"))}
@@ -201,8 +201,8 @@ class Study:
                     best[own] = (rank[link.relation], other, link.relation)
         return {own: (other, relation) for own, (_, other, relation) in best.items()}
 
-    def _find_trials(self) -> dict[uuid.UUID, TryFile]:
-        """The parts that have a page of their own, with a drawing: some of those that ASCEND wrote."""
+    def _find_trials(self) -> dict[uuid.UUID, TryFile | WordsFile]:
+        """The parts that have a page of their own, with something to guess at: some of those that ASCEND wrote."""
         if self.lesson.origin != "starter":
             return {}
         rows = self.db.execute(
@@ -219,7 +219,7 @@ class Study:
         return self.segments[self.state.part]
 
     @property
-    def trial(self) -> TryFile | None:
+    def trial(self) -> TryFile | WordsFile | None:
         return self.trials.get(self.segment.concept_id)
 
     @property
@@ -280,8 +280,8 @@ class Study:
         trial = self.trial
         if self.state.step != "try" or trial is None:
             raise engine.Refused("try")
-        if pick not in trial.devices:
-            raise invalid("not_in_drawing", "The drawing has no such device")
+        if pick not in trial.picks:
+            raise invalid("not_in_drawing", "This cannot be picked here")
         self.state = engine.advance(self.state, engine.Tried(pick == trial.right), self.parts)
         self.session.state = {**self.session.state, "picks": [*self.session.state.get("picks", []), pick]}
 
@@ -414,7 +414,7 @@ class Study:
             ],
         )  # fmt: skip
         trial = self.trial if step != "summary" else None
-        out.drawn = trial is not None
+        out.drawn, out.pictured = trial is not None, isinstance(trial, TryFile)
         out.tried = bool(self.state.tries)
         if trial and step == "try":
             out.trial = self._trial(trial)
@@ -445,28 +445,35 @@ class Study:
             out.summary = self._summary()
         return out
 
-    def _trial(self, t: TryFile) -> s.TryOut:
-        return s.TryOut(
-            scene=t.scene, ask=t.ask, about=t.about, hint=t.hint, example=_devices(t.example), best=t.best, tag=t.tag,
-            devices=_devices(t.devices), wrong=self._wrong(t), left=engine.TRIES - len(self.state.tries),
+    def _trial(self, t: TryFile | WordsFile) -> s.TryOut:
+        out = s.TryOut(
+            scene=t.scene, ask=t.ask, about=t.about, hint=t.hint, options=t.picks, wrong=self._wrong(t),
+            left=engine.TRIES - len(self.state.tries),
         )  # fmt: skip
+        if isinstance(t, WordsFile):
+            out.shown = t.example
+        else:
+            out.example, out.best, out.tag, out.devices = _devices(t.example), t.best, t.tag, _devices(t.devices)
+        return out
 
-    def _wrong(self, t: TryFile) -> list[str]:
+    def _wrong(self, t: TryFile | WordsFile) -> list[str]:
         return [x for x in dict.fromkeys(self.session.state.get("picks", [])) if x != t.right]
 
-    def _scene(self, t: TryFile) -> s.SceneOut:
+    def _scene(self, t: TryFile | WordsFile) -> s.SceneOut:
         guessed = self.state.tries
         # Whoever changed the words of the part by hand wants to read those.
         own = self.segment.edited
-        return s.SceneOut(
-            scene=t.scene, devices=_devices(t.devices), right=t.right, tag=t.tag,
-            line=(t.yes if guessed[-1] else t.no) if guessed else "", found=any(guessed), wrong=self._wrong(t), name=t.name,
-            point="" if own else t.point, text="" if own else t.short,
-            tie=s.TieOut(
+        out = s.SceneOut(
+            scene=t.scene, right=t.right, line=(t.yes if guessed[-1] else t.no) if guessed else "", found=any(guessed),
+            wrong=self._wrong(t), name=t.name, point="" if own else t.point, text="" if own else t.short,
+        )  # fmt: skip
+        if isinstance(t, TryFile):
+            out.devices, out.tag = _devices(t.devices), t.tag
+            out.tie = s.TieOut(
                 devices=[s.Device(name=n, number=t.tie.number, mac=mac) for n, mac in t.tie.macs.items()],
                 right=t.tie.right, says=t.tie.says,
-            ),
-        )  # fmt: skip
+            )  # fmt: skip
+        return out
 
     def _explanation(self, text: str) -> dict[str, Any]:
         x = self.segment

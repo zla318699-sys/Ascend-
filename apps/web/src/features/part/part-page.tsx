@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import '@/ade/worlds.css';
 import { OfflineBanner } from '@/app/backdrop';
 import '@/features/road/letters';
@@ -6,13 +6,16 @@ import type { Piece } from '@/ui/progress';
 import { useSystemBar } from '@/ui/system-bar';
 import { Ask } from './answer';
 import { Beside, PartWays, type Send, type Ways } from './bits';
-import { Again, Understand } from './explain';
+import { Understand } from './explain';
 import './part.css';
 import type { Session } from './state';
 import { Steps, Strip } from './strip';
-import { Tie } from './tie';
-import { Told } from './told';
 import { Try } from './try';
+
+const later = () => import('./later');
+const Told = lazy(() => later().then((x) => ({ default: x.Told })));
+const Again = lazy(() => later().then((x) => ({ default: x.Again })));
+const Tie = lazy(() => later().then((x) => ({ default: x.Tie })));
 
 const STEP = { try: Try, explain: Understand, recall: Ask, feedback: Told, repair: Again, link: Tie } as const;
 /** In the width of a letter: from here on what is read has a column of its own beside what is drawn. */
@@ -22,7 +25,8 @@ export interface PartProps { session: Session; send: Send; busy: boolean; pieces
 
 /**
  * One part of a lesson on a calm page, in the colour of its subject: try, understand, answer. The steps, what is asked and
- * what is right come from the server, as they do for every other lesson. This page is for a part that has a drawing.
+ * what is right come from the server, as they do for every other lesson. This page is for a part that is guessed at first, from
+ * a drawing or in words.
  */
 export default function PartPage({ session, send, busy, pieces, seconds, ways, onLeave, side, children }: PartProps) {
   const page = useRef<HTMLDivElement>(null);
@@ -37,6 +41,7 @@ export default function PartPage({ session, send, busy, pieces, seconds, ways, o
     watch.observe(main);
     return () => watch.disconnect();
   }, []);
+  useEffect(() => { const soon = setTimeout(() => void later().catch(() => undefined), 1500); return () => clearTimeout(soon); }, []);
   // Each step is a new page to a screen reader and to the scroll position. What went wrong is read first, and is in the window.
   useEffect(() => {
     window.scrollTo({ top: 0 });
@@ -55,7 +60,7 @@ export default function PartPage({ session, send, busy, pieces, seconds, ways, o
             <div className="part-page">
               <Strip session={session} pieces={pieces} seconds={seconds} send={send} busy={busy} onLeave={onLeave} />
               <main id="main" tabIndex={-1} className="part-main">
-                <div key={session.version} ref={top} tabIndex={-1} className="part-step"><Steps session={session} /><Step session={session} send={send} busy={busy} /></div>
+                <div key={session.version} ref={top} tabIndex={-1} className="part-step"><Steps session={session} /><Suspense fallback={null}><Step session={session} send={send} busy={busy} /></Suspense></div>
               </main>
             </div>
             {side}

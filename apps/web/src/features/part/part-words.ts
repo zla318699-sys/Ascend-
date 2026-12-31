@@ -4,9 +4,9 @@ import { words } from '@/i18n/words';
 export const partWords = words({
   at: 'الجزء {at} من {total}', parts: 'أجزاء الدرس', fromMemory: 'سؤال من الذاكرة', leave: 'اقفل الدرس',
   steps: 'خطوات الجزء', step: { try: 'جرّب', understand: 'افهم', answer: 'جاوب' }, is: { done: 'خلصت', now: 'دلوقتي', left: 'لسه', past: 'عدّيت من غيرها' },
-  example: 'مثال', yours: 'دورك', yoursAgain: 'دورك تاني', choose: 'اختار من الرسمة أو من هنا', answer: 'جاوب', tryAgain: 'جرّب تاني', out: 'جرّبته',
+  example: 'مثال', yours: 'دورك', yoursAgain: 'دورك تاني', choose: 'اختار من الرسمة أو من هنا', chooseWords: 'اختار إجابة', answer: 'جاوب', tryAgain: 'جرّب تاني', out: 'جرّبته',
   needHint: 'محتاج تلميح؟', hint: 'تلميح', after: 'بعدها شرح قصير، وسؤال.', skip: 'عدّي للشرح على طول',
-  notIt: 'مش {name}، ولا يهمك', sparkAt: 'الشرارة على {name}: دي لسه محتاجة تتصلّح.',
+  notIt: 'مش {name}، ولا يهمك', notThis: 'مش دي، ولا يهمك', sparkAt: 'الشرارة على {name}: دي لسه محتاجة تتصلّح.',
   lightAt: { one: 'الشرارة على {name} بقت نور.', two: 'الشرارتين على {name} بقوا نور.', other: 'الشرارات على {name} بقت نور.' }, and: ' و',
   drawing: { is: '{name}: {number}', mac: '{name}: {number}، وعنوانه …{mac}', right: 'وهو {tag}', out: 'وجرّبته', spark: 'شرارة على {name}', light: 'نور على {name}' },
   order: 'من الأقل للأكبر',
@@ -23,9 +23,9 @@ export const partWords = words({
 }, {
   at: 'Part {at} of {total}', parts: 'Parts of the lesson', fromMemory: 'A question from memory', leave: 'Close the lesson',
   steps: 'Steps of this part', step: { try: 'Try', understand: 'Understand', answer: 'Answer' }, is: { done: 'done', now: 'now', left: 'not yet', past: 'gone past' },
-  example: 'Example', yours: 'Your turn', yoursAgain: 'Your turn again', choose: 'Pick in the drawing or here', answer: 'Answer', tryAgain: 'Try again', out: 'you tried it',
+  example: 'Example', yours: 'Your turn', yoursAgain: 'Your turn again', choose: 'Pick in the drawing or here', chooseWords: 'Pick an answer', answer: 'Answer', tryAgain: 'Try again', out: 'you tried it',
   needHint: 'Need a hint?', hint: 'Hint', after: 'Then a short explanation, and a question.', skip: 'Go straight to the explanation',
-  notIt: 'Not {name}, and that is fine', sparkAt: 'The spark on {name}: this one still wants mending.',
+  notIt: 'Not {name}, and that is fine', notThis: 'Not this one, and that is fine', sparkAt: 'The spark on {name}: this one still wants mending.',
   lightAt: { one: 'The spark on {name} is a light now.', other: 'The sparks on {name} are lights now.' }, and: ' and ',
   drawing: { is: '{name}: {number}', mac: '{name}: {number}, address …{mac}', right: 'and it is {tag}', out: 'and you tried it', spark: 'a spark on {name}', light: 'a light on {name}' },
   order: 'From the lowest to the highest',
