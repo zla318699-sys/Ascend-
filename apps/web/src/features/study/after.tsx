@@ -1,14 +1,67 @@
+import { useState, type ReactNode } from 'react';
 import { usePlant, useStartLesson } from '@/api/queries';
 import type { Schemas } from '@/api/types';
+import { Actions } from '@/app/focus';
 import { useI18n } from '@/i18n';
 import { toConcepts } from '@/plant/from-api';
+import { LeafGrowth } from '@/plant/growth';
 import { PlantWindow } from '@/plant/plant';
 import { Button, LinkButton } from '@/ui/button';
-import { Chip } from '@/ui/feedback';
+import { dirOf } from '@/ui/direction';
+import { Chip, Notice } from '@/ui/feedback';
+import { TextArea } from '@/ui/field';
+import { RightMark } from '@/ui/moves';
 import { Tile } from '@/ui/tile';
+import { FeedbackDetails, verdictKey } from './feedback';
+import { Phase } from './phase';
+import { AnswerForm, Stem, type Answer } from './question';
+import { ReportQuestion } from './report';
+import { useTie } from './tie';
 
-/** What a lesson shows once something was answered: a leaf that grows, and the end. The plant is drawn by a file of its own. */
-export { LeafGrowth } from '@/plant/growth';
+interface StepProps { session: Schemas['SessionOut']; send: (kind: Schemas['ActionIn']['kind'], more?: Partial<Schemas['ActionIn']>) => void; busy: boolean }
+
+/*
+ * What a lesson shows once something was answered: the correction, the tie to an idea before it, and the end. The plant is
+ * drawn by a file of its own.
+ */
+
+function Verdict({ title, right, children, before, after }: { title: string; right?: boolean; children?: ReactNode; before: number; after: number }) {
+  return (
+    <header data-tone="velvet" className="tile ink-velvet grid grid-cols-[1fr_auto] items-end gap-4 overflow-hidden ps-6 @2xl/page:ps-9">
+      <div className="grid gap-1 self-center py-6"><h1 className="flex items-center gap-3 text-title">{right ? <RightMark /> : null}{title}</h1>{children}</div>
+      <div className="arch me-5 mt-5 w-24 overflow-hidden bg-window @2xl/page:me-9 @2xl/page:w-32"><span className="block aspect-6/7"><LeafGrowth before={before} after={after} className="block w-full" /></span></div>
+    </header>
+  );
+}
+
+export function Feedback({ session, send, busy }: StepProps) {
+  const { t, percent } = useI18n();
+  const f = session.feedback!;
+  const question = session.question!;
+  const { before = 0, after = 0 } = session.growth ?? {};
+  const title = session.track[session.part]?.title ?? '';
+  const next = session.outcome === 'passed' ? t('study.next') : session.outcome === 'confirm' ? t('study.another') : t('study.explainAgain');
+  return (
+    <>
+      <div className="grid grid-cols-1 gap-(--gap)">
+        <Verdict title={t(verdictKey(f, session.outcome))} right={f.verdict === 'correct'} before={before} after={after}>
+          {after !== before ? <p className="text-small text-on-feature-muted">{t(after > before ? 'practice.grew' : 'practice.fell', { title, before: percent(before), after: percent(after) })}</p> : null}
+        </Verdict>
+        <Tile className="grid gap-6 px-5 py-5 @2xl/page:px-9 @2xl/page:py-7">
+        <details className="text-small"><summary className="tap inline-flex items-center text-muted">{t('exam.question', { current: session.part + 1, total: session.track.length })}</summary><div className="pt-2"><Stem text={question.stem} level={2} /></div></details>
+        {question.kind === 'choice' || question.kind === 'multi' || question.kind === 'boolean' ? <AnswerForm question={question} value={f.given as Answer} onChange={() => undefined} locked solution={f.solution} /> : null}
+        <FeedbackDetails H="h2" feedback={f} kind={question.kind} claiming={busy} onClaim={(claimed) => send('claim', { claimed })} />
+        {session.can_park ? <Notice tone="info">{t('study.parkHint')}</Notice> : null}
+        <ReportQuestion questionId={question.id} />
+        </Tile>
+      </div>
+      <Actions>
+        <Button className="max-sm:w-full" busy={busy} onClick={() => send('continue')}>{next}</Button>
+        {session.can_park ? <Button look="quiet" className="max-sm:w-full" disabled={busy} onClick={() => send('park')}>{t('study.park')}</Button> : null}
+      </Actions>
+    </>
+  );
+}
 
 /** `now`: the last step was done on this page, a moment ago. */
 export function Summary({ session, now }: { session: Schemas['SessionOut']; now: boolean }) {
@@ -37,5 +90,27 @@ export function Summary({ session, now }: { session: Schemas['SessionOut']; now:
         <LinkButton to="/" look={s.next_lesson ? 'quiet' : 'primary'}>{t('study.toToday')}</LinkButton>
       </div>
     </div>
+  );
+}
+
+/** The last step of a part: tied to an idea that came before it, in the learner's own words. */
+export function LinkStep({ session, send, busy }: StepProps) {
+  const { t } = useI18n();
+  const link = session.link;
+  const { text, setText, prompt, keep } = useTie(session);
+  const [compare, setCompare] = useState(false);
+  return (
+    <>
+      <Tile className="grid gap-6 px-5 py-6 @2xl/page:px-9 @2xl/page:py-8">
+        <header className="flex items-start justify-between gap-4 tiny:flex-wrap"><h1 className="text-title">{prompt}</h1><Phase at="link" /></header>
+        <TextArea label={t('study.linkWrite')} hint={t('study.linkFree')} rows={3} maxLength={2000} value={text} onChange={(e) => setText(e.target.value)} />
+        {compare && link ? (
+          <dl className="appear grid gap-3 sm:grid-cols-2">
+            {[link.other, link.concept].map((c) => <div key={c.id} className="well px-5 py-4"><dt className="font-semibold"><bdi>{c.title}</bdi></dt><dd dir={dirOf(c.summary)}>{c.summary}</dd></div>)}
+          </dl>
+        ) : <Button look="quiet" className="w-fit" onClick={() => setCompare(true)}>{t('study.linkCompare')}</Button>}
+      </Tile>
+      <Actions><Button className="max-sm:w-full" busy={busy} onClick={() => { keep(); send('continue'); }}>{t('study.next')}</Button></Actions>
+    </>
   );
 }

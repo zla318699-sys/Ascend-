@@ -246,7 +246,7 @@ describe('from another side, and tied to what came before', () => {
   it('ties the idea to the one before, keeps the sentence, and lights the station on the road', async () => {
     const idea = (id: string, title: string) => ({ id, title, summary: `${title}.` });
     const router = open(session({ step: 'link', scene: SCENE, link: { segment_id: 'g', relation: 'prerequisite', concept: idea('root', 'Root Bridge'), other: idea('stp', 'شجرة الامتداد') } as unknown as Session['link'] }), NEXT());
-    expect(await screen.findByRole('heading', { level: 1 })).toHaveTextContent('«Root Bridge» مبنية على «شجرة الامتداد». إزاي؟');
+    expect(await screen.findByRole('heading', { level: 1 })).toHaveTextContent('Root Bridge مبنية على شجرة الامتداد. إزاي؟');
     fireEvent.change(screen.getByRole('textbox', { name: 'اكتبها بجملة من عندك' }), { target: { value: 'الشجرة بتتحسب من الجذر.' } });
     press('قارن بالمصدر');
     expect(screen.getByText('شجرة الامتداد.')).toBeInTheDocument();

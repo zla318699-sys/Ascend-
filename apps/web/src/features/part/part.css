@@ -8,7 +8,7 @@
 .part-all { display: flex; flex: 1; }
 .part-page { display: flex; flex-direction: column; flex: 1; min-width: 0; }
 .part bdi { unicode-bidi: isolate; }
-.part :is(h1, h2, .part-name, .part-lesson, .part-point, .part-steps [data-is='now'], .part-gold, .part-quiet, .part-tool, .part-lab, .part-hint summary, .part-plain, .part-line-up, .part-verdict, .part-book-is, .part-tag, .part-sheet-name, .part-parts-name) { font-family: var(--font-display); font-weight: 700; }
+.part :is(h1, h2, .part-name, .part-lesson, .part-point, .part-steps [data-is='now'], .part-gold, .part-quiet, .part-tool, .part-lab, .part-hint summary, .part-plain, .part-claim .plain, .part-line-up, .part-verdict, .part-book-is, .part-tag, .part-sheet-name, .part-parts-name) { font-family: var(--font-display); font-weight: 700; }
 .part-number { font-family: 'Atkinson Hyperlegible Next', var(--font-body); font-weight: 700; direction: ltr; }
 .part .road-icon { flex: none; display: block; width: calc(var(--i) * 0.0625rem); height: calc(var(--i) * 0.0625rem); }
 .part .road-sign { flex: none; display: block; width: 1.5rem; height: 1.5rem; overflow: visible; forced-color-adjust: none; }
@@ -84,7 +84,7 @@
 .part-lid { position: absolute; left: calc(-45 * var(--u)); width: calc(90 * var(--u)); bottom: calc(-6 * var(--u)); display: grid; justify-items: center; text-align: center; color: #fff; white-space: nowrap; pointer-events: none; }
 .part-lid .part-name { font-size: calc(16 * var(--u)); line-height: 1.25; }
 .part-lid .part-number { font-size: calc(17.5 * var(--u)); line-height: 1.086; font-weight: 600; }
-.part-net[data-devices='2'] .part-lid { bottom: calc(-4 * var(--u)); }
+.part-net[data-devices='2'] .part-lid { bottom: calc(-8 * var(--u)); }
 .part-net[data-devices='2'] .part-lid .part-name { font-size: calc(15 * var(--u)); }
 .part-net[data-devices='2'] .part-lid .part-number { font-size: calc(16 * var(--u)); line-height: 1.125; }
 .part-tag { position: absolute; display: grid; place-items: center; border-radius: 99px; white-space: nowrap; line-height: 1; pointer-events: none; font-size: calc(15 * var(--u)); }
@@ -173,10 +173,10 @@
 .part-more.reading { font-family: inherit; font-weight: inherit; }
 .part-order { display: grid; grid-template-columns: 1fr auto auto; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem; }
 .part-order li { position: relative; }
-.part-order li > span { display: grid; align-content: center; justify-items: center; min-height: 3.125rem; padding: 0.125rem 0.25rem 0; border: 1.5px solid var(--page-line); border-radius: 0.9375rem; background: var(--surface); }
+.part-order li > :last-child { display: grid; align-content: center; justify-items: center; min-height: 3.125rem; padding: 0.125rem 0.25rem 0; border: 1.5px solid var(--page-line); border-radius: 0.9375rem; background: var(--surface); }
 .part-order .part-name { font-size: 0.9375rem; line-height: 1.27; color: var(--text-muted); }
 .part-order .part-number { font-size: 1.0625rem; line-height: 1.24; }
-.part-order [data-first] > span { border-color: transparent; background: var(--gold-flat); color: var(--on-gold); }
+.part-order [data-first] > :last-child { border-color: transparent; background: var(--gold-flat); color: var(--on-gold); }
 .part-order [data-first] .part-name { color: inherit; }
 .part-less { position: absolute; inset-inline-start: -1.5rem; top: 50%; translate: 0 -50%; width: 1.5rem; text-align: center; font: 700 1.25rem/1.2 'Atkinson Hyperlegible Next', sans-serif; color: var(--text-muted); }
 .part-keep { padding: 0.5625rem 1rem 0.625rem; border-radius: 1.125rem; background: var(--page-soft); }
@@ -186,8 +186,10 @@
 .part-line p { font-size: inherit; line-height: inherit; color: inherit; }
 .part-line[data-is='light'] { font-size: 1rem; color: var(--text); }
 .part-tools { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(6.75rem, 100%), 1fr)); gap: 0.5rem; }
+.part-tools[data-many] { grid-template-columns: repeat(auto-fit, minmax(min(9rem, 100%), 1fr)); }
 .part .part-tool { min-height: 2.875rem; padding: 0.25rem 0.375rem; gap: 0.4375rem; border-radius: 0.9375rem; font-size: 0.9375rem; line-height: 1.3; }
 .part .part-lab { position: absolute; z-index: 3; left: 0.1875rem; top: 0.1875rem; min-height: 2.75rem; gap: 0.375rem; padding: 0.125rem 0.75rem 0 0.625rem; padding-inline: 0.875rem 0.625rem; border-color: transparent; border-radius: 99px; font-size: 0.9375rem; box-shadow: 0 2px 7px rgb(40 30 110 / 0.18); }
+.part-lab > span { display: inline-flex; align-items: center; gap: 0.375rem; }
 .part-stages { display: grid; gap: 0.5rem; margin-inline: -0.375rem; }
 .part-stages li { display: flex; align-items: flex-start; gap: 0.625rem; padding: 0.625rem 0.875rem; border-radius: 1rem; background: var(--page-soft); font-size: 1.0625rem; line-height: 1.65; }
 .part-stage { flex: none; display: grid; place-items: center; width: 1.75rem; height: 1.75rem; padding-top: 0.125rem; border-radius: 50%; background: var(--primary); color: var(--on-primary); font-family: var(--font-display); font-weight: 700; font-size: 1rem; line-height: 1; }
@@ -238,12 +240,14 @@
 .part-book-how { font-size: 0.9375rem; line-height: 1.53; color: var(--text-muted); }
 .part-book .road-icon { color: var(--text-muted); }
 .part-listed { display: grid; gap: 0.25rem; padding-inline: 0.375rem; list-style: decimal inside; font-size: 1.0625rem; }
-.part-about summary { display: flex; align-items: center; min-height: 2.75rem; padding-inline: 0.5rem; font-size: 0.9375rem; color: var(--text-muted); cursor: pointer; }
+.part-about summary { display: flex; align-items: center; gap: 0.3125rem; width: fit-content; min-height: 2.75rem; padding-inline: 0.5rem; font-size: 0.9375rem; color: var(--text-muted); cursor: pointer; }
+.part-about summary > .road-icon { transition: rotate var(--motion-quick); }
+.part-about[open] summary > .road-icon { rotate: 180deg; }
 .part-about > div { display: grid; gap: 0.625rem; padding: 0 0 0.5rem; }
 
 /* Two stations, and the cable that lights up between them. */
 .part-tie .part-floor { background: linear-gradient(168deg, color-mix(in srgb, var(--ground) 82%, var(--primary)), var(--ground)); }
-.part-stations { position: relative; --u: max(0.0625rem, 100cqw / 344); height: calc(112 * var(--u)); }
+.part-stations { position: relative; --u: max(0.0625rem, 100cqw / 344); height: calc(118 * var(--u)); }
 .part-stations svg { position: absolute; inset: 0; width: 100%; height: calc(158 * var(--u)); overflow: visible; }
 .part-stations path { fill: none; stroke-linecap: round; vector-effect: non-scaling-stroke; }
 .part-stations .glow { stroke: var(--cable-glow); stroke-width: 1.0625rem; opacity: 0.45; filter: blur(5px); }
@@ -309,7 +313,7 @@
 .part[data-beside] .part-keep > :first-child { font-size: 1rem; }
 .part[data-beside] .part-keep > p:nth-child(2) { font-size: 1.1875rem; line-height: 1.58; }
 .part[data-beside] .part-line { font-size: 1rem; }
-.part[data-beside] .part-order li > span { min-height: 3.875rem; border-radius: 1.0625rem; }
+.part[data-beside] .part-order li > :last-child { min-height: 3.875rem; border-radius: 1.0625rem; }
 .part[data-beside] .part-order .part-name { font-size: 1rem; line-height: 1.3; }
 .part[data-beside] .part-order .part-number { font-size: 1.25rem; }
 .part[data-beside] .part-column > .part-tools { grid-template-columns: repeat(auto-fit, minmax(9.25rem, 1fr)); gap: 0.625rem; }

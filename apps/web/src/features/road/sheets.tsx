@@ -13,7 +13,8 @@ import { reviewLink } from './card';
 import { Named } from './named';
 import { roadWords } from './road-words';
 import { Icon, Sign, type IconName } from './signs';
-import { daysUntil, wayInto, type Lesson, type Road, type Station } from './state';
+import { daysUntil } from '@/i18n/days';
+import { wayInto, type Lesson, type Road, type Station } from './state';
 
 const fetchLab = () => import('./lab-way');
 const LabWay = lazy(fetchLab);

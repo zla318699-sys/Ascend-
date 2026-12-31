@@ -53,7 +53,7 @@ export function Try({ session, send, busy }: StepProps) {
     </section>
   );
   const middle = turn ? <>{choices}{missed ? null : help}</> : miss;
-  const after = <p className="part-after">{turn ? say('after') : <WithNames text={(name) => say('sparkAt', { name })} names={trial.wrong} />}</p>;
+  const after = hint ? null : <p className="part-after">{turn ? say('after') : <WithNames text={(name) => say('sparkAt', { name })} names={trial.wrong} />}</p>;
   const end = <End>{turn ? <Gold type="submit" busy={busy} disabled={!pick}>{say('answer')}</Gold> : <Gold key="again" onClick={() => setTurn(true)}>{say('tryAgain')}</Gold>}</End>;
   return (
     <form className={cx('part-form', beside && 'part-form-beside')} onSubmit={(e) => { e.preventDefault(); if (pick && !busy) send('try', { pick, response_ms: Math.round(performance.now() - started) }); }}>

@@ -21,21 +21,17 @@ import { useWords, words } from '@/i18n/words';
 import { Button, IconButton } from '@/ui/button';
 import { LoadingBlock, Notice, Skeleton, useErrorText, useToast } from '@/ui/feedback';
 import { Dialog } from '@/ui/dialog';
-import { TextArea } from '@/ui/field';
 import { Pieces, type Piece } from '@/ui/progress';
 import { Panes, type Pane } from '@/ui/panes';
 import { Tile } from '@/ui/tile';
-import { RightMark } from '@/ui/moves';
 import { Prose } from '@/ui/text';
 import { cx } from '@/ui/cx';
 import { useWide } from '@/ui/use-wide';
 import { readDraft, writeDraft } from './draft';
-import { FeedbackDetails, verdictKey } from './feedback';
 import { AnswerForm, ConfidencePicker, isFilled, nothing, Stem, type Answer, type Confidence } from './question';
 import { Rephrased, Styles, useRephrase } from './rephrase';
-import { ReportQuestion } from './report';
+import { Phase } from './phase';
 import { SourceLine } from './source';
-import { useTie } from './tie';
 import { useElapsed } from './use-elapsed';
 import { dirOf } from '@/ui/direction';
 
@@ -63,8 +59,9 @@ const Beside = lazy(() => import('@/features/ask/beside'));
 const Notes = lazy(() => import('./notes'));
 // What comes after an answer is fetched while the first part is being read.
 const after = () => import('./after');
-const LeafGrowth = lazy(() => after().then((x) => ({ default: x.LeafGrowth })));
 const Summary = lazy(() => after().then((x) => ({ default: x.Summary })));
+const LinkStep = lazy(() => after().then((x) => ({ default: x.LinkStep })));
+const Feedback = lazy(() => after().then((x) => ({ default: x.Feedback })));
 
 type Session = Schemas['SessionOut'];
 type Action = Schemas['ActionIn'];
@@ -191,18 +188,6 @@ function Explain({ session, send, busy }: StepProps) {
   );
 }
 
-const PHASES = ['explain', 'recall', 'feedback', 'repair', 'link'] as const;
-/** Where in the cycle this moment is, like a stamp in the corner of the sheet: five petals, one of them open, and the word under them. */
-function Phase({ at }: { at: (typeof PHASES)[number] }) {
-  const { t } = useI18n();
-  return (
-    <p className="phase grid shrink-0 justify-items-center gap-0.5 text-micro text-muted">
-      <svg viewBox="-12 -12 24 24" aria-hidden className="size-8">{PHASES.map((p, i) => <path key={p} d="M0-1.5C-3.4-4.4-3.2-8.6 0-11C3.2-8.6 3.4-4.4 0-1.5Z" transform={`rotate(${i * 72})`} fill={p === at ? 'var(--accent)' : 'var(--border-strong)'} />)}</svg>
-      {t(`study.phase.${at}`)}
-    </p>
-  );
-}
-
 const Mnemonic = ({ text }: { text: string }) => {
   const { t } = useI18n();
   return <p className="tile ink-tone measure px-5 py-4" data-tone="accent"><span className="block text-small">{t('study.mnemonic')}</span><strong dir={dirOf(text)} className="font-title text-lead">{text}</strong></p>;
@@ -239,44 +224,6 @@ function Recall({ session, send, busy }: StepProps) {
   );
 }
 
-function Verdict({ title, right, children, before, after }: { title: string; right?: boolean; children?: ReactNode; before: number; after: number }) {
-  return (
-    <header data-tone="velvet" className="tile ink-velvet grid grid-cols-[1fr_auto] items-end gap-4 overflow-hidden ps-6 @2xl/page:ps-9">
-      <div className="grid gap-1 self-center py-6"><h1 className="flex items-center gap-3 text-title">{right ? <RightMark /> : null}{title}</h1>{children}</div>
-      <div className="arch me-5 mt-5 w-24 overflow-hidden bg-window @2xl/page:me-9 @2xl/page:w-32"><span className="block aspect-6/7"><Suspense fallback={null}><LeafGrowth before={before} after={after} className="block w-full" /></Suspense></span></div>
-    </header>
-  );
-}
-
-function Feedback({ session, send, busy }: StepProps) {
-  const { t, percent } = useI18n();
-  const f = session.feedback!;
-  const question = session.question!;
-  const { before = 0, after = 0 } = session.growth ?? {};
-  const title = session.track[session.part]?.title ?? '';
-  const next = session.outcome === 'passed' ? t('study.next') : session.outcome === 'confirm' ? t('study.another') : t('study.explainAgain');
-  return (
-    <>
-      <div className="grid grid-cols-1 gap-(--gap)">
-        <Verdict title={t(verdictKey(f, session.outcome))} right={f.verdict === 'correct'} before={before} after={after}>
-          {after !== before ? <p className="text-small text-on-feature-muted">{t(after > before ? 'practice.grew' : 'practice.fell', { title, before: percent(before), after: percent(after) })}</p> : null}
-        </Verdict>
-        <Tile className="grid gap-6 px-5 py-5 @2xl/page:px-9 @2xl/page:py-7">
-        <details className="text-small"><summary className="tap inline-flex items-center text-muted">{t('exam.question', { current: session.part + 1, total: session.track.length })}</summary><div className="pt-2"><Stem text={question.stem} level={2} /></div></details>
-        {question.kind === 'choice' || question.kind === 'multi' || question.kind === 'boolean' ? <AnswerForm question={question} value={f.given as Answer} onChange={() => undefined} locked solution={f.solution} /> : null}
-        <FeedbackDetails H="h2" feedback={f} kind={question.kind} claiming={busy} onClaim={(claimed) => send('claim', { claimed })} />
-        {session.can_park ? <Notice tone="info">{t('study.parkHint')}</Notice> : null}
-        <ReportQuestion questionId={question.id} />
-        </Tile>
-      </div>
-      <Actions>
-        <Button className="max-sm:w-full" busy={busy} onClick={() => send('continue')}>{next}</Button>
-        {session.can_park ? <Button look="quiet" className="max-sm:w-full" disabled={busy} onClick={() => send('park')}>{t('study.park')}</Button> : null}
-      </Actions>
-    </>
-  );
-}
-
 function Repair({ session, send, busy }: StepProps) {
   const { t, tx } = useI18n();
   const part = session.repair!;
@@ -298,27 +245,6 @@ function Repair({ session, send, busy }: StepProps) {
         <Button size="large" className="max-sm:w-full" busy={busy} onClick={() => send('ready')}>{t('study.askNow')}</Button>
         {session.can_park ? <Button look="quiet" className="max-sm:w-full" disabled={busy} onClick={() => send('park')}>{t('study.park')}</Button> : null}
       </Actions>
-    </>
-  );
-}
-
-function LinkStep({ session, send, busy }: StepProps) {
-  const { t } = useI18n();
-  const link = session.link;
-  const { text, setText, prompt, keep } = useTie(session);
-  const [compare, setCompare] = useState(false);
-  return (
-    <>
-      <Tile className="grid gap-6 px-5 py-6 @2xl/page:px-9 @2xl/page:py-8">
-        <header className="flex items-start justify-between gap-4 tiny:flex-wrap"><h1 className="text-title">{prompt}</h1><Phase at="link" /></header>
-        <TextArea label={t('study.linkWrite')} hint={t('study.linkFree')} rows={3} maxLength={2000} value={text} onChange={(e) => setText(e.target.value)} />
-        {compare && link ? (
-          <dl className="appear grid gap-3 sm:grid-cols-2">
-            {[link.other, link.concept].map((c) => <div key={c.id} className="well px-5 py-4"><dt className="font-semibold"><bdi>{c.title}</bdi></dt><dd dir={dirOf(c.summary)}>{c.summary}</dd></div>)}
-          </dl>
-        ) : <Button look="quiet" className="w-fit" onClick={() => setCompare(true)}>{t('study.linkCompare')}</Button>}
-      </Tile>
-      <Actions><Button className="max-sm:w-full" busy={busy} onClick={() => { keep(); send('continue'); }}>{t('study.next')}</Button></Actions>
     </>
   );
 }
@@ -436,7 +362,7 @@ export function SessionPage() {
     <>
       {session.isPending ? <LoadingBlock lines={5} /> : session.isError ? <PageProblem error={session.error} onRetry={() => void session.refetch()} /> : (
         <div key={data!.version} ref={top} tabIndex={-1} className="appear flex flex-1 flex-col outline-none">
-          {Step ? <Step session={data!} send={send} busy={act.isPending} /> : <Suspense fallback={<LoadingBlock lines={4} />}><Summary session={data!} now={worked} /></Suspense>}
+          <Suspense fallback={<LoadingBlock lines={4} />}>{Step ? <Step session={data!} send={send} busy={act.isPending} /> : <Summary session={data!} now={worked} />}</Suspense>
         </div>
       )}
       {panelOver}

@@ -67,7 +67,7 @@ export function Told({ session, send, busy }: StepProps) {
   const why = f.explanation && question.kind !== 'order' ? <div><Label>{t('study.explanation')}</Label><Prose text={f.explanation} className="part-more" /></div> : null;
   const about = (
     <details className="part-about">
-      <summary>{say('about')}</summary>
+      <summary>{say('about')}<Icon name="down" size={15} width={2.8} /></summary>
       <div>
         {question.kind === 'short' ? <Question text={question.stem} as="p" /> : null}
         {question.kind === 'short' ? why : null}

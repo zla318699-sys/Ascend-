@@ -1,5 +1,6 @@
 import type { Schemas } from '@/api/types';
-import { cardOf, daysUntil, examOf, levelOf, lineOf, litIn, roadOf, standAt, wayInto, worldOf, type Before, type Home, type Lesson, type Queue } from './state';
+import { daysUntil } from '@/i18n/days';
+import { cardOf, examOf, levelOf, lineOf, litIn, roadOf, standAt, wayInto, worldOf, type Before, type Home, type Lesson, type Queue } from './state';
 
 const NOW = new Date('2026-12-29T10:00:00');
 const SUBJECT = 'sw';

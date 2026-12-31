@@ -1,8 +1,8 @@
-import { createContext, useContext, type ReactNode } from 'react';
+import { createContext, Fragment, useContext, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import type { Schemas } from '@/api/types';
 import { useAccount } from '@/app/guard';
-import { daysUntil } from '@/features/road/state';
+import { daysUntil } from '@/i18n/days';
 import { Icon, Sign, type IconName } from '@/features/road/signs';
 import { SourceLine } from '@/features/study/source';
 import { useWords } from '@/i18n/words';
@@ -46,7 +46,7 @@ export function Tools({ lab, onOther }: { lab: boolean; onOther: () => void }) {
   const say = useWords(partWords);
   const ways = useContext(PartWays);
   const all: [IconName, string, () => void][] = [...(lab ? [['flask', say('tryLab'), ways.lab] as [IconName, string, () => void]] : []), ['again', say('otherWay'), onOther], ['ask', say('ask'), ways.ask], ['note', say('notes'), ways.notes]];
-  return <div className="part-tools">{all.map(([icon, name, press]) => <Button key={icon} look="quiet" className="part-tool" icon={<Icon name={icon} size={19} width={2.2} />} onClick={press}>{name}</Button>)}</div>;
+  return <div className="part-tools" data-many={all.length > 3 || undefined}>{all.map(([icon, name, press]) => <Button key={icon} look="quiet" className="part-tool" icon={<Icon name={icon} size={19} width={2.2} />} onClick={press}>{name}</Button>)}</div>;
 }
 
 export const Points = ({ of, is, note }: { of: Schemas['PointOut'][]; is: 'said' | 'missing'; note?: string }) => (
@@ -66,10 +66,10 @@ export function Notebook({ session: { subject_id, mistake } }: { session: Sessio
   );
 }
 
-/** A sentence with the names of devices in it. Each is a piece of its own, so English inside Arabic keeps its order. */
-const HERE = '\u0000';
+/** A sentence with names in it. Each is a piece of its own, so English inside Arabic keeps its order. */
+const HERE = ['\uE000', '\uE001'] as const;
+export const Filled = ({ text, names }: { text: (first: string, second: string) => string; names: [ReactNode, ReactNode?] }) => <>{text(...HERE).split(/([\uE000\uE001])/).map((piece, i) => <Fragment key={i}>{piece === HERE[0] ? names[0] : piece === HERE[1] ? names[1] : piece}</Fragment>)}</>;
 export function WithNames({ text, names }: { text: (name: string) => string; names: string[] }) {
   const say = useWords(partWords);
-  const [before, after] = text(HERE).split(HERE);
-  return <>{before}{names.map((n, i) => <span key={n}>{i ? say('and') : ''}<bdi>{n}</bdi></span>)}{after}</>;
+  return <Filled text={text} names={[names.map((n, i) => <span key={n}>{i ? say('and') : ''}<bdi>{n}</bdi></span>)]} />;
 }

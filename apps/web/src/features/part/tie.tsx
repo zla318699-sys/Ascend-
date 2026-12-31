@@ -6,7 +6,7 @@ import { useWords } from '@/i18n/words';
 import { Button } from '@/ui/button';
 import { dirOf } from '@/ui/direction';
 import { TextArea } from '@/ui/field';
-import { End, Gold, Two, useBeside, type StepProps } from './bits';
+import { End, Filled, Gold, Two, useBeside, type StepProps } from './bits';
 import { Tray } from './net';
 import { partWords } from './part-words';
 import { piece } from './pieces';
@@ -29,7 +29,8 @@ export function Tie({ session, send, busy }: StepProps) {
       <ul>{both.map((c) => <li key={c.id}><Sign of="understood" /><bdi>{c.title}</bdi></li>)}</ul>
     </Tray>
   ) : null;
-  const asks = <h1>{prompt}</h1>;
+  const kind = link?.relation === 'contrasts' || link?.relation === 'prerequisite' ? link.relation : 'related';
+  const asks = <h1>{link ? <Filled text={(concept, other) => say(`tie.${kind}`, { concept, other })} names={[<bdi key="c">{link.concept.title}</bdi>, <bdi key="o">{link.other.title}</bdi>]} /> : prompt}</h1>;
   const write = <div className="part-answer"><TextArea label={t('study.linkWrite')} hint={t('study.linkFree')} rows={3} maxLength={2000} value={text} onChange={(e) => setText(e.target.value)} /></div>;
   const source = !link ? null : compare ? <dl className="part-compare appear">{both.map((c) => <div key={c.id}><dt><bdi>{c.title}</bdi></dt><dd dir={dirOf(c.summary)}>{c.summary}</dd></div>)}</dl> : <Button look="plain" className="part-plain" onClick={() => setCompare(true)}>{t('study.linkCompare')}</Button>;
   const end = <End><Gold busy={busy} onClick={() => { keep(); send('continue'); }}>{say('lightIt')}</Gold></End>;

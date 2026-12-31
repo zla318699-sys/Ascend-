@@ -20,7 +20,7 @@ function Order({ scene }: { scene: Solved }) {
   const { dir } = useI18n();
   return (
     <ol aria-label={say('order')} className="part-order">
-      {orderOf(scene.devices).map(({ name, number }, i) => <li key={name} data-name={name} data-first={i === 0 || undefined}>{i ? <bdi aria-hidden dir="ltr" className="part-less">{dir === 'rtl' ? '>' : '<'}</bdi> : null}<span><bdi className="part-name">{name}</bdi> <bdi className="part-number">{number}</bdi></span></li>)}
+      {orderOf(scene.devices).map(({ name, number }, i) => <li key={name} data-name={name} data-first={i === 0 || undefined}>{i ? <span aria-hidden className="part-less"><bdi dir="ltr">{dir === 'rtl' ? '>' : '<'}</bdi></span> : null}<span><bdi className="part-name">{name}</bdi> <bdi className="part-number">{number}</bdi></span></li>)}
     </ol>
   );
 }
