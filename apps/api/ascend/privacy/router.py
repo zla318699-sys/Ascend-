@@ -10,6 +10,7 @@ from ..core.deps import Db, Me, Principal
 from ..core.errors import AppError, not_found
 from ..core.ratelimit import rate_limit
 from ..core.security import verify_password
+from ..identity import codes
 from ..identity.schemas import Confirm
 from . import schemas as s
 from . import service
@@ -18,7 +19,12 @@ router = APIRouter(tags=["privacy"])
 
 
 def _confirm(me: Principal, password: str) -> None:
-    if not verify_password(password, me.user.password_hash):
+    right = (
+        verify_password(password, me.user.password_hash)
+        if me.user.password_hash
+        else codes.belongs_to(me.user_id, password)
+    )
+    if not right:
         raise AppError(401, "invalid_credentials", "The password is not right")
 
 

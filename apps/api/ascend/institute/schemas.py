@@ -204,7 +204,8 @@ class InstituteOut(BaseModel):
 class MemberOut(BaseModel):
     user_id: uuid.UUID
     name: str
-    email: str
+    # None for a learner who came in with a code.
+    email: str | None
     role: Role
     joined_at: datetime
 
