@@ -1,6 +1,6 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { ChevronDown, CircleCheck, CircleDashed, CircleDot, CircleX, Lock } from 'lucide-react';
-import { useId, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { api } from '@/api/client';
 import { keys, useSubjects } from '@/api/queries';
@@ -107,15 +107,18 @@ function Inside({ item }: { item: Mistake }) {
 }
 
 /** One idea in one line: what it is, why it went wrong, and how far it has come. Everything else opens under it. */
-function Row({ item, open, onToggle }: { item: Mistake; open: boolean; onToggle: () => void }) {
+function Row({ item, open, first, onToggle }: { item: Mistake; open: boolean; /** Somebody came for this one. */ first: boolean; onToggle: () => void }) {
   const say = useWords(own);
   const why = useWhy();
   const { comma, relativeDay } = useI18n();
   const id = useId();
+  const button = useRef<HTMLButtonElement>(null);
+  const [wanted] = useState(first);
+  useEffect(() => { if (wanted) { button.current?.scrollIntoView({ block: 'start' }); button.current?.focus({ preventScroll: true }); } }, [wanted]);
   const Icon = item.cause === 'blank' && item.why.kind === 'new_idea' ? blankIcon : whyIcon[item.why.kind];
   return (
     <li>
-      <h2 className="text-base font-normal"><button type="button" aria-expanded={open} aria-controls={id} onClick={onToggle} className="grid min-h-15 w-full grid-cols-[1.5rem_minmax(0,1fr)_auto] items-start gap-x-3 px-4 py-3 text-start transition-colors duration-(--motion-quick) hover:bg-sunken focus-visible:-outline-offset-4 @3xl/page:px-5">
+      <h2 className="text-base font-normal"><button ref={button} type="button" aria-expanded={open} aria-controls={id} onClick={onToggle} className="grid min-h-15 w-full grid-cols-[1.5rem_minmax(0,1fr)_auto] items-start gap-x-3 px-4 py-3 text-start transition-colors duration-(--motion-quick) hover:bg-sunken focus-visible:-outline-offset-4 @3xl/page:px-5">
         <Icon size={20} aria-hidden className="mt-1 text-icon-accent" />
         <span className="grid gap-0.5">
           <span className="flex flex-wrap items-center gap-x-2.5 gap-y-1"><bdi className="text-lead font-semibold">{item.concept.title}</bdi><Chip tone={tone[item.state]}>{say(item.state)}</Chip></span>
@@ -149,12 +152,14 @@ export function Mistakes() {
   const c = useWords(classWords);
   const say = useWords(own);
   const [params, setParams] = useSearchParams();
-  const [open, setOpen] = useState<string | null>(null);
+  // The page of a lesson leads to one idea. After that the notebook is like any other time.
+  const [asked] = useState(() => params.get('idea'));
+  const [open, setOpen] = useState(asked);
   const subjects = useSubjects();
   const subject = params.get('subject') ?? '';
   const state = STATES.find((s) => s === params.get('state')) ?? null;
   const book = useQuery({ queryKey: [...keys.mistakes, subject, state], queryFn: () => api.get<Schemas['MistakesOut']>('/mistakes', { subject_id: subject || undefined, state: state ?? undefined }), placeholderData: keepPreviousData });
-  const put = (key: string, value: string) => { const next = new URLSearchParams(params); if (value) next.set(key, value); else next.delete(key); setParams(next, { replace: true }); };
+  const put = (key: string, value: string) => { const next = new URLSearchParams(params); next.delete('idea'); if (value) next.set(key, value); else next.delete(key); setParams(next, { replace: true }); };
   const all = book.data;
   const total = all ? all.open + all.healing + all.fixed : 0;
   const waiting = all ? all.open + all.healing : 0;
@@ -175,7 +180,7 @@ export function Mistakes() {
                 </div>
                 {subjects.data && subjects.data.length > 1 ? <div className="@3xl/page:w-52"><SelectField label={c('subject')} value={subject} onChange={(e) => put('subject', e.target.value)}><option value="">{say('all')}</option>{subjects.data.map((s) => <option key={s.id} value={s.id}>{s.title}</option>)}</SelectField></div> : null}
               </header>
-              {book.data.items.length === 0 ? <p className="border-t border-line p-5 text-muted">{say('noneState')}</p> : <ul aria-label={say('ideas')} className="rule border-t border-line">{book.data.items.map((x) => <Row key={x.concept.id} item={x} open={open === x.concept.id} onToggle={() => setOpen(open === x.concept.id ? null : x.concept.id)} />)}</ul>}
+              {book.data.items.length === 0 ? <p className="border-t border-line p-5 text-muted">{say('noneState')}</p> : <ul aria-label={say('ideas')} className="rule border-t border-line">{book.data.items.map((x) => <Row key={x.concept.id} item={x} open={open === x.concept.id} first={open === asked && asked === x.concept.id} onToggle={() => setOpen(open === x.concept.id ? null : x.concept.id)} />)}</ul>}
               {book.data.items.length > 1 ? <p className="border-t border-line px-4 py-3 text-small text-muted @3xl/page:px-5">{say('order')}</p> : null}
             </Tile>
           </div>
