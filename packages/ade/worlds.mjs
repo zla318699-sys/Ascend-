@@ -39,6 +39,13 @@ const sources = [
       own: {
         'on-sky': '#FBF8FF', 'on-sky-muted': '#DAD4F8', 'star-strength': 1, card: ['#3A358A', '#2A2668'], 'card-line': alpha('#B0A8F5', 0.36), bar: '#211D58',
         'picture-light': 'none', 'page-ground': '#1E1A5E', 'tile-mark': '#FFC62B', label: { colour: '#1C1850', a: 0.91 }, 'label-line': alpha('#A79FF0', 0.25), soft: { colour: '#FFFFFF', a: 0.05 }, count: '#FF8FC8', 'on-count': '#2B1D52', lift: 0.5,
+        page: {
+          soft: '#2C2870', chosen: '#4A4497', line: '#6A64B4', 'step-off': '#45408E', off: '#3B377F', 'off-lip': '#2C2869', 'on-off': '#C3BDEB', mark: { colour: '#FFC62B', a: 0.3 },
+          wrong: '#4A2F3F', 'wrong-line': '#8C5A4A', 'on-wrong': '#FFD9AE', 'on-wrong-quiet': '#FFE9D2', right: '#A5F0D6', 'right-soft': '#24455F', 'right-line': '#3F7F86',
+          tray: ['#433E97', '#35307F'], floor: ['#28246A', '#211D5B'], 'floor-in': 'inset 0 2px 6px rgb(6 4 40 / 0.55), inset 0 -1px 0 rgb(255 255 255 / 0.08)',
+          wire: '#7D75CC', 'wire-lit': '#9D96E4', 'wire-on': '#35AB8D', 'wire-on-lit': '#74D3BA', 'wire-idle': '#4A4596', 'wire-idle-lit': '#5D57AB', 'wire-shadow': alpha('#281E64', 0.16),
+          lift: '0 8px 18px rgb(5 3 33 / 0.4)', low: '0 3px 10px rgb(5 3 33 / 0.35)', thing: 'drop-shadow(0 5px 7px rgb(4 2 30 / 0.55))',
+        },
       },
     },
     light: {
@@ -48,6 +55,13 @@ const sources = [
       own: {
         'on-sky': '#FBF8FF', 'on-sky-muted': '#F1EDFF', 'star-strength': 0.5, card: ['#FFFFFF', '#F5F3FC'], 'card-line': '#CFC9EA', bar: '#FFFFFF',
         'picture-light': 'brightness(1.1) saturate(0.96)', 'page-ground': '#2B2A78', 'tile-mark': '#443FB0', label: { colour: '#FFFFFF', a: 0.96 }, 'label-line': '#CFC9EA', soft: { colour: '#443FB0', a: 0.055 }, count: '#B0246F', 'on-count': '#FFFFFF', lift: 0.28,
+        page: {
+          soft: '#EDEAFB', chosen: '#FFFFFF', line: '#CFC9EA', 'step-off': '#DAD5EF', off: '#E4E0F2', 'off-lip': '#D3CEE6', 'on-off': '#524C76', mark: { colour: '#FFE39A', a: 1 },
+          wrong: '#FFF0E0', 'wrong-line': '#F3CFA6', 'on-wrong': '#5E2C0E', 'on-wrong-quiet': '#6E3B1B', right: '#084F3D', 'right-soft': '#E1F3EB', 'right-line': '#A9D9C6',
+          tray: ['#FFFFFF', '#F3F0FA'], floor: ['#E2DEF8', '#D8D3F3'], 'floor-in': 'inset 0 2px 5px rgb(58 47 122 / 0.2), inset 0 -1px 0 rgb(255 255 255 / 0.8)',
+          wire: '#9A92DD', 'wire-lit': '#B9B2EF', 'wire-on': '#35AB8D', 'wire-on-lit': '#74D3BA', 'wire-idle': '#C8C1E8', 'wire-idle-lit': '#DDD8F3', 'wire-shadow': alpha('#281E64', 0.16),
+          lift: '0 6px 16px rgb(58 47 122 / 0.14)', low: '0 3px 10px rgb(58 47 122 / 0.11)', thing: 'drop-shadow(0 5px 6px rgb(52 40 120 / 0.28))',
+        },
       },
     },
   },
@@ -68,13 +82,15 @@ export const makeWorlds = (colours) => sources.map(({ id, name, picture, cable, 
   })),
 }));
 
-const film = ({ colour, a }) => alpha(colour, a);
-const down = (stops) => `linear-gradient(180deg, ${stops.join(', ')})`;
+const film = ({ colour, a }) => (a === 1 ? colour : alpha(colour, a));
+const down = (stops, angle = 180) => `linear-gradient(${angle}deg, ${stops.join(', ')})`;
+/** What the page of a lesson is made of, inside its world: a tray with a drawing on it, a mistake, what was right, a marked line. */
+const pageVars = ({ tray, floor, mark, ...plain }) => Object.fromEntries(Object.entries({ ...plain, tray: down(tray), floor: down(floor, 168), mark: film(mark) }).map(([name, value]) => [`page-${name}`, value]));
 /** What the style sheet calls each of them. */
 export const worldCss = ({ id, modes }, edges, type) => Object.entries(modes).map(([mode, { color, own }]) => {
-  const { sky, card, gold, label, soft, signs, glow, hills, lift, ...plain } = own;
+  const { sky, card, gold, label, soft, signs, glow, hills, lift, page, ...plain } = own;
   const vars = {
-    ...color, ...plain,
+    ...color, ...plain, ...pageVars(page),
     'sky-top': sky[0][1], sky: down(sky.map(([at, hex]) => `${hex} ${Math.round(at * 100)}%`)), 'card-fill': down(card), 'gold-fill': down(gold), 'label-fill': film(label), 'soft-fill': film(soft),
     ...Object.fromEntries(Object.entries(signs).map(([state, hex]) => [`sign-${state}`, hex])),
     ...Object.fromEntries(Object.entries(glow).map(([name, rgb]) => [`glow-${name}`, rgb])),

@@ -40,9 +40,28 @@ test('rings, cable and signs are seen against what they lie on', () => {
     for (const [state, ground] of Object.entries(own.signs)) atLeast(`${where}, sign: ${state}`, '#FFFFFF', ground, 3); });
 });
 
+test('the page of a lesson can be read, by night and by day: an explanation at 7, everything else at 5.5', () => {
+  each(({ own: { page }, color }, where) => {
+    // What is explained stands on the page, on a sheet, on a soft field, on a marked line, or beside a mistake.
+    const marked = over(page.mark.colour, page.mark.a, color.bg);
+    for (const ground of [color.bg, color.surface, page.soft, marked]) atLeast(`${where}, an explanation`, color.text, ground, 7);
+    atLeast(`${where}, the way back from a mistake`, page['on-wrong-quiet'], page.wrong, 7);
+    // Quiet words stand beside the drawing and never in it: on its floor they would come to 5.1.
+    for (const ground of [color.bg, color.surface, page.soft]) atLeast(`${where}, quiet words`, color['text-muted'], ground, 5.5);
+    for (const ground of [color.bg, color.surface, page.soft, page.chosen, ...page.floor]) atLeast(`${where}, what can be pressed`, color['primary-text'], ground, 5.5);
+    for (const ground of [page.wrong, color.bg]) atLeast(`${where}, a mistake`, page['on-wrong'], ground, 5.5);
+    for (const ground of [page['right-soft'], color.bg]) atLeast(`${where}, what was right`, page.right, ground, 5.5);
+    atLeast(`${where}, a button that waits`, page['on-off'], page.off, 5.5);
+    for (const ground of page.floor) atLeast(`${where}, words in the drawing`, color.text, ground, 7);
+    // What is chosen has a border of its own, and a field that is written in too.
+    atLeast(`${where}, the border of what is chosen`, color.primary, color.surface, 3);
+    atLeast(`${where}, a field at rest`, color['field-border'], color.surface, 3);
+  });
+});
+
 test('the style sheet says each colour by night and by day', () => {
   for (const mode of ['light', 'dark']) assert.match(css, new RegExp(`\\[data-mode='${mode}'\\] \\[data-world='switching'\\] \\{`));
-  for (const name of ['--sky', '--card-fill', '--label-fill', '--gold-fill', '--ring', '--cable', '--text', '--on-gold']) assert.ok(css.includes(`${name}: `), name);
+  for (const name of ['--page-soft', '--page-tray', '--page-floor', '--page-wire-on', '--page-mark', '--sky', '--card-fill', '--label-fill', '--gold-fill', '--ring', '--cable', '--text', '--on-gold']) assert.ok(css.includes(`${name}: `), name);
 });
 
 test('headings and buttons of a world have letters of their own, brought with its page and not with every page', () => {
