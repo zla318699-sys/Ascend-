@@ -66,8 +66,9 @@ export function MePage() {
           {learns ? <><Tile to="/ask" icon="ask" name={say('askTool')} hint={say('askHint')} /><Tile to="/studio" icon="flask" name={say('labs')} hint={say('labsHint')} /><Tile to="/focus" icon="timer" name={say('focus')} hint={say('focusHint')} /></> : null}
           <Tile to="/settings" icon="sliders" name={say('settings')} hint={say('settingsHint')} />
         </Group>
-        {may.includes('classes.manage') || may.includes('members.manage') || organization.kind !== 'personal' || memberships.length > 1 ? (
+        {may.includes('codes.manage') || may.includes('classes.manage') || may.includes('members.manage') || organization.kind !== 'personal' || memberships.length > 1 ? (
           <Group title={say('places')}>
+            {may.includes('codes.manage') ? <Tile to="/students" icon="people" name={say('learners')} hint={say('learnersHint')} /> : null}
             <Tile to="/classes" icon="people" name={say('classes')} hint={say('classesHint')} />
             {may.includes('members.manage') ? <Tile to="/institute" icon="people" name={say('institute')} hint={say('instituteHint')} /> : null}
           </Group>

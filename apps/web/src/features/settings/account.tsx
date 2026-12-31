@@ -20,10 +20,10 @@ import { settingsWords } from './settings-words';
 import { prefWords } from './settings-words';
 
 const own = words({
-  code: 'معاك كود من مدرّس أو معهد؟', join: 'انضم لفصل',
+  needCode: 'لو خرجت، هتحتاج الكود بتاعك عشان تدخل تاني.', code: 'معاك كود من مدرّس أو معهد؟', join: 'انضم لفصل',
   on: '{browser} على {system}', unknown: 'جهاز مش معروف', rest: 'ورّيني الباقي ({count})', others: 'اخرج من كل الأجهزة التانية', othersHint: 'كل جهاز غير اللي معاك هيحتاج كلمة السر تاني.', othersDone: 'خرجت من كل الأجهزة التانية.', system: { iphone: 'آيفون', ipad: 'آيباد', android: 'أندرويد', chromebook: 'كروم بوك', windows: 'ويندوز', mac: 'ماك', linux: 'لينكس' },
 }, {
-  code: 'Do you have a code from a teacher or an institute?', join: 'Join a class',
+  needCode: 'If you sign out, you will need your code to come back in.', code: 'Do you have a code from a teacher or an institute?', join: 'Join a class',
   on: '{browser} on {system}', unknown: 'Unknown device', rest: 'Show the rest ({count})', others: 'Sign out every other device', othersHint: 'Every device but this one will ask for the password again.', othersDone: 'Every other device is signed out.', system: { iphone: 'iPhone', ipad: 'iPad', android: 'Android', chromebook: 'Chromebook', windows: 'Windows', mac: 'Mac', linux: 'Linux' },
 });
 /** How many devices are shown before somebody asks for all of them. */
@@ -40,7 +40,7 @@ function Profile() {
   const [name, setName] = useState(me.user.display_name);
   const save = useMutation({ mutationFn: () => api.patch<Me>('/me', { display_name: name.trim() }), onSuccess: async (now) => { await keepNewest(client, meQuery.queryKey, now); toast(pr('saved')); } });
   return (
-    <Group title={st('account')} hint={<bdi>{me.user.email}</bdi>}>
+    <Group title={st('account')} {...(me.user.email ? { hint: <bdi>{me.user.email}</bdi> } : {})}>
       <form className="flex max-w-md items-end gap-2" onSubmit={(e) => { e.preventDefault(); if (name.trim()) save.mutate(); }}>
         <div className="flex-1"><TextField label={pr('name')} dir="auto" autoComplete="name" maxLength={80} value={name} onChange={(e) => setName(e.target.value)} /></div>
         <Button type="submit" look="quiet" busy={save.isPending} disabled={!name.trim() || name.trim() === me.user.display_name}>{t('common.save')}</Button>
@@ -132,6 +132,7 @@ function Devices() {
         {!all && list.length > FIRST ? <Button look="plain" className="-ms-3 w-fit" onClick={() => setAll(true)}>{say('rest', { count: number(list.length - FIRST) })}</Button> : null}
         </>
       )}
+      {me.user.email === null ? <p className="text-small text-muted">{say('needCode')}</p> : null}
       <div className="flex flex-wrap gap-2">
         <Button look="quiet" busy={signOut.isPending || asking} onClick={() => void leave()}>{t('auth.signOut')}</Button>
         {list.length > 1 ? <Button look="plain" onClick={() => setSure(true)}>{say('others')}</Button> : null}
@@ -143,4 +144,8 @@ function Devices() {
   );
 }
 
-export const AccountPage = () => <div className="bento items-start @4xl/page:grid-cols-2"><Profile /><Password /><Recovery /><Devices /></div>;
+/** A learner who came in with a code has no password: nothing to change, and nothing to recover. */
+export function AccountPage() {
+  const { user } = useAccount();
+  return <div className="bento items-start @4xl/page:grid-cols-2"><Profile />{user.email === null ? null : <><Password /><Recovery /></>}<Devices /></div>;
+}

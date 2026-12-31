@@ -214,7 +214,7 @@ export function Sunlit({ home, name, starters, onAdd, adding, ladder, morning, c
       <section className="sun-top ink-room">
         <View shape={shape} />
         <div className="sun-words" data-long={long || undefined}>
-          <h1>{t(morning ? 'today.morning' : 'today.evening', { name })}</h1>
+          <h1>{name ? t(morning ? 'today.morning' : 'today.evening', { name }) : t(morning ? 'today.goodMorning' : 'today.goodEvening')}</h1>
           <h2>{title}</h2>
           <p>{hint}</p>
         </div>

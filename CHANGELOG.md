@@ -4,7 +4,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## Unreleased
 
-On top of 0.4.0. No table changes, and one font was added. Before and after: [the lesson and the review](docs/evidence/lab/README.md), [Today and the rail](docs/evidence/today/README.md), [the three of them in use](docs/evidence/use/README.md).
+On top of 0.4.0. One migration (0008), and one font was added. Before and after: [the lesson and the review](docs/evidence/lab/README.md), [Today and the rail](docs/evidence/today/README.md), [the three of them in use](docs/evidence/use/README.md).
 
 ### For learners
 
@@ -24,6 +24,8 @@ On top of 0.4.0. No table changes, and one font was added. Before and after: [th
 
 - **The first page of Switching as a road of stations** through a world that is drawn for it ([how it looks](docs/evidence/worlds/step1/README.md), [why](docs/adr/0023-a-world-for-each-subject.md)). A station is understood, fading, where one stands, or not yet, and says so by its shape and in words. One gold button goes on with the lesson, one line leads to the review that is due, and the plan, the exams, the mistakes, the notes, asking and the labs are on a page "Me". It is opened on one device from the Style Lab and closed again from "Me". Whoever does not open it fetches nothing of it.
 - The font Baloo Bhaijaan 2 (SIL Open Font License 1.1) is in the app for it. A lesson says which idea each of its parts teaches, one new field in the answer of the server. No table changes.
+
+- **A learner can come in with a code**, without an email and without a password ([why, and how](docs/adr/0024-a-learner-comes-in-with-a-code.md)). The code opens on one phone. On another one it waits until whoever runs the app allows it, and then the old phone is signed out. There is a page for the codes and the phones, open to that person alone. Migration 0008 adds two tables and three columns, and takes nothing away. The way in with an email stays for everybody who has one.
 
 ### For whoever writes a subject
 

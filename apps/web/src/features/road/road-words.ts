@@ -30,7 +30,7 @@ export const roadWords = words({
   search: 'دوّر في كل حاجة', level: 'مستواك في {title}', count: { understood: 'فهمتهم', fading: 'بيخفت', 'not-yet': 'لسه' }, studying: 'مذاكرتي', tools: 'أدوات', places: 'فصول ومعهد',
   plan: 'الخطة', planned: 'النهارده {time}', free: 'مفيش حاجة في خطة النهارده', exams: 'الامتحانات', nextExam: 'الجاي {when}', noExam: 'لسه ما حددتش معاد', mistakes: 'دفتر الأخطاء', mistakesHint: 'اللي غلطت فيه، لحد ما يتصلّح', open: { zero: 'مفيش غلط مستني', one: 'غلطة مستنية', two: 'غلطتين مستنيين', few: '{count} غلطات مستنية', other: '{count} غلطة مستنية' },
   notes: 'الملاحظات', notesHint: 'اللي كتبته بإيدك', askTool: 'اسأل', askHint: 'رد من ملفاتك', labs: 'المعامل', labsHint: 'جرّب بإيدك', focus: 'وقت التركيز', focusHint: 'مذاكرة من غير مقاطعة', settings: 'الإعدادات', settingsHint: 'الشكل والحساب',
-  classes: 'الفصول', classesHint: 'اللي بتدرّسه أو داخله', institute: 'المعهد', instituteHint: 'الناس والفصول', palace: 'قصر الذاكرة', palaceHint: 'راجع وانت بتتمشى في مكان تعرفه',
+  learners: 'الطلبة', learnersHint: 'أكواد الدخول والموبايلات', classes: 'الفصول', classesHint: 'اللي بتدرّسه أو داخله', institute: 'المعهد', instituteHint: 'الناس والفصول', palace: 'قصر الذاكرة', palaceHint: 'راجع وانت بتتمشى في مكان تعرفه',
   back: 'ارجع للشكل القديم',
 }, {
   road: 'Road', review: 'Review', subjects: 'Subjects', me: 'Me', waiting: { one: 'one card is waiting', other: '{count} cards are waiting' },
@@ -54,6 +54,6 @@ export const roadWords = words({
   search: 'Search everything', level: 'Your level in {title}', count: { understood: 'understood', fading: 'fading', 'not-yet': 'not yet' }, studying: 'My studies', tools: 'Tools', places: 'Classes and institute',
   plan: 'Plan', planned: '{time} today', free: 'Nothing is planned today', exams: 'Exams', nextExam: 'The next one {when}', noExam: 'No date set yet', mistakes: 'Mistakes', mistakesHint: 'What went wrong, until it is put right', open: { zero: 'Nothing left to put right', one: 'One to put right', other: '{count} to put right' },
   notes: 'Notes', notesHint: 'What you wrote yourself', askTool: 'Ask', askHint: 'Answers from your files', labs: 'Labs', labsHint: 'Try it yourself', focus: 'Focus time', focusHint: 'Study without interruption', settings: 'Settings', settingsHint: 'Look and account',
-  classes: 'Classes', classesHint: 'What you teach or have joined', institute: 'Institute', instituteHint: 'People and classes', palace: 'Memory palace', palaceHint: 'Review on a walk through a place you know',
+  learners: 'Learners', learnersHint: 'Codes and phones', classes: 'Classes', classesHint: 'What you teach or have joined', institute: 'Institute', instituteHint: 'People and classes', palace: 'Memory palace', palaceHint: 'Review on a walk through a place you know',
   back: 'Back to the old look',
 });

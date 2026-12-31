@@ -1569,7 +1569,7 @@
      },
      "students": {
       "items": {
-       "$ref": "#/components/schemas/ascend__institute__schemas__StudentOut"
+       "$ref": "#/components/schemas/StudentOut"
       },
       "title": "Students",
       "type": "array"
@@ -4422,6 +4422,125 @@
      "due_at"
     ],
     "title": "LeafOut",
+    "type": "object"
+   },
+   "LearnerOut": {
+    "properties": {
+     "asking": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/AskingOut"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "closes_at": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Closes At"
+     },
+     "id": {
+      "format": "uuid",
+      "title": "Id",
+      "type": "string"
+     },
+     "last_seen_at": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Last Seen At"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "phone": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Phone"
+     },
+     "state": {
+      "enum": [
+       "new",
+       "in",
+       "waiting",
+       "closed",
+       "stopped"
+      ],
+      "title": "State",
+      "type": "string"
+     },
+     "stopped_at": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Stopped At"
+     }
+    },
+    "required": [
+     "id",
+     "name",
+     "state",
+     "phone",
+     "last_seen_at",
+     "closes_at",
+     "stopped_at",
+     "asking"
+    ],
+    "title": "LearnerOut",
+    "type": "object"
+   },
+   "LearnersOut": {
+    "properties": {
+     "count": {
+      "title": "Count",
+      "type": "integer"
+     },
+     "limit": {
+      "title": "Limit",
+      "type": "integer"
+     },
+     "students": {
+      "items": {
+       "$ref": "#/components/schemas/LearnerOut"
+      },
+      "title": "Students",
+      "type": "array"
+     }
+    },
+    "required": [
+     "count",
+     "limit",
+     "students"
+    ],
+    "title": "LearnersOut",
     "type": "object"
    },
    "LessonDetail": {
@@ -9095,6 +9214,31 @@
     "title": "Steps",
     "type": "object"
    },
+   "StudentOut": {
+    "properties": {
+     "id": {
+      "format": "uuid",
+      "title": "Id",
+      "type": "string"
+     },
+     "joined_at": {
+      "format": "date-time",
+      "title": "Joined At",
+      "type": "string"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "name",
+     "joined_at"
+    ],
+    "title": "StudentOut",
+    "type": "object"
+   },
    "StudentReport": {
     "properties": {
      "assignments": {
@@ -9209,32 +9353,6 @@
      "needs"
     ],
     "title": "StudentRow",
-    "type": "object"
-   },
-   "StudentsOut": {
-    "properties": {
-     "count": {
-      "title": "Count",
-      "type": "integer"
-     },
-     "limit": {
-      "title": "Limit",
-      "type": "integer"
-     },
-     "students": {
-      "items": {
-       "$ref": "#/components/schemas/ascend__identity__schemas__StudentOut"
-      },
-      "title": "Students",
-      "type": "array"
-     }
-    },
-    "required": [
-     "count",
-     "limit",
-     "students"
-    ],
-    "title": "StudentsOut",
     "type": "object"
    },
    "SubjectBrief": {
@@ -10112,124 +10230,6 @@
      "days"
     ],
     "title": "WeekOut",
-    "type": "object"
-   },
-   "ascend__identity__schemas__StudentOut": {
-    "properties": {
-     "asking": {
-      "anyOf": [
-       {
-        "$ref": "#/components/schemas/AskingOut"
-       },
-       {
-        "type": "null"
-       }
-      ]
-     },
-     "closes_at": {
-      "anyOf": [
-       {
-        "format": "date-time",
-        "type": "string"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "title": "Closes At"
-     },
-     "id": {
-      "format": "uuid",
-      "title": "Id",
-      "type": "string"
-     },
-     "last_seen_at": {
-      "anyOf": [
-       {
-        "format": "date-time",
-        "type": "string"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "title": "Last Seen At"
-     },
-     "name": {
-      "title": "Name",
-      "type": "string"
-     },
-     "phone": {
-      "anyOf": [
-       {
-        "type": "string"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "title": "Phone"
-     },
-     "state": {
-      "enum": [
-       "new",
-       "in",
-       "waiting",
-       "closed",
-       "stopped"
-      ],
-      "title": "State",
-      "type": "string"
-     },
-     "stopped_at": {
-      "anyOf": [
-       {
-        "format": "date-time",
-        "type": "string"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "title": "Stopped At"
-     }
-    },
-    "required": [
-     "id",
-     "name",
-     "state",
-     "phone",
-     "last_seen_at",
-     "closes_at",
-     "stopped_at",
-     "asking"
-    ],
-    "title": "StudentOut",
-    "type": "object"
-   },
-   "ascend__institute__schemas__StudentOut": {
-    "properties": {
-     "id": {
-      "format": "uuid",
-      "title": "Id",
-      "type": "string"
-     },
-     "joined_at": {
-      "format": "date-time",
-      "title": "Joined At",
-      "type": "string"
-     },
-     "name": {
-      "title": "Name",
-      "type": "string"
-     }
-    },
-    "required": [
-     "id",
-     "name",
-     "joined_at"
-    ],
-    "title": "StudentOut",
     "type": "object"
    }
   }
@@ -14777,7 +14777,7 @@
       "content": {
        "application/json": {
         "schema": {
-         "$ref": "#/components/schemas/StudentsOut"
+         "$ref": "#/components/schemas/LearnersOut"
         }
        }
       },
@@ -14820,7 +14820,7 @@
       "content": {
        "application/json": {
         "schema": {
-         "$ref": "#/components/schemas/StudentsOut"
+         "$ref": "#/components/schemas/LearnersOut"
         }
        }
       },
@@ -15978,7 +15978,7 @@
       "content": {
        "application/json": {
         "schema": {
-         "$ref": "#/components/schemas/StudentsOut"
+         "$ref": "#/components/schemas/LearnersOut"
         }
        }
       },
@@ -16103,7 +16103,7 @@
       "content": {
        "application/json": {
         "schema": {
-         "$ref": "#/components/schemas/StudentsOut"
+         "$ref": "#/components/schemas/LearnersOut"
         }
        }
       },

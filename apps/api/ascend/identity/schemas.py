@@ -197,7 +197,7 @@ class AskingOut(BaseModel):
     same_phone: bool
 
 
-class StudentOut(BaseModel):
+class LearnerOut(BaseModel):
     id: uuid.UUID
     name: str
     state: Literal["new", "in", "waiting", "closed", "stopped"]
@@ -208,8 +208,8 @@ class StudentOut(BaseModel):
     asking: AskingOut | None
 
 
-class StudentsOut(BaseModel):
+class LearnersOut(BaseModel):
     # Whoever was stopped, or never came in time, is not counted.
     count: int
     limit: int
-    students: list[StudentOut]
+    students: list[LearnerOut]

@@ -53,7 +53,7 @@ def ask_about_phone(request: Request, response: Response) -> s.EntryOut:
 
 
 @router.get("/students")
-def list_students(me: Keeper, db: Db) -> s.StudentsOut:
+def list_students(me: Keeper, db: Db) -> s.LearnersOut:
     return codes.students(db)
 
 
@@ -70,13 +70,13 @@ def replace_code(student_id: uuid.UUID, me: Keeper, db: Db, response: Response) 
 
 
 @router.post("/students/{student_id}/stop")
-def stop_student(student_id: uuid.UUID, me: Keeper, db: Db) -> s.StudentsOut:
+def stop_student(student_id: uuid.UUID, me: Keeper, db: Db) -> s.LearnersOut:
     codes.stop(db, me.user_id, student_id)
     return codes.students(db)
 
 
 @router.post("/phones/{phone_id}/allow")
-def allow_phone(phone_id: uuid.UUID, me: Keeper, db: Db) -> s.StudentsOut:
+def allow_phone(phone_id: uuid.UUID, me: Keeper, db: Db) -> s.LearnersOut:
     """The old phone is signed out by this."""
     codes.decide(db, me.user_id, phone_id, allow=True)
     db.flush()
@@ -84,7 +84,7 @@ def allow_phone(phone_id: uuid.UUID, me: Keeper, db: Db) -> s.StudentsOut:
 
 
 @router.post("/phones/{phone_id}/refuse")
-def refuse_phone(phone_id: uuid.UUID, me: Keeper, db: Db) -> s.StudentsOut:
+def refuse_phone(phone_id: uuid.UUID, me: Keeper, db: Db) -> s.LearnersOut:
     codes.decide(db, me.user_id, phone_id, allow=False)
     db.flush()
     return codes.students(db)

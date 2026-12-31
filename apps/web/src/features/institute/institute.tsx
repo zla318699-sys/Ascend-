@@ -56,7 +56,7 @@ function Members({ teach }: { teach: boolean }) {
       <ul className="rule">
         {members.data.map((m) => (
           <li key={m.user_id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-3">
-            <div className="min-w-0"><p className="font-semibold"><bdi>{m.name}</bdi></p><p className="text-small text-muted wrap-anywhere"><bdi>{m.email}</bdi></p></div>
+            <div className="min-w-0"><p className="font-semibold"><bdi>{m.name}</bdi></p>{m.email ? <p className="text-small text-muted wrap-anywhere"><bdi>{m.email}</bdi></p> : null}</div>
             {m.role === 'owner' || m.user_id === me.user.id || teach ? <span className="flex items-center gap-2"><Chip>{p(`roles.${m.role}`)}</Chip>{teach && m.role !== 'owner' ? <Button look="plain" aria-label={`${p('remove')}: ${m.name}`} onClick={() => setLeaving(m)}>{p('remove')}</Button> : null}</span> : (
               <span className="flex flex-wrap items-center gap-1">
                 <InlineSelect label={`${p('role')}: ${m.name}`} value={m.role} disabled={role.isPending} onChange={(e) => role.mutate({ id: m.user_id, role: e.target.value })}>{(['admin', 'teacher', 'student'] as const).map((r) => <option key={r} value={r}>{p(`roles.${r}`)}</option>)}</InlineSelect>

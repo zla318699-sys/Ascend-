@@ -30,7 +30,7 @@ export const en: Shape<typeof ar> = {
     card_twice: 'This idea stands in two places. Leave it in one.',
     already_reading: 'This file is being read now. Wait until it finishes.', automation_off: 'The connection is not set up on this server.', bad_folder: 'Choose a folder from the list.', bad_signature: 'The request was not signed correctly.',
     note_changed: 'Another device changed this note first. We kept both.', note_gone: 'This note was deleted on another device.', note_not_valid: 'This note holds something that cannot be kept. Remove what was pasted and try again.', note_too_long: 'This note is too long. Split it into two.',
-    bank_too_small: 'This subject needs more questions first.', cannot_claim: 'This answer cannot be corrected.', client_id_reused: 'This answer was already sent. Reload the page.', code_not_valid: 'The code is wrong or has expired. Ask for a new one.',
+    bank_too_small: 'This subject needs more questions first.', cannot_claim: 'This answer cannot be corrected.', client_id_reused: 'This answer was already sent. Reload the page.', invalid_code: 'This code does not open anything. Check each letter, and ask for a new one if it still does not.', already_decided: 'This request was answered before.', students_full: 'There is no room left. Stop a code to add somebody else.', no_password: 'This account opens with a code and has no password.', code_not_valid: 'The code is wrong or has expired. Ask for a new one.',
     drive_expired: 'Permission for Google Drive has ended. Connect it again.', drive_not_configured: 'Google Drive is not set up on this server.', drive_not_connected: 'Connect Google Drive first.', exam_open: 'This question is on an exam that you still have open. Hand the exam in first.', exam_closed: 'The exam is closed. The answers you saved were counted.',
     hours_overlap: 'Two times on the same day overlap.', in_the_past: 'That day has passed. Choose a coming one.', key_reused: 'This request was sent before with other data.', last_owner: 'A space needs at least one owner. Name another owner first.',
     not_a_pdf: 'This is not a working PDF. Try exporting it as a PDF again.', not_connected: 'The connection is not active for this account.', not_in_drawing: 'That is not in the drawing. Pick one of those in front of you.', not_edited: 'Nobody has changed this part. It is as it was.', no_such_part: 'The lesson has changed and no longer has this part. Open the lesson again.', nothing_to_study: 'This lesson has no questions yet.', out_of_date: 'The session moved on somewhere else. Reload the page.',
@@ -57,7 +57,7 @@ export const en: Shape<typeof ar> = {
     step: 'Step {current} of {total}', start: 'Start', skip: 'Skip for now', continue: 'Continue',
   },
   today: {
-    morning: 'Good morning, {name}', evening: 'Good evening, {name}', emptyTitle: 'Shall we grow the first leaf?', emptyHint: 'Add a subject or a file. Every concept in it becomes a leaf on your plant.', emptyAction: 'Open the library',
+    morning: 'Good morning, {name}', evening: 'Good evening, {name}', goodMorning: 'Good morning', goodEvening: 'Good evening', emptyTitle: 'Shall we grow the first leaf?', emptyHint: 'Add a subject or a file. Every concept in it becomes a leaf on your plant.', emptyAction: 'Open the library',
   },
   study: {
     allDone: 'All your lessons are done', phase: { explain: 'The explanation', recall: 'Remember without looking', feedback: 'How it went', repair: 'Another way to see it', link: 'Tie it to what you know' },
@@ -183,7 +183,7 @@ export const en: Shape<typeof ar> = {
     leaves: 'What you know', leavesHint: 'Every concept you study becomes a leaf. One that is about to be forgotten droops, and shows up here.', 
     shelf: 'Your subjects', shelfStart: 'Start with an introduction', ownFile: 'I have my own file', notStarted: 'Not started yet',
   },
-  notices: { title: 'Notifications', none: 'No notifications', noneHint: 'Reminders stay off until you turn them on in Settings.', reviews_due: { one: '{count} card is due for review.', other: '{count} cards are due for review.' }, exam_soon: '{title} is {when}.', blocks_missed: { one: 'You missed {count} block. Rearrange the plan.', other: 'You missed {count} blocks. Rearrange the plan.' }, assignment_new: 'New assignment: {title}' },
+  notices: { phone_waiting: 'A learner is waiting for you to allow a new phone.', codes_guessed: 'Somebody is trying many wrong codes. New sign-ins with a code stop for a quarter of an hour. Whoever is in stays in.', title: 'Notifications', none: 'No notifications', noneHint: 'Reminders stay off until you turn them on in Settings.', reviews_due: { one: '{count} card is due for review.', other: '{count} cards are due for review.' }, exam_soon: '{title} is {when}.', blocks_missed: { one: 'You missed {count} block. Rearrange the plan.', other: 'You missed {count} blocks. Rearrange the plan.' }, assignment_new: 'New assignment: {title}' },
   plant: {
     label: '{subject} plant: {count} concepts, {mastered} mastered', list: 'Concepts as a list', due: 'About to fade',
     empty: 'A seed that has not sprouted yet. Your first concept will be its first leaf.',

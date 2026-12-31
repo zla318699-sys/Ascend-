@@ -22,6 +22,7 @@ export const keys = {
   mistakes: ['mistakes'] as const,
   classes: ['classes'] as const,
   notices: ['notices'] as const,
+  students: ['students'] as const,
 };
 
 /** Today as it was last seen here. Yesterday's plan would mislead, so it is kept for its own day only. */

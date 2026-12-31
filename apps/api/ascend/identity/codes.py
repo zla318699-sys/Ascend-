@@ -250,7 +250,7 @@ def _state(code: AccessCode, asking: Device | None) -> str:
     return "new" if code.closes_at > utcnow() else "closed"
 
 
-def students(db: Session) -> s.StudentsOut:
+def students(db: Session) -> s.LearnersOut:
     newest = (
         select(AccessCode)
         .ext(distinct_on(AccessCode.user_id))
@@ -265,7 +265,7 @@ def students(db: Session) -> s.StudentsOut:
         phone, asking = phones.get((code.user_id, "allowed")), phones.get((code.user_id, "waiting"))
         state = _state(code, asking)
         found.append(
-            s.StudentOut(
+            s.LearnerOut(
                 id=code.user_id, name=code.label, state=state, phone=phone.name if phone else None,
                 last_seen_at=phone.last_seen_at if phone else None,
                 closes_at=code.closes_at if state in ("new", "closed") else None, stopped_at=code.stopped_at,
@@ -275,4 +275,4 @@ def students(db: Session) -> s.StudentsOut:
                 ) if asking else None,
             )
         )  # fmt: skip
-    return s.StudentsOut(count=_in_use(db), limit=get_settings().student_limit, students=found)
+    return s.LearnersOut(count=_in_use(db), limit=get_settings().student_limit, students=found)

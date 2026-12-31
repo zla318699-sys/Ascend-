@@ -12,7 +12,7 @@ import { EmptyState, ErrorState, LoadingBlock } from '@/ui/feedback';
 import { Sketch } from '@/ui/sketch';
 import { cx } from '@/ui/cx';
 
-const known = new Set(['reviews_due', 'exam_soon', 'blocks_missed', 'assignment_new']);
+const known = new Set(['reviews_due', 'exam_soon', 'blocks_missed', 'assignment_new', 'phone_waiting', 'codes_guessed']);
 
 /** In the new look it is given a dress of its own, and beside a wide page it also says its name. */
 export function NoticeBell({ named, className, sheet }: { named?: boolean; className?: string; sheet?: string }) {

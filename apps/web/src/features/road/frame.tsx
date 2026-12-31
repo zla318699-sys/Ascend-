@@ -11,7 +11,7 @@ import { roadWords } from './road-words';
 import { Icon } from './signs';
 
 /** The road and the page of the learner are worlds from edge to edge. Every other page stands inside as it always did, until its own turn comes. */
-const WORLDS = { '/': 'switching', '/me': 'switching' };
+const WORLDS = { '/': 'switching', '/me': 'switching', '/students': 'switching', '/students/new': 'switching' };
 
 export function RoadShell() {
   const wide = useWide();

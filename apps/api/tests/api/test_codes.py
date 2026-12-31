@@ -332,7 +332,8 @@ def test_the_trail_says_what_was_done_and_never_the_code(keeper, browser, owner)
 def test_where_others_type_a_password_a_learner_types_the_code(keeper, browser):
     phone, new = browser(), made(keeper)
     enter(phone, new["code"])
-    assert phone.post("/me/export", {"password": "AAAA-BBBB-CCCC"}).status_code == 401
+    wrong = phone.post("/me/export", {"password": "AAAA-BBBB-CCCC"})
+    assert (wrong.status_code, wrong.json()["code"]) == (401, "invalid_code")
     assert phone.post("/me/export", {"password": new["code"].lower()}).status_code == 202
     assert phone.post("/me/delete", {"password": new["code"]}).status_code == 204
     assert new["id"] not in [s["id"] for s in keeper.get("/students").json()["students"]]

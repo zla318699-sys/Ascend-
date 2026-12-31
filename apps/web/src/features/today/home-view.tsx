@@ -123,7 +123,7 @@ export function HomeView({ home, name, starters, onAdd, adding, ladder, morning,
   const fresh = !home.steps.review;
   return (
     <div className="grid grid-cols-1 gap-(--gap)">
-      <Stage thing="seed" {...(live ? { live } : {})} corner={corner} greeting={t(morning ? 'today.morning' : 'today.evening', { name })} title={title} hint={hint} action={action} />
+      <Stage thing="seed" {...(live ? { live } : {})} corner={corner} greeting={name ? t(morning ? 'today.morning' : 'today.evening', { name }) : t(morning ? 'today.goodMorning' : 'today.goodEvening')} title={title} hint={hint} action={action} />
       {home.steps.subject && !quiet ? <Strip home={home} /> : null}
       {home.subjects.length === 0 ? <Shelf home={home} {...(starters ? { starters } : {})} {...(onAdd ? { onAdd } : {})} adding={adding} className="mt-2" /> : null}
       <div className="home-bento bento grid-flow-dense grid-cols-1 @2xl/page:grid-cols-6 @5xl/page:grid-cols-12">
