@@ -25,11 +25,12 @@ LongText = Annotated[str, StringConstraints(strip_whitespace=True, max_length=12
 
 
 class LessonSource(BaseModel):
-    """The learner's own file that a lesson was made from."""
+    """What a lesson was made from: the learner's own file, or a lecture behind a subject everybody gets."""
 
-    document_id: uuid.UUID
+    # Nothing for a lecture. It is named and cannot be opened.
+    document_id: uuid.UUID | None
     title: str
-    kind: DocumentKind
+    kind: DocumentKind | None
     first_page: int | None
     last_page: int | None
 
@@ -62,7 +63,7 @@ class LessonOut(BaseModel):
     states: list[Literal["done", "parked", "now", "left"]] = []
     done: int = 0
     parked: int = 0
-    # Nothing for an introduction, which comes from no file.
+    # Nothing for general text by ASCEND, which comes from no file.
     source: LessonSource | None = None
     needs: list[NeedOut] = []
 

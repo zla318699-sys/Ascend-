@@ -23,6 +23,11 @@ describe('where the words come from', () => {
     const link = screen.getByRole('link', { name: 'من Switching، الصفحة مش معروفة' });
     expect(link).toHaveAttribute('href', `/read/${file.document_id}`);
   });
+  it('names the page of a lecture that nobody can open from here', () => {
+    render(<MemoryRouter><LookProvider><I18nProvider><SourceLine source={{ document_id: null, title: 'المحاضرة التانية', origin: 'lecture', page: 7, quote: '' }} /></I18nProvider></LookProvider></MemoryRouter>);
+    expect(screen.getByText('من صفحة ٧، المحاضرة التانية')).toBeInTheDocument();
+    expect(screen.queryByRole('link')).toBeNull();
+  });
   it('says so in English too', async () => {
     await loadLocale('en');
     localStorage.setItem('ascend.look.v1', JSON.stringify({ locale: 'en' }));

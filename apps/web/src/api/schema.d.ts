@@ -4052,21 +4052,15 @@ export interface components {
         };
         /**
          * LessonSource
-         * @description The learner's own file that a lesson was made from.
+         * @description What a lesson was made from: the learner's own file, or a lecture behind a subject everybody gets.
          */
         LessonSource: {
-            /**
-             * Document Id
-             * Format: uuid
-             */
-            document_id: string;
+            /** Document Id */
+            document_id: string | null;
             /** First Page */
             first_page: number | null;
-            /**
-             * Kind
-             * @enum {string}
-             */
-            kind: "study_guide" | "exam" | "exam_solution";
+            /** Kind */
+            kind: ("study_guide" | "exam" | "exam_solution") | null;
             /** Last Page */
             last_page: number | null;
             /** Title */

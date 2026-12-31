@@ -4,10 +4,11 @@ import itertools
 import uuid
 
 import pytest
+from helpers import from_lectures
 
 from ascend.assessment.grading import grade
 from ascend.core.arabic import ratio
-from ascend.learning.starters import TryFile, files, question_of, trial_of
+from ascend.learning.starters import SubjectFile, TryFile, files, place_of, question_of, trial_of
 from ascend.library.knowledge import concept_key
 
 ALL = [(slug, p, i) for slug, f in files().items() for p in f.parts for i in p.q]
@@ -116,3 +117,35 @@ def test_a_try_that_cannot_be_drawn_is_refused(wrong):
     TryFile.model_validate(good)
     with pytest.raises(ValueError):
         TryFile.model_validate({**good, **wrong})
+
+
+def test_a_subject_from_lectures_names_the_file_and_the_page_of_each_thing():
+    subject = SubjectFile.model_validate(from_lectures())
+    part = subject.parts[0]
+    lecture = {"title": "المحاضرة الأولى", "origin": "lecture", "quote": ""}
+    assert place_of(subject, part) == {**lecture, "page": 4}
+    assert [place_of(subject, part, i)["page"] for i in part.q] == [4, 5, 4]
+
+
+def test_what_ascend_wrote_itself_never_claims_a_page():
+    subject = files()["switching"]
+    part = subject.parts[0]
+    assert place_of(subject, part, part.q[0]) == {"title": "محتوى تمهيدي من ASCEND", "origin": "ascend", "quote": ""}
+
+
+@pytest.mark.parametrize(
+    "wrong", [{"from": None}, {"from": {"file": "l9", "page": 1}}, {"from": {"file": "l1", "page": 0}}]
+)
+def test_a_subject_from_lectures_without_a_real_page_is_refused(wrong):
+    with pytest.raises(ValueError):
+        SubjectFile.model_validate(from_lectures(**wrong))
+
+
+def test_a_page_without_a_file_is_refused():
+    subject = from_lectures()
+    with pytest.raises(ValueError):
+        SubjectFile.model_validate({**subject, "files": {}})
+    subject["lesson"][0]["part"][0].pop("from")
+    with pytest.raises(ValueError):
+        # The question still names page 5, of nothing.
+        SubjectFile.model_validate({**subject, "files": {}})

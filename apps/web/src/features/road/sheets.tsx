@@ -25,9 +25,9 @@ const Fact = ({ icon, children }: { icon: IconName; children: ReactNode }) => <p
 function Source({ lesson: { origin, source } }: { lesson: Lesson }) {
   const say = useWords(roadWords);
   const { number } = useI18n();
-  if (origin === 'starter') return <Fact icon="page">{say('source.ascend')}</Fact>;
-  if (!source) return <Fact icon="page">{say(origin === 'teacher' ? 'source.teacher' : 'source.lost')}</Fact>;
+  if (!source) return <Fact icon="page">{say(origin === 'starter' ? 'source.ascend' : origin === 'teacher' ? 'source.teacher' : 'source.lost')}</Fact>;
   const { document_id: file, title, first_page: page } = source;
+  if (!file) return <Fact icon="page"><Named say={say} of="source.lecture" title={title} values={{ page: number(page ?? 1) }} /></Fact>;
   return <Fact icon="page"><Link className="road-source" to={`/read/${file}${page ? `?page=${page}` : ''}`}><Named say={say} of={page ? 'source.page' : 'source.unknown'} title={title} {...(page ? { values: { page: number(page) } } : {})} /></Link></Fact>;
 }
 

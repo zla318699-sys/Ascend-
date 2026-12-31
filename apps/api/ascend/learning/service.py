@@ -58,6 +58,7 @@ def describe_lessons(db: Session, me: Actor, lessons: list[Lesson]) -> list[s.Le
     concepts: dict[uuid.UUID, list[str]] = defaultdict(list)
     ideas: dict[uuid.UUID, list[uuid.UUID]] = defaultdict(list)
     pages: dict[uuid.UUID, list[int]] = defaultdict(list)
+    lectures: dict[uuid.UUID, list[dict[str, Any]]] = defaultdict(list)
     hits: dict[uuid.UUID, int] = defaultdict(int)
     for lesson_id, title, sources, concept_id, exam_hits in db.execute(
         select(Segment.lesson_id, Segment.title, Segment.sources, Concept.id, Concept.exam_hits)
@@ -68,6 +69,7 @@ def describe_lessons(db: Session, me: Actor, lessons: list[Lesson]) -> list[s.Le
         concepts[lesson_id].append(title)
         ideas[lesson_id].append(concept_id)
         pages[lesson_id] += [x["page"] for x in sources if x.get("page")]
+        lectures[lesson_id] += [x for x in sources if x.get("origin") == "lecture"]
         hits[lesson_id] += exam_hits
     stand = standings(db, me.user_id, ids)
     files = {d.id: d for d in db.scalars(select(Document).where(Document.id.in_({x.document_id for x in lessons})))}
@@ -86,11 +88,20 @@ def describe_lessons(db: Session, me: Actor, lessons: list[Lesson]) -> list[s.Le
                 source=s.LessonSource(
                     document_id=file.id, title=file.title, kind=file.kind,
                     first_page=min(on, default=None), last_page=max(on, default=None),
-                ) if file else None,
+                ) if file else _lecture(lectures[lesson.id]),
                 needs=needs[lesson.id],
             )
         )  # fmt: skip
     return result
+
+
+def _lecture(places: list[dict[str, Any]]) -> s.LessonSource | None:
+    """The lecture a lesson begins in, with its pages. A lesson that goes on into a second lecture names the first."""
+    if not places:
+        return None
+    title = places[0]["title"]
+    on = [x["page"] for x in places if x["title"] == title]
+    return s.LessonSource(document_id=None, title=title, kind=None, first_page=min(on), last_page=max(on))
 
 
 def _needs(db: Session, me: Actor, taught: dict[uuid.UUID, set[uuid.UUID]]) -> dict[uuid.UUID, list[s.NeedOut]]:

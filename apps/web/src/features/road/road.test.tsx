@@ -154,6 +154,13 @@ describe('a station that is touched', () => {
     await open({ lessons: [lesson('a', 'درس', L4, { origin: 'user' as Lesson['origin'], source: { document_id: 'd', title: 'مذكرة الشبكات', first_page: 3, last_page: 5 } as Lesson['source'] })] });
     expect((await sheet(/عاصفة/)).getByRole('link', { name: 'من صفحة ٣، ملف «مذكرة الشبكات»' })).toHaveAttribute('href', '/read/d?page=3');
   });
+  it('names the lecture and the page behind a subject that everybody gets, with nothing to open', async () => {
+    const source = { document_id: null, title: 'المحاضرة الأولى', kind: null, first_page: 6, last_page: 9 };
+    await open({ lessons: MID.map((l) => ({ ...l, source })) });
+    const it = await sheet(/عاصفة/);
+    expect(it.getByText((_, e) => e?.className === 'road-fact' && e.textContent === 'من صفحة ٦، «المحاضرة الأولى»')).toBeInTheDocument();
+    expect(it.queryByRole('link', { name: /المحاضرة/ })).toBeNull();
+  });
 });
 
 describe('the lessons of the subject', () => {

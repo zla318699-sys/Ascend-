@@ -1,8 +1,9 @@
 import pytest
-from helpers import FORBIDDEN, Study, keys_in, study_material, upload
+from helpers import FORBIDDEN, Study, from_lectures, keys_in, study_material, upload
 from sqlalchemy import text
 
 from ascend.core.jobs import run_due
+from ascend.learning import starters
 
 
 @pytest.fixture
@@ -49,6 +50,22 @@ def test_an_introduction_has_no_file_to_name(student):
     subject = student.post("/starters/switching").json()
     lessons = student.get(f"/subjects/{subject['id']}/lessons").json()
     assert {x["origin"] for x in lessons} == {"starter"} and all(x["source"] is None for x in lessons)
+
+
+def test_an_introduction_from_lectures_names_them(student, monkeypatch):
+    """Someone who studies from the subject everybody has still sees which lecture and which page it came from."""
+    starters.trial_of("switching", "x")  # Read once before the list is another one.
+    made = starters.SubjectFile.model_validate(from_lectures())
+    monkeypatch.setattr(starters, "files", lambda: {"memory": made})
+    subject = student.post("/starters/memory").json()
+    lesson = student.get(f"/subjects/{subject['id']}/lessons").json()[0]
+    assert lesson["origin"] == "starter"
+    assert lesson["source"] == {
+        "document_id": None, "title": "المحاضرة الأولى", "kind": None, "first_page": 4, "last_page": 4,
+    }  # fmt: skip
+    source = student.post(f"/lessons/{lesson['id']}/sessions", {}).json()["explain"]["sources"][0]
+    assert (source["title"], source["page"], source["origin"]) == ("المحاضرة الأولى", 4, "lecture")
+    assert source["document_id"] is None
 
 
 def test_a_lesson_names_what_it_stands_on_until_that_is_known(student, browser, owner):

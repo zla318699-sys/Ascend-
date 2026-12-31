@@ -4681,12 +4681,19 @@
     "type": "object"
    },
    "LessonSource": {
-    "description": "The learner's own file that a lesson was made from.",
+    "description": "What a lesson was made from: the learner's own file, or a lecture behind a subject everybody gets.",
     "properties": {
      "document_id": {
-      "format": "uuid",
-      "title": "Document Id",
-      "type": "string"
+      "anyOf": [
+       {
+        "format": "uuid",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Document Id"
      },
      "first_page": {
       "anyOf": [
@@ -4700,13 +4707,20 @@
       "title": "First Page"
      },
      "kind": {
-      "enum": [
-       "study_guide",
-       "exam",
-       "exam_solution"
+      "anyOf": [
+       {
+        "enum": [
+         "study_guide",
+         "exam",
+         "exam_solution"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
       ],
-      "title": "Kind",
-      "type": "string"
+      "title": "Kind"
      },
      "last_page": {
       "anyOf": [

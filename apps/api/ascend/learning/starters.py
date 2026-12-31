@@ -1,7 +1,9 @@
 """Introductory subjects written by ASCEND, added only when a learner asks.
 
-They are general knowledge, not taken from anyone's files, and every screen that
-shows them says so. Each subject is one TOML file in `starter/`.
+Each subject is one TOML file in `starter/`. A subject written from a teacher's
+lectures lists them under `files`, and every part names the lecture and the page it
+came from. One without `files` is general knowledge, taken from nobody's lectures,
+and every screen that shows it says so.
 """
 
 from __future__ import annotations
@@ -52,6 +54,8 @@ class Item(BaseModel):
     wrong: list[str] = []
     items: list[str] = []
     why: str = ""
+    # When it is asked from another page of the same lecture.
+    page: int | None = Field(None, ge=1)
 
     @property
     def kind(self) -> str:
@@ -113,6 +117,14 @@ class TryFile(BaseModel):
         return self
 
 
+class PlaceFile(BaseModel):
+    """A page of one of the lectures a subject was written from."""
+
+    model_config = ConfigDict(extra="forbid")
+    file: str
+    page: int = Field(ge=1)
+
+
 class PartFile(BaseModel):
     model_config = ConfigDict(extra="forbid")
     key: str
@@ -127,6 +139,7 @@ class PartFile(BaseModel):
     example: str = ""
     mnemonic: str = ""
     visual: dict[str, Any] | None = None
+    place: PlaceFile | None = Field(None, alias="from")
     trial: TryFile | None = Field(None, alias="try")
     q: list[Item] = Field(min_length=3)
 
@@ -142,6 +155,8 @@ class SubjectFile(BaseModel):
     model_config = ConfigDict(extra="forbid")
     title: str
     description: str
+    # The lectures it was written from: a short key for each and its name as the learner knows it.
+    files: dict[str, str] = {}
     lesson: list[LessonFile]
 
     @property
@@ -155,6 +170,16 @@ class SubjectFile(BaseModel):
         used |= {m for p in self.parts for i in p.q for w in i.wrong if (m := split_wrong(w)[1])}
         if len(set(keys)) != len(keys) or not used <= set(keys):
             raise ValueError(f"unknown or repeated keys: {used - set(keys)}")
+        return self
+
+    @model_validator(mode="after")
+    def _known_places(self) -> SubjectFile:
+        """Either every part names its page, or the subject claims no lecture at all."""
+        for part in self.parts:
+            if self.files and (part.place is None or part.place.file not in self.files):
+                raise ValueError(f"{part.key} names no page of a known lecture")
+            if not self.files and (part.place or any(i.page for i in part.q)):
+                raise ValueError(f"{part.key} names a page of no lecture")
         return self
 
 
@@ -219,6 +244,14 @@ def question_of(item: Item, concepts: dict[str, uuid.UUID]) -> dict[str, Any]:
     return {"kind": kind, "stem": getattr(item, kind), "options": options, "answer": answer}
 
 
+def place_of(content: SubjectFile, part: PartFile, item: Item | None = None) -> dict[str, Any]:
+    """Where a part or one of its questions came from, as it is stored beside it."""
+    if part.place is None:
+        return SOURCE
+    page = item.page if item and item.page else part.place.page
+    return {"title": content.files[part.place.file], "page": page, "origin": "lecture", "quote": ""}
+
+
 def offered(db: Session) -> list[StarterOut]:
     added = {
         row[0]: row[1] for row in db.execute(select(Subject.starter, Subject.id).where(Subject.starter.is_not(None)))
@@ -258,7 +291,8 @@ def _write(db: Session, me: Actor, slug: str, content: SubjectFile) -> Subject:
         db.add(
             Concept(
                 id=ids[part.key], tenant_id=tenant, subject_id=subject.id, key=concept_key(part.title), title=part.title,
-                summary=part.summary, aliases=part.aliases, importance=part.importance, position=position, sources=[SOURCE],
+                summary=part.summary, aliases=part.aliases, importance=part.importance, position=position,
+                sources=[place_of(content, part)],
             )
         )  # fmt: skip
     db.flush()
@@ -280,7 +314,8 @@ def _write(db: Session, me: Actor, slug: str, content: SubjectFile) -> Subject:
             segment = Segment(
                 id=uuid7(), tenant_id=tenant, lesson_id=lesson.id, concept_id=ids[part.key], position=position,
                 title=part.title, explanation=part.explanation.strip(), alternative=part.alternative.strip(),
-                example=part.example, mnemonic=part.mnemonic, visual=part.visual, sources=[SOURCE], method="authored",
+                example=part.example, mnemonic=part.mnemonic, visual=part.visual, sources=[place_of(content, part)],
+                method="authored",
             )  # fmt: skip
             db.add(segment)
             db.flush()
@@ -291,7 +326,7 @@ def _write(db: Session, me: Actor, slug: str, content: SubjectFile) -> Subject:
                     Question(
                         tenant_id=tenant, subject_id=subject.id, concept_id=ids[part.key], segment_id=segment.id,
                         explanation=item.why or part.summary, difficulty=level, rating=initial_rating(level),
-                        sources=[SOURCE], origin="starter", status="verified",
+                        sources=[place_of(content, part, item)], origin="starter", status="verified",
                         fingerprint=hashlib.blake2b(f"{slug}|{row['stem']}".encode(), digest_size=16).hexdigest(), **row,
                     )
                 )  # fmt: skip
@@ -299,4 +334,4 @@ def _write(db: Session, me: Actor, slug: str, content: SubjectFile) -> Subject:
     return subject
 
 
-__all__ = ["SubjectOut", "TryFile", "add", "files", "offered", "question_of", "split_wrong", "trial_of"]
+__all__ = ["SubjectOut", "TryFile", "add", "files", "offered", "place_of", "question_of", "split_wrong", "trial_of"]
