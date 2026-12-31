@@ -1,0 +1,68 @@
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import '@/ade/worlds.css';
+import { OfflineBanner } from '@/app/backdrop';
+import '@/features/road/letters';
+import type { Piece } from '@/ui/progress';
+import { useSystemBar } from '@/ui/system-bar';
+import { Ask } from './answer';
+import { Beside, PartWays, type Send, type Ways } from './bits';
+import { Again, Understand } from './explain';
+import './part.css';
+import type { Session } from './state';
+import { Steps, Strip } from './strip';
+import { Tie } from './tie';
+import { Told } from './told';
+import { Try } from './try';
+
+const STEP = { try: Try, explain: Understand, recall: Ask, feedback: Told, repair: Again, link: Tie } as const;
+/** In the width of a letter: from here on what is read has a column of its own beside what is drawn. */
+const BESIDE = 58;
+
+export interface PartProps { session: Session; send: Send; busy: boolean; pieces: Piece[]; seconds: number; ways: Ways; onLeave: () => void; side: ReactNode; children?: ReactNode }
+
+/**
+ * One part of a lesson on a calm page, in the colour of its subject: try, understand, answer. The steps, what is asked and
+ * what is right come from the server, as they do for every other lesson. This page is for a part that has a drawing.
+ */
+export default function PartPage({ session, send, busy, pieces, seconds, ways, onLeave, side, children }: PartProps) {
+  const page = useRef<HTMLDivElement>(null);
+  const top = useRef<HTMLDivElement>(null);
+  const [beside, setBeside] = useState<boolean | null>(null);
+  useSystemBar(page, '--sky-top');
+  useLayoutEffect(() => {
+    const main = top.current!.parentElement!;
+    const measure = () => setBeside(main.clientWidth / (parseFloat(getComputedStyle(document.documentElement).fontSize) || 16) >= BESIDE);
+    measure();
+    const watch = new ResizeObserver(measure);
+    watch.observe(main);
+    return () => watch.disconnect();
+  }, []);
+  // Each step is a new page to a screen reader and to the scroll position. What went wrong is read first, and is in the window.
+  useEffect(() => {
+    window.scrollTo({ top: 0 });
+    const first = top.current?.querySelector<HTMLElement>('[data-focus]');
+    (first ?? top.current)?.focus({ preventScroll: true });
+    first?.scrollIntoView({ block: 'nearest' });
+  }, [session.version]);
+  if (session.step === 'summary') return null;
+  const Step = STEP[session.step];
+  return (
+    <PartWays value={ways}>
+      <Beside value={beside === true}>
+        <div ref={page} className="part" data-world="switching" data-step={session.step} data-beside={beside || undefined} data-known={beside !== null || undefined}>
+          <OfflineBanner />
+          <div className="part-all">
+            <div className="part-page">
+              <Strip session={session} pieces={pieces} seconds={seconds} send={send} busy={busy} onLeave={onLeave} />
+              <main id="main" tabIndex={-1} className="part-main">
+                <div key={session.version} ref={top} tabIndex={-1} className="part-step"><Steps session={session} /><Step session={session} send={send} busy={busy} /></div>
+              </main>
+            </div>
+            {side}
+          </div>
+          {children}
+        </div>
+      </Beside>
+    </PartWays>
+  );
+}

@@ -1,5 +1,6 @@
 import { queryOptions, useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router';
+import { roadIsOpen } from '@/app/lock';
 import { api } from './client';
 import { readDevice, writeDevice } from './offline';
 import { patiently } from './patient';
@@ -54,7 +55,7 @@ export function useStartLesson() {
   const navigate = useNavigate();
   return useMutation({
     // Without more it goes on with what is left of the lesson. `at` begins at a part, counted from 0.
-    mutationFn: ({ lessonId, onlyParked = false, at }: { lessonId: string; onlyParked?: boolean; at?: number }) => api.post<Schemas['SessionOut']>(`/lessons/${lessonId}/sessions`, { only_parked: onlyParked, ...(at === undefined ? {} : { at }) }),
+    mutationFn: ({ lessonId, onlyParked = false, at }: { lessonId: string; onlyParked?: boolean; at?: number }) => api.post<Schemas['SessionOut']>(`/lessons/${lessonId}/sessions`, { only_parked: onlyParked, ...(at === undefined ? {} : { at }), ...(roadIsOpen() ? { tries: true } : {}) }),
     onSuccess: (session) => {
       client.setQueryData(keys.session(session.id), session);
       // The lists of lessons say which one is open.

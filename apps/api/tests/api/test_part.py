@@ -78,19 +78,29 @@ def test_a_wrong_guess_says_where_and_after_the_second_the_explanation_comes(stu
     now = study.act("try", pick="SW3").json()
     assert (now["step"], now["trial"], now["explain"]["title"]) == ("explain", None, "Root Bridge")
     scene = now["scene"]
-    assert (scene["right"], scene["wrong"], scene["line"]) == ("SW2", ["SW1", "SW3"], TRIAL.no)
+    assert (scene["right"], scene["wrong"], scene["line"], scene["found"]) == ("SW2", ["SW1", "SW3"], TRIAL.no, False)
     assert (scene["point"], scene["text"], scene["name"]) == (TRIAL.point, TRIAL.short, TRIAL.name)
 
 
 def test_a_right_guess_says_why(study):
     study.act("try", pick="SW1")
     scene = study.act("try", pick="SW2").json()["scene"]
-    assert (scene["line"], scene["wrong"]) == (TRIAL.yes, ["SW1"])
+    assert (scene["line"], scene["wrong"], scene["found"]) == (TRIAL.yes, ["SW1"], True)
+    # That a guess was made is said for as long as the part lasts, and which one it was is not said while a question is open.
+    asked = study.act("ready").json()
+    assert (asked["tried"], asked["scene"]) == (True, None)
 
 
 def test_whoever_does_not_want_to_guess_goes_on(study):
     now = study.act("skip").json()
-    assert (now["step"], now["scene"]["line"], now["scene"]["wrong"]) == ("explain", "", [])
+    scene = now["scene"]
+    assert (now["step"], scene["line"], scene["wrong"], scene["found"], now["tried"]) == (
+        "explain",
+        "",
+        [],
+        False,
+        False,
+    )
     refused = study.act("try", pick="SW2")
     assert (refused.status_code, refused.json()["code"]) == (409, "wrong_step")
 
@@ -180,12 +190,18 @@ def test_the_correction_says_how_the_notebook_stands(study, student, lesson, own
     study.act("ready")
     now = study.act("answer", answer={"text": "مش عارف"}).json()
     idea = lesson["concept_ids"][lesson["concepts"].index("Root Bridge")]
-    assert now["mistake"] == {"concept_id": idea, "state": "open"}
+    missed = now["feedback"]["missing"][0]["text"]
+    assert now["mistake"] == {"concept_id": idea, "state": "open", "missed": missed}
     assert [x["concept"]["id"] for x in student.get("/mistakes").json()["items"]] == [idea]
     now = study.act("continue").json()
     assert (now["step"], now["mistake"], now["scene"]["tie"]["right"]) == ("repair", None, "SW1")
     study.act("ready")
-    assert study.act("answer", answer=study.right(owner)).json()["mistake"]["state"] == "healing"
+    # What was missing then is said again when it is mended, whatever the question was this time.
+    assert study.act("answer", answer=study.right(owner)).json()["mistake"] == {
+        "concept_id": idea,
+        "state": "healing",
+        "missed": missed,
+    }
     student.delete(f"/study-sessions/{study.now['id']}")
     again = begin(student, lesson)
     again.act("ready")

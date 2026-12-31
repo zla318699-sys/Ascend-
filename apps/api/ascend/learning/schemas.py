@@ -175,8 +175,9 @@ class SceneOut(BaseModel):
     devices: list[Device]
     right: str
     tag: str
-    # What the guess came to. Empty for whoever went on without one.
+    # What the guess came to, and whether it was right in the end. Empty for whoever went on without one.
     line: str
+    found: bool
     wrong: list[str]
     name: str
     # Empty when somebody changed the words of the part by hand: then those are shown.
@@ -190,6 +191,8 @@ class MistakeNote(BaseModel):
 
     concept_id: uuid.UUID
     state: MistakeState
+    # The point that was missing when it went wrong last. Empty for a question that has none, like one with choices.
+    missed: str = ""
 
 
 class Track(BaseModel):
@@ -272,6 +275,8 @@ class SessionOut(BaseModel):
     can_park: bool
     # This part has a page of its own. While a question is open nothing more is said of it, because its name can be the answer.
     drawn: bool = False
+    # Whether a guess was made before this part was explained.
+    tried: bool = False
     trial: TryOut | None = None
     scene: SceneOut | None = None
     explain: ExplainOut | None = None

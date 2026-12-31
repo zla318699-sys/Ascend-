@@ -4347,6 +4347,11 @@ export interface components {
              */
             concept_id: string;
             /**
+             * Missed
+             * @default
+             */
+            missed: string;
+            /**
              * State
              * @enum {string}
              */
@@ -5573,6 +5578,8 @@ export interface components {
         SceneOut: {
             /** Devices */
             devices: components["schemas"]["Device"][];
+            /** Found */
+            found: boolean;
             /** Line */
             line: string;
             /** Name */
@@ -5681,6 +5688,11 @@ export interface components {
             /** Track */
             track: components["schemas"]["Track"][];
             trial?: components["schemas"]["TryOut"] | null;
+            /**
+             * Tried
+             * @default false
+             */
+            tried: boolean;
             /** Version */
             version: number;
         };

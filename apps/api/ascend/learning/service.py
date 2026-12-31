@@ -404,6 +404,7 @@ class Study:
         )  # fmt: skip
         trial = self.trial if step != "summary" else None
         out.drawn = trial is not None
+        out.tried = bool(self.state.tries)
         if trial and step == "try":
             out.trial = self._trial(trial)
         elif trial and step != "recall":
@@ -422,7 +423,7 @@ class Study:
                 if trial:
                     idea, own = self.segment.concept_id, self.me.user_id
                     if stands := mistakes.state_of(self.db, own, idea):
-                        out.mistake = s.MistakeNote(concept_id=idea, state=stands)
+                        out.mistake = s.MistakeNote(concept_id=idea, state=stands[0], missed=stands[1])
                     card = (Card.user_id == own, Card.concept_id == idea, Card.front == "")
                     out.due_at = self.db.scalar(select(Card.due_at).where(*card))
         elif step == "repair":
@@ -448,7 +449,7 @@ class Study:
         own = self.segment.edited
         return s.SceneOut(
             scene=t.scene, devices=_devices(t.devices), right=t.right, tag=t.tag,
-            line=(t.yes if guessed[-1] else t.no) if guessed else "", wrong=self._wrong(t), name=t.name,
+            line=(t.yes if guessed[-1] else t.no) if guessed else "", found=any(guessed), wrong=self._wrong(t), name=t.name,
             point="" if own else t.point, text="" if own else t.short,
             tie=s.TieOut(
                 devices=[s.Device(name=n, number=t.tie.number, mac=mac) for n, mac in t.tie.macs.items()],

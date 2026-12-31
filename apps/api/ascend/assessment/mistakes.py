@@ -77,10 +77,14 @@ def cases(
     return list(found.values()), causes
 
 
-def state_of(db: Session, user_id: uuid.UUID, concept_id: uuid.UUID) -> s.MistakeState | None:
-    """How one idea stands in the notebook. Nothing when it never went wrong."""
+def state_of(db: Session, user_id: uuid.UUID, concept_id: uuid.UUID) -> tuple[s.MistakeState, str] | None:
+    """How one idea stands in the notebook, and the point that was missing when it went wrong last. Nothing when it never did."""
     found, _ = cases(db, user_id, concept_id=concept_id)
-    return found[0].state if found else None
+    if not found:
+        return None
+    last = db.get(Attempt, found[0].recent[-1])
+    missing = last.feedback.get("missing", []) if last else []
+    return found[0].state, missing[0]["text"] if missing else ""
 
 
 def _reasons(db: Session, user_id: uuid.UUID, found: list[Case]) -> dict[uuid.UUID, tuple[Attempt, DiagnoseOut]]:

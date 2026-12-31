@@ -5286,6 +5286,11 @@
       "title": "Concept Id",
       "type": "string"
      },
+     "missed": {
+      "default": "",
+      "title": "Missed",
+      "type": "string"
+     },
      "state": {
       "enum": [
        "open",
@@ -8366,6 +8371,10 @@
       "title": "Devices",
       "type": "array"
      },
+     "found": {
+      "title": "Found",
+      "type": "boolean"
+     },
      "line": {
       "title": "Line",
       "type": "string"
@@ -8412,6 +8421,7 @@
      "right",
      "tag",
      "line",
+     "found",
      "wrong",
      "name",
      "point",
@@ -8675,6 +8685,11 @@
         "type": "null"
        }
       ]
+     },
+     "tried": {
+      "default": false,
+      "title": "Tried",
+      "type": "boolean"
      },
      "version": {
       "title": "Version",
