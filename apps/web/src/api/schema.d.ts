@@ -4337,6 +4337,22 @@ export interface components {
             why: components["schemas"]["CauseOut"];
         };
         /**
+         * MistakeNote
+         * @description How an idea stands in the notebook of mistakes, and by which name it is found there.
+         */
+        MistakeNote: {
+            /**
+             * Concept Id
+             * Format: uuid
+             */
+            concept_id: string;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "open" | "healing" | "fixed";
+        };
+        /**
          * MistakeOut
          * @description One idea that went wrong, and why. What was asked and what would have been right is not here: that is asked for.
          */
@@ -5615,6 +5631,8 @@ export interface components {
              * @default false
              */
             drawn: boolean;
+            /** Due At */
+            due_at?: string | null;
             explain?: components["schemas"]["ExplainOut"] | null;
             feedback?: components["schemas"]["FeedbackOut"] | null;
             growth?: components["schemas"]["Growth"] | null;
@@ -5631,8 +5649,7 @@ export interface components {
             /** Lesson Title */
             lesson_title: string;
             link?: components["schemas"]["LinkStep"] | null;
-            /** Mistake */
-            mistake?: ("open" | "healing" | "fixed") | null;
+            mistake?: components["schemas"]["MistakeNote"] | null;
             /**
              * Origin
              * @enum {string}

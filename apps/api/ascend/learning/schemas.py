@@ -185,6 +185,13 @@ class SceneOut(BaseModel):
     tie: TieOut
 
 
+class MistakeNote(BaseModel):
+    """How an idea stands in the notebook of mistakes, and by which name it is found there."""
+
+    concept_id: uuid.UUID
+    state: MistakeState
+
+
 class Track(BaseModel):
     title: str
     result: Literal["", "passed", "parked"]
@@ -271,7 +278,9 @@ class SessionOut(BaseModel):
     question: QuestionOut | None = None
     feedback: FeedbackOut | None = None
     # How this idea stands in the notebook of mistakes after the answer, for a part with a page of its own.
-    mistake: MistakeState | None = None
+    mistake: MistakeNote | None = None
+    # When it comes back for a review, if it has a card already. Nothing before its first time.
+    due_at: datetime | None = None
     growth: Growth | None = None
     repair: RepairOut | None = None
     link: LinkStep | None = None

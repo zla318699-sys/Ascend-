@@ -5278,6 +5278,31 @@
     "title": "MistakeDetail",
     "type": "object"
    },
+   "MistakeNote": {
+    "description": "How an idea stands in the notebook of mistakes, and by which name it is found there.",
+    "properties": {
+     "concept_id": {
+      "format": "uuid",
+      "title": "Concept Id",
+      "type": "string"
+     },
+     "state": {
+      "enum": [
+       "open",
+       "healing",
+       "fixed"
+      ],
+      "title": "State",
+      "type": "string"
+     }
+    },
+    "required": [
+     "concept_id",
+     "state"
+    ],
+    "title": "MistakeNote",
+    "type": "object"
+   },
    "MistakeOut": {
     "description": "One idea that went wrong, and why. What was asked and what would have been right is not here: that is asked for.",
     "properties": {
@@ -8462,6 +8487,18 @@
       "title": "Drawn",
       "type": "boolean"
      },
+     "due_at": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Due At"
+     },
      "explain": {
       "anyOf": [
        {
@@ -8519,18 +8556,12 @@
      "mistake": {
       "anyOf": [
        {
-        "enum": [
-         "open",
-         "healing",
-         "fixed"
-        ],
-        "type": "string"
+        "$ref": "#/components/schemas/MistakeNote"
        },
        {
         "type": "null"
        }
-      ],
-      "title": "Mistake"
+      ]
      },
      "origin": {
       "enum": [

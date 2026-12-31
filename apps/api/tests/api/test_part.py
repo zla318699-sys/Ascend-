@@ -179,15 +179,30 @@ def test_the_correction_says_how_the_notebook_stands(study, student, lesson, own
     study.act("skip")
     study.act("ready")
     now = study.act("answer", answer={"text": "مش عارف"}).json()
-    assert now["mistake"] == "open"
+    idea = lesson["concept_ids"][lesson["concepts"].index("Root Bridge")]
+    assert now["mistake"] == {"concept_id": idea, "state": "open"}
+    assert [x["concept"]["id"] for x in student.get("/mistakes").json()["items"]] == [idea]
     now = study.act("continue").json()
     assert (now["step"], now["mistake"], now["scene"]["tie"]["right"]) == ("repair", None, "SW1")
     study.act("ready")
-    assert study.act("answer", answer=study.right(owner)).json()["mistake"] == "healing"
+    assert study.act("answer", answer=study.right(owner)).json()["mistake"]["state"] == "healing"
     student.delete(f"/study-sessions/{study.now['id']}")
     again = begin(student, lesson)
     again.act("ready")
-    assert again.act("answer", answer=again.right(owner)).json()["mistake"] == "fixed"
+    assert again.act("answer", answer=again.right(owner)).json()["mistake"]["state"] == "fixed"
+
+
+def test_the_correction_says_when_an_idea_comes_back_that_has_a_card_already(study, student, lesson, owner):
+    """Before the first time there is none, and then it is the learner's own first step. Studying again postpones nothing."""
+    study.act("skip")
+    study.act("ready")
+    assert study.act("answer", answer=study.right(owner)).json()["due_at"] is None
+    study.act("continue")
+    student.delete(f"/study-sessions/{study.now['id']}")
+    again = begin(student, lesson)
+    again.act("ready")
+    due = again.act("answer", answer=again.right(owner)).json()["due_at"]
+    assert due and due == student.get("/reviews/queue").json()["next_due_at"]
 
 
 def test_words_changed_by_hand_win(study, student, lesson):

@@ -420,7 +420,11 @@ class Study:
                 out.feedback.can_claim = out.feedback.can_claim and state.outcome == "again"
                 out.growth = s.Growth(**session.state["growth"]) if session.state.get("growth") else None
                 if trial:
-                    out.mistake = mistakes.state_of(self.db, self.me.user_id, self.segment.concept_id)
+                    idea, own = self.segment.concept_id, self.me.user_id
+                    if stands := mistakes.state_of(self.db, own, idea):
+                        out.mistake = s.MistakeNote(concept_id=idea, state=stands)
+                    card = (Card.user_id == own, Card.concept_id == idea, Card.front == "")
+                    out.due_at = self.db.scalar(select(Card.due_at).where(*card))
         elif step == "repair":
             out.repair = self._repair()
         elif step == "link":
