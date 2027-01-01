@@ -70,7 +70,7 @@ function PartsScreen() {
   return (
     <div className="bento @2xl/page:grid-cols-2 @5xl/page:grid-cols-3">
       <Tile className="grid content-start gap-3 p-5"><TileHead title={say('parts')} /><div className="flex flex-wrap gap-2.5"><Button>{say('primary')}</Button><Button look="quiet">{say('quiet')}</Button><Button look="plain">{say('plain')}</Button><Button look="danger">{say('danger')}</Button><Button disabled>{say('disabled')}</Button></div></Tile>
-      <Tile className="grid content-start gap-4 p-5"><TextField label={say('name')} defaultValue="Zain" /><SelectField label={say('pick')}><option>Switching</option></SelectField></Tile>
+      <Tile className="grid content-start gap-4 p-5"><TextField label={say('name')} defaultValue="Zain" /><SelectField label={say('pick')}><option>{SUBJECTS[0]!.title}</option></SelectField></Tile>
       <Tile className="grid content-start gap-3 p-5"><Segmented label={say('view')} value="a" onChange={() => undefined} options={[{ value: 'a', label: '1' }, { value: 'b', label: '2' }, { value: 'c', label: '3' }]} /><Switch label={say('on')} checked onChange={() => undefined} /><Switch label={say('off')} checked={false} onChange={() => undefined} /></Tile>
       <Tile className="grid content-start gap-4 p-5"><div className="flex flex-wrap gap-2"><Chip tone="success">{say('good')}</Chip><Chip tone="due">{say('due')}</Chip><Chip tone="error">{say('bad')}</Chip></div><Meter value={0.62} label={say('progress')} /><Notice tone="info">{say('note')}</Notice></Tile>
       <Tile tone="velvet" petal className="grid content-end gap-1 p-6"><p className="font-title text-title">{say('velvet')}</p><p className="text-small text-muted">{say('tones')}</p></Tile>
