@@ -1,5 +1,6 @@
 title = "Technical Reports"
 description = "كتابة تقرير تقني واضح وموثّق"
+old = true
 
 [[lesson]]
 title = "التقرير التقني من أوله لآخره"

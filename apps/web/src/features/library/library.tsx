@@ -31,12 +31,12 @@ import { useSource } from './use-source';
 const SourceDrawer = lazy(() => import('./source-drawer'));
 const own = words({
   find: 'دوّر في موادك وملفاتك', show: 'اعرض', subjects: 'مواد', files: 'ملفات', sort: 'الترتيب', recent: 'آخر مذاكرة', name: 'الاسم', weakest: 'الأضعف الأول', newest: 'الأحدث', shape: 'الشكل', grid: 'شبكة', list: 'قايمة',
-  mine: 'موادك', mineNone: 'لسه ما ضفتش مادة من عندك. ضيف مادة وارفع مذكرتها، وهنطلّع منها الدروس والأسئلة.', ours: 'مقدمات من ASCEND', oursHint: 'كتبها فريق ASCEND، مش مأخوذة من ملفاتك ولا من منهجك.', nothing: 'مفيش حاجة عن «{query}»',
+  mine: 'موادك', mineNone: 'لسه ما ضفتش مادة من عندك. ضيف مادة وارفع مذكرتها، وهنطلّع منها الدروس والأسئلة.', ours: 'مواد من ASCEND', oursHint: 'دروسها كتبها فريق ASCEND مش إنت، وكل درس مكتوب عليه جه منين.', nothing: 'مفيش حاجة عن «{query}»',
   subject: 'المادة', everySubject: 'كل المواد', kind: 'النوع', everyKind: 'كل الأنواع', state: 'الحالة', everyState: 'كل الحالات', states: { ready: 'جاهز', reading: 'بيتقري', unclear: 'فيه حاجة مش واضحة', failed: 'ما اتقراش' },
   narrow: 'رتّب وفلتر', noFit: 'مفيش ملفات بالاختيارات دي', clear: 'شيل الاختيارات', noFiles: 'مفيش ملفات لسه', noFilesHint: 'افتح مادة من موادك وارفع مذكرتها أو امتحاناتها.',
 }, {
   find: 'Search your subjects and files', show: 'Show', subjects: 'Subjects', files: 'Files', sort: 'Order', recent: 'Studied last', name: 'Name', weakest: 'Weakest first', newest: 'Newest', shape: 'Shape', grid: 'Grid', list: 'List',
-  mine: 'Your subjects', mineNone: 'You have not added a subject of your own yet. Add one and its study guide, and we will make lessons and questions from it.', ours: 'Introductions by ASCEND', oursHint: 'Written by the ASCEND team. They come neither from your files nor from your syllabus.', nothing: 'Nothing about “{query}”',
+  mine: 'Your subjects', mineNone: 'You have not added a subject of your own yet. Add one and its study guide, and we will make lessons and questions from it.', ours: 'Subjects by ASCEND', oursHint: 'Their lessons are written by the ASCEND team, not by you, and each says where it came from.', nothing: 'Nothing about “{query}”',
   subject: 'Subject', everySubject: 'All subjects', kind: 'Kind', everyKind: 'All kinds', state: 'State', everyState: 'All states', states: { ready: 'Ready', reading: 'Being read', unclear: 'Something is not clear', failed: 'Could not be read' },
   narrow: 'Order and filter', noFit: 'No files fit these choices', clear: 'Clear the choices', noFiles: 'No files yet', noFilesHint: 'Open one of your subjects and add its study guide or its exams.',
 });

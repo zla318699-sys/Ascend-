@@ -1,5 +1,6 @@
 title = "Windows Systems"
 description = "العمليات والصلاحيات والإقلاع في ويندوز"
+old = true
 
 [[lesson]]
 title = "ويندوز من جوه"

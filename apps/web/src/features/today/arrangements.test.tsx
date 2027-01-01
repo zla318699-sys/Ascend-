@@ -78,6 +78,15 @@ describe.each(['ar', 'en'] as const)('both arrangements of Today say the same, i
   });
 });
 
+describe('the subjects to begin from', () => {
+  it.each([['ar', 'من ملازم المواد', 'ولا من منهجك'], ['en', 'from the notes of each subject', 'not taken from']] as const)('say which notes they were written from, in %s', (locale, from, never) => {
+    localStorage.setItem('ascend.look.v1', JSON.stringify({ locale }));
+    const { container } = around(<HomeView {...props(DAYS['the first day, with introductions to begin from']!)} />);
+    expect(container).toHaveTextContent(from);
+    expect(container).not.toHaveTextContent(never);
+  });
+});
+
 describe('Today, as an open book', () => {
   it('is the page of the house style, and leaves the others the one that was made for them', async () => {
     const book = around(<FirstPage {...props({})} />);

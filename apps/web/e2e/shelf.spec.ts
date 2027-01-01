@@ -4,7 +4,7 @@ import { Person } from './helpers';
 
 test.use({ actionTimeout: 10_000 });
 const mine = (page: Page) => page.getByRole('region', { name: 'موادك' });
-const ours = (page: Page) => page.getByRole('region', { name: 'مقدمات من ASCEND' });
+const ours = (page: Page) => page.getByRole('region', { name: 'مواد من ASCEND' });
 const box = (page: Page) => page.getByRole('textbox', { name: 'دوّر في موادك وملفاتك' });
 const drawer = (page: Page) => page.getByRole('dialog');
 /** On a phone the order and the filters fold behind one button. */
@@ -19,8 +19,9 @@ test('own subjects stand apart from what ASCEND wrote, each once, and none is a 
   const { page } = learner;
   await page.goto('/library');
   await expect(mine(page).locator('li')).toHaveCount(2);
-  await expect(ours(page).locator('li')).toHaveCount(7);
-  await expect(ours(page)).toContainText('مش مأخوذة من ملفاتك');
+  // The six of the second term, and the seven before them, which this server still offers.
+  await expect(ours(page).locator('li')).toHaveCount(13);
+  await expect(ours(page)).toContainText('كتبها فريق ASCEND مش إنت');
   await expect(ours(page).getByRole('link', { name: /Switching/ })).toHaveCount(1);
   await expect(mine(page).getByRole('link', { name: /Switching/ })).toHaveCount(1);
   const heights = await page.locator('main li').evaluateAll((all) => all.map((li) => li.getBoundingClientRect().height));
@@ -117,5 +118,5 @@ test('the library asks for all that it shows at once, and not for one thing afte
   await page.goto('/library');
   expect(await introductions).toBe('asked');
   go();
-  await expect(page.getByRole('heading', { name: 'مقدمات من ASCEND' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'مواد من ASCEND' })).toBeVisible();
 });

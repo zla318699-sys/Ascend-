@@ -1,5 +1,6 @@
 title = "Databases"
 description = "الجداول والمفاتيح والاستعلامات والتنظيم"
+old = true
 
 [[lesson]]
 title = "الجداول والمفاتيح"

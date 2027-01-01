@@ -33,6 +33,8 @@ os.environ.update(
     ASCEND_MIN_FREE_RAM_GB="0",
     ASCEND_AI_PROVIDERS="[]",
     ASCEND_EMBEDDINGS="off",
+    # The tests of the path, the reviews and the exams study the subjects that came before.
+    ASCEND_OLD_STARTERS="true",
 )
 
 # Optional: a real bucket, such as the one of infra/supabase/lab. Then every file of every test goes there.

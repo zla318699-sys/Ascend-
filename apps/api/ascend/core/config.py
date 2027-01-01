@@ -45,6 +45,9 @@ class Settings(BaseSettings):
     phone_session_days: int = 400
     # How many learners the owner may give codes to. Google's limited account for app makers ends at 50 phones.
     student_limit: int = 50
+    # The seven subjects that came before those of the second term. Nobody is offered them unless this is on, and
+    # who already has one keeps it.
+    old_starters: bool = False
     argon2_memory_kib: int = 47_104
     argon2_time_cost: int = 2
 

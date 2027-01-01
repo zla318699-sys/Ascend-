@@ -55,6 +55,8 @@ export default defineConfig({
       ASCEND_RATE_LIMITS: 'false',
       ASCEND_ARGON2_MEMORY_KIB: '8192',
       ASCEND_MIN_FREE_RAM_GB: '0.3',
+      // The tests of the road, the parts and the labs study the subjects that came before.
+      ASCEND_OLD_STARTERS: 'true',
     },
   },
 });

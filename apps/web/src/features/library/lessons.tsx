@@ -23,11 +23,11 @@ import { useSource } from './use-source';
 const SourceDrawer = lazy(() => import('./source-drawer'));
 type Lesson = Schemas['LessonOut'];
 const own = words({
-  turn: 'عليه الدور', whole: 'خلص', from: 'هتكمّل من «{part}»', starter: 'تمهيدي من ASCEND', teacher: 'كتبه مدرّسك', lost: 'ملفه مش موجود، فمفيش صفحة ترجعلها', source: 'من ملفك «{title}»', lecture: 'من «{title}»', page: 'صفحة {page}', pages: 'صفحات {from} لـ {to}',
+  turn: 'عليه الدور', whole: 'خلص', from: 'هتكمّل من «{part}»', starter: 'تمهيدي من ASCEND', general: 'دروس قصيرة كتبها فريق ASCEND. مش مأخوذة من ملفاتك ولا من منهجك، وتقدر تمسحها.', teacher: 'كتبه مدرّسك', lost: 'ملفه مش موجود، فمفيش صفحة ترجعلها', source: 'من ملفك «{title}»', lecture: 'من «{title}»', page: 'صفحة {page}', pages: 'صفحات {from} لـ {to}',
   needs: 'الأحسن قبله:', level: { new: 'لسه', weak: 'محتاج تثبيت' }, parts: 'أجزاء الدرس', here: 'ابدأ من هنا', again: 'ذاكره تاني', is: { done: 'خلصته', parked: 'مؤجّل', now: 'مفتوح دلوقتي', left: 'لسه' },
   edited: 'متعدّل', restore: 'رجّع الأصل', restored: 'الكلام الأصلي رجع.',
 }, {
-  turn: 'Next', whole: 'Done', from: 'Goes on from “{part}”', starter: 'An introduction by ASCEND', teacher: 'Written by your teacher', lost: 'Its file is gone, so there is no page to go back to', source: 'From your file “{title}”', lecture: 'From “{title}”', page: 'page {page}', pages: 'pages {from} to {to}',
+  turn: 'Next', whole: 'Done', from: 'Goes on from “{part}”', starter: 'An introduction by ASCEND', general: 'Short lessons written by the ASCEND team. They are not taken from your files or your curriculum, and you can delete them.', teacher: 'Written by your teacher', lost: 'Its file is gone, so there is no page to go back to', source: 'From your file “{title}”', lecture: 'From “{title}”', page: 'page {page}', pages: 'pages {from} to {to}',
   needs: 'Best after:', level: { new: 'not met yet', weak: 'needs work' }, parts: 'Parts of the lesson', here: 'Start here', again: 'Study it again', is: { done: 'done', parked: 'left for later', now: 'open now', left: 'not yet' },
   edited: 'Changed', restore: 'Put the original back', restored: 'The original words are back.',
 });
@@ -132,6 +132,7 @@ function Stop({ lesson: l, at, lead, learns, onSource, onEdit }: { lesson: Lesso
 /** The lessons in the order that they stand on each other. One of them is next, and each says where it comes from and where someone stopped. */
 export function Lessons() {
   const { t } = useI18n();
+  const say = useWords(own);
   const { subject, manage } = useSubject();
   const { permissions } = useAccount();
   const lessons = useLessons(subject.id);
@@ -144,7 +145,7 @@ export function Lessons() {
   const lead = learns ? lessons.data.find((l) => l.session_id) ?? lessons.data.find((l) => l.status !== 'completed') : undefined;
   return (
     <div className="grid grid-cols-1 gap-5">
-      {subject.origin === 'starter' && !lessons.data.some((l) => l.source) ? <Notice tone="info">{t('library.startersHint')}</Notice> : null}
+      {subject.origin === 'starter' && !lessons.data.some((l) => l.source) ? <Notice tone="info">{say('general')}</Notice> : null}
       {/* The line between two lessons is the way from one to the next. */}
       <ol className="grid grid-cols-1 gap-(--gap)">
         {lessons.data.map((l, i) => <li key={l.id} data-state={l.status} className="relative min-w-0 not-last:after:absolute not-last:after:start-8 not-last:after:top-full not-last:after:h-(--gap) not-last:after:w-0.5 not-last:after:bg-line-strong"><Stop lesson={l} at={i} lead={l === lead} learns={learns} onSource={(file, page) => source.open(file, page)} onEdit={manage ? () => setEditing(l.id) : undefined} /></li>)}

@@ -23,5 +23,10 @@ describe('the pictures of the objects', () => {
 });
 
 describe('the object of a subject', () => {
+  it('stands for each of the six subjects of the second term', () => {
+    expect(['شبكات متسعة WAN', 'قواعد بيانات متقدمة', 'نظم تشغيل Linux', 'معامل تطبيقية', 'تطبيقات مكتبية وإنترنت', 'كاب KAB'].map(thingFor)).toEqual(['switch', 'database', 'system', 'processor', 'report', 'notebook']);
+    // Another laboratory is not a chip.
+    expect(thingFor('معامل كيمياء')).toBe('notebook');
+  });
   it('is known by its name in either language', () => { expect(['شبكات Cisco', 'Computer Architecture', 'قواعد البيانات', 'ويندوز سيرفر', 'كتابة التقارير', 'صيانة الحاسب', 'Visual Basic', 'تاريخ'].map(thingFor)).toEqual(['switch', 'processor', 'database', 'system', 'report', 'computer', 'events', 'notebook']); });
 });

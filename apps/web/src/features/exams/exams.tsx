@@ -28,12 +28,12 @@ type Focus = Exam['focus'];
 const own = words({
   practice: 'امتحانات التدريب', practiceHint: 'أسئلتها معمولة من ملفاتك ودروسك، ومش أسئلة امتحان أصلية.', running: 'لسه شغّال والوقت بيعد', open: 'مفتوح، ومستنيك', fresh: 'مستني تبدأه',
   time: 'الوقت', timed: 'بوقت', free: 'من غير وقت', freeHint: 'سيبه وارجعله، وسلّمه لما تخلص.', start: 'ابدأ', startAgain: 'أعده',
-  made: { extracted: '{count} من ملفاتك', teacher: '{count} مكتوبين بالإيد', starter: '{count} من مقدمات ASCEND' },
+  made: { extracted: '{count} من ملفاتك', teacher: '{count} مكتوبين بالإيد', starter: '{count} من دروس ASCEND' },
   ruleClock: 'الوقت بيبدأ لما تدوس، وبيعد على السيرفر حتى لو قفلت الصفحة.', ruleEnd: 'لما يخلص، الامتحان بيتسلّم لوحده باللي اتحفظ.', ruleFree: 'مفيش وقت بيعد. سيبه وارجعله، وسلّمه لما تخلص.', ruleSaved: 'إجاباتك بتتحفظ أول بأول. لو النت قطع بتفضل على الجهاز، وتتبعت لما يرجع.', ruleKey: 'الحلول بتظهر بعد التسليم بس.',
 }, {
   practice: 'Practice exams', practiceHint: 'Their questions are made from your files and lessons. None is a question of a real paper.', running: 'Still running, and so is the clock', open: 'Open, and waiting for you', fresh: 'Ready when you are',
   time: 'Time', timed: 'With a clock', free: 'No clock', freeHint: 'Leave it and come back. Hand it in when you are done.', start: 'Begin', startAgain: 'Take it again',
-  made: { extracted: '{count} from your files', teacher: '{count} written by hand', starter: '{count} from introductions by ASCEND' },
+  made: { extracted: '{count} from your files', teacher: '{count} written by hand', starter: '{count} from lessons by ASCEND' },
   ruleClock: 'The clock starts when you press, and runs on the server even when the page is closed.', ruleEnd: 'When it ends, the exam is handed in by itself with what was saved.', ruleFree: 'There is no clock. Leave it and come back, and hand it in when you are done.', ruleSaved: 'Your answers are saved as you go. Without a connection they stay on the device and are sent when it is back.', ruleKey: 'The solutions are shown after you hand it in, and not before.',
 });
 

@@ -22,6 +22,7 @@ from sqlalchemy.orm import Session
 
 from ..assessment.adaptive import initial_rating
 from ..assessment.models import Question
+from ..core.config import get_settings
 from ..core.db import uuid7
 from ..core.deps import Actor
 from ..core.errors import not_found
@@ -194,6 +195,8 @@ class SubjectFile(BaseModel):
     description: str
     # The lectures it was written from: a short key for each and its name as the learner knows it.
     files: dict[str, str] = {}
+    # Another subject took its place. It stays with whoever has it and is offered to nobody else.
+    old: bool = False
     lesson: list[LessonFile]
 
     @property
@@ -289,6 +292,10 @@ def place_of(content: SubjectFile, part: PartFile, item: Item | None = None) -> 
     return {"title": content.files[part.place.file], "page": page, "origin": "lecture", "quote": ""}
 
 
+def _open(content: SubjectFile) -> bool:
+    return not content.old or get_settings().old_starters
+
+
 def offered(db: Session) -> list[StarterOut]:
     added = {
         row[0]: row[1] for row in db.execute(select(Subject.starter, Subject.id).where(Subject.starter.is_not(None)))
@@ -299,6 +306,7 @@ def offered(db: Session) -> list[StarterOut]:
             subject_id=added.get(slug),
         )
         for slug, f in files().items()
+        if slug in added or _open(f)
     ]  # fmt: skip
 
 
@@ -307,6 +315,8 @@ def add(db: Session, me: Actor, slug: str) -> SubjectOut:
     if content is None:
         raise not_found("starter")
     known = db.scalar(select(Subject).where(Subject.starter == slug))
+    if known is None and not _open(content):
+        raise not_found("starter")
     if known is None:
         known = _write(db, me, slug, content)
     known.archived_at = None

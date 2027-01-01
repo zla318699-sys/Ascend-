@@ -52,8 +52,8 @@ export const en: Shape<typeof ar> = {
   onboarding: {
     roomTitle: 'Choose your room', roomHint: 'Each room has its own colours, light and plant. You can change it at any time.', room: '{name} room, with {plant}',
     timeTitle: 'Your week', timeHint: 'Tell us the time you can really study, and the plan will fit it.', goal: 'Weekly goal',
-    subjectTitle: 'Your first subject', subjectHint: 'Name a subject you study, or start with introductory content from ASCEND to try the full cycle.',
-    subjectName: 'Subject name', starter: 'Add the introductory content', starterHint: 'Short lessons written by the ASCEND team in 7 subjects. They do not come from your files, and you can delete them.',
+    subjectTitle: 'Your first subject', subjectHint: 'Pick from the subjects of the second term, or name one that you study.',
+    subjectName: 'Subject name', starter: 'Subjects of the second term', starterHint: 'Short lessons that the ASCEND team wrote from the notes of each subject. Each says where it came from, and you can delete them.',
     step: 'Step {current} of {total}', start: 'Start', skip: 'Skip for now', continue: 'Continue',
   },
   today: {
@@ -97,7 +97,7 @@ export const en: Shape<typeof ar> = {
   library: {
     title: 'Library', hint: 'Subjects, files and lessons, all of them yours.', addSubject: 'Add a subject', subjectName: 'Subject name', 
     files: { zero: 'no files', one: '{count} file', other: '{count} files' },
-    startersHint: 'Short lessons written by the ASCEND team. They are not taken from your files or your curriculum, and you can delete them.', starterAdd: 'Add', kindGuides: 'Guides and books', kindExams: 'Exams', kindSolutions: 'Exam solutions', fading: { one: '{count} leaf is fading', other: '{count} leaves are fading' },
+    startersHint: 'Short lessons that the ASCEND team wrote from the notes of each subject. Each says where it came from, and you can delete them.', starterAdd: 'Add', kindGuides: 'Guides and books', kindExams: 'Exams', kindSolutions: 'Exam solutions', fading: { one: '{count} leaf is fading', other: '{count} leaves are fading' },
     tabFiles: 'Files', tabLessons: 'Lessons', tabExams: 'Exams', tabMap: 'Map', tabQuestions: 'Questions', mastery: 'Mastery {value}', examIn: '{title} {when}',
     search: 'Search inside your files', searchNone: 'Nothing about “{query}” in your files.', page: 'Page {page}', 
     upload: 'Upload a file', uploadHint: 'PDF only, up to {size} MB.', kind: 'Type of file', kindGuide: 'Notes or a book', kindExam: 'Exam', kindSolution: 'Exam solution', uploading: 'Uploading {name}', uploadingPart: '{percent} has arrived', uploaded: '“{name}” arrived and is being read.', duplicate: 'You already have this file.', chooseFile: 'Choose a file',
@@ -176,12 +176,12 @@ export const en: Shape<typeof ar> = {
     strip: 'What waits today', noReviews: 'No reviews', nextOne: 'Next {when}', afterLesson: 'They come after your first lesson', until: ' to {title}', noExamShort: 'No exam', addExam: 'Add its date', noLoad: 'Nothing planned', hours: '{time} hours', freeOf: 'of {time} free', noFree: 'No time set aside today', continueWhy: 'You stopped at part {part} of {total} in {subject}, and your place is kept.', lastSeen: 'Last seen {when}', wake: 'Move your plant by hand',
     fading: 'Closest to being forgotten', overview: { mastered: '{count} mastered', growing: '{count} improving', new: '{count} not yet' }, planLink: 'The whole plan',
     plantAlive: 'Your plant under glass: a leaf for each concept, {count} in all', journey: 'Today, step by step', focusRuns: 'A focus session is running, {left} left', focusRests: 'A focus session is resting, {left} left', focusOver: 'Your focus session has reached its time', focusNone: 'No focus session now', focusBack: 'Go back to it', focusStart: 'Start focusing', noPlan: 'Today is free. Make a plan and we will fit lessons and reviews into your time.', first: 'Where to begin', go: 'Go', why: 'Details',
-    stepSubject: 'Add a subject', stepSubjectHint: 'From your own file, or start with an introduction.', stepLesson: 'Study your first lesson', stepLessonHint: 'Short parts, and a question after each.', stepReview: 'Review your first card', stepReviewHint: 'It comes by itself, before you forget.',
+    stepSubject: 'Add a subject', stepSubjectHint: 'From your own file, or one of the second term.', stepLesson: 'Study your first lesson', stepLessonHint: 'Short parts, and a question after each.', stepReview: 'Review your first card', stepReviewHint: 'It comes by itself, before you forget.',
     method: 'Reviews come when they are needed', methodHint: 'These are the days of the method, not dates in your plan. Yours appear after the first lesson.', afterDays: 'Days after:',
     cardsDue: { one: 'card is waiting', other: 'cards are waiting' }, 
     days: { one: 'day left', other: 'days left' }, examToday: 'Today', 
     leaves: 'What you know', leavesHint: 'Every concept you study becomes a leaf. One that is about to be forgotten droops, and shows up here.', 
-    shelf: 'Your subjects', shelfStart: 'Start with an introduction', ownFile: 'I have my own file', notStarted: 'Not started yet',
+    shelf: 'Your subjects', shelfStart: 'Subjects of the second term', ownFile: 'I have my own file', notStarted: 'Not started yet',
   },
   notices: { phone_waiting: 'A learner is waiting for you to allow a new phone.', codes_guessed: 'Somebody is trying many wrong codes. New sign-ins with a code stop for a quarter of an hour. Whoever is in stays in.', title: 'Notifications', none: 'No notifications', noneHint: 'Reminders stay off until you turn them on in Settings.', reviews_due: { one: '{count} card is due for review.', other: '{count} cards are due for review.' }, exam_soon: '{title} is {when}.', blocks_missed: { one: 'You missed {count} block. Rearrange the plan.', other: 'You missed {count} blocks. Rearrange the plan.' }, assignment_new: 'New assignment: {title}' },
   plant: {

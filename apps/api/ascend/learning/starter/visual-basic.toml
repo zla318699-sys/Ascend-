@@ -1,5 +1,6 @@
 title = "Visual Basic"
 description = "أساسيات البرمجة بالأحداث في Visual Basic"
+old = true
 
 [[lesson]]
 title = "أول برنامج: أحداث ومتغيرات"

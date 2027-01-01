@@ -32,9 +32,31 @@ def right_answer(item, row):
     }[item.kind]
 
 
-def test_all_seven_subjects_are_there():
-    assert len(files()) == 7
-    assert sum(len(f.parts) for f in files().values()) >= 45
+NEW = {"kab", "linux", "advanced-databases", "wan", "applied-labs", "office-apps"}
+BEFORE = {
+    "switching", "visual-basic", "technical-reports", "processors", "computer-services", "windows", "databases",
+}  # fmt: skip
+
+
+def test_the_six_subjects_of_the_second_term_and_the_seven_before_them_are_there():
+    assert set(files()) == NEW | BEFORE
+    assert {slug for slug, f in files().items() if f.old} == BEFORE
+    assert sum(len(files()[slug].parts) for slug in BEFORE) >= 45
+    assert all(len(files()[slug].lesson) >= 3 for slug in NEW)
+
+
+@pytest.mark.parametrize("slug", sorted(NEW))
+def test_a_new_subject_says_which_page_each_part_and_question_came_from(slug):
+    subject = files()[slug]
+    for part in subject.parts:
+        for item in (None, *part.q):
+            place = place_of(subject, part, item)
+            assert place["origin"] == "lecture" and place["title"] in subject.files.values() and place["page"] >= 1
+
+
+@pytest.mark.parametrize("slug", sorted(NEW))
+def test_a_new_subject_has_something_to_try_in_every_lesson(slug):
+    assert all(any(p.trial for p in lesson.part) for lesson in files()[slug].lesson)
 
 
 def test_every_right_answer_is_marked_right():

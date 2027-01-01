@@ -27,9 +27,14 @@ On top of 0.4.0. One migration (0008), and one font was added. Before and after:
 
 - **A learner can come in with a code**, without an email and without a password ([why, and how](docs/adr/0024-a-learner-comes-in-with-a-code.md)). The code opens on one phone. On another one it waits until whoever runs the app allows it, and then the old phone is signed out. There is a page for the codes and the phones, open to that person alone. Migration 0008 adds two tables and three columns, and takes nothing away. The way in with an email stays for everybody who has one.
 
+### The subjects of the second term
+
+- **Six subjects take the place of the seven before them**: small business (KAB), Linux, advanced databases, wide area networks, applied labs, and office and internet applications. Each opens with three lessons, written by the ASCEND team in their own words from the notes of the subject, and each part says which notes and which page. They are a first version: they have not been held against the books of the ministry yet.
+- **Whoever has one of the seven subjects keeps it**, with its reviews and marks. Nobody else is offered them (`ASCEND_OLD_STARTERS` offers them again, for the tests).
+
 ### For whoever writes a subject
 
-- **A subject for everybody can be written from lectures.** It lists them, and each part names its lecture and page. A file that leaves one out is refused. The lesson, the station, the explanation and the correction say which page it is. The seven subjects of today are general knowledge and say so, as before.
+- **A subject for everybody can be written from lectures.** It lists them, and each part names its lecture and page. A file that leaves one out is refused. The lesson, the station, the explanation and the correction say which page it is. The seven subjects of 0.4.0 are general knowledge and say so, as before.
 - **A part that no drawing carries is guessed at first as well**, in words: a solved case, then two to four answers. It stands on the same calm page, and like that page it is locked.
 
 ### Corrected by using it for ten minutes
