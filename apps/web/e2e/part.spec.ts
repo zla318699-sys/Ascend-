@@ -74,8 +74,12 @@ test('the whole part with the keyboard alone: from the road, over two guesses an
   await gold(page).press('Enter');
   await expect(page.locator('.part-verdict')).toBeVisible();
   await gold(page).press('Enter');
-  // The tie to an idea before it comes when that idea is known.
-  if ((await now()).step === 'link') await gold(page).press('Enter');
+  // The tie to an idea before it comes when that idea is known, and it is there once the server has said so.
+  await expect.poll(async () => (await now()).step).not.toBe('feedback');
+  if ((await now()).step === 'link') {
+    await expect(page.locator('.part')).toHaveAttribute('data-step', 'link');
+    await gold(page).press('Enter');
+  }
   await expect(page).toHaveURL(/\/$/);
   await expect(page.getByRole('heading', { level: 2, name: /Root Bridge/ })).toBeVisible();
   await expect(page.locator('.road-station', { hasText: 'Root Bridge' })).toContainText('أول مراجعة');

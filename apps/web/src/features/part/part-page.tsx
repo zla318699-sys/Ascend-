@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import '@/ade/worlds.css';
 import { OfflineBanner } from '@/app/backdrop';
+import { keepSubject } from '@/features/road/last';
 import '@/features/road/letters';
 import type { Piece } from '@/ui/progress';
 import { useSystemBar } from '@/ui/system-bar';
@@ -48,6 +49,7 @@ export default function PartPage({ session, send, busy, pieces, seconds, ways, o
     return () => watch.disconnect();
   }, []);
   useEffect(() => { const soon = setTimeout(() => void later().catch(() => undefined), 1500); return () => clearTimeout(soon); }, []);
+  useEffect(() => keepSubject(session.subject_id), [session.subject_id]);
   // Each step is a new page to a screen reader and to the scroll position. What went wrong is read first, and is in the window.
   useEffect(() => {
     window.scrollTo({ top: 0 });

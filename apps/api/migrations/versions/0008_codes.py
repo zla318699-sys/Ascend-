@@ -61,10 +61,10 @@ def upgrade() -> None:
         sa.UniqueConstraint("token_hash", "user_id", name=op.f("uq_devices_token_hash_user_id")),
     )
     op.create_index(op.f("ix_devices_user_id"), "devices", ["user_id"])
-    for state in ("allowed", "waiting"):
-        op.create_index(
-            f"uq_devices_{state}", "devices", ["user_id"], unique=True, postgresql_where=sa.text(f"state = '{state}'")
-        )
+    one = {"unique": True, "postgresql_where": sa.text("state = 'allowed'")}
+    op.create_index("uq_devices_allowed", "devices", ["user_id"], **one)
+    one = {"unique": True, "postgresql_where": sa.text("state = 'waiting'")}
+    op.create_index("uq_devices_waiting", "devices", ["user_id"], **one)
 
     op.add_column("auth_sessions", sa.Column("device_id", sa.Uuid(), nullable=True))
     op.create_foreign_key(

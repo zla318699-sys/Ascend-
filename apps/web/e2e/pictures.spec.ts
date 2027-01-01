@@ -47,7 +47,8 @@ for (const mode of ['dark', 'light']) test(`the road, a part of a lesson and the
   await who.post('/milestones', { subject_id: subject.id, title: 'امتحان', day: new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo' }).format(Date.now() + 7 * 86_400_000) });
   const open = async (path: string) => { await page.goto(path); await expect(page.locator('main h1').first()).toBeVisible(); };
   await open('/');
-  await expect(page.locator('.road-station')).toHaveCount(lesson.concepts.length);
+  // The exam at the end of the road is no station of the lesson.
+  await expect(page.locator('.road-station[data-state]')).toHaveCount(lesson.concepts.length);
   await shot(page, `${mode}-1-road`);
   await open('/me');
   await shot(page, `${mode}-2-me`);
@@ -92,9 +93,13 @@ test('the six subjects of the term, and a lesson of one', async ({ browser, base
     await shot(page, `term-${name}`);
     await s.now(); await s.on();
   }
+  for (const slug of ['linux', 'kab', 'advanced-databases']) await who.post(`/starters/${slug}`);
   await page.goto('/');
-  await expect(page.locator('main h1').first()).toBeVisible();
-  await shot(page, 'term-6-today');
+  await expect(page.locator('.road-station').first()).toBeVisible();
+  await shot(page, 'term-6-road');
+  await page.locator('.road-subject').click();
+  await expect(page.getByRole('list', { name: 'موادك التانية' })).toBeVisible();
+  await shot(page, 'term-7-other-subjects');
 });
 
 test('the door that a code opens, and the page where the owner gives codes', async ({ browser, baseURL }) => {

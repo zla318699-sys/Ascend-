@@ -3,7 +3,7 @@ import { words } from '@/i18n/words';
 /** What the road says. `{title}` is the learner's own word for something, and is set in a piece of its own: named.tsx. */
 export const roadWords = words({
   road: 'الطريق', review: 'المراجعة', subjects: 'موادي', me: 'أنا', waiting: { one: 'بطاقة مستنياك', two: 'بطاقتين مستنيينك', few: '{count} بطاقات مستنياك', other: '{count} بطاقة مستنياك' },
-  lessonsOf: 'دروس {title}', choose: 'شوف كل الدروس', rest: 'باقي المواد', stations: 'محطات الدرس', of: '{at} من {total}', about: 'حوالي {time}',
+  lessonsOf: 'دروس {title}', choose: 'شوف كل الدروس', rest: 'كل المواد والملفات', others: 'موادك التانية', stations: 'محطات الدرس', of: '{at} من {total}', about: 'حوالي {time}',
   is: { understood: 'فهمتها', fading: 'نورها بيخفت', parked: 'سبتها لبعدين', here: 'إنت هنا', 'not-yet': 'لسه' }, turn: 'اللي عليه الدور',
   ahead: { one: 'قدامك جزء واحد، {about}', two: 'قدامك جزئين، {about}', few: 'قدامك {count} أجزاء، {about}', other: 'قدامك {count} جزء، {about}' },
   done: { one: 'خلّصت جزء من {total}', two: 'خلّصت جزئين من {total}', few: 'خلّصت {count} أجزاء من {total}', other: 'خلّصت {count} جزء من {total}' },
@@ -34,7 +34,7 @@ export const roadWords = words({
   back: 'ارجع للشكل القديم',
 }, {
   road: 'Road', review: 'Review', subjects: 'Subjects', me: 'Me', waiting: { one: 'one card is waiting', other: '{count} cards are waiting' },
-  lessonsOf: 'Lessons of {title}', choose: 'see all lessons', rest: 'Other subjects', stations: 'Stations of the lesson', of: '{at} of {total}', about: 'about {time}',
+  lessonsOf: 'Lessons of {title}', choose: 'see all lessons', rest: 'All subjects and files', others: 'Your other subjects', stations: 'Stations of the lesson', of: '{at} of {total}', about: 'about {time}',
   is: { understood: 'Understood', fading: 'Its light is fading', parked: 'Left for later', here: 'You are here', 'not-yet': 'Not yet' }, turn: 'Up next',
   ahead: { one: 'One part ahead, {about}', other: '{count} parts ahead, {about}' }, done: { one: 'One part of {total} done', other: '{count} parts of {total} done' }, whole: { one: 'All of it is done', two: 'Both parts are done', other: 'All {count} parts are done' },
   parked: { one: 'one part left for later', other: '{count} parts left for later' },

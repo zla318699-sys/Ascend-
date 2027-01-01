@@ -17,6 +17,8 @@ On 29 December the owner also chose Baloo Bhaijaan 2 for headings and buttons (S
 
 Proposed by Claude and not decided: where the plan, asking, the labs, the mistakes, the notes and the level go, that the next station is open at once, how the run of days is shown.
 
+On 1 January 2027 the owner asked for the six subjects of the second term wherever the older ones stood. So the road is there for every subject, and one goes from one subject's road to another's in the sheet of its lessons. Until the world of a subject is drawn, its road goes through the night that was drawn for Switching. Which world each of the six gets is not decided.
+
 Open: which free service may answer questions, the voice of the character, what follows the first fifty phones, iPhones, and whether computers and teachers stay on a site.
 
 **Consequences.** The sentence of [PRODUCT.md](../../PRODUCT.md) that nothing is a streak or a coin is changed by the owner's decision. [ADR 1](0001-modular-monolith-one-origin.md) (everything from one address) and the README ("installable web app") will have to change with the Android application, not before. ADR 22 describes the first page that is in use until the road is opened.

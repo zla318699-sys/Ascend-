@@ -11,11 +11,12 @@ import { ErrorState, LoadingBlock, Skeleton } from '@/ui/feedback';
 import { useWide } from '@/ui/use-wide';
 import { Next } from './card';
 import { lessonsQuery, queueQuery, useBefore } from './data';
+import { keepSubject, lastSubject } from './last';
 import { roadWords } from './road-words';
 import { Scene } from './scene';
 import { LessonsBeside, LessonsSheet, StationSheet, useProgress } from './sheets';
 import { Icon } from './signs';
-import { cardOf, examOf, lineOf, roadOf, standAt, worldOf, type Home, type Road as TheRoad, type Station } from './state';
+import { cardOf, examOf, lineOf, roadOf, standAt, subjectOn, type Home, type Road as TheRoad, type Station } from './state';
 import { Body, placed, Plate } from './station';
 import { useRoom } from './use-room';
 import { bodyOf, wayOf, type Place } from './way';
@@ -27,23 +28,24 @@ const Today = lazy(() => import('@/features/today/today').then((m) => ({ default
 const near = (left: number) => (left === 0 ? 1 : left === 1 ? 0.74 : 0.52);
 const LONG = 19;
 
-/** The first page of a subject that has a world. Any other subject opens the page that has been here all along. */
+/** The first page: the road of one subject. Somebody without a subject to study yet gets the page that has been here all along. */
 export function Road() {
   const home = useQuery(homeQuery);
-  const subject = home.data?.subjects.find(worldOf);
+  const [last, setLast] = useState(lastSubject);
+  const subject = home.data && subjectOn(home.data, last);
   if (home.isPending) return <Waiting />;
   if (home.isError) return <Broken error={home.error} onRetry={() => void home.refetch()} />;
   if (!subject) return <Old />;
-  return <OfSubject key={subject.id} home={home.data} subject={subject} />;
+  return <OfSubject key={subject.id} home={home.data} subject={subject} onSubject={setLast} />;
 }
 const Old = () => <Inside><Suspense fallback={<LoadingBlock />}><Today /></Suspense></Inside>;
 
-function OfSubject({ home, subject }: { home: Home; subject: { id: string; title: string } }) {
+function OfSubject({ home, subject, onSubject }: { home: Home; subject: { id: string; title: string }; onSubject: (id: string) => void }) {
   const lessons = useQuery(lessonsQuery(subject.id));
   const queue = useQuery(queueQuery);
   const { known, before } = useBefore(subject.id, lessons.data);
   // The next time this device opens the app, the lessons are asked for before its code is here: boot.js.
-  useEffect(() => { try { localStorage.setItem('ascend.road.of', subject.id); } catch { /* storage blocked: only a little slower */ } }, [subject.id]);
+  useEffect(() => keepSubject(subject.id), [subject.id]);
   const [chosen, setChosen] = useState<string>();
   const { ladder = [1] } = useAccount().user.preferences;
   if (lessons.isPending || queue.isPending || !known) return <Waiting title={subject.title} />;
@@ -53,11 +55,11 @@ function OfSubject({ home, subject }: { home: Home; subject: { id: string; title
   const whole = lessons.data.filter((l) => l.concepts.length > 0);
   const road = roadOf({ lessons: whole, queue: queue.data, home, subjectId: subject.id, chosen, before, now });
   if (!road) return <Old />;
-  return <World road={road} lessons={whole} stand={standAt(whole, home, subject.id)!.id} home={home} subject={subject} line={lineOf(road, { queue: queue.data, home, ladder, now })} ladder={ladder} now={now} onLesson={setChosen} />;
+  return <World road={road} lessons={whole} stand={standAt(whole, home, subject.id)!.id} home={home} subject={subject} line={lineOf(road, { queue: queue.data, home, ladder, now })} ladder={ladder} now={now} onLesson={setChosen} onSubject={onSubject} />;
 }
 
-interface WorldProps { road: TheRoad; lessons: TheRoad['lesson'][]; stand: string; home: Home; subject: { id: string; title: string }; line: ReturnType<typeof lineOf>; ladder: number[]; now: Date; onLesson: (id: string) => void }
-function World({ road, lessons, stand, home, subject, line, ladder, now, onLesson }: WorldProps) {
+interface WorldProps { road: TheRoad; lessons: TheRoad['lesson'][]; stand: string; home: Home; subject: { id: string; title: string }; line: ReturnType<typeof lineOf>; ladder: number[]; now: Date; onLesson: (id: string) => void; onSubject: (id: string) => void }
+function World({ road, lessons, stand, home, subject, line, ladder, now, onLesson, onSubject }: WorldProps) {
   const say = useWords(roadWords);
   const { number, comma } = useI18n();
   const wide = useWide();
@@ -111,7 +113,7 @@ function World({ road, lessons, stand, home, subject, line, ladder, now, onLesso
       </Link>
       <div aria-hidden className="road-dim" />
       <StationSheet road={road} station={open ?? null} leaves={plant.data?.leaves ?? (plant.isError ? null : undefined)} now={now} onClose={() => setTouched(null)} />
-      <LessonsSheet open={choosing} onClose={() => setChoosing(false)} subject={subject.title} lessons={lessons} stand={stand} shown={lesson.id} onLesson={onLesson} />
+      <LessonsSheet open={choosing} onClose={() => setChoosing(false)} subject={subject.title} lessons={lessons} stand={stand} shown={lesson.id} onLesson={onLesson} others={home.subjects.filter((s) => s.concepts > 0 && s.id !== subject.id)} onSubject={onSubject} />
     </div>
   );
 }

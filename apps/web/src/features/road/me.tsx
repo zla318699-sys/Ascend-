@@ -11,10 +11,11 @@ import { useWords } from '@/i18n/words';
 import { Skeleton } from '@/ui/feedback';
 import { lessonsQuery, queueQuery } from './data';
 import { turnRoad } from './key';
+import { lastSubject } from './last';
 import { Named } from './named';
 import { roadWords } from './road-words';
 import { Icon, Sign, type IconName } from './signs';
-import { levelOf, worldOf, type Home } from './state';
+import { levelOf, subjectOn, type Home } from './state';
 
 /** What is understood, what fades and what is still to come in the subject. Counted from answers and reviews, and never a mark. */
 function Level({ subject }: { subject: { id: string; title: string } }) {
@@ -45,7 +46,7 @@ export function MePage() {
   const home = useQuery(homeQuery).data;
   // The same answer that the notebook opens with.
   const book = useQuery({ queryKey: [...keys.mistakes, '', null], queryFn: () => api.get<Schemas['MistakesOut']>('/mistakes'), enabled: learns });
-  const subject = home?.subjects.find(worldOf);
+  const subject = home && subjectOn(home, lastSubject());
   const planned = (h: Home) => h.blocks.filter((b) => b.status === 'planned').reduce((all, b) => all + b.minutes, 0);
   return (
     <div className="road" data-world="switching" data-way="page">

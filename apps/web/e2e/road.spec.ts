@@ -70,9 +70,33 @@ test('it is locked: whoever has not opened it keeps the page that was there, and
   await expect(stations(page)).toHaveCount(0);
 });
 
-test('any other subject opens the page that it had', async ({ browser, baseURL }) => {
+test('every subject has its road: the others are two presses away, and the one that was studied last is there again', async ({ browser, baseURL }) => {
+  const who = await Person.create(browser, baseURL!, { still: true }), { page } = who;
+  const [wan, linux] = [await who.post<{ id: string; title: string }>('/starters/wan'), await who.post<{ id: string; title: string }>('/starters/linux')];
+  const first = async (id: string) => (await who.get<Lesson[]>(`/subjects/${id}/lessons`))[0]!;
+  await page.addInitScript(() => localStorage.setItem('ascend.road', 'open'));
+  await road(page);
+  const shown = (await page.locator('.road-subject bdi').textContent())!;
+  const other = shown === wan.title ? linux : wan;
+  await page.locator('.road-subject').click();
+  const sheet = page.getByRole('dialog', { name: `دروس ${shown}` });
+  await sheet.getByRole('list', { name: 'موادك التانية' }).getByRole('button', { name: other.title }).click();
+  const lesson = await first(other.id);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(lesson.title);
+  await expect(stations(page)).toHaveCount(lesson.concepts.length);
+  await page.reload();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(lesson.title);
+  // Whoever goes into a lesson of another subject from the library comes out on the road of that one.
+  const last = other === wan ? linux : wan, sitting = await who.post<Sitting>(`/lessons/${(await first(last.id)).id}/sessions`, { tries: true });
+  await page.goto(`/study/session/${sitting.id}`);
+  await expect(page.locator('main h1').first()).toBeVisible();
+  await page.goto('/');
+  await expect(page.locator('.road-subject bdi')).toHaveText(last.title);
+  expect(await axe(page)).toEqual([]);
+});
+
+test('somebody without a subject yet keeps the page that leads to one', async ({ browser, baseURL }) => {
   const who = await Person.create(browser, baseURL!, { still: true });
-  await who.post('/starters/databases');
   await who.page.addInitScript(() => localStorage.setItem('ascend.road', 'open'));
   await who.page.goto('/');
   await expect(who.page.getByRole('heading', { level: 1 })).toContainText('الخير يا زين');

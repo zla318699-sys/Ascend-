@@ -50,8 +50,10 @@ export async function squeezed(page: Page, narrow = true) {
         if (!node.data.trim() || /\S@\S/.test(node.data) || !node.parentElement!.checkVisibility({ visibilityProperty: true, opacityProperty: true }) || node.parentElement!.closest('.sr-only, svg, code, pre, .react-flow')) continue;
         for (const word of node.data.matchAll(/[\p{L}\p{M}]{2,12}/gu)) { const r = document.createRange(); r.setStart(node, word.index); r.setEnd(node, word.index + word[0].length); const lines = new Set([...r.getClientRects()].filter((at) => at.width > 1).map((at) => Math.round(at.top / 6))); if (lines.size > 1) broken.push(word[0]); }
       }
+      // What makes the page wider than its window, by name: the first thing that reaches past the edge where it can be moved to.
+      const past = over > 1 ? [...document.querySelectorAll('body *')].filter((e) => { const at = e.getBoundingClientRect(); return at.width > 0 && (at.left < -1 || at.right > innerWidth + 1) && !e.closest('svg, .sr-only, .sr-only-focusable, [inert]') && !moves(e.parentElement); }).slice(-3).map((e) => `${e.tagName.toLowerCase()}.${e.getAttribute('class') ?? ''} "${e.textContent.trim().slice(0, 20)}"`) : [];
       root.style.fontSize = '';
-      return [...[...new Set(broken)].slice(0, 6).map((t) => `${w}: the word "${t}" is broken`), ...on.map((t) => `${w}: ${t}`), ...lost.map((t) => `${w}: "${t}" has no room`), ...(over > 1 ? [`${w}: scrolls sideways by ${over}px`] : []), ...cut.map((t) => `${w}: "${t}" is cut`)];
+      return [...[...new Set(broken)].slice(0, 6).map((t) => `${w}: the word "${t}" is broken`), ...on.map((t) => `${w}: ${t}`), ...lost.map((t) => `${w}: "${t}" has no room`), ...(over > 1 ? [`${w}: scrolls sideways by ${over}px, for ${past.join(', ')}`] : []), ...cut.map((t) => `${w}: "${t}" is cut`)];
     }, [what, letters] as const)));
   }
   await page.setViewportSize(size);

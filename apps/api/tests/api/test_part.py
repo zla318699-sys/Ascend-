@@ -2,7 +2,7 @@
 
 import pytest
 from helpers import FORBIDDEN, WORDS, Study, from_lectures, keys_in
-from sqlalchemy import text
+from sqlalchemy import column, func, select, table, text
 
 from ascend.learning import service, starters
 from ascend.library.knowledge import concept_key
@@ -129,9 +129,12 @@ def test_a_guess_at_a_part_that_was_studied_before_says_so(student, lesson, owne
 def test_a_guess_changes_nothing_that_is_known(study, student, owner):
     assert [study.act("try", pick=x).status_code for x in ("SW1", "SW3")] == [200, 200]
     with owner.connect() as db:
-        for table in ("attempts", "mastery", "cards", "confusions"):
-            count = f"select count(*) from {table} t join users u on u.id = t.user_id where u.email = :e"  # noqa: S608
-            assert db.scalar(text(count), {"e": student.email}) == 0, table
+        users = table("users", column("id"), column("email"))
+        for name in ("attempts", "mastery", "cards", "confusions"):
+            its = table(name, column("user_id"))
+            theirs = its.join(users, users.c.id == its.c.user_id)
+            count = select(func.count()).select_from(theirs).where(users.c.email == student.email)
+            assert db.scalar(count) == 0, name
     assert student.get("/mistakes").json()["items"] == []
 
 

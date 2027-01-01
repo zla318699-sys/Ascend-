@@ -189,6 +189,11 @@
 .part-order [data-first] > :last-child { border-color: transparent; background: var(--gold-flat); color: var(--on-gold); }
 .part-order [data-first] .part-name { color: inherit; }
 .part-less { position: absolute; inset-inline-start: -1.5rem; top: 50%; translate: 0 -50%; width: 1.5rem; text-align: center; font: 700 1.25rem/1.2 'Atkinson Hyperlegible Next', sans-serif; color: var(--text-muted); }
+/* Three numbers have no room beside each other there, so they go down the page, and the sign between two points up at the smaller one. */
+.part[data-narrow] .part-order { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
+.part[data-narrow] .part-less { inset-inline-start: 0; top: -1.5rem; width: 100%; translate: none; }
+.part[data-narrow] .part-less bdi { display: inline-block; rotate: 90deg; }
+[dir='rtl'] .part[data-narrow] .part-less bdi { rotate: -90deg; }
 .part-keep { padding: 0.5625rem 1rem 0.625rem; border-radius: 1.125rem; background: var(--page-soft); }
 .part-keep > :first-child { font-family: var(--font-display); font-weight: 700; font-size: 0.9375rem; line-height: 1.47; color: var(--primary-text); }
 .part-keep > p:nth-child(2) { font-size: 1.09375rem; line-height: 1.54; font-weight: 500; }

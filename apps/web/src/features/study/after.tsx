@@ -1,8 +1,9 @@
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { usePlant, useStartLesson } from '@/api/queries';
 import type { Schemas } from '@/api/types';
 import { Actions } from '@/app/focus';
 import { useI18n } from '@/i18n';
+import { keepSubject } from '@/features/road/last';
 import { toConcepts } from '@/plant/from-api';
 import { LeafGrowth } from '@/plant/growth';
 import { PlantWindow } from '@/plant/plant';
@@ -38,6 +39,7 @@ export function Feedback({ session, send, busy }: StepProps) {
   const { t, percent } = useI18n();
   const f = session.feedback!;
   const question = session.question!;
+  useEffect(() => keepSubject(session.subject_id), [session.subject_id]);
   const { before = 0, after = 0 } = session.growth ?? {};
   const title = session.track[session.part]?.title ?? '';
   const next = session.outcome === 'passed' ? t('study.next') : session.outcome === 'confirm' ? t('study.another') : t('study.explainAgain');

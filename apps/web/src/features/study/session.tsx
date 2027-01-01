@@ -311,7 +311,7 @@ export function SessionPage() {
   const version = data?.version;
   // The lab opens over the page, for this one step.
   const [lab, setLab] = useState<number | null>(null);
-  const calm = open && data?.drawn === true && data.step !== 'summary' && lab !== data.version;
+  const calm = open && data?.drawn && data.step !== 'summary' && lab !== data.version;
   // Something was still to be done when this page was opened, so its end is an event and not a page of the past.
   const [worked, setWorked] = useState(false);
   if (data && !worked && data.step !== 'summary') setWorked(true);
@@ -368,7 +368,7 @@ export function SessionPage() {
       {panelOver}
     </>
   );
-  const overPage = open && data?.drawn === true && lab === data.version;
+  const overPage = open && data?.drawn && lab === version;
   if (overPage || staysInLab(sessionId, data?.lesson_title)) {
     // The photograph that this part begins with is asked for together with the code of the lab, and not after it.
     if (data) preload(photograph(shapeOfWindow(), firstOf(topicOf(part?.title)), resolvedMode === 'dark'), { as: 'image', fetchPriority: 'high' });
