@@ -303,6 +303,18 @@ describe('from another side, and tied to what came before', () => {
   });
 });
 
+describe('the width of the page, in letters', () => {
+  afterEach(() => vi.restoreAllMocks());
+  it.each([[390, 16, false], [320, 16, false], [390, 32, true], [320, 32, true]])('in %i px with letters of %i px the button waits at the end of the page: %s', async (width, letters, waits) => {
+    vi.spyOn(Element.prototype, 'clientWidth', 'get').mockReturnValue(width);
+    document.documentElement.style.fontSize = `${letters}px`;
+    open(TRY());
+    await screen.findByRole('heading', { level: 1, name: TRIAL.ask });
+    expect(document.querySelector('.part')!.hasAttribute('data-narrow')).toBe(waits);
+    document.documentElement.style.fontSize = '';
+  });
+});
+
 describe('the way in and out', () => {
   it('is closed by the lock: the page of today is shown, and nothing of the new one is asked for', async () => {
     localStorage.clear();

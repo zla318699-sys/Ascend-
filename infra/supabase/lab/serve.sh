@@ -31,6 +31,7 @@ sed "s#https://nobody.invalid#http://$gateway:8444#g" "$KEPT/setup.sql" |
 docker build -q -f Dockerfile.vercel -t ascend:lab ${LAB_BUILD:-} . >/dev/null
 
 # What the cloud's settings say, with the lab's addresses, and without limits per visitor: every test comes from one.
+# The browser's tests study the older subjects as well, so these are offered here (as in apps/web/playwright.config.ts).
 password=$(value ASCEND_DATABASE_URL | sed -E 's#^[^:]+://[^:]+:([^@]*)@.*#\1#')
 (umask 077; grep -vE '^ASCEND_(DATABASE_URL|PUBLIC_URL|BUCKET_URL)=' "$KEPT/vercel.env" > "$KEPT/container.env")
 cat >> "$KEPT/container.env" <<ENV
@@ -38,6 +39,7 @@ ASCEND_DATABASE_URL=postgresql+psycopg://ascend_app.lab:$password@pooler:6543/po
 ASCEND_PUBLIC_URL=https://localhost:8443
 ASCEND_BUCKET_URL=http://storage:5000
 ASCEND_RATE_LIMITS=false
+ASCEND_OLD_STARTERS=true
 ENV
 for n in 1 2; do
   docker run -d --name "ascend-app-$n" --network ascend-lab_default --memory 2g --memory-swap 2g --cpus 1 \

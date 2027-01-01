@@ -25,6 +25,8 @@ async function same(page: Page, at: number, name: string) {
   await page.evaluate(() => document.fonts.ready.then(() => undefined));
   // What lies under the frame's edge would wait to be seen, which never happens inside a picture.
   await expect.poll(() => frame.evaluate((e) => [...e.querySelectorAll('img')].map((i) => { i.loading = 'eager'; return i.complete && i.naturalWidth > 0; }).every(Boolean)), { message: name }).toBe(true);
+  // A picture that has come is not drawn before it has been read, and two pictures of the page without it are alike.
+  await frame.evaluate((e) => Promise.all([...e.querySelectorAll('img')].map((i) => i.decode())));
   // Without its rim, which belongs to the page around it.
   const { x, y, width, height } = (await frame.boundingBox())!;
   await expect(page).toHaveScreenshot(`${name}.png`, { clip: { x: x + RIM, y: y + RIM, width: width - 2 * RIM, height: height - 2 * RIM } });

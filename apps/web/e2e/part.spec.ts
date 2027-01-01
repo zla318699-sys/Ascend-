@@ -65,6 +65,8 @@ test('the whole part with the keyboard alone: from the road, over two guesses an
   await page.keyboard.press('Enter');
   await expect(page.locator('.part-line-up')).toBeVisible();
   await gold(page).press('Enter');
+  // The question is there once the server has answered that the explanation was read.
+  await expect.poll(async () => (await now()).step).toBe('recall');
   const { question } = await now();
   const key = (await answerKey(question!.id))[question!.id]!;
   await answerInPage(page, question!, key);
@@ -91,7 +93,9 @@ test('which one is right is in no answer of the server while the guess is open, 
   expect(bodies.length).toBeGreaterThan(0);
   for (const body of bodies) {
     const sent = JSON.parse(body) as { trial: Record<string, unknown>; scene: unknown; explain: unknown };
-    expect(Object.keys(sent.trial).sort()).toEqual(['about', 'ask', 'best', 'devices', 'example', 'hint', 'left', 'scene', 'tag', 'wrong']);
+    expect(Object.keys(sent.trial).sort()).toEqual(['about', 'ask', 'best', 'devices', 'example', 'hint', 'left', 'options', 'scene', 'shown', 'tag', 'wrong']);
+    // What can be picked is every device by its name, and nothing tells them apart.
+    expect(sent.trial.options).toEqual((sent.trial.devices as { name: string }[]).map((d) => d.name));
     expect([sent.scene, sent.explain]).toEqual([null, null]);
   }
   await page.reload();

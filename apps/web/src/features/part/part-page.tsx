@@ -20,6 +20,8 @@ const Tie = lazy(() => later().then((x) => ({ default: x.Tie })));
 const STEP = { try: Try, explain: Understand, recall: Ask, feedback: Told, repair: Again, link: Tie } as const;
 /** In the width of a letter: from here on what is read has a column of its own beside what is drawn. */
 const BESIDE = 58;
+/** Up to here the letters are so large, or the window so narrow, that the switches stand under each other (`floor` in part.css). */
+const NARROW = 18.4;
 
 export interface PartProps { session: Session; send: Send; busy: boolean; pieces: Piece[]; seconds: number; ways: Ways; onLeave: () => void; side: ReactNode; children?: ReactNode }
 
@@ -32,10 +34,14 @@ export default function PartPage({ session, send, busy, pieces, seconds, ways, o
   const page = useRef<HTMLDivElement>(null);
   const top = useRef<HTMLDivElement>(null);
   const [beside, setBeside] = useState<boolean | null>(null);
+  const [narrow, setNarrow] = useState(false);
   useSystemBar(page, '--sky-top');
   useLayoutEffect(() => {
     const main = top.current!.parentElement!;
-    const measure = () => setBeside(main.clientWidth / (parseFloat(getComputedStyle(document.documentElement).fontSize) || 16) >= BESIDE);
+    const measure = () => {
+      const letters = main.clientWidth / (parseFloat(getComputedStyle(document.documentElement).fontSize) || 16);
+      setBeside(letters >= BESIDE); setNarrow(letters <= NARROW);
+    };
     measure();
     const watch = new ResizeObserver(measure);
     watch.observe(main);
@@ -54,7 +60,7 @@ export default function PartPage({ session, send, busy, pieces, seconds, ways, o
   return (
     <PartWays value={ways}>
       <Beside value={beside === true}>
-        <div ref={page} className="part" data-world="switching" data-step={session.step} data-beside={beside || undefined} data-known={beside !== null || undefined}>
+        <div ref={page} className="part" data-world="switching" data-step={session.step} data-beside={beside || undefined} data-narrow={narrow || undefined} data-known={beside !== null || undefined}>
           <OfflineBanner />
           <div className="part-all">
             <div className="part-page">
