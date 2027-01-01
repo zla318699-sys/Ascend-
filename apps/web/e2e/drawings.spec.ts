@@ -7,10 +7,10 @@ test('the studio is an atlas: every simulation has a drawing of its own', async 
   await page.goto('/studio');
   // One is offered first, on a sheet of its own. The others are rows.
   const plates = page.locator('main a[href^="/studio/"] [data-sketch]');
-  await expect(plates).toHaveCount(21);
-  await expect(page.locator('main [data-sketch]')).toHaveCount(22);
+  await expect(plates).toHaveCount(27);
+  await expect(page.locator('main [data-sketch]')).toHaveCount(28);
   const names = await page.locator('main [data-sketch]').evaluateAll((all) => all.map((e) => (e as HTMLElement).dataset.sketch));
-  expect(new Set(names).size).toBe(22);
+  expect(new Set(names).size).toBe(28);
   // Only what is seen is drawn, and it answers a pointer.
   const one = plates.and(page.locator('[data-sketch="relay"]'));
   // On a phone each subject is one line until it is opened.

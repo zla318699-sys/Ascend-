@@ -84,13 +84,15 @@ export function Player({ id, title, total, step, onStep, caption, view, mark, wh
   const [open, setOpen] = useState(false);
   const [remarks, setRemarks] = useState(false);
   const [changing, setChanging] = useState(false);
-  const [picked, setPicked] = useState<{ step: number; choice: number } | null>(null);
+  const [picked, setPicked] = useState<{ step: number; asked: string; choice: number } | null>(null);
   const uid = useId();
   const last = step >= total - 1;
   const running = playing && !last && seen && !all;
   const now = caption(step);
   const question = asks && guess && !last ? guess(step) : null;
-  const answered = picked?.step === step ? picked.choice : null;
+  // An answer belongs to what was asked. Something pressed inside the drawing can turn the same step into another question.
+  const asked = question ? [question.ask, question.right, ...question.options].join('|') : '';
+  const answered = picked?.step === step && picked.asked === asked ? picked.choice : null;
   const begin = useContext(Begin);
   const sent = useEffectEvent(() => { if (begin > 0) onStep(Math.min(begin, total - 1)); });
   useEffect(() => { sent(); }, []);
@@ -139,7 +141,7 @@ export function Player({ id, title, total, step, onStep, caption, view, mark, wh
                   <legend className="float-start mb-1 font-semibold">{question.ask}</legend>
                   <span className="flex flex-wrap gap-2">
                     {question.options.map((o, i) => (
-                      <button key={o} type="button" disabled={answered !== null} aria-pressed={answered === i} onClick={() => setPicked({ step, choice: i })}
+                      <button key={o} type="button" disabled={answered !== null} aria-pressed={answered === i} onClick={() => setPicked({ step, asked, choice: i })}
                         className={cx('clay tap rounded-control px-4 text-small', answered !== null && i === question.right && 'answer-chosen bg-success-soft text-success-text', answered === i && i !== question.right && 'bg-error-soft text-error-text')}>{o}</button>
                     ))}
                   </span>

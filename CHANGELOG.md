@@ -29,7 +29,8 @@ On top of 0.4.0. One migration (0008), and one font was added. Before and after:
 
 ### The subjects of the second term
 
-- **Six subjects take the place of the seven before them**: small business (KAB), Linux, advanced databases, wide area networks, applied labs, and office and internet applications. Each opens with three lessons, written by the ASCEND team in their own words from the notes of the subject, and each part says which notes and which page. They are a first version: they have not been held against the books of the ministry yet.
+- **Six subjects take the place of the seven before them**: small business (KAB), Linux, advanced databases, wide area networks, applied labs, and office and internet applications. Each opens with six lessons, 172 parts and 699 questions in all, written by the ASCEND team in their own words from the notes of the subject. Each part says which notes and which page, and begins with a guess. They were read again beside the newest notes and the exams at hand. Two books of the ministry are pictures of pages and could not be read, so no teacher and no such book has confirmed them yet.
+- **A lab for each of the six**: a workshop that lacks one ability, folders built with commands, a macro row by row, a line between two routers with a fault in it, eight LEDs on port B, and the table of formulas that the exams ask for. The page of the labs shows these six. The labs of an older subject are there for whoever has it. A part leads to its lab, and only to one of its own subject: Frame Relay led to the Ethernet frame, and a VPN to VLANs, because of a word they share.
 - **Whoever has one of the seven subjects keeps it**, with its reviews and marks. Nobody else is offered them (`ASCEND_OLD_STARTERS` offers them again, for the tests).
 
 ### For whoever writes a subject

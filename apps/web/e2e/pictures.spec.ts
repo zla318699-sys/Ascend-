@@ -102,6 +102,23 @@ test('the six subjects of the term, and a lesson of one', async ({ browser, base
   await shot(page, 'term-7-other-subjects');
 });
 
+test('the labs of the six subjects', async ({ browser, baseURL }) => {
+  const who = await person(browser, baseURL!, 'light'), { page } = who;
+  await page.route(/\/api\/v1\/starters$/, async (route) => {
+    const response = await route.fetch();
+    await route.fulfill({ response, json: ((await response.json()) as { slug: string }[]).filter((one) => TERM.includes(one.slug)) });
+  });
+  await page.goto('/studio');
+  // Nothing of an older subject is on the page of somebody who was never offered one.
+  await expect.poll(() => page.locator('main a[href^="/studio/"]').evaluateAll((all) => all.map((a) => a.getAttribute('href')!.slice(8)).sort())).toEqual(['formula-table', 'macro-run', 'port-b', 'serial-line', 'shell-tree', 'workshop']);
+  await shot(page, 'labs-0-all');
+  for (const id of ['workshop', 'shell-tree', 'macro-run', 'serial-line', 'port-b', 'formula-table']) {
+    await page.goto(`/studio/${id}`);
+    await page.getByRole('slider', { name: 'الخط الزمني' }).press('End');
+    await shot(page, `labs-${id}`);
+  }
+});
+
 test('the door that a code opens, and the page where the owner gives codes', async ({ browser, baseURL }) => {
   const boss = await person(browser, baseURL!, 'dark');
   await passTime(boss, 'update users set app_owner = true where id = (select user_id from memberships where user_id = :u limit 1)');

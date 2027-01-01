@@ -25,7 +25,7 @@ Then open <http://localhost:8000>. `scripts/ascend` also does `stop`, `status`, 
 | Home | What is on today, why, and a plant whose leaves are your concepts |
 | Study | Fifteen steps for each part: explain, hide, ask, mark, repair, ask again, move on. The lesson on spanning tree happens in its lab |
 | Library | Reads Arabic PDFs and scans, finds the concepts, and cites the page for everything it says |
-| Learning Studio | 22 simulations to play, step and guess: switching, processors, taking a computer apart, Windows, SQL, Visual Basic and reports |
+| Learning Studio | 28 simulations to play, step and guess: one for each subject of the second term, and for the older ones switching, processors, taking a computer apart, Windows, SQL, Visual Basic and reports |
 | Practice and exams | Seven kinds of question, timed exams on the server's clock, partial marks, which mistake it was, and how ready you are |
 | Notebook of mistakes | What went wrong and why, until two right answers to two questions put it right |
 | Notes and reports | Written with or without a connection, on several devices, and never overwritten in silence |

@@ -2,7 +2,7 @@ import type { ComponentType } from 'react';
 import type { SketchName } from '@/ui/sketch';
 import type { ThingName } from '@/ui/things';
 
-export type Field = 'switching' | 'processors' | 'computer' | 'basic' | 'windows' | 'databases' | 'reports';
+export type Field = 'kab' | 'linux' | 'access' | 'wan' | 'micro' | 'office' | 'switching' | 'processors' | 'computer' | 'basic' | 'windows' | 'databases' | 'reports';
 /** What someone does in it: follows it, changes it, or works something out. */
 export type Kind = 'see' | 'do' | 'solve';
 export interface Sim {
@@ -29,13 +29,29 @@ const computer = () => import('./sims/computer');
 const windows = () => import('./sims/windows-lab');
 const databases = () => import('./sims/databases');
 
-export const FIELDS: { id: Field; title: [ar: string, en: string]; thing: ThingName }[] = [
-  { id: 'switching', title: ['Switching', 'Switching'], thing: 'switch' }, { id: 'processors', title: ['المعالجات', 'Processors'], thing: 'processor' }, { id: 'computer', title: ['خدمات الحاسب', 'Computer services'], thing: 'computer' }, { id: 'basic', title: ['Visual Basic', 'Visual Basic'], thing: 'events' },
-  { id: 'windows', title: ['Windows', 'Windows'], thing: 'system' }, { id: 'databases', title: ['قواعد البيانات', 'Databases'], thing: 'database' }, { id: 'reports', title: ['التقارير الفنية', 'Technical reports'], thing: 'report' },
+/** Each subject that has labs, by the name that the server calls it. The first six are taught this term. An older one shows its labs to whoever has it, or is offered it. */
+export interface Shelf { id: Field; slug: string; title: [ar: string, en: string]; thing: ThingName; old?: true }
+
+export const FIELDS: Shelf[] = [
+  { id: 'kab', slug: 'kab', title: ['كاب KAB', 'KAB, know about business'], thing: 'notebook' }, { id: 'linux', slug: 'linux', title: ['نظم تشغيل Linux', 'Linux'], thing: 'system' },
+  { id: 'access', slug: 'advanced-databases', title: ['قواعد بيانات متقدمة', 'Advanced databases'], thing: 'database' }, { id: 'wan', slug: 'wan', title: ['شبكات متسعة WAN', 'Wide area networks'], thing: 'switch' },
+  { id: 'micro', slug: 'applied-labs', title: ['معامل تطبيقية', 'Applied labs'], thing: 'processor' }, { id: 'office', slug: 'office-apps', title: ['تطبيقات مكتبية وإنترنت', 'Office and internet'], thing: 'report' },
+  { id: 'switching', slug: 'switching', title: ['Switching', 'Switching'], thing: 'switch', old: true }, { id: 'processors', slug: 'processors', title: ['المعالجات', 'Processors'], thing: 'processor', old: true },
+  { id: 'computer', slug: 'computer-services', title: ['خدمات الحاسب', 'Computer services'], thing: 'computer', old: true }, { id: 'basic', slug: 'visual-basic', title: ['Visual Basic', 'Visual Basic'], thing: 'events', old: true },
+  { id: 'windows', slug: 'windows', title: ['Windows', 'Windows'], thing: 'system', old: true }, { id: 'databases', slug: 'databases', title: ['قواعد البيانات', 'Databases'], thing: 'database', old: true },
+  { id: 'reports', slug: 'technical-reports', title: ['التقارير الفنية', 'Technical reports'], thing: 'report', old: true },
 ];
+/** The shelves that somebody sees, by the subjects that the server lists for them. Until it has answered, they are those of this term. */
+export const fieldsFor = (slugs: readonly string[]): Shelf[] => FIELDS.filter((f) => !f.old || slugs.includes(f.slug));
 
 /** Every simulation, by the name a lesson calls it. Each is fetched when it is first opened. */
 export const SIMS: Sim[] = [
+  { id: 'workshop', kind: 'do', field: 'kab', sketch: 'basket', title: ['الورشة بتقف فين؟', 'Where does the workshop stop?'], about: ['قفل معرفة أو مهارة أو سمة، وشوف المشروع هيقف عند إيه.', 'Take away knowledge, skills or traits, and see what stops the business.'], minutes: 4, shows: ['لو ناقصه واحدة من التلاتة', 'المعرفة والمهارات والسمات'], load: from(() => import('./sims/workshop'), 'Workshop') },
+  { id: 'shell-tree', kind: 'do', field: 'linux', sketch: 'rail', title: ['ابني الشجرة بالأوامر', 'Build the tree with commands'], about: ['اكتب mkdir وcd وcat، والمجلدات تتبني قدامك.', 'Run mkdir, cd and cat, and watch the folders grow.'], minutes: 4, shows: ['mkdir', 'touch', 'pwd', 'قواعد كتابة الأوامر'], load: from(() => import('./sims/shell-tree'), 'ShellTree') },
+  { id: 'macro-run', kind: 'do', field: 'access', sketch: 'query', title: ['الماكرو سطر بسطر', 'A macro, row by row'], about: ['غيّر الشرط والترتيب، وشوف أنهي صف هيتنفذ.', 'Change the condition and the order, and see which rows run.'], minutes: 3, shows: ['الشرط في الماكرو', 'تشغيل الماكرو', 'تعقب أخطاء الماكرو', 'إجراءات النافذة والرسائل والسجلات'], load: from(() => import('./sims/macro-run'), 'MacroRun') },
+  { id: 'serial-line', kind: 'solve', field: 'wan', sketch: 'router', title: ['شغّل الخط', 'Bring the line up'], about: ['راوترين بينهم غلطة. لاقيها من تحت لفوق، طبقة طبقة.', 'Two routers and a fault between them. Find it from the bottom up, layer by layer.'], minutes: 4, shows: ['وفي أنهي طبقة', 'إعداد PPP', 'clock rate'], load: from(() => import('./sims/serial-line'), 'SerialLine') },
+  { id: 'port-b', kind: 'do', field: 'micro', sketch: 'plot', title: ['لوحة الـ 8 ليدات', 'A board of 8 LEDs'], about: ['اقلب بتات TRISB وPORTB، والليد ينوّر أو يطفي.', 'Flip the bits of TRISB and PORTB, and the LEDs light or go out.'], minutes: 4, shows: ['الأطراف والمنافذ', 'توصيل الليد'], load: from(() => import('./sims/port-b'), 'PortB') },
+  { id: 'formula-table', kind: 'do', field: 'office', sketch: 'terrain', title: ['سؤال الجدول', 'The formula table'], about: ['غيّر الدالة أو النقطتين، وشوف أنهي خلايا بتدخل الحساب.', 'Change the function or the colon, and see which cells count.'], minutes: 4, shows: ['دوال SUM', 'النقطتين والفاصلة المنقوطة', 'دالة الشرط IF', 'الصيغة وترتيب الحساب'], load: from(() => import('./sims/formula-table'), 'FormulaTable') },
   { id: 'mac-learning', kind: 'do', field: 'switching', sketch: 'patch', title: ['السويتش بيتعلّم', 'A switch learning'], about: ['ابعت إطارات وشوف جدول MAC بيتملي.', 'Send frames and watch the MAC table fill.'], minutes: 4, shows: ['mac', 'جدول mac', 'السويتش', 'switch', 'flooding', 'الإغراق'], load: from(switching, 'MacLearning') },
   { id: 'frame', kind: 'see', field: 'switching', sketch: 'stack', title: ['جوه الإطار', 'Inside a frame'], about: ['كل حقل وحجمه، ووسم 802.1Q بيغيّر إيه.', 'Each field and its size, and what an 802.1Q tag changes.'], minutes: 5, shows: ['frame', 'الإطار', 'ethernet', 'fcs', '802.1q', 'trunk', 'منفذ trunk'], load: from(switching, 'FrameAnatomy') },
   { id: 'vlan', kind: 'do', after: 'mac-learning', field: 'switching', sketch: 'relay', title: ['بث جوه VLAN', 'A broadcast in a VLAN'], about: ['مين بيسمع البث، ومين لأ.', 'Who hears a broadcast, and who does not.'], minutes: 3, shows: ['vlan', 'الشبكة الافتراضية', 'broadcast', 'منفذ access'], load: from(switching, 'VlanBroadcast') },
@@ -68,12 +84,16 @@ function stands(want: string, text: string): boolean {
   for (let i = text.indexOf(want); i >= 0; i = text.indexOf(want, i + 1)) if (!SIGN.test(text.charAt(i - 1)) && !SIGN.test(text.charAt(i + want.length))) return true;
   return false;
 }
+/** Names of this term's ideas with the name of an older one inside: Frame Relay is no Ethernet frame, and a VPN is no VLAN. */
+const ELSEWHERE = ['frame relay', 'الشبكة الافتراضية الخاصة', 'clock rate', 'dlci', 'حالة المسار', 'risc', 'دالة الشرط'].map(plain);
+const older = new Set(FIELDS.filter((f) => f.old).map((f) => f.id));
 const wanted = new WeakMap<Sim, string[]>();
 /** Whether a simulation shows this idea. */
 export function showsIdea(sim: Sim, title: string): boolean {
   let names = wanted.get(sim);
   if (!names) wanted.set(sim, names = sim.shows.map(plain));
   const text = plain(title);
+  if (older.has(sim.field) && ELSEWHERE.some((name) => stands(name, text))) return false;
   return names.some((name) => stands(name, text));
 }
 export const simsFor = (title: string): Sim[] => SIMS.filter((s) => showsIdea(s, title));

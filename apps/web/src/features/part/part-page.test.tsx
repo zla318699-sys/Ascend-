@@ -159,6 +159,16 @@ describe('a part in words', () => {
     expect(await screen.findByText('الشرح مستخبي لحد ما تجاوب')).toBeInTheDocument();
     expect(document.querySelector('.part-covers')).toBeNull();
   });
+  it('leads to the lab that shows its idea, where there is one', async () => {
+    open(words({ step: 'explain', explain: { ...EXPLAIN!, title: 'لو ناقصه واحدة من التلاتة' }, scene: PLAIN }));
+    expect(await screen.findByRole('link', { name: 'جرّبها في المعمل' })).toHaveAttribute('href', '/studio/workshop');
+  });
+  it('offers no lab that is not there', async () => {
+    open(words({ step: 'explain', explain: { ...EXPLAIN!, title: 'التفويض' }, scene: PLAIN }));
+    await screen.findByRole('heading', { level: 1, name: 'التفويض' });
+    await waitFor(() => expect(screen.getByRole('button', { name: 'ملاحظاتي' })).toBeInTheDocument());
+    expect(screen.queryByRole('link', { name: 'جرّبها في المعمل' })).toBeNull();
+  });
   it('explains it again in the words of its author, and corrects without a drawing', async () => {
     open(words({ step: 'repair', repair: REPAIR, scene: PLAIN }), words({ step: 'feedback', question: ASKED, outcome: 'passed', feedback: told({}), scene: { ...PLAIN!, wrong: [OPTIONS[0]!] } }));
     expect(await screen.findByText('المقارنة على مرحلتين:')).toBeInTheDocument();

@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { ArrowLeft, ArrowRight, ChevronDown, ChevronLeft, Clock3, Sprout } from 'lucide-react';
 import { useMemo } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router';
-import { homeQuery, useStartLesson } from '@/api/queries';
+import { homeQuery, startersQuery, useStartLesson } from '@/api/queries';
 import type { Schemas } from '@/api/types';
 import { useCatalogue } from '@/features/search/catalogue';
 import { practiceLink } from '@/features/practice/links';
@@ -10,6 +10,7 @@ import { useShelf } from '@/features/notes/live';
 import { useI18n } from '@/i18n';
 import { useWords, words } from '@/i18n/words';
 import { Button, LinkButton } from '@/ui/button';
+import { cx } from '@/ui/cx';
 import Missing from '@/app/missing';
 import { EmptyState, LoadingBlock, Skeleton } from '@/ui/feedback';
 import { Sketch } from '@/ui/sketch';
@@ -19,7 +20,7 @@ import { Tile, TileHead } from '@/ui/tile';
 import { SelectField } from '@/ui/field';
 import { useWide } from '@/ui/use-wide';
 import { Scene } from './scenes';
-import { FIELDS, SIMS, simOf, simsFor, showsIdea, type Kind, type Sim } from './registry';
+import { FIELDS, fieldsFor, SIMS, simOf, simsFor, showsIdea, type Kind, type Shelf as Field, type Sim } from './registry';
 
 const own = words({
   title: 'المحاكاة', hint: 'حاجات تجرّبها بإيدك: غيّر، توقّع، وشوف القاعدة بتشتغل خطوة خطوة.', now: 'ابدأ بدي', because: 'عشان «{title}» محتاجة شغل منك', easy: 'بداية سهلة لأي حد', go: 'جرّبها دلوقتي', minutes: { one: 'دقيقة', two: 'دقيقتين', few: '{count} دقايق', many: '{count} دقيقة', other: '{count} دقيقة' },
@@ -51,11 +52,11 @@ function Row({ sim }: { sim: Sim }) {
   );
 }
 
-/** The simulation of the weakest idea that one shows. Someone without a weak idea yet begins with the first of all. */
-function forNow(home: Schemas['HomeOut'] | undefined): { sim: Sim; title: string } {
+/** The simulation of the weakest idea that one shows. Someone without a weak idea yet begins with the first of their own subjects, or of all. */
+function forNow(home: Schemas['HomeOut'] | undefined, sims: Sim[], mine: string[]): { sim: Sim; title: string } {
   const weak = (home?.plant?.leaves ?? []).filter((l) => l.level === 'weak' || l.level === 'growing').sort((a, b) => a.mastery - b.mastery);
-  for (const leaf of weak) { const [sim] = simsFor(leaf.title); if (sim) return { sim, title: leaf.title }; }
-  return { sim: SIMS[0]!, title: '' };
+  for (const leaf of weak) { const [sim] = simsFor(leaf.title).filter((s) => sims.includes(s)); if (sim) return { sim, title: leaf.title }; }
+  return { sim: sims.find((s) => mine.includes(s.field)) ?? sims[0]!, title: '' };
 }
 
 function Shelf() {
@@ -63,18 +64,21 @@ function Shelf() {
   const say = useWords(own);
   const wide = useWide();
   const home = useQuery(homeQuery);
+  const starters = useQuery(startersQuery);
+  const fields: Field[] = fieldsFor((starters.data ?? []).map((s) => s.slug));
+  const sims = SIMS.filter((s) => fields.some((f) => f.id === s.field));
   const [params, setParams] = useSearchParams();
   const field = params.get('field') ?? '', time = Number(params.get('time') ?? 0), kind = params.get('kind') ?? '', solid = params.has('solid');
   const put = (key: string, value: string) => { const next = new URLSearchParams(params); if (value) next.set(key, value); else next.delete(key); setParams(next, { replace: true, preventScrollReset: true, flushSync: true }); };
   const asked = Boolean(field || time || kind || solid);
-  const lead = forNow(home.data);
-  const fit = SIMS.filter((s) => (!field || s.field === field) && (!time || s.minutes <= time) && (!kind || s.kind === kind) && (!solid || s.solid));
+  const lead = forNow(home.data, sims, fields.filter((f) => starters.data?.some((s) => s.slug === f.slug && s.subject_id)).map((f) => f.id));
+  const fit = sims.filter((s) => (!field || s.field === field) && (!time || s.minutes <= time) && (!kind || s.kind === kind) && (!solid || s.solid));
   // It stands above, so it is not in its group as well, unless someone is looking for something.
   const shown = asked ? fit : fit.filter((s) => s.id !== lead.sim.id);
   return (
     <div className="grid grid-cols-1 gap-(--gap)">
       <PageHead thing="processor" title={say('title')} hint={<>{say('hint')} {say('ours')}</>} />
-      {asked ? null : home.isPending ? <Skeleton className="h-80 rounded-tile @3xl/page:h-67" /> : (
+      {asked ? null : home.isPending || starters.isPending ? <Skeleton className="h-80 rounded-tile @3xl/page:h-67" /> : (
         <section aria-label={say('now')} data-tone="velvet" data-petal="" className="tile ink-velvet grid grid-cols-[minmax(0,1fr)_7.5rem] items-center gap-x-4 p-5 tiny:grid-cols-1 @3xl/page:grid-cols-[minmax(0,1fr)_15rem] @3xl/page:p-7">
           <div className="grid justify-items-start gap-2">
             <p className="text-small text-muted">{say('now')}</p>
@@ -87,7 +91,7 @@ function Shelf() {
         </section>
       )}
       <Tile className="grid grid-cols-2 items-end gap-x-3 gap-y-2 p-3 tiny:grid-cols-1 @3xl/page:grid-cols-[repeat(3,minmax(0,1fr))_auto_auto] @3xl/page:p-4">
-        <SelectField label={say('field')} value={field} onChange={(e) => put('field', e.target.value)}><option value="">{say('every')}</option>{FIELDS.map((f) => <option key={f.id} value={f.id}>{f.title[at(locale)]}</option>)}</SelectField>
+        <SelectField label={say('field')} value={field} onChange={(e) => put('field', e.target.value)}><option value="">{say('every')}</option>{fields.map((f) => <option key={f.id} value={f.id}>{f.title[at(locale)]}</option>)}</SelectField>
         <SelectField label={say('time')} value={time || ''} onChange={(e) => put('time', e.target.value)}><option value="">{say('any')}</option>{LENGTHS.map((m) => <option key={m} value={m}>{say('upTo', { time: say('minutes', { count: m }) })}</option>)}</SelectField>
         <SelectField label={say('want')} value={kind} onChange={(e) => put('kind', e.target.value)}><option value="">{say('all')}</option>{KINDS.map((k) => <option key={k} value={k}>{say(`kind.${k}`)}</option>)}</SelectField>
         <label className="tap flex min-h-12 items-center gap-2.5 px-1"><input type="checkbox" className="size-5 accent-(--primary)" checked={solid} onChange={(e) => put('solid', e.target.checked ? '1' : '')} />{say('solid')}</label>
@@ -95,7 +99,7 @@ function Shelf() {
       </Tile>
       {shown.length === 0 ? <Tile className="p-2"><EmptyState drawing={<Sketch name="loupe" show />} title={say('nothing')} /></Tile> : null}
       <div className="@4xl/page:columns-2 @4xl/page:gap-(--gap)">
-        {FIELDS.map((f) => {
+        {fields.map((f) => {
           const sims = shown.filter((s) => s.field === f.id);
           if (sims.length === 0) return null;
           return (
@@ -126,18 +130,19 @@ function Bench({ sim }: { sim: Sim }) {
   const field = FIELDS.find((f) => f.id === sim.field)!;
   const mine = useMemo(() => (names ?? []).filter((n) => n.kind === 'concept' && [n.title, ...(n.words ?? [])].some((x) => showsIdea(sim, x))).slice(0, 4), [names, sim]);
   const subject = (id: string) => names?.find((n) => n.kind === 'subject' && n.id === id)?.title;
+  const more = SIMS.filter((s) => s.field === sim.field && s.id !== sim.id);
   const Back = dir === 'rtl' ? ArrowRight : ArrowLeft;
   return (
     <div className="grid grid-cols-1 gap-(--gap)">
       <PageHead thing={field.thing} title={sim.title[at(locale)]} hint={sim.about[at(locale)]} action={<LinkButton look="quiet" to="/studio" icon={<Back size={18} aria-hidden />}><span className="@max-sm/page:sr-only">{say('back')}</span></LinkButton>} />
       {/* The whole width is for the drawing and what is said about it. What leads elsewhere comes after. */}
       <Scene key={sim.id} id={sim.id} step={Math.max(0, Number(params.get('step') ?? 1) - 1) || 0} />
-      <div className="bento items-start @3xl/page:grid-cols-2">
+      <div className={cx('bento items-start', more.length > 0 && '@3xl/page:grid-cols-2')}>
         <Tile className="grid content-start gap-3 p-5">
           <TileHead title={say('inYours')} />
           {!names ? <LoadingBlock lines={2} /> : mine.length === 0 ? <p className="text-small text-muted">{say('inYoursNone')}</p> : <ul className="rule">{mine.map((c) => <li key={c.id} className="flex flex-wrap items-center justify-between gap-2 py-3"><span><bdi className="font-semibold">{c.title}</bdi><span className="block text-small text-muted"><bdi>{subject(c.subject_id)}</bdi></span></span><span className="flex flex-wrap gap-2">{c.lesson_id ? <Button look="quiet" className="text-small" busy={start.isPending && start.variables.lessonId === c.lesson_id} onClick={() => start.mutate({ lessonId: c.lesson_id! })}>{say('study')}</Button> : null}<LinkButton look="plain" className="text-small" to={practiceLink(c.subject_id, [c.id])}>{say('practise')}</LinkButton></span></li>)}</ul>}
         </Tile>
-        <Tile className="grid content-start gap-2 p-5"><TileHead title={say('more')} /><ul className="grid">{SIMS.filter((s) => s.field === sim.field && s.id !== sim.id).map((s) => <li key={s.id}><LinkButton look="plain" className="w-full justify-start text-start" to={`/studio/${s.id}`}>{s.title[at(locale)]}</LinkButton></li>)}</ul></Tile>
+        {more.length > 0 ? <Tile className="grid content-start gap-2 p-5"><TileHead title={say('more')} /><ul className="grid">{more.map((s) => <li key={s.id}><LinkButton look="plain" className="w-full justify-start text-start" to={`/studio/${s.id}`}>{s.title[at(locale)]}</LinkButton></li>)}</ul></Tile> : null}
       </div>
       <p className="px-2 text-small text-muted">{say('ours')}</p>
     </div>

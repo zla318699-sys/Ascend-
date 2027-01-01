@@ -691,8 +691,8 @@ short = "و\u2066/tmp\u2069 للملفات المؤقتة، و\u2066/var\u2069 �
 
 [[lesson.part]]
 key = "filesystem"
-title = "نظام الملفات"
-aliases = ["ext2", "ext3", "FAT", "vfat", "msdos", "Journaling", "File System"]
+title = "نظام ملفات لينكس"
+aliases = ["نظام الملفات", "ext2", "ext3", "FAT", "vfat", "msdos", "Journaling", "File System"]
 importance = 0.9
 needs = ["partitions"]
 from = { file = "notes24", page = 8 }

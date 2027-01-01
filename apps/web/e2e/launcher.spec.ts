@@ -12,10 +12,10 @@ test('one is for now and says why, and nothing stands on the page twice', async 
   await expect(now).toContainText(/عشان «.+» محتاجة شغل/);
   await expect(now.getByRole('link', { name: 'جرّبها دلوقتي' })).toBeVisible();
   const all = await hrefs(page);
-  expect(all).toHaveLength(22);
-  expect(new Set(all).size).toBe(22);
+  expect(all).toHaveLength(28);
+  expect(new Set(all).size).toBe(28);
   // Any of them is two presses away, also on a phone, where a subject opens first.
-  const group = page.locator('main details').filter({ hasText: 'قواعد البيانات' });
+  const group = page.locator('main details').filter({ has: page.getByRole('heading', { name: 'قواعد البيانات', exact: true, includeHidden: true }) });
   if (test.info().project.name === 'phone') { await expect(rows(page).filter({ visible: true }).filter({ hasText: 'JOIN' })).toHaveCount(0); await group.locator('summary').click(); }
   await group.getByRole('link', { name: /JOIN صف صف/ }).click();
   await expect(page).toHaveURL('/studio/sql-join');

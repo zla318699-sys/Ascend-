@@ -26,6 +26,8 @@ function Order({ scene }: { scene: Solved }) {
   );
 }
 
+// A part with a drawing has its lab on it. One in words has a way to it, if there is one.
+const LabLink = lazy(() => import('./lab-link'));
 // The drawing that an author gives a part in words: steps, two sides, or layers.
 const Visual = lazy(() => import('@/features/study/visual/visual').then((x) => ({ default: x.Visual })));
 const Figure = ({ spec }: { spec: unknown }) => <div className="part-figure"><Suspense fallback={null}><Visual spec={spec as VisualSpec} /></Suspense></div>;
@@ -63,7 +65,7 @@ export function Understand({ session, send, busy }: StepProps) {
   // Whoever changed the words of this part by hand reads those, and not the few that go with the drawing.
   const words = scene.point ? <div className="part-words"><p className="part-point" dir={dirOf(scene.point)}><span>{scene.point}</span></p><p className="part-more" dir={dirOf(scene.text)}>{scene.text}</p></div> : <Prose text={part.text} className="part-more" />;
   const end = <End><Gold busy={busy} onClick={() => send('ready')}>{t('study.ready')}</Gold></End>;
-  const tools = <Tools lab={beside && session.pictured} onOther={() => setOther(true)} />;
+  const tools = <><Tools lab={beside && session.pictured} onOther={() => setOther(true)} />{session.pictured ? null : <Suspense fallback={null}><LabLink idea={part.title} /></Suspense>}</>;
   const order = session.pictured ? <Order scene={scene} /> : null;
   return (
     <>
