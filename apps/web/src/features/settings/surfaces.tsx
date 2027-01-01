@@ -5,8 +5,10 @@ import { homeQuery, keys, useSubjects } from '@/api/queries';
 import type { Schemas } from '@/api/types';
 import { useAccount } from '@/app/guard';
 import { HOME } from '@/features/lab/sample';
+import { FIELDS, simOf } from '@/features/studio/registry';
 import { Scene } from '@/features/studio/scenes';
 import { FirstPage } from '@/features/today/first-page';
+import { useI18n } from '@/i18n';
 import { useWords, words } from '@/i18n/words';
 import { Button } from '@/ui/button';
 import { Segmented, Switch } from '@/ui/choice';
@@ -14,7 +16,6 @@ import { Chip, Notice, Skeleton } from '@/ui/feedback';
 import { SelectField, TextField } from '@/ui/field';
 import { PageHead } from '@/ui/stage';
 import { Prose } from '@/ui/text';
-import { thingFor } from '@/ui/things';
 import { Tile, TileHead } from '@/ui/tile';
 
 const MinutesChart = lazy(() => import('@/features/insights/charts').then((m) => ({ default: m.MinutesChart })));
@@ -22,13 +23,13 @@ export type SurfaceId = 'today' | 'read' | 'form' | 'chart' | 'lab';
 
 const own = words({
   readTitle: 'كده هتقرا الدرس',
-  read: 'الشرح سطوره قصيرة ومساحته هادية، والكلمة المهمة بتبان من غير ما تصرخ.\n- المصطلح الإنجليزي، زي Switch أو MAC Table، بيقف في مكانه وسط الكلام العربي.\n- الأرقام بتتكتب زي ما اخترت في اللغة.\nولو الجزء عليه رسمة، بتقف جنب الكلام أو تحته.',
+  read: 'الشرح سطوره قصيرة ومساحته هادية، والكلمة المهمة بتبان من غير ما تصرخ.\n- المصطلح الإنجليزي، زي Router أو Frame Relay، بيقف في مكانه وسط الكلام العربي.\n- الأرقام بتتكتب زي ما اخترت في اللغة.\nولو الجزء عليه رسمة، بتقف جنب الكلام أو تحته.',
   note: 'وده شكل التنبيه لما يكون فيه حاجة محتاجة تتراجع.', ask: 'فهمت، اسألني', again: 'اشرحها بطريقة تانية', part: 'الجزء التاني',
   form: 'بياناتك', name: 'اسمك', subject: 'المادة', none: 'من غير مادة', short: 'الخانة دي مطلوبة', code: 'الكود', length: 'المدة', on: 'التذكيرات', save: 'احفظ', cancel: 'إلغاء',
   minutes: 'دقايق المذاكرة', yours: 'من مذاكرتك آخر أسابيع.', sample: 'أرقام للمعاينة بس، لأن لسه مفيش مذاكرة متسجلة.', good: 'صح', due: 'قربت تتنسي', bad: 'مش دي',
 }, {
   readTitle: 'This is how a lesson reads',
-  read: 'The explanation has short lines and quiet space, and an important word stands out without shouting.\n- A term such as Switch or MAC Table keeps its place inside the sentence.\n- Numbers are written the way you chose under language.\nWhere a part has a drawing, it stands beside the words or under them.',
+  read: 'The explanation has short lines and quiet space, and an important word stands out without shouting.\n- A term such as Router or Frame Relay keeps its place inside the sentence.\n- Numbers are written the way you chose under language.\nWhere a part has a drawing, it stands beside the words or under them.',
   note: 'And this is a notice, when something needs another look.', ask: 'Got it, ask me', again: 'Explain it another way', part: 'Part two',
   form: 'Your details', name: 'Your name', subject: 'Subject', none: 'No subject', short: 'This field is required', code: 'Code', length: 'Length', on: 'Reminders', save: 'Save', cancel: 'Cancel',
   minutes: 'Minutes of study', yours: 'From your own last weeks.', sample: 'Numbers for the preview only, because no study has been recorded yet.', good: 'Right', due: 'Fading', bad: 'Not this one',
@@ -89,9 +90,12 @@ function Chart() {
   );
 }
 
+/** A lab of this term, under its own name. */
+const LAB = simOf('port-b')!;
+const SHELF = FIELDS.find((f) => f.id === LAB.field)!;
 function Lab() {
-  const say = useWords(own);
-  return <div className="grid grid-cols-1 gap-(--gap)"><PageHead thing={thingFor('Switching')} title="Spanning Tree" hint={say('part')} /><Scene id="stp" /></div>;
+  const n = useI18n().locale === 'ar' ? 0 : 1;
+  return <div className="grid grid-cols-1 gap-(--gap)"><PageHead thing={SHELF.thing} title={LAB.title[n]} hint={SHELF.title[n]} /><Scene id={LAB.id} /></div>;
 }
 
 const PAGES: Record<SurfaceId, () => React.ReactNode> = { today: Today, read: Read, form: Form, chart: Chart, lab: Lab };
