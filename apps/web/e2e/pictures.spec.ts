@@ -95,7 +95,7 @@ test('the six subjects of the term, and a lesson of one', async ({ browser, base
   }
   for (const slug of ['linux', 'kab', 'advanced-databases']) await who.post(`/starters/${slug}`);
   await page.goto('/');
-  await expect(page.locator('.road-station').first()).toBeVisible();
+  await expect(page.locator('.road-station button').first()).toBeVisible();
   await shot(page, 'term-6-road');
   await page.locator('.road-subject').click();
   await expect(page.getByRole('list', { name: 'موادك التانية' })).toBeVisible();

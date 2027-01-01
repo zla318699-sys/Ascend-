@@ -42,7 +42,7 @@ def test_the_six_subjects_of_the_second_term_and_the_seven_before_them_are_there
     assert set(files()) == NEW | BEFORE
     assert {slug for slug, f in files().items() if f.old} == BEFORE
     assert sum(len(files()[slug].parts) for slug in BEFORE) >= 45
-    assert all(len(files()[slug].lesson) >= 3 for slug in NEW)
+    assert all(len(files()[slug].lesson) >= 6 for slug in NEW)
 
 
 @pytest.mark.parametrize("slug", sorted(NEW))
@@ -55,8 +55,9 @@ def test_a_new_subject_says_which_page_each_part_and_question_came_from(slug):
 
 
 @pytest.mark.parametrize("slug", sorted(NEW))
-def test_a_new_subject_has_something_to_try_in_every_lesson(slug):
-    assert all(any(p.trial for p in lesson.part) for lesson in files()[slug].lesson)
+def test_every_part_of_a_new_subject_begins_with_a_try(slug):
+    # Without one a part opens on the page of before, in the middle of a road that has the new look.
+    assert [p.key for p in files()[slug].parts if p.trial is None] == []
 
 
 def test_every_right_answer_is_marked_right():
