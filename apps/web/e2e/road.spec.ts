@@ -383,7 +383,7 @@ test('each subject of this term has a place of its own: its pictures are there a
   const page = await context.newPage();
   await page.addInitScript(() => localStorage.setItem('ascend.road', 'open'));
   let weights = new Map<string, number>();
-  page.on('response', async (r) => { if (r.url().includes('/worlds/')) weights.set(new URL(r.url()).pathname, (await r.body()).length); });
+  page.on('response', async (r) => { if (r.url().includes('/worlds/')) weights.set(new URL(r.url()).pathname, await r.body().then((b) => b.length, () => 0)); });
   const found: string[] = [];
   for (const [slug, place] of Object.entries(PLACES)) {
     const { id } = await who.post<{ id: string }>(`/starters/${slug}`);
