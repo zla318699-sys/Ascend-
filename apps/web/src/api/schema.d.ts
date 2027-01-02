@@ -5902,6 +5902,8 @@ export interface components {
             question?: components["schemas"]["QuestionOut"] | null;
             repair?: components["schemas"]["RepairOut"] | null;
             scene?: components["schemas"]["SceneOut"] | null;
+            /** Starter */
+            starter?: string | null;
             /**
              * Status
              * @enum {string}
@@ -6091,6 +6093,8 @@ export interface components {
             origin: "user" | "starter";
             /** Seen */
             seen: number;
+            /** Starter */
+            starter?: string | null;
             /** Title */
             title: string;
         };

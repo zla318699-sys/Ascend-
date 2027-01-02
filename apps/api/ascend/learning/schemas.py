@@ -270,6 +270,8 @@ class SessionOut(BaseModel):
     id: uuid.UUID
     lesson_id: uuid.UUID
     subject_id: uuid.UUID
+    # The short name of a subject that ASCEND wrote: the app draws the place that was made for it.
+    starter: str | None = None
     lesson_title: str
     origin: Origin
     status: Literal["active", "completed", "abandoned"]

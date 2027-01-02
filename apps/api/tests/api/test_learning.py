@@ -53,6 +53,16 @@ def test_an_introduction_has_no_file_to_name(student):
     assert {x["origin"] for x in lessons} == {"starter"} and all(x["source"] is None for x in lessons)
 
 
+def test_a_subject_of_ascend_is_known_by_its_short_name_wherever_its_place_is_drawn(student, subject, lesson):
+    """The app draws the place that was made for a subject, and a title can be changed."""
+    kab = student.post("/starters/kab").json()
+    names = {x["id"]: x["starter"] for x in student.get("/home").json()["subjects"]}
+    assert names == {kab["id"]: "kab", subject["id"]: None}
+    first = student.get(f"/subjects/{kab['id']}/lessons").json()[0]
+    for one, name in ((first, "kab"), (lesson, None)):
+        assert student.post(f"/lessons/{one['id']}/sessions", {}).json()["starter"] == name
+
+
 def test_an_introduction_from_lectures_names_them(student, monkeypatch):
     """Someone who studies from the subject everybody has still sees which lecture and which page it came from."""
     starters.trial_of("switching", "x")  # Read once before the list is another one.

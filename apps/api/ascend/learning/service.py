@@ -404,6 +404,7 @@ class Study:
         step = state.step
         out = s.SessionOut(
             id=session.id, lesson_id=self.lesson.id, subject_id=self.lesson.subject_id,
+            starter=self.db.scalar(select(Subject.starter).where(Subject.id == self.lesson.subject_id)),
             lesson_title="" if step == "recall" else self.lesson.title,
             origin=self.lesson.origin, status=session.status, version=session.version, step=step, outcome=state.outcome,
             part=state.part, can_park=state.can_park,

@@ -199,6 +199,8 @@ class SubjectGrowth(BaseModel):
     id: uuid.UUID
     title: str
     origin: Literal["user", "starter"]
+    # The short name of a subject that ASCEND wrote: the app draws the place that was made for it.
+    starter: str | None = None
     concepts: int
     seen: int
     mastered: int

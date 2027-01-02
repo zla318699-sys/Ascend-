@@ -8923,6 +8923,17 @@
        }
       ]
      },
+     "starter": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Starter"
+     },
      "status": {
       "enum": [
        "active",
@@ -9409,6 +9420,17 @@
      "seen": {
       "title": "Seen",
       "type": "integer"
+     },
+     "starter": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Starter"
      },
      "title": {
       "title": "Title",
