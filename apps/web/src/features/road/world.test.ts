@@ -4,7 +4,7 @@ import { wayOf, type Room } from './way';
 import { lookOf, pieceOf, worldNamed, worldOf, type WorldId } from './world';
 
 /** What is there, without reading it. */
-const DRAWN = Object.keys(import.meta.glob('/public/worlds/*/*.webp'));
+const DRAWN = Object.keys(import.meta.glob('/public/worlds/*/*.{webp,avif}'));
 const TERM: [string, WorldId][] = [['kab', 'market'], ['linux', 'canopy'], ['advanced-databases', 'harbour'], ['wan', 'space'], ['applied-labs', 'robots'], ['office-apps', 'hive']];
 const is = (state: Station['state']) => ({ state }) as Station;
 const room = (id: WorldId, more: Partial<Room> = {}): Room => { const { end, full } = worldNamed(id); return { width: 390, height: 844, title: 107, head: 151, foot: 213, names: [144, 232, 164, 204].map((w) => ({ w, h: 39 })), exam: { w: 121, h: 60 }, current: 2, moon: 1, end, full, ...more }; };

@@ -1,4 +1,4 @@
-import { bodyOf, nameOf, wayOf, type Room } from './way';
+import { bodyOf, footOf, nameOf, wayOf, type Room } from './way';
 import { worldNamed } from './world';
 
 const MOON = worldNamed('switching').end;
@@ -129,4 +129,18 @@ describe('the picture behind it', () => {
     }
   });
   it('is the tall one on a phone and the wide one from a tablet on', () => { expect(wayOf(phone()).picture.name).toBe('phone'); expect(wayOf(phone({ width: 820, height: 1180 })).picture.name).toBe('computer'); expect(wayOf(computer()).picture.name).toBe('computer'); });
+});
+
+describe('a place without a horizon', () => {
+  const market = worldNamed('market');
+  it('has a veil behind the words on a tablet as well, which has no column beside the road', () => {
+    const room = phone({ width: 820, height: 1180, full: true, end: market.end });
+    expect(wayOf(room).sky).toBeGreaterThan(room.head + 60);
+  });
+  it('says how far down the station reaches at which the learner stands, with the light round it and its name', () => {
+    const at = { x: 100, y: 500, side: 'l' as const, now: true, tall: true, scale: 1, dx: 82, dy: -12 };
+    expect(footOf(at, line(120))).toBeGreaterThanOrEqual(552);
+    expect(footOf(at, { w: 120, h: 160 })).toBe(568);
+    expect(footOf({ ...at, tall: false }, line(120))).toBe(Math.max(...bodyOf({ ...at, tall: false }).map((b) => b.bottom)));
+  });
 });

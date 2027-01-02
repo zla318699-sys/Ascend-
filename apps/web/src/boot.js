@@ -57,9 +57,11 @@
         if (road) {
           // What the road is made of, for the subject that it showed last. The page asks for the same: features/road/data.ts, review/turn.ts, last.ts and world.ts.
           ask('/reviews/queue?horizon_days=2&limit=200');
-          var of = localStorage.getItem('ascend.road.of') || '', place = localStorage.getItem('ascend.road.in') || '';
+          var of = localStorage.getItem('ascend.road.of') || '', place = localStorage.getItem('ascend.road.in') || '', drawn;
           if (/^[\w-]{36}$/.test(of)) ask('/subjects/' + of + '/lessons');
-          ahead('preload', { as: 'image', type: 'image/webp', fetchPriority: 'low', href: '/worlds/' + (/^[a-z]{3,12}$/.test(place) ? place : 'switching') + '/' + (matchMedia('(min-width: 600px)').matches ? 'computer' : 'phone') + '.webp?v=__MARK__' });
+          if (!/^[a-z]{3,12}$/.test(place)) place = 'switching';
+          drawn = place === 'switching' ? 'webp' : 'avif';
+          ahead('preload', { as: 'image', type: 'image/' + drawn, fetchPriority: 'low', href: '/worlds/' + place + '/' + (matchMedia('(min-width: 600px)').matches ? 'computer' : 'phone') + '.' + drawn + '?v=__MARK__' });
         }
         // The window at which the day begins, after the code that says the words. The page itself asks for the same file: features/today/sunlit.tsx.
         if (book) ahead('preload', { as: 'image', type: 'image/avif', fetchPriority: 'low', href: '/objects/today/' + root.dataset.theme + (matchMedia('(min-width: 43.25rem)').matches ? '-wide' : '-tall') + (root.dataset.mode === 'dark' ? '-night' : '') + '.avif?v=__MARK__' });

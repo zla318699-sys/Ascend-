@@ -19,7 +19,7 @@ import { Icon } from './signs';
 import { cardOf, examOf, lineOf, roadOf, standAt, subjectOn, type Home, type Road as TheRoad, type Station } from './state';
 import { Body, placed, Plate } from './station';
 import { useRoom } from './use-room';
-import { bodyOf, wayOf, type Place } from './way';
+import { bodyOf, footOf, wayOf, type Place, type Size } from './way';
 import { lookOf, pieceOf, worldNamed, worldOf } from './world';
 
 const Today = lazy(() => import('@/features/today/today').then((m) => ({ default: m.Today })));
@@ -82,7 +82,7 @@ function World({ road, lessons, stand, home, subject, line, ladder, now, onLesso
   const open = touched === null ? undefined : stations[touched];
   const lift = useLift(box, open && !wide ? way?.stations[open.at] : undefined);
   // On a window so low that the card stands above the road, the card comes first.
-  useInSight(way && here && !room?.low ? way.stations[here.at] : undefined, room?.foot ?? 0, lesson.id);
+  useInSight(way && here && !room?.low ? way.stations[here.at] : undefined, room?.names[here?.at ?? 0], room?.foot ?? 0, lesson.id);
   const under = (s: Station) => (s.state === 'here' ? (lit ? say('turn') : say('is.here')) : s.fresh ? say('firstDue', { count: ladder[0] ?? 1 }) : undefined);
   return (
     <div ref={box} className="road" data-world={world.id} data-full={world.full || undefined} data-way={room?.column ? 'column' : wide ? 'wide' : 'way'} data-low={room?.low || undefined} data-tall={(way && room && way.height > room.height + 1) || undefined} data-open={open ? '' : undefined} data-known={way || room?.column ? '' : undefined}
@@ -140,14 +140,14 @@ function useLift(box: React.RefObject<HTMLElement | null>, place: Place | undefi
 }
 
 /** On a low window the page is longer than the window. It opens with the station at which the learner stands in sight. */
-function useInSight(place: Place | undefined, foot: number, lesson: string) {
+function useInSight(place: Place | undefined, name: Size | undefined, foot: number, lesson: string) {
   const seen = useRef('');
   useLayoutEffect(() => {
-    if (!place || seen.current === lesson) return;
+    if (!place || !name || seen.current === lesson) return;
     seen.current = lesson;
-    const free = window.innerHeight - foot, parts = bodyOf(place), [top, bottom] = [Math.min(...parts.map((b) => b.top)), Math.max(...parts.map((b) => b.bottom))];
-    if (bottom > free - 8) { const to = Math.min(top - 16, bottom - free + 24); requestAnimationFrame(() => window.scrollTo({ top: to })); }
-  }, [place, foot, lesson]);
+    const free = window.innerHeight - foot, bottom = footOf(place, name), top = Math.min(...bodyOf(place).map((b) => b.top));
+    if (bottom > free - 8) { const to = Math.min(top - 16, bottom - free + (place.tall ? 12 : 24)); requestAnimationFrame(() => window.scrollTo({ top: to })); }
+  }, [place, name, foot, lesson]);
 }
 
 /** The place of a subject, or of the last one where that is not known yet. */

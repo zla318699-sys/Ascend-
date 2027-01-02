@@ -87,6 +87,8 @@ export const nameOf = ({ x, y, side, dx, dy }: Place, { w, h }: Size): Box => {
   const left = side === 'l' ? x + dx : x - dx - w;
   return { left, right: left + w, top: y + dy - h / 2, bottom: y + dy + h / 2 };
 };
+/** How far down the station reaches at which the learner stands: its stand, the light round that, and its name. */
+export const footOf = (place: Place, name: Size): number => Math.max(nameOf(place, name).bottom, ...bodyOf(place).map((b) => b.bottom), place.tall ? place.y + 56 * place.scale : 0);
 
 /** How far apart two neighbours must stand, so that what belongs to the lower one keeps free of the upper one. */
 const apart = (below: { body: Box[]; name: Box }, above: { body: Box[]; name: Box }) => {
@@ -198,7 +200,7 @@ export function wayOf(room: Room): Way {
     // The ground covers the page, and what is read at its top has a veil behind it that ends under the last line.
     const [w, h] = tall ? [390, 844] : [973, 725], k = Math.max(width / w, height / h);
     picture = { name, left: (width - w * k) / 2, top: 0, width: w * k, height: h * k };
-    sky = (tall ? room.head : Math.min(beside?.bottom ?? 0, 300)) + 84;
+    sky = (beside ? Math.min(beside.bottom, 300) : room.head) + 84;
   } else {
     const [w, horizon, deep, ratio] = tall ? [390, 61, 618, 1080 / 1881] : [1208, 100.2, 626, 1946 / 1170], k = Math.max(width / w, (height - moon.y) / deep);
     picture = { name, left: (width - w * k) / 2, top: moon.y - horizon * k, width: w * k, height: (w * k) / ratio };

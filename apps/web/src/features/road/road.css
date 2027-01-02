@@ -23,7 +23,8 @@
 .road-stars { position: absolute; left: 0; top: 0; opacity: var(--star-strength); }
 .road-stars path { fill: none; stroke: var(--star); stroke-linecap: round; }
 /* Without a horizon the ground begins at the top, and the words there have a veil of its colour behind them. */
-.road[data-full] { background: var(--ground); }
+.road[data-full] { --foot: var(--ground); }
+[data-mode='dark'] .road[data-full] { --foot: var(--sky-top); background: var(--sky-top); }
 .road[data-full][data-way='wide'] .road-sky { mask-image: linear-gradient(270deg, #000 30rem, transparent 46rem); }
 .road-moonlight { position: absolute; translate: -50% -50%; mix-blend-mode: screen; background: radial-gradient(closest-side, rgb(var(--glow-moon) / 0.5), rgb(var(--glow-moon) / 0.185) 45%, transparent); }
 .road-picture { position: absolute; display: block; max-width: none; filter: var(--picture-light); }
@@ -138,7 +139,7 @@ button.road-subject::before { content: ''; position: absolute; inset: -0.5rem -0
 .road-card, .road-beside { border: 1.2px solid var(--card-line); border-radius: 1.625rem; background: var(--card-fill); box-shadow: var(--card-shadow); color: var(--text); }
 .road-card { position: fixed; z-index: 26; bottom: calc(var(--reach) + 0.75rem); inset-inline: 0.75rem; max-width: 35rem; margin-inline: auto; padding: 0.75rem 1rem 0.375rem 0.875rem; padding-inline: 1rem 0.875rem; }
 /* A road that is longer than the window goes on under the card. Between the card and the bar nothing of it is read. */
-.road[data-tall]:not([data-way='wide'])::after { content: ''; position: fixed; z-index: 24; inset: auto 0 0; height: calc(var(--reach) + 7rem); background: linear-gradient(to top, var(--ground) calc(var(--reach) + 3.5rem), transparent); pointer-events: none; }
+.road[data-tall]:not([data-way='wide'])::after { content: ''; position: fixed; z-index: 24; inset: auto 0 0; height: calc(var(--reach) + 7rem); background: linear-gradient(to top, var(--foot, var(--ground)) calc(var(--reach) + 3.5rem), transparent); pointer-events: none; }
 .road-now { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; min-height: 3.3125rem; }
 .road-now > [data-first] { display: flex; flex-direction: column-reverse; }
 .road-why { font-size: 0.9375rem; line-height: 1.55; color: var(--text-muted); }
@@ -227,7 +228,7 @@ button.road-subject::before { content: ''; position: absolute; inset: -0.5rem -0
 /* Letters twice as large, or a window too low for a card over it: everything stands under each other, and nothing is cut. */
 .road[data-low] .road-card, .road[data-way='column'] .road-card { position: relative; inset: auto; margin: 0.75rem 0.75rem 0; max-width: none; }
 .road[data-way='column'] { padding-bottom: calc(var(--reach) + 1.5rem); }
-.road[data-way='column'] .road-sky, .road[data-way='page'] .road-sky { height: 30rem; background: linear-gradient(180deg, var(--sky-top), var(--under-sky, var(--ground))); }
+.road[data-way='column'] .road-sky, .road[data-way='page'] .road-sky { height: 30rem; background: linear-gradient(180deg, var(--sky-top), var(--under-sky, var(--foot, var(--ground)))); }
 .road[data-way='column'] .road-subject { margin-inline-end: clamp(52px, 3.5rem, 60px); }
 .road[data-way='column'] .road-now { flex-wrap: wrap; }
 .road[data-way='column'] .road-gold { flex: 1 1 100%; }

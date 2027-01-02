@@ -27,7 +27,7 @@ export interface World {
   full: boolean;
 }
 
-const at = (id: WorldId) => (name: string) => media(`/worlds/${id}/${name}.webp`);
+const at = (id: WorldId) => (name: string) => media(`/worlds/${id}/${name}.${id === 'switching' ? 'webp' : 'avif'}`);
 const box = (x: number, y: number, u: number, v: number, a: number, b: number) => `M${x + a} ${v}H${u - a}A${a} ${b} 0 0 0 ${u} ${v - b}V${y + b}A${a} ${b} 0 0 0 ${u - a} ${y}H${x + a}A${a} ${b} 0 0 0 ${x} ${y + b}V${v - b}A${a} ${b} 0 0 0 ${x + a} ${v}Z`;
 /** The line of each stand as art/worlds/ready.py prints it: it begins at the front, so a third of it is the front. */
 const STANDS: Record<Exclude<WorldId, 'switching'>, string> = {
