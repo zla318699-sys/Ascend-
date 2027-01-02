@@ -162,6 +162,37 @@ jobs:
           if-no-files-found: ignore
           retention-days: 5
 
+  pictures:
+    # What the browser tests photographed goes to a branch that holds nothing but pictures, so that it can be looked at
+    # where the artifacts of a run cannot be fetched. No code of the pull request runs here, and no other job may write.
+    needs: browser
+    if: ${{ always() && !cancelled() && github.head_ref == 'claude/worlds-six-subjects' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      RUN: ${{ github.run_id }}
+      SHA: ${{ github.event.pull_request.head.sha }}
+    steps:
+      - name: Put the pictures on their own branch
+        run: |
+          set -euo pipefail
+          mkdir got && gh run download "$RUN" --repo "$REPO" --dir got --pattern 'pictures-*' --pattern 'failed-*'
+          git init -q out && cd out
+          git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${REPO}.git"
+          git fetch -q --depth 1 origin pictures/six-subjects && git checkout -q -b pictures FETCH_HEAD || git checkout -q --orphan pictures
+          git rm -rqf --ignore-unmatch . && rm -rf -- shots
+          # Nothing is ever put on the web from this branch.
+          printf '{ "git": { "deploymentEnabled": false } }\n' > vercel.json
+          mkdir shots && find ../got -name '*.png' ! -name 'test-failed-*' -print0 | while IFS= read -r -d '' f; do cp "$f" "shots/$(echo "${f#../got/}" | tr '/' '~')"; done
+          git add -A
+          git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -q -m "Pictures of ${SHA}"
+          git push -q origin pictures:refs/heads/pictures/six-subjects
+
   storybook:
     # Every component by itself, on two sizes, in both languages, and in the nine styles by day and by night.
     runs-on: ubuntu-latest

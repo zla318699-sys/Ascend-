@@ -102,6 +102,22 @@ test('the six subjects of the term, and a lesson of one', async ({ browser, base
   await shot(page, 'term-7-other-subjects');
 });
 
+for (const mode of ['dark', 'light']) test(`the road of each of the six subjects, ${mode}`, async ({ browser, baseURL }) => {
+  const who = await person(browser, baseURL!, mode), { page } = who;
+  await page.goto('/');
+  for (const slug of TERM) {
+    const subject = await who.post<{ id: string }>(`/starters/${slug}`);
+    const [first] = await who.get<Lesson[]>(`/subjects/${subject.id}/lessons`);
+    // One station is behind the learner, so that the picture has one that is lit.
+    const s = await sitting(who, first!);
+    while (s.is.part < 1) await s.on();
+    await page.evaluate((id) => localStorage.setItem('ascend.road.of', id), subject.id);
+    await page.goto('/');
+    await expect(page.locator('.road-station[data-state]')).toHaveCount(first!.concepts.length);
+    await shot(page, `road-${slug}-${mode}`);
+  }
+});
+
 test('the labs of the six subjects', async ({ browser, baseURL }) => {
   const who = await person(browser, baseURL!, 'light'), { page } = who;
   await page.route(/\/api\/v1\/starters$/, async (route) => {

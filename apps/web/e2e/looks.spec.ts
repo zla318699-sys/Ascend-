@@ -29,7 +29,8 @@ async function same(page: Page, at: number, name: string) {
   await frame.evaluate((e) => Promise.all([...e.querySelectorAll('img')].map((i) => i.decode())));
   // Without its rim, which belongs to the page around it.
   const { x, y, width, height } = (await frame.boundingBox())!;
-  await expect(page).toHaveScreenshot(`${name}.png`, { clip: { x: x + RIM, y: y + RIM, width: width - 2 * RIM, height: height - 2 * RIM } });
+  // Each is asked about, also after one that differs, so that one run names every look that changed.
+  await expect.soft(page).toHaveScreenshot(`${name}.png`, { clip: { x: x + RIM, y: y + RIM, width: width - 2 * RIM, height: height - 2 * RIM } });
 }
 
 test.beforeEach(({ page }, info) => { void page; test.skip(info.project.name !== 'desktop', 'one size is enough to see a change'); });
