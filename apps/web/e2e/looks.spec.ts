@@ -22,6 +22,8 @@ async function same(page: Page, at: number, name: string) {
   // One size, whatever gaps the page around it has.
   await frame.evaluate((e, w) => { (e as HTMLElement).style.width = `${w}px`; e.scrollIntoView({ block: 'center' }); }, WIDTH);
   await expect.poll(async () => (await frame.boundingBox())!.width).toBe(WIDTH);
+  // On a whole pixel. How tall the page above it is depends on the reader's own look, and at half a pixel every letter is drawn anew.
+  await frame.evaluate((e) => { const y = e.getBoundingClientRect().top; Object.assign((e as HTMLElement).style, { position: 'relative', top: `${Math.round(y) - y}px` }); });
   await page.evaluate(() => document.fonts.ready.then(() => undefined));
   // What lies under the frame's edge would wait to be seen, which never happens inside a picture.
   await expect.poll(() => frame.evaluate((e) => [...e.querySelectorAll('img')].map((i) => { i.loading = 'eager'; return i.complete && i.naturalWidth > 0; }).every(Boolean)), { message: name }).toBe(true);
