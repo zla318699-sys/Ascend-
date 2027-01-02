@@ -51,7 +51,7 @@ function TestPieces({ test, at, value, onChange }: { test: Test; at: number; val
 /** One row of numbers and one formula over it, from what is written to what comes out. */
 export function FormulaTable() {
   const say = useSay();
-  const { comma, number } = useI18n();
+  const { number } = useI18n();
   const [cells, setCells] = useState(OPENING);
   const [formula, setFormula] = useState<Formula>(CASES[0]!);
   const [step, setStep] = useState(0);
@@ -151,11 +151,11 @@ export function FormulaTable() {
                 <ul aria-label={say('الخلايا', 'The cells')} className="grid grid-cols-[repeat(6,minmax(3rem,1fr))] gap-1">{cells.map((v, n) => {
                   const lit = beat.lit.includes(n);
                   const state = beat.lit.length === 0 ? '' : n === beat.pick ? most : lit ? say('جوه', 'in') : say('برّه', 'out');
-                  const heard = !state ? '' : n === beat.pick ? comma + say(`${most} رقم`, `the ${most}`) : lit ? say('، جوه الحساب', ', takes part') : say('، برّه الحساب', ', left out');
+                  const heard = !state ? '' : n === beat.pick ? say('رقم', 'number') : say('الحساب', 'of the arithmetic');
                   return (
-                    <li key={n}><button type="button" onClick={() => { setCells(raise(cells, n)); setStep(0); }} aria-label={say(`${term(CELLS[n]!)} فيها ${number(v)}${heard}. ${v === 9 ? `رجّعها ${number(0)}` : 'زوّدها واحد'}`, `${CELLS[n]} holds ${number(v)}${heard}. ${v === 9 ? `Back to ${number(0)}` : 'Add one'}`)}
-                      className={cx(box, 'tap w-full py-1.5', n === beat.pick ? 'border-accent bg-accent text-on-accent' : lit ? 'border-accent bg-accent-soft text-on-accent-soft' : state ? 'border-dashed border-line-strong text-muted' : 'border-line-strong bg-raised')}>
-                      <span className="text-micro">{CELLS[n]}</span><code className={cx('text-lead', (lit || !state) && 'font-semibold')}>{v}</code><span className="text-micro">{state || '\u00a0'}</span>
+                    <li key={n}><button type="button" onClick={() => { setCells(raise(cells, n)); setStep(0); }}
+                      className={cx(box, 'tap relative w-full py-1.5', n === beat.pick ? 'border-accent bg-accent text-on-accent' : lit ? 'border-accent bg-accent-soft text-on-accent-soft' : state ? 'border-dashed border-line-strong text-muted' : 'border-line-strong bg-raised')}>
+                      <span className="text-micro">{CELLS[n]}</span><span className="sr-only">{say('فيها', 'holds')}</span><code className={cx('text-lead', (lit || !state) && 'font-semibold')}>{v}</code><span className="text-micro">{state || '\u00a0'}</span><span className="sr-only">{heard}. {v === 9 ? say(`رجّعها ${number(0)}`, `Back to ${number(0)}`) : say('زوّدها واحد', 'Add one')}</span>
                     </button></li>
                   );
                 })}</ul>

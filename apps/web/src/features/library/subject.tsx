@@ -11,7 +11,7 @@ import { practiceLink } from '@/features/practice/links';
 import { useI18n } from '@/i18n';
 import { useWords, words } from '@/i18n/words';
 import { Button, IconButton, LinkButton } from '@/ui/button';
-import { Tabs } from '@/ui/choice';
+import { Tabs } from '@/ui/tabs';
 import { Confirm } from '@/ui/dialog';
 import { Held, LoadingBlock } from '@/ui/feedback';
 import { PageHead } from '@/ui/stage';

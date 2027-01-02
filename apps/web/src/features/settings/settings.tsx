@@ -1,6 +1,6 @@
 import { Outlet, useLocation } from 'react-router';
 import { useWords } from '@/i18n/words';
-import { Tabs } from '@/ui/choice';
+import { Tabs } from '@/ui/tabs';
 import { PageHead } from '@/ui/stage';
 import type { ThingName } from '@/ui/things';
 import { settingsWords } from './settings-words';
