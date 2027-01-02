@@ -3,7 +3,7 @@ import { useI18n } from '@/i18n';
 import { useWords } from '@/i18n/words';
 import { cx } from '@/ui/cx';
 import { partWords } from './part-words';
-import { piece } from './pieces';
+import { piece, usePieces } from './pieces';
 import { wiresOf, type Device, type Spark } from './state';
 
 /** Where each device stands: from the left in hundredths of the drawing, from above in its points. The drawing is 362 points wide where a phone shows it. */
@@ -28,9 +28,10 @@ const Cables = ({ devices, right }: { devices: Device[]; right?: string | undefi
  * The spark of a mistake, and the light that it turns into. Which of the two it is stands in words beside it, or in those
  * of the drawing. A fresh light is seen to come out of its spark, once.
  */
-export const Flame = ({ is, size, fresh }: { is: Spark['is']; size?: number; fresh?: boolean | undefined }) => (
-  <span aria-hidden className="part-flame" data-is={is} data-fresh={fresh || undefined} style={size ? { '--flame': size } as CSSProperties : undefined}><i /><img src={piece[is]} alt="" />{fresh && is === 'light' ? <img src={piece.spark} alt="" className="part-was" /> : null}</span>
-);
+export function Flame({ is, size, fresh }: { is: Spark['is']; size?: number; fresh?: boolean | undefined }) {
+  const { light } = usePieces();
+  return <span aria-hidden className="part-flame" data-is={is} data-fresh={fresh || undefined} style={size ? { '--flame': size } as CSSProperties : undefined}><i /><img src={is === 'light' ? light : piece.spark} alt="" />{fresh && is === 'light' ? <img src={piece.spark} alt="" className="part-was" /> : null}</span>;
+}
 
 /**
  * A network of two or three devices. To a screen reader it is one picture that says every device with its number. It can be

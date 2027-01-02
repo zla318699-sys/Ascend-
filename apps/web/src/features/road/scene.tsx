@@ -1,7 +1,8 @@
 import { memo } from 'react';
 import type { CSSProperties } from 'react';
-import { MOON, picture, type Look } from './world';
+import { trailOf } from './trail';
 import type { Place, Way } from './way';
+import type { Look, World } from './world';
 
 /** Points of light, only where no word can ever stand: above the first line, and beside what is under the title. */
 const STARS: [size: number, d: string][] = [
@@ -19,11 +20,30 @@ const glow = (name: string, strength: number) => `rgb(var(--glow-${name}) / ${st
 const GROUND: Partial<Record<Look, number>> = { pink: 0.4, cyan: 0.4, gold: 0.46, mint: 0.4, here: 0.4, dim: 0.13 };
 const px = (v: number) => `${Math.round(v * 10) / 10}px`;
 
+/** One picture where it stands, by the middle of its stand. */
+const Piece = ({ src, of, at, scale }: { src: string; of: { w: number; h: number; x: number; y: number }; at: Place; scale: number }) => <img src={src} alt="" className="road-picture" style={{ left: px(at.x - of.x * scale), top: px(at.y - of.y * scale), width: px(of.w * scale), height: px(of.h * scale) }} />;
+const Ground = ({ world, way: { picture: p } }: { world: World; way: Way }) => <img src={world.file(p.name)} alt="" fetchPriority="high" className="road-picture" style={{ left: px(p.left), top: px(p.top), width: px(p.width), height: px(p.height) }} />;
+
+interface Props { world: World; way: Way; looks: { place: Place; look: Look }[]; scale: number; fresh: Place | undefined }
 /**
- * The night behind the road: a sky, the drawn world, the light that falls on it, the exam at the horizon and the track.
- * None of it is said to a screen reader, because every state stands in words at its station.
+ * What is drawn behind the road. None of it is said to a screen reader, because every state stands in words at its station.
+ * A place without a horizon is its ground, what its road is made of, a veil behind the words at the top, and the end of it.
  */
-export const Scene = memo(function Scene({ way, looks, scale, fresh }: { way: Way; looks: { place: Place; look: Look }[]; scale: number; fresh: Place | undefined }) {
+export const Scene = memo(function Scene(props: Props) {
+  const { world, way, scale } = props;
+  if (!world.full) return <Night {...props} />;
+  return (
+    <div aria-hidden className="road-scene" style={{ '--s': scale } as CSSProperties}>
+      <Ground world={world} way={way} />
+      <svg className="road-trail" width="100%" height="100%">{trailOf(world.id, way).map(([as, d], i) => <path key={i} className={as} d={d} />)}</svg>
+      <div className="road-sky" style={{ height: px(way.sky) }} />
+      <Piece src={world.file('goal')} of={world.end} at={way.moon} scale={way.moon.scale} />
+    </div>
+  );
+});
+
+/** The night of Switching: a sky, the drawn world, the light that falls on it, the exam at the horizon and the track. */
+function Night({ world, way, looks, scale, fresh }: Props) {
   const { picture: p, moon } = way;
   const m = moon.scale;
   const lights = [...looks.flatMap(({ place: { x, y, now }, look }) => (GROUND[look] ? [`radial-gradient(${px((now ? 150 : 125) * scale)} ${px((now ? 104 : 84) * scale)} at ${px(x)} ${px(y - 6 * scale)}, ${glow(look, GROUND[look])})`] : [])),
@@ -35,16 +55,16 @@ export const Scene = memo(function Scene({ way, looks, scale, fresh }: { way: Wa
         <svg className="road-stars" width={wide ? 1208 : 390} height={wide ? 200 : 170}>{(wide ? WIDE : STARS).map(([size, d]) => <path key={size} d={d} strokeWidth={size} opacity={size < 2 ? 0.42 : size < 2.5 ? 0.6 : 0.85} />)}</svg>
         <i className="road-moonlight" style={{ left: px(moon.x), top: px(moon.y - 50 * m), width: px(300 * m + 40), height: px(300 * m + 40) }} />
       </div>
-      <img src={picture[p.name]} alt="" fetchPriority="high" className="road-picture" style={{ left: px(p.left), top: px(p.top), width: px(p.width), height: px(p.height) }} />
+      <Ground world={world} way={way} />
       <div className="road-lights" style={{ background: lights.join(', ') }} />
-      <img src={picture.moon} alt="" className="road-picture" style={{ left: px(moon.x - MOON.x * m), top: px(moon.y - MOON.y * m), width: px(MOON.w * m), height: px(MOON.h * m) }} />
+      <Piece src={world.file('moon')} of={world.end} at={moon} scale={m} />
       <svg className="road-track" width="100%" height="100%">
         {way.dark ? <><path className="shadow" d={way.dark} /><path className="off" d={way.dark} /><path className="off-lit" d={way.dark} /></> : null}
         {way.lit ? <><path className="glow" d={way.lit} /><path className="edge" d={way.lit} /><path className="on" d={way.lit} /><path className="on-lit" d={way.lit} /></> : null}
         {way.packets.map(({ x, y, turn }) => <rect key={`${x} ${y}`} x={-8.5} y={-5} width={17} height={10} rx={3.8} transform={`translate(${x} ${y}) rotate(${turn}) scale(${scale})`} />)}
       </svg>
       {/* What grows around a station lights up with it. */}
-      {fresh ? picture.around.map((src, i) => <img key={src} src={src} alt="" className="road-picture road-fresh" style={{ left: px(fresh.x + (fresh.side === 'l' ? [-102, 40] : [42, -100])[i]! * scale), top: px(fresh.y + [-34, -88][i]! * scale), width: px(60 * scale), height: px(64 * scale) }} />) : null}
+      {fresh ? world.around.map((src, i) => <img key={src} src={src} alt="" className="road-picture road-fresh" style={{ left: px(fresh.x + (fresh.side === 'l' ? [-102, 40] : [42, -100])[i]! * scale), top: px(fresh.y + [-34, -88][i]! * scale), width: px(60 * scale), height: px(64 * scale) }} />) : null}
     </div>
   );
-});
+}

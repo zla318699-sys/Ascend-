@@ -8,18 +8,19 @@ import { dirOf } from '@/ui/direction';
 import type { Piece } from '@/ui/progress';
 import { PartWays, type Send } from './bits';
 import { partWords } from './part-words';
-import { piece } from './pieces';
+import { usePieces } from './pieces';
 import { phaseOf, type Session } from './state';
 
-/** The night of Switching over the page: what this is, how far it is, and one way out. Whatever is wanted seldom stands behind the second line. */
+/** A strip of the subject's place over the page: what this is, how far it is, and one way out. Whatever is wanted seldom stands behind the second line. */
 export function Strip({ session, pieces, seconds, send, busy, onLeave }: { session: Session; pieces: Piece[]; seconds: number; send: Send; busy: boolean; onLeave: () => void }) {
   const say = useWords(partWords);
   const { number } = useI18n();
   const id = useId();
   const { lesson_title: lesson, part, track } = session;
+  const { strip } = usePieces();
   return (
     <header data-chrome className="part-strip">
-      <div aria-hidden className="part-night"><img src={piece.strip} alt="" /></div>
+      <div aria-hidden className="part-night"><img src={strip} alt="" /></div>
       <IconButton label={say('leave')} onClick={onLeave} className="part-close"><Icon name="close" size={26} width={2.8} /></IconButton>
       <div className="part-where">
         {/* A question does not say which lesson it belongs to: the name can be the answer. */}

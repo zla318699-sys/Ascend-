@@ -26,16 +26,14 @@ interface FrameProps {
   /** The ways through the app, beside a wide page and under a narrow one. */
   rail: ReactNode;
   dock: ReactNode;
-  /** Pages that are a world from edge to edge (features/road), and which world it is. */
-  worlds?: Record<string, string>;
+  /** Which world this page is, if it is one from edge to edge (features/road). */
+  world?: string | undefined;
   /** What comes after the page. */
   after?: ReactNode;
 }
 /** What stands around every page, whichever ways lead through the app. */
-export function Frame({ rail, dock, worlds, after }: FrameProps) {
+export function Frame({ rail, dock, world, after }: FrameProps) {
   const { t } = useI18n();
-  const { pathname } = useLocation();
-  const world = worlds?.[pathname];
   return (
     <div className="flex min-h-dvh">
       <a href="#main" className="sr-only-focusable fixed start-3 top-3 z-50 rounded-control bg-overlay px-4 py-3 shadow-high">{t('app.skip')}</a>

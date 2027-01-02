@@ -39,12 +39,12 @@ function usePlaces() {
   });
 }
 
-/** Under the thumb. */
-export function Bar() {
+/** Under the thumb, in the colours of the place that is shown. */
+export function Bar({ world }: { world: string }) {
   useWriting();
   const { t } = useI18n();
   return (
-    <nav ref={staysBelow} aria-label={t('nav.main')} data-world="switching" data-chrome data-dock data-floor className="road-bar">
+    <nav ref={staysBelow} aria-label={t('nav.main')} data-world={world} data-chrome data-dock data-floor className="road-bar">
       {usePlaces().map((p) => (
         <Link key={p.to} {...p.link}><span className="road-pill"><Icon name={p.icon} size={23} width={2.4} />{p.count ? <span aria-hidden className="road-count">{p.count}</span> : null}</span>{p.name}</Link>
       ))}
@@ -53,10 +53,10 @@ export function Bar() {
 }
 
 /** Beside a wide page, with the notices at its foot. */
-export function Side() {
+export function Side({ world }: { world: string }) {
   const { t } = useI18n();
   return (
-    <nav aria-label={t('nav.main')} data-world="switching" data-chrome className="road-side">
+    <nav aria-label={t('nav.main')} data-world={world} data-chrome className="road-side">
       <Link to="/" className="road-mark">ASCEND</Link>
       {usePlaces().map((p) => <Link key={p.to} {...p.link} className="road-place"><Icon name={p.icon} size={24} width={2.4} /><span className="min-w-0 flex-1">{p.name}</span>{p.count ? <span aria-hidden className="road-count">{p.count}</span> : null}</Link>)}
       <span className="flex-1" />

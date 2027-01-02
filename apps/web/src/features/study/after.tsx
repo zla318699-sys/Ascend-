@@ -39,7 +39,7 @@ export function Feedback({ session, send, busy }: StepProps) {
   const { t, percent } = useI18n();
   const f = session.feedback!;
   const question = session.question!;
-  useEffect(() => keepSubject(session.subject_id), [session.subject_id]);
+  useEffect(() => keepSubject(session.subject_id, session.starter), [session.subject_id, session.starter]);
   const { before = 0, after = 0 } = session.growth ?? {};
   const title = session.track[session.part]?.title ?? '';
   const next = session.outcome === 'passed' ? t('study.next') : session.outcome === 'confirm' ? t('study.another') : t('study.explainAgain');

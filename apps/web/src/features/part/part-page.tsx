@@ -3,12 +3,14 @@ import '@/ade/worlds.css';
 import { OfflineBanner } from '@/app/backdrop';
 import { keepSubject } from '@/features/road/last';
 import '@/features/road/letters';
+import { worldOf } from '@/features/road/world';
 import type { Piece } from '@/ui/progress';
 import { useSystemBar } from '@/ui/system-bar';
 import { Ask } from './answer';
 import { Beside, PartWays, type Send, type Ways } from './bits';
 import { Understand } from './explain';
 import './part.css';
+import { Place } from './pieces';
 import type { Session } from './state';
 import { Steps, Strip } from './strip';
 import { Try } from './try';
@@ -49,7 +51,7 @@ export default function PartPage({ session, send, busy, pieces, seconds, ways, o
     return () => watch.disconnect();
   }, []);
   useEffect(() => { const soon = setTimeout(() => void later().catch(() => undefined), 1500); return () => clearTimeout(soon); }, []);
-  useEffect(() => keepSubject(session.subject_id), [session.subject_id]);
+  useEffect(() => keepSubject(session.subject_id, session.starter), [session.subject_id, session.starter]);
   // Each step is a new page to a screen reader and to the scroll position. What went wrong is read first, and is in the window.
   useEffect(() => {
     window.scrollTo({ top: 0 });
@@ -58,11 +60,11 @@ export default function PartPage({ session, send, busy, pieces, seconds, ways, o
     first?.scrollIntoView({ block: 'nearest' });
   }, [session.version]);
   if (session.step === 'summary') return null;
-  const Step = STEP[session.step];
+  const Step = STEP[session.step], world = worldOf(session.starter);
   return (
-    <PartWays value={ways}>
+    <PartWays value={ways}><Place value={world}>
       <Beside value={beside === true}>
-        <div ref={page} className="part" data-world="switching" data-step={session.step} data-beside={beside || undefined} data-narrow={narrow || undefined} data-known={beside !== null || undefined}>
+        <div ref={page} className="part" data-world={world} data-full={world !== 'switching' || undefined} data-step={session.step} data-beside={beside || undefined} data-narrow={narrow || undefined} data-known={beside !== null || undefined}>
           <OfflineBanner />
           <div className="part-all">
             <div className="part-page">
@@ -76,6 +78,6 @@ export default function PartPage({ session, send, busy, pieces, seconds, ways, o
           {children}
         </div>
       </Beside>
-    </PartWays>
+    </Place></PartWays>
   );
 }

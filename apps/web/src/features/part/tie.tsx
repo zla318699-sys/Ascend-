@@ -9,7 +9,7 @@ import { TextArea } from '@/ui/field';
 import { End, Filled, Gold, Two, useBeside, type StepProps } from './bits';
 import { Tray } from './net';
 import { partWords } from './part-words';
-import { piece } from './pieces';
+import { usePieces } from './pieces';
 
 /** Two stations of the road and the cable between them: the idea, and the one that it is built on. */
 export function Tie({ session, send, busy }: StepProps) {
@@ -19,12 +19,13 @@ export function Tie({ session, send, busy }: StepProps) {
   const [compare, setCompare] = useState(false);
   const { link } = session;
   const { text, setText, prompt, keep } = useTie(session);
+  const { before, after } = usePieces();
   const both = link ? [link.other, link.concept] : [];
   const drawing = link ? (
     <Tray className="part-tie">
       <div aria-hidden className="part-stations">
         <svg viewBox="0 0 100 176" preserveAspectRatio="none"><path className="glow" d="M25.4 92Q50 97 74.600 92" /><path className="edge" d="M25.4 92Q50 97 74.600 92" /><path className="on" d="M25.4 92Q50 97 74.600 92" /><path className="lit" d="M25.4 92Q50 97 74.600 92" /></svg>
-        <img src={piece.before} alt="" /><img src={piece.after} alt="" />
+        <img src={before} alt="" /><img src={after} alt="" />
       </div>
       <ul>{both.map((c) => <li key={c.id}><Sign of="understood" /><bdi>{c.title}</bdi></li>)}</ul>
     </Tray>

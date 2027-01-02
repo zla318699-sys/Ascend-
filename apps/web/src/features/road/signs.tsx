@@ -15,8 +15,10 @@ const SIGNS = {
   here: <><circle cx={12} cy={12} r={9.3} fill="none" stroke="var(--here-mark)" strokeWidth={2.2} /><circle cx={12} cy={12} r={5} fill="var(--here-mark)" /></>,
   'not-yet': <><rect x={2.4} y={2.4} width={19.2} height={19.2} rx={6} fill="var(--sign-not-yet)" stroke="#fff" strokeWidth={2.2} /><rect x={7.3} y={11} width={9.4} height={6.6} rx={1.8} fill="#fff" /><path {...line} strokeWidth={1.8} d="M9.2 11V9.2a2.8 2.8 0 0 1 5.6 0V11" /></>,
   exam: <><circle cx={12} cy={12} r={8.5} fill="var(--moon-face)" stroke="var(--moon-edge)" strokeWidth={1.3} /><g fill="var(--moon-spot)"><circle cx={9.2} cy={9.6} r={1.7} /><circle cx={14.6} cy={13.6} r={1.3} /><circle cx={10} cy={15.2} r={1} /></g></>,
-} satisfies Record<State | 'exam', ReactNode>;
-export const Sign = ({ of, className }: { of: State | 'exam'; className?: string }) => <svg viewBox="0 0 24 24" aria-hidden className={`road-sign ${className ?? ''}`}>{SIGNS[of]}</svg>;
+  // Where no moon is at the end of the road: a flag.
+  goal: <><circle cx={12} cy={12} r={9.6} fill="var(--gold-flat)" stroke="var(--gold-lip)" strokeWidth={1.4} /><path d="M9 18V6.6l7.6 2.9L9 12.6" fill="var(--on-gold)" stroke="var(--on-gold)" strokeWidth={1.7} strokeLinejoin="round" strokeLinecap="round" /></>,
+} satisfies Record<State | 'exam' | 'goal', ReactNode>;
+export const Sign = ({ of, className }: { of: State | 'exam' | 'goal'; className?: string }) => <svg viewBox="0 0 24 24" aria-hidden className={`road-sign ${className ?? ''}`}>{SIGNS[of]}</svg>;
 
 const dot = (x: number, y: number, r: number) => `M${x - r} ${y}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0`;
 const ICONS = {

@@ -45,7 +45,7 @@ async function open(of: Day, at = '/') {
   serve(of);
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   client.setQueryData(['me'], me);
-  const router = createMemoryRouter([{ element: <><Outlet /><Bar /></>, children: [{ index: true, element: <Road /> }, { path: 'me', element: <MePage /> }, { path: '*', element: <p>somewhere else</p> }] }], { initialEntries: [at] });
+  const router = createMemoryRouter([{ element: <><Outlet /><Bar world="switching" /></>, children: [{ index: true, element: <Road /> }, { path: 'me', element: <MePage /> }, { path: '*', element: <p>somewhere else</p> }] }], { initialEntries: [at] });
   render(<QueryClientProvider client={client}><LookProvider><I18nProvider><RouterProvider router={router} /></I18nProvider></LookProvider></QueryClientProvider>);
   if (at === '/') await screen.findByRole('list', { name: 'محطات الدرس' });
   return router;

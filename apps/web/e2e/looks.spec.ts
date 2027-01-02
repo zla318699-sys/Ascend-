@@ -31,6 +31,10 @@ async function same(page: Page, at: number, name: string) {
   await frame.evaluate((e) => Promise.all([...e.querySelectorAll('img')].map((i) => i.decode())));
   // Without its rim, which belongs to the page around it.
   const { x, y, width, height } = (await frame.boundingBox())!;
+  if (name === 'style-spatial') console.log(`MEASURED ${await page.locator('html').getAttribute('data-style')} ${JSON.stringify(await frame.evaluate((e) => {
+    const from = e.getBoundingClientRect(), say = (one: Element) => { const r = one.getBoundingClientRect(), c = getComputedStyle(one); return [one.className.toString().slice(0, 44), +(r.top - from.top).toFixed(3), +r.height.toFixed(3), c.rowGap, c.paddingTop, c.fontSize, c.lineHeight, c.borderTopWidth, c.transform.slice(0, 40), c.zoom]; };
+    return [from.top, from.height, scrollY, say(e), ...[...e.querySelectorAll('.stage, .stage *, .t-strip, .t-journey')].slice(0, 26).map(say)];
+  }))}`);
   // Each is asked about, also after one that differs, so that one run names every look that changed.
   await expect.soft(page).toHaveScreenshot(`${name}.png`, { clip: { x: x + RIM, y: y + RIM, width: width - 2 * RIM, height: height - 2 * RIM } });
 }

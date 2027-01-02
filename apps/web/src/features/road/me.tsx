@@ -11,7 +11,7 @@ import { useWords } from '@/i18n/words';
 import { Skeleton } from '@/ui/feedback';
 import { lessonsQuery, queueQuery } from './data';
 import { turnRoad } from './key';
-import { lastSubject } from './last';
+import { lastSubject, useLastWorld } from './last';
 import { Named } from './named';
 import { roadWords } from './road-words';
 import { Icon, Sign, type IconName } from './signs';
@@ -40,6 +40,7 @@ const Group = ({ title, children }: { title: string; children: ReactNode }) => <
 /** Whatever has no place in the bar has one here: the plan, the exams, what went wrong, the notes, and the tools. */
 export function MePage() {
   const say = useWords(roadWords);
+  const world = useLastWorld();
   const { minutes } = useI18n();
   const { permissions: may, organization, memberships } = useAccount();
   const learns = may.includes('learn');
@@ -49,7 +50,7 @@ export function MePage() {
   const subject = home && subjectOn(home, lastSubject());
   const planned = (h: Home) => h.blocks.filter((b) => b.status === 'planned').reduce((all, b) => all + b.minutes, 0);
   return (
-    <div className="road" data-world="switching" data-way="page">
+    <div className="road" data-world={world} data-way="page">
       <div aria-hidden className="road-sky" />
       <div className="road-page">
         <h1>{say('me')}</h1>
