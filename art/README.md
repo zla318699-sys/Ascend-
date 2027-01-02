@@ -46,7 +46,7 @@ Each subject has a world, and the first page is a road through it. A world is dr
 | `switching.py` | The night of Switching: the world for a phone and for a computer, the moon, and a station in each of its looks |
 | `market.py`, `canopy.py`, `harbour.py`, `space.py`, `robots.py`, `hive.py` | The places of the six subjects of the second term: the ground with its small things for a phone, for a computer and for the strip over a lesson, a station in each of its looks, and the end of the road |
 | `shapes.py`, `term.py` | What these six share, and the way to draw them. `term.py` also says where the light round a stand lies |
-| `ready.py` | Makes of them the WebP that the app serves, each within the weight that it may have, and prints the lines of light for `features/road/world.ts` |
+| `ready.py` | Makes of them the AVIF that the app serves, with a calm shadow in the colour of its ground, each within the weight that it may have, and prints the lines of light for `features/road/world.ts` |
 | `lesson.py` | What lies on the table of a lesson: a switch, the spark of a mistake and the light it becomes, and the notebook |
 | `finish.py` | For the night of Switching: softens the shadows, makes the WebP that the app serves, and works out where the light on the track passes behind a station |
 

@@ -1,4 +1,4 @@
-"""From the drawn pieces of the six worlds to what the app loads: a shadow that ends before its picture does, and WebP that a phone can bring quickly.
+"""From the drawn pieces of the six worlds to what the app loads: a shadow that ends before its picture does, and AVIF that a phone can bring quickly.
 
 It also writes the line of the light round each stand, as an SVG path that begins at the front: a third of it is the light of what is fading.
 
@@ -15,27 +15,35 @@ from finish import fewer, smooth
 from PIL import Image, ImageFilter
 from term import END, GOAL, GROUNDS, STAND, STATION, WORLDS
 
-MOST = {"phone": 42, "computer": 84, "goal": 15, "strip": 8}  # kilobytes; a station has 13
+MOST = {"phone": 40, "computer": 76, "goal": 14, "strip": 8}  # kilobytes; a station has 11
+# A shadow on a bright ground is a deeper colour of that ground. Black would lie on it like dirt.
+SHADE = {"market": (104, 30, 54), "canopy": (4, 46, 26), "harbour": (4, 56, 76), "space": (8, 2, 38), "robots": (54, 34, 122), "hive": (112, 54, 4)}
 
 
-def soften(picture, frame, middle):
-    """Only the thing itself keeps its edge. Its shadow has faded before the picture ends, or the picture would be seen."""
+def soften(picture, frame, middle, colour):
+    """Only the thing itself keeps its edge. Its shadow is calm, has a colour, and has faded before the picture ends, or the picture would be seen."""
     a = np.array(picture.convert("RGBA")).astype(float)
     h, w = a.shape[:2]
     y, x = np.mgrid[0:h, 0:w] / (w / frame[0])
     solid = Image.fromarray(((a[:, :, 3] > 250) * 255).astype("uint8"))
     thing = np.array(solid.filter(ImageFilter.MaxFilter(7))) > 0
+    # The grain of the drawing goes out of the shadow, and nothing of the thing comes into it.
+    calm = ImageFilter.GaussianBlur(3)
+    around = np.array(Image.fromarray((~thing * 255).astype("uint8")).filter(calm)) / 255
+    shade = np.array(Image.fromarray(np.where(thing, 0, a[:, :, 3]).astype("uint8")).filter(calm)) / np.maximum(around, 0.05)
     from_edge = np.minimum.reduce([x, frame[0] - x, y, frame[1] - y])
     far = np.hypot((x - middle[0]) / 104, (y - middle[1] + 6) / 62)
-    shade = a[:, :, 3] * smooth(from_edge / 16) * smooth((1.08 - far) / 0.5)
-    a[:, :, 3] = np.where(thing, a[:, :, 3], shade)
-    a[a[:, :, 3] < 5, 3] = 0
+    shade *= smooth(from_edge / 16) * smooth((1.08 - far) / 0.5) * 1.16
+    black = np.clip(1 - a[:, :, :3].max(axis=2, keepdims=True) / 90, 0, 1) * (a[:, :, 3:] < 250)
+    a[:, :, :3] = np.where(thing[:, :, None], np.minimum(a[:, :, :3] + black * colour, 255), colour)
+    a[:, :, 3] = np.where(thing, a[:, :, 3], np.minimum(shade, 255))
+    a[a[:, :, 3] < 3, 3] = 0
     return Image.fromarray(a.round().astype("uint8"))
 
 
 def light(path, most):
     """As good as its weight allows."""
-    return lambda picture: next(size for q in range(80, 30, -4) if (size := (picture.save(path, quality=q, method=6, alpha_quality=70) or path.stat().st_size / 1024)) <= most or q < 36)
+    return lambda picture: next(size for q in range(78, 34, -4) if (size := (picture.save(path, quality=q, speed=3) or path.stat().st_size / 1024)) <= most or q < 40)
 
 
 def line(points):
@@ -59,8 +67,8 @@ def main(drawn, ready, worlds):
         said = []
         for file in sorted((drawn / world).glob("*.png")):
             picture, name = Image.open(file), file.stem
-            picture = picture.convert("RGB") if name in GROUNDS else soften(picture, END, GOAL) if name == "goal" else soften(picture, STATION, STAND)
-            said.append(f"{name} {light(ready / world / f'{name}.webp', MOST.get(name, 13))(picture):.0f}")
+            picture = picture.convert("RGB") if name in GROUNDS else soften(picture, END, GOAL, SHADE[world]) if name == "goal" else soften(picture, STATION, STAND, SHADE[world])
+            said.append(f"{name} {light(ready / world / f'{name}.avif', MOST.get(name, 11))(picture):.0f}")
         print(world, ", ".join(said), "KB")
     print(json.dumps(lines, indent=1))
 
