@@ -75,6 +75,15 @@ def light(camera):
     bulb(camera.at(24, 46, 0.3) + Vector((0, -1, 0)), "#FFC85A", 6, 0.3)
 
 
+def star(camera):
+    """The same light where no mushrooms grow."""
+    g = group(camera.at(24, 27, 0), (math.radians(90) - camera.up, 0, 0))
+    edge = [((0.5 if i % 2 == 0 else 0.27) * math.sin(math.pi * i / 5), (0.5 if i % 2 == 0 else 0.27) * math.cos(math.pi * i / 5)) for i in range(10)]
+    for size, h, stuff, z in ((1, 0.16, shine("#FF9F0A", 0.5, rough=0.35, soft=0), 0), (0.62, 0.24, shine("#FFE27A", 1.5, rough=0.35, soft=0), 0.02)):
+        slab([(x * size, y * size) for x, y in edge], h, 0.06, stuff, (0, 0, z))
+        bpy.context.collection.objects[-1].parent = g
+
+
 def notebook(camera):
     g = group(camera.at(31, 31), (0, 0, math.radians(-14)))
     cover = shine("#E0609A", rough=0.5, coat=0.2, soft=0)
@@ -94,6 +103,7 @@ PIECES = {
     "switch-out": (lambda c: switch(c, 58, 40, 0.96, lit=False), (116, 72), 4, UP),
     "spark": (spark, (50, 50), 5, UP),
     "light": (light, (48, 48), 5, 18),
+    "star": (star, (48, 48), 5, UP),
     "notebook": (notebook, (60, 56), 5, UP),
 }
 
