@@ -397,11 +397,16 @@ test('each subject of this term has a place of its own: its pictures are there a
     say(await missing(page) as string[], ', not there');
     say([...weights.keys()].filter((path) => !path.startsWith(`/worlds/${place}/`)), ', of another place');
     const heavy = [...weights.values()].reduce((a, b) => a + b, 0) / 1024;
-    if (heavy > (phone() ? 120 : 150)) say([`${heavy.toFixed(0)} KB of pictures`]);
+    if (heavy > (phone() ? 100 : 130)) say([`${heavy.toFixed(0)} KB of pictures`]);
     const windows = WINDOWS[test.info().project.name as keyof typeof WINDOWS];
     for (const [width, height] of [windows[0]!, windows.at(-1)!, [size().width, size().height]]) { await page.setViewportSize({ width, height }); await page.waitForTimeout(120); say(await onEachOther(page, `${width}x${height}`)); }
     for (const mode of ['light', 'dark']) {
-      await page.evaluate((m) => { document.documentElement.dataset.mode = m; }, mode);
+      // The colours are on their way for a moment, and what is half way is no colour of the page.
+      await page.evaluate(async (m) => {
+        document.documentElement.dataset.mode = m;
+        await new Promise(requestAnimationFrame);
+        await Promise.allSettled(document.getAnimations().filter((one) => one instanceof CSSTransition).map((one) => one.finished));
+      }, mode);
       say(await axe(page), `, ${mode}`);
       say((await faint(page, '.road, nav')).map(String), `, ${mode}`);
       if (phone()) say((await small(page, '.road, nav')).map(String), `, ${mode}, small`);
