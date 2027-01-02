@@ -4,24 +4,32 @@ import { existsSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { contrast, mix, over } from './color.mjs';
 import { source } from './source.mjs';
+import { VEIL } from './worlds.mjs';
 
 const { worlds } = JSON.parse(readFileSync(new URL('./tokens.json', import.meta.url), 'utf8'));
 const web = new URL('../../apps/web/', import.meta.url);
 const css = existsSync(new URL('src/ade/worlds.css', web)) ? readFileSync(new URL('src/ade/worlds.css', web), 'utf8') : '';
 const each = (visit) => { for (const world of worlds) for (const mode of ['light', 'dark']) visit(world.modes[mode], `${world.id}, ${mode}`); };
+/** What `brightness()` in a style sheet makes of a colour. */
+const dimmed = (hex, light) => { const by = Number(/brightness\(([\d.]+)\)/.exec(light)?.[1] ?? 1); return over('#000000', 1 - Math.min(1, by), hex); };
 const atLeast = (label, a, b, target) => { const ratio = contrast(a, b); assert.ok(ratio >= target, `${label}: ${ratio.toFixed(2)} < ${target} (${a} on ${b})`); };
 /** The colour of the sky at a share of its height. */
 const skyAt = (sky, share) => { const i = sky.findIndex(([at]) => at >= share); const [[a, x], [b, y]] = [sky[Math.max(0, i - 1)], sky[i]]; return b === a ? y : mix(x, y, (share - a) / (b - a)); };
 
-test('Switching has a world, by night and by day', () => {
-  assert.deepEqual(worlds.map((w) => w.id), ['switching']);
+/** The places whose ground goes up to the top of the page, where words have a veil behind them. */
+const TERM = ['market', 'canopy', 'harbour', 'space', 'robots', 'hive'];
+
+test('Switching has a world, and each of the six subjects of the second term, by night and by day', () => {
+  assert.deepEqual(worlds.map((w) => w.id), ['switching', ...TERM]);
   each((c) => { for (const name of ['sky', 'ground', 'card', 'label', 'here', 'gold', 'on-gold', 'ring', 'cable', 'cable-off', 'bar', 'count']) assert.ok(c.own[name], name); });
 });
 
 test('what is read first is clear on every part of the sky that it can reach, and on the hills', () => {
   // The words end above the horizon, at three fifths of the sky, however low the window is.
   each(({ own }, where) => { for (const share of [0, 0.15, 0.3, 0.45, 0.6]) { atLeast(`${where}, title at ${share}`, own['on-sky'], skyAt(own.sky, share), 5.5); atLeast(`${where}, quiet at ${share}`, own['on-sky-muted'], skyAt(own.sky, share), 5.5); }
-    for (const hill of own.hills) { atLeast(`${where}, title on a hill`, own['on-sky'], hill, 5.5); atLeast(`${where}, quiet on a hill`, own['on-sky-muted'], hill, 5.5); } });
+    // By night a picture is darker than it was drawn, and never lighter, so what is drawn is the worst that can lie there.
+    if (own.veil) { const weakest = VEIL.find(([at]) => at >= 70)[1]; for (const ground of [own.ground, ...own.hills]) { const seen = over(own.veil, weakest, dimmed(ground, own['picture-light'])); atLeast(`${where}, title on the veil`, own['on-sky'], seen, 5.5); atLeast(`${where}, quiet on the veil`, own['on-sky-muted'], seen, 5.5); } }
+    else for (const hill of own.hills) { atLeast(`${where}, title on a hill`, own['on-sky'], hill, 5.5); atLeast(`${where}, quiet on a hill`, own['on-sky-muted'], hill, 5.5); } });
 });
 
 test('a name can be read whatever lies behind its label', () => {
@@ -36,8 +44,18 @@ test('the card, the bar, the button and the count are held to the same', () => {
 });
 
 test('rings, cable and signs are seen against what they lie on', () => {
-  each(({ own }, where) => { for (const [name, mark] of [['ring', own.ring], ['the outer ring', own['ring-outer']], ['cable', own.cable], ['cable without light', own['cable-off']]]) atLeast(`${where}, ${name}`, mark, own.ground, 3);
+  each(({ own }, where) => { if (own.veil) return; for (const [name, mark] of [['ring', own.ring], ['the outer ring', own['ring-outer']], ['cable', own.cable], ['cable without light', own['cable-off']]]) atLeast(`${where}, ${name}`, mark, own.ground, 3);
     for (const [state, ground] of Object.entries(own.signs)) atLeast(`${where}, sign: ${state}`, '#FFFFFF', ground, 3); });
+});
+
+test('on a bright ground the light round a stand is seen by the line beside it, and a road by its lower side', () => {
+  each(({ own }, where) => { if (!own.veil) return;
+    const beside = own['ring-edge'] === 'none' ? own.ground : own['ring-edge'];
+    for (const name of ['ring', 'ring-outer']) atLeast(`${where}, ${name}`, own[name], beside, 3);
+    for (const [state, ground] of Object.entries(own.signs)) atLeast(`${where}, sign: ${state}`, '#FFFFFF', ground, 3);
+    // The learner's page lies on a ground of its own, with words that stand on it.
+    for (const name of ['on-sky', 'on-sky-muted']) atLeast(`${where}, ${name} on the page`, own[name], own['page-ground'], 5.5);
+  });
 });
 
 test('the page of a lesson can be read, by night and by day: an explanation at 7, everything else at 5.5', () => {
@@ -60,7 +78,7 @@ test('the page of a lesson can be read, by night and by day: an explanation at 7
 });
 
 test('the style sheet says each colour by night and by day', () => {
-  for (const mode of ['light', 'dark']) assert.match(css, new RegExp(`\\[data-mode='${mode}'\\] \\[data-world='switching'\\] \\{`));
+  for (const mode of ['light', 'dark']) for (const { id } of worlds) assert.match(css, new RegExp(`\\[data-mode='${mode}'\\] \\[data-world='${id}'\\] \\{`));
   for (const name of ['--page-soft', '--page-tray', '--page-floor', '--page-wire-on', '--page-mark', '--sky', '--card-fill', '--label-fill', '--gold-fill', '--ring', '--cable', '--text', '--on-gold']) assert.ok(css.includes(`${name}: `), name);
 });
 
