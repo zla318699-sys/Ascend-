@@ -21,15 +21,18 @@ from ..library.schemas import DocumentKind, SourceRef
 
 Step = Literal["try", "explain", "recall", "feedback", "repair", "link", "summary"]
 Origin = Literal["document", "starter", "teacher"]
+# The longest answer that can be picked in a guess.
+PICK = 160
 LongText = Annotated[str, StringConstraints(strip_whitespace=True, max_length=12_000)]
 
 
 class LessonSource(BaseModel):
-    """The learner's own file that a lesson was made from."""
+    """What a lesson was made from: the learner's own file, or a lecture behind a subject everybody gets."""
 
-    document_id: uuid.UUID
+    # Nothing for a lecture. It is named and cannot be opened.
+    document_id: uuid.UUID | None
     title: str
-    kind: DocumentKind
+    kind: DocumentKind | None
     first_page: int | None
     last_page: int | None
 
@@ -62,7 +65,7 @@ class LessonOut(BaseModel):
     states: list[Literal["done", "parked", "now", "left"]] = []
     done: int = 0
     parked: int = 0
-    # Nothing for an introduction, which comes from no file.
+    # Nothing for general text by ASCEND, which comes from no file.
     source: LessonSource | None = None
     needs: list[NeedOut] = []
 
@@ -119,8 +122,8 @@ class ActionIn(BaseModel):
     client_id: ClientId
     version: int = Field(ge=1, le=1_000_000)
     kind: Literal["try", "skip", "ready", "reread", "answer", "claim", "continue", "park"]
-    # What was picked in the drawing of a guess.
-    pick: Annotated[str, StringConstraints(min_length=1, max_length=20)] | None = None
+    # What was picked in a guess: a device of its drawing, or one of its answers in words.
+    pick: Annotated[str, StringConstraints(min_length=1, max_length=PICK)] | None = None
     answer: AnswerIn | None = None
     confidence: Confidence | None = None
     response_ms: Milliseconds | None = None
@@ -145,17 +148,20 @@ class Device(BaseModel):
 
 
 class TryOut(BaseModel):
-    """A guess before the explanation. Which device is right is not in here."""
+    """A guess before the explanation, from a drawing or in words. Which one is right is not in here."""
 
-    scene: Literal["root"]
+    scene: Literal["root", "words"]
     ask: str
     about: str
     hint: str
-    example: list[Device]
-    # The one that wins in the example.
-    best: str
-    tag: str
-    devices: list[Device]
+    # What can be picked: the names of the devices, or an answer in words.
+    options: list[str]
+    # In words: a case like it, solved. From a drawing: the devices of one, and which of them wins.
+    shown: str = ""
+    example: list[Device] = []
+    best: str = ""
+    tag: str = ""
+    devices: list[Device] = []
     # What was picked and is not right.
     wrong: list[str]
     left: int
@@ -169,20 +175,30 @@ class TieOut(BaseModel):
 
 
 class SceneOut(BaseModel):
-    """The drawing of a part, solved, with the few words that belong to it. Never while a guess or a question is open."""
+    """What was guessed at, solved, with the few words that belong to it. Never while a guess or a question is open."""
 
-    scene: Literal["root"]
-    devices: list[Device]
+    scene: Literal["root", "words"]
+    devices: list[Device] = []
     right: str
-    tag: str
-    # What the guess came to. Empty for whoever went on without one.
+    tag: str = ""
+    # What the guess came to, and whether it was right in the end. Empty for whoever went on without one.
     line: str
+    found: bool
     wrong: list[str]
     name: str
     # Empty when somebody changed the words of the part by hand: then those are shown.
     point: str
     text: str
-    tie: TieOut
+    tie: TieOut | None = None
+
+
+class MistakeNote(BaseModel):
+    """How an idea stands in the notebook of mistakes, and by which name it is found there."""
+
+    concept_id: uuid.UUID
+    state: MistakeState
+    # The point that was missing when it went wrong last. Empty for a question that has none, like one with choices.
+    missed: str = ""
 
 
 class Track(BaseModel):
@@ -254,6 +270,8 @@ class SessionOut(BaseModel):
     id: uuid.UUID
     lesson_id: uuid.UUID
     subject_id: uuid.UUID
+    # The short name of a subject that ASCEND wrote: the app draws the place that was made for it.
+    starter: str | None = None
     lesson_title: str
     origin: Origin
     status: Literal["active", "completed", "abandoned"]
@@ -265,13 +283,19 @@ class SessionOut(BaseModel):
     can_park: bool
     # This part has a page of its own. While a question is open nothing more is said of it, because its name can be the answer.
     drawn: bool = False
+    # Whether a drawing is on that page, so that there is something to cover while a question is open.
+    pictured: bool = False
+    # Whether a guess was made before this part was explained.
+    tried: bool = False
     trial: TryOut | None = None
     scene: SceneOut | None = None
     explain: ExplainOut | None = None
     question: QuestionOut | None = None
     feedback: FeedbackOut | None = None
     # How this idea stands in the notebook of mistakes after the answer, for a part with a page of its own.
-    mistake: MistakeState | None = None
+    mistake: MistakeNote | None = None
+    # When it comes back for a review, if it has a card already. Nothing before its first time.
+    due_at: datetime | None = None
     growth: Growth | None = None
     repair: RepairOut | None = None
     link: LinkStep | None = None

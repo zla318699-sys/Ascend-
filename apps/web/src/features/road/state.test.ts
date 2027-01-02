@@ -1,5 +1,6 @@
 import type { Schemas } from '@/api/types';
-import { cardOf, daysUntil, examOf, levelOf, lineOf, litIn, roadOf, standAt, wayInto, worldOf, type Before, type Home, type Lesson, type Queue } from './state';
+import { daysUntil } from '@/i18n/days';
+import { cardOf, examOf, levelOf, lineOf, litIn, roadOf, standAt, subjectOn, wayInto, type Before, type Home, type Lesson, type Queue } from './state';
 
 const NOW = new Date('2026-12-29T10:00:00');
 const SUBJECT = 'sw';
@@ -25,14 +26,20 @@ const road = (lessons: Lesson[], more: { queue?: Queue; home?: Home; chosen?: st
 const L4: Part[] = ['left', 'left', 'left', 'left'];
 const D4: Part[] = ['done', 'done', 'done', 'done'];
 
-describe('which subject has a world', () => {
-  const subject = (title: string) => ({ id: title, title }) as Schemas['SubjectGrowth'];
-  it('is Switching, whatever stands around its name', () => {
-    expect(worldOf(subject('Switching'))).toBe('switching');
-    expect(worldOf(subject(' switching 2 '))).toBe('switching');
-    expect(worldOf(subject('السويتشات (Switching)'))).toBe('switching');
+describe('which subject stands on the road', () => {
+  const subject = (id: string, concepts = 4) => ({ id, title: id, concepts }) as Schemas['SubjectGrowth'];
+  const of = (subjects: Schemas['SubjectGrowth'][], more: Partial<Home> = {}, last: string | null = null) => subjectOn(home({ subjects, ...more }), last)?.id;
+  const ALL = [subject('linux'), subject('wan'), subject('kab')];
+  it('is the one that was there last on this device', () => { expect(of(ALL, {}, 'kab')).toBe('kab'); });
+  it('is the one with the open lesson on a new device, and else the first', () => {
+    expect(of(ALL, { continue_lesson: at('a', 'wan') as Home['continue_lesson'] })).toBe('wan');
+    expect(of(ALL)).toBe('linux');
   });
-  it('is no other one yet', () => { for (const title of ['Databases', 'Windows', 'Visual Basic', 'المعالجات', '']) expect(worldOf(subject(title))).toBeNull(); });
+  it('is another one when the last was deleted, or belongs to somebody else who signed in here', () => { expect(of(ALL, {}, 'gone')).toBe('linux'); });
+  it('is none that has no idea yet, such as one whose files have not been read', () => {
+    expect(of([subject('mine', 0), subject('wan')], {}, 'mine')).toBe('wan');
+    expect(of([subject('mine', 0)])).toBeUndefined();
+  });
 });
 
 describe('the lesson that the road opens with', () => {

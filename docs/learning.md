@@ -10,7 +10,7 @@ For a teacher, or anyone who wants to know why a lesson behaves as it does. Ever
 | 2 | Find the concepts and what they need first | Sentences that define, compare or list; links between concepts | `library/knowledge.py` |
 | 3 | Cut the lesson into small parts | At most five concepts, in the order they depend on each other | `learning/builder.py` |
 | 4 | Explain one part | The author's own words, or a teacher's edit, in simple Arabic | the study page |
-| 5 | Draw or simulate | Steps, comparisons, layers, a map, one of 22 simulations, or the computer in 3D. Seeing first or reading first is the learner's choice | `features/study/visual`, `features/studio` |
+| 5 | Draw or simulate | Steps, comparisons, layers, a map, one of 28 simulations, or the computer in 3D. Seeing first or reading first is the learner's choice | `features/study/visual`, `features/studio` |
 | 6 | Stop | The explanation leaves the screen | `learning/engine.py` |
 | 7 | Ask, without showing the answer | The key stays on the server | `learning/service.py` |
 | 8 | Wait | There is no way around the question | `learning/engine.py` |

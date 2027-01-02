@@ -20,6 +20,7 @@ export const router = createBrowserRouter([
         children: [
           { path: 'signin', lazy: async () => ({ Component: (await import('@/features/auth/sign-in')).SignIn }) },
           { path: 'register', lazy: async () => ({ Component: (await import('@/features/auth/register')).Register }) },
+          { path: 'code', lazy: async () => ({ Component: (await import('@/features/door/door')).Door }) },
           { path: 'recover', lazy: async () => ({ Component: (await import('@/features/auth/recover')).Recover }) },
         ],
       },
@@ -63,6 +64,8 @@ export const router = createBrowserRouter([
               { path: 'classes', lazy: async () => ({ Component: (await import('@/features/classes/classes')).Classes }) },
               { path: 'classes/:classId', lazy: async () => ({ Component: (await import('@/features/classes/class-page')).ClassPage }) },
               { path: 'classes/:classId/students/:studentId', lazy: async () => ({ Component: (await import('@/features/classes/student')).StudentPage }) },
+              { path: 'students', lazy: async () => ({ Component: (await import('@/features/students/students')).Students }) },
+              { path: 'students/new', lazy: async () => ({ Component: (await import('@/features/students/new-student')).NewStudent }) },
               { path: 'institute', lazy: async () => ({ Component: (await import('@/features/institute/institute')).Institute }) },
               { path: 'lab', lazy: async () => ({ Component: (await import('@/features/lab/lab')).StyleLab }) },
               {

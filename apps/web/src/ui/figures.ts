@@ -1,2 +1,2 @@
 /** The figures of hairline (MIT, Lucas Marques) that ASCEND draws. They arrive together, with the first drawing that comes into view. */
-export { basket, branches, cabinet, dish, drawer, elevator, exploded, format, hub, keyboard, laptop, lockers, loupe, padlock, patch, phone, plot, plug, query, rail, rebuild, relay, router, settle, sieve, stack, terminal, turntable, vault } from '@lucasmarkes/hairline';
+export { basket, branches, cabinet, dish, drawer, elevator, exploded, format, hub, keyboard, laptop, lockers, loupe, padlock, patch, phone, plot, plug, query, rail, rebuild, relay, router, settle, sieve, stack, terminal, terrain, turntable, vault } from '@lucasmarkes/hairline';

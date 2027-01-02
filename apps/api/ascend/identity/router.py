@@ -15,15 +15,15 @@ from ..core.security import csrf_for
 from . import schemas as s
 from . import service
 from .models import AuthSession, Membership, Organization, User
-from .permissions import permissions_for
+from .permissions import permissions_for, with_owner
 
 router = APIRouter(tags=["identity"])
 
 
-def _set_cookie(response: Response, token: str) -> None:
+def set_cookie(response: Response, token: str, days: int) -> None:
     c = get_settings()
     response.set_cookie(
-        c.cookie_name, token, max_age=c.session_absolute_days * 86_400, httponly=True,
+        c.cookie_name, token, max_age=days * 86_400, httponly=True,
         secure=c.cookie_secure, samesite="lax", path="/",
     )  # fmt: skip
 
@@ -43,7 +43,7 @@ def describe(session: AuthSession) -> s.MeOut:
             ),
             organization=s.OrganizationOut(id=org.id, name=org.name, kind=org.kind, role=role),
             role=role,
-            permissions=sorted(permissions_for(org.kind, role)),
+            permissions=sorted(with_owner(user, permissions_for(org.kind, role))),
             csrf_token=csrf_for(session.id),
             memberships=service.memberships_of(db, user.id),
         )  # fmt: skip
@@ -58,7 +58,7 @@ def read_auth_options() -> s.AuthOptions:
 def register(data: s.Register, request: Request, response: Response) -> s.MeOut:
     with session_for() as db:
         session, token = service.register(db, data, address(request), request.headers.get("user-agent", ""))
-    _set_cookie(response, token)
+    set_cookie(response, token, get_settings().session_absolute_days)
     return describe(session)
 
 
@@ -66,7 +66,7 @@ def register(data: s.Register, request: Request, response: Response) -> s.MeOut:
 def login(data: s.Login, request: Request, response: Response) -> s.MeOut:
     with session_for() as db:
         session, token = service.login(db, data, address(request), request.headers.get("user-agent", ""))
-    _set_cookie(response, token)
+    set_cookie(response, token, get_settings().session_absolute_days)
     return describe(session)
 
 

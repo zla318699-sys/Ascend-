@@ -33,7 +33,7 @@ function Points({ title, points, tone, H }: { title: string; points: Point[]; to
 }
 
 /** Lets a learner tick key points they said in other words. */
-function Claim({ points, onClaim, busy }: { points: Point[]; onClaim: (ids: string[]) => void; busy: boolean }) {
+export function Claim({ points, onClaim, busy }: { points: Point[]; onClaim: (ids: string[]) => void; busy: boolean }) {
   const { t } = useI18n();
   const [open, setOpen] = useState(false);
   const [ids, setIds] = useState<string[]>([]);
@@ -52,7 +52,7 @@ function Claim({ points, onClaim, busy }: { points: Point[]; onClaim: (ids: stri
   );
 }
 
-const given = (f: Feedback) => (typeof f.given.text === 'string' ? f.given.text : '');
+export const given = (f: Feedback) => (typeof f.given.text === 'string' ? f.given.text : '');
 
 /** Everything after the verdict: what was right, what was missing, the answer, why, and the page it comes from. `H` is one under the heading of the verdict. */
 export function FeedbackDetails({ feedback: f, kind, H = 'h3', onClaim, claiming = false }: { feedback: Feedback; kind: Schemas['QuestionOut']['kind']; H?: 'h2' | 'h3'; onClaim?: (ids: string[]) => void; claiming?: boolean }) {

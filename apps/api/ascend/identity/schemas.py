@@ -103,6 +103,7 @@ class PasswordChange(BaseModel):
 
 
 class Confirm(BaseModel):
+    # A learner who came in with a code has no password, and types the code here.
     password: Annotated[str, StringConstraints(max_length=200)]
 
 
@@ -118,7 +119,8 @@ class RecoveryCodes(BaseModel):
 
 class UserOut(BaseModel):
     id: uuid.UUID
-    email: str
+    # None for a learner who came in with a code. Then there is no password either.
+    email: str | None
     display_name: str
     preferences: Preferences
     onboarded: bool
@@ -155,3 +157,59 @@ class SwitchOrg(BaseModel):
 class ProfilePatch(BaseModel):
     display_name: Name | None = None
     onboarded: bool | None = None
+
+
+# --- codes --------------------------------------------------------------------
+
+
+class CodeEntry(BaseModel):
+    code: Annotated[str, StringConstraints(max_length=40)]
+    # What the phone calls itself. The owner sees it when another phone asks to be let in.
+    phone: Annotated[str, StringConstraints(strip_whitespace=True, max_length=80)] = ""
+
+
+class EntryOut(BaseModel):
+    """Where somebody at the door stands. `me` is there only for whoever is in."""
+
+    status: Literal["in", "waiting", "refused"]
+    asked_at: datetime | None = None
+    me: MeOut | None = None
+
+
+class NewStudent(BaseModel):
+    name: Name
+
+
+class NewCodeOut(BaseModel):
+    """The code is in this answer and nowhere else. After it only a digest is left."""
+
+    id: uuid.UUID
+    name: str
+    code: str
+    closes_at: datetime
+
+
+class AskingOut(BaseModel):
+    id: uuid.UUID
+    phone: str
+    asked_at: datetime
+    # It calls itself what the old one did. Most often the app was removed and put back.
+    same_phone: bool
+
+
+class LearnerOut(BaseModel):
+    id: uuid.UUID
+    name: str
+    state: Literal["new", "in", "waiting", "closed", "stopped"]
+    phone: str | None
+    last_seen_at: datetime | None
+    closes_at: datetime | None
+    stopped_at: datetime | None
+    asking: AskingOut | None
+
+
+class LearnersOut(BaseModel):
+    # Whoever was stopped, or never came in time, is not counted.
+    count: int
+    limit: int
+    students: list[LearnerOut]

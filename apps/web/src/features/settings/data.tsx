@@ -9,15 +9,13 @@ import { useWords } from '@/i18n/words';
 import { Button } from '@/ui/button';
 import { Dialog } from '@/ui/dialog';
 import { Chip, ErrorState, Held, LoadingBlock, Notice } from '@/ui/feedback';
-import { PasswordField } from '@/ui/field';
 import { Group } from './group';
-import { settingsWords } from './settings-words';
+import { Proof } from './proof';
 import { prefWords } from './settings-words';
 
 function Export() {
   const { number, date } = useI18n();
   const pr = useWords(prefWords);
-  const st = useWords(settingsWords);
   const client = useQueryClient();
   const [password, setPassword] = useState('');
   const state = useQuery({ queryKey: ['export'], queryFn: () => api.get<Schemas['ExportOut']>('/me/export'), refetchInterval: (q) => (q.state.data?.status === 'preparing' ? 2000 : false) });
@@ -32,7 +30,7 @@ function Export() {
       {s?.status !== 'preparing' ? (
         <form className="grid max-w-md gap-4" onSubmit={(e) => { e.preventDefault(); if (password) ask.mutate(); }}>
           {ask.isError ? <ErrorState error={ask.error} /> : null}
-          <PasswordField label={st('currentPassword')} autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />
+          <Proof value={password} onChange={setPassword} />
           <Button type="submit" look="quiet" className="w-fit" busy={ask.isPending} disabled={!password}>{pr('exportAsk')}</Button>
         </form>
       ) : null}
@@ -75,7 +73,6 @@ function Models() {
 function Remove() {
   const { t } = useI18n();
   const pr = useWords(prefWords);
-  const st = useWords(settingsWords);
   const adopt = useAdoptMe();
   const [open, setOpen] = useState(false);
   const [password, setPassword] = useState('');
@@ -87,7 +84,7 @@ function Remove() {
         <form className="grid gap-4" onSubmit={(e) => { e.preventDefault(); if (password) remove.mutate(); }}>
           <p>{pr('removeHint')}</p>
           {remove.isError ? <ErrorState error={remove.error} /> : null}
-          <PasswordField label={st('currentPassword')} hint={pr('removeConfirm')} autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />
+          <Proof value={password} onChange={setPassword} hint={pr('removeConfirm')} />
           <div className="flex gap-2"><Button type="submit" look="danger" busy={remove.isPending} disabled={!password}>{pr('removeAsk')}</Button><Button look="quiet" onClick={() => setOpen(false)}>{t('common.cancel')}</Button></div>
         </form>
       </Dialog>

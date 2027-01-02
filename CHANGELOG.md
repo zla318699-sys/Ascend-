@@ -4,7 +4,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## Unreleased
 
-On top of 0.4.0. No table changes, and one font was added. Before and after: [the lesson and the review](docs/evidence/lab/README.md), [Today and the rail](docs/evidence/today/README.md), [the three of them in use](docs/evidence/use/README.md).
+On top of 0.4.0. One migration (0008), and one font was added. Before and after: [the lesson and the review](docs/evidence/lab/README.md), [Today and the rail](docs/evidence/today/README.md), [the three of them in use](docs/evidence/use/README.md).
 
 ### For learners
 
@@ -22,8 +22,21 @@ On top of 0.4.0. No table changes, and one font was added. Before and after: [th
 
 ### Locked, and off for everybody
 
-- **The first page of Switching as a road of stations** through a world that is drawn for it ([how it looks](docs/evidence/worlds/step1/README.md), [why](docs/adr/0023-a-world-for-each-subject.md)). A station is understood, fading, where one stands, or not yet, and says so by its shape and in words. One gold button goes on with the lesson, one line leads to the review that is due, and the plan, the exams, the mistakes, the notes, asking and the labs are on a page "Me". It is opened on one device from the Style Lab and closed again from "Me". Whoever does not open it fetches nothing of it.
-- The font Baloo Bhaijaan 2 (SIL Open Font License 1.1) is in the app for it. A lesson says which idea each of its parts teaches, one new field in the answer of the server. No table changes.
+- **The first page as a road of stations**, for every subject. Each of the six of the second term has a place that was drawn for it: a market, a big tree, a harbour, space, a house of robots and a beehive. Every other subject goes through the night of Switching. The sheet of the lessons leads to the road of another subject, and the one that was studied last is there again. ([how it looks](docs/evidence/worlds/step1/README.md), [why](docs/adr/0023-a-world-for-each-subject.md)). A station is understood, fading, where one stands, or not yet, and says so by its shape and in words. One gold button goes on with the lesson, one line leads to the review that is due, and the plan, the exams, the mistakes, the notes, asking and the labs are on a page "Me". It is opened on one device from the Style Lab and closed again from "Me". Whoever does not open it fetches nothing of it.
+- The font Baloo Bhaijaan 2 (SIL Open Font License 1.1) is in the app for it. A lesson says which idea each of its parts teaches, and the home page and a lesson say the short name of a subject that ASCEND wrote: two new fields in the answers of the server. No table changes.
+
+- **A learner can come in with a code**, without an email and without a password ([why, and how](docs/adr/0024-a-learner-comes-in-with-a-code.md)). The code opens on one phone. On another one it waits until whoever runs the app allows it, and then the old phone is signed out. There is a page for the codes and the phones, open to that person alone. Migration 0008 adds two tables and three columns, and takes nothing away. The way in with an email stays for everybody who has one.
+
+### The subjects of the second term
+
+- **Six subjects take the place of the seven before them**: small business (KAB), Linux, advanced databases, wide area networks, applied labs, and office and internet applications. Each opens with six lessons, 172 parts and 699 questions in all, written by the ASCEND team in their own words from the notes of the subject. Each part says which notes and which page, and begins with a guess. They were read again beside the newest notes and the exams at hand. Two books of the ministry are pictures of pages and could not be read, so no teacher and no such book has confirmed them yet.
+- **A lab for each of the six**: a workshop that lacks one ability, folders built with commands, a macro row by row, a line between two routers with a fault in it, eight LEDs on port B, and the table of formulas that the exams ask for. The page of the labs shows these six. The labs of an older subject are there for whoever has it. A part leads to its lab, and only to one of its own subject: Frame Relay led to the Ethernet frame, and a VPN to VLANs, because of a word they share.
+- **Whoever has one of the seven subjects keeps it**, with its reviews and marks. Nobody else is offered them (`ASCEND_OLD_STARTERS` offers them again, for the tests).
+
+### For whoever writes a subject
+
+- **A subject for everybody can be written from lectures.** It lists them, and each part names its lecture and page. A file that leaves one out is refused. The lesson, the station, the explanation and the correction say which page it is. The seven subjects of 0.4.0 are general knowledge and say so, as before.
+- **A part that no drawing carries is guessed at first as well**, in words: a solved case, then two to four answers. It stands on the same calm page, and like that page it is locked.
 
 ### Corrected by using it for ten minutes
 

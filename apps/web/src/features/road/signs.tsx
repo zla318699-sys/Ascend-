@@ -15,8 +15,10 @@ const SIGNS = {
   here: <><circle cx={12} cy={12} r={9.3} fill="none" stroke="var(--here-mark)" strokeWidth={2.2} /><circle cx={12} cy={12} r={5} fill="var(--here-mark)" /></>,
   'not-yet': <><rect x={2.4} y={2.4} width={19.2} height={19.2} rx={6} fill="var(--sign-not-yet)" stroke="#fff" strokeWidth={2.2} /><rect x={7.3} y={11} width={9.4} height={6.6} rx={1.8} fill="#fff" /><path {...line} strokeWidth={1.8} d="M9.2 11V9.2a2.8 2.8 0 0 1 5.6 0V11" /></>,
   exam: <><circle cx={12} cy={12} r={8.5} fill="var(--moon-face)" stroke="var(--moon-edge)" strokeWidth={1.3} /><g fill="var(--moon-spot)"><circle cx={9.2} cy={9.6} r={1.7} /><circle cx={14.6} cy={13.6} r={1.3} /><circle cx={10} cy={15.2} r={1} /></g></>,
-} satisfies Record<State | 'exam', ReactNode>;
-export const Sign = ({ of, className }: { of: State | 'exam'; className?: string }) => <svg viewBox="0 0 24 24" aria-hidden className={`road-sign ${className ?? ''}`}>{SIGNS[of]}</svg>;
+  // Where no moon is at the end of the road: a flag.
+  goal: <><circle cx={12} cy={12} r={9.6} fill="var(--gold-flat)" stroke="var(--gold-lip)" strokeWidth={1.4} /><path d="M9 18V6.6l7.6 2.9L9 12.6" fill="var(--on-gold)" stroke="var(--on-gold)" strokeWidth={1.7} strokeLinejoin="round" strokeLinecap="round" /></>,
+} satisfies Record<State | 'exam' | 'goal', ReactNode>;
+export const Sign = ({ of, className }: { of: State | 'exam' | 'goal'; className?: string }) => <svg viewBox="0 0 24 24" aria-hidden className={`road-sign ${className ?? ''}`}>{SIGNS[of]}</svg>;
 
 const dot = (x: number, y: number, r: number) => `M${x - r} ${y}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0`;
 const ICONS = {
@@ -32,6 +34,7 @@ const ICONS = {
   exam: `${dot(12, 12, 8.5)}M9 9.5h.1M14.5 13.5h.1M10 15h.1`, wrong: 'M6 3.5h9.5A2.5 2.5 0 0 1 18 6v14.5H8a2 2 0 0 1-2-2zM10 8.5l4 4M14 8.5l-4 4',
   note: 'M5 4.5h14v10l-5 5H5zM14 19.5v-5h5M8.5 9h7', timer: `${dot(12, 13, 7.5)}M12 9v4l2.5 1.5M9.5 2.5h5`,
   sliders: `M3.5 7.5h9M18.5 7.5h2M3.5 16.5h2M11.5 16.5h9${dot(15.5, 7.5, 2.7)}${dot(8.5, 16.5, 2.7)}`, level: 'M4 20h16M7 16v-4M12 16V7M17 16v-6',
+  close: 'M6 6l12 12M18 6L6 18', again: 'M19.5 12a7.5 7.5 0 1 1-2.3-5.4M19.5 3.5v4.2h-4.2', hidden: 'M4 12c2-3.5 5-5.5 8-5.5s6 2 8 5.5M4.5 4.5l15 15M9.8 14.3a3 3 0 0 1-.6-3.2',
   door: 'M6 20.5V5a1.5 1.5 0 0 1 1.5-1.5h9A1.5 1.5 0 0 1 18 5v15.5M4 20.5h16M14.5 12v.1',
   people: `${dot(9, 9, 3.2)}M3.5 19c.6-3.5 2.8-5 5.5-5s4.9 1.5 5.5 5M15.5 6.2a3 3 0 0 1 0 5.6M17 14.5c2 .5 3.2 2 3.5 4.5`,
 } as const;

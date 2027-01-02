@@ -1,9 +1,12 @@
-import { bodyOf, nameOf, wayOf, type Room } from './way';
+import { bodyOf, footOf, nameOf, wayOf, type Room } from './way';
+import { worldNamed } from './world';
+
+const MOON = worldNamed('switching').end;
 
 /** Names as they are in the first lessons: one line, or two with the word under it. */
 const line = (w: number) => ({ w, h: 39 }), two = (w: number) => ({ w, h: 62 });
-const phone = (more: Partial<Room> = {}): Room => ({ width: 390, height: 844, title: 107, head: 151, foot: 213, names: [line(144), line(232), two(164), line(204)], exam: { w: 121, h: 60 }, current: 2, moon: 1, ...more });
-const computer = (more: Partial<Room> = {}): Room => ({ width: 1208, height: 900, title: 0, head: 0, foot: 0, names: [line(144), line(232), two(164), line(204)], exam: { w: 121, h: 60 }, current: 2, moon: 1, beside: { width: 400, bottom: 644 }, ...more });
+const phone = (more: Partial<Room> = {}): Room => ({ width: 390, height: 844, title: 107, head: 151, foot: 213, names: [line(144), line(232), two(164), line(204)], exam: { w: 121, h: 60 }, current: 2, moon: 1, end: MOON, ...more });
+const computer = (more: Partial<Room> = {}): Room => ({ width: 1208, height: 900, title: 0, head: 0, foot: 0, names: [line(144), line(232), two(164), line(204)], exam: { w: 121, h: 60 }, current: 2, moon: 1, end: MOON, beside: { width: 400, bottom: 644 }, ...more });
 const near = (got: { x: number; y: number }[], want: [number, number][], by: number) => {
   expect(got).toHaveLength(want.length);
   got.forEach((p, i) => { const [x, y] = want[i]!; expect(Math.hypot(p.x - x, p.y - y), `station ${i + 1} at ${Math.round(p.x)},${Math.round(p.y)}, and not at ${x},${y}`).toBeLessThanOrEqual(by); });
@@ -41,7 +44,9 @@ describe('on every window, for every lesson', () => {
   const rooms: [string, Omit<Room, 'names'>][] = [];
   for (const [w, h] of [[320, 568], [360, 640], [360, 800], [390, 844], [412, 915], [430, 932], [600, 960], [820, 1180]] as const) rooms.push([`phone ${w}x${h}`, phone({ width: w, height: h })]);
   for (const [w, h, bottom] of [[792, 768, 644], [1048, 720, 644], [1134, 768, 644], [1208, 900, 644], [1208, 900, 760], [1688, 1080, 644], [2328, 1300, 644]] as const) rooms.push([`computer ${w}x${h}, ${bottom}`, computer({ width: w, height: h, beside: { width: 400, bottom } })]);
-  for (const [name, room] of rooms) {
+  // A place without a horizon has a larger thing at its end, and keeps it large from far away.
+  const market = worldNamed('market'), wanted = [...rooms, ...rooms.map(([name, room]): typeof rooms[number] => [`${name}, in the market`, { ...room, end: market.end, full: true }])];
+  for (const [name, room] of wanted) {
     it(`${name}: no name covers a station or another name, and nothing leaves the window`, () => {
       for (const n of [1, 2, 3, 4, 5, 8]) for (const current of [-1, 0, n - 1, Math.floor(n / 2)]) for (const tall of [39, 66, 92]) for (const title of [room.title, room.title ? 140 : 0]) {
         const r = filled({ ...room, title, head: title ? title + 44 : 0, current, moon: n % 2 ? 1 : 0.74 }, Array.from({ length: n }, (_, i) => (i % 2 ? tall : tall === 92 ? 39 : tall)));
@@ -114,5 +119,28 @@ describe('the picture behind it', () => {
       expect(p.width / p.height).toBeCloseTo(p.name === 'phone' ? 1080 / 1881 : 1946 / 1170, 2);
     }
   });
+  it('goes up to the top of the page where there is no horizon, and the veil over it ends under the words', () => {
+    const { end } = worldNamed('hive');
+    for (const r of [phone({ end, full: true }), phone({ width: 412, height: 915, end, full: true }), phone({ width: 320, height: 568, end, full: true }), computer({ end, full: true }), computer({ width: 1688, height: 1080, end, full: true })]) {
+      const { picture: p, height, sky } = wayOf(r);
+      expect([p.top, p.left <= 0.5, p.left + p.width >= r.width - 0.5, p.height >= height - 0.5]).toEqual([0, true, true, true]);
+      expect(p.width / p.height).toBeCloseTo(p.name === 'phone' ? 390 / 844 : 973 / 725, 2);
+      expect(sky).toBeGreaterThan(r.head + 60);
+    }
+  });
   it('is the tall one on a phone and the wide one from a tablet on', () => { expect(wayOf(phone()).picture.name).toBe('phone'); expect(wayOf(phone({ width: 820, height: 1180 })).picture.name).toBe('computer'); expect(wayOf(computer()).picture.name).toBe('computer'); });
+});
+
+describe('a place without a horizon', () => {
+  const market = worldNamed('market');
+  it('has a veil behind the words on a tablet as well, which has no column beside the road', () => {
+    const room = phone({ width: 820, height: 1180, full: true, end: market.end });
+    expect(wayOf(room).sky).toBeGreaterThan(room.head + 60);
+  });
+  it('says how far down the station reaches at which the learner stands, with the light round it and its name', () => {
+    const at = { x: 100, y: 500, side: 'l' as const, now: true, tall: true, scale: 1, dx: 82, dy: -12 };
+    expect(footOf(at, line(120))).toBeGreaterThanOrEqual(552);
+    expect(footOf(at, { w: 120, h: 160 })).toBe(568);
+    expect(footOf({ ...at, tall: false }, line(120))).toBe(Math.max(...bodyOf({ ...at, tall: false }).map((b) => b.bottom)));
+  });
 });

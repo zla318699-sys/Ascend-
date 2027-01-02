@@ -1,4 +1,5 @@
 import type { Schemas } from '@/api/types';
+import { daysUntil } from '@/i18n/days';
 
 /*
  * The road out of the server's answers: which lesson it is, what each station shows, and what comes next. Nothing here
@@ -38,12 +39,11 @@ export interface Road {
 /** The ideas that were lit when this device last showed the road, for each lesson. */
 export type Before = Record<string, string[]>;
 
-/** The subjects that have a world so far, by what their learners call them. Any other subject keeps the page that it has. */
-export const worldOf = (subject: { title: string }): 'switching' | null => (/switching/i.test(subject.title) ? 'switching' : null);
-
-const midnight = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
-/** By the calendar: a review that opens at midnight is tomorrow's, also at five to twelve. */
-export const daysUntil = (day: Date, now: Date): number => Math.round((midnight(day) - midnight(now)) / 86_400_000);
+/** The subject whose road is the first page: the one that was studied last on this device, or the one with the open lesson, or the first. */
+export function subjectOn({ subjects, continue_lesson: open }: Pick<Home, 'subjects' | 'continue_lesson'>, last: string | null): Home['subjects'][number] | undefined {
+  const whole = subjects.filter((s) => s.concepts > 0);
+  return whole.find((s) => s.id === last) ?? whole.find((s) => s.id === open?.subject_id) ?? whole[0];
+}
 
 const isDue = (now: Date) => (card: { due_at: string }) => Date.parse(card.due_at) <= now.getTime();
 /** Cards of all subjects that wait for a review now. */

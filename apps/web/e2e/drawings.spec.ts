@@ -7,18 +7,20 @@ test('the studio is an atlas: every simulation has a drawing of its own', async 
   await page.goto('/studio');
   // One is offered first, on a sheet of its own. The others are rows.
   const plates = page.locator('main a[href^="/studio/"] [data-sketch]');
-  await expect(plates).toHaveCount(21);
-  await expect(page.locator('main [data-sketch]')).toHaveCount(22);
+  await expect(plates).toHaveCount(27);
+  await expect(page.locator('main [data-sketch]')).toHaveCount(28);
   const names = await page.locator('main [data-sketch]').evaluateAll((all) => all.map((e) => (e as HTMLElement).dataset.sketch));
-  expect(new Set(names).size).toBe(22);
-  // Only what is seen is drawn, and it answers a pointer.
+  expect(new Set(names).size).toBe(28);
+  // Only what is seen is drawn: the sheet that is offered first is, and what is further down is not.
+  await expect(page.locator('main [data-sketch]').first().locator('svg')).toHaveCount(1);
+  expect(await page.locator('main [data-sketch]:not(:has(svg))').count()).toBeGreaterThan(5);
+  // It answers a pointer.
   const one = plates.and(page.locator('[data-sketch="relay"]'));
   // On a phone each subject is one line until it is opened.
   const group = page.locator('main details', { has: page.locator('[data-sketch="relay"]') });
   if (!(await group.evaluate((e: HTMLDetailsElement) => e.open))) { expect(await one.locator('svg').count()).toBe(0); await group.locator('summary').click(); }
   await one.scrollIntoViewIfNeeded();
   await expect(one.locator('svg')).toHaveCount(1);
-  expect(await page.locator('main [data-sketch]:not(:has(svg))').count()).toBeGreaterThan(5);
   const still = await one.locator('svg').innerHTML();
   const box = (await one.boundingBox())!;
   await page.mouse.move(box.x + box.width * 0.4, box.y + box.height * 0.5);

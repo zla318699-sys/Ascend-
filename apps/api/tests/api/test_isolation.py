@@ -98,8 +98,8 @@ def test_the_application_filters_by_tenant_even_without_row_level_security(two, 
 
 # Read before anyone is known (sign-in, joining) or by the worker for everyone. They hold accounts, hashes and queues.
 WITHOUT_POLICY = {
-    "ai_quotas", "alembic_version", "auth_sessions", "jobs", "join_codes", "login_throttles", "memberships", "organizations",
-    "outbox_events", "recovery_codes", "users",
+    "access_codes", "ai_quotas", "alembic_version", "auth_sessions", "devices", "jobs", "join_codes", "login_throttles",
+    "memberships", "organizations", "outbox_events", "recovery_codes", "users",
 }  # fmt: skip
 
 

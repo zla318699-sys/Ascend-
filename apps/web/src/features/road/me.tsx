@@ -11,10 +11,11 @@ import { useWords } from '@/i18n/words';
 import { Skeleton } from '@/ui/feedback';
 import { lessonsQuery, queueQuery } from './data';
 import { turnRoad } from './key';
+import { lastSubject, useLastWorld } from './last';
 import { Named } from './named';
 import { roadWords } from './road-words';
 import { Icon, Sign, type IconName } from './signs';
-import { levelOf, worldOf, type Home } from './state';
+import { levelOf, subjectOn, type Home } from './state';
 
 /** What is understood, what fades and what is still to come in the subject. Counted from answers and reviews, and never a mark. */
 function Level({ subject }: { subject: { id: string; title: string } }) {
@@ -39,16 +40,17 @@ const Group = ({ title, children }: { title: string; children: ReactNode }) => <
 /** Whatever has no place in the bar has one here: the plan, the exams, what went wrong, the notes, and the tools. */
 export function MePage() {
   const say = useWords(roadWords);
+  const world = useLastWorld();
   const { minutes } = useI18n();
   const { permissions: may, organization, memberships } = useAccount();
   const learns = may.includes('learn');
   const home = useQuery(homeQuery).data;
   // The same answer that the notebook opens with.
   const book = useQuery({ queryKey: [...keys.mistakes, '', null], queryFn: () => api.get<Schemas['MistakesOut']>('/mistakes'), enabled: learns });
-  const subject = home?.subjects.find(worldOf);
+  const subject = home && subjectOn(home, lastSubject());
   const planned = (h: Home) => h.blocks.filter((b) => b.status === 'planned').reduce((all, b) => all + b.minutes, 0);
   return (
-    <div className="road" data-world="switching" data-way="page">
+    <div className="road" data-world={world} data-way="page">
       <div aria-hidden className="road-sky" />
       <div className="road-page">
         <h1>{say('me')}</h1>
@@ -66,8 +68,9 @@ export function MePage() {
           {learns ? <><Tile to="/ask" icon="ask" name={say('askTool')} hint={say('askHint')} /><Tile to="/studio" icon="flask" name={say('labs')} hint={say('labsHint')} /><Tile to="/focus" icon="timer" name={say('focus')} hint={say('focusHint')} /></> : null}
           <Tile to="/settings" icon="sliders" name={say('settings')} hint={say('settingsHint')} />
         </Group>
-        {may.includes('classes.manage') || may.includes('members.manage') || organization.kind !== 'personal' || memberships.length > 1 ? (
+        {may.includes('codes.manage') || may.includes('classes.manage') || may.includes('members.manage') || organization.kind !== 'personal' || memberships.length > 1 ? (
           <Group title={say('places')}>
+            {may.includes('codes.manage') ? <Tile to="/students" icon="people" name={say('learners')} hint={say('learnersHint')} /> : null}
             <Tile to="/classes" icon="people" name={say('classes')} hint={say('classesHint')} />
             {may.includes('members.manage') ? <Tile to="/institute" icon="people" name={say('institute')} hint={say('instituteHint')} /> : null}
           </Group>

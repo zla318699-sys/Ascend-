@@ -123,8 +123,13 @@ def test_a_card_is_compared_with_its_own_answer_and_not_with_that_of_another_que
         if check["suggested_grade"] != 3 or check["missing"]:
             refused.append((answer, check["missing"]))
         for point in turn(student, {"id": card}, "wrote", "حاجة تانية خالص").json()["check"]["missing"]:
-            # What is said to be missing is something that the answer on the card speaks of. A point may be one thing or another.
-            if grade({"kind": "short", "answer": {"points": [point]}}, {"text": answer}).score == 0:
+            # What is said to be missing is something that the answer on the card speaks of. A point may be one thing or
+            # another, and then one of them is enough, as it is when the question itself is marked.
+            either = {**point, "any": point["text"].split(" أو ")}
+            if all(
+                grade({"kind": "short", "answer": {"points": [p]}}, {"text": answer}).score == 0
+                for p in (point, either)
+            ):
                 strange.append((answer, point["text"]))
     assert refused == [], f"{len(refused)} of {len(answers)}: the very words of the answer were not enough"
     assert strange == [], f"{len(strange)} points that the answer does not speak of"

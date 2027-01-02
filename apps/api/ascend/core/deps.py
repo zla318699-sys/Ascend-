@@ -12,8 +12,8 @@ from fastapi import Depends, Request
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from ..identity.models import AuthSession, Membership, Organization, User
-from ..identity.permissions import permissions_for
+from ..identity.models import AuthSession, Device, Membership, Organization, User
+from ..identity.permissions import permissions_for, with_owner
 from ..identity.schemas import Preferences
 from .config import get_settings
 from .db import session_for, utcnow
@@ -101,10 +101,13 @@ def current(request: Request) -> Principal:
             raise AppError(401, "signed_out", "Sign in to continue")
         session, user, org, membership = row
         idle_limit = session.last_seen_at + timedelta(days=settings.session_idle_days)
-        if now >= session.expires_at or now >= idle_limit:
+        # A phone that came in with a code stays in, however long it lies unused.
+        if now >= session.expires_at or (now >= idle_limit and session.device_id is None):
             raise AppError(401, "session_expired", "Your session has ended, sign in again")
         if now - session.last_seen_at > timedelta(minutes=5):
             session.last_seen_at = now
+            if session.device_id:
+                db.get_one(Device, session.device_id).last_seen_at = now
     if request.method not in SAFE:
         sent = request.headers.get("x-csrf-token", "")
         if not same(sent, csrf_for(session.id)):
@@ -113,7 +116,7 @@ def current(request: Request) -> Principal:
     space = request.headers.get("x-ascend-space")
     if space and space != str(org.id):
         raise AppError(409, "space_changed", "This page was opened in another space")
-    return Principal(user, org, membership.role, permissions_for(org.kind, membership.role), session)
+    return Principal(user, org, membership.role, with_owner(user, permissions_for(org.kind, membership.role)), session)
 
 
 Me = Annotated[Principal, Depends(current)]
@@ -143,3 +146,4 @@ Author = Annotated[Principal, Depends(require("library.manage"))]
 ExamAuthor = Annotated[Principal, Depends(require("exams.manage"))]
 Teacher = Annotated[Principal, Depends(require("classes.manage"))]
 Manager = Annotated[Principal, Depends(require("members.manage"))]
+Keeper = Annotated[Principal, Depends(require("codes.manage"))]

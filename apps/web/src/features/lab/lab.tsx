@@ -29,13 +29,13 @@ import { settingsWords } from '@/features/settings/settings-words';
 const own = words({
   title: 'معمل الأشكال', hint: 'نفس الشاشة، ونفس المحتوى، ونفس الوظايف، في تسع ستايلات. بيختلف الشكل بس.', sample: 'البيانات هنا طالب وهمي ثابت، مش بياناتك.',
   screen: 'الشاشة', home: 'اليوم', question: 'سؤال', library: 'المكتبة', parts: 'المكوّنات', size: 'المقاس', desktop: 'كمبيوتر', phone: 'موبايل', view: 'العرض', all: 'كلهم جنب بعض', one: 'واحد واحد', room: 'الغرفة',
-  road: 'الشكل الجديد: طريق بمحطات', roadHint: 'مقفول لكل الناس. تقدر تفتحه على الجهاز ده بس، لمادة Switching، وترجع منه من صفحة «أنا».', roadOpen: 'افتحه على الجهاز ده', roadShut: 'ارجع للشكل القديم',
+  road: 'الشكل الجديد: طريق بمحطات', roadHint: 'مقفول لكل الناس. تقدر تفتحه على الجهاز ده بس، وترجع منه من صفحة «أنا».', roadOpen: 'افتحه على الجهاز ده', roadShut: 'ارجع للشكل القديم',
   base: 'الأساس', use: 'استخدمه في التطبيق', used: 'ستايل {name} اتطبّق.', mine: 'ده ستايلك', prev: 'الستايل اللي قبله', next: 'الستايل اللي بعده', of: '{at} من {total}', frame: '{screen} بستايل {style}',
   name: 'اسمك', email: 'البريد', pick: 'اختار', on: 'مفتوح', off: 'مقفول', primary: 'الزرار الأساسي', quiet: 'زرار هادي', plain: 'زرار نصي', danger: 'امسح', disabled: 'مش متاح', good: 'صح', due: 'قرّب يتنسي', bad: 'غلط', note: 'رسالة بتقول إيه اللي حصل وتعمل إيه.', progress: 'التقدّم', tones: 'الخامات', velvet: 'قطيفة', paper: 'ورق', tint: 'لون هادي', well: 'تجويف',
 }, {
   title: 'Style Lab', hint: 'One screen, one content, the same functions, in nine styles. Only the look differs.', sample: 'The data here is a made-up learner, always the same. It is not yours.',
   screen: 'Screen', home: 'Today', question: 'Question', library: 'Library', parts: 'Parts', size: 'Size', desktop: 'Desktop', phone: 'Phone', view: 'View', all: 'Side by side', one: 'One by one', room: 'Room',
-  road: 'The new look: a road of stations', roadHint: 'Locked for everybody. You can open it on this device only, for Switching, and go back from the page “Me”.', roadOpen: 'Open it on this device', roadShut: 'Back to the old look',
+  road: 'The new look: a road of stations', roadHint: 'Locked for everybody. You can open it on this device only, and go back from the page “Me”.', roadOpen: 'Open it on this device', roadShut: 'Back to the old look',
   base: 'Base', use: 'Use it in the app', used: 'The {name} style is on.', mine: 'This is your style', prev: 'Previous style', next: 'Next style', of: '{at} of {total}', frame: '{screen} in the {style} style',
   name: 'Your name', email: 'Email', pick: 'Choose', on: 'On', off: 'Off', primary: 'Primary button', quiet: 'Quiet button', plain: 'Plain button', danger: 'Delete', disabled: 'Not available', good: 'Right', due: 'Fading', bad: 'Wrong', note: 'A message that says what happened and what to do.', progress: 'Progress', tones: 'Materials', velvet: 'Velvet', paper: 'Paper', tint: 'Quiet colour', well: 'Well',
 });
@@ -70,7 +70,7 @@ function PartsScreen() {
   return (
     <div className="bento @2xl/page:grid-cols-2 @5xl/page:grid-cols-3">
       <Tile className="grid content-start gap-3 p-5"><TileHead title={say('parts')} /><div className="flex flex-wrap gap-2.5"><Button>{say('primary')}</Button><Button look="quiet">{say('quiet')}</Button><Button look="plain">{say('plain')}</Button><Button look="danger">{say('danger')}</Button><Button disabled>{say('disabled')}</Button></div></Tile>
-      <Tile className="grid content-start gap-4 p-5"><TextField label={say('name')} defaultValue="Zain" /><SelectField label={say('pick')}><option>Switching</option></SelectField></Tile>
+      <Tile className="grid content-start gap-4 p-5"><TextField label={say('name')} defaultValue="Zain" /><SelectField label={say('pick')}><option>{SUBJECTS[0]!.title}</option></SelectField></Tile>
       <Tile className="grid content-start gap-3 p-5"><Segmented label={say('view')} value="a" onChange={() => undefined} options={[{ value: 'a', label: '1' }, { value: 'b', label: '2' }, { value: 'c', label: '3' }]} /><Switch label={say('on')} checked onChange={() => undefined} /><Switch label={say('off')} checked={false} onChange={() => undefined} /></Tile>
       <Tile className="grid content-start gap-4 p-5"><div className="flex flex-wrap gap-2"><Chip tone="success">{say('good')}</Chip><Chip tone="due">{say('due')}</Chip><Chip tone="error">{say('bad')}</Chip></div><Meter value={0.62} label={say('progress')} /><Notice tone="info">{say('note')}</Notice></Tile>
       <Tile tone="velvet" petal className="grid content-end gap-1 p-6"><p className="font-title text-title">{say('velvet')}</p><p className="text-small text-muted">{say('tones')}</p></Tile>

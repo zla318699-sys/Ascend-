@@ -4,14 +4,16 @@ import itertools
 import uuid
 
 import pytest
+from helpers import WORDS, from_lectures
 
 from ascend.assessment.grading import grade
 from ascend.core.arabic import ratio
-from ascend.learning.starters import TryFile, files, question_of, trial_of
+from ascend.learning.starters import SubjectFile, TryFile, WordsFile, files, place_of, question_of, trial_of
 from ascend.library.knowledge import concept_key
 
 ALL = [(slug, p, i) for slug, f in files().items() for p in f.parts for i in p.q]
-TRIES = [p for f in files().values() for p in f.parts if p.trial]
+TRIES = [p for f in files().values() for p in f.parts if isinstance(p.trial, TryFile)]
+WORDED = [p.trial for f in files().values() for p in f.parts if isinstance(p.trial, WordsFile)]
 SIMULATIONS = {"mac-learning", "vlan", "stp", "cpu-cycle", "sql-join", "inside-computer"}
 
 
@@ -30,9 +32,32 @@ def right_answer(item, row):
     }[item.kind]
 
 
-def test_all_seven_subjects_are_there():
-    assert len(files()) == 7
-    assert sum(len(f.parts) for f in files().values()) >= 45
+NEW = {"kab", "linux", "advanced-databases", "wan", "applied-labs", "office-apps"}
+BEFORE = {
+    "switching", "visual-basic", "technical-reports", "processors", "computer-services", "windows", "databases",
+}  # fmt: skip
+
+
+def test_the_six_subjects_of_the_second_term_and_the_seven_before_them_are_there():
+    assert set(files()) == NEW | BEFORE
+    assert {slug for slug, f in files().items() if f.old} == BEFORE
+    assert sum(len(files()[slug].parts) for slug in BEFORE) >= 45
+    assert all(len(files()[slug].lesson) >= 6 for slug in NEW)
+
+
+@pytest.mark.parametrize("slug", sorted(NEW))
+def test_a_new_subject_says_which_page_each_part_and_question_came_from(slug):
+    subject = files()[slug]
+    for part in subject.parts:
+        for item in (None, *part.q):
+            place = place_of(subject, part, item)
+            assert place["origin"] == "lecture" and place["title"] in subject.files.values() and place["page"] >= 1
+
+
+@pytest.mark.parametrize("slug", sorted(NEW))
+def test_every_part_of_a_new_subject_begins_with_a_try(slug):
+    # Without one a part opens on the page of before, in the middle of a road that has the new look.
+    assert [p.key for p in files()[slug].parts if p.trial is None] == []
 
 
 def test_every_right_answer_is_marked_right():
@@ -116,3 +141,54 @@ def test_a_try_that_cannot_be_drawn_is_refused(wrong):
     TryFile.model_validate(good)
     with pytest.raises(ValueError):
         TryFile.model_validate({**good, **wrong})
+
+
+def test_a_subject_from_lectures_names_the_file_and_the_page_of_each_thing():
+    subject = SubjectFile.model_validate(from_lectures())
+    part = subject.parts[0]
+    lecture = {"title": "المحاضرة الأولى", "origin": "lecture", "quote": ""}
+    assert place_of(subject, part) == {**lecture, "page": 4}
+    assert [place_of(subject, part, i)["page"] for i in part.q] == [4, 5, 4]
+
+
+def test_what_ascend_wrote_itself_never_claims_a_page():
+    subject = files()["switching"]
+    part = subject.parts[0]
+    assert place_of(subject, part, part.q[0]) == {"title": "محتوى تمهيدي من ASCEND", "origin": "ascend", "quote": ""}
+
+
+@pytest.mark.parametrize(
+    "wrong", [{"from": None}, {"from": {"file": "l9", "page": 1}}, {"from": {"file": "l1", "page": 0}}]
+)
+def test_a_subject_from_lectures_without_a_real_page_is_refused(wrong):
+    with pytest.raises(ValueError):
+        SubjectFile.model_validate(from_lectures(**wrong))
+
+
+def test_a_page_without_a_file_is_refused():
+    subject = from_lectures()
+    with pytest.raises(ValueError):
+        SubjectFile.model_validate({**subject, "files": {}})
+    subject["lesson"][0]["part"][0].pop("from")
+    with pytest.raises(ValueError):
+        # The question still names page 5, of nothing.
+        SubjectFile.model_validate({**subject, "files": {}})
+
+
+def test_a_part_without_a_drawing_can_be_guessed_at_in_words():
+    trial = SubjectFile.model_validate(from_lectures(**{"try": WORDS})).parts[0].trial
+    assert isinstance(trial, WordsFile)
+    assert trial.picks == WORDS["options"] and trial.right in trial.picks
+
+
+@pytest.mark.parametrize(
+    "wrong", [{"right": "حاجة تانية"}, {"options": ["واحد"]}, {"options": ["س", "س"], "right": "س"}, {"example": ""}]
+)
+def test_a_guess_in_words_that_cannot_be_answered_is_refused(wrong):
+    with pytest.raises(ValueError):
+        SubjectFile.model_validate(from_lectures(**{"try": {**WORDS, **wrong}}))
+
+
+def test_a_guess_in_words_does_not_give_its_answer_away():
+    for trial in [*WORDED, WordsFile.model_validate(WORDS)]:
+        assert not any(trial.right in said for said in (trial.ask, trial.about, trial.hint, trial.example))

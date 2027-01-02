@@ -20,6 +20,7 @@ from .core.jobs import Worker
 from .core.jobs import work as take_a_turn
 from .core.middleware import Compact, Guard
 from .core.ratelimit import rate_limit
+from .identity.codes_router import router as codes
 from .identity.router import router as identity
 from .institute.router import router as institute
 from .learning import store as _store  # noqa: F401  (builds lessons when a file is ready)
@@ -83,7 +84,7 @@ def create_app() -> FastAPI:
     app.add_middleware(Guard)
     api = APIRouter(prefix="/api/v1", responses={"4XX": {"model": errors.Problem}})
     for router in (
-        identity, library, uploads, google_drive, learning, assessment, memory, planner, analytics, tutor, institute, notifications,
+        identity, codes, library, uploads, google_drive, learning, assessment, memory, planner, analytics, tutor, institute, notifications,
         automation, privacy,
     ):  # fmt: skip
         api.include_router(router)

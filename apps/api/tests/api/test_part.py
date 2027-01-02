@@ -1,8 +1,8 @@
 """One part of a lesson on a page of its own: the guess before the explanation, and what the server says and keeps of it."""
 
 import pytest
-from helpers import FORBIDDEN, Study, keys_in
-from sqlalchemy import text
+from helpers import FORBIDDEN, WORDS, Study, from_lectures, keys_in
+from sqlalchemy import column, func, select, table, text
 
 from ascend.learning import service, starters
 from ascend.library.knowledge import concept_key
@@ -78,19 +78,29 @@ def test_a_wrong_guess_says_where_and_after_the_second_the_explanation_comes(stu
     now = study.act("try", pick="SW3").json()
     assert (now["step"], now["trial"], now["explain"]["title"]) == ("explain", None, "Root Bridge")
     scene = now["scene"]
-    assert (scene["right"], scene["wrong"], scene["line"]) == ("SW2", ["SW1", "SW3"], TRIAL.no)
+    assert (scene["right"], scene["wrong"], scene["line"], scene["found"]) == ("SW2", ["SW1", "SW3"], TRIAL.no, False)
     assert (scene["point"], scene["text"], scene["name"]) == (TRIAL.point, TRIAL.short, TRIAL.name)
 
 
 def test_a_right_guess_says_why(study):
     study.act("try", pick="SW1")
     scene = study.act("try", pick="SW2").json()["scene"]
-    assert (scene["line"], scene["wrong"]) == (TRIAL.yes, ["SW1"])
+    assert (scene["line"], scene["wrong"], scene["found"]) == (TRIAL.yes, ["SW1"], True)
+    # That a guess was made is said for as long as the part lasts, and which one it was is not said while a question is open.
+    asked = study.act("ready").json()
+    assert (asked["tried"], asked["scene"]) == (True, None)
 
 
 def test_whoever_does_not_want_to_guess_goes_on(study):
     now = study.act("skip").json()
-    assert (now["step"], now["scene"]["line"], now["scene"]["wrong"]) == ("explain", "", [])
+    scene = now["scene"]
+    assert (now["step"], scene["line"], scene["wrong"], scene["found"], now["tried"]) == (
+        "explain",
+        "",
+        [],
+        False,
+        False,
+    )
     refused = study.act("try", pick="SW2")
     assert (refused.status_code, refused.json()["code"]) == (409, "wrong_step")
 
@@ -119,9 +129,12 @@ def test_a_guess_at_a_part_that_was_studied_before_says_so(student, lesson, owne
 def test_a_guess_changes_nothing_that_is_known(study, student, owner):
     assert [study.act("try", pick=x).status_code for x in ("SW1", "SW3")] == [200, 200]
     with owner.connect() as db:
-        for table in ("attempts", "mastery", "cards", "confusions"):
-            count = f"select count(*) from {table} t join users u on u.id = t.user_id where u.email = :e"  # noqa: S608
-            assert db.scalar(text(count), {"e": student.email}) == 0, table
+        users = table("users", column("id"), column("email"))
+        for name in ("attempts", "mastery", "cards", "confusions"):
+            its = table(name, column("user_id"))
+            theirs = its.join(users, users.c.id == its.c.user_id)
+            count = select(func.count()).select_from(theirs).where(users.c.email == student.email)
+            assert db.scalar(count) == 0, name
     assert student.get("/mistakes").json()["items"] == []
 
 
@@ -179,15 +192,36 @@ def test_the_correction_says_how_the_notebook_stands(study, student, lesson, own
     study.act("skip")
     study.act("ready")
     now = study.act("answer", answer={"text": "مش عارف"}).json()
-    assert now["mistake"] == "open"
+    idea = lesson["concept_ids"][lesson["concepts"].index("Root Bridge")]
+    missed = now["feedback"]["missing"][0]["text"]
+    assert now["mistake"] == {"concept_id": idea, "state": "open", "missed": missed}
+    assert [x["concept"]["id"] for x in student.get("/mistakes").json()["items"]] == [idea]
     now = study.act("continue").json()
     assert (now["step"], now["mistake"], now["scene"]["tie"]["right"]) == ("repair", None, "SW1")
     study.act("ready")
-    assert study.act("answer", answer=study.right(owner)).json()["mistake"] == "healing"
+    # What was missing then is said again when it is mended, whatever the question was this time.
+    assert study.act("answer", answer=study.right(owner)).json()["mistake"] == {
+        "concept_id": idea,
+        "state": "healing",
+        "missed": missed,
+    }
     student.delete(f"/study-sessions/{study.now['id']}")
     again = begin(student, lesson)
     again.act("ready")
-    assert again.act("answer", answer=again.right(owner)).json()["mistake"] == "fixed"
+    assert again.act("answer", answer=again.right(owner)).json()["mistake"]["state"] == "fixed"
+
+
+def test_the_correction_says_when_an_idea_comes_back_that_has_a_card_already(study, student, lesson, owner):
+    """Before the first time there is none, and then it is the learner's own first step. Studying again postpones nothing."""
+    study.act("skip")
+    study.act("ready")
+    assert study.act("answer", answer=study.right(owner)).json()["due_at"] is None
+    study.act("continue")
+    student.delete(f"/study-sessions/{study.now['id']}")
+    again = begin(student, lesson)
+    again.act("ready")
+    due = again.act("answer", answer=again.right(owner)).json()["due_at"]
+    assert due and due == student.get("/reviews/queue").json()["next_due_at"]
 
 
 def test_words_changed_by_hand_win(study, student, lesson):
@@ -207,3 +241,44 @@ def test_a_renamed_idea_keeps_its_guess(student, lesson):
 def test_another_wording_is_closed_while_a_guess_is_open(study, student):
     refused = student.post(f"/study-sessions/{study.now['id']}/rephrase", {"style": "simple"})
     assert (refused.status_code, refused.json()["code"]) == (409, "wrong_step")
+
+
+@pytest.fixture
+def worded(student, monkeypatch):
+    """A lesson of a subject from lectures whose part is guessed at in words."""
+    made = starters.SubjectFile.model_validate(from_lectures(**{"try": WORDS}))
+    starters.trial_of("switching", "x")  # Read once before the list is another one.
+    monkeypatch.setattr(starters, "files", lambda: {"memory": made})
+    monkeypatch.setattr(starters, "_trials", lambda: {("memory", concept_key("RAM")): made.parts[0].trial})
+    subject = student.post("/starters/memory").json()
+    lesson = student.get(f"/subjects/{subject['id']}/lessons").json()[0]
+    created = student.post(f"/lessons/{lesson['id']}/sessions", {"tries": True})
+    assert created.status_code == 201, created.text
+    return Study(student, created.json())
+
+
+def test_a_part_without_a_drawing_is_guessed_at_in_words(worded):
+    now = worded.now
+    assert (now["step"], now["drawn"], now["pictured"]) == ("try", True, False)
+    trial = now["trial"]
+    assert (trial["scene"], trial["options"], trial["shown"]) == ("words", WORDS["options"], WORDS["example"])
+    assert (trial["devices"], trial["example"], trial["best"], trial["tag"]) == ([], [], "", "")
+    said = str(now)
+    assert not any(WORDS[k] in said for k in ("yes", "no", "point", "short", "name"))
+
+
+def test_a_guess_in_words_is_told_like_any_other(worded):
+    now = worded.act("try", pick=WORDS["options"][0]).json()
+    assert (now["step"], now["trial"]["wrong"], now["trial"]["left"]) == ("try", [WORDS["options"][0]], 1)
+    now = worded.act("try", pick=WORDS["right"]).json()
+    scene = now["scene"]
+    assert now["step"] == "explain" and scene["found"] is True and scene["line"] == WORDS["yes"]
+    assert (scene["scene"], scene["devices"], scene["tie"], scene["right"]) == ("words", [], None, WORDS["right"])
+    assert (scene["point"], scene["text"], scene["name"]) == (WORDS["point"], WORDS["short"], WORDS["name"])
+    now = worded.act("ready").json()
+    # An open question says that its part has a page and that there is no drawing to cover, and nothing more.
+    assert (now["step"], now["scene"], now["drawn"], now["pictured"]) == ("recall", None, True, False)
+
+
+def test_a_guess_in_words_takes_only_what_was_offered(worded):
+    assert worded.act("try", pick="حاجة تانية").status_code == 422

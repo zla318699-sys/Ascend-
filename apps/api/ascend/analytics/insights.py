@@ -501,7 +501,7 @@ def _subjects(db: Session, me: Actor) -> list[Subject]:
 
 def _growth(subject: Subject, grown: list[s.LeafOut]) -> s.SubjectGrowth:
     return s.SubjectGrowth(
-        id=subject.id, title=subject.title, origin=subject.origin, concepts=len(grown),
+        id=subject.id, title=subject.title, origin=subject.origin, starter=subject.starter, concepts=len(grown),
         seen=sum(x.answers > 0 for x in grown), mastered=sum(x.level == "mastered" for x in grown),
         fading=sum(x.risk > FADING for x in grown),
         mastery=round(sum(x.mastery for x in grown) / len(grown), 3) if grown else 0,

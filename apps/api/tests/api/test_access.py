@@ -13,10 +13,17 @@ HIDDEN = "GET /integrations/google-drive/callback"
 
 WITHOUT_SIGNING_IN = {
     "GET /health", "GET /auth/options", "POST /auth/register", "POST /auth/login", "POST /auth/recover",
+    "POST /auth/code",
     # A knock for a server that sleeps. It takes nothing and tells nothing.
     "POST /system/work",
     # These ask for a signature instead of a session.
     "POST /automation/hooks/intake", "POST /automation/hooks/plan", "POST /automation/hooks/diagnosis",
+}  # fmt: skip
+
+# Whoever runs the app. No role in a space opens these.
+FOR_THE_OWNER = {
+    "GET /students", "POST /students", "POST /students/{student_id}/code", "POST /students/{student_id}/stop",
+    "POST /phones/{phone_id}/allow", "POST /phones/{phone_id}/refuse",
 }  # fmt: skip
 
 FOR_THE_INSTITUTE = {
@@ -67,4 +74,4 @@ def test_what_a_teacher_and_a_pupil_are_refused(browser):
     for role, refused in (("teacher", FOR_THE_INSTITUTE), ("student", FOR_THE_INSTITUTE | FOR_TEACHERS)):
         person = joined(browser, boss.post("/institute/codes", {"role": role}).json()["code"])
         assert person.me["role"] == role
-        assert {a for a, status in answers(person).items() if status == 403} == refused
+        assert {a for a, status in answers(person).items() if status == 403} == refused | FOR_THE_OWNER

@@ -41,6 +41,13 @@ class Settings(BaseSettings):
 
     session_idle_days: int = 7
     session_absolute_days: int = 30
+    # A learner who came in with a code stays in on that phone. No browser keeps a cookie for longer than this.
+    phone_session_days: int = 400
+    # How many learners the owner may give codes to. Google's limited account for app makers ends at 50 phones.
+    student_limit: int = 50
+    # The seven subjects that came before those of the second term. Nobody is offered them unless this is on, and
+    # who already has one keeps it.
+    old_starters: bool = False
     argon2_memory_kib: int = 47_104
     argon2_time_cost: int = 2
 
@@ -97,6 +104,10 @@ class Settings(BaseSettings):
     @property
     def cookie_name(self) -> str:
         return "__Host-ascend" if self.cookie_secure else "ascend_session"
+
+    @property
+    def phone_cookie_name(self) -> str:
+        return "__Host-ascend-phone" if self.cookie_secure else "ascend_phone"
 
     @property
     def origins(self) -> set[str]:

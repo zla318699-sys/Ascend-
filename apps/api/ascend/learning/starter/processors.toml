@@ -1,5 +1,6 @@
 title = "Processors"
 description = "المعالج: مكوّناته ودورة التعليمات والذاكرة المخبئية"
+old = true
 
 [[lesson]]
 title = "المعالج بينفّذ التعليمة إزاي؟"

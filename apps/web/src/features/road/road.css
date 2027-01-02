@@ -22,6 +22,10 @@
 .road-sky { position: absolute; inset: 0 0 auto; height: 18.75rem; background: var(--sky); }
 .road-stars { position: absolute; left: 0; top: 0; opacity: var(--star-strength); }
 .road-stars path { fill: none; stroke: var(--star); stroke-linecap: round; }
+/* Without a horizon the ground begins at the top, and the words there have a veil of its colour behind them. */
+.road[data-full] { --foot: var(--ground); }
+[data-mode='dark'] .road[data-full] { --foot: var(--sky-top); background: var(--sky-top); }
+.road[data-full][data-way='wide'] .road-sky { mask-image: linear-gradient(270deg, #000 30rem, transparent 46rem); }
 .road-moonlight { position: absolute; translate: -50% -50%; mix-blend-mode: screen; background: radial-gradient(closest-side, rgb(var(--glow-moon) / 0.5), rgb(var(--glow-moon) / 0.185) 45%, transparent); }
 .road-picture { position: absolute; display: block; max-width: none; filter: var(--picture-light); }
 .road-lights { position: absolute; inset: 0; mix-blend-mode: screen; }
@@ -34,6 +38,34 @@
 .road-track .edge { stroke: var(--cable-edge); stroke-width: calc(9.4px * var(--s)); }
 .road-track .on { stroke: var(--cable); stroke-width: calc(7.2px * var(--s)); }
 .road-track .on-lit { stroke: var(--cable-lit); stroke-width: calc(2.2px * var(--s)); translate: 0 calc(-1.2px * var(--s)); }
+/* What the roads of the other places are made of: trail.ts. Everything lies on the ground, so it has a lower side and a shadow under it. */
+.road-trail { position: absolute; inset: 0; overflow: visible; filter: var(--picture-light); }
+.road-trail path { stroke-linejoin: round; stroke-linecap: round; fill: none; }
+.road-trail :is(.side, .side-on) { translate: 0 calc(4.5px * var(--s)); filter: drop-shadow(0 calc(3px * var(--s)) calc(2px * var(--s)) rgb(0 0 0 / 0.2)); }
+.road-trail :is(.side, .side-on, .top, .top-on) { stroke-width: calc(4px * var(--s)); }
+.road-trail .side { fill: var(--step-side); stroke: var(--step-side); }
+.road-trail .top { fill: var(--step); stroke: var(--step); }
+.road-trail .mark { fill: var(--step-mark); }
+.road-trail .side-on { fill: var(--step-on-side); stroke: var(--step-on-side); }
+.road-trail .top-on { fill: var(--step-on); stroke: var(--step-on); }
+.road-trail .mark-on { fill: var(--step-on-mark); }
+.road-trail .twig-shadow { stroke: rgb(4 40 24 / 0.34); stroke-width: calc(27px * var(--s)); translate: 0 calc(9px * var(--s)); }
+.road-trail .twig { stroke: var(--step-side); stroke-width: calc(23px * var(--s)); }
+.road-trail .twig-lit { stroke: var(--step); stroke-width: calc(11px * var(--s)); translate: 0 calc(-4px * var(--s)); }
+.road-trail .lamps { stroke: var(--step-on); stroke-width: calc(8.5px * var(--s)); stroke-dasharray: 0 calc(15px * var(--s)); translate: 0 calc(-7px * var(--s)); filter: drop-shadow(0 0 calc(4px * var(--s)) var(--step-on)); }
+.road-trail .leaf { fill: var(--step-mark); filter: drop-shadow(0 calc(4px * var(--s)) calc(3px * var(--s)) rgb(4 40 24 / 0.3)); }
+.road-trail .leaf-pale { fill: var(--step-on-mark); filter: drop-shadow(0 calc(4px * var(--s)) calc(3px * var(--s)) rgb(4 40 24 / 0.3)); }
+.road-trail .signal { stroke: var(--step); stroke-width: calc(7px * var(--s)); stroke-dasharray: 0 calc(16px * var(--s)); }
+.road-trail .signal-on { stroke: var(--step-on); stroke-width: calc(7.5px * var(--s)); stroke-dasharray: calc(13px * var(--s)) calc(15px * var(--s)); }
+.road-trail .signal-glow { stroke: var(--step-on); stroke-width: calc(15px * var(--s)); opacity: 0.28; }
+.road-trail .flat { stroke: rgb(60 44 120 / 0.3); stroke-width: calc(31px * var(--s)); translate: 0 calc(4px * var(--s)); }
+.road-trail [class^='wire'] { stroke-width: calc(7.4px * var(--s)); stroke-linecap: butt; }
+.road-trail .wire-0 { stroke: var(--step); }
+.road-trail .wire-1 { stroke: var(--step-side); }
+.road-trail .wire-0-on { stroke: #FF5D6C; }
+.road-trail .wire-1-on { stroke: #FFC53A; }
+.road-trail .wire-2-on { stroke: #3CCB8C; }
+.road-trail .wire-3-on { stroke: #4C8BFF; }
 .road-track rect { fill: #fff; filter: drop-shadow(0 0 3px var(--cable)); }
 
 /* What is read first: the subject, the lesson, and how far it has come. */
@@ -72,17 +104,22 @@ button.road-subject::before { content: ''; position: absolute; inset: -0.5rem -0
 [data-side='l'] .road-body { inset-inline-end: calc(-1 * var(--dx)); }
 [data-side='r'] .road-body { inset-inline-start: calc(-1 * var(--dx)); }
 [dir='ltr'] .road-body { transform: scaleX(-1); }
-.road-piece { position: absolute; left: calc(-88px * var(--z)); top: calc(-126px * var(--z)); width: calc(176px * var(--z)); height: calc(190px * var(--z)); pointer-events: none; transform-origin: 50% 82%; transition: scale var(--time-press) var(--spring-press); }
+.road-piece { position: absolute; left: calc(-1px * var(--fx) * var(--z)); top: calc(-1px * var(--fy) * var(--z)); width: calc(1px * var(--fw) * var(--z)); height: calc(1px * var(--fh) * var(--z)); pointer-events: none; transform-origin: 50% 82%; transition: scale var(--time-press) var(--spring-press); }
 .road-piece img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; filter: var(--picture-light); }
+/* What fades keeps its colours and loses their strength. What is locked never had any. */
+.road-piece img[data-fades] { filter: var(--picture-light) saturate(0.4) brightness(0.9); }
 .road-piece svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 /* Only what looks like the station takes the touch: its picture is larger than it, and others stand close by. */
 .road-hit { position: absolute; left: calc(-48px * var(--z)); top: calc(-95px * var(--z)); width: calc(96px * var(--z)); height: calc(132px * var(--z)); border-radius: 45% 45% 42% 42%; cursor: pointer; }
-.road-ring path { fill: none; stroke: var(--ring); stroke-width: 6.8; }
+.road-ring path { fill: none; stroke: var(--ring); stroke-width: 6.8; stroke-linejoin: round; }
+/* On a bright ground a light is seen by the line beside it. */
+.road-ring .edge { stroke: var(--ring-edge, none); stroke-width: 10; }
 .road-ring { filter: drop-shadow(0 0 4.5px color-mix(in srgb, var(--ring) 55%, transparent)); }
 .road-ring .shine { stroke: rgb(255 255 255 / 0.34); stroke-width: 2; translate: 0 -0.9px; }
 .road-ring-round path { stroke: var(--ring-outer); stroke-width: 7.4; }
 .road-ring-round .shine { stroke-width: 2.2; }
 .road-ring-third path { stroke-linecap: round; }
+.road-ring-part path { stroke-linecap: round; stroke-dasharray: 0.33 1; }
 .road-station > button:hover .road-plate, a.road-station:hover .road-plate { translate: 0 -1px; }
 .road-station > button:active .road-plate, a.road-station:active .road-plate { translate: 0 1px; }
 .road-station > button:active .road-piece { scale: 0.975; }
@@ -94,14 +131,15 @@ button.road-subject::before { content: ''; position: absolute; inset: -0.5rem -0
 .road-piece img[data-fresh] { animation: appear var(--motion-calm) var(--ease-enter) backwards; }
 .road-fresh { animation: appear var(--motion-calm) var(--ease-enter) var(--motion-gentle) backwards; }
 
-/* The exam at the horizon. */
+/* The exam at the end. */
 .road-exam .road-hit { left: auto; top: calc(-1 * var(--dy) - 105px * var(--z)); inset-inline-end: calc(-1 * var(--dx) - 53px * var(--z)); width: calc(106px * var(--z)); height: calc(134px * var(--z)); border-radius: 50%; }
+.road[data-full] .road-exam .road-hit { top: calc(-1 * var(--dy) - 122px * var(--z)); inset-inline-end: calc(-1 * var(--dx) - 84px * var(--z)); width: calc(168px * var(--z)); height: calc(150px * var(--z)); border-radius: 30%; }
 
 /* What to do now. One gold button in a screen, near the thumb. */
 .road-card, .road-beside { border: 1.2px solid var(--card-line); border-radius: 1.625rem; background: var(--card-fill); box-shadow: var(--card-shadow); color: var(--text); }
 .road-card { position: fixed; z-index: 26; bottom: calc(var(--reach) + 0.75rem); inset-inline: 0.75rem; max-width: 35rem; margin-inline: auto; padding: 0.75rem 1rem 0.375rem 0.875rem; padding-inline: 1rem 0.875rem; }
 /* A road that is longer than the window goes on under the card. Between the card and the bar nothing of it is read. */
-.road[data-tall]:not([data-way='wide'])::after { content: ''; position: fixed; z-index: 24; inset: auto 0 0; height: calc(var(--reach) + 7rem); background: linear-gradient(to top, var(--ground) calc(var(--reach) + 3.5rem), transparent); pointer-events: none; }
+.road[data-tall]:not([data-way='wide'])::after { content: ''; position: fixed; z-index: 24; inset: auto 0 0; height: calc(var(--reach) + 7rem); background: linear-gradient(to top, var(--foot, var(--ground)) calc(var(--reach) + 3.5rem), transparent); pointer-events: none; }
 .road-now { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; min-height: 3.3125rem; }
 .road-now > [data-first] { display: flex; flex-direction: column-reverse; }
 .road-why { font-size: 0.9375rem; line-height: 1.55; color: var(--text-muted); }
@@ -190,7 +228,7 @@ button.road-subject::before { content: ''; position: absolute; inset: -0.5rem -0
 /* Letters twice as large, or a window too low for a card over it: everything stands under each other, and nothing is cut. */
 .road[data-low] .road-card, .road[data-way='column'] .road-card { position: relative; inset: auto; margin: 0.75rem 0.75rem 0; max-width: none; }
 .road[data-way='column'] { padding-bottom: calc(var(--reach) + 1.5rem); }
-.road[data-way='column'] .road-sky, .road[data-way='page'] .road-sky { height: 30rem; background: linear-gradient(180deg, var(--sky-top), var(--under-sky, var(--ground))); }
+.road[data-way='column'] .road-sky, .road[data-way='page'] .road-sky { height: 30rem; background: linear-gradient(180deg, var(--sky-top), var(--under-sky, var(--foot, var(--ground)))); }
 .road[data-way='column'] .road-subject { margin-inline-end: clamp(52px, 3.5rem, 60px); }
 .road[data-way='column'] .road-now { flex-wrap: wrap; }
 .road[data-way='column'] .road-gold { flex: 1 1 100%; }

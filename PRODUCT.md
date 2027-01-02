@@ -47,7 +47,7 @@ Every sentence that ASCEND shows as knowledge has a page behind it, and says whi
 
 ## Evidence on Hand
 
-- 22 simulations and the introductions to seven subjects, written by ASCEND and marked so.
+- 22 simulations, and the first lessons of six subjects of the second term, written by ASCEND from the notes of each and marked with their page. Introductions to seven older subjects stay with whoever has them.
 - Pictures of every page with fictional people: `docs/evidence`. The people, the institute and the results in them are made up.
 - There are no testimonials, user counts or results of schools. None may be written.
 

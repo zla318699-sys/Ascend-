@@ -21,15 +21,16 @@ const lesson = (id: string, title: string, states: Part[], more: Partial<Lesson>
 }) as Lesson;
 const D4: Part[] = ['done', 'done', 'done', 'done'], L4: Part[] = ['left', 'left', 'left', 'left'];
 const card = (idea: string, due = -1) => ({ id: `${idea}${Math.random()}`, concept_id: idea, due_at: day(due), front: '', back: '', subject: 'Switching' });
-interface Day { lessons?: Lesson[]; cards?: ReturnType<typeof card>[]; home?: Partial<Home>; fails?: string[] }
+interface Day { lessons?: Lesson[]; cards?: ReturnType<typeof card>[]; home?: Partial<Home>; fails?: string[]; /** Lessons of other subjects, by the id of each. */ others?: Record<string, Lesson[]> }
 const MID = [lesson('a', 'السويتش بيعرف يبعت لمين إزاي؟', D4), lesson('b', 'الشبكات الافتراضية VLAN', D4), lesson('c', 'منع الحلقات: STP', ['done', 'done', 'now', 'left'])];
 const EXAM = { id: 'e', title: '', subject: '', subject_id: 'sw', day: '2027-01-05', days_left: 7 };
 
 const sent: { path: string; body: unknown }[] = [];
 const me = { user: { id: 'u', display_name: 'زين', email: '', onboarded: true, preferences: { ladder: [1, 4, 7], locale: 'ar', digits: 'arab' } }, organization: { id: 'o', name: '', kind: 'personal' }, memberships: [{ id: 'o', name: '', kind: 'personal' }], permissions: ['learn', 'library.read', 'library.manage'], csrf_token: 't' };
-function serve({ lessons = MID, cards = [], home = {}, fails = [] }: Day) {
+function serve({ lessons = MID, cards = [], home = {}, fails = [], others = {} }: Day) {
   const answers: [RegExp, () => unknown][] = [
     [/\/auth\/me$/, () => me], [/\/home$/, () => ({ ...HOME, continue_lesson: null, due: 0, next_review_at: null, next_exam: null, subjects: [{ ...HOME.subjects[0]!, id: 'sw', title: 'Switching' }], ...home })],
+    ...Object.entries(others).map(([id, its]): [RegExp, () => unknown] => [new RegExp(`/subjects/${id}/lessons$`), () => its]),
     [/\/subjects\/sw\/lessons$/, () => lessons], [/\/reviews\/queue/, () => ({ due: cards.length, cards, next_due_at: null })],
     [/\/subjects\/sw\/plant$/, () => ({ subject: { id: 'sw', title: 'Switching' }, leaves: [{ concept_id: 'c.1', title: '', level: 'weak', mastery: 0.5, risk: 0.5, answers: 2, last_seen_at: day(-4), due_at: day(-1) }, { concept_id: 'c.0', title: '', level: 'growing', mastery: 0.8, risk: 0, answers: 2, last_seen_at: day(-1), due_at: day(3) }] })],
     [/\/notifications$/, () => ({ unread: 0, items: [] })], [/\/mistakes$/, () => ({ open: 2, healing: 1, fixed: 0, causes: [], items: [], locked: false })], [/\/lessons\/\w+\/sessions$/, () => ({ id: 's-new' })],
@@ -44,7 +45,7 @@ async function open(of: Day, at = '/') {
   serve(of);
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   client.setQueryData(['me'], me);
-  const router = createMemoryRouter([{ element: <><Outlet /><Bar /></>, children: [{ index: true, element: <Road /> }, { path: 'me', element: <MePage /> }, { path: '*', element: <p>somewhere else</p> }] }], { initialEntries: [at] });
+  const router = createMemoryRouter([{ element: <><Outlet /><Bar world="switching" /></>, children: [{ index: true, element: <Road /> }, { path: 'me', element: <MePage /> }, { path: '*', element: <p>somewhere else</p> }] }], { initialEntries: [at] });
   render(<QueryClientProvider client={client}><LookProvider><I18nProvider><RouterProvider router={router} /></I18nProvider></LookProvider></QueryClientProvider>);
   if (at === '/') await screen.findByRole('list', { name: 'محطات الدرس' });
   return router;
@@ -154,6 +155,13 @@ describe('a station that is touched', () => {
     await open({ lessons: [lesson('a', 'درس', L4, { origin: 'user' as Lesson['origin'], source: { document_id: 'd', title: 'مذكرة الشبكات', first_page: 3, last_page: 5 } as Lesson['source'] })] });
     expect((await sheet(/عاصفة/)).getByRole('link', { name: 'من صفحة ٣، ملف «مذكرة الشبكات»' })).toHaveAttribute('href', '/read/d?page=3');
   });
+  it('names the lecture and the page behind a subject that everybody gets, with nothing to open', async () => {
+    const source = { document_id: null, title: 'المحاضرة الأولى', kind: null, first_page: 6, last_page: 9 };
+    await open({ lessons: MID.map((l) => ({ ...l, source })) });
+    const it = await sheet(/عاصفة/);
+    expect(it.getByText((_, e) => e?.className === 'road-fact' && e.textContent === 'من صفحة ٦، «المحاضرة الأولى»')).toBeInTheDocument();
+    expect(it.queryByRole('link', { name: /المحاضرة/ })).toBeNull();
+  });
 });
 
 describe('the lessons of the subject', () => {
@@ -162,12 +170,39 @@ describe('the lessons of the subject', () => {
     fireEvent.click(screen.getByRole('button', { name: /Switching/ }));
     const list = within(await screen.findByRole('dialog', { name: 'دروس Switching' }));
     expect(list.getAllByRole('button').slice(1).map((b) => b.textContent)).toEqual(['السويتش بيعرف يبعت لمين إزاي؟خلّصت الـ٤ أجزاء', 'الشبكات الافتراضية VLANخلّصت الـ٤ أجزاء', 'منع الحلقات: STPخلّصت جزئين من ٤']);
-    expect(list.getByRole('link', { name: 'باقي المواد' })).toHaveAttribute('href', '/library');
+    expect(list.getByRole('link', { name: 'كل المواد والملفات' })).toHaveAttribute('href', '/library');
     fireEvent.click(list.getByRole('button', { name: /VLAN/ }));
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('الشبكات الافتراضية VLAN');
     expect(screen.getByText('خلّصت الدرس ده. الجاي حوالي ١٤ دقيقة')).toBeInTheDocument();
     fireEvent.click(gold()[0]!);
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('منع الحلقات: STP');
+  });
+});
+
+describe('the other subjects', () => {
+  const growth = (id: string, title: string) => ({ ...HOME.subjects[0]!, id, title });
+  const TWO = { subjects: [growth('sw', 'شبكات متسعة WAN'), growth('li', 'نظم تشغيل Linux')] };
+  afterEach(() => localStorage.clear());
+  it('stand under the lessons, and the one that is picked gets the road, also the next time', async () => {
+    await open({ home: TWO, others: { li: [lesson('x', 'يعني إيه لينكس؟', L4)] } });
+    fireEvent.click(screen.getByRole('button', { name: /WAN/ }));
+    const list = within(await screen.findByRole('dialog', { name: 'دروس شبكات متسعة WAN' }));
+    expect(within(list.getByRole('list', { name: 'موادك التانية' })).getAllByRole('button').map((b) => b.textContent)).toEqual(['نظم تشغيل Linux']);
+    fireEvent.click(list.getByRole('button', { name: 'نظم تشغيل Linux' }));
+    expect(await screen.findByRole('heading', { level: 1, name: 'يعني إيه لينكس؟' })).toBeInTheDocument();
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(localStorage.getItem('ascend.road.of')).toBe('li');
+  });
+  it('are not spoken of when there is only one', async () => {
+    await open({});
+    fireEvent.click(screen.getByRole('button', { name: /Switching/ }));
+    await screen.findByRole('dialog', { name: 'دروس Switching' });
+    expect(screen.queryByRole('list', { name: 'موادك التانية' })).toBeNull();
+  });
+  it('the page of the learner counts the one that stands on the road', async () => {
+    localStorage.setItem('ascend.road.of', 'li');
+    await open({ home: TWO, others: { li: [lesson('x', 'يعني إيه لينكس؟', L4)] } }, '/me');
+    expect(await screen.findByRole('link', { name: /مستواك في نظم تشغيل Linux/ })).toHaveAttribute('href', '/insights?subject=li');
   });
 });
 

@@ -211,7 +211,7 @@ export default defineConfig({
           // each other, which broke the concept map. `npm run budget` now fails on both.
           groups: [
             { name: 'react', test: /node_modules[\\/](react|react-dom|scheduler|react-router|@tanstack|use-sync-external-store)[\\/]/, priority: 10 },
-            { name: 'core', test: /src[\\/]((ade|api|app|i18n|ui)[\\/](?!en\.ts|contrast|rooms|motion-features|fold|styles\.css|figures|sketch|working|moves|shell|ways?\.|writing|waiting|search-field|panes|stage|field|choice|text|progress|direction|use-(?!wide)|focus|problem|missing|update\.|send-file|when-seen)|features[\\/]practice[\\/]links)/, priority: 5 },
+            { name: 'core', test: /src[\\/]((ade|api|app|i18n|ui)[\\/](?!en\.ts|contrast|rooms|motion-features|fold|styles\.css|figures|sketch|working|moves|shell|ways?\.|writing|waiting|search-field|panes|stage|field|choice|tabs|text|progress|direction|use-(?!wide)|focus|problem|missing|update\.|send-file|when-seen)|features[\\/]practice[\\/]links)/, priority: 5 },
             // The fields, which signing in needs as well.
             { name: 'field', test: /src[\\/]ui[\\/](field|choice)\.tsx/, priority: 5 },
             // The navigation around a page, and what only pages inside it show. After the core, or it would take along whatever it is made of.

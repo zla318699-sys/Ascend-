@@ -60,7 +60,7 @@
      "pick": {
       "anyOf": [
        {
-        "maxLength": 20,
+        "maxLength": 160,
         "minLength": 1,
         "type": "string"
        },
@@ -256,6 +256,36 @@
      "cause"
     ],
     "title": "AnswerSeen",
+    "type": "object"
+   },
+   "AskingOut": {
+    "properties": {
+     "asked_at": {
+      "format": "date-time",
+      "title": "Asked At",
+      "type": "string"
+     },
+     "id": {
+      "format": "uuid",
+      "title": "Id",
+      "type": "string"
+     },
+     "phone": {
+      "title": "Phone",
+      "type": "string"
+     },
+     "same_phone": {
+      "title": "Same Phone",
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "id",
+     "phone",
+     "asked_at",
+     "same_phone"
+    ],
+    "title": "AskingOut",
     "type": "object"
    },
    "AssignmentIn": {
@@ -1824,6 +1854,26 @@
     "title": "ClassReport",
     "type": "object"
    },
+   "CodeEntry": {
+    "properties": {
+     "code": {
+      "maxLength": 40,
+      "title": "Code",
+      "type": "string"
+     },
+     "phone": {
+      "default": "",
+      "maxLength": 80,
+      "title": "Phone",
+      "type": "string"
+     }
+    },
+    "required": [
+     "code"
+    ],
+    "title": "CodeEntry",
+    "type": "object"
+   },
    "CodeIn": {
     "properties": {
      "days": {
@@ -2734,6 +2784,47 @@
      "folder_id"
     ],
     "title": "DriveSync",
+    "type": "object"
+   },
+   "EntryOut": {
+    "description": "Where somebody at the door stands. `me` is there only for whoever is in.",
+    "properties": {
+     "asked_at": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Asked At"
+     },
+     "me": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/MeOut"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "status": {
+      "enum": [
+       "in",
+       "waiting",
+       "refused"
+      ],
+      "title": "Status",
+      "type": "string"
+     }
+    },
+    "required": [
+     "status"
+    ],
+    "title": "EntryOut",
     "type": "object"
    },
    "ErrorCount": {
@@ -4333,6 +4424,125 @@
     "title": "LeafOut",
     "type": "object"
    },
+   "LearnerOut": {
+    "properties": {
+     "asking": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/AskingOut"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "closes_at": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Closes At"
+     },
+     "id": {
+      "format": "uuid",
+      "title": "Id",
+      "type": "string"
+     },
+     "last_seen_at": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Last Seen At"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "phone": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Phone"
+     },
+     "state": {
+      "enum": [
+       "new",
+       "in",
+       "waiting",
+       "closed",
+       "stopped"
+      ],
+      "title": "State",
+      "type": "string"
+     },
+     "stopped_at": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Stopped At"
+     }
+    },
+    "required": [
+     "id",
+     "name",
+     "state",
+     "phone",
+     "last_seen_at",
+     "closes_at",
+     "stopped_at",
+     "asking"
+    ],
+    "title": "LearnerOut",
+    "type": "object"
+   },
+   "LearnersOut": {
+    "properties": {
+     "count": {
+      "title": "Count",
+      "type": "integer"
+     },
+     "limit": {
+      "title": "Limit",
+      "type": "integer"
+     },
+     "students": {
+      "items": {
+       "$ref": "#/components/schemas/LearnerOut"
+      },
+      "title": "Students",
+      "type": "array"
+     }
+    },
+    "required": [
+     "count",
+     "limit",
+     "students"
+    ],
+    "title": "LearnersOut",
+    "type": "object"
+   },
    "LessonDetail": {
     "properties": {
      "concept_ids": {
@@ -4681,12 +4891,19 @@
     "type": "object"
    },
    "LessonSource": {
-    "description": "The learner's own file that a lesson was made from.",
+    "description": "What a lesson was made from: the learner's own file, or a lecture behind a subject everybody gets.",
     "properties": {
      "document_id": {
-      "format": "uuid",
-      "title": "Document Id",
-      "type": "string"
+      "anyOf": [
+       {
+        "format": "uuid",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Document Id"
      },
      "first_page": {
       "anyOf": [
@@ -4700,13 +4917,20 @@
       "title": "First Page"
      },
      "kind": {
-      "enum": [
-       "study_guide",
-       "exam",
-       "exam_solution"
+      "anyOf": [
+       {
+        "enum": [
+         "study_guide",
+         "exam",
+         "exam_solution"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
       ],
-      "title": "Kind",
-      "type": "string"
+      "title": "Kind"
      },
      "last_page": {
       "anyOf": [
@@ -4997,8 +5221,15 @@
    "MemberOut": {
     "properties": {
      "email": {
-      "title": "Email",
-      "type": "string"
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Email"
      },
      "joined_at": {
       "format": "date-time",
@@ -5278,6 +5509,36 @@
     "title": "MistakeDetail",
     "type": "object"
    },
+   "MistakeNote": {
+    "description": "How an idea stands in the notebook of mistakes, and by which name it is found there.",
+    "properties": {
+     "concept_id": {
+      "format": "uuid",
+      "title": "Concept Id",
+      "type": "string"
+     },
+     "missed": {
+      "default": "",
+      "title": "Missed",
+      "type": "string"
+     },
+     "state": {
+      "enum": [
+       "open",
+       "healing",
+       "fixed"
+      ],
+      "title": "State",
+      "type": "string"
+     }
+    },
+    "required": [
+     "concept_id",
+     "state"
+    ],
+    "title": "MistakeNote",
+    "type": "object"
+   },
    "MistakeOut": {
     "description": "One idea that went wrong, and why. What was asked and what would have been right is not here: that is asked for.",
     "properties": {
@@ -5474,6 +5735,52 @@
      "lesson_id"
     ],
     "title": "NeedOut",
+    "type": "object"
+   },
+   "NewCodeOut": {
+    "description": "The code is in this answer and nowhere else. After it only a digest is left.",
+    "properties": {
+     "closes_at": {
+      "format": "date-time",
+      "title": "Closes At",
+      "type": "string"
+     },
+     "code": {
+      "title": "Code",
+      "type": "string"
+     },
+     "id": {
+      "format": "uuid",
+      "title": "Id",
+      "type": "string"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "name",
+     "code",
+     "closes_at"
+    ],
+    "title": "NewCodeOut",
+    "type": "object"
+   },
+   "NewStudent": {
+    "properties": {
+     "name": {
+      "maxLength": 80,
+      "minLength": 1,
+      "title": "Name",
+      "type": "string"
+     }
+    },
+    "required": [
+     "name"
+    ],
+    "title": "NewStudent",
     "type": "object"
    },
    "NextDays": {
@@ -8332,14 +8639,19 @@
     "type": "object"
    },
    "SceneOut": {
-    "description": "The drawing of a part, solved, with the few words that belong to it. Never while a guess or a question is open.",
+    "description": "What was guessed at, solved, with the few words that belong to it. Never while a guess or a question is open.",
     "properties": {
      "devices": {
+      "default": [],
       "items": {
        "$ref": "#/components/schemas/Device"
       },
       "title": "Devices",
       "type": "array"
+     },
+     "found": {
+      "title": "Found",
+      "type": "boolean"
      },
      "line": {
       "title": "Line",
@@ -8358,11 +8670,15 @@
       "type": "string"
      },
      "scene": {
-      "const": "root",
+      "enum": [
+       "root",
+       "words"
+      ],
       "title": "Scene",
       "type": "string"
      },
      "tag": {
+      "default": "",
       "title": "Tag",
       "type": "string"
      },
@@ -8371,7 +8687,14 @@
       "type": "string"
      },
      "tie": {
-      "$ref": "#/components/schemas/TieOut"
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/TieOut"
+       },
+       {
+        "type": "null"
+       }
+      ]
      },
      "wrong": {
       "items": {
@@ -8383,15 +8706,13 @@
     },
     "required": [
      "scene",
-     "devices",
      "right",
-     "tag",
      "line",
+     "found",
      "wrong",
      "name",
      "point",
-     "text",
-     "tie"
+     "text"
     ],
     "title": "SceneOut",
     "type": "object"
@@ -8462,6 +8783,18 @@
       "title": "Drawn",
       "type": "boolean"
      },
+     "due_at": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Due At"
+     },
      "explain": {
       "anyOf": [
        {
@@ -8519,18 +8852,12 @@
      "mistake": {
       "anyOf": [
        {
-        "enum": [
-         "open",
-         "healing",
-         "fixed"
-        ],
-        "type": "string"
+        "$ref": "#/components/schemas/MistakeNote"
        },
        {
         "type": "null"
        }
-      ],
-      "title": "Mistake"
+      ]
      },
      "origin": {
       "enum": [
@@ -8561,6 +8888,11 @@
       "title": "Part",
       "type": "integer"
      },
+     "pictured": {
+      "default": false,
+      "title": "Pictured",
+      "type": "boolean"
+     },
      "question": {
       "anyOf": [
        {
@@ -8590,6 +8922,17 @@
         "type": "null"
        }
       ]
+     },
+     "starter": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Starter"
      },
      "status": {
       "enum": [
@@ -8644,6 +8987,11 @@
         "type": "null"
        }
       ]
+     },
+     "tried": {
+      "default": false,
+      "title": "Tried",
+      "type": "boolean"
      },
      "version": {
       "title": "Version",
@@ -9072,6 +9420,17 @@
      "seen": {
       "title": "Seen",
       "type": "integer"
+     },
+     "starter": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Starter"
      },
      "title": {
       "title": "Title",
@@ -9549,7 +9908,7 @@
     "type": "object"
    },
    "TryOut": {
-    "description": "A guess before the explanation. Which device is right is not in here.",
+    "description": "A guess before the explanation, from a drawing or in words. Which one is right is not in here.",
     "properties": {
      "about": {
       "title": "About",
@@ -9560,10 +9919,12 @@
       "type": "string"
      },
      "best": {
+      "default": "",
       "title": "Best",
       "type": "string"
      },
      "devices": {
+      "default": [],
       "items": {
        "$ref": "#/components/schemas/Device"
       },
@@ -9571,6 +9932,7 @@
       "type": "array"
      },
      "example": {
+      "default": [],
       "items": {
        "$ref": "#/components/schemas/Device"
       },
@@ -9585,12 +9947,28 @@
       "title": "Left",
       "type": "integer"
      },
+     "options": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Options",
+      "type": "array"
+     },
      "scene": {
-      "const": "root",
+      "enum": [
+       "root",
+       "words"
+      ],
       "title": "Scene",
       "type": "string"
      },
+     "shown": {
+      "default": "",
+      "title": "Shown",
+      "type": "string"
+     },
      "tag": {
+      "default": "",
       "title": "Tag",
       "type": "string"
      },
@@ -9607,10 +9985,7 @@
      "ask",
      "about",
      "hint",
-     "example",
-     "best",
-     "tag",
-     "devices",
+     "options",
      "wrong",
      "left"
     ],
@@ -9820,8 +10195,15 @@
       "type": "string"
      },
      "email": {
-      "title": "Email",
-      "type": "string"
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Email"
      },
      "id": {
       "format": "uuid",
@@ -10124,6 +10506,48 @@
     ]
    }
   },
+  "/api/v1/auth/code": {
+   "post": {
+    "description": "The whole of signing in for a learner. On a phone that is not the allowed one, it asks the owner.",
+    "operationId": "enter_with_code",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/CodeEntry"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/EntryOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Client Error"
+     }
+    },
+    "summary": "Enter With Code",
+    "tags": [
+     "codes"
+    ]
+   }
+  },
   "/api/v1/auth/login": {
    "post": {
     "operationId": "login",
@@ -10282,6 +10706,38 @@
     "summary": "Change Password",
     "tags": [
      "identity"
+    ]
+   }
+  },
+  "/api/v1/auth/phone": {
+   "post": {
+    "description": "A phone that waits asks whether the owner has answered.",
+    "operationId": "ask_about_phone",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/EntryOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Client Error"
+     }
+    },
+    "summary": "Ask About Phone",
+    "tags": [
+     "codes"
     ]
    }
   },
@@ -14322,6 +14778,93 @@
     ]
    }
   },
+  "/api/v1/phones/{phone_id}/allow": {
+   "post": {
+    "description": "The old phone is signed out by this.",
+    "operationId": "allow_phone",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "phone_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Phone Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/LearnersOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Client Error"
+     }
+    },
+    "summary": "Allow Phone",
+    "tags": [
+     "codes"
+    ]
+   }
+  },
+  "/api/v1/phones/{phone_id}/refuse": {
+   "post": {
+    "operationId": "refuse_phone",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "phone_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Phone Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/LearnersOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Client Error"
+     }
+    },
+    "summary": "Refuse Phone",
+    "tags": [
+     "codes"
+    ]
+   }
+  },
   "/api/v1/plan": {
    "get": {
     "operationId": "read_plan",
@@ -15446,6 +15989,162 @@
     "summary": "Add Starter",
     "tags": [
      "learning"
+    ]
+   }
+  },
+  "/api/v1/students": {
+   "get": {
+    "operationId": "list_students",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/LearnersOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Client Error"
+     }
+    },
+    "summary": "List Students",
+    "tags": [
+     "codes"
+    ]
+   },
+   "post": {
+    "operationId": "add_student",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/NewStudent"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/NewCodeOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Client Error"
+     }
+    },
+    "summary": "Add Student",
+    "tags": [
+     "codes"
+    ]
+   }
+  },
+  "/api/v1/students/{student_id}/code": {
+   "post": {
+    "operationId": "replace_code",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "student_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Student Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/NewCodeOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Client Error"
+     }
+    },
+    "summary": "Replace Code",
+    "tags": [
+     "codes"
+    ]
+   }
+  },
+  "/api/v1/students/{student_id}/stop": {
+   "post": {
+    "operationId": "stop_student",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "student_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Student Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/LearnersOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Client Error"
+     }
+    },
+    "summary": "Stop Student",
+    "tags": [
+     "codes"
     ]
    }
   },

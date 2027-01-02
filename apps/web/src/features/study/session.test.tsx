@@ -15,7 +15,7 @@ const session = (more: Partial<Session>) => ({
   track: [{ title: 'Root Bridge', result: '' }, { title: 'أدوار المنافذ في STP', result: '' }], can_park: false, drawn: true, trial: null, scene: null, explain: null, question: null, feedback: null, mistake: null, growth: null, repair: null, link: null, summary: null, ...more,
 }) as Session;
 const EXPLAIN = { segment_id: 'g', title: 'Root Bridge', text: 'كل شجرة ليها جذر.', example: '', mnemonic: '', visual: null, sources: [], method: 'authored', contrasts: [] } as Session['explain'];
-const TRIAL = { scene: 'root', ask: 'مين هيبقى الجذر في الشبكة التانية؟', about: '', hint: '', example: [], best: '', tag: 'الجذر', devices: [], wrong: [], left: 2 } as Session['trial'];
+const TRIAL = { scene: 'root', ask: 'مين هيبقى الجذر في الشبكة التانية؟', about: '', hint: '', options: [], shown: '', example: [], best: '', tag: 'الجذر', devices: [], wrong: [], left: 2 } as Session['trial'];
 
 const sent: Record<string, unknown>[] = [];
 function open(first: Session, next: Session) {

@@ -1,5 +1,6 @@
 import { queryOptions, useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router';
+import { roadIsOpen } from '@/app/lock';
 import { api } from './client';
 import { readDevice, writeDevice } from './offline';
 import { patiently } from './patient';
@@ -21,6 +22,7 @@ export const keys = {
   mistakes: ['mistakes'] as const,
   classes: ['classes'] as const,
   notices: ['notices'] as const,
+  students: ['students'] as const,
 };
 
 /** Today as it was last seen here. Yesterday's plan would mislead, so it is kept for its own day only. */
@@ -54,7 +56,7 @@ export function useStartLesson() {
   const navigate = useNavigate();
   return useMutation({
     // Without more it goes on with what is left of the lesson. `at` begins at a part, counted from 0.
-    mutationFn: ({ lessonId, onlyParked = false, at }: { lessonId: string; onlyParked?: boolean; at?: number }) => api.post<Schemas['SessionOut']>(`/lessons/${lessonId}/sessions`, { only_parked: onlyParked, ...(at === undefined ? {} : { at }) }),
+    mutationFn: ({ lessonId, onlyParked = false, at }: { lessonId: string; onlyParked?: boolean; at?: number }) => api.post<Schemas['SessionOut']>(`/lessons/${lessonId}/sessions`, { only_parked: onlyParked, ...(at === undefined ? {} : { at }), ...(roadIsOpen() ? { tries: true } : {}) }),
     onSuccess: (session) => {
       client.setQueryData(keys.session(session.id), session);
       // The lists of lessons say which one is open.

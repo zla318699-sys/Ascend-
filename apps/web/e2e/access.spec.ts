@@ -168,6 +168,10 @@ test('the same pages in English, left to right', async ({ people }) => {
     expect(await problems(page, path, []), path).toEqual([]);
     await expect(page.locator('html')).toHaveAttribute('dir', 'ltr');
   }
+  // The same pupil is asked in Arabic by whatever runs after this, and the device remembers the language too.
+  await people.pupil.patch('/me/preferences', { locale: 'ar' });
+  await page.goto('/');
+  await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
 });
 
 /**

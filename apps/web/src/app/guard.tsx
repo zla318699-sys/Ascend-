@@ -4,6 +4,7 @@ import { departure, useMe, useSavedLook } from '@/api/session';
 import type { Me } from '@/api/types';
 import { useI18n } from '@/i18n';
 import { ErrorState } from '@/ui/feedback';
+import { roadIsOpen } from './lock';
 
 // Nothing that the first look at a page needs.
 const SendWaiting = lazy(() => import('./waiting'));
@@ -27,7 +28,7 @@ export function RequireAccount() {
   const location = useLocation();
   if (me.isPending) return <Splash />;
   if (me.isError) return <main className="mx-auto grid min-h-dvh max-w-md content-center px-5"><ErrorState error={me.error} onRetry={() => void me.refetch()} /></main>;
-  if (!me.data) return <Navigate to="/signin" replace state={departure.chosen ? null : { from: location.pathname + location.search + location.hash, expired: departure.expired } satisfies Arrival} />;
+  if (!me.data) return <Navigate to={roadIsOpen() ? '/code' : '/signin'} replace state={departure.chosen ? null : { from: location.pathname + location.search + location.hash, expired: departure.expired } satisfies Arrival} />;
   if (!me.data.user.onboarded && location.pathname !== '/welcome') return <Navigate to="/welcome" replace state={{ from: location.pathname + location.search + location.hash } satisfies Arrival} />;
   // Another space is another set of pages: nothing that was chosen or typed in the one is carried into the other.
   return <><Outlet key={me.data.organization.id} context={me.data} /><Suspense key={`${me.data.organization.id} waiting`} fallback={null}><SendWaiting /></Suspense></>;

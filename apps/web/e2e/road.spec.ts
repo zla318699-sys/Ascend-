@@ -70,9 +70,33 @@ test('it is locked: whoever has not opened it keeps the page that was there, and
   await expect(stations(page)).toHaveCount(0);
 });
 
-test('any other subject opens the page that it had', async ({ browser, baseURL }) => {
+test('every subject has its road: the others are two presses away, and the one that was studied last is there again', async ({ browser, baseURL }) => {
+  const who = await Person.create(browser, baseURL!, { still: true }), { page } = who;
+  const [wan, linux] = [await who.post<{ id: string; title: string }>('/starters/wan'), await who.post<{ id: string; title: string }>('/starters/linux')];
+  const first = async (id: string) => (await who.get<Lesson[]>(`/subjects/${id}/lessons`))[0]!;
+  await page.addInitScript(() => localStorage.setItem('ascend.road', 'open'));
+  await road(page);
+  const shown = (await page.locator('.road-subject bdi').textContent())!;
+  const other = shown === wan.title ? linux : wan;
+  await page.locator('.road-subject').click();
+  const sheet = page.getByRole('dialog', { name: `دروس ${shown}` });
+  await sheet.getByRole('list', { name: 'موادك التانية' }).getByRole('button', { name: other.title }).click();
+  const lesson = await first(other.id);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(lesson.title);
+  await expect(stations(page)).toHaveCount(lesson.concepts.length);
+  await page.reload();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(lesson.title);
+  // Whoever goes into a lesson of another subject from the library comes out on the road of that one.
+  const last = other === wan ? linux : wan, sitting = await who.post<Sitting>(`/lessons/${(await first(last.id)).id}/sessions`, { tries: true });
+  await page.goto(`/study/session/${sitting.id}`);
+  await expect(page.locator('main h1').first()).toBeVisible();
+  await page.goto('/');
+  await expect(page.locator('.road-subject bdi')).toHaveText(last.title);
+  expect(await axe(page)).toEqual([]);
+});
+
+test('somebody without a subject yet keeps the page that leads to one', async ({ browser, baseURL }) => {
   const who = await Person.create(browser, baseURL!, { still: true });
-  await who.post('/starters/databases');
   await who.page.addInitScript(() => localStorage.setItem('ascend.road', 'open'));
   await who.page.goto('/');
   await expect(who.page.getByRole('heading', { level: 1 })).toContainText('الخير يا زين');
@@ -158,9 +182,10 @@ const onEachOther = (page: Page, size: string) => page.evaluate((size) => {
     }
     if (document.documentElement.scrollWidth > innerWidth) said.push('the page scrolls sideways');
     // The line of parts under the title, beside the moon and never behind it.
-    const moon = box(document.querySelector('.road-scene img[src*="moon"]')!), [x, y, r] = [moon.x + moon.width / 2, moon.y + moon.height * 0.4125, moon.width * 0.377];
+    // In a place without a moon, what stands at the end of its road is as wide as that, and higher.
+    const end = document.querySelector('.road-scene img:is([src*="moon"], [src*="goal"])')!, moon = box(end), goal = (end as HTMLImageElement).src.includes('goal'), [x, y, r] = [moon.x + moon.width / 2, moon.y + moon.height * 0.4125, moon.width * (goal ? 0.3 : 0.377)];
     const behind = [...document.querySelectorAll('.road-parts i')].map(box).filter((b) => Math.hypot(Math.max(b.left - x, 0, x - b.right), Math.max(b.top - y, 0, y - b.bottom)) < r);
-    if (behind.length > 0) said.push(`${behind.length} pieces of the line of parts are behind the moon`);
+    if (behind.length > 0) said.push(`${behind.length} pieces of the line of parts are behind the ${goal ? 'end of the road' : 'moon'}`);
     const here = document.querySelector('[data-state=here] .road-plate')!, foot = document.querySelector('.road-card')!, floats = getComputedStyle(foot).position === 'fixed';
     if (floats && scrollY === 0 && document.documentElement.scrollHeight <= innerHeight + 1 && box(here).bottom > box(foot).top) said.push('the current station is under the card');
     return said.map((s) => `${size}: ${s}`);
@@ -345,6 +370,49 @@ test('the pictures are really there, and light: one world, and no more than a sc
   const [x, y] = [moon!.x + moon!.width / 2, moon!.y + moon!.height * 0.42];
   expect(await lightAt(fresh, x, y)).toBeGreaterThan(170);
   expect(await lightAt(fresh, 6, 60)).toBeLessThan(60);
+  await context.close();
+});
+
+/** The six subjects of the second term, and the place that was drawn for each. */
+const PLACES = { kab: 'market', linux: 'canopy', 'advanced-databases': 'harbour', wan: 'space', 'applied-labs': 'robots', 'office-apps': 'hive' };
+test('each subject of this term has a place of its own: its pictures are there and light, nothing lies on anything, and everything can be read', async ({ browser, baseURL }) => {
+  test.setTimeout(240_000);
+  const who = await Person.create(browser, baseURL!, { still: true });
+  await who.patch('/me/preferences', { mode: 'light', locale: 'ar', daylight: 'steady' });
+  const context = await browser.newContext({ baseURL: baseURL!, storageState: await who.page.context().storageState(), serviceWorkers: 'block', viewport: size(), reducedMotion: 'reduce' });
+  const page = await context.newPage();
+  await page.addInitScript(() => localStorage.setItem('ascend.road', 'open'));
+  let weights = new Map<string, number>();
+  page.on('response', async (r) => { if (r.url().includes('/worlds/')) weights.set(new URL(r.url()).pathname, await r.body().then((b) => b.length, () => 0)); });
+  const found: string[] = [];
+  for (const [slug, place] of Object.entries(PLACES)) {
+    const { id } = await who.post<{ id: string }>(`/starters/${slug}`);
+    await page.goto('/');
+    await page.evaluate(([of, at]) => { localStorage.setItem('ascend.road.of', of!); localStorage.setItem('ascend.road.in', at!); }, [id, place]);
+    weights = new Map();
+    await road(page);
+    await expect(page.locator('.road')).toHaveAttribute('data-world', place);
+    await expect(page.locator('nav[data-world]').first()).toHaveAttribute('data-world', place);
+    const say = (all: string[], what = '') => found.push(...all.map((one) => `${place}${what}: ${one}`));
+    say(await missing(page) as string[], ', not there');
+    say([...weights.keys()].filter((path) => !path.startsWith(`/worlds/${place}/`)), ', of another place');
+    const heavy = [...weights.values()].reduce((a, b) => a + b, 0) / 1024;
+    if (heavy > (phone() ? 100 : 130)) say([`${heavy.toFixed(0)} KB of pictures`]);
+    const windows = WINDOWS[test.info().project.name as keyof typeof WINDOWS];
+    for (const [width, height] of [windows[0]!, windows.at(-1)!, [size().width, size().height]]) { await page.setViewportSize({ width, height }); await page.waitForTimeout(120); say(await onEachOther(page, `${width}x${height}`)); }
+    for (const mode of ['light', 'dark']) {
+      // The colours are on their way for a moment, and what is half way is no colour of the page.
+      await page.evaluate(async (m) => {
+        document.documentElement.dataset.mode = m;
+        await new Promise(requestAnimationFrame);
+        await Promise.allSettled(document.getAnimations().filter((one) => one instanceof CSSTransition).map((one) => one.finished));
+      }, mode);
+      say(await axe(page), `, ${mode}`);
+      say((await faint(page, '.road, nav')).map(String), `, ${mode}`);
+      if (phone()) say((await small(page, '.road, nav')).map(String), `, ${mode}, small`);
+    }
+  }
+  expect(found).toEqual([]);
   await context.close();
 });
 

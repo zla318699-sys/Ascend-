@@ -1,8 +1,10 @@
 import pytest
-from helpers import FORBIDDEN, Study, keys_in, study_material, upload
+from helpers import FORBIDDEN, Study, from_lectures, keys_in, study_material, upload
 from sqlalchemy import text
 
+from ascend.core.config import get_settings
 from ascend.core.jobs import run_due
+from ascend.learning import starters
 
 
 @pytest.fixture
@@ -49,6 +51,32 @@ def test_an_introduction_has_no_file_to_name(student):
     subject = student.post("/starters/switching").json()
     lessons = student.get(f"/subjects/{subject['id']}/lessons").json()
     assert {x["origin"] for x in lessons} == {"starter"} and all(x["source"] is None for x in lessons)
+
+
+def test_a_subject_of_ascend_is_known_by_its_short_name_wherever_its_place_is_drawn(student, subject, lesson):
+    """The app draws the place that was made for a subject, and a title can be changed."""
+    kab = student.post("/starters/kab").json()
+    names = {x["id"]: x["starter"] for x in student.get("/home").json()["subjects"]}
+    assert names == {kab["id"]: "kab", subject["id"]: None}
+    first = student.get(f"/subjects/{kab['id']}/lessons").json()[0]
+    for one, name in ((first, "kab"), (lesson, None)):
+        assert student.post(f"/lessons/{one['id']}/sessions", {}).json()["starter"] == name
+
+
+def test_an_introduction_from_lectures_names_them(student, monkeypatch):
+    """Someone who studies from the subject everybody has still sees which lecture and which page it came from."""
+    starters.trial_of("switching", "x")  # Read once before the list is another one.
+    made = starters.SubjectFile.model_validate(from_lectures())
+    monkeypatch.setattr(starters, "files", lambda: {"memory": made})
+    subject = student.post("/starters/memory").json()
+    lesson = student.get(f"/subjects/{subject['id']}/lessons").json()[0]
+    assert lesson["origin"] == "starter"
+    assert lesson["source"] == {
+        "document_id": None, "title": "المحاضرة الأولى", "kind": None, "first_page": 4, "last_page": 4,
+    }  # fmt: skip
+    source = student.post(f"/lessons/{lesson['id']}/sessions", {}).json()["explain"]["sources"][0]
+    assert (source["title"], source["page"], source["origin"]) == ("المحاضرة الأولى", 4, "lecture")
+    assert source["document_id"] is None
 
 
 def test_a_lesson_names_what_it_stands_on_until_that_is_known(student, browser, owner):
@@ -296,11 +324,42 @@ def test_a_file_without_definitions_makes_no_lesson(student):
     assert student.get(f"/subjects/{subject['id']}/lessons").json() == []
 
 
+NEW_SUBJECTS = {"kab", "linux", "advanced-databases", "wan", "applied-labs", "office-apps"}
+OLD_SUBJECTS = {
+    "switching", "visual-basic", "technical-reports", "processors", "computer-services", "windows", "databases",
+}  # fmt: skip
+
+
+def test_a_learner_is_offered_the_six_subjects_and_none_of_the_old_ones(student, monkeypatch):
+    monkeypatch.setattr(get_settings(), "old_starters", False)
+    assert {s["slug"] for s in student.get("/starters").json()} == NEW_SUBJECTS
+    for slug in OLD_SUBJECTS:
+        assert student.post(f"/starters/{slug}", {}).status_code == 404
+    assert student.get("/subjects").json() == []
+
+
+def test_who_already_has_an_old_subject_keeps_it_and_can_bring_it_back(student, monkeypatch):
+    had = student.post("/starters/switching", {}).json()
+    monkeypatch.setattr(get_settings(), "old_starters", False)
+    offered = {s["slug"]: s["subject_id"] for s in student.get("/starters").json()}
+    assert set(offered) == NEW_SUBJECTS | {"switching"} and offered["switching"] == had["id"]
+    assert student.patch(f"/subjects/{had['id']}", {"archived": True}).status_code == 200
+    assert student.post("/starters/switching", {}).json()["id"] == had["id"]
+
+
+@pytest.mark.parametrize("slug", sorted(NEW_SUBJECTS))
+def test_a_new_subject_can_be_studied_and_names_its_page(student, slug):
+    subject = student.post(f"/starters/{slug}", {}).json()
+    lessons = student.get(f"/subjects/{subject['id']}/lessons").json()
+    assert len(lessons) >= 3
+    session = student.post(f"/lessons/{lessons[0]['id']}/sessions", {}).json()
+    source = session["explain"]["sources"][0]
+    assert source["origin"] == "lecture" and source["page"] >= 1 and source["document_id"] is None
+
+
 def test_starter_content_is_opt_in_and_says_who_wrote_it(student):
     offered = student.get("/starters").json()
-    assert {s["slug"] for s in offered} == {
-        "switching", "visual-basic", "technical-reports", "processors", "computer-services", "windows", "databases",
-    }  # fmt: skip
+    assert {s["slug"] for s in offered} == NEW_SUBJECTS | OLD_SUBJECTS
     assert student.get("/subjects").json() == []
     added = student.post("/starters/switching", {}).json()
     assert added["origin"] == "starter"

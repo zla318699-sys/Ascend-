@@ -22,12 +22,17 @@ async function same(page: Page, at: number, name: string) {
   // One size, whatever gaps the page around it has.
   await frame.evaluate((e, w) => { (e as HTMLElement).style.width = `${w}px`; e.scrollIntoView({ block: 'center' }); }, WIDTH);
   await expect.poll(async () => (await frame.boundingBox())!.width).toBe(WIDTH);
+  // On a whole pixel. How tall the page above it is depends on the reader's own look, and at half a pixel every letter is drawn anew.
+  await frame.evaluate((e) => { const y = e.getBoundingClientRect().top; Object.assign((e as HTMLElement).style, { position: 'relative', top: `${Math.round(y) - y}px` }); });
   await page.evaluate(() => document.fonts.ready.then(() => undefined));
   // What lies under the frame's edge would wait to be seen, which never happens inside a picture.
   await expect.poll(() => frame.evaluate((e) => [...e.querySelectorAll('img')].map((i) => { i.loading = 'eager'; return i.complete && i.naturalWidth > 0; }).every(Boolean)), { message: name }).toBe(true);
+  // A picture that has come is not drawn before it has been read, and two pictures of the page without it are alike.
+  await frame.evaluate((e) => Promise.all([...e.querySelectorAll('img')].map((i) => i.decode())));
   // Without its rim, which belongs to the page around it.
   const { x, y, width, height } = (await frame.boundingBox())!;
-  await expect(page).toHaveScreenshot(`${name}.png`, { clip: { x: x + RIM, y: y + RIM, width: width - 2 * RIM, height: height - 2 * RIM } });
+  // Each is asked about, also after one that differs, so that one run names every look that changed.
+  await expect.soft(page).toHaveScreenshot(`${name}.png`, { clip: { x: x + RIM, y: y + RIM, width: width - 2 * RIM, height: height - 2 * RIM } });
 }
 
 test.beforeEach(({ page }, info) => { void page; test.skip(info.project.name !== 'desktop', 'one size is enough to see a change'); });

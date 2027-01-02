@@ -62,7 +62,7 @@ test('an exam without a clock has none, waits through a visit elsewhere, and is 
   const row = page.getByRole('list', { name: 'امتحانات التدريب' }).locator('li').first();
   await expect(row).toContainText('من غير وقت');
   // It says what it is made of, and does not pass for a real paper.
-  await expect(row).toContainText('٥ من مقدمات ASCEND');
+  await expect(row).toContainText('٥ من دروس ASCEND');
   await row.getByRole('button', { name: /^ابدأ/ }).click();
   await expect(dialog).toContainText('مفيش وقت بيعد');
   await expect(dialog.locator('img[src*="hourglass"]')).toHaveCount(0);

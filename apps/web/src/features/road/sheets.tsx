@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, type ReactNode } from 'react';
+import { lazy, Suspense, useEffect, useId, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import { useStartLesson } from '@/api/queries';
 import type { Schemas } from '@/api/types';
@@ -13,7 +13,8 @@ import { reviewLink } from './card';
 import { Named } from './named';
 import { roadWords } from './road-words';
 import { Icon, Sign, type IconName } from './signs';
-import { daysUntil, wayInto, type Lesson, type Road, type Station } from './state';
+import { daysUntil } from '@/i18n/days';
+import { wayInto, type Lesson, type Road, type Station } from './state';
 
 const fetchLab = () => import('./lab-way');
 const LabWay = lazy(fetchLab);
@@ -24,9 +25,9 @@ const Fact = ({ icon, children }: { icon: IconName; children: ReactNode }) => <p
 function Source({ lesson: { origin, source } }: { lesson: Lesson }) {
   const say = useWords(roadWords);
   const { number } = useI18n();
-  if (origin === 'starter') return <Fact icon="page">{say('source.ascend')}</Fact>;
-  if (!source) return <Fact icon="page">{say(origin === 'teacher' ? 'source.teacher' : 'source.lost')}</Fact>;
+  if (!source) return <Fact icon="page">{say(origin === 'starter' ? 'source.ascend' : origin === 'teacher' ? 'source.teacher' : 'source.lost')}</Fact>;
   const { document_id: file, title, first_page: page } = source;
+  if (!file) return <Fact icon="page"><Named say={say} of="source.lecture" title={title} values={{ page: number(page ?? 1) }} /></Fact>;
   return <Fact icon="page"><Link className="road-source" to={`/read/${file}${page ? `?page=${page}` : ''}`}><Named say={say} of={page ? 'source.page' : 'source.unknown'} title={title} {...(page ? { values: { page: number(page) } } : {})} /></Link></Fact>;
 }
 
@@ -81,10 +82,12 @@ export function useProgress() {
 const signOf = (lesson: Lesson, stand: string) => (lesson.id === stand ? 'here' as const : lesson.status === 'completed' ? 'understood' as const : 'not-yet' as const);
 
 interface Lessons { lessons: Lesson[]; /** Where the learner stands. */ stand: string; /** The one on the road. */ shown: string; onLesson: (id: string) => void }
+interface Others { /** What else is studied here. */ others: { id: string; title: string }[]; onSubject: (id: string) => void }
 /** All lessons of the subject, and the way to the others. */
-export function LessonsSheet({ open, onClose, subject, lessons, stand, shown, onLesson }: Lessons & { open: boolean; onClose: () => void; subject: string }) {
+export function LessonsSheet({ open, onClose, subject, lessons, stand, shown, onLesson, others, onSubject }: Lessons & Others & { open: boolean; onClose: () => void; subject: string }) {
   const say = useWords(roadWords);
   const progress = useProgress();
+  const id = useId();
   return (
     <Dialog open={open} onClose={onClose} title={say('lessonsOf', { title: subject })} className="road-sheet">
       <ul className="grid gap-2.5">
@@ -93,8 +96,16 @@ export function LessonsSheet({ open, onClose, subject, lessons, stand, shown, on
             <Sign of={signOf(l, stand)} className="road-sign-row" /><span className="grid min-w-0 flex-1 text-start"><bdi className="road-title">{l.title}</bdi><span className="road-under">{progress(l)}</span></span><Icon name="next" size={20} width={2.6} />
           </button></li>
         ))}
-        <li><Link className="road-row" to="/library"><Icon name="books" size={26} width={2.2} /><span className="road-title min-w-0 flex-1">{say('rest')}</span><Icon name="next" size={20} width={2.6} /></Link></li>
       </ul>
+      {others.length > 0 ? (
+        <section className="mt-5 grid gap-2.5">
+          <h3 id={id} className="road-why">{say('others')}</h3>
+          <ul aria-labelledby={id} className="grid gap-2.5">
+            {others.map((s) => <li key={s.id}><button type="button" className="road-row" onClick={() => { onSubject(s.id); onClose(); }}><Icon name="road" size={26} width={2.2} /><bdi className="road-title min-w-0 flex-1 text-start">{s.title}</bdi><Icon name="next" size={20} width={2.6} /></button></li>)}
+          </ul>
+        </section>
+      ) : null}
+      <Link className="road-row mt-2.5" to="/library"><Icon name="books" size={26} width={2.2} /><span className="road-title min-w-0 flex-1">{say('rest')}</span><Icon name="next" size={20} width={2.6} /></Link>
     </Dialog>
   );
 }

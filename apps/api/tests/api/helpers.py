@@ -106,3 +106,35 @@ class Study:
             )
             assert response.status_code == 200, response.text
         raise AssertionError("the lesson never ended")
+
+
+WORDS = {
+    "scene": "words",
+    "ask": "كنت بتكتب والنور قطع. اللي ما اتحفظش راح فين؟",
+    "about": "فكّر في المكان اللي كان واقف فيه وإنت بتكتب.",
+    "example": "ملف محفوظ من إمبارح بيفتح تاني بعد ما النور يرجع: كان على الهارد.",
+    "hint": "اللي كان على الهارد فضل. اللي راح كان فين؟",
+    "options": ["كان على الهارد واتمسح", "كان في الـRAM وبس", "كان في الشاشة"],
+    "right": "كان في الـRAM وبس",
+    "yes": "صح، كان في الـRAM وبس.",
+    "no": "كان في الـRAM وبس، ودي بتفضى مع قطع النور.",
+    "name": "ذاكرة مؤقتة",
+    "point": "الـRAM بتشيل اللي شغال دلوقتي، وبتفضى لما الكهربا تقطع.",
+    "short": "عشان كده بتحفظ: الحفظ بينقله للهارد.",
+}
+
+
+def from_lectures(**over):
+    """A subject written from a teacher's lectures: two files, one part, and a question from another page of the same file."""
+    q = [
+        {"short": "إيه وظيفة الـRAM؟", "points": ["تخزّن مؤقتًا"]},
+        {"cloze": "الـ____ بتتمسح لما الجهاز يقفل.", "accept": ["RAM"], "page": 5},
+        {"boolean": "الـRAM بتفضل محتفظة بالبيانات من غير كهربا.", "value": False},
+    ]
+    part = {
+        "key": "ram", "title": "RAM", "summary": "ذاكرة مؤقتة.", "explanation": "بتشيل اللي شغال دلوقتي.",
+        "alternative": "زي سطح المكتب.", "from": {"file": "l1", "page": 4}, "q": q,
+    } | over  # fmt: skip
+    files = {"l1": "المحاضرة الأولى", "l2": "المحاضرة التانية"}
+    lesson = [{"title": "الذاكرة", "minutes": 5, "part": [part]}]
+    return {"title": "مادة", "description": "وصف", "files": files, "lesson": lesson}

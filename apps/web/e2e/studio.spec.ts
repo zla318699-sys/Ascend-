@@ -4,7 +4,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { Person } from './helpers';
 import { squeezed } from './squeezed';
 
-const SIMS = ['mac-learning', 'frame', 'vlan', 'stp', 'port-states', 'topology', 'cpu-cycle', 'cpu-lab', 'chip-layers', 'inside-computer', 'assembly', 'faults', 'vb-lab', 'paths', 'processes', 'permissions', 'sql-lab', 'sql-join', 'erd', 'normal-forms', 'transactions', 'report-parts'];
+const SIMS = ['workshop', 'shell-tree', 'macro-run', 'serial-line', 'port-b', 'formula-table', 'mac-learning', 'frame', 'vlan', 'stp', 'port-states', 'topology', 'cpu-cycle', 'cpu-lab', 'chip-layers', 'inside-computer', 'assembly', 'faults', 'vb-lab', 'paths', 'processes', 'permissions', 'sql-lab', 'sql-join', 'erd', 'normal-forms', 'transactions', 'report-parts'];
 const player = (page: Page) => page.locator('[data-player]');
 const timeline = (page: Page) => page.getByRole('slider', { name: 'الخط الزمني' });
 const caption = (page: Page) => player(page).locator('figcaption');
@@ -12,7 +12,7 @@ const caption = (page: Page) => player(page).locator('figcaption');
 const shown = (page: Page) => player(page).evaluate((it) => { const copy = it.cloneNode(true) as HTMLElement; copy.querySelectorAll('[data-chrome]').forEach((x) => x.remove()); return copy.textContent + [...copy.querySelectorAll('[aria-label]')].map((x) => x.getAttribute('aria-label')).join('|'); });
 
 test('every simulation opens and goes to its last step without an error', async ({ browser, baseURL }) => {
-  test.setTimeout(120_000);
+  test.setTimeout(160_000);
   const learner = await Person.create(browser, baseURL!, { still: true });
   const { page } = learner;
   const wrong: string[] = [];

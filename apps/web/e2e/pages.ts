@@ -71,7 +71,12 @@ export async function baseLook(person: Person) {
   await expect.poll(() => person.page.evaluate(() => (JSON.parse(localStorage.getItem('ascend.look.v1') ?? '{}') as { style?: string }).style)).toBe('botanical');
 }
 
-/** One set of people for each worker, because making them takes longer than most checks. */
-export const test = base.extend<object, { people: Awaited<ReturnType<typeof peopled>> }>({
+/**
+ * One set of people for each worker, because making them takes longer than most checks. Their pages stay open from one
+ * test to the next, so each test begins in the window of its project: some lengths are a part of its width, and after a
+ * test in another window the same look was a pixel off.
+ */
+export const test = base.extend<{ window: undefined }, { people: Awaited<ReturnType<typeof peopled>> }>({
+  window: [async ({ people, viewport }, use) => { if (viewport) for (const { page } of [people.learner, people.teacher, people.pupil]) await page.setViewportSize(viewport); await use(undefined); }, { auto: true }],
   people: [async ({ browser }, use, info) => { await use(await peopled(browser, info.project.use.baseURL!)); }, { scope: 'worker' }],
 });

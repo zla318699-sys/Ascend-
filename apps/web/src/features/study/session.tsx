@@ -13,22 +13,24 @@ import { Actions, FocusFrame } from '@/app/focus';
 import { useAccount } from '@/app/guard';
 import { PageProblem } from '@/app/problem';
 import { LabHands } from '@/features/stp/place';
+import { roadIsOpen } from '@/app/lock';
+import { partIsOver } from '@/features/part/state';
 import { firstOf, inLab, photograph, shapeOfWindow, staysInLab, topicOf } from '@/features/stp/topic';
 import { useI18n } from '@/i18n';
 import { useWords, words } from '@/i18n/words';
 import { Button, IconButton } from '@/ui/button';
-import { ErrorState, LoadingBlock, Notice, Skeleton, useErrorText, useToast } from '@/ui/feedback';
+import { LoadingBlock, Notice, Skeleton, useErrorText, useToast } from '@/ui/feedback';
 import { Dialog } from '@/ui/dialog';
-import { TextArea } from '@/ui/field';
 import { Pieces, type Piece } from '@/ui/progress';
 import { Panes, type Pane } from '@/ui/panes';
 import { Tile } from '@/ui/tile';
-import { RightMark } from '@/ui/moves';
 import { Prose } from '@/ui/text';
 import { cx } from '@/ui/cx';
 import { useWide } from '@/ui/use-wide';
-import { FeedbackDetails, verdictKey } from './feedback';
+import { readDraft, writeDraft } from './draft';
 import { AnswerForm, ConfidencePicker, isFilled, nothing, Stem, type Answer, type Confidence } from './question';
+import { Rephrased, Styles, useRephrase } from './rephrase';
+import { Phase } from './phase';
 import { SourceLine } from './source';
 import { useElapsed } from './use-elapsed';
 import { dirOf } from '@/ui/direction';
@@ -48,13 +50,18 @@ function useScene(title: string, wanted: boolean) {
 }
 /** The lesson that happens in its lab: the same steps, in a room of their own. */
 const LabRoom = lazy(() => import('@/features/stp/room'));
+// The calm page of a part that has a drawing. Only a device that has opened the lock asks for it, and together with this page.
+const calmPage = () => import('@/features/part/part-page');
+if (roadIsOpen()) void calmPage().catch(() => undefined);
+const PartPage = lazy(calmPage);
 const PagePeek = lazy(() => import('@/features/library/page-peek'));
 const Beside = lazy(() => import('@/features/ask/beside'));
 const Notes = lazy(() => import('./notes'));
 // What comes after an answer is fetched while the first part is being read.
 const after = () => import('./after');
-const LeafGrowth = lazy(() => after().then((x) => ({ default: x.LeafGrowth })));
 const Summary = lazy(() => after().then((x) => ({ default: x.Summary })));
+const LinkStep = lazy(() => after().then((x) => ({ default: x.LinkStep })));
+const Feedback = lazy(() => after().then((x) => ({ default: x.Feedback })));
 
 type Session = Schemas['SessionOut'];
 type Action = Schemas['ActionIn'];
@@ -62,7 +69,7 @@ type Send = (kind: Action['kind'], more?: Partial<Action>) => void;
 
 const Drawing = ({ spec }: { spec: Record<string, unknown> }) => <Suspense fallback={<Skeleton className="h-96 rounded-tile" />}><Visual spec={spec} /></Suspense>;
 
-function useSession(id: string) {
+function useSession(id: string, onAnswer: (before: Session | undefined, next: Session) => void) {
   const client = useQueryClient();
   const toast = useToast();
   const text = useErrorText();
@@ -75,6 +82,7 @@ function useSession(id: string) {
     retryDelay: (n) => Math.min(8000, 700 * 2 ** n),
     networkMode: 'always',
     onSuccess: async (next) => {
+      onAnswer(client.getQueryData<Session>(keys.session(id)), next);
       await keepNewest(client, keys.session(id), next);
       if (next.step === 'summary') refreshProgress(client);
     },
@@ -96,10 +104,10 @@ interface StepProps { session: Session; send: Send; busy: boolean }
 
 const own = words({
   desk: 'الدرس قدامك', text: 'الشرح', lab: 'التجربة', source: 'المصدر', close: 'اقفل اللي جنب الشرح', open: 'افتح {label} جنب الشرح',
-  parts: 'أجزاء الدرس', done: 'خلصت', now: 'دلوقتي', parked: 'مؤجّلة لبكرة', left: 'لسه', asked: 'السؤال المفتوح دلوقتي', askPart: 'اسأل عن الجزء ده', askQuestion: 'اسأل عن السؤال ده',
+  parts: 'أجزاء الدرس', done: 'خلصت', now: 'دلوقتي', parked: 'مؤجّلة لبكرة', left: 'لسه', asked: 'السؤال المفتوح دلوقتي', backToWords: 'ارجع للشرح', askPart: 'اسأل عن الجزء ده', askQuestion: 'اسأل عن السؤال ده',
 }, {
   desk: 'The lesson in front of you', text: 'Explanation', lab: 'Experiment', source: 'Source', close: 'Close what is beside the explanation', open: 'Open the {label} beside the explanation',
-  parts: 'Parts of the lesson', done: 'done', now: 'now', parked: 'left for tomorrow', left: 'not yet', asked: 'The question that is open now', askPart: 'Ask about this part', askQuestion: 'Ask about this question',
+  parts: 'Parts of the lesson', done: 'done', now: 'now', parked: 'left for tomorrow', left: 'not yet', asked: 'The question that is open now', backToWords: 'Back to the explanation', askPart: 'Ask about this part', askQuestion: 'Ask about this question',
 });
 
 /** What someone who asks for the source is shown. The pane that holds it listens for this. */
@@ -141,27 +149,16 @@ function Words({ text, example }: { text: string; example?: ReactNode }) {
   return <>{lead ? <Prose text={lead} className="text-reading" /> : null}{hands}{example}{rest ? <Prose text={rest} className="text-reading" /> : null}</>;
 }
 
-const STYLES = ['simple', 'example', 'analogy', 'steps'] as const;
-const styleKey = { simple: 'study.styleSimple', example: 'study.styleExample', analogy: 'study.styleAnalogy', steps: 'study.styleSteps' } as const;
-
 function Rephrase({ sessionId }: { sessionId: string }) {
   const { t } = useI18n();
   const [open, setOpen] = useState(false);
-  const ask = useMutation({ mutationFn: (style: (typeof STYLES)[number]) => api.post<Schemas['RephraseOut']>(`/study-sessions/${sessionId}/rephrase`, { style }), onSuccess: () => setOpen(false) });
+  const ask = useRephrase(sessionId, () => setOpen(false));
   return {
-    shown: ask.data ? (
-      <section aria-live="polite" className="appear grid gap-2 tile ink-room px-5 py-4">
-        <Prose text={ask.data.text} />
-        <p className="text-small text-muted">{t(ask.data.method !== 'model' ? 'study.byRules' : ask.variables === 'example' || ask.variables === 'analogy' ? 'study.byModelOwn' : 'study.byModel')}</p>
-      </section>
-    ) : null,
+    shown: <Rephrased ask={ask} className="appear grid gap-2 tile ink-room px-5 py-4" />,
     button: (
       <>
         <Button look="quiet" className="text-small" busy={ask.isPending} onClick={() => setOpen(true)}>{t('study.rephrase')}</Button>
-        <Dialog open={open} onClose={() => setOpen(false)} title={t('study.rephraseTitle')}>
-          {ask.isError ? <ErrorState error={ask.error} /> : null}
-          <div className="grid grid-cols-2 gap-2">{STYLES.map((s) => <Button key={s} look="quiet" busy={ask.isPending && ask.variables === s} onClick={() => ask.mutate(s)}>{t(styleKey[s])}</Button>)}</div>
-        </Dialog>
+        <Dialog open={open} onClose={() => setOpen(false)} title={t('study.rephraseTitle')}><Styles ask={ask} /></Dialog>
       </>
     ),
   };
@@ -191,29 +188,9 @@ function Explain({ session, send, busy }: StepProps) {
   );
 }
 
-const PHASES = ['explain', 'recall', 'feedback', 'repair', 'link'] as const;
-/** Where in the cycle this moment is, like a stamp in the corner of the sheet: five petals, one of them open, and the word under them. */
-function Phase({ at }: { at: (typeof PHASES)[number] }) {
-  const { t } = useI18n();
-  return (
-    <p className="phase grid shrink-0 justify-items-center gap-0.5 text-micro text-muted">
-      <svg viewBox="-12 -12 24 24" aria-hidden className="size-8">{PHASES.map((p, i) => <path key={p} d="M0-1.5C-3.4-4.4-3.2-8.6 0-11C3.2-8.6 3.4-4.4 0-1.5Z" transform={`rotate(${i * 72})`} fill={p === at ? 'var(--accent)' : 'var(--border-strong)'} />)}</svg>
-      {t(`study.phase.${at}`)}
-    </p>
-  );
-}
-
 const Mnemonic = ({ text }: { text: string }) => {
   const { t } = useI18n();
   return <p className="tile ink-tone measure px-5 py-4" data-tone="accent"><span className="block text-small">{t('study.mnemonic')}</span><strong dir={dirOf(text)} className="font-title text-lead">{text}</strong></p>;
-};
-
-const draftKey = (id: string) => `ascend.draft.${id}`;
-const readDraft = (id: string): Answer => {
-  try { return JSON.parse(sessionStorage.getItem(draftKey(id)) ?? '{}') as Answer; } catch { return {}; }
-};
-const writeDraft = (id: string, answer: Answer | null) => {
-  try { if (answer) sessionStorage.setItem(draftKey(id), JSON.stringify(answer)); else sessionStorage.removeItem(draftKey(id)); } catch { /* private mode: the draft lives in memory only */ }
 };
 
 function Recall({ session, send, busy }: StepProps) {
@@ -247,61 +224,6 @@ function Recall({ session, send, busy }: StepProps) {
   );
 }
 
-function Verdict({ title, right, children, before, after }: { title: string; right?: boolean; children?: ReactNode; before: number; after: number }) {
-  return (
-    <header data-tone="velvet" className="tile ink-velvet grid grid-cols-[1fr_auto] items-end gap-4 overflow-hidden ps-6 @2xl/page:ps-9">
-      <div className="grid gap-1 self-center py-6"><h1 className="flex items-center gap-3 text-title">{right ? <RightMark /> : null}{title}</h1>{children}</div>
-      <div className="arch me-5 mt-5 w-24 overflow-hidden bg-window @2xl/page:me-9 @2xl/page:w-32"><span className="block aspect-6/7"><Suspense fallback={null}><LeafGrowth before={before} after={after} className="block w-full" /></Suspense></span></div>
-    </header>
-  );
-}
-
-function ReportQuestion({ questionId }: { questionId: string }) {
-  const { t } = useI18n();
-  const toast = useToast();
-  const [open, setOpen] = useState(false);
-  const [reason, setReason] = useState('');
-  const report = useMutation({ mutationFn: () => api.post(`/questions/${questionId}/report`, { reason: reason.trim() }), onSuccess: () => { setOpen(false); setReason(''); toast(t('study.reportSent')); } });
-  return (
-    <>
-      <Button look="plain" className="w-fit text-small font-normal" onClick={() => setOpen(true)}>{t('study.reportQuestion')}</Button>
-      <Dialog open={open} onClose={() => setOpen(false)} title={t('study.reportQuestion')} footer={<Button busy={report.isPending} disabled={reason.trim().length < 3} onClick={() => report.mutate()}>{t('study.reportQuestion')}</Button>}>
-        {report.isError ? <ErrorState error={report.error} /> : null}
-        <TextArea label={t('study.reportReason')} rows={3} maxLength={300} value={reason} onChange={(e) => setReason(e.target.value)} />
-      </Dialog>
-    </>
-  );
-}
-
-function Feedback({ session, send, busy }: StepProps) {
-  const { t, percent } = useI18n();
-  const f = session.feedback!;
-  const question = session.question!;
-  const { before = 0, after = 0 } = session.growth ?? {};
-  const title = session.track[session.part]?.title ?? '';
-  const next = session.outcome === 'passed' ? t('study.next') : session.outcome === 'confirm' ? t('study.another') : t('study.explainAgain');
-  return (
-    <>
-      <div className="grid grid-cols-1 gap-(--gap)">
-        <Verdict title={t(verdictKey(f, session.outcome))} right={f.verdict === 'correct'} before={before} after={after}>
-          {after !== before ? <p className="text-small text-on-feature-muted">{t(after > before ? 'practice.grew' : 'practice.fell', { title, before: percent(before), after: percent(after) })}</p> : null}
-        </Verdict>
-        <Tile className="grid gap-6 px-5 py-5 @2xl/page:px-9 @2xl/page:py-7">
-        <details className="text-small"><summary className="tap inline-flex items-center text-muted">{t('exam.question', { current: session.part + 1, total: session.track.length })}</summary><div className="pt-2"><Stem text={question.stem} level={2} /></div></details>
-        {question.kind === 'choice' || question.kind === 'multi' || question.kind === 'boolean' ? <AnswerForm question={question} value={f.given as Answer} onChange={() => undefined} locked solution={f.solution} /> : null}
-        <FeedbackDetails H="h2" feedback={f} kind={question.kind} claiming={busy} onClaim={(claimed) => send('claim', { claimed })} />
-        {session.can_park ? <Notice tone="info">{t('study.parkHint')}</Notice> : null}
-        <ReportQuestion questionId={question.id} />
-        </Tile>
-      </div>
-      <Actions>
-        <Button className="max-sm:w-full" busy={busy} onClick={() => send('continue')}>{next}</Button>
-        {session.can_park ? <Button look="quiet" className="max-sm:w-full" disabled={busy} onClick={() => send('park')}>{t('study.park')}</Button> : null}
-      </Actions>
-    </>
-  );
-}
-
 function Repair({ session, send, busy }: StepProps) {
   const { t, tx } = useI18n();
   const part = session.repair!;
@@ -323,31 +245,6 @@ function Repair({ session, send, busy }: StepProps) {
         <Button size="large" className="max-sm:w-full" busy={busy} onClick={() => send('ready')}>{t('study.askNow')}</Button>
         {session.can_park ? <Button look="quiet" className="max-sm:w-full" disabled={busy} onClick={() => send('park')}>{t('study.park')}</Button> : null}
       </Actions>
-    </>
-  );
-}
-
-function LinkStep({ session, send, busy }: StepProps) {
-  const { t } = useI18n();
-  const toast = useToast();
-  const client = useQueryClient();
-  const link = session.link;
-  const [text, setText] = useState('');
-  const [compare, setCompare] = useState(false);
-  const save = useMutation({ mutationFn: () => api.post('/notes', { lesson_id: session.lesson_id, body: text.trim(), segment_id: link?.segment_id ?? null }), onSuccess: () => { toast(t('study.linkSaved')); void client.invalidateQueries({ queryKey: ['notes', session.lesson_id] }); } });
-  const prompt = link ? t(link.relation === 'contrasts' ? 'study.linkContrasts' : link.relation === 'prerequisite' ? 'study.linkPrerequisite' : 'study.linkRelated', { concept: link.concept.title, other: link.other.title }) : t('study.linkTitle');
-  return (
-    <>
-      <Tile className="grid gap-6 px-5 py-6 @2xl/page:px-9 @2xl/page:py-8">
-        <header className="flex items-start justify-between gap-4 tiny:flex-wrap"><h1 className="text-title">{prompt}</h1><Phase at="link" /></header>
-        <TextArea label={t('study.linkWrite')} hint={t('study.linkFree')} rows={3} maxLength={2000} value={text} onChange={(e) => setText(e.target.value)} />
-        {compare && link ? (
-          <dl className="appear grid gap-3 sm:grid-cols-2">
-            {[link.other, link.concept].map((c) => <div key={c.id} className="well px-5 py-4"><dt className="font-semibold"><bdi>{c.title}</bdi></dt><dd dir={dirOf(c.summary)}>{c.summary}</dd></div>)}
-          </dl>
-        ) : <Button look="quiet" className="w-fit" onClick={() => setCompare(true)}>{t('study.linkCompare')}</Button>}
-      </Tile>
-      <Actions><Button className="max-sm:w-full" busy={busy} onClick={() => { if (text.trim()) save.mutate(); send('continue'); }}>{t('study.next')}</Button></Actions>
     </>
   );
 }
@@ -394,30 +291,44 @@ export function SessionPage() {
   const { t, clock } = useI18n();
   const navigate = useNavigate();
   const toast = useToast();
-  const { session, act, send } = useSession(sessionId);
+  const client = useQueryClient();
+  // Read once: the lock opens with a page that is loaded again.
+  const [open] = useState(roadIsOpen);
+  // The part has just ended. While the road opens, the page stays as it was: nothing of the next part is seen on the way.
+  const [over, setOver] = useState<Session | null>(null);
+  const { session, act, send } = useSession(sessionId, (before, next) => {
+    if (!open || !before || !partIsOver(before, next)) return;
+    setOver(before);
+    refreshProgress(client);
+    void navigate('/');
+  });
   const seconds = useElapsed();
   const say = useWords(own);
   const [side, setSide] = useState<'notes' | 'ask' | null>(null);
   const wide = useWide();
   const top = useRef<HTMLDivElement>(null);
-  const data = session.data;
+  const data = over ?? session.data;
   const version = data?.version;
+  // The lab opens over the page, for this one step.
+  const [lab, setLab] = useState<number | null>(null);
+  const calm = open && data?.drawn && data.step !== 'summary' && lab !== data.version;
   // Something was still to be done when this page was opened, so its end is an event and not a page of the past.
   const [worked, setWorked] = useState(false);
   if (data && !worked && data.step !== 'summary') setWorked(true);
   useEffect(() => { const soon = setTimeout(() => void after().catch(() => undefined), 2500); return () => clearTimeout(soon); }, []);
   // Each step is a new page to a screen reader and to the scroll position.
   useEffect(() => {
-    if (version === undefined) return;
+    if (version === undefined || calm) return;
     window.scrollTo({ top: 0 });
     top.current?.focus({ preventScroll: true });
-  }, [version]);
+  }, [version, calm]);
 
   const finished = data?.step === 'summary';
-  const leave = () => { if (!finished) toast(t('study.leaveHint'), 'info'); void navigate(finished ? '/' : '/study'); };
+  const leave = () => { if (!finished) toast(t('study.leaveHint'), 'info'); void navigate(finished || calm ? '/' : '/study'); };
+
   const pieces: Piece[] = (data?.track ?? []).map((x, i) => (x.result === 'passed' ? 'done' : x.result === 'parked' ? 'parked' : i === data?.part && !finished ? 'now' : 'left'));
   const Step = data && data.step !== 'summary' ? steps[data.step] : null;
-  const asking = data?.step === 'recall';
+  const asking = data?.step === 'recall' || data?.step === 'try';
   const { resolvedMode } = useLook();
   const askName = say(asking ? 'askQuestion' : 'askPart');
   const part = data?.explain ?? data?.repair ?? null;
@@ -441,20 +352,27 @@ export function SessionPage() {
     ),
     side: panel && wide ? <aside aria-label={side === 'notes' ? t('study.notes') : askName} className="pane ink-room sticky top-3 my-3 me-3 h-[calc(100dvh-1.5rem)] w-96 shrink-0 overflow-y-auto rounded-panel p-5">{panel}</aside> : null,
   };
+  const panelOver = data && !wide ? <Dialog open={panel !== null} onClose={close} title={side === 'notes' ? t('study.notes') : askName}>{panel}</Dialog> : null;
+  if (calm) return (
+    <Suspense fallback={<LoadingBlock lines={5} />}>
+      <PartPage session={data} send={send} busy={act.isPending || over !== null} pieces={pieces} seconds={seconds} onLeave={leave} side={frame.side} ways={{ lab: () => setLab(data.version), ask: () => turn('ask'), notes: () => turn('notes') }}>{panelOver}</PartPage>
+    </Suspense>
+  );
   const page = (
     <>
       {session.isPending ? <LoadingBlock lines={5} /> : session.isError ? <PageProblem error={session.error} onRetry={() => void session.refetch()} /> : (
         <div key={data!.version} ref={top} tabIndex={-1} className="appear flex flex-1 flex-col outline-none">
-          {Step ? <Step session={data!} send={send} busy={act.isPending} /> : <Suspense fallback={<LoadingBlock lines={4} />}><Summary session={data!} now={worked} /></Suspense>}
+          <Suspense fallback={<LoadingBlock lines={4} />}>{Step ? <Step session={data!} send={send} busy={act.isPending} /> : <Summary session={data!} now={worked} />}</Suspense>
         </div>
       )}
-      {data && !wide ? <Dialog open={panel !== null} onClose={close} title={side === 'notes' ? t('study.notes') : askName}>{panel}</Dialog> : null}
+      {panelOver}
     </>
   );
-  if (staysInLab(sessionId, data?.lesson_title)) {
+  const overPage = open && data?.drawn && lab === version;
+  if (overPage || staysInLab(sessionId, data?.lesson_title)) {
     // The photograph that this part begins with is asked for together with the code of the lab, and not after it.
     if (data) preload(photograph(shapeOfWindow(), firstOf(topicOf(part?.title)), resolvedMode === 'dark'), { as: 'image', fetchPriority: 'high' });
-    return <Suspense fallback={<LoadingBlock />}><LabRoom {...frame} at={data?.step} part={part?.title} moment={version}>{page}</LabRoom></Suspense>;
+    return <Suspense fallback={<LoadingBlock />}><LabRoom {...frame} {...(overPage ? { onLeave: () => setLab(null), leaveLabel: say('backToWords') } : {})} at={data?.step} part={part?.title} moment={version}>{page}</LabRoom></Suspense>;
   }
   return <FocusFrame {...frame} wide={Boolean(part)}>{page}</FocusFrame>;
 }

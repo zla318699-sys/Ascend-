@@ -1,7 +1,9 @@
 """Introductory subjects written by ASCEND, added only when a learner asks.
 
-They are general knowledge, not taken from anyone's files, and every screen that
-shows them says so. Each subject is one TOML file in `starter/`.
+Each subject is one TOML file in `starter/`. A subject written from a teacher's
+lectures lists them under `files`, and every part names the lecture and the page it
+came from. One without `files` is general knowledge, taken from nobody's lectures,
+and every screen that shows it says so.
 """
 
 from __future__ import annotations
@@ -12,7 +14,7 @@ import tomllib
 import uuid
 from functools import lru_cache
 from pathlib import Path
-from typing import Any, Literal
+from typing import Annotated, Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 from sqlalchemy import select
@@ -20,6 +22,7 @@ from sqlalchemy.orm import Session
 
 from ..assessment.adaptive import initial_rating
 from ..assessment.models import Question
+from ..core.config import get_settings
 from ..core.db import uuid7
 from ..core.deps import Actor
 from ..core.errors import not_found
@@ -27,7 +30,7 @@ from ..library.knowledge import concept_key
 from ..library.models import Concept, ConceptLink, Subject
 from ..library.schemas import SubjectOut
 from .models import Lesson, Segment
-from .schemas import StarterOut
+from .schemas import PICK, StarterOut
 
 FOLDER = Path(__file__).parent / "starter"
 SOURCE: dict[str, Any] = {"title": "محتوى تمهيدي من ASCEND", "origin": "ascend", "quote": ""}
@@ -52,6 +55,8 @@ class Item(BaseModel):
     wrong: list[str] = []
     items: list[str] = []
     why: str = ""
+    # When it is asked from another page of the same lecture.
+    page: int | None = Field(None, ge=1)
 
     @property
     def kind(self) -> str:
@@ -103,6 +108,10 @@ class TryFile(BaseModel):
     short: str
     tie: TieFile
 
+    @property
+    def picks(self) -> list[str]:
+        return list(self.devices)
+
     @model_validator(mode="after")
     def _is_drawn(self) -> TryFile:
         for name, among in ((self.right, self.devices), (self.best, self.example), (self.tie.right, self.tie.macs)):
@@ -111,6 +120,47 @@ class TryFile(BaseModel):
         if set(self.tie.macs) != set(self.devices):
             raise ValueError("a tie is between the same devices")
         return self
+
+
+class WordsFile(BaseModel):
+    """What can be guessed in words before a part is explained, for a part that no drawing carries."""
+
+    model_config = ConfigDict(extra="forbid")
+    scene: Literal["words"]
+    ask: str
+    about: str = ""
+    hint: str
+    # A case like it, solved.
+    example: str = Field(min_length=1)
+    options: list[Annotated[str, Field(min_length=1, max_length=PICK)]] = Field(min_length=2, max_length=4)
+    right: str
+    # The first line of the explanation: after a right guess, and when none was right.
+    yes: str
+    no: str
+    name: str = ""
+    point: str
+    short: str
+
+    @property
+    def picks(self) -> list[str]:
+        return self.options
+
+    @model_validator(mode="after")
+    def _can_be_answered(self) -> WordsFile:
+        if self.right not in self.options or len(set(self.options)) != len(self.options):
+            raise ValueError("one of the options is right, and no two are the same")
+        return self
+
+
+Trial = Annotated[TryFile | WordsFile, Field(discriminator="scene")]
+
+
+class PlaceFile(BaseModel):
+    """A page of one of the lectures a subject was written from."""
+
+    model_config = ConfigDict(extra="forbid")
+    file: str
+    page: int = Field(ge=1)
 
 
 class PartFile(BaseModel):
@@ -127,7 +177,8 @@ class PartFile(BaseModel):
     example: str = ""
     mnemonic: str = ""
     visual: dict[str, Any] | None = None
-    trial: TryFile | None = Field(None, alias="try")
+    place: PlaceFile | None = Field(None, alias="from")
+    trial: Trial | None = Field(None, alias="try")
     q: list[Item] = Field(min_length=3)
 
 
@@ -142,6 +193,10 @@ class SubjectFile(BaseModel):
     model_config = ConfigDict(extra="forbid")
     title: str
     description: str
+    # The lectures it was written from: a short key for each and its name as the learner knows it.
+    files: dict[str, str] = {}
+    # Another subject took its place. It stays with whoever has it and is offered to nobody else.
+    old: bool = False
     lesson: list[LessonFile]
 
     @property
@@ -155,6 +210,16 @@ class SubjectFile(BaseModel):
         used |= {m for p in self.parts for i in p.q for w in i.wrong if (m := split_wrong(w)[1])}
         if len(set(keys)) != len(keys) or not used <= set(keys):
             raise ValueError(f"unknown or repeated keys: {used - set(keys)}")
+        return self
+
+    @model_validator(mode="after")
+    def _known_places(self) -> SubjectFile:
+        """Either every part names its page, or the subject claims no lecture at all."""
+        for part in self.parts:
+            if self.files and (part.place is None or part.place.file not in self.files):
+                raise ValueError(f"{part.key} names no page of a known lecture")
+            if not self.files and (part.place or any(i.page for i in part.q)):
+                raise ValueError(f"{part.key} names a page of no lecture")
         return self
 
 
@@ -174,11 +239,11 @@ def files() -> dict[str, SubjectFile]:
 
 
 @lru_cache
-def _trials() -> dict[tuple[str, str], TryFile]:
+def _trials() -> dict[tuple[str, str], TryFile | WordsFile]:
     return {(slug, concept_key(p.title)): p.trial for slug, f in files().items() for p in f.parts if p.trial}
 
 
-def trial_of(slug: str | None, key: str) -> TryFile | None:
+def trial_of(slug: str | None, key: str) -> TryFile | WordsFile | None:
     """By the key of the idea, which stays when someone gives it another name. Read from the file, so whoever added the subject long ago has it too."""
     return _trials().get((slug, key)) if slug else None
 
@@ -219,6 +284,18 @@ def question_of(item: Item, concepts: dict[str, uuid.UUID]) -> dict[str, Any]:
     return {"kind": kind, "stem": getattr(item, kind), "options": options, "answer": answer}
 
 
+def place_of(content: SubjectFile, part: PartFile, item: Item | None = None) -> dict[str, Any]:
+    """Where a part or one of its questions came from, as it is stored beside it."""
+    if part.place is None:
+        return SOURCE
+    page = item.page if item and item.page else part.place.page
+    return {"title": content.files[part.place.file], "page": page, "origin": "lecture", "quote": ""}
+
+
+def _open(content: SubjectFile) -> bool:
+    return not content.old or get_settings().old_starters
+
+
 def offered(db: Session) -> list[StarterOut]:
     added = {
         row[0]: row[1] for row in db.execute(select(Subject.starter, Subject.id).where(Subject.starter.is_not(None)))
@@ -229,6 +306,7 @@ def offered(db: Session) -> list[StarterOut]:
             subject_id=added.get(slug),
         )
         for slug, f in files().items()
+        if slug in added or _open(f)
     ]  # fmt: skip
 
 
@@ -237,6 +315,8 @@ def add(db: Session, me: Actor, slug: str) -> SubjectOut:
     if content is None:
         raise not_found("starter")
     known = db.scalar(select(Subject).where(Subject.starter == slug))
+    if known is None and not _open(content):
+        raise not_found("starter")
     if known is None:
         known = _write(db, me, slug, content)
     known.archived_at = None
@@ -258,7 +338,8 @@ def _write(db: Session, me: Actor, slug: str, content: SubjectFile) -> Subject:
         db.add(
             Concept(
                 id=ids[part.key], tenant_id=tenant, subject_id=subject.id, key=concept_key(part.title), title=part.title,
-                summary=part.summary, aliases=part.aliases, importance=part.importance, position=position, sources=[SOURCE],
+                summary=part.summary, aliases=part.aliases, importance=part.importance, position=position,
+                sources=[place_of(content, part)],
             )
         )  # fmt: skip
     db.flush()
@@ -280,7 +361,8 @@ def _write(db: Session, me: Actor, slug: str, content: SubjectFile) -> Subject:
             segment = Segment(
                 id=uuid7(), tenant_id=tenant, lesson_id=lesson.id, concept_id=ids[part.key], position=position,
                 title=part.title, explanation=part.explanation.strip(), alternative=part.alternative.strip(),
-                example=part.example, mnemonic=part.mnemonic, visual=part.visual, sources=[SOURCE], method="authored",
+                example=part.example, mnemonic=part.mnemonic, visual=part.visual, sources=[place_of(content, part)],
+                method="authored",
             )  # fmt: skip
             db.add(segment)
             db.flush()
@@ -291,7 +373,7 @@ def _write(db: Session, me: Actor, slug: str, content: SubjectFile) -> Subject:
                     Question(
                         tenant_id=tenant, subject_id=subject.id, concept_id=ids[part.key], segment_id=segment.id,
                         explanation=item.why or part.summary, difficulty=level, rating=initial_rating(level),
-                        sources=[SOURCE], origin="starter", status="verified",
+                        sources=[place_of(content, part, item)], origin="starter", status="verified",
                         fingerprint=hashlib.blake2b(f"{slug}|{row['stem']}".encode(), digest_size=16).hexdigest(), **row,
                     )
                 )  # fmt: skip
@@ -299,4 +381,15 @@ def _write(db: Session, me: Actor, slug: str, content: SubjectFile) -> Subject:
     return subject
 
 
-__all__ = ["SubjectOut", "TryFile", "add", "files", "offered", "question_of", "split_wrong", "trial_of"]
+__all__ = [
+    "SubjectOut",
+    "TryFile",
+    "WordsFile",
+    "add",
+    "files",
+    "offered",
+    "place_of",
+    "question_of",
+    "split_wrong",
+    "trial_of",
+]

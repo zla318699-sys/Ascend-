@@ -37,7 +37,9 @@ def test_going_back_a_version_keeps_every_word_of_every_note(student, owner):
     # Everything below happens in one transaction that is given up at the end, so no other test notices.
     with owner.connect() as db:
         change = db.begin()
-        for step in ("0007:0006", "0006:0005", "0005:0004", "0004:0003"):
+        # A learner who came in with a code has no email. Older versions ask for one, and must not lose the learner.
+        db.execute(text("insert into users (id, display_name, preferences) values (:id, '', '{}')"), {"id": gone})
+        for step in ("0008:0007", "0007:0006", "0006:0005", "0005:0004", "0004:0003"):
             for statement in as_sql(step, command.downgrade):
                 db.execute(text(statement.replace(":", r"\:")))
         rows = db.execute(text("select id\\:\\:text, body from notes where user_id = :me"), {"me": me}).all()
@@ -45,6 +47,8 @@ def test_going_back_a_version_keeps_every_word_of_every_note(student, owner):
         columns = set(db.scalars(text("select column_name from information_schema.columns where table_name = 'notes'")))
         assert not columns & {"kind", "title", "doc", "about", "rev", "deleted_at"}
         likes = db.scalar(text("select preferences from users where id = :me"), {"me": me})
+        email = db.scalar(text("select email from users where id = :id"), {"id": gone})
+        assert email.endswith(".invalid")
         # The version before refuses a preference it does not know. What it does know stays.
         assert likes["theme"] == "cream-fur" and not {"style", "quiet"} & set(likes)
         assert db.scalar(text("select version_num from alembic_version")) == "0003"

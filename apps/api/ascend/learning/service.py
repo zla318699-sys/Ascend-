@@ -32,7 +32,7 @@ from . import engine
 from . import schemas as s
 from .models import Lesson, Segment, StudySession
 from .standing import standings
-from .starters import TryFile, trial_of
+from .starters import TryFile, WordsFile, trial_of
 
 # Free recall first, recognition later: options appear only as help after a miss.
 KIND_ORDER = {k: i for i, k in enumerate(("short", "numeric", "cloze", "order", "choice", "multi", "boolean"))}
@@ -58,6 +58,7 @@ def describe_lessons(db: Session, me: Actor, lessons: list[Lesson]) -> list[s.Le
     concepts: dict[uuid.UUID, list[str]] = defaultdict(list)
     ideas: dict[uuid.UUID, list[uuid.UUID]] = defaultdict(list)
     pages: dict[uuid.UUID, list[int]] = defaultdict(list)
+    lectures: dict[uuid.UUID, list[dict[str, Any]]] = defaultdict(list)
     hits: dict[uuid.UUID, int] = defaultdict(int)
     for lesson_id, title, sources, concept_id, exam_hits in db.execute(
         select(Segment.lesson_id, Segment.title, Segment.sources, Concept.id, Concept.exam_hits)
@@ -68,6 +69,7 @@ def describe_lessons(db: Session, me: Actor, lessons: list[Lesson]) -> list[s.Le
         concepts[lesson_id].append(title)
         ideas[lesson_id].append(concept_id)
         pages[lesson_id] += [x["page"] for x in sources if x.get("page")]
+        lectures[lesson_id] += [x for x in sources if x.get("origin") == "lecture"]
         hits[lesson_id] += exam_hits
     stand = standings(db, me.user_id, ids)
     files = {d.id: d for d in db.scalars(select(Document).where(Document.id.in_({x.document_id for x in lessons})))}
@@ -86,11 +88,20 @@ def describe_lessons(db: Session, me: Actor, lessons: list[Lesson]) -> list[s.Le
                 source=s.LessonSource(
                     document_id=file.id, title=file.title, kind=file.kind,
                     first_page=min(on, default=None), last_page=max(on, default=None),
-                ) if file else None,
+                ) if file else _lecture(lectures[lesson.id]),
                 needs=needs[lesson.id],
             )
         )  # fmt: skip
     return result
+
+
+def _lecture(places: list[dict[str, Any]]) -> s.LessonSource | None:
+    """The lecture a lesson begins in, with its pages. A lesson that goes on into a second lecture names the first."""
+    if not places:
+        return None
+    title = places[0]["title"]
+    on = [x["page"] for x in places if x["title"] == title]
+    return s.LessonSource(document_id=None, title=title, kind=None, first_page=min(on), last_page=max(on))
 
 
 def _needs(db: Session, me: Actor, taught: dict[uuid.UUID, set[uuid.UUID]]) -> dict[uuid.UUID, list[s.NeedOut]]:
@@ -190,8 +201,8 @@ class Study:
                     best[own] = (rank[link.relation], other, link.relation)
         return {own: (other, relation) for own, (_, other, relation) in best.items()}
 
-    def _find_trials(self) -> dict[uuid.UUID, TryFile]:
-        """The parts that have a page of their own, with a drawing: some of those that ASCEND wrote."""
+    def _find_trials(self) -> dict[uuid.UUID, TryFile | WordsFile]:
+        """The parts that have a page of their own, with something to guess at: some of those that ASCEND wrote."""
         if self.lesson.origin != "starter":
             return {}
         rows = self.db.execute(
@@ -208,7 +219,7 @@ class Study:
         return self.segments[self.state.part]
 
     @property
-    def trial(self) -> TryFile | None:
+    def trial(self) -> TryFile | WordsFile | None:
         return self.trials.get(self.segment.concept_id)
 
     @property
@@ -269,8 +280,8 @@ class Study:
         trial = self.trial
         if self.state.step != "try" or trial is None:
             raise engine.Refused("try")
-        if pick not in trial.devices:
-            raise invalid("not_in_drawing", "The drawing has no such device")
+        if pick not in trial.picks:
+            raise invalid("not_in_drawing", "This cannot be picked here")
         self.state = engine.advance(self.state, engine.Tried(pick == trial.right), self.parts)
         self.session.state = {**self.session.state, "picks": [*self.session.state.get("picks", []), pick]}
 
@@ -393,6 +404,7 @@ class Study:
         step = state.step
         out = s.SessionOut(
             id=session.id, lesson_id=self.lesson.id, subject_id=self.lesson.subject_id,
+            starter=self.db.scalar(select(Subject.starter).where(Subject.id == self.lesson.subject_id)),
             lesson_title="" if step == "recall" else self.lesson.title,
             origin=self.lesson.origin, status=session.status, version=session.version, step=step, outcome=state.outcome,
             part=state.part, can_park=state.can_park,
@@ -403,7 +415,8 @@ class Study:
             ],
         )  # fmt: skip
         trial = self.trial if step != "summary" else None
-        out.drawn = trial is not None
+        out.drawn, out.pictured = trial is not None, isinstance(trial, TryFile)
+        out.tried = bool(self.state.tries)
         if trial and step == "try":
             out.trial = self._trial(trial)
         elif trial and step != "recall":
@@ -420,7 +433,11 @@ class Study:
                 out.feedback.can_claim = out.feedback.can_claim and state.outcome == "again"
                 out.growth = s.Growth(**session.state["growth"]) if session.state.get("growth") else None
                 if trial:
-                    out.mistake = mistakes.state_of(self.db, self.me.user_id, self.segment.concept_id)
+                    idea, own = self.segment.concept_id, self.me.user_id
+                    if stands := mistakes.state_of(self.db, own, idea):
+                        out.mistake = s.MistakeNote(concept_id=idea, state=stands[0], missed=stands[1])
+                    card = (Card.user_id == own, Card.concept_id == idea, Card.front == "")
+                    out.due_at = self.db.scalar(select(Card.due_at).where(*card))
         elif step == "repair":
             out.repair = self._repair()
         elif step == "link":
@@ -429,28 +446,35 @@ class Study:
             out.summary = self._summary()
         return out
 
-    def _trial(self, t: TryFile) -> s.TryOut:
-        return s.TryOut(
-            scene=t.scene, ask=t.ask, about=t.about, hint=t.hint, example=_devices(t.example), best=t.best, tag=t.tag,
-            devices=_devices(t.devices), wrong=self._wrong(t), left=engine.TRIES - len(self.state.tries),
+    def _trial(self, t: TryFile | WordsFile) -> s.TryOut:
+        out = s.TryOut(
+            scene=t.scene, ask=t.ask, about=t.about, hint=t.hint, options=t.picks, wrong=self._wrong(t),
+            left=engine.TRIES - len(self.state.tries),
         )  # fmt: skip
+        if isinstance(t, WordsFile):
+            out.shown = t.example
+        else:
+            out.example, out.best, out.tag, out.devices = _devices(t.example), t.best, t.tag, _devices(t.devices)
+        return out
 
-    def _wrong(self, t: TryFile) -> list[str]:
+    def _wrong(self, t: TryFile | WordsFile) -> list[str]:
         return [x for x in dict.fromkeys(self.session.state.get("picks", [])) if x != t.right]
 
-    def _scene(self, t: TryFile) -> s.SceneOut:
+    def _scene(self, t: TryFile | WordsFile) -> s.SceneOut:
         guessed = self.state.tries
         # Whoever changed the words of the part by hand wants to read those.
         own = self.segment.edited
-        return s.SceneOut(
-            scene=t.scene, devices=_devices(t.devices), right=t.right, tag=t.tag,
-            line=(t.yes if guessed[-1] else t.no) if guessed else "", wrong=self._wrong(t), name=t.name,
-            point="" if own else t.point, text="" if own else t.short,
-            tie=s.TieOut(
+        out = s.SceneOut(
+            scene=t.scene, right=t.right, line=(t.yes if guessed[-1] else t.no) if guessed else "", found=any(guessed),
+            wrong=self._wrong(t), name=t.name, point="" if own else t.point, text="" if own else t.short,
+        )  # fmt: skip
+        if isinstance(t, TryFile):
+            out.devices, out.tag = _devices(t.devices), t.tag
+            out.tie = s.TieOut(
                 devices=[s.Device(name=n, number=t.tie.number, mac=mac) for n, mac in t.tie.macs.items()],
                 right=t.tie.right, says=t.tie.says,
-            ),
-        )  # fmt: skip
+            )  # fmt: skip
+        return out
 
     def _explanation(self, text: str) -> dict[str, Any]:
         x = self.segment

@@ -10,6 +10,8 @@ export type ThingName = (typeof THINGS)[number];
 
 /** The object that stands for a subject. The learner's own subjects are known by their names, or get the notebook. */
 const known: [RegExp, ThingName][] = [
+  [/متحكم|microcontroller|معامل تطبيقية/i, 'processor'],
+  [/مكتبية|office|power ?point|باور ?بوينت/i, 'report'],
   [/switch|network|cisco|سويتش|سويتشات|شبك/i, 'switch'],
   [/process|cpu|architecture|معالج|بروسيسور/i, 'processor'],
   [/visual ?basic|\bvb\b|program|coding|برمج|فيجوال/i, 'events'],

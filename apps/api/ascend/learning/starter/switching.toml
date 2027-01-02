@@ -1,5 +1,6 @@
 title = "Switching"
 description = "السويتشات والشبكات الافتراضية ومنع الحلقات"
+old = true
 
 [[lesson]]
 title = "السويتش بيعرف يبعت لمين إزاي؟"

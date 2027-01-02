@@ -1,5 +1,6 @@
 title = "Computer Services"
 description = "تشخيص الأعطال والصيانة وحماية البيانات"
+old = true
 
 [[lesson]]
 title = "جوه الكمبيوتر"
